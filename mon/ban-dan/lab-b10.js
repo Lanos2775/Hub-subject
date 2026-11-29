@@ -130,6 +130,7 @@ function drawMiniGauge(ctx, cx, cy, rad, title, valText, frac, col, dangerFrac) 
   txt(ctx, valText, cx, cy + 12, ncol, 10.5, 'center', 800);
 }
 /* ---------- CAMERA 3D: xoay · nghiêng · zoom · theo dõi (dùng chung cho isoP / isoBox) ---------- */
+let GS = { spd: 1, cnt: 1 };
 let CAM = null;
 const newCam = () => ({ yaw: 0, sy: 0.28, zoom: 1, fx: 0.5, fy: 0.5, fz: 0.5, follow: 0, px: 0, py: 0, mx: 0, my: 0, bb: null, nb: null, o: null, cs: 1, sn: 0, zk: 1 });
 const camCtr = c => c.bb ? [(c.bb.x0 + c.bb.x1) / 2, (c.bb.y0 + c.bb.y1) / 2, (c.bb.z0 + c.bb.z1) / 2] : [0, 0, 0];
@@ -194,7 +195,7 @@ function isoBox(ctx, ox, oy, x, y, z, dx, dy, dz, col, al, strokeCol) {
     if (ry + f[2] * kz <= 0) return;           // mặt quay lưng với người xem
     const pts = f.slice(3).map(q => P(q[0], q[1], q[2]));
     if (f[2] === 1) { polyFill(ctx, pts, col, a, sc, 1.1); return; }
-    polyFill(ctx, pts, col, a * 0.85, sc, 1);
+    polyFill(ctx, pts, col, a >= 1 ? 1 : a * 0.85, sc, 1);
     polyFill(ctx, pts, '#000', a * (0.16 + 0.18 * Math.max(0, rx)));
   });
 }
@@ -452,6 +453,7 @@ LABS.push({
         const depH = subH * depFrac;
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         if (r.isRect) {
           isoBox(ctx, ox, oy, 0, 0, subH - depH, bw, bd, depH, C.c5, 0.34, C.c5);
           // Ion donor dương (+) cố định lộ ra trên mặt trước vùng nghèo
@@ -576,6 +578,7 @@ LABS.push({
         const depH = clamp((r.W * 1e4 / 1.2) * subH * 0.85, 10, subH * 0.88);
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH - depH, bw, bd, depH, C.c5, 0.34, C.c5);
         isoBox(ctx, ox, oy, 0, 0, subH, bw, bd, mtH, METALS.Au.col, 0.92, C.ink);
 
@@ -686,6 +689,7 @@ LABS.push({
 
         isoBox(ctx, ox, oy, -12, -10, -14, bw + 24, bd + 20, 14, C.c3, 0.45, C.sub);
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, siH - depH, bw, bd, depH, C.c5, 0.36, C.c5);
         isoBox(ctx, ox, oy, bw * 0.15, bd * 0.15, siH, bw * 0.70, bd * 0.70, 14, r.mt.col, 0.92, C.ink);
 
@@ -868,6 +872,7 @@ LABS.push({
         const bw = Math.min(310, W * 0.50), bd = Math.min(136, H * 0.38), subH = 92, oxH = 14, mtH = 22;
         const ox = W * 0.24, oy = H * 0.78;
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH, bw, bd, oxH, C.err, 0.14 + S.pin * 0.45, C.err);
         isoBox(ctx, ox, oy, 0, 0, subH + oxH, bw, bd, mtH, mt.col, 0.92, C.ink);
 
@@ -1255,6 +1260,7 @@ LABS.push({
         const ox = W * 0.24, oy = H * 0.78;
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         if (isOhmic) {
           isoBox(ctx, ox, oy, 0, 0, subH - 16, bw, bd, 16, majCol, 0.62, majCol);
         } else {
@@ -1364,6 +1370,7 @@ LABS.push({
         const depH = clamp((wNm / 120) * subH * 0.82, 8, subH * 0.84);
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH - depH, bw, bd, depH, isTun ? C.c2 : C.c5, 0.38, isTun ? C.c2 : C.c5);
         isoBox(ctx, ox, oy, 0, 0, subH, bw, bd, mtH, METALS.Au.col, 0.92, C.ink);
 
@@ -1629,6 +1636,7 @@ LABS.push({
         const ox = W * 0.24, oy = H * 0.78;
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, hGa, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, hGa, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, hGa - 10, bw, bd, 10, C.c2, clamp(0.35 + depth * 0.55, 0.35, 0.95), C.c2);
         isoBox(ctx, ox, oy, 0, 0, hGa, bw, bd, hAl, C.c1, 0.26, C.c1);
 
@@ -1807,6 +1815,7 @@ LABS.push({
 
         // Lớp dẫn GaAs không pha tạp (dưới)
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, hGa, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, hGa, C.c4, 0.42, C.sub);
         // Kênh 2-DEG phát sáng ngay dưới mặt phân cách
         if (frac > 0.02) {
           isoBox(ctx, ox, oy, 0, 0, hGa - 8, bw, bd, 8, C.c2, 0.25 + frac * 0.72, C.c2);
@@ -2076,6 +2085,29 @@ LD.hemt = {
 };
 LABS.forEach(l => { l.log = LD[l.id]; });
 
+
+/* ---------- NÂNG CẤP: cận cảnh vùng cốt lõi ngay từ đầu, zoom ra ở bước cuối; thanh Tốc độ / Số hạt ---------- */
+const HASSW = false;
+const CORE = {"schottky": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "bias": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "cv": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "pinning": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "iv": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "ohmic": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "tunnel": {"zoom": 1.45, "f": [0.5, 0.5, 0.8]}, "anderson": {"zoom": 1.5, "f": [0.5, 0.5, 0.8]}, "heteronp": {"zoom": 1.6, "f": [0.5, 0.5, 0.8]}, "heteronn": {"zoom": 1.6, "f": [0.5, 0.5, 0.8]}, "twodeg": {"zoom": 1.6, "f": [0.5, 0.5, 0.8]}, "hemt": {"zoom": 1.8, "f": [0.5, 0.5, 0.8]}};
+Object.keys(FILM).forEach(id => {
+  const c = CORE[id]; if (!c) return;
+  FILM[id].forEach(st => {
+    delete st.orbit; const v = st.v || (st.v = {});
+    if (v.yaw != null) v.yaw = Math.max(-8, Math.min(8, v.yaw));
+    v.zoom = Math.max(v.zoom || 1, c.zoom);
+    if (v.f === undefined) v.f = c.f;
+    if (st.mv == null) st.mv = 0.35;
+  });
+});
+LABS.forEach(l => {
+  const c = CORE[l.id]; if (c) l.view0 = { zoom: c.zoom, f: c.f };
+  if (!NOCAM.has(l.id)) {
+    l.S.spd = 0.6; l.S.cnt = 0.6;
+    l.panels[0].ctrls = (l.panels[0].ctrls || []).concat([
+      { k: 'spd', l: 'Tốc độ', min: 0.1, max: 1.5, step: 0.05, f: v => '×' + v.toFixed(2) },
+      { k: 'cnt', l: 'Số hạt', min: 0.1, max: 1, step: 0.05, f: v => Math.round(v * 100) + '%' }].slice(0, HASSW ? 2 : 1));
+  }
+});
 /* ==========================================================================
    KHUNG POPUP (#lab10 — đồng bộ 100% phong cách & biến màu CSS của lab-b11.js)
    ========================================================================== */
@@ -2189,6 +2221,7 @@ const say = (kind, text) => {
 };
 const rt = {};
 function queueReact(tab, k) {
+  if (k === 'spd' || k === 'cnt') return;
   if (!tab.log || !tab.log.react) return;
   clearTimeout(rt[k]);
   rt[k] = setTimeout(() => {
@@ -2267,8 +2300,9 @@ const D2R = Math.PI / 180;
 const tiltOf = sy => (sy - 0.06) / 0.79 * 90;
 const syOf = tilt => 0.06 + clamp(tilt, 0, 90) / 90 * 0.79;
 
+function resetCam(c, tab) { const v = tab.view0 || { zoom: 1 }; Object.assign(c, { yaw: 0, sy: 0.28, zoom: v.zoom, follow: v.f ? 1 : 0, mx: 0, my: 0 }); if (v.f) { c.fx = v.f[0]; c.fy = v.f[1]; c.fz = v.f[2]; } }
 function setupCam(tab, p, el, cv) {
-  const three = THREE.has(tab.id), c = p.cam = newCam();
+  const three = THREE.has(tab.id), c = p.cam = newCam(); resetCam(c, tab);
   p.three = three;
   const still = NOCAM.has(tab.id);
   if (!still) cv.classList.add('cam');
@@ -2283,7 +2317,7 @@ function setupCam(tab, p, el, cv) {
     inp.oninput = () => { set(+inp.value); out.textContent = fmt(+inp.value); p.dirty = true; };
     inp.setAttribute('aria-label', label); p.syncs.push(sync); sync(); cb.appendChild(w);
   };
-  const resetView = () => { if (film) return; Object.assign(c, { yaw: 0, sy: 0.28, zoom: 1, follow: 0, mx: 0, my: 0 }); p.syncCtrls(); p.dirty = true; };
+  const resetView = () => { if (film) return; resetCam(c, tab); p.syncCtrls(); p.dirty = true; };
   if (FILM[tab.id]) {
     const fb = document.createElement('div'); fb.className = 'lb-film'; fb.textContent = '▶'; fb.title = 'Phim tự động'; fb.setAttribute('aria-label', 'Phim tự động'); fb.setAttribute('role', 'button'); fb.tabIndex = 0;
     fb.onclick = e => { if (e) e.stopPropagation(); if (film) filmStop(false); else { filmStart(tab, p); fb.blur(); } };
@@ -2386,7 +2420,7 @@ function filmStop(done, silent) {
   root.classList.remove('filming');
   if (f.p.filmBtn) { f.p.filmBtn.textContent = '▶'; f.p.filmBtn.title = 'Phim tự động'; f.p.filmBtn.setAttribute('aria-label', 'Phim tự động'); f.p.filmBtn.classList.remove('on'); }
   if (f.p.cap) f.p.cap.style.display = 'none';
-  if (!done) { Object.assign(f.tab.S, f.home); Object.assign(f.p.cam, { yaw: 0, sy: 0.28, zoom: 1, follow: 0, mx: 0, my: 0 }); }
+  if (!done) { Object.assign(f.tab.S, f.home); resetCam(f.p.cam, f.tab); }
   f.tab.prev = Object.assign({}, f.tab.S);
   curPanels.forEach(q => { q.dirty = true; if (q.syncCtrls) q.syncCtrls(); });
   if (done && !silent) say('v', 'Phim đã kết thúc. Hãy tự thử thay đổi các thanh trượt!');
@@ -2473,7 +2507,7 @@ function show(id, panelIdx, patch) {
 function loop(ts) {
   if (!root || root.hidden) { raf = 0; return; }
   const dt = (film && film.paused) ? 0 : Math.min(0.04, (ts - last) / 1000);
-  last = ts; tAcc += dt; TT += dt * TSC;
+  last = ts; tAcc += dt; const SF = cur && cur.S && cur.S.spd != null ? cur.S.spd : 1; TT += dt * TSC * SF;
   if (film && !film.paused) filmTick(dt);
   curPanels.forEach(p => {
     if (!p.ctx || !p.W || !(p.spec.anim || p.dirty)) return;
@@ -2491,7 +2525,7 @@ function loop(ts) {
         ctx.translate(p.W / 2 + cm.mx, p.H / 2 + cm.my); ctx.scale(cm.zoom, cm.zoom); ctx.translate(-gx * p.W, -gy * p.H);
       }
     }
-    try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC); } catch (err) { console.error('[LabB10]', err); }
+    GS = p.S; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB10]', err); }
     CAM = null;
     ctx.restore();
   });

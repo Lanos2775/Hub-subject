@@ -145,9 +145,9 @@ function isoBox(ctx, ox, oy, x, y, z, dx, dy, dz, col, al, strokeCol) {
   const p001 = isoP(ox, oy, x, y, z + dz), p101 = isoP(ox, oy, x + dx, y, z + dz);
   const p011 = isoP(ox, oy, x, y + dy, z + dz), p111 = isoP(ox, oy, x + dx, y + dy, z + dz);
   const a = al == null ? 1 : al, sc = strokeCol || C.sub;
-  polyFill(ctx, [p010, p110, p111, p011], col, a * 0.85, sc, 1);
+  polyFill(ctx, [p010, p110, p111, p011], col, a >= 1 ? 1 : a * 0.85, sc, 1);
   polyFill(ctx, [p010, p110, p111, p011], '#000', a * 0.16);
-  polyFill(ctx, [p110, p100, p101, p111], col, a * 0.85, sc, 1);
+  polyFill(ctx, [p110, p100, p101, p111], col, a >= 1 ? 1 : a * 0.85, sc, 1);
   polyFill(ctx, [p110, p100, p101, p111], '#000', a * 0.34);
   polyFill(ctx, [p001, p101, p111, p011], col, a, sc, 1.1);
 }
@@ -252,11 +252,13 @@ function scene3(p, ctx, dt, tgt0, anchor0, v0) {
       };
       g.ion = (x_, y_, z_, sign, col_, sz) => { const q = P(x_, y_, z_); g.items.push({ d: q[2], fn: () => drawIon(ctx, q[0], q[1], sign, col_, Math.max(3, (sz || 4.2) * Math.pow(S, 0.65))) }); };
       g.fn = (x_, y_, z_, fn) => { const q = P(x_, y_, z_); g.items.push({ d: q[2], fn: () => fn(q) }); };
+      g.base = mkBox(x, y, z, dx, dy, dz, C.card, 1, edge); g.box.al = Math.max(g.box.al, 0.5);
       groups.push(g); return g;
     },
     over(fn) { over.push(fn); },
     flush() {
       groups.sort((a, b) => b.box.mid - a.box.mid).forEach(g => {
+        paint(g.base, false); paint(g.base, true);
         paint(g.box, false); g.subs.forEach(b => paint(b, false));
         g.items.sort((a, b) => b.d - a.d).forEach(it => it.fn());
         g.subs.forEach(b => paint(b, true)); paint(g.box, true);
@@ -1741,6 +1743,7 @@ const say = (kind, text) => {
 };
 const rt = {};
 function queueReact(tab, k) {
+  if (k === 'spd') return;
   if (!tab.log || !tab.log.react) return;
   clearTimeout(rt[k]);
   rt[k] = setTimeout(() => {
@@ -2135,7 +2138,7 @@ function show(id, panelIdx, patch) {
 function loop(ts) {
   if (!root || root.hidden) { raf = 0; return; }
   const dt = (film && film.paused) ? 0 : Math.min(0.04, (ts - last) / 1000);
-  last = ts; tAcc += dt; TT += dt * TSC;
+  last = ts; tAcc += dt; const SF = cur && cur.S && cur.S.spd != null ? cur.S.spd : 1; TT += dt * TSC * SF;
   if (film && !film.paused) filmTick(dt);
   curPanels.forEach(p => {
     if (!p.ctx || !p.W || !(p.spec.anim || p.dirty)) return;
@@ -2150,7 +2153,7 @@ function loop(ts) {
       const gx = 0.5 + (c2.fx - 0.5) * c2.follow, gy = 0.5 + (c2.fy - 0.5) * c2.follow;
       ctx.translate(p.W / 2, p.H / 2); ctx.scale(c2.zoom, c2.zoom); ctx.translate(-gx * p.W, -gy * p.H);
     }
-    try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC); } catch (err) { console.error('[LabB9]', err); }
+    try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB9]', err); }
     ctx.restore();
   });
   raf = requestAnimationFrame(loop);
@@ -2217,5 +2220,16 @@ function markLesson(rootEl) {
 if (document.getElementById('tb-badge') && document.getElementById('tb-badge').textContent === 'Buổi 9') {
   markLesson(document.getElementById('app-content'));
 }
+/* ---------- NÂNG CẤP: phim mở đầu cận cảnh (không xoay/zoom-out ở đầu), thanh Tốc độ ---------- */
+Object.keys(FILM).forEach(id => {
+  FILM[id].forEach(st => { delete st.orbit; if (st.mv == null) st.mv = 0.35; });
+  const f0 = FILM[id][0], v = f0.v || (f0.v = {});
+  if (!(v.zoom > 2.2)) { v.yaw = Math.max(-10, Math.min(18, v.yaw == null ? 12 : v.yaw)); v.pitch = 16; v.zoom = 2.4; v.f = v.f || [0.5, 0.5, 0.5]; }
+  f0.slow = f0.slow || 0.5;
+});
+LABS.forEach(l => {
+  const pn = l.panels[0];
+  if (pn && pn.view3d) { l.S.spd = 0.6; pn.ctrls = (pn.ctrls || []).concat([{ k: 'spd', l: 'Tốc độ', min: 0.1, max: 1.5, step: 0.05, f: v => '×' + v.toFixed(2) }]); }
+});
 window.LabB9 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id), film: (id, at) => { open(id); const p = curPanels.find(q => q.filmBtn); if (p) filmStart(cur, p, at); } };
 })();

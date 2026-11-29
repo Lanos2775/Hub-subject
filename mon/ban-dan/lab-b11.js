@@ -209,7 +209,7 @@ function isoBox(ctx, ox, oy, x, y, z, dx, dy, dz, col, al, strokeCol) {
     if (ry + f[2] * kz <= 0) return;           // mặt quay lưng với người xem
     const pts = f.slice(3).map(q => P(q[0], q[1], q[2]));
     if (f[2] === 1) { polyFill(ctx, pts, col, a, sc, 1.1); return; }
-    polyFill(ctx, pts, col, a * 0.85, sc, 1);
+    polyFill(ctx, pts, col, a >= 1 ? 1 : a * 0.85, sc, 1);
     polyFill(ctx, pts, '#000', a * (0.16 + 0.18 * Math.max(0, rx)));
   });
 }
@@ -233,18 +233,21 @@ function ions3(ctx, ox, oy, x0, y0, w, d, z0, h, sg, col, nx, ny) {
     i3(ctx, ox, oy, x0 + (i + 0.5) * w / nx, y0 + (j + 0.5) * d / ny, z0 + (k + 0.5) * h / nl, sg, col);
 }
 /* bầy hạt chuyển động nhiệt trong hộp đơn vị, pool cố định nmax */
+let GS = { spd: 1, cnt: 1 };
 function swarm(st, key, nmax, t, sp) {
   let s = st[key];
   if (!s) s = st[key] = { t, a: Array.from({ length: nmax }, () => ({ u: Math.random(), v: Math.random(), w: Math.random(), x: gauss(), y: gauss(), z: gauss() })) };
   const dt = clamp(t - s.t, 0, 0.05); s.t = t;
   s.a.forEach(q => {
     if (Math.random() < dt * 3) { q.x = gauss(); q.y = gauss(); q.z = gauss(); }
-    q.u += q.x * sp * dt; q.v += q.y * sp * dt; q.w += q.z * sp * dt;
+    const kk = 1 - Math.exp(-dt * 4);
+    q.vx = q.vx == null ? q.x : q.vx + (q.x - q.vx) * kk; q.vy = q.vy == null ? q.y : q.vy + (q.y - q.vy) * kk; q.vz = q.vz == null ? q.z : q.vz + (q.z - q.vz) * kk;
+    q.u += q.vx * sp * dt; q.v += q.vy * sp * dt; q.w += q.vz * sp * dt;
     if (q.u < 0.04) { q.u = 0.04; q.x = Math.abs(q.x); } else if (q.u > 0.96) { q.u = 0.96; q.x = -Math.abs(q.x); }
     if (q.v < 0.04) { q.v = 0.04; q.y = Math.abs(q.y); } else if (q.v > 0.96) { q.v = 0.96; q.y = -Math.abs(q.y); }
     if (q.w < 0.04) { q.w = 0.04; q.z = Math.abs(q.z); } else if (q.w > 0.96) { q.w = 0.96; q.z = -Math.abs(q.z); }
   });
-  return s.a;
+  return s.a.slice(0, Math.max(2, Math.ceil(s.a.length * (GS.cnt == null ? 1 : GS.cnt))));
 }
 /* điện tích cổng: n×m dấu trên mặt trên của cổng */
 function gateQ3(ctx, ox, oy, x0, y0, w, d, z, sg, col, nx, ny) {
@@ -462,6 +465,7 @@ LABS.push({
 
         isoBox(ctx, ox, oy, -14, -12, -16, bw + 28, bd + 24, 16, C.sub, 0.85, C.ink);
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
 
         const padW = bw * 0.62, padD = bd * 0.62, padX = (bw - padW) / 2, padY = (bd - padD) / 2;
         if (st.dep3d > 2) isoBox(ctx, ox, oy, padX, padY, subH - st.dep3d, padW, padD, st.dep3d, ionCol, 0.34, ionCol);
@@ -633,6 +637,7 @@ LABS.push({
         const maxD = siH * 0.68, curD = maxD * clamp(xd / xdT, 0, 1);
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
         const zFloor = siH - maxD;
         const flPts = [isoP(ox, oy, 0, 0, zFloor), isoP(ox, oy, bw, 0, zFloor), isoP(ox, oy, bw, bd, zFloor), isoP(ox, oy, 0, bd, zFloor)];
         polyFill(ctx, flPts, C.err, 0.16, C.err, 1.8);
@@ -759,6 +764,7 @@ LABS.push({
         const ox = W * 0.25, oy = H * 0.78;
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH * 0.42, bw, bd, subH * 0.58, C.c5, 0.16, C.c5);
         if (!isEnh) isoBox(ctx, ox, oy, 0, 0, subH - 9, bw, bd, 9, C.c2, 0.76, C.c2);
         isoBox(ctx, ox, oy, 0, 0, subH, bw, bd, oxH, C.c1, 0.28, C.c1);
@@ -878,6 +884,7 @@ LABS.push({
         const ox = W * 0.21, oy = H * 0.72;
         isoBox(ctx, ox, oy, -14, -12, -16, bw + 28, bd + 24, 16, C.c3, 0.45, C.sub);
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
         if (curSt.mode === 'dep') {
           const dH = siH * clamp(curSt.xd / m.xdT, 0.16, 0.74);
           isoBox(ctx, ox, oy, bw * 0.18, bd * 0.18, siH - dH, bw * 0.64, bd * 0.64, dH, C.c5, 0.40, C.c5);
@@ -1000,6 +1007,7 @@ LABS.push({
         const bw = Math.min(250, W * 0.38), bd = Math.min(140, H * 0.36), siH = Math.min(110, H * 0.32), mx = midX - bw * 0.36;
 
         isoBox(ctx, mx, my, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, mx, my, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
         const depH = siH * 0.56 + gateSig * 9 * (1 - follow);
         isoBox(ctx, mx, my, 0, 0, siH - depH, bw, bd, depH, C.c5, 0.34, (1 - follow) > 0.4 ? C.err : C.c5);
         isoBox(ctx, mx, my, 0, 0, siH - 8, bw, bd, 8, C.c2, clamp(0.45 + gateSig * 0.35 * follow, 0.2, 0.96), C.c2);
@@ -1114,6 +1122,7 @@ LABS.push({
         const sdW = bw * 0.22, chW = bw - sdW * 2, sdH = subH * 0.44;
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.38, C.c2);
         isoBox(ctx, ox, oy, bw - sdW, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.38, C.c2);
 
@@ -1389,6 +1398,7 @@ LABS.push({
         const sdW = bw * 0.28, ovPx = clamp(S.Cgdp * 1.2, 0, 24);
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH - 28, sdW, bd, 28, C.c2, 0.36, C.c2);
         isoBox(ctx, ox, oy, bw - sdW, 0, subH - 28, sdW, bd, 28, C.c2, 0.36, C.c2);
         isoBox(ctx, ox, oy, sdW - ovPx, 0, subH, bw - sdW * 2 + ovPx * 2, bd, 10, C.c1, 0.28, C.g);
@@ -1627,6 +1637,7 @@ LABS.push({
         const eatPx = chW * (dL / S.L);
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
         isoBox(ctx, ox, oy, 0, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.36, C.c2);
         isoBox(ctx, ox, oy, bw - sdW, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.36, C.c2);
         isoBox(ctx, ox, oy, bw - sdW - eatPx, 0, subH - sdH - 14, sdW + eatPx, bd, sdH + 14, C.err, 0.30, C.err);
@@ -1750,6 +1761,7 @@ LABS.push({
         const ox = W * 0.22, oy = H * 0.78;
 
         isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, 38, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, 38, C.c4, 0.42, C.sub);
 
         if (arch === 'planar') {
           isoBox(ctx, ox, oy, 0, 0, 14, 66, bd, 24, C.c2, 0.38, C.c2);
@@ -2049,6 +2061,28 @@ LD.velsat = {
 };
 LABS.forEach(l => { l.log = LD[l.id]; });
 
+
+/* ---------- NÂNG CẤP: cận cảnh vùng cốt lõi ngay từ đầu, zoom ra ở bước cuối; thanh Tốc độ / Số hạt ---------- */
+const CORE = {"mos": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "inv": {"zoom": 1.9, "f": [0.5, 0.5, 0.85]}, "vt": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "moscv": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "cvfreq": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "pinch": {"zoom": 2.1, "f": [0.5, 0.5, 0.9]}, "miller": {"zoom": 2.1, "f": [0.5, 0.5, 0.9]}, "clm": {"zoom": 2.1, "f": [0.55, 0.5, 0.9]}, "velsat": {"zoom": 2.1, "f": [0.5, 0.5, 0.8]}};
+Object.keys(FILM).forEach(id => {
+  const c = CORE[id]; if (!c) return;
+  FILM[id].forEach(st => {
+    delete st.orbit; const v = st.v || (st.v = {});
+    if (v.yaw != null) v.yaw = Math.max(-8, Math.min(8, v.yaw));
+    v.zoom = Math.max(v.zoom || 1, c.zoom);
+    if (v.f === undefined) v.f = c.f;
+    if (st.mv == null) st.mv = 0.35;
+  });
+});
+LABS.forEach(l => {
+  const c = CORE[l.id]; if (c) l.view0 = { zoom: c.zoom, f: c.f };
+  if (!NOCAM.has(l.id)) {
+    l.S.spd = 0.6; l.S.cnt = 0.6;
+    l.panels[0].ctrls = (l.panels[0].ctrls || []).concat([
+      { k: 'spd', l: 'Tốc độ', min: 0.1, max: 1.5, step: 0.05, f: v => '×' + v.toFixed(2) },
+      { k: 'cnt', l: 'Số hạt', min: 0.1, max: 1, step: 0.05, f: v => Math.round(v * 100) + '%' }]);
+  }
+});
 /* ==========================================================================
    KHUNG POPUP (#lab11 — đồng bộ 100% phong cách & biến màu CSS của lab-b7.js)
    ========================================================================== */
@@ -2162,6 +2196,7 @@ const say = (kind, text) => {
 };
 const rt = {};
 function queueReact(tab, k) {
+  if (k === 'spd' || k === 'cnt') return;
   if (!tab.log || !tab.log.react) return;
   clearTimeout(rt[k]);
   rt[k] = setTimeout(() => {
@@ -2240,8 +2275,9 @@ const D2R = Math.PI / 180;
 const tiltOf = sy => (sy - 0.06) / 0.79 * 90;
 const syOf = tilt => 0.06 + clamp(tilt, 0, 90) / 90 * 0.79;
 
+function resetCam(c, tab) { const v = tab.view0 || { zoom: 1 }; Object.assign(c, { yaw: 0, sy: 0.28, zoom: v.zoom, follow: v.f ? 1 : 0, mx: 0, my: 0 }); if (v.f) { c.fx = v.f[0]; c.fy = v.f[1]; c.fz = v.f[2]; } }
 function setupCam(tab, p, el, cv) {
-  const three = THREE.has(tab.id), c = p.cam = newCam();
+  const three = THREE.has(tab.id), c = p.cam = newCam(); resetCam(c, tab);
   p.three = three;
   const still = NOCAM.has(tab.id);
   if (!still) cv.classList.add('cam');
@@ -2256,7 +2292,7 @@ function setupCam(tab, p, el, cv) {
     inp.oninput = () => { set(+inp.value); out.textContent = fmt(+inp.value); p.dirty = true; };
     inp.setAttribute('aria-label', label); p.syncs.push(sync); sync(); cb.appendChild(w);
   };
-  const resetView = () => { if (film) return; Object.assign(c, { yaw: 0, sy: 0.28, zoom: 1, follow: 0, mx: 0, my: 0 }); p.syncCtrls(); p.dirty = true; };
+  const resetView = () => { if (film) return; resetCam(c, tab); p.syncCtrls(); p.dirty = true; };
   if (FILM[tab.id]) {
     const fb = document.createElement('div'); fb.className = 'lb-film'; fb.textContent = '▶'; fb.title = 'Phim tự động'; fb.setAttribute('aria-label', 'Phim tự động'); fb.setAttribute('role', 'button'); fb.tabIndex = 0;
     fb.onclick = e => { if (e) e.stopPropagation(); if (film) filmStop(false); else { filmStart(tab, p); fb.blur(); } };
@@ -2359,7 +2395,7 @@ function filmStop(done, silent) {
   root.classList.remove('filming');
   if (f.p.filmBtn) { f.p.filmBtn.textContent = '▶'; f.p.filmBtn.title = 'Phim tự động'; f.p.filmBtn.setAttribute('aria-label', 'Phim tự động'); f.p.filmBtn.classList.remove('on'); }
   if (f.p.cap) f.p.cap.style.display = 'none';
-  if (!done) { Object.assign(f.tab.S, f.home); Object.assign(f.p.cam, { yaw: 0, sy: 0.28, zoom: 1, follow: 0, mx: 0, my: 0 }); }
+  if (!done) { Object.assign(f.tab.S, f.home); resetCam(f.p.cam, f.tab); }
   f.tab.prev = Object.assign({}, f.tab.S);
   curPanels.forEach(q => { q.dirty = true; if (q.syncCtrls) q.syncCtrls(); });
   if (done && !silent) say('v', 'Phim đã kết thúc. Hãy tự thử thay đổi các thanh trượt!');
@@ -2447,7 +2483,7 @@ function show(id, panelIdx, patch) {
 function loop(ts) {
   if (!root || root.hidden) { raf = 0; return; }
   const dt = (film && film.paused) ? 0 : Math.min(0.04, (ts - last) / 1000);
-  last = ts; tAcc += dt; TT += dt * TSC;
+  last = ts; tAcc += dt; const SF = cur && cur.S && cur.S.spd != null ? cur.S.spd : 1; TT += dt * TSC * SF;
   if (film && !film.paused) filmTick(dt);
   curPanels.forEach(p => {
     if (!p.ctx || !p.W || !(p.spec.anim || p.dirty)) return;
@@ -2459,7 +2495,7 @@ function loop(ts) {
     ctx.save();
     const cm = p.cam;
     if (cm && p.three) { CAM = cm; beginCam(cm, p.W, p.H); }
-    try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC); } catch (err) { console.error('[LabB11]', err); }
+    GS = p.S; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB11]', err); }
     CAM = null;
     ctx.restore();
   });
