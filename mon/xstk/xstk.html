@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Lexend+Deca&family=Roboto+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Lexend+Deca&family=Oi&family=Roboto+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <script>
 window.MathJax = {
   tex: {
@@ -21,6 +21,7 @@ window.MathJax = {
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <link rel="stylesheet" href="xstk.css">
+<link rel="stylesheet" href="quiz.css">
 </head>
 <body>
 
@@ -31,6 +32,7 @@ window.MathJax = {
   </button>
   <span id="tb-badge" class="tb-badge">Tuần</span>
   <span id="tb-title" class="tb-title"></span>
+  <button id="tb-quiz" class="tb-b" type="button" aria-pressed="false" aria-label="Quizz ôn tập (Q)" title="Quizz ôn tập (Q)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg></button>
   <button id="tb-video" class="tb-b" type="button" aria-pressed="false" aria-label="Bài giảng video (V)" title="Bài giảng video (V)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><polygon points="6.5 5.5 10.5 8 6.5 10.5" fill="currentColor"/></svg></button>
   <span class="tb-sp"></span>
   <div class="tb-r">
@@ -494,14 +496,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 1 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 1 (W01-CH01 — Phân biệt Tổng quát hóa vs. Dự đoán):</div>
-    <p>Một thành phố muốn nắm tình hình kết nối Internet của các hộ dân. Nhóm A khảo sát ngẫu nhiên 400 hộ để ước tính tỉ lệ hộ có Internet trên toàn thành phố. Nhóm B dùng đặc điểm của 400 hộ đã khảo sát để đoán xem <b>một hộ mới cụ thể vừa dọn đến</b> ngay lúc này có Internet hay không. Cả hai nhóm đều nói về điều chưa quan sát. Phân loại đúng nhất là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa đúng! Nhóm B chỉ đoán tình trạng của 1 hộ cụ thể chứ không ước tính tỉ lệ cả thành phố.')">A. Cả hai nhóm đều đưa ra khẳng định Tổng quát hóa.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Nhóm A ước lượng đặc trưng của cả tổng thể (Tổng quát hóa); Nhóm B đoán giá trị chưa biết của 1 đơn vị cụ thể (Dự đoán).')">B. Nhóm A là Tổng quát hóa; Nhóm B là Dự đoán.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa đúng! Nhóm B đoán trạng thái hiện tại nhưng vẫn là Dự đoán — dự đoán không bắt buộc phải về tương lai.')">C. Nhóm A là Tổng quát hóa; Nhóm B là Tóm tắt vì hộ đó đang tồn tại ở hiện tại.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa đúng! Không nhóm nào chủ động lắp đặt hay can thiệp Internet nên không phải Nhân quả.')">D. Nhóm A là Tóm tắt; Nhóm B là Khẳng định nhân quả.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:0"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q1-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -516,18 +511,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 2 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 2 (W01-Q02 &amp; Bẫy từ khóa — Phân loại 4 khẳng định):</div>
-    <p>Xét 4 phát biểu sau từ bộ dữ liệu máy chủ gồm <code>temperature_c</code>, <code>latency_ms</code>, <code>load</code>:<br>
-    (1) <i>"Trong log tuần này, các thời điểm nhiệt độ cao thường đi kèm độ trễ cao hơn."</i><br>
-    (2) <i>"Nếu chủ động tăng nhiệt độ phòng máy thêm 5°C, độ trễ sẽ tăng."</i><br>
-    (3) <i>"Biết nhiệt độ và tải hiện tại, ta đoán độ trễ lần chạy kế tiếp là 42 ms."</i><br>
-    Thứ tự loại khẳng định chuẩn xác của (1), (2), (3) là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở (1)! &quot;Mối liên hệ&quot; không phải loại khẳng định thứ 5; vì chỉ nói trong log tuần này nên (1) là Tóm tắt.')">A. (1) Mối liên hệ; (2) Nhân quả; (3) Dự đoán.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! (1) Tóm tắt (mô tả mối liên hệ trong log đang có); (2) Nhân quả (chủ động tăng nhiệt độ); (3) Dự đoán (đoán 1 lần chạy cụ thể).')">B. (1) Tóm tắt; (2) Khẳng định nhân quả; (3) Dự đoán.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở (2)! Cụm &quot;chủ động tăng... sẽ tăng&quot; là can thiệp làm thay đổi kết quả (Nhân quả), không phải Dự đoán.')">C. (1) Tóm tắt; (2) Dự đoán; (3) Tổng quát hóa.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở (1)! Câu (1) giới hạn rõ &quot;Trong log tuần này&quot; nên không phải Tổng quát hóa.')">D. (1) Tổng quát hóa; (2) Khẳng định nhân quả; (3) Dự đoán.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:1"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q2-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -542,16 +526,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 3 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 3 (W01-EX01 &amp; W01-PY01 — Bẫy <code>dtype</code> và tên cột):</div>
-    <p>Trong pandas, khi đọc bảng <code>email50</code> (mỗi hàng 1 thư điện tử) và một bảng khảo sát sinh viên, ta thấy:<br>
-    <code>spam</code> (giá trị 0/1) có dtype <code>int64</code>; <code>image</code> (số ảnh đính kèm: 0.0, 2.0) có dtype <code>float64</code>; <code>number</code> (giá trị <code>none</code>, <code>small</code>, <code>big</code>) có dtype <code>str</code>; <code>ma_sinh_vien</code> (24001234...) có dtype <code>int64</code>.<br>
-    Phân loại thống kê ĐÚNG lần lượt cho <code>spam</code>, <code>image</code>, <code>number</code>, <code>ma_sinh_vien</code> là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy dtype! Cột image lưu float64 chỉ do định dạng file, bản chất là số ảnh đếm được (0, 1, 2...) nên là Rời rạc; spam 0/1 là mã hóa Danh nghĩa.')">A. Số rời rạc; Số liên tục; Phân loại danh nghĩa; Số rời rạc.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chú ý number! Giá trị none, small, big có thứ tự tự nhiên nên là Thứ bậc, không phải Danh nghĩa.')">B. Phân loại danh nghĩa; Số rời rạc; Phân loại danh nghĩa; Phân loại danh nghĩa.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Tuyệt vời! Bạn đã vượt qua cả 4 bẫy dtype và tên cột!')">C. Phân loại danh nghĩa; Số rời rạc; Phân loại thứ bậc; Phân loại danh nghĩa.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở ma_sinh_vien! Mã sinh viên không có thứ tự hơn kém hay phép cộng trừ có nghĩa.')">D. Phân loại danh nghĩa; Số liên tục; Phân loại thứ bậc; Phân loại thứ bậc.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:2"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q3-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -571,14 +546,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 4 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 4 (W01-IMS02 &amp; W01-CH03 — Đơn vị quan sát):</div>
-    <p>Phòng đào tạo xuất bảng điểm <code>(sinh_vien, hoc_phan, hoc_ky, diem)</code> gồm 1.200 hàng, trong đó sinh viên An học 4 học phần ở học kỳ <code>2026A</code>. Nhận định nào sau đây <b>SAI</b>?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhận định này ĐÚNG: An xuất hiện 4 lần nên mỗi hàng là một lượt sinh viên–học phần–học kỳ.')">A. Đơn vị quan sát của bảng là một lượt <i>sinh viên – học phần – học kỳ</i>.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Đây là nhận định SAI: nếu ghép birth_year vào bảng này, năm sinh của An bị lặp 4 lần, làm lệch trung bình nếu tính trực tiếp trên cột.')">B. Nếu ghép thêm cột <code>birth_year</code> vào bảng này rồi tính <code>mean()</code>, ta vẫn thu được năm sinh trung bình đúng của các sinh viên.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhận định này ĐÚNG: 1.200 hàng chỉ là số lượt đăng ký môn, không phải 1.200 sinh viên.')">C. <code>shape = (1200, 4)</code> chưa đủ để kết luận có 1.200 sinh viên khác nhau.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhận định này ĐÚNG: mỗi ô chỉ được chứa một giá trị duy nhất.')">D. Không nên gộp điểm của nhiều môn vào chung một ô để ép mỗi sinh viên còn 1 dòng.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:3"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q4-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -593,14 +561,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 5 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 5 (W01-R03 — Gộp dữ liệu đổi nghĩa trung bình):</div>
-    <p>Bảng log ghi độ trễ của 5 máy chủ: <code>S1</code> (20 ms), <code>S2</code> (22 ms) mỗi máy được đo <b>1.000 lần</b>; <code>S3</code> (60 ms), <code>S4</code> (65 ms), <code>S5</code> (70 ms) mỗi máy được đo <b>100 lần</b>. So sánh <i>trung bình trên mọi lần đo gốc</i> ($\bar{x}_{\text{all}}$) và <i>trung bình của các trung bình máy chủ</i> ($\bar{x}_{\text{srv}}$):</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa đúng! Chỉ bằng nhau khi mọi máy có cùng số lần đo (hoặc cùng mức trễ).')">A. Hai giá trị luôn bằng nhau vì cùng tính từ một dữ liệu gốc.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Hai máy nhanh S1, S2 chiếm 2.000/2.300 lần đo nên kéo $\\bar{x}_{\\text{all}}$ xuống ~27.3 ms, trong khi $\\bar{x}_{\\text{srv}}$ chia đều cho 5 máy (~47.4 ms).')">B. $\bar{x}_{\text{all}} \approx 27{,}3\text{ ms} &lt; \bar{x}_{\text{srv}} \approx 47{,}4\text{ ms}$, và mỗi số trả lời một câu hỏi khác nhau.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Ngược dấu! S1 và S2 là máy nhanh (trễ nhỏ) lại được đo nhiều gấp 10 lần nên kéo trung bình mọi lần đo XUỐNG.')">C. $\bar{x}_{\text{all}} &gt; \bar{x}_{\text{srv}}$ vì các máy đo nhiều lần làm tăng độ trễ tổng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa đúng! Không có con số nào sai — chỉ là đơn vị quan sát đã đổi từ lần đo sang máy chủ.')">D. Chỉ có $\bar{x}_{\text{all}}$ là đúng, còn $\bar{x}_{\text{srv}}$ là sai toán học.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:4"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q5-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -617,14 +578,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 6 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 6 (W01-CH06 — Phép đo lặp và cỡ mẫu $n$):</div>
-    <p>Một nghiên cứu so sánh nhiệt độ hoạt động giữa thiết bị loại A (50 chiếc) và loại B (50 chiếc). Mỗi chiếc được gắn cảm biến đo 1.000 lần, tạo thành bảng 100.000 hàng. Để đánh giá sai số chuẩn khi so sánh loại A với loại B, khẳng định nào đúng?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy cỡ mẫu! 100.000 là số lần đo, không phải 100.000 thiết bị độc lập.')">A. Độ tin cậy của so sánh tăng như thể có $n = 100.000$ thiết bị độc lập.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Các lần đo của cùng 1 thiết bị phụ thuộc vào nền nhiệt riêng của nó, nên số đơn vị độc lập chỉ là 100 thiết bị.')">B. Số đơn vị độc lập cho câu hỏi so sánh hai loại thiết bị chỉ là 100 chiếc; đo lặp 1.000 lần chỉ giảm nhiễu phép đo từng chiếc chứ không tạo thêm thiết bị mới.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa đúng! Dữ liệu 100.000 hàng vẫn rất có ích để theo dõi dao động theo thời gian của từng thiết bị, không phải vô dụng.')">C. Dữ liệu 100.000 hàng hoàn toàn vô dụng vì vi phạm giả định độc lập.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Tăng số lần đo mỗi chiếc lên 10.000 lần cũng không thay thế được việc tăng số lượng thiết bị độc lập.')">D. Chỉ cần đo mỗi chiếc 10.000 lần thì chênh lệch giữa hai loại giống hệt nhau sẽ về sát 0 tuyệt đối.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:5"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q6-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -639,14 +593,7 @@ loan_typed["grade"] = pd.Categorical(
   <!-- Câu 7 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 7 (W01-R02 — Biến gây nhiễu ẩn trong dữ liệu quan sát):</div>
-    <p>Trong bộ dữ liệu quan sát 600 sinh viên, đồ thị điểm cho thấy sinh viên có số giờ tự học <code>gio_hoc</code> càng cao thì <code>gpa</code> càng cao. Vì sao không được kết luận <i>"Nếu bắt một sinh viên học thêm 1 giờ/tuần, GPA của bạn ấy sẽ tăng lên"</i>?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không phải do cỡ mẫu! Dù tăng lên 60.000 sinh viên quan sát thì vấn đề nhiễu ẩn vẫn còn nguyên.')">A. Vì cỡ mẫu $n = 600$ vẫn quá nhỏ để kết luận nhân quả.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Vì không có can thiệp ngẫu nhiên, các biến ẩn như động lực hay năng lực nền có thể cùng lúc làm tăng cả giờ học lẫn GPA.')">B. Vì đây là dữ liệu quan sát, có thể tồn tại biến nhiễu ẩn (như động lực, năng lực nền) cùng tác động tới cả giờ học và GPA.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Cả hai biến đều là biến số hợp lệ để xét mối liên hệ.')">C. Vì <code>gio_hoc</code> là biến rời rạc còn <code>gpa</code> là biến liên tục nên không liên hệ được.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Dự đoán khác hoàn toàn với nhân quả.')">D. Vì đó là khẳng định dự đoán chứ không phải khẳng định nhân quả.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="1:6"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w1-q7-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -989,14 +936,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 1 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 1 (W02-CH01 — Chọn mẫu số bảng liên hợp):</div>
-    <p>Một đợt kiểm thử ghi nhận bảng lỗi: Loại A có 72 Không lỗi, 18 Lỗi tạm thời, 10 Lỗi nghiêm trọng (Tổng 100); Loại B có 150 Không lỗi, 30 Lỗi tạm thời, 20 Lỗi nghiêm trọng (Tổng 200). Tổng cộng 300 thiết bị và 30 Lỗi nghiêm trọng. Một kỹ sư nói: <i>"B nguy hiểm gấp đôi A vì có 20 lỗi nghiêm trọng so với 10."</i> Kết luận và hai tỉ lệ (1) <i>trong số mọi lỗi nghiêm trọng, bao nhiêu phần thuộc loại A?</i> và (2) <i>tỉ lệ lỗi nghiêm trọng trong mỗi loại</i> lần lượt là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Phải so tỉ lệ trong từng loại thiết bị: A có 10/100 = 10%, B có 20/200 = 10%, bằng nhau chứ không phải gấp đôi.')">A. Kỹ sư đúng; (1) 10%; (2) A = 10%, B = 20%.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! (1) Mẫu số là 30 lỗi nghiêm trọng -> 10/30 ≈ 33.3%; (2) A: 10/100 = 10%, B: 20/200 = 10% nên B KHÔNG gấp đôi A!')">B. Kỹ sư sai (so số đếm thô); (1) 33,3%; (2) A = 10%, B = 10%.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhầm mẫu số ở câu (1)! 10/300 = 3.3% là tỉ lệ vừa A vừa lỗi nghiêm trọng trên TOÀN BỘ 300 thiết bị, không phải trong số lỗi nghiêm trọng.')">C. Kỹ sư sai; (1) 3,3%; (2) A = 10%, B = 10%.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở (1) và (2): mẫu số của &quot;trong số mọi lỗi nghiêm trọng&quot; là 30, không phải 100.')">D. Kỹ sư sai; (1) 10%; (2) A = 33,3%, B = 66,7%.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:0"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q1-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1015,14 +955,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 2 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 2 (W02-PY01 &amp; W02-CASE01 — Đọc <code>pd.crosstab</code>):</div>
-    <p>Với bảng <code>penguins</code> (Adelie 146 con: Biscoe 44, Dream 55, Torgersen 47; tổng đảo Dream có 123 con; toàn mẫu có 333 con), lệnh <code>pd.crosstab(penguins["species"], penguins["island"], normalize="index")</code> tại ô <code>(Adelie, Dream)</code> trả về giá trị nào và mang ý nghĩa gì?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đó là normalize=&quot;columns&quot; (55/123 ≈ 44.7%) — trong số chim trên đảo Dream!')">A. $55/123 \approx 0{,}447$: trong số chim ở đảo Dream, 44,7% là Adelie.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! normalize=&quot;index&quot; chia theo từng hàng (tổng hàng Adelie = 146), nên mỗi hàng cộng lại bằng 1.')">B. $55/146 \approx 0{,}377$: trong số chim Adelie, 37,7% sống ở đảo Dream.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đó là normalize=&quot;all&quot; (55/333 ≈ 16.5%) — chia cho tổng chung.')">C. $55/333 \approx 0{,}165$: trong toàn mẫu, 16,5% là Adelie ở Dream.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! normalize=&quot;index&quot; quy ước mỗi hàng (không phải cột) cộng lại bằng 1.')">D. $55/146 \approx 0{,}377$: mỗi cột trong bảng cộng lại bằng 1.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:1"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q2-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1037,14 +970,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 3 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 3 (Thang mật độ Histogram &amp; Phân loại đồ thị):</div>
-    <p>Trong một histogram vẽ theo <b>thang mật độ</b>, khoảng thứ nhất có độ rộng $w_1 = 2$ chứa $40\%$ số quan sát; khoảng thứ hai có độ rộng $w_2 = 0{,}5$ chứa $10\%$ số quan sát. So sánh chiều cao hai cột trên đồ thị mật độ:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đó là khi vẽ theo tỉ lệ (tần suất tương đối), không phải thang mật độ!')">A. Cột 1 cao gấp 4 lần cột 2 ($0{,}4$ so với $0{,}1$).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Mật độ = q / w: cột 1 cao 0.4/2 = 0.2, cột 2 cao 0.1/0.5 = 0.2 — hai vùng dày đặc ngang nhau!')">B. Hai cột cao bằng nhau (cùng bằng $0{,}2$).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Tính lại nhé: 0.4 / 2 = 0.2 và 0.1 / 0.5 = 0.2.')">C. Cột 2 cao gấp đôi cột 1.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Ở thang mật độ, chiều cao hoàn toàn có thể lớn hơn 1 khi khoảng rất hẹp.')">D. Không thể vẽ vì mật độ không bao giờ được vượt quá $1$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:2"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q3-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1059,14 +985,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 4 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 4 (W02-WP02 &amp; Lỗi nhập liệu — Hàm $L(c)$ và đổi 1 quan sát):</div>
-    <p>Một lớp có 40 sinh viên với điểm trung bình đúng là $6{,}5$. Khi nhập liệu, điểm của một bạn bị gõ nhầm thành $85$ thay vì $8{,}5$. Hỏi trung bình tính từ dữ liệu nhập nhầm bằng bao nhiêu? Và giá trị $c$ nào làm nhỏ nhất tổng bình phương sai lệch $\sum_{i=1}^{40}(x_i - c)^2$ trên dữ liệu đúng?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Kiểm tra phép chia: $\\Delta = 85 - 8.5 = 76.5$, trung bình lệch $\\Delta / 40 \\approx 1.9125$, cộng vào 6.5 phải ra ~8.41!')">A. Trung bình sai $\approx 8{,}63$; $c$ tối ưu $= \mathrm{Med}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $\\Delta / n = 76.5 / 40 \\approx 1.91$ nên TB mới $\\approx 8.41$; hàm tổng bình phương $L(c)$ luôn đạt cực tiểu tại $c = \\bar{x} = 6.5$.')">B. Trung bình sai $\approx 8{,}41$; $c$ tối ưu $= 6{,}5$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở $c$ tối ưu! Trung vị tối ưu tổng trị tuyệt đối $A(c) = \\sum|x_i-c|$, còn Trung bình mới tối ưu $L(c) = \\sum(x_i-c)^2$.')">C. Trung bình sai $\approx 8{,}41$; $c$ tối ưu luôn là Trung vị.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Tính lại $\\Delta = 85 - 8.5 = 76.5$, không phải $85$!')">D. Trung bình sai $\approx 8{,}62$; $c$ tối ưu $= 6{,}5$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:3"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q4-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1081,14 +1000,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 5 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 5 (W02-EX10 — Bài thi bù: tính lại Mean và dự đoán hướng đổi SD):</div>
-    <p>Lớp có 25 sinh viên; 24 bạn thi cùng ngày đạt trung bình $74$ và độ lệch chuẩn mẫu $s = 8{,}9$. Bạn thứ 25 thi bù đạt $64$ điểm. Trung bình mới và nhận xét về độ lệch chuẩn mới (sau khi thêm bạn thứ 25) là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '64 thấp hơn trung bình 74 nên TB mới phải giảm xuống, và 64 cách 74 tới 10 điểm (> SD = 8.9) nên làm độ phân tán TĂNG nhẹ!')">A. $\bar{x}_{\text{mới}} = 73{,}6$; SD mới giảm nhẹ vì thêm dữ liệu.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $\\bar{x}_{\\text{mới}} = (24\\cdot 74 + 64)/25 = 73.6$; vì 64 cách tâm ~10 điểm (lớn hơn SD 8.9) nên SD tăng nhẹ lên $\\approx 8.94$.')">B. $\bar{x}_{\text{mới}} = 73{,}6$; SD mới tăng nhẹ (từ $8{,}9$ lên $\approx 8{,}94$).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Tính lại trọng số: không phải $(74+64)/2 = 69$, mà 24 bạn chia với 1 bạn tổng là 25!')">C. $\bar{x}_{\text{mới}} = 69{,}0$; SD mới tăng mạnh.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! 64 cách 74 tới 10 điểm (> 8.9) nên điểm này kéo độ phân tán lên.')">D. $\bar{x}_{\text{mới}} = 73{,}6$; SD mới giữ nguyên $8{,}9$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:4"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q5-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1103,14 +1015,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 6 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 6 (W02-EX11 — Boxplot &amp; Đầu râu $1{,}5\,\mathrm{IQR}$):</div>
-    <p>Cho 20 điểm thi đã sắp tăng dần: <code>57, 66, 69, 71, 72, 73, 74, 77, 78, 78, 79, 79, 81, 81, 82, 83, 83, 88, 89, 94</code>. Tóm tắt 5 số theo quy ước chia đôi là: $\min = 57$, $Q_1 = 72{,}5$, $\mathrm{Med} = 78{,}5$, $Q_3 = 82{,}5$, $\max = 94$. Trên Boxplot theo quy tắc $1{,}5\,\mathrm{IQR}$, râu dưới dừng ở điểm nào và có bao nhiêu ngoại lai?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy đầu râu! Ngưỡng dưới = $72.5 - 1.5 \\times 10 = 57.5$. Vì $57 < 57.5$, 57 bị loại ra làm chấm ngoại lai nên râu dưới KHÔNG dừng ở 57!')">A. Râu dưới dừng ở 57; không có ngoại lai.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! IQR = 10 -> Ngưỡng dưới 57.5, ngưỡng trên 97.5. Vậy 57 là ngoại lai tiềm năng duy nhất và râu dưới dừng ở 66!')">B. Râu dưới dừng ở 66; có 1 ngoại lai tiềm năng là 57.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Râu dưới dừng ở quan sát thực tế nhỏ nhất còn trong ngưỡng (là 66), không dừng ở số 57.5 (vốn không có trong dữ liệu).')">C. Râu dưới dừng ở 57,5; có 1 ngoại lai là 57.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Kiểm tra ngưỡng trên: $82.5 + 1.5 \\times 10 = 97.5 > 94$, nên 94 KHÔNG phải ngoại lai.')">D. Râu dưới dừng ở 66; có 2 ngoại lai là 57 và 94.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:5"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q6-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1125,14 +1030,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 7 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 7 (W02-CH05 — Phép biến đổi tuyến tính với hệ số âm $a &lt; 0$):</div>
-    <p>Một biến $X$ có $\bar{x} = 10$, $\mathrm{Med}(X) = 9$, $s_X = 3$, $\mathrm{IQR}_X = 4$. Xét biến $Y = -2X + 100$. Các đại lượng $(\bar{y},\; \mathrm{Med}(Y),\; s_Y,\; \mathrm{IQR}_Y)$ lần lượt là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Độ lệch chuẩn $s_Y$ và $\\mathrm{IQR}_Y$ không thể âm (phải nhân $|a| = 2$) và không cộng $+100$!')">A. $(80,\; 82,\; -6,\; -8)$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai ở SD và IQR! Tịnh tiến $+100$ không làm thay đổi độ phân tán.')">B. $(80,\; 82,\; 106,\; 108)$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $\\bar{y} = -2(10)+100 = 80$, $\\mathrm{Med}(Y) = -2(9)+100 = 82$, $s_Y = |-2|\\cdot 3 = 6$, $\\mathrm{IQR}_Y = |-2|\\cdot 4 = 8$.')">C. $(80,\; 82,\; 6,\; 8)$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhớ kiểm tra trung vị: khi $a=-2 < 0$, thứ tự đảo ngược nhưng giá trị đứng giữa vẫn biến đổi thành $-2(9)+100 = 82$.')">D. $(80,\; 18,\; 6,\; 8)$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="2:6"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w2-q7-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1431,16 +1329,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 1 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 1 (W03-EX02 &amp; Lỗi Plotnine — Ánh xạ vs. Thiết lập):</div>
-    <p>Một sinh viên muốn vẽ biểu đồ phân tán <code>bill_length_mm</code> theo <code>bill_depth_mm</code> với <b>tất cả điểm đều có màu xanh dương</b>, nhưng lại gõ nhầm:<br>
-    <code>p9.ggplot(penguins, p9.aes("bill_length_mm", "bill_depth_mm", color="blue")) + p9.geom_point()</code><br>
-    Nhận xét nào đúng về bản chất Ngữ pháp đồ họa của dòng code này?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Trong aes(), &quot;blue&quot; không được hiểu là màu thiết lập cố định.')">A. Hợp lệ: mọi điểm sẽ được tô màu xanh dương và không có chú giải.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Vì nằm trong aes(), thư viện hiểu &quot;blue&quot; là 1 biến hằng có 1 mức tên &quot;blue&quot;, tô màu mặc định kèm chú giải &quot;blue&quot;!')">B. Nhầm ánh xạ với thiết lập: phải đưa <code>color="blue"</code> ra ngoài <code>aes()</code> vào trong <code>p9.geom_point(color="blue")</code>.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Cú pháp trên vẫn chạy chứ không báo lỗi tên biến ngay nếu hiểu như biến hằng.')">C. Phải đổi tên cột <code>species</code> thành <code>blue</code> trong DataFrame mới vẽ được.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! alpha chỉ chỉnh độ trong suốt, không sửa lỗi đặt color trong aes.')">D. Chỉ cần thêm <code>alpha=0.5</code> vào <code>aes()</code> là xong.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="3:0"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w3-q1-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -1455,14 +1344,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 2 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 2 (W03-CH01 &amp; W03-EX08 — Dạng hình học &amp; Ấn tượng đồ họa):</div>
-    <p>Phát biểu nào sau đây <b>ĐÚNG</b> theo nguyên tắc Ngữ pháp đồ họa?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai (W03-CH01)! Năm học có thứ tự nhưng mỗi sinh viên chỉ ở 1 năm; nối đường tạo quỹ đạo giả không có trong dữ liệu.')">A. Vì biến <code>Năm học</code> có thứ tự (Năm 1 &rarr; Năm 4), nối các điểm điểm số sinh viên bằng đường thẳng luôn tốt hơn biểu đồ hộp.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai (W03-EX08)! Biểu đồ cột mã hóa bằng chiều dài nên cắt trục tung ở 98 làm chênh lệch 4% trông như tăng gấp 3.')">B. Với dữ liệu độ trễ tăng từ 100 ms lên 104 ms, vẽ biểu đồ cột với trục tung bắt đầu từ 98 ms là trung thực nhất.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Cột mã hóa bằng chiều dài nên trục tung phải từ 0; muốn phóng đại vùng 98–106 hãy dùng điểm/đường (mã hóa bằng vị trí).')">C. Biểu đồ cột phải giữ trục tung từ 0; nếu muốn phóng đại mức thay đổi nhỏ (100 &rarr; 104 ms), nên dùng biểu đồ điểm hoặc đường kèm nhãn <code>+4 ms (+4%)</code>.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai (W03-EX03)! Chồng nhiều lớp dễ gây rối và tăng tải nhận thức nếu câu hỏi không cần.')">D. Biểu đồ đường kết hợp điểm luôn tốt hơn biểu đồ chỉ có đường trong mọi trường hợp.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="3:1"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w3-q2-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -1477,14 +1359,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 3 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 3 (W03-EX04 &amp; Biến logic — Cú pháp lọc và tính tỉ lệ):</div>
-    <p>Bảng <code>df</code> có 200 hàng, trong đó lệnh <code>df.query("diem &gt;= 5 and vang &lt;= 2")</code> trả về 150 hàng. Câu nào <b>SAI</b>?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Câu này ĐÚNG: .mean() trên cột True/False cho tỉ lệ 150/200 = 0.75.')">A. Biểu thức <code>((df["diem"] &gt;= 5) &amp; (df["vang"] &lt;= 2)).mean()</code> trả về <code>0.75</code>.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Câu này ĐÚNG: phần hợp (or) không thể nhỏ hơn phần giao (and).')">B. Lệnh <code>df.query("diem &gt;= 5 or vang &lt;= 2")</code> trả về ít nhất 150 hàng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác, đây là câu SAI! Khi lọc bằng ngoặc vuông trên Series pandas, dùng từ khóa `and` sẽ gây ValueError — bắt buộc dùng `&` và bọc ngoặc tròn!')">C. Cách viết <code>df[df["diem"] &gt;= 5 and df["vang"] &lt;= 2]</code> cho kết quả y hệt <code>query</code> ở trên.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Câu này ĐÚNG: lọc chỉ chọn hàng, không làm thay đổi số cột.')">D. Số cột của bảng kết quả sau khi lọc vẫn bằng số cột ban đầu của <code>df</code>.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="3:2"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w3-q3-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -1499,17 +1374,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 4 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 4 (W03-EX05 &amp; W03-PY05 — Thứ tự pipeline &amp; <code>dropna=False</code>):</div>
-    <p>Xét hai pipeline trên <code>msleep</code> (83 loài):<br>
-    &bull; <code>P1: msleep.query("sleep_total &gt; 8").groupby("vore").size().reset_index(name="k").query("k &gt; 18")</code><br>
-    &bull; <code>P2: msleep.groupby("vore", dropna=False).size().reset_index(name="k").query("k &gt; 18")</code><br>
-    Nhận xét nào chuẩn xác nhất?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! P1 lọc ngủ > 8 giờ rồi mới đếm; P2 đếm tất cả loài rồi mới lọc nhóm đông.')">A. P1 và P2 luôn trả về cùng một bảng vì đều lọc điều kiện ở bước cuối.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Ngoài việc P1 trả lời câu hỏi khác P2, P1 cũng quên dropna=False nên bỏ qua 7 loài thiếu giá trị vore.')">B. P1 hỏi chế độ ăn nào có <i>hơn 18 loài ngủ trên 8 giờ</i> (và vô tình bỏ nhóm thiếu <code>vore</code>); P2 hỏi chế độ ăn nào có <i>hơn 18 loài nói chung</i> (giữ cả nhóm thiếu <code>vore</code>).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Ở bước cuối của cả P1 và P2, .query(&quot;k > 18&quot;) lọc trên bảng đã tóm tắt theo vore, không phải trên các loài.')">C. Bước <code>.query("k &gt; 18")</code> ở cuối lọc ra các loài động vật ngủ trên 18 giờ.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! dropna=False giữ lại hàng NaN chứ không xóa các hàng thiếu.')">D. Tham số <code>dropna=False</code> trong P2 dùng để xóa sạch các loài bị thiếu <code>vore</code>.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="3:3"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w3-q4-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -1524,14 +1389,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 5 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 5 (W03-EX07 &amp; Tự kiểm tra — Nghịch lý Simpson trong bệnh viện):</div>
-    <p>Bệnh viện X có tỉ lệ khỏi bệnh cao hơn bệnh viện Y ở <b>cả nhóm bệnh nhẹ lẫn nhóm bệnh nặng</b>, nhưng khi gộp chung toàn viện thì tỉ lệ khỏi bệnh của X lại <b>thấp hơn</b> Y. Giải thích đúng nhất là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai về chiều trọng số! Nếu X nhận toàn ca nhẹ thì tỉ lệ gộp của X phải bị kéo LÊN cao hơn chứ không thể tụt xuống thấp hơn Y.')">A. Bệnh viện X tiếp nhận tỉ lệ bệnh nhân nhẹ cao hơn nhiều so với Y.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! X gánh tỉ trọng ca nặng lớn hơn nhiều (mà tỉ lệ khỏi ở ca nặng vốn thấp), nên trung bình có trọng số của X bị kéo xuống thấp hơn Y.')">B. Bệnh viện X tiếp nhận tỉ lệ bệnh nhân nặng cao hơn nhiều so với Y, nên trọng số nhóm nặng kéo tỉ lệ gộp của X xuống.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Nếu tỉ trọng nặng/nhẹ bằng nhau thì tỉ lệ gộp không thể đảo chiều.')">C. Hai bệnh viện tiếp nhận cơ cấu ca nặng/nhẹ giống hệt nhau nhưng bác sĩ ở X chữa kém hơn khi gộp.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Phép tính hoàn toàn đúng, đó là tính chất của trung bình có trọng số.')">D. Số liệu thống kê chắc chắn bị cộng sai ở khâu tổng hợp.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="3:4"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w3-q5-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -1546,14 +1404,7 @@ pd.crosstab(penguins["species"], penguins["island"], normalize="columns")  # M�
   <!-- Câu 6 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 6 (W03-CH04 &amp; W03-CH05 — Nhóm ẩn &amp; Giới hạn của điều kiện hóa):</div>
-    <p>Trong một phân tích máy chủ (gồm máy <i>Chuẩn</i> và máy <i>Hiệu năng cao</i>), nhìn biểu đồ gộp thấy tải tăng đi cùng thông lượng tăng; nhưng tách màu theo loại máy chủ lại thấy trong từng nhóm tải tăng đi cùng thông lượng giảm. Kết luận nào đúng?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai (W03-CH05)! Điều kiện hóa chỉ gỡ bớt trộn lẫn theo biến đã đo, không tự chứng minh nhân quả.')">A. Sau khi tách theo loại máy chủ, ta đã chứng minh hoàn toàn quan hệ nhân quả rằng tăng tải làm giảm thông lượng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Biểu đồ gộp trộn sự khác biệt GIỮA hai loại máy với xu hướng TRONG cùng loại máy.')">B. Biểu đồ gộp đã trộn sự khác biệt giữa hai loại máy với thay đổi theo tải trong từng loại máy; điều kiện hóa làm lộ cấu trúc này nhưng chưa đủ chứng minh nhân quả.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Điều kiện hóa không thể tạo ra thêm dữ liệu hay thay đổi sự thật nếu ta không trộn nhóm.')">C. Hiện tượng đảo chiều chứng tỏ không bao giờ nên tin biểu đồ phân tán.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Hai chiều trái ngược nhau hoàn toàn có thể xảy ra như Hình 6.1.')">D. Nếu xu hướng gộp là đồng biến thì trong mỗi nhóm con bắt buộc phải đồng biến.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="3:5"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w3-q6-sol')">Xem Phân Tích Chi Tiết</button>
     </div>
@@ -1817,14 +1668,7 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   <!-- Câu 1 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 1 (Tự kiểm tra &amp; Tính OLS từ thống kê tóm tắt):</div>
-    <p>Cho $\bar{x} = 10$, $s_x = 2$, $\bar{y} = 50$, $s_y = 8$, $r = 0{,}5$. Hãy viết phương trình đường hồi quy tuyến tính OLS $\hat{y} = b_0 + b_1 x$ và tính giá trị đối chiếu tại $x = 14$.</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai công thức $b_1$! Phải lấy $r \\cdot (s_y / s_x) = 0.5 \\cdot (8/2) = 2$, không phải $r = 0.5$ hay $r \\cdot (s_x/s_y)$.')">A. $\hat{y} = 45 + 0{,}5x$; tại $x = 14$ cho $\hat{y} = 52$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $b_1 = 0.5 \\times 8/2 = 2$, $b_0 = 50 - 2 \\times 10 = 30$. Tại $x=14$: $\\hat{y} = 30 + 2(14) = 58$.')">B. $\hat{y} = 30 + 2x$; tại $x = 14$ cho $\hat{y} = 58$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai dấu hoặc phép tính $b_0$: $b_0 = \\bar{y} - b_1\\bar{x} = 50 - 20 = 30$.')">C. $\hat{y} = 50 + 2x$; tại $x = 14$ cho $\hat{y} = 78$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhầm tỉ số: $s_y / s_x = 8/2 = 4$, không phải $2/8$.')">D. $\hat{y} = 48{,}75 + 0{,}125x$; tại $x = 14$ cho $\hat{y} = 50{,}5$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="4:0"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w4-q1-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1839,14 +1683,7 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   <!-- Câu 2 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 2 (W04-EX01 &amp; Đổi đơn vị biến phụ thuộc $y$):</div>
-    <p>Giả sử ta đang có đường hồi quy $\hat{y} = b_0 + b_1 x$ với hệ số tương quan $r = 0{,}8$ (trong đó $y$ đo bằng <b>kg</b>). Nếu đổi toàn bộ $y$ sang <b>gam</b> ($y' = 1000y$) và giữ nguyên $x$, các đại lượng $(r',\; b_1',\; b_0')$ thay đổi thế nào?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Phép chuẩn hóa xóa đơn vị nên $r$ không thay đổi khi nhân $y$ với số dương 1000.')">A. $r'$ nhân $1000$; $b_1'$ nhân $1000$; $b_0'$ giữ nguyên.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chú ý $b_0 = \\bar{y} - b_1\\bar{x}$: cả $\\bar{y}$ và $b_1$ đều nhân 1000 nên $b_0$ cũng phải nhân 1000!')">B. $r'$ không đổi; $b_1'$ nhân $1000$; $b_0'$ không đổi.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $r$ bất biến, còn $s_y$ và $\\bar{y}$ đều nhân 1000 nên cả $b_1$ lẫn $b_0$ đều nhân 1000.')">C. $r'$ không đổi; $b_1'$ nhân $1000$; $b_0'$ nhân $1000$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Đổi đơn vị $y$ làm đổi thang đo của đường hồi quy nên $b_1$ và $b_0$ đều phải nhân 1000.')">D. Cả ba đại lượng $r, b_1, b_0$ đều không đổi.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="4:1"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w4-q2-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1861,14 +1698,7 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   <!-- Câu 3 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 3 (Phần dư, $SSE_{\min}$ &amp; Điều kiện chuẩn OLS):</div>
-    <p>Cho 3 điểm $(1, 2)$, $(2, 4)$, $(3, 3)$ có $S_{yy} = 2$, $r = 0{,}5$, đường hồi quy OLS là $\hat{y} = 2 + 0{,}5x$, và phần dư tại $(2, 4)$ là $e_2 = +1$. Phát biểu nào sau đây <b>SAI</b>?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'ĐÚNG! $SSE_{\\min} = S_{yy}(1-r^2) = 2(1-0.25) = 1.5$ (đường hồi quy giảm SSE đi 25% so với mô hình hằng số $\\bar{y}=3$).')">A. Đường hồi quy có $SSE_{\min} = 1{,}5$, giảm được $25\%$ tổng bình phương sai lệch so với đường nằm ngang $\hat{y} = \bar{y} = 3$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác, đây là câu SAI! Dấu trừ chuẩn là $e_i = y_i - \\hat{y}_i$, nên $e_2 = +1 > 0$ nghĩa là điểm quan sát $(2,4)$ nằm TRÊN đường hồi quy ($\hat{y}_2 = 3$), không phải nằm dưới!')">B. Vì $e_2 = +1 &gt; 0$, điểm $(2, 4)$ nằm bên dưới đường hồi quy.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'ĐÚNG! Hai điều kiện chuẩn OLS là $\\sum e_i = 0$ và $\\sum x_i e_i = 0$.')">C. Luôn thỏa $\sum e_i = 0$ và $\sum x_i e_i = 0$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'ĐÚNG! Đường hồi quy ngược $x \\sim y$ có hệ số góc $r(s_x/s_y) = 0.5$, không phải $1/0.5 = 2$.')">D. Đường hồi quy theo chiều ngược lại ($x$ theo $y$) có hệ số góc bằng $0{,}5$, không phải $2$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="4:2"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w4-q3-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1883,14 +1713,7 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   <!-- Câu 4 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 4 (W04-CH01 &amp; W04-CH04 — Tương quan bằng 0 &amp; Chẩn đoán phần dư):</div>
-    <p>Trong hai nghiên cứu, nghiên cứu 1 có hệ số tương quan $r = 0{,}0$; nghiên cứu 2 có biểu đồ phần dư vẽ $e_i$ theo $x_i$ tạo thành hình chữ U rõ rệt (dương ở hai đầu, âm ở giữa). Nhận định nào đúng?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! $r=0$ không loại trừ quan hệ phi tuyến như $y = x^2$.')">A. Nghiên cứu 1 chứng tỏ $x$ và $y$ hoàn toàn không liên quan gì nhau.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $r=0$ chỉ loại trừ liên hệ tuyến tính; còn phần dư hình chữ U cho thấy mô hình đường thẳng bỏ sót cấu trúc phi tuyến.')">B. Nghiên cứu 1 chỉ loại trừ liên hệ tuyến tính (vẫn có thể có quan hệ phi tuyến mạnh); Nghiên cứu 2 cho thấy giả định quan hệ tuyến tính đang thất bại.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Dạng chữ U trên phần dư là dấu hiệu phi tuyến, không phải dạng phễu (phương sai tăng theo x).')">C. Nghiên cứu 2 cho thấy phần dư không thỏa $\sum e_i = 0$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Đám mây phần dư ngẫu nhiên quanh 0 chỉ kiểm tra khớp tuyến tính, không chứng minh nhân quả.')">D. Nếu biểu đồ phần dư là đám mây ngẫu nhiên quanh 0 thì có thể kết luận $x$ gây ra $y$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="4:3"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w4-q4-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1905,15 +1728,7 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   <!-- Câu 5 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 5 (W04-Q04 &amp; W04-EX05 — Biến chỉ báo &amp; Mức tham chiếu):</div>
-    <p>Chạy <code>smf.ols("weight ~ volume + C(cover)", data=books).fit()</code> thu được:<br>
-    <code>Intercept = 197.96</code>, <code>volume = 0.72</code>, <code>C(cover)[T.pb] = -184.05</code> (biết <code>cover</code> gồm <code>hb</code> bìa cứng và <code>pb</code> bìa mềm). Mức tham chiếu là gì và giá trị đối chiếu cho cuốn sách <b>bìa mềm</b> thể tích $600\,\text{cm}^3$ bằng bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai mức tham chiếu! Tên biến chỉ báo là [T.pb] tức là pb có biến chỉ báo D=1, vậy mức bị ẩn (D=0) là hb!')">A. Tham chiếu <code>pb</code>; giá trị đối chiếu $= 629{,}96\text{ g}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Mức tham chiếu là hb; với pb (D=1): $197.96 + 0.72(600) - 184.05 = 445.91$ g.')">B. Tham chiếu <code>hb</code>; giá trị đối chiếu $= 445{,}91\text{ g}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Quên trừ 184.05 cho sách bìa mềm rồi! $197.96 + 0.72(600) = 629.96$ là của sách bìa CỨNG (hb).')">C. Tham chiếu <code>hb</code>; giá trị đối chiếu $= 629{,}96\text{ g}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai công thức: phải là $197.96 + 0.72(600) - 184.05 = 445.91$.')">D. Tham chiếu <code>pb</code>; giá trị đối chiếu $= 445{,}91\text{ g}$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="4:4"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w4-q5-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -1928,14 +1743,7 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   <!-- Câu 6 -->
   <div class="card quiz-box">
     <div style="font-weight:700;color:var(--c1)">Câu 6 (W04-CASE01 &amp; W04-PY03 — Diễn giải hồi quy đa biến &amp; Đẳng thức $\beta = b_1 + b_2 d$):</div>
-    <p>Trong mô hình Zagat: $\widehat{\text{price}} = -24{,}50 + 1{,}646\,\text{food} + 1{,}882\,\text{decor}$. Còn khi chạy hồi quy đơn <code>price ~ food</code> lại ra hệ số <code>food</code> là $2{,}939$. Vì sao hai con số này khác nhau và câu diễn giải nào đúng nhất cho $1{,}646$?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Không có phép tính nào sai, và không được dùng ngôn ngữ nhân quả &quot;làm giá tăng&quot;.')">A. Mô hình đơn tính sai vì thiếu biến; $1{,}646$ nghĩa là tăng điểm <code>food</code> thêm 1 làm giá tăng $1{,}646\text{ USD}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Hai mô hình trả lời hai câu hỏi khác nhau ($\\beta = b_1 + b_2 d$); $1.646$ là chênh lệch giá đối chiếu khi so sánh các nhà hàng CÙNG điểm decor.')">B. Hai mô hình trả lời hai câu hỏi khác nhau (mô hình đơn gộp cả phần liên hệ từ <code>decor</code> vì hai biến tương quan dương); so sánh các nhà hàng có cùng <code>decor</code>, nhà hàng có <code>food</code> cao hơn 1 điểm được dự báo giá cao hơn khoảng $1{,}65\text{ USD}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Hệ số 1.646 chỉ điều chỉnh cho decor có trong mô hình, chưa chứng minh được tác động nhân quả.')">C. Sau khi thêm <code>decor</code>, hệ số $1{,}646$ đã loại bỏ mọi biến gây nhiễu và chứng minh tác động nhân quả của đồ ăn lên giá.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Theo $\\beta = b_1 + b_2 d$, hai hệ số chỉ bằng nhau khi $b_2=0$ hoặc $d=0$ (food và decor không tương quan).')">D. Nếu dữ liệu chuẩn hóa thì hai hệ số $2{,}939$ và $1{,}646$ bắt buộc phải bằng nhau.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="4:5"></div>
     <div class="btn-group">
       <button type="button" class="btn btn-sol" onclick="togglePanel('w4-q6-sol')">Xem Lời Giải Chi Tiết</button>
     </div>
@@ -2228,69 +2036,27 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một vé hỗ trợ kỹ thuật chỉ được gán đúng 1 mức độ trong 4 mức: Thấp ($A$), Trung bình, Cao ($B$), Khẩn cấp. Nhận định nào sau đây ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Phần bù của $A$ (không Thấp) gồm cả Trung bình, Cao và Khẩn cấp, rộng hơn $B$.')">A. $A$ và $B$ là hai biến cố đối nhau.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Mỗi vé chỉ có một mức nên $A \\cap B = \\varnothing$ (xung khắc), nhưng $A \\cup B \\neq \\Omega$ nên không đối nhau.')">B. $A$ và $B$ xung khắc nhưng không đối nhau.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Xung khắc với xác suất dương thì phụ thuộc mạnh, không thể độc lập.')">C. $A$ và $B$ vừa đối nhau vừa độc lập.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Không vé nào đồng thời vừa Thấp vừa Cao nên $A \\cap B = \\varnothing$.')">D. $A$ và $B$ không xung khắc vì cùng nằm trong $\Omega$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="5:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Tung đồng xu cân đối 10 lần liên tiếp đều ra mặt Ngửa. Phát biểu nào đúng về lần tung thứ 11?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Dính ngụy biện con bạc! Đồng xu không có trí nhớ, xác suất lần 11 vẫn là $0.5$.')">A. Lần 11 dễ ra Sấp hơn để bù lại cho cân bằng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Các lần tung độc lập nên kết quả 10 lần đầu không kéo lần 11 sang Ngửa.')">B. Lần 11 dễ ra Ngửa hơn theo quán tính.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Các lần tung độc lập nên $P(\\text{Sấp ở lần 11}) = 0.5$; tỷ lệ Ngửa dần tiến về $0.5$ nhờ pha loãng tổng số lần tung khi $n \\to \\infty$.')">C. Xác suất ra Sấp vẫn đúng bằng $0.5$ vì các lần tung độc lập.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Luật số lớn nói về giới hạn khi $n \\to \\infty$, không ép lần thứ 11 phải cân bằng.')">D. Theo Luật số lớn, lần 11 bắt buộc ra Sấp.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="5:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Gieo hai xúc xắc cân đối và biết rằng hai mặt có số chấm <strong>khác nhau</strong> ($B$). Xác suất để có ít nhất một mặt $6$ ($A$) khi biết $B$ là bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhầm mẫu số $36$ rồi! Khi biết $B$, ta phải loại 6 cặp giống nhau nên mẫu số chỉ còn $30$ cặp.')">A. $10/36$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bạn quên loại cặp $(6,6)$ khỏi biến cố $A \\cap B$ rồi! $(6,6)$ không thuộc $B$.')">B. $11/30$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $|B| = 36 - 6 = 30$, còn $A \\cap B$ gồm $(6,1..5)$ và $(1..5,6)$ nên có $10$ cặp $\\implies P(A\\mid B) = 10/30 = 1/3$.')">C. $1/3$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là $P(A)$ khi chưa có điều kiện $B$, còn với $B$ thì $P(A\\mid B) = 10/30 \\ne 11/36$.')">D. $11/36$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="5:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4.</strong> Một hộp có $3$ bi xanh và $7$ bi đỏ. Rút ngẫu nhiên <strong>không hoàn lại</strong> lần lượt $2$ bi. Xác suất để <em>bi thứ hai là màu xanh</em> (khi chưa biết bi thứ nhất màu gì) bằng bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây chỉ là xác suất $P(\\text{lần 2 xanh} \\mid \\text{lần 1 xanh}) = 2/9$, chưa tính nhánh lần 1 ra đỏ!')">A. $2/9$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Theo toàn phần: $\\frac{3}{10}\\cdot\\frac{2}{9} + \\frac{7}{10}\\cdot\\frac{3}{9} = \\frac{27}{90} = \\frac{3}{10}$ — đúng bằng xác suất rút lần 1!')">B. $3/10$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là $P(\\text{lần 2 xanh} \\mid \\text{lần 1 đỏ}) = 3/9$, thiếu trọng số các nhánh.')">C. $3/9$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là $P(\\text{cả 2 xanh}) = \\frac{3}{10}\\cdot\\frac{2}{9} = 1/15$, đề hỏi bi thứ 2 xanh bất kể bi 1.')">D. $1/15$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="5:3"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 5.</strong> Biết rằng $P(A \mid B) = 0.7$. Đẳng thức nào sau đây luôn ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy phần bù có điều kiện kinh điển! Không bao giờ trừ vào biến cố điều kiện đứng sau dấu $|$.')">A. $P(A \mid \overline{B}) = 0.3$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! $P(B \\mid A)$ không thể biết nếu thiếu $P(A)$ và $P(B)$.')">B. $P(B \mid A) = 0.3$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Khi giữ nguyên điều kiện $B$, phần bù đứng trước dấu $|$ tuân đúng luật tổng bằng $1$: $P(\\overline{A}\\mid B) = 1 - P(A\\mid B) = 0.3$.')">C. $P(\overline{A} \mid B) = 0.3$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! $P(A \\cap B) = P(A\\mid B)\\cdot P(B) = 0.7\\,P(B)$, không phải $0.7$.')">D. $P(A \cap B) = 0.7$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="5:4"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 6.</strong> Hai cảm biến báo cháy $D_1, D_2$ hoạt động độc lập với xác suất phát hiện khói lần lượt là $0.95$ và $0.92$. Xác suất để đám cháy <em>được phát hiện bởi ít nhất một cảm biến</em> là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy cộng thô vượt 1! Vì hai cảm biến cùng có thể báo ($0.95 \\times 0.92 = 0.874$), cộng thẳng là sai.')">A. $0.95 + 0.92 = 1.87$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là xác suất CẢ HAI cảm biến cùng phát hiện, còn đề hỏi ÍT NHẤT MỘT.')">B. $0.95 \times 0.92 = 0.874$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Phần bù là cả hai cùng trượt: $1 - (0.05)(0.08) = 1 - 0.004 = 0.996$ (hoặc $0.95 + 0.92 - 0.874 = 0.996$).')">C. $0.996$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là tỷ lệ $P(\\text{cả hai cùng trượt}) = 0.004$, chưa lấy $1 - 0.004$.')">D. $0.004$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="5:5"></div>
   </div>
 
   <div class="quiz-box">
@@ -2733,69 +2499,27 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một bạn liệt kê 11 tổng có thể có khi gieo 2 xúc xắc cân đối là $\{2,3,\dots,12\}$ rồi tính $P(S=7) = \frac{1}{11}$. Sai lầm cốt lõi là gì?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Đếm $2$ xúc xắc gồm $11$ giá trị tổng đúng là liệt kê đủ, nhưng quy tắc chia đều không áp dụng được cho 11 tổng này.')">A. Thiếu giá trị tổng $S=1$ và $S=13$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Không gian mẫu đồng khả năng gồm $36$ cặp có thứ tự $(d_1,d_2)$; tổng $7$ chiếm $6$ cặp nên $P(S=7)=6/36=1/6$.')">B. Các giá trị tổng không đồng khả năng; không gian đồng khả năng là $36$ cặp $(d_1,d_2)$ nên $P(S=7)=1/6$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Tổng 2 xúc xắc vẫn là biến ngẫu nhiên rời rạc.')">C. Vì tổng 2 xúc xắc là biến ngẫu nhiên liên tục.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Nếu tính đúng theo $36$ cặp thì tổng xác suất mới bằng $1$, còn ở đây chỉ riêng $1/11$ là gán sai trọng số.')">D. Hai xúc xắc tung cùng lúc không thể độc lập với nhau.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="6:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Cho biến ngẫu nhiên rời rạc nhận giá trị nguyên $X$ có hàm phân phối tích lũy $F(t) = P(X \le t)$. Công thức nào sau đây luôn ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! $F(b) - F(a)$ chỉ loại được $X \\le a$, tức là tính $P(a &lt; X \\le b)$, mất giá trị tại $X=a$.')">A. $P(a \le X \le b) = F(b) - F(a)$ với $a &lt; b$ nguyên.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Với biến nguyên rời rạc, $P(X &lt; 3) = P(X \\le 2) = F(2)$, không phải $F(3)$ (vì $F(3)$ tính cả $X=3$).')">B. $P(X &lt; 3) = F(3)$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Với $X$ nguyên, $P(X \\ge a) = 1 - P(X \\le a-1) = 1 - F(a-1) = \\text{sf}(a-1)$.')">C. $P(X \ge a) = 1 - F(a - 1) = \text{sf}(a - 1)$ với $a \in \mathbb{Z}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Điểm nhảy từ trái sang phải có giá trị $F(k) - F(k-1)$, không phải $F(k+1) - F(k)$ (đó là $P(X=k+1)$).')">D. $P(X = k) = F(k + 1) - F(k)$ với $k \in \mathbb{Z}$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="6:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Một lô hàng $20$ sản phẩm trong đó có $6$ phế phẩm. Lấy ngẫu nhiên không hoàn lại $5$ sản phẩm để kiểm tra. Đoạn code Python nào tính đúng xác suất gặp <em>ít nhất 2 phế phẩm</em>?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai bẫy rồi! Vì rút không hoàn lại từ lô chỉ có $20$ sp ($n/N=25\\%$), phải dùng Siêu bội chứ không dùng Nhị thức `binom`.')">A. <code>stats.binom(5, 6/20).sf(1)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy tham số SciPy! Trong `hypergeom(M, n, N)`, tham số thứ hai là số thành công trong tổng thể ($K=6$) và thứ ba là cỡ mẫu rút ($n=5$), nhưng `.sf(2)` lại chỉ tính $P(X &gt; 2) = P(X \\ge 3)$!')">B. <code>stats.hypergeom(M=20, n=6, N=5).sf(2)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! `M=20` là tổng thể, `n=6` là số phế phẩm $K$, `N=5` là cỡ mẫu, và `.sf(1) = P(X &gt; 1) = P(X \\ge 2)`.')">C. <code>stats.hypergeom(M=20, n=6, N=5).sf(1)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai cả thứ tự tham số lẫn đầu mút! `N=6` khiến SciPy hiểu cỡ mẫu rút là 6 trong khi lô rút chỉ có 5.')">D. <code>stats.hypergeom(M=20, n=5, N=6).sf(1)</code></button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="6:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4.</strong> Một tổng đài có tốc độ nhận cuộc gọi trung bình $3$ cuộc/phút (tuân theo quá trình Poisson). Xác suất trong <strong>2 phút</strong> có <em>không quá 1 cuộc gọi</em> là bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Coi chừng quên nhân thời gian! $\\lambda = 3$ là của $1$ phút; sang $2$ phút thì $\\lambda = 3 \\times 2 = 6$.')">A. $4e^{-3}$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Trong $2$ phút, $Y \\sim \\text{Poisson}(\\lambda = 6) \\implies P(Y \\le 1) = P(Y=0) + P(Y=1) = e^{-6} + 6e^{-6} = 7e^{-6}$.')">B. $7e^{-6}$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Thiếu $P(Y=0) = e^{-6}$ rồi! &quot;Không quá 1&quot; gồm cả $Y=0$ và $Y=1$.')">C. $6e^{-6}$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhầm rồi! Với Poisson độc lập trong $2$ khoảng $1$ phút cộng lại vẫn là $\\text{Pois}(6)$, không phải $(4e^{-3})^2$.')">D. $(4e^{-3})^2$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="6:3"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 5.</strong> Hệ thống gồm $5$ cảm biến hoạt động độc lập, xác suất mỗi cảm biến báo lỗi trong ngày là $0.05$. Xác suất trong ngày có <em>ít nhất 1 cảm biến báo lỗi</em> là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Dính bẫy cộng thô! Các biến cố &quot;cảm biến $i$ lỗi&quot; không xung khắc nên không thể nhân $5 \\times 0.05 = 0.25$.')">A. $5 \times 0.05 = 0.25$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là xác suất cả 5 cảm biến CÙNG báo lỗi, không phải ít nhất 1 chiếc.')">B. $0.05^5$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Lấy biến cố đối: $1 - P(\\text{cả 5 đều tốt}) = 1 - 0.95^5 \\approx 0.2262$.')">C. $1 - 0.95^5 \approx 0.2262$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là $P(X=1)$ (đúng 1 chiếc hỏng), bỏ sót trường hợp $2, 3, 4, 5$ chiếc cùng hỏng.')">D. $\binom{5}{1}\cdot 0.05\cdot 0.95^4 \approx 0.2036$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="6:4"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 6.</strong> Một kho chỉ còn $8$ linh kiện loại A và $6$ linh kiện loại B. Trong buổi sáng có $10$ khách độc lập lần lượt vào mua, mỗi người chọn loại A với xác suất $0.6$ (còn lại chọn loại B). Điều kiện để kho <strong>đáp ứng đủ cả 10 khách</strong> theo biến $X =$ số khách chọn loại A là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Thiếu chặn dưới rồi! Nếu $X = 2$ thì có tới $10 - 2 = 8$ khách đòi loại B, trong khi kho chỉ có $6$ chiếc loại B!')">A. $0 \le X \le 8$, với $X \sim \text{Bin}(10, 0.6)$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Rất tỉnh táo! Phải thỏa mãn đồng thời $X \\le 8$ (đủ A) và $10 - X \\le 6 \\iff X \\ge 4$ (đủ B), với $X \\sim \\text{Bin}(10, 0.6)$.')">B. $4 \le X \le 8$, với $X \sim \text{Bin}(10, 0.6)$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai phân phối! Kho có 14 linh kiện nhưng khách tự chọn độc lập theo sở thích $p=0.6$, không phải lấy ngẫu nhiên không hoàn lại 10 cái từ kho.')">C. $4 \le X \le 8$, với $X \sim \text{Hyper}(14, 8, 10)$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Chưa tính tới giới hạn $6$ chiếc loại B rồi!')">D. $X \ge 4$, với $X \sim \text{Bin}(10, 0.6)$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="6:5"></div>
   </div>
 
   <div class="quiz-box">
@@ -3100,69 +2824,27 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Cho hai biến ngẫu nhiên độc lập $A, B$ có $E[A]=30$, $\text{SD}(A)=5$, $E[B]=45$, $\text{SD}(B)=8$. Với $T = 2A - B$, giá trị của $E[T]$ và $\text{SD}(T)$ lần lượt là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Dính bẫy cộng trừ thẳng $\\text{SD}$! Không bao giờ lấy $2(5) - 8 = 2$.')">A. $E[T]=15$; $\text{SD}(T)=2$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! $E[T] = 2(30) - 45 = 15$; $\\text{Var}(T) = 2^2(5^2) + (-1)^2(8^2) = 100 + 64 = 164 \\implies \\text{SD}(T) = \\sqrt{164} \\approx 12.81$.')">B. $E[T]=15$; $\text{SD}(T)=\sqrt{164} \approx 12.81$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai bẫy trừ phương sai! $\\text{Var}(-B) = (-1)^2\\text{Var}(B) = +64$, không phải $-64$ (vì $100-64=36$).')">C. $E[T]=15$; $\text{SD}(T)=6$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhầm dấu ở kỳ vọng rồi! Kỳ vọng có tính tuyến tính giữ nguyên dấu: $2(30) - 45 = 15$, không phải cộng.')">D. $E[T]=105$; $\text{SD}(T)=\sqrt{164} \approx 12.81$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="7:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Nhiệt độ lò sấy đo bằng độ C có $E[X] = 25\,^\circ\text{C}$, $\text{SD}(X) = 3\,^\circ\text{C}$. Khi đổi sang độ F theo công thức $Y = 1.8X + 32$, phương sai $\text{Var}(Y)$ và $\text{SD}(Y)$ là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Hằng số $+32$ không ảnh hưởng tới phương sai hay độ lệch chuẩn! Chỉ $E[Y] = 77$ mới cộng $32$.')">A. $\text{Var}(Y) = 29.16$; $\text{SD}(Y) = 37.4$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Hằng số dịch $+32$ triệt tiêu trong phương sai; $\\text{SD}(Y) = |1.8|\\times 3 = 5.4$ và $\\text{Var}(Y) = 5.4^2 = 29.16$.')">B. $\text{Var}(Y) = 29.16$; $\text{SD}(Y) = 5.4$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Quên bình phương hệ số $1.8$ ở phương sai! Phải là $1.8^2 \\times 9 = 29.16$, không phải $1.8 \\times 9$.')">C. $\text{Var}(Y) = 16.2$; $\text{SD}(Y) = 5.4$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đừng quên nhân $1.8$ cho độ lệch chuẩn khi đổi đơn vị đo!')">D. $\text{Var}(Y) = 9$; $\text{SD}(Y) = 3$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="7:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Một biến ngẫu nhiên bất kỳ $X$ có $\mu = 50$ và $\sigma = 5$ (chưa biết hình dạng phân phối). Bất đẳng thức Chebyshev bảo đảm điều gì về $P(40 &lt; X &lt; 60)$?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Con số $95.4\\%$ chỉ đúng nếu $X$ có phân phối chuẩn, còn Chebyshev không giả định chuẩn!')">A. Khoảng $95.4\%$ vì $40..60$ là $\mu \pm 2\sigma$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là cận trên của phần ĐUÔI $P(|X-50|\\ge 10) \\le 1/4 = 0.25$, còn câu hỏi xét phần BÊN TRONG $(40, 60)$!')">B. $P(40 &lt; X &lt; 60) \le 0.25$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! $|X-50| &lt; 10 = 2\\sigma$ là phần bù của $|X-50| \\ge 2\\sigma$; vì $P(|X-50|\\ge 2\\sigma) \\le \\frac{1}{2^2} = 0.25$ nên $P(40 &lt; X &lt; 60) \\ge 1 - 0.25 = 0.75$.')">C. $P(40 &lt; X &lt; 60) \ge 0.75$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không cần phân phối chuẩn vẫn dùng được Chebyshev để chặn dưới ở mức $75\\%$!')">D. Không thể tính cận gì nếu không biết phân phối.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="7:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4.</strong> Một trạm phục vụ có thời gian chờ khách mới tuân theo phân phối Mũ với <strong>trung bình $2$ phút</strong> ($\lambda = 0.5$ yêu cầu/phút). Câu lệnh SciPy nào tính đúng $P(X &gt; 3)$?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai tham số `scale`! Trong `scipy.stats.expon`, `scale` là kỳ vọng $1/\\lambda = 2$, chứ không phải $\\lambda = 0.5$.')">A. <code>stats.expon(scale=0.5).sf(3)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! `scale` của `expon` chính là kỳ vọng $1/\\lambda = 2$, và `.sf(3)` $= P(X &gt; 3) = e^{-1.5} \\approx 0.2231$.')">B. <code>stats.expon(scale=2).sf(3)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '`.cdf(3)` tính $P(X \\le 3)$, trái ngược với câu hỏi $P(X &gt; 3)$!')">C. <code>stats.expon(scale=2).cdf(3)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '`.pdf(3)` là mật độ tại điểm $3$ (có đơn vị $1/\\text{phút}$), KHÔNG phải xác suất!')">D. <code>stats.expon(scale=2).pdf(3)</code></button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="7:3"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 5.</strong> Một bạn phát biểu: <em>"Theo Định lý Giới hạn Trung tâm (CLT), khi khảo sát $1\,000$ sinh viên trong trường thì chiều cao của $1\,000$ sinh viên đó sẽ có phân phối chuẩn."</em> Nhận định nào chỉ đúng lỗi sai?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Nếu mẫu lấy ngẫu nhiên độc lập thì $1\\,000$ là quá lớn so với $30$, lỗi nằm ở đối tượng áp dụng của CLT.')">A. Sai vì $n=1\,000$ chưa đủ lớn.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! CLT chỉ nói phân phối của TỔNG hoặc TRUNG BÌNH MẪU $\\overline{X}_n$ gần chuẩn khi $n$ lớn, không làm thay đổi hình dạng phân phối của từng quan sát gốc!')">B. Sai vì CLT chỉ nói về tổng hoặc trung bình mẫu, không nói về từng quan sát gốc.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không phải lý do chính — ngay cả với biến thu nhập lệch phải mạnh, CLT vẫn không biến thu nhập cá nhân thành phân phối chuẩn.')">C. Đúng hoàn toàn, vì mọi dữ liệu cỡ $n \ge 30$ đều biến thành hình chuông.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! CLT áp dụng cho biến liên tục (như chiều cao) lẫn biến rời rạc bình thường.')">D. Sai vì chiều cao là biến liên tục nên không áp dụng CLT.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="7:4"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 6.</strong> Dùng xấp xỉ chuẩn có <strong>hiệu chỉnh liên tục</strong> để tính $P(X \le 45)$ cho $X \sim \text{Bin}(100, 0.5)$ ($\mu=50, \sigma=5$). Biểu thức chuẩn tắc đúng là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Quên hiệu chỉnh liên tục rồi! Không cộng $0.5$ làm mất một nửa cột $X=45$, kết quả lệch thành $0.1587$.')">A. $\Phi\left(\dfrac{45 - 50}{5}\right) = \Phi(-1.0) \approx 0.1587$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Cột $X=45$ trải từ $44.5$ đến $45.5$, nên lấy trọn $X \\le 45$ phải kéo cận lên $45.5$: $\\Phi((45.5-50)/5) = \\Phi(-0.9) \\approx 0.1841$ (trùng khớp $4$ chữ số thập phân với giá trị chính xác!).')">B. $\Phi\left(\dfrac{45.5 - 50}{5}\right) = \Phi(-0.9) \approx 0.1841$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '$44.5$ là cận cho $P(X &lt; 45) = P(X \\le 44)$, làm mất cột $X=45$!')">C. $\Phi\left(\dfrac{44.5 - 50}{5}\right) = \Phi(-1.1) \approx 0.1357$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai mẫu số! $\\sigma = \\sqrt{100\\cdot 0.5\\cdot 0.5} = 5$, không phải phương sai $25$.')">D. $\Phi\left(\dfrac{45.5 - 50}{25}\right) = \Phi(-0.18) \approx 0.4286$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="7:5"></div>
   </div>
 
   <div class="quiz-box">
@@ -3284,69 +2966,27 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 1 (Tuần 2 &amp; 4).</strong> Một tập dữ liệu nhỏ gồm $5$ cặp $(x,y)$ nằm gần đường thẳng có $r=+0.99$, sau đó xuất hiện thêm $1$ điểm ngoại lai có giá trị $x$ rất xa tâm $\bar{x}$ và $y$ kéo xuống thấp. Phát biểu nào ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Hệ số tương quan Pearson $r$ và độ dốc OLS $b_1$ cực kỳ nhạy với điểm đòn bẩy cao ở xa tâm $x$.')">A. Đường hồi quy hầu như không đổi vì có tới 5 điểm ban đầu giữ cân bằng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Điểm ở xa tâm theo trục $x$ gọi là điểm đòn bẩy cao (high leverage) — một điểm có thể kéo xoay đường OLS và làm tụt hoặc đổi dấu cả $r$ lẫn $R^2$.')">B. Một điểm đòn bẩy (leverage) có thể làm tụt mạnh $r$ hoặc thậm chí đổi dấu độ dốc $b_1$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Tổng phần dư OLS luôn bằng $0$, không phản ánh độ bẻ cong của điểm đòn bẩy.')">C. Điểm ngoại lai luôn có phần dư lớn nhất dù đòn bẩy cao.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Trung vị chỉ kháng ngoại lai khi mô tả 1 biến, không làm thay đổi hệ số OLS.')">D. Chỉ $R^2$ đổi còn $b_1$ giữ nguyên.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="8:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2 (Tuần 5).</strong> Tại một trường, tỷ lệ sinh viên đăng ký học nhóm là $60\%$ ở khoa A và $40\%$ ở khoa B. Biết rằng số sinh viên của khoa B đông gấp $3$ lần khoa A, và xác suất gặp <em>một sinh viên bất kỳ</em> đăng ký học nhóm khi bốc ngẫu nhiên từ cả hai khoa là bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Dính bẫy trung bình cộng $(60\\%+40\\%)/2 = 50\\%$! Trọng số khoa B nặng gấp 3 lần khoa A.')">A. $50\%$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Trọng số $P(A)=1/4=0.25$ và $P(B)=3/4=0.75$. Theo xác suất toàn phần: $0.25(0.60) + 0.75(0.40) = 0.15 + 0.30 = 0.45 = 45\\%$.')">B. $45\%$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai trọng số rồi! Tính $0.75(0.60) + 0.25(0.40) = 55\\%$ là đổi nhầm khoa A đông hơn khoa B.')">C. $55\%$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Chỉ cần tỷ lệ $P(A):P(B) = 1:3$ là đủ tính chính xác bằng công thức xác suất toàn phần.')">D. Không đủ dữ kiện vì chưa biết tổng số sinh viên.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="8:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3 (Tuần 6).</strong> Một hộp có $12$ thẻ gồm $5$ thẻ ghi chữ "Đạt" và $7$ thẻ ghi chữ "Không". Rút ngẫu nhiên <strong>không hoàn lại</strong> $4$ thẻ. Nếu muốn dùng SciPy tính xác suất có <em>nhiều nhất 2 thẻ Đạt</em>, lệnh nào đúng?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! `M=12` (tổng thể), `n=5` (thẻ Đạt $K$), `N=4` (cỡ mẫu), và `.cdf(2) = P(X \\le 2)`.')">A. <code>stats.hypergeom(M=12, n=5, N=4).cdf(2)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Truyền nhầm thứ tự `n` và `N` trong SciPy! `N` là cỡ mẫu rút ($4$), `n` là số thẻ Đạt ($5$).')">B. <code>stats.hypergeom(M=12, n=4, N=5).cdf(2)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '`.cdf(1)` tính $P(X &lt; 2) = P(X \\le 1)$, còn &quot;nhiều nhất 2&quot; là $P(X \\le 2)$.')">C. <code>stats.hypergeom(M=12, n=5, N=4).cdf(1)</code></button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Rút 4 trên 12 ($33\\%$) không hoàn lại phải dùng Siêu bội, dùng `binom` sẽ sai lệch lớn.')">D. <code>stats.binom(4, 5/12).cdf(2)</code></button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="8:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4 (Tuần 6 &amp; 7).</strong> Cho $X \sim \text{Pois}(\lambda_1 = 2)$ và $Y \sim \text{Pois}(\lambda_2 = 7)$ độc lập. Giá trị của $E[X + Y]$ và $\text{SD}(X - Y)$ là:</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Dính bẫy trừ phương sai! $\\text{Var}(X-Y) = \\text{Var}(X)+\\text{Var}(Y) = 2 + 7 = 9$, không phải $7 - 2 = 5$.')">A. $E=9$; $\text{SD}=\sqrt{5}$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Với Poisson, $\\text{Var}(X)=2$ và $\\text{Var}(Y)=7$. Khi độc lập, $\\text{Var}(X-Y) = 2 + 7 = 9 \\implies \\text{SD}(X-Y) = \\sqrt{9} = 3$.')">B. $E=9$; $\text{SD}=3$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Quên khai căn phương sai $9$ rồi! Đề hỏi $\\text{SD}$, không phải $\\text{Var}$.')">C. $E=9$; $\text{SD}=9$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không cộng $\\text{SD}$ trực tiếp ($\\sqrt{2}+\\sqrt{7}$)! Phải cộng phương sai rồi mới khai căn.')">D. $E=9$; $\text{SD}=\sqrt{2}+\sqrt{7}$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="8:3"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 5 (Tuần 7).</strong> Một biến ngẫu nhiên liên tục $X$ có hàm mật độ $f(x) = 4$ trên đoạn $[0, 0.25]$ và bằng $0$ ở nơi khác. Nhận định nào sau đây ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai rồi! Hàm mật độ $f(x)$ KHÔNG phải là xác suất nên hoàn toàn có thể lớn hơn $1$, miễn diện tích $\\int f(x)dx = 4 \\times 0.25 = 1$.')">A. Hàm này không hợp lệ vì $f(x) = 4 &gt; 1$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Diện tích hình chữ nhật đáy $0.25$, cao $4$ đúng bằng $1$; $P(X=0.1)=0$ vì là biến liên tục; $E[X] = (0+0.25)/2 = 0.125$.')">B. Hợp lệ ($X \sim U(0, 0.25)$), $P(X = 0.1) = 0$ và $E[X] = 0.125$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Với biến liên tục, xác suất tại bất kỳ điểm đơn lẻ nào đều bằng $0$, không phải mật độ $4$.')">C. Hợp lệ và $P(X = 0.1) = 4$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '$P(X \\le 0.1) = 0.1 \\times 4 = 0.4$, không phải $0.1$.')">D. $P(X \le 0.1) = 0.1$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="8:4"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 6 (Tuần 7).</strong> Thu nhập các đơn hàng tại một sàn có $\mu = 200$ nghìn đồng, $\sigma = 80$ nghìn đồng (phân phối lệch phải). Lấy ngẫu nhiên độc lập $n = 64$ đơn hàng. Xác suất để <strong>trung bình</strong> $64$ đơn hàng này vượt quá $220$ nghìn đồng là khoảng bao nhiêu (biết $\Phi(2) \approx 0.9772$)?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai SD của trung bình mẫu! $\\text{SD}(\\overline{X}_{64}) = \\frac{80}{\\sqrt{64}} = 10$, nên $z = \\frac{220-200}{10} = 2$, không phải chia $80$.')">A. $1 - \Phi(0.25) \approx 0.4013$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là $P(\\overline{X}_{64} \\le 220)$, còn câu hỏi là VƯỢT QUÁ $220$!')">B. $\Phi(2) \approx 0.9772$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Theo CLT ($n=64$ đủ lớn), $\\text{SD}(\\overline{X}_{64}) = 80/8 = 10$, suy ra $Z = (220-200)/10 = 2 \\implies P(\\overline{X}_{64} &gt; 220) \\approx 1 - \\Phi(2) = 0.0228$.')">C. $1 - \Phi(2) \approx 0.0228$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không cần biết dạng phân phối gốc chuẩn hay không vì CLT áp dụng cho trung bình cỡ mẫu $n=64$!')">D. Không dùng được CLT vì phân phối gốc lệch phải.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="8:5"></div>
   </div>
 </section>
 
@@ -3555,47 +3195,19 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w9-sec6">
   <h2>6. Ngân hàng câu hỏi luyện thi Tuần 09</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một khảo sát online thu được $20\,000$ phiếu tự nguyện điền form, dẫn đến $SE$ rất nhỏ. Khẳng định nào ĐÚNG khi so sánh với một mẫu ngẫu nhiên đơn (SRS) $500$ người?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai lầm phổ biến! $SE$ nhỏ chỉ nghĩa là biến thiên lấy mẫu nhỏ, không bảo vệ được khỏi sai lệch chọn mẫu hệ thống (self-selection bias).')">A. Đáng tin hơn hẳn vì $20\,000 \gg 500$ nên sai số chuẩn $SE$ bé hơn rất nhiều.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Khảo sát tự nguyện online thường chệch chọn mẫu/không phản hồi; tăng $n$ chỉ làm khoảng tin cậy hẹp quanh một tâm SAI, nên SRS $500$ người vẫn đáng tin cậy hơn về độ không chệch.')">B. Vẫn kém đáng tin vì tăng cỡ mẫu không sửa được độ chệch chọn mẫu của form tự nguyện.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Phải có quy trình chọn mẫu xác suất mới khái quát hóa tốt cho tổng thể.')">C. Nếu dùng khoảng tin cậy phân vị bootstrap từ $20\,000$ phiếu thì sẽ hết chệch.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Hai phương pháp khác nhau về cơ chế tạo dữ liệu nên có thể cho kết quả rất lệch nhau.')">D. Hai mẫu sẽ cho cùng kết quả vì cùng vượt ngưỡng CLT $n \ge 30$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="9:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Khoảng tin cậy 95% cho điểm trung bình vệ sinh thực phẩm của các nhà hàng là $[84.33,\; 88.21]$. Diễn giải nào chuẩn xác nhất?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'CI nói về trung bình tổng thể $\\mu$, không nói về điểm số cá thể từng nhà hàng.')">A. $95\%$ nhà hàng trong thành phố có điểm nằm từ $84.33$ đến $88.21$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Trung bình mẫu $\\bar{x}=86.27$ luôn nằm ngay chính giữa khoảng với xác suất $100\\%$, không dùng CI để ước lượng $\\bar{x}$.')">B. Xác suất để $\bar{x}$ rơi vào khoảng này là $95\%$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Độ tin cậy $95\\%$ là thuộc tính dài hạn của QUY TRÌNH lập khoảng: khoảng $95\\%$ các mẫu lặp lại sẽ tạo ra khoảng phủ đúng tham số $\\mu$.')">C. Nếu lặp lại quy trình lấy mẫu và tính khoảng nhiều lần, khoảng $95\%$ số khoảng thu được chứa $\mu$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '$\\mu$ là hằng số cố định nên không gán xác suất cho $\\mu$ dao động quanh khoảng cố định đã tính.')">D. Tham số $\mu$ dao động quanh $[84.33,\; 88.21]$ với xác suất $0.95$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="9:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Khảo sát chiều cao $n=16$ nữ sinh viên chọn ngẫu nhiên (chưa biết $\sigma$, giả sử phân phối chuẩn). Để lập CI 95% cho $\mu$, ta phải chọn giá trị tới hạn nào?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '$1.96$ chỉ dùng khi ĐÃ BIẾT $\\sigma$ hoặc $n$ đủ lớn để thay $\\sigma \\approx s$.')">A. $z_{0.025} = 1.960$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Chưa biết $\\sigma$ và tổng thể chuẩn $\\implies$ dùng phân phối $t$ với bậc tự do $df = n - 1 = 15$.')">B. $t_{0.025,\, 15}$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nhầm bậc tự do rồi! Phải dùng $df = n - 1 = 15$, không phải $df = 16$.')">C. $t_{0.025,\, 16}$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là phân vị cho mức tin cậy $90\\%$, không phải $95\\%$.')">D. $t_{0.05,\, 15}$</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="9:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4.</strong> Muốn biên sai số $E$ của khoảng tin cậy 95% cho tỷ lệ giảm đi còn <strong>1/3</strong> so với ban đầu (giữ nguyên mức tin cậy), cỡ mẫu $n$ phải tăng lên bao nhiêu lần?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Vì $SE$ tỉ lệ nghịch với $\\sqrt{n}$, tăng $n$ lên $3$ lần chỉ giúp biên sai số giảm còn $1/\\sqrt{3}$.')">A. $3$ lần</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Vì $E \\propto 1/\\sqrt{n}$ nên muốn giảm $E$ đi $3$ lần thì $n \\propto 1/E^2$ phải tăng $3^2 = 9$ lần.')">B. $9$ lần</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Không cần tới $27$ lần.')">C. $27$ lần</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Công thức có $\\sqrt{n}$ ở mẫu nên phải bình phương $3^2=9$.')">D. $\sqrt{3}$ lần</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="9:3"></div>
   </div>
 
   <div class="quiz-box">
@@ -3758,47 +3370,19 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w10-sec6">
   <h2>6. Ngân hàng câu hỏi luyện thi Tuần 10</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một nhà phân tích muốn ước lượng sai số chuẩn bootstrap cho $100$ quan sát. Vì sao mỗi mẫu bootstrap bắt buộc phải lấy kích thước $n = 100$ và <strong>CÓ HOÀN LẠI</strong>?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Bootstrap không giải quyết được vấn đề mẫu lệch ban đầu.')">A. Để tự động sửa độ chệch chọn mẫu của $100$ quan sát gốc.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Nếu lấy không hoàn lại cỡ $100$ từ đúng $100$ phần tử thì mọi mẫu bootstrap đều y hệt nhau ($SE^* = 0$). Phải rút có hoàn lại đúng cỡ $n$ để mô phỏng quy trình lấy mẫu mới kích thước $n$.')">B. Nếu lấy không hoàn lại cỡ $n$ thì mọi mẫu đều trùng khít mẫu gốc ($SE^*=0$); rút có hoàn lại đúng cỡ $n$ mới mô phỏng đúng biến thiên lấy mẫu.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Mỗi mẫu bootstrap vẫn có kích thước $n=100$, không làm tăng cỡ mẫu thật.')">C. Để biến mẫu $n=100$ thành tổng thể mới có cỡ mẫu vô hạn.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Ngược lại, tăng $B$ mới giúp giảm dao động mô phỏng, còn cỡ $n$ phản ánh thông tin gốc.')">D. Để không cần chọn $B$ lớn khi mô phỏng.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="10:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Khi tăng số lần lấy mẫu bootstrap $B$ từ $500$ lên $20\,000$ (trên cùng một bộ dữ liệu $n=100$ linh kiện), điều gì xảy ra với khoảng tin cậy phân vị 95%?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Bẫy $B$ vs $n$! Tăng $B$ KHÔNG làm thu hẹp độ rộng khoảng tin cậy.')">A. Khoảng tin cậy hẹp lại khoảng $\sqrt{40}$ lần vì có thêm nhiều mẫu bootstrap.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Tăng $B$ chỉ giúp hai đầu mút và $SE$ ổn định hơn (giảm sai số Monte Carlo), còn độ rộng thực chất của khoảng phụ thuộc vào cỡ mẫu thật $n$.')">B. Độ rộng khoảng tin cậy nhìn chung không hẹp lại; chỉ hai đầu mút ổn định hơn.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Độ rộng không tăng theo $B$.')">C. Khoảng tin cậy rộng hẳn ra gấp nhiều lần.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Tâm vẫn quanh thống kê $\\hat{p}$, không tự dịch chuyển sang $p_0$.')">D. Tâm khoảng tin cậy dịch từ $\hat{p}$ sang $p_0$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="10:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Khi kiểm định $H_0: p = 0.50$ với dữ liệu $62/100$ linh kiện đạt chuẩn ($\hat{p} = 0.62$) bằng xấp xỉ chuẩn, sai số chuẩn $SE$ ở mẫu số của thống kê $Z$ phải tính theo giá trị nào?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là $SE$ dùng cho Khoảng tin cậy (hoặc Bootstrap), KHÔNG dùng cho kiểm định dưới giả định $H_0$!')">A. $\sqrt{\dfrac{0.62 \times 0.38}{100}} \approx 0.0485$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Vì kiểm định đặt trong thế giới $H_0$ đúng ($p_0 = 0.50$), nên $SE_{H_0} = \\sqrt{0.5\\times 0.5 / 100} = 0.0500$.')">B. $\sqrt{\dfrac{0.50 \times 0.50}{100}} = 0.0500$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không lấy độ lệch chuẩn $0/1$ của dữ liệu mà không chia cho $\\sqrt{n}$.')">C. $\sqrt{0.62 \times 0.38} \approx 0.485$</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không tính trung bình cộng hai $SE$.')">D. Trung bình cộng của $0.0485$ và $0.0500$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="10:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4.</strong> Khi mô phỏng kiểm định hoán vị $500$ lần dưới $H_0$, kết quả cho thấy $0/500$ lần có chênh lệch cực đoan bằng hoặc hơn dữ liệu quan sát. Kết luận nào hợp lệ nhất?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai lầm phổ biến! $0/500$ chỉ cho thấy $p$-value nhỏ (cỡ dưới $1/500$), không hề có nghĩa xác suất bằng $0$ tuyệt đối.')">A. $p$-value bằng $0$, chắc chắn $100\%$ giả thuyết $H_0$ sai.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Độ phân giải của $500$ lần mô phỏng chỉ là $1/500 = 0.002$; mọi $p$-value thật rất nhỏ (ví dụ $4.3\\times 10^{-15}$) đều hay cho $0/500$ lần chạm ngưỡng.')">B. $p$-value nhỏ hơn độ phân giải mô phỏng ($\approx 0.002$), không được kết luận $p\text{-value}=0$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đừng quên còn tùy thuộc thiết kế nghiên cứu (gán ngẫu nhiên hay quan sát) trước khi nói nhân quả.')">C. Chứng minh chắc chắn nguyên nhân là do yếu tố A gây ra.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Ngược lại, $0/500$ là bằng chứng rất mạnh chống lại $H_0$.')">D. Không đủ bằng chứng bác bỏ $H_0$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="10:3"></div>
   </div>
 
   <div class="quiz-box">
@@ -3986,47 +3570,19 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w11-sec6">
   <h2>6. Ngân hàng câu hỏi luyện thi Tuần 11</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một nghiên cứu đo cân nặng của cùng $25$ người trước và sau một chế độ ăn kiêng trong 2 tháng. Cần chọn kiểm định nào và bậc tự do bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai thiết kế! Cùng một người đo 2 lần phụ thuộc nhau, không phải 2 mẫu độc lập có $df=48$.')">A. Kiểm định $t$ hai mẫu độc lập ($t$ gộp), $df = 48$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không dùng kiểm định $t$ Welch vì 25 cặp đo không độc lập với nhau.')">B. Kiểm định $t$ Welch hai mẫu độc lập.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Tính $25$ hiệu $D_i = \\text{sau}_i - \\text{trước}_i$ rồi thực hiện kiểm định $t$ một mẫu (`ttest_rel`) với $df = 25 - 1 = 24$.')">C. Kiểm định $t$ ghép cặp trên $25$ hiệu, $df = 24$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Cân nặng là biến số liên tục, không dùng kiểm định hai tỷ lệ hay $\\chi^2$.')">D. Kiểm định $\chi^2$ cho bảng $2\times 25$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="11:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Trong kiểm định hai tỷ lệ $H_0: p_1 = p_2$ với $x_1=18/200$ và $x_2=32/220$, vì sao ở mẫu số của thống kê $Z$ phải dùng tỷ lệ gộp $\hat{p}_{pool} = 50/420$ thay vì dùng riêng $\hat{p}_1, \hat{p}_2$?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Dưới giả định $H_0: p_1 = p_2 = p$, hai nhóm chia sẻ chung một tỷ lệ tổng thể $p$, nên ước lượng tốt nhất cho $p$ chung là gộp hai mẫu thành $50/420$.')">A. Vì kiểm định giả định $H_0: p_1 = p_2 = p$ đúng, nên gộp hai mẫu ước lượng tỷ lệ chung $p$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Khoảng tin cậy hiệu hai tỷ lệ vẫn dùng công thức tách riêng $\\hat{p}_1, \\hat{p}_2$, chỉ kiểm định $H_0: p_1=p_2$ mới dùng $\\hat{p}_{pool}$.')">B. Vì mọi công thức về hai tỷ lệ (cả CI lẫn kiểm định) đều bắt buộc dùng $\hat{p}_{pool}$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Điều kiện $\\ge 10$ kiểm tra trên từng nhóm riêng lẻ.')">C. Để làm giảm số quan sát cần thiết xuống dưới 10.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Hai nhóm $200$ và $220$ vẫn tính được khi tách riêng, lý do dùng gộp xuất phát từ giả thuyết $H_0$.')">D. Vì $n_1 \ne n_2$ nên không có công thức cho tỷ lệ tách riêng.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="11:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Vì sao mọi kiểm định $\chi^2$ (cả độ phù hợp lẫn tính độc lập) chỉ bác bỏ $H_0$ ở <strong>đuôi phải</strong>, ngay cả khi $H_1$ chỉ phát biểu "khác ở đâu đó"?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Phân phối $\\chi^2$ lệch phải nhưng đó mới chỉ là hình dạng phân phối, lý do cốt lõi nằm ở dấu của từng số hạng $Q$.')">A. Vì bảng tra $\chi^2$ chỉ in các phân vị bên phải.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Mỗi số hạng $(O-E)^2/E$ đều không âm; sai lệch theo bất kỳ hướng nào (lớn hơn hay nhỏ hơn $E$) đều làm $Q$ TĂNG lên, nên chỉ $Q$ lớn ở đuôi phải mới chống lại $H_0$.')">B. Vì mỗi số hạng $(O-E)^2/E \ge 0$; lệch theo hướng nào cũng đẩy $Q$ lớn lên ở đuôi phải.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! $Q$ rất gần $0$ nghĩa là quan sát khớp rất sát kỳ vọng $H_0$, càng ủng hộ $H_0$.')">C. Vì giá trị $Q$ gần $0$ chứng tỏ hai biến độc lập mạnh hơn.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Điều kiện $E \\ge 5$ chỉ đảm bảo xấp xỉ $\\chi^2$ chính xác.')">D. Vì điều kiện $E \ge 5$ triệt tiêu miền bác bỏ bên trái.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="11:2"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 4.</strong> Một thử nghiệm lâm sàng có <strong>lực kiểm định chỉ đạt 30%</strong> tại mức tác dụng quan tâm, và kết quả thu được $p = 0.28$ (không bác bỏ $H_0$). Nhận xét nào đúng nhất?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không bác bỏ $H_0$ không bao giờ chứng minh $H_0$ đúng, đặc biệt khi lực kiểm định cực thấp.')">A. Kết quả khẳng định chắc chắn thuốc không có tác dụng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Lực $30\\%$ nghĩa là ngay cả khi thuốc thực sự có tác dụng, kiểm định vẫn bỏ sót tới $\\beta = 70\\%$ số lần! Không bác bỏ lúc này không nói lên nhiều điều.')">B. Kết quả không có nhiều sức thuyết phục vì xác suất bỏ sót sai lầm loại II lên tới 70%.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! Khi không bác bỏ $H_0$ ta không thể mắc sai lầm loại I (chỉ có nguy cơ sai lầm loại II).')">C. Nghiên cứu vừa mắc sai lầm loại I với xác suất 70%.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Cần tăng cỡ mẫu $n$ để tăng lực chứ không hạ $\\alpha$ xuống $0.01$ (sẽ làm lực giảm thêm!).')">D. Nên hạ $\alpha$ xuống $0.01$ rồi chạy lại trên cùng dữ liệu để lực tăng lên.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="11:3"></div>
   </div>
 
   <div class="quiz-box">
@@ -4160,36 +3716,15 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w12-sec6">
   <h2>6. Ngân hàng câu hỏi luyện thi Tuần 12</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một loại vắc-xin thử nghiệm làm giảm nguy cơ lây bệnh không chỉ cho người tiêm mà còn giúp người thân chưa tiêm sống cùng nhà ít lây hơn. Giả định nhân quả nào bị vi phạm trực tiếp?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Kết quả của người A phụ thuộc vào việc người B sống cùng có tiêm hay không — đó là vi phạm thành phần Không giao thoa (no interference) của giả định SUTVA.')">A. Thành phần "Không giao thoa" trong giả định SUTVA.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Positivity đòi hỏi mỗi tầng có xác suất nhận cả $Z=0$ và $Z=1$ dương, không nói về sự lây lan giữa các cá thể.')">B. Giả định Positivity (chồng lấn).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đây là tác động tràn giữa các đơn vị (SUTVA), không phải lỗi công thức trọng số.')">C. Công thức ATE theo trọng số ATT và ATC.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không phải consistency — người tiêm vẫn quan sát đúng $Y(1)$ nhưng $Y(1)$ đó phụ thuộc cả vector tiêm của hàng xóm.')">D. Định nghĩa trung bình có điều kiện.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="12:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Nếu một nghiên cứu ghi nhận $\text{ATE} = 0$, kết luận nào sau đây hợp lệ?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Phản ví dụ hình 12.2: nửa dân số $\\tau_i=-15$, nửa kia $\\tau_i=+15$ vẫn cho $\\text{ATE}=0$ dù mọi người đều chịu tác động rất mạnh!')">A. Không có bất kỳ cá thể nào chịu tác động của can thiệp.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! $\\text{ATE}=0$ chỉ nói TRUNG BÌNH các tác động cá nhân $\\tau_i$ trên toàn tổng thể bằng $0$; các tác động dương và âm vẫn có thể triệt tiêu nhau.')">B. Trung bình tác động trên tổng thể bằng $0$, nhưng từng cá thể vẫn có thể bị tác động trái dấu nhau.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nếu hai nhóm có phân bổ tác động khác nhau thì ATT vẫn có thể dương và ATC âm.')">C. Chắc chắn cả ATT và ATC đều bằng $0$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'ATE không có liên hệ như vậy với chệch chọn.')">D. Chệch chọn chắc chắn bằng $0$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="12:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Hai nhóm bệnh nhân dùng thuốc A và thuốc B có trung bình tuổi, giới tính và chỉ số xét nghiệm đã đo giống hệt nhau. Đã đủ để kết luận thỏa mãn giả định Ignorability chưa?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Cân bằng biến ĐÃ ĐO là dấu hiệu tốt nhưng chưa bao giờ chứng minh được không còn nhiễu ẩn CHƯA ĐO!')">A. Đủ hoàn toàn vì các biến nền đã cân bằng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Ignorability đòi hỏi không còn nhiễu theo MỌI yếu tố (kể cả chưa đo được như đánh giá lâm sàng trực giác của bác sĩ). Nghiên cứu quan sát không tự kiểm chứng được phần chưa đo.')">B. Chưa đủ, vì vẫn có thể tồn tại các yếu tố nhiễu ẩn chưa đo được.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nếu cân bằng được tạo bởi gán ngẫu nhiên thực sự thì khác, còn chỉ nhìn biến đã đo trên dữ liệu quan sát thì chưa đủ.')">C. Chỉ cần mẫu trên 1.000 người thì chắc chắn thỏa Ignorability.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'SUTVA nói về giao thoa và phiên bản can thiệp, không thay cho Ignorability.')">D. Chỉ cần thêm giả định Positivity là đủ bỏ qua nhiễu ẩn.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="12:2"></div>
   </div>
 
   <div class="quiz-box">
@@ -4319,36 +3854,15 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w13-sec5">
   <h2>5. Ngân hàng câu hỏi luyện thi Tuần 13</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một thử nghiệm y khoa gán thuốc theo từng bệnh viện: $10$ bệnh viện dùng phác đồ mới, $10$ bệnh viện dùng phác đồ cũ; mỗi bệnh viện đo $200$ bệnh nhân (tổng $4\,000$ người). Số lần lặp độc lập thực chất là bao nhiêu?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai lầm đếm nhầm đơn vị kinh điển! $4\\,000$ là số đơn vị quan sát (bệnh nhân), không phải đơn vị được gán độc lập.')">A. $4\,000$ lần lặp độc lập.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Phác đồ được gán ở cấp bệnh viện $\\implies$ đơn vị thí nghiệm là bệnh viện, chỉ có $20$ bệnh viện ($10$ mỗi nhóm), không phải $4\\,000$.')">B. $20$ bệnh viện (cấp đơn vị thí nghiệm), không phải $4\,000$ bệnh nhân.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không dùng $200$ làm số lần lặp vì đây là số bệnh nhân trong 1 cụm.')">C. $200$ lần lặp.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Có $20$ bệnh viện ở cả hai nhóm.')">D. $10$ bệnh nhân mỗi bệnh viện.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="13:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Khối GPA cao có $4$ sinh viên và khối GPA thấp có $4$ sinh viên. Khi áp dụng thiết kế phân khối (gán ngẫu nhiên $2\text{–}2$ <em>trong mỗi khối</em>), có tổng cộng bao nhiêu cách gán hợp lệ?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Cộng $6 + 6 = 12$ là sai — phải chọn CẢ hai khối cùng lúc nên dùng quy tắc nhân!')">A. $\binom{4}{2} + \binom{4}{2} = 12$ cách.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Mỗi khối có $\\binom{4}{2}=6$ cách; theo quy tắc nhân có $6 \\times 6 = 36$ cách (loại bỏ $34$ cách gán lệch khỏi $\\binom{8}{4}=70$).')">B. $\binom{4}{2} \times \binom{4}{2} = 36$ cách.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '$70 = \\binom{8}{4}$ là số cách gán HOÀN TOÀN không chia khối.')">C. $\binom{8}{4} = 70$ cách.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, '$16$ không phải $\\binom{4}{2}^2$.')">D. $4 \times 4 = 16$ cách.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="13:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Để nghiên cứu nguyên nhân một bệnh hiếm chỉ gặp ở $0.5\%$ dân số, thiết kế quan sát nào tiết kiệm cỡ mẫu nhất khi chọn thẳng người đã mắc bệnh rồi truy ngược lịch sử phơi nhiễm?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Nghiên cứu đoàn hệ phải theo dõi hàng nghìn đến hàng chục nghìn người khỏe mạnh mới hy vọng gặp đủ ca bệnh hiếm.')">A. Nghiên cứu đoàn hệ (Cohort).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Bệnh chứng (Case-control) chọn mẫu từ điểm kết cục đã xảy ra (đủ số ca bệnh + đối chứng) rồi nhìn ngược quá khứ.')">B. Nghiên cứu bệnh chứng (Case-control).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không thể gán ngẫu nhiên cho người ta phơi nhiễm chất độc hay hút thuốc.')">C. Gán ngẫu nhiên có đối chứng (RCT).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'DiD đòi hỏi chính sách tác động tại một mốc thời gian rõ ràng cùng nhóm đối chứng song song.')">D. Chuỗi thời gian ngắt quãng.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="13:2"></div>
   </div>
 
   <div class="quiz-box">
@@ -4466,36 +3980,15 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w14-sec5">
   <h2>5. Ngân hàng câu hỏi luyện thi Tuần 14</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Một biến dự đoán trong hồi quy đa biến có $\text{VIF} = 9$. Sai số chuẩn $SE(b_j)$ của hệ số hồi quy ứng với biến đó bị phóng đại gấp bao nhiêu lần so với trường hợp nó không tương quan với các biến dự đoán khác?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! $9$ là hệ số phóng đại của PHƯƠNG SAI ($\\text{Var}$), còn sai số chuẩn ($SE$) phải khai căn!')">A. $9$ lần.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! VIF phóng đại phương sai lên $9$ lần, nên sai số chuẩn $SE = \\sqrt{\\text{Var}}$ tăng gấp $\\sqrt{9} = 3$ lần.')">B. $\sqrt{9} = 3$ lần.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai! $R_j^2 = 1 - 1/9 = 8/9 \\approx 0.889$, không phải hệ số nhân của SE.')">C. $0.889$ lần.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không bình phương lên thành $81$ lần.')">D. $81$ lần.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="14:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Mô hình C (`y ~ x1 + x2`) có $R^2=0.812,\; R^2_{adj}=0.799$. Khi thêm $x_3$ tạo mô hình D (`y ~ x1 + x2 + x3`), ta thu được $R^2=0.818,\; R^2_{adj}=0.793$. Khẳng định nào ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không dùng $R^2$ để chọn biến thêm vì thêm bất kỳ biến nào cũng gần như luôn đẩy $R^2$ tăng nhẹ!')">A. Nên giữ $x_3$ vì $R^2$ tăng từ $0.812$ lên $0.818$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Thêm $x_3$ không làm $\\text{RSS}$ giảm đủ bù $1$ bậc tự do bị mất nên $R^2_{adj}$ tụt từ $0.799$ xuống $0.793$ $\\implies$ không giữ $x_3$.')">B. Theo tiêu chí $R^2_{adj}$, không nên thêm $x_3$ vì $R^2_{adj}$ giảm xuống $0.793$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Hồi quy tuyến tính luôn có $R^2_{adj} \\le R^2$; việc đi ngược chiều nhau xảy ra rất thường xuyên khi thêm biến yếu.')">C. Số liệu tính sai vì $R^2$ tăng thì $R^2_{adj}$ bắt buộc phải tăng theo.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sự giảm $R^2_{adj}$ không do lỗi đa cộng tuyến mà do phạt bậc tự do $n-p-1$.')">D. Điều này chứng minh $x_3$ có $\text{VIF} &gt; 10$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="14:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Khi giữ nguyên điểm $x = 45$ mph (nằm xa đám mây $4\text{–}25$ mph của `cars`) và thay đổi giá trị đo được $y$ ở điểm này từ khớp đúng đường cũ sang thấp hơn đường cũ $130$ feet, đại lượng nào sau đây KHÔNG thay đổi?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Leverage $h_i$ chỉ phụ thuộc vào tọa độ biến giải thích $x_i$ ($0.3974$ ở cả hai kịch bản), hoàn toàn không phụ thuộc $y_i$; ngược lại độ dốc mới và Cook distance sẽ đổi mạnh.')">A. Leverage ($0.3974$) của điểm $x=45$ mph.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Độ dốc $b_1$ tụt hẳn từ $3.93$ xuống $2.24$ khi kéo $y$ xuống $130$ feet!')">B. Độ dốc $b_1$ của đường hồi quy mới.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Khoảng cách Cook đo ảnh hưởng chung của cả $x$ và $y$, nên sẽ tăng vọt khi $y$ lệch đường cũ.')">C. Khoảng cách Cook của điểm đó.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Phần dư của điểm đó và các điểm lân cận đổi mạnh theo đường mới.')">D. Tổng bình phương phần dư $\text{RSS}$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="14:2"></div>
   </div>
 
   <div class="quiz-box">
@@ -4620,36 +4113,15 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 <section id="w15-sec5">
   <h2>5. Ngân hàng câu hỏi luyện thi Tuần 15</h2>
   <div class="quiz-box">
-    <p><strong>Câu 1.</strong> Để phát hiện gian lận thẻ tín dụng ($0.1\%$ giao dịch thật sự là gian lận), mô hình A đạt Accuracy $99.9\%$ và $\text{Recall} = 0$, còn mô hình B đạt Accuracy $97\%$ và $\text{Recall} = 0.85$. Nhận định nào ĐÚNG?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Sai bẫy Accuracy trên dữ liệu mất cân bằng! A đoán 0 cho mọi giao dịch nên không bắt được bất kỳ ca gian lận nào.')">A. Mô hình A vượt trội hơn hẳn vì Accuracy gần $100\%$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chính xác! Khi chỉ có $0.1\\%$ gian lận, một mô hình vô dụng luôn báo &quot;hợp lệ&quot; cũng tự động đạt $99.9\\%$ Accuracy nhưng $\\text{Recall}=0$; B bắt được $85\\%$ ca gian lận nên hữu ích hơn nhiều.')">B. Mô hình A thực chất luôn báo "không gian lận" nên vô dụng; cần chọn B (kèm kiểm tra thêm Precision).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Recall bằng $0$ nghĩa là $TP = 0$, hoàn toàn không phát hiện nổi ca gian lận nào.')">C. Mô hình A chỉ bị quá khớp nhẹ.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Precision không bằng $1$ trong trường hợp $TP=0, FP=0$ (không xác định $0/0$).')">D. Mô hình A có Precision bằng $100\%$.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="15:0"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 2.</strong> Trong mô hình hồi quy logistic, hệ số hồi quy ứng với biến $x_1$ là $b_1 = -1.2$. Khi $x_1$ tăng thêm $1$ đơn vị (giữ các biến khác cố định), odds của kết quả $1$ thay đổi như thế nào (biết $e^{-1.2} \approx 0.30$)?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không trừ trực tiếp $1.2$ vào xác suất ($\\hat{p} \\in (0,1)$)! Hệ số logistic là trên log-odds.')">A. Xác suất giảm $1.2$ đơn vị.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Chuẩn xác! Tăng $x_1$ lên $1$ đơn vị làm odds nhân với $e^{-1.2} \\approx 0.30$, tức odds giảm khoảng $70\\%$.')">B. Odds nhân với $e^{-1.2} \approx 0.30$ (tức giảm khoảng $70\%$).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Odds không giảm đúng $120\\%$ hay cộng trừ tuyến tính $0.30$ vào xác suất.')">C. Xác suất luôn giảm đúng $70\%$ ở mọi giá trị $x_1$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Dấu âm làm $e^{-1.2} &lt; 1$ nên odds GIẢM chứ không tăng $1.2$ lần.')">D. Odds tăng $1.2$ lần.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="15:1"></div>
   </div>
 
   <div class="quiz-box">
-    <p><strong>Câu 3.</strong> Trên cùng một tập dữ liệu Validation và cùng bộ xác suất dự đoán $\hat{p}_i$ của mô hình logistic, khi ta <strong>hạ ngưỡng phân loại $t$</strong> từ $0.5$ xuống $0.3$ ($\hat{p} \ge t \implies \text{dương}$), điều gì CHẮC CHẮN đúng?</p>
-    <div class="mcq-opts">
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, true, 'Xuất sắc! Hạ ngưỡng chỉ đẩy thêm các điểm vào nhóm dự đoán Dương nên $TP$ chỉ tăng hoặc giữ nguyên ($FN$ giảm/giữ nguyên) $\\implies$ Recall $= TP/(TP+FN)$ KHÔNG BAO GIỜ giảm (còn Precision không nhất thiết giảm đơn điệu).')">A. Recall không bao giờ giảm (tăng hoặc giữ nguyên).</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Precision có thể giữ nguyên, giảm, hoặc thậm chí nhích lên tùy vài điểm biên nên không chắc chắn giảm đơn điệu.')">B. Precision chắc chắn giảm nghiêm ngặt ở mọi bước hạ ngưỡng.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Đồ thị Calibration đo chất lượng xác suất $\\hat{p}$ TRƯỚC khi cắt ngưỡng nên không đổi theo $t$!')">C. Đường Calibration của xác suất bị dịch chuyển theo $t$.</button>
-      <button type="button" class="mcq-opt" onclick="checkMCQ(this, false, 'Không phải $FP$ giảm — hạ ngưỡng khiến số ca báo Dương tăng nên $FP$ tăng hoặc giữ nguyên.')">D. Số dương tính giả $FP$ chắc chắn giảm.</button>
-    </div>
-    <div class="mcq-fb" aria-live="polite"></div>
+    <div class="mcq-slot" data-mcq="15:2"></div>
   </div>
 
   <div class="quiz-box">
@@ -4679,6 +4151,8 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 
 
 
+<script src="quiz-bank.js"></script>
+<script src="quiz.js"></script>
 <script src="xstk.js"></script>
 </body>
 </html>
