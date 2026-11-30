@@ -1,0 +1,330 @@
+/* ---- Lớp phủ Quizz toàn màn hình ---- */
+dialog.quiz-overlay{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:clamp(54px,6.5vh,72px) clamp(18px,2.4vw,42px) clamp(18px,3vh,32px);
+  border:0;background:#26282b;color:var(--ink);
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  z-index:120;
+}
+dialog.quiz-overlay:not([open]){display:none}
+dialog.quiz-overlay:modal{overscroll-behavior:contain}
+dialog.quiz-overlay::backdrop{
+  background:#26282b;
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+
+.qz-counter{
+  position:fixed;top:22px;left:24px;z-index:130;
+  font:600 13px/1 var(--font-ui);
+  color:var(--mut);opacity:.78;
+  letter-spacing:.04em;
+  user-select:none;
+}
+.qz-counter[hidden]{display:none}
+
+.qz-top{
+  position:fixed;top:14px;right:20px;z-index:130;
+  display:flex;align-items:center;gap:8px;
+}
+.qz-ico{
+  appearance:none;-webkit-appearance:none;
+  width:40px;height:40px;padding:0;border-radius:10px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(44,46,49,.86);
+  color:var(--mut);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:color .15s,background .15s,border-color .15s;
+}
+.qz-ico:hover{color:var(--ink);background:var(--tint);border-color:rgba(255,255,255,.26)}
+.qz-ico.on{color:var(--main);border-color:rgba(226,183,20,.45)}
+.qz-ico[hidden]{display:none}
+.qz-ico svg{width:20px;height:20px;margin:0;background:none;border:0;border-radius:0;display:block}
+
+.qz-timer{
+  position:fixed;top:0;left:0;right:0;height:6px;
+  background:rgba(255,255,255,.08);z-index:125;overflow:hidden;
+}
+.qz-timer[hidden]{display:none}
+.qz-timer-fill{
+  width:100%;height:100%;
+  background:var(--main);
+  transform-origin:left center;
+  transform:scaleX(1);
+  transition:background-color .2s,filter .15s;
+}
+.qz-timer-fill.is-low{background:var(--err)}
+.qz-timer-fill.is-turbo{background:#fff3a8;filter:drop-shadow(0 0 8px rgba(226,183,20,.85))}
+
+.qz-shell{
+  --qz-scale:1;
+  width:100%;
+  max-width:1680px;
+  max-height:100%;
+  overflow:visible;
+  padding:0;
+}
+
+.qz-precount{
+  font-family:"Oi",cursive;
+  font-size:clamp(64px,12vw,132px);
+  line-height:1.15;
+  text-align:center;
+  color:var(--main);
+  text-shadow:4px 6px 0 #18191c;
+  padding:28px 0;
+  overflow:hidden;
+  user-select:none;
+}
+.qz-precount span{display:inline-block}
+.qz-precount[hidden]{display:none}
+.qz-precount.is-pop span{
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzCountPop .55s cubic-bezier(.34,1.56,.64,1) both;
+  }
+}
+
+.qz-question{
+  font-size:calc(clamp(18px,1.85vw,25px) * var(--qz-scale,1));
+  line-height:1.48;
+  font-weight:600;
+  color:#e4e3da;
+  text-align:left;
+  margin:0 0 clamp(16px,3vh,28px);
+  padding:0 2px;
+  background:none;border:0;
+}
+.qz-question[hidden]{display:none}
+.qz-question.is-enter{
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzQuestionIn .32s cubic-bezier(.22,1,.36,1) both;
+  }
+}
+.qz-question code{font-size:.86em;color:var(--c1);background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px}
+
+.qz-options{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(12px,1.6vw,20px);
+}
+.qz-options[hidden]{display:none}
+@media(max-width:540px){.qz-options{grid-template-columns:1fr}}
+
+.qz-opt{
+  position:relative;
+  appearance:none;-webkit-appearance:none;
+  display:flex;align-items:flex-start;gap:12px;
+  width:100%;text-align:left;
+  padding:calc(clamp(12px,1.4vw,18px) * var(--qz-scale,1)) calc(clamp(15px,1.8vw,22px) * var(--qz-scale,1));
+  background:rgba(44,46,49,.62);
+  color:var(--ink);
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  font-size:calc(clamp(14px,1.18vw,17.5px) * var(--qz-scale,1));
+  line-height:1.46;
+  font-weight:400;
+  cursor:pointer;
+  border:2.5px solid #6b6e76;
+  border-radius:22px 9px 20px 11px / 11px 22px 9px 20px;
+  box-shadow:0 3px 0 rgba(0,0,0,.22);
+  transition:border-color .15s,background-color .15s,transform .16s,box-shadow .16s;
+}
+.qz-opt:nth-child(2){border-radius:11px 24px 10px 21px / 21px 10px 24px 11px}
+.qz-opt:nth-child(3){border-radius:19px 11px 24px 8px / 9px 24px 11px 19px}
+.qz-opt:nth-child(4){border-radius:10px 21px 14px 23px / 23px 14px 21px 10px}
+.qz-opt::after{
+  content:"";position:absolute;inset:-3px;
+  border:1.5px solid rgba(209,208,197,.22);
+  border-radius:inherit;
+  transform:rotate(-.45deg);
+  pointer-events:none;
+  transition:border-color .15s;
+}
+.qz-opt:nth-child(even)::after{transform:rotate(.42deg)}
+.qz-opt:hover:not(:disabled){
+  border-color:var(--main);
+  background:rgba(226,183,20,.08);
+  transform:translateY(-2px);
+}
+.qz-opt:hover:not(:disabled)::after{border-color:rgba(226,183,20,.45)}
+.qz-opt:disabled{cursor:default}
+.qz-opt.is-enter{
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzOptIn .28s cubic-bezier(.22,1,.36,1) backwards;
+    animation-delay:var(--d,0ms);
+  }
+}
+.qz-opt.is-picked{
+  border-color:var(--main);
+  background:rgba(226,183,20,.15);
+  box-shadow:0 0 0 2px rgba(226,183,20,.2);
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzPickPop .22s cubic-bezier(.34,1.56,.64,1);
+  }
+}
+.qz-opt.is-picked::after{border-color:rgba(226,183,20,.65)}
+.qz-opt.is-ok{
+  border-color:var(--c2);
+  background:rgba(127,194,155,.18);
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzCorrectBounce .44s cubic-bezier(.34,1.56,.64,1);
+  }
+}
+.qz-opt.is-ok::after{border-color:rgba(127,194,155,.65)}
+.qz-opt.is-no{
+  border-color:var(--err);
+  background:rgba(202,71,84,.18);
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzWrongShake .42s ease-in-out;
+  }
+}
+.qz-opt.is-no::after{border-color:rgba(202,71,84,.65)}
+
+.qz-num{
+  flex:none;
+  font-weight:800;
+  color:var(--main);
+}
+.qz-opt.is-ok .qz-num{color:var(--c2)}
+.qz-opt.is-no .qz-num{color:var(--err)}
+.qz-opt-txt{min-width:0;flex:1}
+.qz-opt-txt code{font-size:.88em;color:var(--c1);background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px}
+
+.qz-w{display:inline-block;white-space:nowrap}
+.qz-ch{opacity:0}
+.qz-ch.is-shown{opacity:1}
+.qz-ch.qz-math{display:inline-block}
+
+@media(prefers-reduced-motion:reduce){.qz-ch{opacity:1}}
+
+.qz-options.is-waiting{visibility:hidden;pointer-events:none}
+
+.qz-shell.is-solution{
+  height:100%;max-height:100%;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-start;
+}
+.qz-shell.is-solution .qz-question{
+  flex:0 0 auto;
+  margin-bottom:clamp(14px,2.2vh,22px);
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzPushUp .36s cubic-bezier(.22,1,.36,1) both;
+  }
+}
+.qz-solution{
+  flex:0 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding:clamp(16px,2vw,24px) clamp(18px,2.4vw,28px);
+  border-radius:14px;
+  border-left:4px solid var(--c2);
+  background:rgba(44,46,49,.56);
+  color:#e4e3da;
+  font-size:calc(clamp(15.5px,1.3vw,19.5px) * var(--qz-scale,1));
+  line-height:1.68;
+  overscroll-behavior:contain;
+}
+.qz-solution[hidden]{display:none}
+.qz-solution.is-enter{
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzSolutionIn .38s cubic-bezier(.22,1,.36,1) both;
+  }
+}
+.qz-solution code{font-size:.88em;color:var(--c1);background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px}
+.qz-sol-head{font-weight:800;font-size:1.02em;color:var(--c2);letter-spacing:.02em;margin:0 0 10px}
+.qz-sol-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.qz-sol-steps li{margin:0}
+.qz-sol-steps b{color:#f0efe6}
+.qz-sol-note{margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(226,183,20,.08);border-left:3px solid var(--main);font-size:.94em;color:#dddcd2}
+.qz-sol-note b{color:var(--main)}
+
+.qz-pause-layer{
+  position:fixed;inset:0;z-index:126;
+  background:rgba(24,25,28,.74);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;cursor:pointer;
+}
+.qz-pause-layer[hidden]{display:none}
+.qz-pause-text{
+  font-family:"Oi","Be Vietnam Pro",cursive;
+  font-size:clamp(36px,6.8vw,86px);
+  line-height:1.25;
+  text-align:center;
+  color:var(--main);
+  transform:rotate(-3deg);
+  text-shadow:4px 5px 0 #16171a,8px 10px 0 rgba(224,112,124,.7);
+  user-select:none;
+  @media (prefers-reduced-motion: no-preference){
+    animation:qzPausePop .36s cubic-bezier(.34,1.56,.64,1) both;
+  }
+}
+
+.qz-done{
+  display:flex;flex-direction:column;align-items:center;gap:28px;padding:30px 0;
+}
+.qz-done[hidden]{display:none}
+.qz-score{
+  font-size:clamp(46px,8vw,86px);
+  font-weight:800;
+  color:var(--main);
+  line-height:1.1;
+}
+.qz-replay{
+  appearance:none;-webkit-appearance:none;
+  padding:14px 34px;
+  background:rgba(44,46,49,.75);
+  color:var(--ink);
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  font-size:19px;font-weight:600;
+  cursor:pointer;
+  border:2.5px solid var(--main);
+  border-radius:20px 8px 22px 10px / 10px 22px 8px 20px;
+  transition:transform .15s,background-color .15s;
+}
+.qz-replay:hover{transform:translateY(-2px);background:rgba(226,183,20,.14)}
+
+@keyframes qzQuestionIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+@keyframes qzPushUp{
+  from{opacity:.75;transform:translateY(26px)}
+  to{opacity:1;transform:none}
+}
+@keyframes qzSolutionIn{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:none}
+}
+@keyframes qzOptIn{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+@keyframes qzPickPop{
+  0%{transform:scale(1)}
+  45%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+@keyframes qzCorrectBounce{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.04)}
+  75%{transform:scale(.99)}
+  100%{transform:scale(1)}
+}
+@keyframes qzWrongShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  45%{transform:translateX(8px)}
+  70%{transform:translateX(-5px)}
+  88%{transform:translateX(4px)}
+}
+@keyframes qzCountPop{
+  0%{opacity:0;transform:scale(.62)}
+  60%{opacity:1;transform:scale(1.08)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes qzPausePop{
+  0%{opacity:0;transform:scale(.75) rotate(-7deg)}
+  100%{opacity:1;transform:scale(1) rotate(-3deg)}
+}
+

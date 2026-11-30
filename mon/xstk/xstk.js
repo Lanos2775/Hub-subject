@@ -1330,9 +1330,10 @@ const XSTK_LESSONS = [
 ];
 
 let currentLessonId = '1';
+window.currentLessonId = currentLessonId;
 
 /* ==========================================================================
-   TRÌNH CHIẾU VIDEO BÀI GIẢNG (CHIẾM 96% MÀN HÌNH - TAB RA NGOÀI ĐỂ TẮT)
+   TRÌNH CHIẾU VIDEO BÀI GIẢNG (CHIẾM 96% MÀN HÌNH - ĐÓNG BẰNG NÚT ✕ HOẶC ESC)
    ========================================================================== */
 const XSTK_VIDEOS = {
   '1': 'video/xstk-tuan01.html',
@@ -1353,6 +1354,9 @@ function openVideo(id) {
   if (!targetUrl) {
     closeVideo();
     return;
+  }
+  if (window.closeQuiz && $('quiz-overlay') && $('quiz-overlay').open) {
+    window.closeQuiz();
   }
   const overlay = $('video-modal-overlay');
   const frame = $('video-frame');
@@ -1394,6 +1398,7 @@ function toggleVideo() {
 window.openVideo = openVideo;
 window.closeVideo = closeVideo;
 window.toggleVideo = toggleVideo;
+
 
 /* ==========================================================================
    RENDER THANH CHỌN BÀI (#ls) & NẠP TEMPLATE BÀI HỌC
@@ -1440,10 +1445,12 @@ function buildTOC() {
 
 function loadLesson(lessonId) {
   currentLessonId = String(lessonId);
+  window.currentLessonId = currentLessonId;
   const mainEl = $('app-content');
   const tpl = $('tpl-buoi-' + lessonId);
   if (tpl && mainEl) {
     mainEl.innerHTML = tpl.innerHTML;
+    if (window.hydrateInlineMCQs) window.hydrateInlineMCQs(mainEl);
     if (lessonId === '1') {
       updateW1RepeatSim();
       updateW1AggSim();
@@ -1544,14 +1551,9 @@ window.loadLesson = loadLesson;
     }
   });
 
-  // Modal Video: Tab/Click ra ngoài màn hình để tắt
-  const videoOverlay = $('video-modal-overlay');
-  if (videoOverlay) {
-    videoOverlay.addEventListener('click', e => {
-      if (e.target === videoOverlay) {
-        closeVideo();
-      }
-    });
+  const tbQuizBtn = $('tb-quiz');
+  if (tbQuizBtn) {
+    tbQuizBtn.onclick = toggleQuiz;
   }
   const videoCloseBtn = $('video-modal-close');
   if (videoCloseBtn) {
@@ -1562,12 +1564,20 @@ window.loadLesson = loadLesson;
     tbVideoBtn.onclick = toggleVideo;
   }
 
-  // Phím tắt 'v' / 'V' để mở/đóng video trình chiếu
+  // Phím tắt 'v' / 'V' (Video) và 'q' / 'Q' (Quizz)
   document.addEventListener('keydown', e => {
     const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-    if ((e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && (e.altKey || !typing)) {
-      e.preventDefault();
-      toggleVideo();
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === 'v' || e.key === 'V') {
+        e.preventDefault();
+        toggleVideo();
+        return;
+      }
+      if (e.key === 'q' || e.key === 'Q') {
+        e.preventDefault();
+        toggleQuiz();
+        return;
+      }
     }
   });
 

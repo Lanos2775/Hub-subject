@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 05: bài giảng có lời dẫn và kiểm tra</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+// ---- Dữ liệu dùng chung ----
+const pts=(()=>{const r=mkRng(11),a=[];for(let i=0;i<40;i++){const z=r(),x=.6+z*4+(r()-.5)*1.2,y=7.5-z*5.5+(r()-.5)*1.6;a.push([130+x*74,470-y*40,z])}return a})();
+const dat=(()=>{const r=mkRng(21),a=[];for(let i=0;i<600;i++)a.push([140+r()*1000,110+r()*320])
+  return a})();
+const mot=(()=>{const r=mkRng(33),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<160;i++){const m=gn()*1.4;a.push([m,12+4*m+gn()*4,3+.35*m+gn()*.4])}return a})();
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+const TB=[['23020150','Năm 1','3,15','15'],['23020482','Năm 2','3,82','32'],['23020917','Năm 3','2,76','64'],['23021306','Năm 4','3,40','98'],['23021553','Năm 2','3,05','41']];
+
+// ============================================================
+const bd=(t,Ls,x0=110,y0=125,dy=54,z=27)=>Ls.forEach(([s,c,a],i)=>T(s,x0,y0+i*dy,z,c||col.fg,'left',sg(t,a,a+1.3)));
+const Q=(ti,q,o,a,e,s)=>({t:ti,d:4,qz:{q,o,a,e},s:[s||'Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}});
+const QA=(ti,q,o,a,e)=>Q(ti,q,o,a,e,'Bây giờ đến lượt bạn. Đây là một bài tương tự với số liệu khác. Hãy tự làm nháp từng bước trên giấy rồi mới chọn đáp án.');
+const DM=(()=>{const r=mkRng(42),a=[[],[]],w=[0,0];for(let g=1;g<=500;g++){let x=0,y=0;for(let i=0;i<4;i++)if(r()<1/6)x=1;for(let i=0;i<24;i++)if(r()<1/36)y=1;w[0]+=x;w[1]+=y;if(g>=8)[0,1].forEach(k=>a[k].push([140+g/500*1000,500-(cl(w[k]/g,.3,.7)-.3)/.4*380]))}return a})();
+const PYm=v=>500-(cl(v,.3,.7)-.3)/.4*380;
+const axs0=t=>{ink([[140,500],[1140,500]],sg(t,0,2),col.axis,3);ink([[140,500],[140,110]],sg(t,0,2),col.axis,3);T('tần suất thắng',140,95,17,col.dim,'left',sg(t,1,2))};
+const SC=(ti,s,f)=>{const n=s.join(' ').length,D=Math.ceil(n/10.5)+2;let c=0;const A=s.map(x=>{const a=D*c/n;c+=x.length+1;return a});
+ return{t:ti,d:D,s,f:t=>{const ph=(i,a,b)=>{const e=i+1<A.length?A[i+1]:D,l=e-A[i];return sg(t,A[i]+a*l,A[i]+b*l)};f(t,ph)}}};
+const PIP={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
+function die(x,y,s,v,o,c){RR(x-s,y-s,2*s,2*s,s*.28,col.card,o);RR(x-s,y-s,2*s,2*s,s*.28,c||col.fg,o,3);PIP[v].forEach(p=>D(x+p[0]*s*.5,y+p[1]*s*.5,s*.13,c||col.fg,o))}
+const gi=i=>i<69?col.y:i<86?col.b:i<124?col.g:col.axis;
+const BP=i=>[165+(i%4)*42,305+((i/4)|0)*42];
+const RD=[...Array(12)].map((_,k)=>k*50+(k*17)%50).concat([...Array(20)].map((_,k)=>600+k*20+(k*7)%20)),RM=new Map(RD.map((v,j)=>[v,j]));
+const TG=j=>[900+(j%8)*26,300+((j/8)|0)*26],DP=i=>[130+(i%50)*12,140+((i/50)|0)*12];
+const sc=[
+SC('Hai trò của De Méré',["Ta mở đầu bằng một câu chuyện ở nước Pháp thế kỷ mười bảy. De Méré chơi hai trò.","Trò một: gieo một xúc xắc bốn lần, thắng nếu có ít nhất một mặt sáu. Trò hai: gieo một cặp xúc xắc hai mươi bốn lần, thắng nếu có ít nhất một lần ra hai mặt sáu.","Lập luận của ông là cả hai đều có xác suất thắng hai phần ba, nhưng thực tế ông thua đều ở trò hai.","Hãy xem mô phỏng năm trăm ván. Đường xanh là tần suất thắng của trò một, đường cam là của trò hai, và chúng dao động mạnh ở đoạn đầu rồi dần ổn định.","Trò một ổn định gần không phẩy năm hai, trò hai gần không phẩy bốn chín. Vậy cộng một phần sáu bốn lần là sai, vì các biến cố có thể cùng xảy ra. Đây là mô phỏng, chưa phải xác suất chính xác."],(t,ph)=>{hd('De Méré và hai trò');const g=1-ph(3,0,.08),o0=ph(0,0,.15)*(1-ph(1,0,.08));
+ X.save();X.translate(640,300);X.rotate(t*4*(1-ph(0,.4,.9)));die(0,0,70,1+(t*5|0)%6,o0);X.restore();T('Pháp · thế kỷ 17',640,450,26,col.dim,'center',ph(0,.3,.5)*(1-ph(1,0,.08)));
+ T('Trò 1',330,160,28,col.b,'center',ph(1,0,.05)*g);[3,5,6,2].forEach((v,i)=>die(190+i*100,300,38,v,ph(1,i*.05,i*.05+.08)*g,i==2?col.g:col.fg));T('4 lần · ít nhất một mặt 6',330,390,19,col.dim,'center',ph(1,.25,.35)*g);
+ T('Trò 2',940,160,28,col.o,'center',ph(1,.5,.55)*g);die(880,300,38,6,ph(1,.55,.65)*g,col.g);die(980,300,38,6,ph(1,.6,.7)*g,col.g);T('× 24 lần · có một lần 6-6',940,390,19,col.dim,'center',ph(1,.75,.85)*g);
+ T('2/3 ?',330,470,40,col.y,'center',ph(2,0,.25)*g);T('2/3 ?',940,470,40,col.y,'center',ph(2,.05,.3)*g);ink([[860,250],[1020,350]],ph(2,.5,.65),col.r,6,g);ink([[1020,250],[860,350]],ph(2,.6,.75),col.r,6,g);T('thực tế: thua',940,520,22,col.r,'center',ph(2,.75,.95)*g);
+ const e=ph(3,.1,.95);ink([[140,500],[1140,500]],ph(3,0,.1),col.axis,3);ink([[140,500],[140,110]],ph(3,0,.1),col.axis,3);ink(DM[0],e,col.b,3);ink(DM[1],e,col.o,3);T('ván '+Math.round(500*e),1140,125,20,col.dim,'right',ph(3,.05,.15));
+ L(140,PYm(.5177),1140,PYm(.5177),col.b,2,ph(4,0,.15)*.7,[8,8]);L(140,PYm(.4914),1140,PYm(.4914),col.o,2,ph(4,.05,.2)*.7,[8,8]);T('trò 1 ≈ 0,52',1140,PYm(.5177)-16,19,col.b,'right',ph(4,.1,.2));T('trò 2 ≈ 0,49',1140,PYm(.4914)+20,19,col.o,'right',ph(4,.15,.25));
+ T('1/6 + 1/6 + 1/6 + 1/6',640,540,26,col.fg,'center',ph(4,.4,.55));ink([[440,540],[840,540]],ph(4,.6,.8),col.r,5)}),
+SC('Bài giải: quy tắc cộng',["Bài đầu tiên: gieo một xúc xắc cân đối. Biến cố A là ra số chẵn, tức A gồm hai, bốn, sáu. Biến cố B là ra số không nhỏ hơn bốn, tức B gồm bốn, năm, sáu. Tính xác suất A hợp B.","Bước một, vì sáu mặt đồng khả năng nên xác suất bằng số kết quả thuận lợi chia cho tổng số kết quả. A có ba kết quả nên xác suất là ba phần sáu, B cũng ba phần sáu.","Bước hai, tìm phần giao. Chỉ bốn và sáu thuộc cả hai, nên A giao B có hai kết quả, xác suất hai phần sáu.","Bước ba, dùng quy tắc cộng: xác suất của hợp bằng xác suất A cộng xác suất B trừ xác suất của phần giao. Phải trừ vì khi cộng hai xác suất, phần giao đã bị tính hai lần.","Thay số: ba phần sáu cộng ba phần sáu trừ hai phần sáu bằng bốn phần sáu, tức hai phần ba.","Kiểm tra bằng cách đếm: A hợp B gồm hai, bốn, năm, sáu, đúng bốn kết quả trên sáu."],(t,ph)=>{hd('Bài giải: P(A ∪ B)');const x=i=>210+i*170;
+ [1,2,3,4,5,6].forEach((v,i)=>die(x(i),190,40,v,ph(0,i*.06,i*.06+.1)));[1,3,5].forEach(i=>RR(x(i)-48,142,96,96,14,col.b,ph(0,.5,.62),3.5));[3,4,5].forEach(i=>RR(x(i)-54,136,108,108,16,col.o,ph(0,.7,.82),3.5));T('xanh: A = số chẵn · cam: B = số ≥ 4',640,105,20,col.dim,'center',ph(0,.5,.7));
+ [1,3,5].forEach((i,j)=>D(x(i),330,17,col.b,ph(1,j*.1,j*.1+.12)));T('P(A) = 3/6',80,330,22,col.b,'left',ph(1,.4,.55));[3,4,5].forEach((i,j)=>D(x(i),400,17,col.o,ph(1,.5+j*.1,.62+j*.1)));T('P(B) = 3/6',80,400,22,col.o,'left',ph(1,.8,.95));
+ [3,5].forEach(i=>{RR(x(i)-60,125,120,300,16,col.y,ph(2,0,.3)*.18);RR(x(i)-46,144,92,92,14,col.y,ph(2,0,.3),4)});T('A ∩ B = {4, 6} → 2/6',640,455,24,col.y,'center',ph(2,.4,.7)*(1-ph(3,0,.1)));
+ [3,5].forEach(i=>{T('đếm 2 lần',x(i),285,17,col.r,'center',ph(3,0,.3));ink([[x(i)-16,416],[x(i)+16,384]],ph(3,.4,.8),col.r,5)});
+ T('3/6',330,520,34,col.b,'center',ph(4,0,.15));T('+ 3/6',480,520,34,col.o,'center',ph(4,.2,.35));T('− 2/6',650,520,34,col.y,'center',ph(4,.4,.55));T('= 4/6 = 2/3',900,520,34,col.g,'center',ph(4,.65,.85));
+ [0,2].forEach(i=>RR(x(i)-42,148,84,84,12,'#2c2d31',ph(5,0,.3)*.8));[1,3,4,5].forEach((i,j)=>ink([[x(i)-14,120],[x(i)-4,132],[x(i)+16,106]],ph(5,.2+j*.08,.4+j*.08),col.g,5));T('đếm: {2, 4, 5, 6} → 4/6 ✓',640,455,24,col.g,'center',ph(5,.5,.8))}),
+QA('Tự làm 1: quy tắc cộng','Cho P(A) = 0,4; P(B) = 0,5 và P(A ∩ B) = 0,2. Tính P(A ∪ B).',['0,9','0,7','0,2','0,1'],1,'Áp dụng P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0,4 + 0,5 − 0,2 = 0,7. Đáp án 0,9 là quên trừ phần giao, tức đếm phần giao hai lần.'),
+SC('Bài giải: xác suất có điều kiện',["Bài tiếp: khảo sát một trăm ba mươi bảy hộ. Có tám mươi sáu hộ có Internet, một trăm linh bảy hộ có truyền hình, và sáu mươi chín hộ có cả hai. Tính xác suất một hộ có truyền hình biết hộ đó có Internet, rồi đảo chiều.","Bước một, biết hộ có Internet nghĩa là ta chỉ còn xét tám mươi sáu hộ ở hàng Internet. Đây là điểm mấu chốt: biết thêm thông tin thì mẫu số đổi.","Bước hai, công thức: xác suất T với điều kiện I bằng xác suất của phần giao chia cho xác suất của điều kiện. Chia tử và mẫu cho một trăm ba mươi bảy, kết quả vẫn là sáu mươi chín chia tám mươi sáu, khoảng không phẩy tám không hai.","Bước ba, đảo chiều. Biết hộ có truyền hình thì mẫu số là một trăm linh bảy, nên xác suất có Internet là sáu mươi chín chia một trăm linh bảy, khoảng không phẩy sáu bốn lăm.","Hai giá trị khác nhau, vì điều kiện khác nhau dẫn tới mẫu số khác nhau. Đừng bao giờ nhầm xác suất của T biết I với xác suất của I biết T."],(t,ph)=>{hd('Bài giải: P(T | I)');const a1=ph(1,0,.3),a3=ph(3,0,.25);
+ for(let i=0;i<137;i++){const x=130+(i%14)*44,y=150+((i/14)|0)*38,inI=i<86,inT=i<69||(i>=86&&i<124),o=mx(1-.85*a1*(inI?0:1),inT?1:.15,a3),ap=ph(0,i/137*.55,i/137*.55+.06);D(x,y,9+(i<69?1.5*ph(2,0,.2)*(1-a3):0),col.axis,ap*o);D(x,y,10,gi(i),ap*o*ph(0,.6,.9))}
+ [['vàng: có cả hai · 69',col.y],['xanh dương: chỉ Internet · 17',col.b],['xanh lá: chỉ truyền hình · 38',col.g],['xám: không có gì · 13',col.dim]].forEach((r,k)=>T(r[0],770,160+k*34,20,r[1],'left',ph(0,.65+k*.07,.75+k*.07)));
+ T('biết có Internet: chỉ còn 86 hộ',770,330,22,col.y,'left',ph(1,.3,.6)*(1-ph(3,0,.15)));T('biết có truyền hình: còn 107 hộ',770,330,22,col.g,'left',ph(3,.2,.4));
+ RR(820,410,360,30,8,col.axis,ph(2,.1,.2),3);RR(820,410,360*69/86*ph(2,.3,.7),30,8,col.y,ph(2,.3,.4));T('P(T | I) = 69/86 ≈ 0,802',820,390,22,col.y,'left',ph(2,.5,.8));
+ RR(820,485,360,30,8,col.axis,ph(3,.4,.5),3);RR(820,485,360*69/107*ph(3,.5,.9),30,8,col.o,ph(3,.5,.6));T('P(I | T) = 69/107 ≈ 0,645',820,465,22,col.o,'left',ph(3,.6,.9));T('mẫu số khác ⇒ kết quả khác',1000,545,20,col.g,'center',ph(4,.1,.5))}),
+QA('Tự làm 2: có điều kiện','Khảo sát 200 hộ: 120 hộ có máy tính (A), 150 hộ có Internet (B), 90 hộ có cả hai. Tính P(B | A).',['0,60','0,45','0,75','0,80'],2,'Điều kiện là A, nên mẫu số là 120 hộ có máy tính. Tử số là 90 hộ có cả hai. Vậy P(B | A) = 90/120 = 0,75. Đáp án 0,60 là P(A | B) = 90/150, tức đảo sai chiều điều kiện; đáp án 0,45 chia nhầm cho 200.'),
+SC('Bài giải: quy tắc nhân',["Bài về quy tắc nhân. Một túi có mười viên bi, trong đó ba viên đỏ. Rút hai viên liên tiếp, tính xác suất cả hai đều đỏ, trong hai trường hợp: có hoàn lại và không hoàn lại.","Quy tắc nhân nói: xác suất cả hai xảy ra bằng xác suất bước đầu nhân xác suất bước sau khi bước đầu đã xảy ra.","Trường hợp có hoàn lại: ta trả bi về túi, thành phần túi không đổi nên hai lần rút độc lập. Mỗi lần xác suất đỏ là ba phần mười, nên kết quả là ba phần mười nhân ba phần mười, bằng không phẩy không chín.","Trường hợp không hoàn lại: sau khi rút một viên đỏ, túi còn chín viên, trong đó hai viên đỏ. Xác suất đỏ lần hai là hai phần chín.","Nhân lại: ba phần mười nhân hai phần chín bằng sáu phần chín mươi, tức một phần mười lăm, khoảng không phẩy không sáu bảy.","Hai lần rút không hoàn lại phụ thuộc nhau, nên không được nhân hai xác suất biên."],(t,ph)=>{hd('Bài giải: P(A ∩ B)');RR(130,240,210,190,30,col.axis,ph(0,0,.15),4);T('10 bi · 3 đỏ',235,215,20,col.dim,'center',ph(0,.5,.7)*(1-ph(3,.2,.3)));T('9 bi · 2 đỏ',235,215,20,col.dim,'center',ph(3,.25,.4));
+ [[560,'lần 1'],[700,'lần 2']].forEach(([sx,l],k)=>{ink(cir(sx,330,24),ph(1,.4+k*.2,.6+k*.2),col.axis,3);T(l,sx,285,18,col.dim,'center',ph(1,.5+k*.2,.7+k*.2))});
+ RR(450,150,260,50,12,col.b,ph(1,0,.2),3);T('P(lần 1)',580,175,22,col.fg,'center',ph(1,0,.2));ar(715,175,800,175,col.dim,3,ph(1,.2,.4));RR(805,150,340,50,12,col.o,ph(1,.3,.5),3);T('P(lần 2 | lần 1)',975,175,22,col.fg,'center',ph(1,.3,.5));T('P(A ∩ B) = P(A) · P(B | A)',800,235,26,col.y,'center',ph(1,.6,.9)*(1-ph(2,0,.1)));
+ for(let i=0;i<10;i++){let[bx,by]=BP(i),k=0,sx=560;if(i==0)k=Math.min(1,ph(2,0,.15)*(1-ph(2,.3,.45))+ph(3,0,.15));if(i==1){k=Math.min(1,ph(2,.5,.65)*(1-ph(2,.8,.95))+ph(3,.45,.6));sx=700}D(mx(bx,sx,k),mx(by,330,k),16,i<3?col.r:col.b,ph(0,i*.07,i*.07+.1))}
+ const f2=1-ph(3,0,.1);T('3/10',560,385,24,col.b,'center',ph(2,.2,.3)*f2);T('3/10',700,385,24,col.b,'center',ph(2,.7,.8)*f2);T('3/10 × 3/10 = 0,09',860,470,26,col.y,'center',ph(2,.8,1)*f2);
+ T('3/10',560,385,24,col.b,'center',ph(3,.15,.25));T('2/9',700,385,24,col.o,'center',ph(3,.6,.7));
+ RR(900,150,240,240,8,col.axis,ph(4,0,.1),3);RR(900,150,72*ph(4,.05,.3),240,0,col.b,.35*ph(4,.05,.1));RR(900,150,72,240*2/9*ph(4,.35,.6),0,col.y,.9*ph(4,.35,.4));T('3/10',936,135,18,col.b,'center',ph(4,.1,.3));T('2/9',888,215,18,col.y,'right',ph(4,.4,.6));T('6/90 = 1/15 ≈ 0,0667',1020,425,24,col.y,'center',ph(4,.65,.95));
+ T('lấy không hoàn lại ⇒ phụ thuộc',640,470,24,col.g,'center',ph(5,0,.3));T('3/10 × 3/10',640,520,28,col.dim,'center',ph(5,0,.2));ink([[500,520],[780,520]],ph(5,.3,.6),col.r,5)}),
+QA('Tự làm 3: không hoàn lại','Túi có 10 viên bi, trong đó 4 viên đỏ. Rút hai viên liên tiếp không hoàn lại. Xác suất cả hai đều đỏ là bao nhiêu?',['4/25 ≈ 0,16','2/15 ≈ 0,133','6/25 = 0,24','1/3 ≈ 0,333'],1,'Lần một: P(đỏ) = 4/10. Sau đó túi còn 9 viên, trong đó 3 viên đỏ, nên lần hai: P(đỏ | đỏ trước) = 3/9. Nhân lại: 4/10 · 3/9 = 12/90 = 2/15 ≈ 0,133. Đáp án 4/25 là trường hợp có hoàn lại (4/10 · 4/10).'),
+SC('Bài giải: De Méré bằng phần bù',["Giờ ta có đủ công cụ để giải bài toán De Méré. Câu ít nhất một mặt sáu có nhiều trường hợp, nhưng phần bù của nó chỉ có một: thua nghĩa là cả bốn lần đều không ra sáu.","Bước một, mỗi lần gieo, xác suất không ra sáu là năm phần sáu.","Bước hai, các lần gieo độc lập nên nhân bốn lần: năm phần sáu mũ bốn, khoảng không phẩy bốn tám hai.","Bước ba, dùng quy tắc phần bù: xác suất thắng bằng một trừ xác suất thua, tức một trừ không phẩy bốn tám hai, khoảng không phẩy năm một tám. Vậy trò một có lợi cho người chơi.","Trò hai làm tương tự. Mỗi lần gieo cặp, xác suất ra hai mặt sáu là một phần ba mươi sáu, nên không ra là ba mươi lăm phần ba mươi sáu. Sau hai mươi bốn lần, xác suất thua là ba mươi lăm phần ba mươi sáu mũ hai mươi bốn, khoảng không phẩy năm không tám sáu.","Do đó xác suất thắng chỉ khoảng không phẩy bốn chín mốt, nhỏ hơn một nửa. Kết quả khớp với mô phỏng ban đầu."],(t,ph)=>{hd('Bài giải: 1 − P(thua)');const x0=250,W=700,f3=1-ph(3,0,.1),q4=Math.pow(5/6,4),q24=Math.pow(35/36,24);
+ [2,5,1,4].forEach((v,i)=>die(450+i*100,190,34,v,ph(0,i*.12,i*.12+.15)*f3));T('thua = cả 4 lần không ra 6',640,258,22,col.r,'center',ph(0,.6,.85)*f3);
+ for(let k=0;k<6;k++){D(250+k*30,190,11,k<5?col.g:col.r,ph(1,k*.08,k*.08+.1)*f3)}ink([[239,179],[261+120,201]].slice(0,0),0,col.r,1);T('5/6',325,228,22,col.g,'center',ph(1,.6,.9)*f3);
+ T('Trò 1',130,345,24,col.b,'left',ph(2,0,.1));RR(x0,320,W,50,10,col.axis,ph(2,0,.1),3);const e=4*ph(2,.1,.9),q=Math.pow(5/6,e);RR(x0,320,W*q,50,10,col.r,ph(2,.1,.2));
+ T('× 5/6',x0+W*q+14,300,20,col.dim,'left',ph(2,.1,.2)*f3);T('q = '+q.toFixed(3).replace('.',','),990,345,22,col.r,'left',ph(2,.1,.2)*f3);
+ RR(x0+W*q4,320,W*(1-q4)*ph(3,.1,.5),50,10,col.g,ph(3,.1,.2));T('thua ≈ 0,482',x0+W*q4/2,345,20,col.fg,'center',ph(3,.2,.4));T('thắng = 1 − 0,482 ≈ 0,518',x0+W*(1+q4)/2,345,20,'#2c2d31','center',ph(3,.4,.6));
+ T('Trò 2',130,475,24,col.o,'left',ph(4,0,.1));T('mỗi lần: 35/36',x0,430,18,col.dim,'left',ph(4,.05,.2));RR(x0,450,W,50,10,col.axis,ph(4,0,.1),3);const e2=24*ph(4,.25,.9),q2=Math.pow(35/36,e2);RR(x0,450,W*q2,50,10,col.o,ph(4,.2,.3));T('lần '+Math.floor(e2)+' / 24',990,475,22,col.o,'left',ph(4,.2,.3)*(1-ph(5,0,.1)));
+ RR(x0+W*q24,450,W*(1-q24)*ph(5,0,.3),50,10,col.g,ph(5,0,.1));ink([[x0+W/2,290],[x0+W/2,520]],ph(5,.2,.45),col.y,3);T('50%',x0+W/2,275,20,col.y,'center',ph(5,.3,.5));T('0,518 > 0,5',965,345,22,col.g,'left',ph(5,.5,.7));T('0,491 < 0,5',965,475,22,col.o,'left',ph(5,.6,.8))}),
+QA('Tự làm 4: phần bù','Gieo một xúc xắc cân đối 3 lần. Xác suất có ít nhất một mặt 6 là bao nhiêu?',['0,500','0,421','0,579','0,347'],1,'Phần bù của "ít nhất một mặt 6" là "cả ba lần không ra 6", xác suất (5/6)³ = 125/216 ≈ 0,579. Vậy xác suất cần tìm là 1 − 125/216 = 91/216 ≈ 0,421. Đáp án 0,579 chính là xác suất của phần bù, chưa lấy một trừ đi.'),
+SC('Bài giải: toàn phần và Bayes',["Bài cuối: một nhà máy có hai dây chuyền. Dây chuyền A làm sáu mươi phần trăm sản phẩm, tỉ lệ lỗi hai phần trăm. Dây chuyền B làm bốn mươi phần trăm, tỉ lệ lỗi năm phần trăm. Hỏi xác suất một sản phẩm chọn ngẫu nhiên bị lỗi, và nếu nó lỗi thì xác suất nó đến từ B.","Bước một, xác suất toàn phần. Mỗi sản phẩm thuộc đúng một dây chuyền, nên ta cộng các đường đi: xác suất A nhân xác suất lỗi khi A, cộng xác suất B nhân xác suất lỗi khi B.","Số cụ thể: không phẩy sáu nhân không phẩy không hai bằng không phẩy không mười hai, cộng không phẩy bốn nhân không phẩy không năm bằng không phẩy không hai. Tổng là không phẩy không ba hai, tức ba phẩy hai phần trăm, không phải trung bình cộng ba phẩy năm phần trăm.","Bước hai, dùng Bayes. Xác suất B biết sản phẩm lỗi bằng đường đi B và lỗi, chia cho xác suất lỗi toàn phần.","Thay số: không phẩy không hai chia không phẩy không ba hai bằng không phẩy sáu hai lăm.","Tỉ trọng của B tăng từ bốn mươi phần trăm lên sáu mươi hai phẩy năm phần trăm sau khi biết có lỗi, vì B làm ra nhiều lỗi hơn so với phần sản lượng của nó."],(t,ph)=>{hd('Bài giải: toàn phần và Bayes');const r=1000*ph(0,0,.6),g5=1-ph(5,0,.1),rd=ph(1,0,.5)*32,mv=ph(3,.3,.7),fd=1-.92*ph(3,0,.3);
+ for(let i=0;i<1000;i++){if(i>=r)continue;const[x,y]=DP(i),j=RM.has(i)?RM.get(i):-1,red=j>=0&&rd>j;let c=i<600?col.b:col.o,X1=x,Y1=y,rr=4.2,o=1;if(red){const tg=TG(j);X1=mx(x,tg[0],mv);Y1=mx(y,tg[1],mv);c=mv>.5?(j<12?col.b:col.o):col.r;rr=mx(5.5,j<12?6:7.5,mv)}else o=fd;D(X1,Y1,rr,c,o)}
+ T('A: 600 sản phẩm (60%)',780,160,22,col.b,'left',ph(0,.65,.85));T('B: 400 sản phẩm (40%)',780,200,22,col.o,'left',ph(0,.8,.95));
+ const f1=1-ph(3,0,.2);T('A → lỗi: 600 × 2% = 12',780,240,20,col.r,'left',ph(1,.55,.75)*f1);T('B → lỗi: 400 × 5% = 20',780,272,20,col.r,'left',ph(1,.75,.95)*f1);
+ T('0,6 × 0,02 + 0,4 × 0,05 = 0,012 + 0,020 = 0,032',130,430,24,col.y,'left',ph(2,.2,.6)*g5);T('không phải (2% + 5%) / 2 = 3,5%',130,480,22,col.r,'left',ph(2,.65,.85)*g5);ink([[130,480],[500,480]],ph(2,.8,.95),col.r,4,g5);
+ T('chỉ còn 32 sản phẩm lỗi',990,270,20,col.dim,'center',ph(3,.35,.65));T('P(B | L) = P(B)·P(L|B) / P(L)',130,535,24,col.fg,'left',ph(3,.6,.9)*g5);
+ T('20 / 32 = 0,625',1030,425,30,col.o,'center',ph(4,.4,.8));RR(880,450,300,26,8,col.axis,ph(4,.4,.5),3);RR(880,450,300*.625*ph(4,.5,.9),26,8,col.o,ph(4,.5,.6));
+ T('trước',130,440,22,col.dim,'left',ph(5,.1,.2));RR(330,425,400*.4*ph(5,.1,.5),28,8,col.b,ph(5,.1,.2));T('40%',330+160+14,440,22,col.b,'left',ph(5,.4,.55));T('sau khi biết lỗi',130,500,22,col.dim,'left',ph(5,.3,.4));RR(330,485,400*.625*ph(5,.3,.7),30,8,col.o,ph(5,.3,.4));T('62,5%',330+250+14,500,22,col.o,'left',ph(5,.65,.8))}),
+QA('Tự làm 5: Bayes','Dây chuyền A làm 70% sản phẩm, lỗi 1%. Dây chuyền B làm 30%, lỗi 4%. Biết sản phẩm bị lỗi, xác suất nó đến từ B gần bằng bao nhiêu?',['30%','4%','63,2%','1,9%'],2,'Xác suất toàn phần: P(L) = 0,7·0,01 + 0,3·0,04 = 0,007 + 0,012 = 0,019. Theo Bayes: P(B | L) = 0,012 / 0,019 ≈ 0,632. Vậy sau khi biết có lỗi, tỉ trọng của B tăng từ 30% lên khoảng 63,2%. Đáp án 1,9% là P(L), không phải xác suất cần tìm.'),
+Q('Kiểm tra 6: xung khắc và độc lập','Gieo một xúc xắc cân đối. A: ra mặt 1; B: ra mặt 6. Hai biến cố này có quan hệ nào?',['Độc lập vì hai mặt khác nhau','Xung khắc và độc lập','Xung khắc nhưng phụ thuộc','Hai biến cố đối nhau'],2,'Một lần gieo không thể vừa ra 1 vừa ra 6, nên A ∩ B rỗng: xung khắc. Nhưng P(A ∩ B) = 0 trong khi P(A)·P(B) = 1/36 khác 0, nên không độc lập. Biết A xảy ra là biết chắc B không xảy ra, tức phụ thuộc rất mạnh. Hai biến cố cũng không đối nhau vì chưa phủ hết các mặt.'),
+
+SC('Tổng kết Tuần 05',["Ta tổng kết lại tuần này.","Xác suất gán số cho biến cố và phải thỏa các tiên đề. Khi các kết quả đồng khả năng, xác suất bằng số kết quả thuận lợi chia cho tổng.","Quy tắc cộng trừ phần giao, quy tắc phần bù lấy một trừ, quy tắc nhân dùng xác suất có điều kiện.","Biết thêm thông tin thì mẫu số đổi: xác suất của T biết I khác xác suất của I biết T.","Toàn phần cộng các đường đi, còn Bayes lấy một đường chia cho tổng.","Hẹn gặp bạn ở tuần sau."],(t,ph)=>{hd('Mang theo sau Tuần 05');[['Đồng khả năng','P(A) = |A| / |Ω| · tiên đề',col.b,1],['Cộng · bù · nhân','P(A∪B)=P(A)+P(B)−P(A∩B) · P(A∩B)=P(A)P(B|A)',col.y,2],['Điều kiện','biết thêm thông tin ⇒ mẫu số đổi',col.g,3],['Toàn phần · Bayes','P(L)=ΣP(Aᵢ)P(L|Aᵢ) · P(B|L)=đường B / P(L)',col.o,4]].forEach((r,i)=>{const p=ph(r[3],0,.35),x=90+(i%2)*550,y=150+(i/2|0)*170;RR(x,y,520,135,18,r[2],p,3.5);T(r[0],x+26,y+48,27,col.fg,'left',p);T(r[1],x+26,y+98,15,col.dim,'left',p)});T('Hẹn gặp ở Tuần 06',640,520,30,col.y,'center',ph(5,0,.4))})
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/s.d);let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]})});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd()};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>
