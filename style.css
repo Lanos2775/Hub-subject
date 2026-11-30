@@ -1,0 +1,274 @@
+/* ==========================================================================
+   NaN hub — style.css  (Monkeytype / Serika Dark)
+   Mục lục:
+   1. Token & nền tảng
+   2. Logo
+   3. Hub: lưới thẻ môn học
+   4. Hình minh họa nét bút bi trong thẻ (.art) + hiệu ứng đổ màu khi hover
+   5. Màn hình xem môn học: nút chuyển môn (#vBar) + menu (#hmenu)
+   6. Chuyển cảnh (#fx)
+   7. Hộp thoại, toast
+   8. Giảm chuyển động
+   ========================================================================== */
+
+/* ---------- 1. TOKEN & NỀN TẢNG ---------- */
+:root{
+  --bg:#323437;--card:#2c2e31;--ink:#d1d0c5;--mut:#9d9e9a;--g:#46484b;--tint:#323437;--accent:#e2b714;--danger:#ca4754;
+  --mt-bg:#323437;--mt-main:#e2b714;--mt-sub:#646669;--mt-sub-alt:#2c2e31;--mt-text:#d1d0c5;--mt-error:#ca4754;
+  --mt-radius:.5rem;--mt-pad:clamp(.75rem,3vw,3rem);--mt-gap:clamp(.5rem,1.6vw,1.25rem);
+  --mt-font:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+  --mt-font-logo:"Lexend Deca",system-ui,sans-serif;
+
+  /* Vị trí nút chuyển môn trong màn hình môn học (chỉnh ở đây) */
+  --vbar-top:5px;      /* cách mép trên */
+  --vbar-right:88px;   /* cách mép phải (16px cũ + 50px dời sang trái) */
+
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{padding:0}
+body{
+  margin:0;height:100vh;height:100dvh;overflow:hidden;
+  background:var(--mt-bg);color:var(--mt-text);
+  font-family:var(--mt-font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--mt-main);color:var(--mt-bg)}
+*{scrollbar-width:thin;scrollbar-color:var(--mt-sub) transparent}
+
+/* ---------- 2. LOGO ---------- */
+.brand-float{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + .75rem);left:var(--mt-pad);z-index:40;
+  display:inline-flex;align-items:center;gap:.5rem;padding:0;
+  color:var(--mt-text);user-select:none;
+}
+body.viewing .brand-float{display:none}
+.brand-icon{
+  width:2.1rem;height:1.6rem;border:3px solid var(--mt-main);border-radius:.45rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.brand-icon svg{width:1.15rem;height:1.15rem}
+.brand-title{font-family:var(--mt-font-logo);font-weight:400;font-size:1.6rem;line-height:1;letter-spacing:-.02em;text-transform:lowercase}
+
+/* ---------- 3. HUB: LƯỚI THẺ MÔN HỌC ---------- */
+.wrap{
+  position:relative;z-index:1;display:flex;height:100%;
+  padding:calc(env(safe-area-inset-top,0px) + 3.5rem) var(--mt-pad) calc(env(safe-area-inset-bottom,0px) + var(--mt-gap));
+}
+body.viewing .wrap{display:none}
+#list{flex:1;min-width:0;min-height:0;display:flex}
+.grid{
+  flex:1;min-width:0;min-height:0;overflow:auto;display:grid;gap:var(--mt-gap);
+  --tile-min:9rem;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-auto-rows:minmax(var(--tile-min),1fr);
+}
+.tile{grid-column:span 2}
+@media (min-width:900px){
+  .tile:nth-child(3n+1):last-child{grid-column:span 6}
+  .tile:nth-child(3n+1):nth-last-child(2),
+  .tile:nth-child(3n+1):nth-last-child(2)+.tile{grid-column:span 3}
+}
+@media (max-width:899px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));--tile-min:7rem}
+  .tile{grid-column:auto}
+  .tile:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:560px){
+  .grid{grid-template-columns:minmax(0,1fr);--tile-min:5.5rem}
+  .tile:last-child:nth-child(odd){grid-column:auto}
+  .tile .cd{font-size:clamp(.95rem,2.4vh,1.25rem)}
+  .art{top:10%;bottom:10%;width:52%}
+}
+
+.tile{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--mt-sub-alt);border-left:4px solid var(--c,var(--mt-main));
+  border-radius:var(--mt-radius);cursor:pointer;
+  padding:clamp(.65rem,2vh,1.5rem) clamp(.9rem,1.6vw,1.5rem);
+  transition:background .15s;
+}
+.tile:hover{background:#2f3134}
+.tile-body{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column}
+.tile-title-btn{all:unset;display:block;max-width:62%;cursor:pointer;text-align:left}
+.tile-title-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.tile .cd{
+  margin:0;font-size:clamp(1rem,3vh + .4rem,2.1rem);font-weight:500;line-height:1.25;letter-spacing:-.01em;
+  color:var(--mt-text);transition:color .18s ease;
+}
+.tile:hover .cd{color:var(--mt-main)}
+
+.empty{border:1.5px dashed var(--g);border-radius:var(--mt-radius);padding:48px 20px;text-align:center;flex:1}
+.empty h2{margin:0;color:var(--ink);font-size:20px}
+
+/* ---------- 4. HÌNH MINH HỌA NÉT BÚT BI (.art) ----------
+   Mỗi thẻ có 1 <svg> do app.js dựng (mục "Hình minh họa"), gồm 3 loại phần tử:
+   .ol  = nét viền mờ luôn thấy (không tô màu bên trong)
+   .ink = nét mực được "vẽ" chạy theo đường dẫn khi hover (stroke-dashoffset)
+   .fl  = mảng màu đổ đầy (fill-opacity, có thể kèm scale: .pop / .rise / .grow)
+   Mỗi phần tử nhận --d (độ trễ), --t (thời lượng), --e (easing), --fo (độ đậm fill)
+   để mỗi hình có đúng kịch bản đổ màu riêng.
+   Trạng thái "bật" = hover, hoặc .play (JS gắn khi quay về hub), hoặc focus bàn phím. */
+.art{
+  position:absolute;z-index:1;pointer-events:none;
+  right:clamp(.5rem,1.6vw,1.4rem);top:12%;bottom:12%;width:60%;
+  filter:url(#pen);
+}
+.art svg{display:block;width:100%;height:100%;overflow:visible}
+
+.art .ol{
+  fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  opacity:.36;transition:opacity .35s;
+}
+.art .ol.dash{stroke-dasharray:3 4}
+.art .ink{
+  fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1 2;stroke-dashoffset:1.01;           /* ẩn hoàn toàn (pathLength=1) */
+  transition:stroke-dashoffset .22s ease;                /* rút mực lại nhanh khi rời chuột */
+}
+.art .fl{fill:var(--c);fill-opacity:0;stroke:none;transition:fill-opacity .2s,transform .2s}
+.art .fl.pop {transform:scale(.3);transform-box:fill-box;transform-origin:center}
+.art .fl.grow{transform:scale(0);transform-box:fill-box;transform-origin:center}
+.art .fl.rise{fill-opacity:.4;transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%}
+
+.tile:is(:hover,.play,:has(:focus-visible)) .art .ol{opacity:.55}
+.tile:is(:hover,.play,:has(:focus-visible)) .art .ink{
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset var(--t,.5s) var(--e,ease) var(--d,0s);
+}
+.tile:is(:hover,.play,:has(:focus-visible)) .art .fl{
+  fill-opacity:var(--fo,.35);transform:none;
+  transition:fill-opacity var(--t,.3s) ease var(--d,0s),transform var(--t,.3s) cubic-bezier(.2,.8,.2,1) var(--d,0s);
+}
+.tile:is(:hover,.play,:has(:focus-visible)) .art .fl.cursor{animation:blink 1.05s steps(1,end) var(--d,0s) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- 5. MÀN HÌNH XEM MÔN HỌC ---------- */
+#viewer{
+  position:fixed;inset:0;z-index:50;background:var(--mt-bg);display:none;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);
+}
+body.viewing #viewer{display:flex}
+#frame{flex:1;width:100%;border:0;background:var(--mt-bg)}
+
+/* Nút chuyển môn: chỉ icon, không nền */
+.vbar{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--vbar-top));right:var(--vbar-right);z-index:60;
+  display:none;align-items:center;padding:0;background:none;border:0;box-shadow:none;
+}
+body.viewing .vbar{display:flex}
+.vbar-btn{
+  all:unset;box-sizing:border-box;width:2rem;height:2rem;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:.35rem;
+  color:var(--mut);cursor:pointer;user-select:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));          /* giữ icon đọc được trên mọi nền trang môn */
+  transition:color .18s ease;
+}
+.vbar-btn:hover,.vbar-btn:focus-visible{color:var(--mt-text)}
+.vbar-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#hm[aria-expanded="true"]{color:var(--mt-main)}
+.vbar-btn svg{flex-shrink:0}
+
+/* Menu thả xuống */
+#hmenu{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--vbar-top) + 2.5rem);right:var(--vbar-right);z-index:60;
+  display:none;flex-direction:column;gap:8px;
+  width:min(280px,calc(100vw - var(--vbar-right) - 12px));
+  max-height:calc(100vh - env(safe-area-inset-top,0px) - 80px);overflow:auto;
+  background:var(--mt-sub-alt);border:1px solid var(--g);border-radius:var(--mt-radius);
+  padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  animation:slideUpMenu .2s cubic-bezier(.16,1,.3,1);
+}
+#hmenu.on{display:flex}
+@keyframes slideUpMenu{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+#hmenu .ttl{
+  display:flex;flex-direction:column;gap:3px;flex-shrink:0;
+  background:var(--mt-bg);color:var(--ink);border-radius:.35rem;
+  padding:10px 12px;font-weight:700;font-size:13px;line-height:1.35;overflow-wrap:anywhere;
+}
+#hmenu .ttl-tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+#hmenu .ttl-tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}
+
+#vOthers{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+#vOthers[hidden]{display:none}
+#vOthers .hlab{font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 4px 2px;color:var(--mut)}
+#vList{display:flex;flex-direction:column;gap:6px}
+#vList button,.vmenu-btn{
+  all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;
+  background:var(--mt-bg);border-radius:.35rem;padding:10px 12px;
+  font-weight:600;font-size:13px;color:var(--mt-text);text-align:left;cursor:pointer;
+  transition:color .18s ease;
+}
+#vList button:hover,#vList button:focus-visible,
+.vmenu-btn:hover,.vmenu-btn:focus-visible{color:var(--mt-main)}
+#vList button:focus-visible,.vmenu-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#vList .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,#38bdf8);box-shadow:0 0 8px var(--c,#38bdf8);margin-right:8px;flex-shrink:0}
+#vList .vtitle-txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vList .varr{font-size:12px;opacity:.6;transition:transform .18s ease,opacity .18s ease}
+#vList button:hover .varr{opacity:1;transform:translateX(2px)}
+
+/* ---------- 6. CHUYỂN CẢNH (#fx) ----------
+   Vào môn: thẻ "nở" thành toàn màn hình (đúng vị trí thẻ vừa bấm), hiện "$ cd <môn>" như dòng lệnh,
+   thanh tiến trình màu môn chạy trong lúc trang tải, rồi mờ đi để lộ nội dung.
+   Ra hub: màn hình phủ lại, "$ cd ..", thu nhỏ về đúng thẻ vừa rời; thẻ đó tự đổ màu hình minh họa.
+   Toàn bộ chuyển động do WAAPI trong app.js điều khiển; CSS chỉ định nghĩa hình dạng. */
+#fx{
+  position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--mt-sub-alt);border-left:4px solid var(--c,var(--mt-main));
+  font-family:var(--mt-font);
+}
+#fx[hidden]{display:none}
+.fx-msg{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:0 1.5rem;text-align:center;opacity:0}
+.fx-cmd{color:var(--mt-sub);font-size:clamp(.8rem,1.6vw,1rem)}
+.fx-cmd b{color:var(--c,var(--mt-main));font-weight:500}
+.fx-title{color:var(--mt-text);font-size:clamp(1.3rem,4vw,2.4rem);font-weight:500;line-height:1.25}
+.fx-caret{display:inline-block;width:.55ch;height:1em;margin-left:.3ch;vertical-align:-.12em;background:var(--c,var(--mt-main));animation:blink 1s steps(1) infinite}
+.fx-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c,var(--mt-main));transform-origin:left;transform:scaleX(0)}
+
+/* ---------- 7. HỘP THOẠI, TOAST ---------- */
+dialog{
+  border:1px solid var(--g);border-radius:var(--mt-radius);background:var(--card);color:var(--ink);
+  padding:0;width:min(560px,92vw);max-height:92vh;box-shadow:0 16px 48px rgba(0,0,0,.5);
+}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog.wide{width:min(980px,96vw)}
+.dh{padding:20px 24px 0}
+.dh h2{margin:0;font-size:20px;font-weight:800}
+.db{padding:16px 24px;display:flex;flex-direction:column;gap:14px}
+.df{padding:14px 24px 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13.5px}
+label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border-radius:12px;padding:10px 14px;background:var(--bg);font-weight:500}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:90px 1fr;gap:12px}
+@media (max-width:560px){.row,.row3{grid-template-columns:1fr}}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw label{cursor:pointer}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw span{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid transparent;box-shadow:0 0 0 1px var(--g)}
+.sw input:checked+span{border-color:var(--card);box-shadow:0 0 0 2.5px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.hint{color:var(--mut);font-size:12.5px;font-weight:400}
+#code{
+  width:100%;height:min(62vh,640px);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;
+  white-space:pre;overflow:auto;tab-size:2;border:1px solid var(--g);border-radius:12px;padding:12px;background:var(--bg);resize:none;
+}
+.btn{border:1px solid var(--g);background:var(--card);padding:9px 16px;border-radius:var(--mt-radius);font-weight:700;transition:all .2s ease}
+.btn:hover{background:var(--tint)}
+.btn.pri{background:var(--mt-main);border-color:var(--mt-main);color:var(--mt-bg)}
+#toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:var(--mt-radius);font-weight:700;z-index:400;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);
+}
+#toast.on{opacity:1}
+
+/* ---------- 8. GIẢM CHUYỂN ĐỘNG ---------- */
+@media (prefers-reduced-motion:reduce){
+  #toast,.tile,.btn,.vbar-btn,.vmenu-btn{transition:none !important}
+  .art .ol,.art .ink,.art .fl{transition:none !important;animation:none !important}
+  #hmenu{animation:none}
+}
