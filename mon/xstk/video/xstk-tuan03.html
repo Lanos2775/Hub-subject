@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 03: bài giảng có lời dẫn và kiểm tra</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+// ---- Dữ liệu dùng chung ----
+const pts=(()=>{const r=mkRng(11),a=[];for(let i=0;i<40;i++){const z=r(),x=.6+z*4+(r()-.5)*1.2,y=7.5-z*5.5+(r()-.5)*1.6;a.push([130+x*74,470-y*40,z])}return a})();
+const dat=(()=>{const r=mkRng(21),a=[];for(let i=0;i<600;i++)a.push([140+r()*1000,110+r()*320])
+  return a})();
+const mot=(()=>{const r=mkRng(33),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<160;i++){const m=gn()*1.4;a.push([m,12+4*m+gn()*4,3+.35*m+gn()*.4])}return a})();
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+const TB=[['23020150','Năm 1','3,15','15'],['23020482','Năm 2','3,82','32'],['23020917','Năm 3','2,76','64'],['23021306','Năm 4','3,40','98'],['23021553','Năm 2','3,05','41']];
+
+// ============================================================
+const PG=(()=>{const r=mkRng(7),a=[],C=[[.22,.55,0],[.76,.58,1],[.7,.2,2]];for(let i=0;i<45;i++){const k=i%3,c=C[k],u=c[0]+(r()-.5)*.26,v=c[1]+(u-c[0])*.7+(r()-.5)*.14;a.push([u,v,k])}return a})();
+const SP=['Adelie','Chinstrap','Gentoo'];
+const pgr=(ox,oy,w,h,ap,cp,fx)=>{ink([[ox,oy+h],[ox+w,oy+h]],ap*2,col.axis,3);ink([[ox,oy+h],[ox,oy]],ap*2-.6,col.axis,3);
+ PG.forEach((q,i)=>{const s=.3+i*.05,a=sg(ap,s/3,s/3+.15),x=ox+q[0]*w,y=oy+h-q[1]*h;D(x,y,5,col.axis,a);D(x,y,5,fx||PAL[q[2]],a*cp)})};
+const chip=(x,y,w,s,u,p,k)=>{RR(x,y,w,64,14,k||col.axis,p,3);T(s,x+16,y+22,22,col.fg,'left',p);T(u,x+16,y+48,16,col.dim,'left',p)};
+const Q=(ti,q,o,a,e)=>({t:ti,d:4,qz:{q,o,a,e},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}});
+const AS=i=>i<21?250-i*7:i<31?110+(i%3)*4:110+(i-31)*5+Math.sin(i)*14;
+const AP=Array.from({length:82},(_,i)=>[150+i*12.5,AS(i)+60]);
+const bd=(t,Ls,x0=110,y0=125,dy=54,z=27)=>Ls.forEach(([s,c,a],i)=>T(s,x0,y0+i*dy,z,c||col.fg,'left',sg(t,a,a+1.3)));
+const QA=(ti,q,o,a,e)=>Object.assign(Q(ti,q,o,a,e),{s:['Bây giờ đến lượt bạn. Đây là một bài tương tự với số liệu khác. Hãy tự làm nháp từng bước trên giấy rồi mới chọn đáp án.']});
+const sc=[
+{t:'Ngữ pháp đồ họa',d:26,
+ s:["Tuần trước ta đã vẽ rất nhiều loại biểu đồ, và mỗi loại trông như một công cụ riêng.","Tuần này ta hỏi ngược lại: có cấu trúc chung nào nằm sau tất cả chúng không?","Hãy xem một biểu đồ chim cánh cụt được dựng từng lớp. Đầu tiên là dữ liệu, gồm ba cột là chiều dài mỏ, độ sâu mỏ và loài.","Tiếp theo là ánh xạ: chiều dài mỏ điều khiển vị trí ngang, độ sâu mỏ điều khiển vị trí dọc.","Dạng hình học là điểm, mỗi điểm là một con chim.","Cuối cùng ta đưa biến loài vào màu sắc, và bỗng nhiên ba cụm hiện ra.","Ba quyết định này, dữ liệu nào, biến nào đi đâu, vẽ bằng hình gì, chính là xương sống của Ngữ pháp đồ họa."],
+ f:t=>{hd('Biểu đồ = các lớp ghép lại');pgr(110,110,620,390,sg(t,1,9),sg(t,17,20));
+  chip(800,130,380,'Dữ liệu','3 biến: dài mỏ · sâu mỏ · loài',sg(t,2,3));
+  chip(800,215,380,'Ánh xạ','x ← dài mỏ · y ← sâu mỏ',sg(t,7,8),col.b);
+  chip(800,300,380,'Hình học','điểm: một con chim',sg(t,11,12),col.g);
+  chip(800,385,380,'Nhóm','màu ← loài',sg(t,16,17),col.y);
+  if(t>20)[0,1,2].forEach(k=>{D(830+k*120,480,6,PAL[k],1);T(SP[k],842+k*120,500,13,col.dim,'left')})}},
+{t:'Ánh xạ hay thiết lập',d:20,
+ s:["Cả hai đoạn code này đều nhắc tới màu, nhưng chúng không giống nhau.","Ở hình bên trái, màu nằm trong phần ánh xạ. Mỗi điểm nhận màu từ cột loài, nên màu thay đổi theo dữ liệu.","Ở hình bên phải, màu được đặt cố định cho mọi điểm. Đó chỉ là thiết lập, nó không mang thông tin nào về dữ liệu.","Ánh xạ trả lời câu hỏi biến nào điều khiển thuộc tính này.","Thiết lập chỉ quyết định cách hiển thị.","Hãy nhớ phân biệt hai điều này mỗi khi đọc code vẽ hình."],
+ f:t=>{hd('Ánh xạ ≠ thiết lập');pgr(90,150,480,300,sg(t,0,3),sg(t,5,7));pgr(690,150,480,300,sg(t,0,3),sg(t,10,12),col.b);
+  T('Ánh xạ: màu ← loài',330,500,22,col.y,'center',sg(t,7,8));T('Thiết lập: mọi điểm cùng màu',930,500,22,col.b,'center',sg(t,12,13))}},
+{t:'Facet: chia ô theo nhóm',d:22,
+ s:["Khi có biến thứ ba đáng quan tâm, ta có thể tô màu hoặc chia hẳn biểu đồ thành nhiều ô.","Chia ô gọi là facet, mỗi ô vẽ một nhóm, nên đó là điều kiện hóa bằng hình.","Nền xám trong mỗi ô là toàn bộ dữ liệu, còn điểm màu là riêng một loài.","Nhờ giữ cùng thang trục, ta so được vị trí của từng loài với tổng thể.","Facet không tạo thêm quan sát nào, nó chỉ giúp ta nhìn cấu trúc nhóm rõ hơn.","Phần 4 sẽ làm điều tương tự bằng con số."],
+ f:t=>{hd('Facet = điều kiện hóa bằng hình');[0,1,2].forEach(k=>{const ox=100+k*370,p=sg(t,k*2,k*2+3);ink(rct(ox,150,330,280),p,col.axis,3);
+  PG.forEach((q,i)=>{const x=ox+10+q[0]*310,y=420-q[1]*260,a=sg(t,1+i*.05,2+i*.05);D(x,y,4.5,col.axis,a*.6);if(q[2]==k)D(x,y,5.5,PAL[k],sg(t,7+k*2,9+k*2))});
+  T(SP[k],ox+165,465,22,PAL[k],'center',sg(t,7+k*2,9+k*2))});T('nền xám = toàn bộ dữ liệu',640,520,20,col.dim,'center',sg(t,14,15))}},
+{t:'Khi nào được nối đường',d:24,
+ s:["Dạng hình học không chỉ là chuyện phong cách.","Đường nối nói rằng các quan sát có thứ tự, và ta quan tâm đến chuyển động từ điểm này sang điểm sau.","Nếu nối những sinh viên khác nhau chỉ vì họ đứng cạnh nhau, ta kể một câu chuyện không có thật.","Còn số ca rửa tội ở London theo từng năm là cùng một đối tượng được theo dõi qua thời gian, nên đường nối ở đây có ý nghĩa.","Nó cho thấy một đợt giảm mạnh tới khoảng năm một nghìn sáu trăm sáu mươi, rồi tăng đều. Hình này chỉ mô phỏng dáng đường cong.","Còn muốn đọc giá trị riêng từng năm, như năm bất thường thấp, thì điểm sẽ rõ hơn đường."],
+ f:t=>{hd('Đường nối kể chuyện gì?');const r=mkRng(5),P=Array.from({length:8},(_,i)=>[110+i*62,180+r()*220]);
+  ink(P,sg(t,3,8),col.r,3);P.forEach(q=>D(q[0],q[1],6,col.o,sg(t,1,3)));if(t>8)cross(320,290,34,sg(t,8,10));
+  T('8 người khác nhau',320,480,20,col.dim,'center',sg(t,2,3));
+  const S=Array.from({length:82},(_,i)=>[700+i*6,i<21?250-i*7:i<31?110+(i%3)*4:110+(i-31)*5+Math.sin(i)*14]);
+  ink([[690,420],[1200,420]],sg(t,10,12),col.axis,3);ink([[690,420],[690,90]],sg(t,10,12),col.axis,3);
+  ink(S,sg(t,12,20),col.b,3);S.forEach((q,i)=>D(q[0],q[1],2.6,col.y,sg(t,21+i*.02,22+i*.02)));
+  T('cùng một đối tượng theo năm',940,480,20,col.dim,'center',sg(t,12,13))}},
+{t:'Đọc chú thích lịch sử',d:26,
+ s:["Tiêu đề tốt nói điều người đọc cần thấy, không chỉ nói đây là biểu đồ đường.","Trên đường số ca rửa tội, hãy chú ý đoạn giảm từ khoảng năm một nghìn sáu trăm bốn mươi hai tới một nghìn sáu trăm sáu mươi.","Đây là thời Nội chiến Anh và giai đoạn không có vua, khi việc ghi sổ ở các giáo xứ bị xáo trộn.","Vì vậy số ca được ghi lại có thể thấp hơn số trẻ thực sự ra đời.","Những chỗ sụt khác cũng có chuyện để kể: Đại dịch hạch năm một nghìn sáu trăm sáu mươi lăm, Đại hỏa hoạn năm sau đó, và năm một nghìn bảy trăm linh bốn thấp bất thường.","Chú thích chỉ nên hỗ trợ kết luận vừa đủ, và đường cong ở đây chỉ mô phỏng dáng dữ liệu."],
+ f:t=>{hd('Chú thích giúp đọc đúng');ink([[140,500],[1180,500]],sg(t,0,2),col.axis,3);ink([[140,500],[140,150]],sg(t,0,2),col.axis,3);ink(AP,sg(t,1,8),col.b,3);
+  al(.25*sg(t,9,11));X.fillStyle=col.o;X.fillRect(AP[13][0],150,AP[31][0]-AP[13][0],350);
+  T('1642–1660: ghi sổ xáo trộn',AP[22][0],135,19,col.o,'center',sg(t,10,12));
+  ink([[AP[36][0],200],[AP[36][0],AP[36][1]-12]],sg(t,17,19),col.r,3);T('1665–66',AP[36][0],185,18,col.r,'center',sg(t,17,19));
+  ink([[AP[75][0],200],[AP[75][0],AP[75][1]-12]],sg(t,21,23),col.p,3);T('1704',AP[75][0],185,18,col.p,'center',sg(t,21,23))}},
+{t:'Nhiều lớp có tốt hơn',d:22,
+ s:["Có người nói: biểu đồ đường cộng điểm luôn tốt hơn đường một mình vì nó chứa nhiều thông tin hơn.","Khẳng định đó sai. Thêm điểm giúp đọc từng quan sát, nhưng có thể làm xu hướng khó nhìn hơn.","Một biểu đồ tốt được tối ưu cho một thông điệp, không phải để nhồi nhiều dấu hiệu nhất.","Cũng vậy, đường mật độ chồng lên histogram có thể giúp đối chiếu, nhưng cũng có thể chỉ làm hình nặng thêm.","Histogram cho số liệu thật theo từng khoảng, còn đường cong mượt phụ thuộc vào băng thông."],
+ f:t=>{hd('Thêm lớp: lợi và hại');ink(AP.map(q=>[q[0]*.42+60,q[1]-30]),sg(t,1,5),col.b,3);AP.forEach((q,i)=>D(q[0]*.42+60,q[1]-30,2.6,col.y,sg(t,5+i*.02,6+i*.02)));
+  T('đường + điểm: rối hơn?',300,520,20,col.dim,'center',sg(t,7,8));
+  const H=[2,5,9,14,19,15,10,6,3,1];H.forEach((h,i)=>{const p=sg(t,9+i*.3,11+i*.3);RR(690+i*45,480-h*17*p,38,h*17*p,4,col.axis,1)});
+  ink(H.map((h,i)=>[709+i*45,480-h*17]),sg(t,14,18),col.g,4);T('histogram + mật độ',910,520,20,col.dim,'center',sg(t,15,16))}},
+Q('Kiểm tra 1: dạng hình học','Mỗi sinh viên chỉ thuộc một năm học. Một bạn đề nghị thay biểu đồ hộp bằng các điểm nối nhau thành đường qua bốn năm học. Vấn đề của đề nghị đó là gì?',['Năm học không có thứ tự nên không vẽ được','Đường nối ngầm nói một sinh viên cụ thể đi tiếp từ năm này sang năm sau, quỹ đạo mà dữ liệu không có','Đường luôn kém hơn hộp trong mọi tình huống','Biến số lượng câu lạc bộ không vẽ được bằng đường'],1,'Đường nối chỉ hợp lý khi cùng một đơn vị được theo dõi qua thời gian, như số ca sinh theo từng năm. Ở đây mỗi sinh viên xuất hiện một lần, nên đường tạo ra quỹ đạo không tồn tại. Năm học có thứ tự vẫn chưa đủ để biện minh cho việc nối.'),
+{t:'Lọc hàng, chọn cột',d:24,
+ s:["Sang phần điều kiện hóa. Điều kiện hóa là xem dữ liệu bên trong một mức của một biến khác, bằng cách lọc hoặc chia nhóm.","Có hai cách cắt một bảng. Cách thứ nhất là chọn cột: ta giữ mọi hàng nhưng chỉ lấy vài biến.","Cách thứ hai là lọc hàng: ta giữ mọi cột nhưng chỉ lấy những quan sát thỏa một điều kiện.","Ví dụ, điều kiện log khối lượng lớn hơn mười hai giữ lại chín loài động vật nặng, nhưng số cột vẫn nguyên.","Lọc mạnh hơn vì dựa trên nội dung dữ liệu. Điều cần cẩn thận là tiêu chí lọc phải đến từ câu hỏi nghiên cứu, không được đổi sau khi đã xem kết quả."],
+ f:t=>{hd('Chọn cột và lọc hàng');const R=[1,4,6,8],Cc=[0,2],H=['tên','khối lượng','giờ ngủ','chế độ ăn','log','nhóm'];
+  for(let c=0;c<6;c++)T(H[c],200+c*150,115,17,col.dim,'center');
+  for(let r=0;r<10;r++)for(let c=0;c<6;c++){const a1=1-.8*sg(t,4,5)*(Cc.includes(c)?0:1)*(1-sg(t,10,11)),a2=1-.8*sg(t,12,13)*(R.includes(r)?0:1),o=a1*a2*sg(t,r*.1,r*.1+1);
+   RR(135+c*150,135+r*38,130,30,8,col.card,o);const hl=(Cc.includes(c)&&t>4&&t<11)||(R.includes(r)&&t>12);if(hl)RR(135+c*150,135+r*38,130,30,8,col.y,o,2.5)}
+  T('chọn cột: giữ mọi hàng',640,535,22,col.y,'center',sg(t,5,6)*(1-sg(t,10,11)));T('lọc hàng: giữ mọi cột',640,535,22,col.g,'center',sg(t,13,14))}},
+{t:'Và, hoặc, và biến logic',d:26,
+ s:["Khi có nhiều điều kiện, ta phải chọn giữa và, hoặc.","Gọi P là các loài nặng và Q là các loài ngủ ít hơn năm giờ. Có chín loài thuộc P, mười một loài thuộc Q.","Điều kiện và đòi hỏi cả hai mệnh đề cùng đúng, tức là phần giao, và ở đây có tám loài.","Điều kiện hoặc chỉ cần ít nhất một mệnh đề đúng, tức là phần hợp, và có mười hai loài.","Vì vậy hoặc không bao giờ cho ít hơn và.","Một điều kiện còn là một cột đúng sai. Python coi đúng là một và sai là không, nên tổng cột là số hàng thỏa điều kiện.","Trung bình cột chính là tỉ lệ. Với bốn số hai, bốn, sáu, tám, điều kiện nhỏ hơn năm đúng hai lần trên bốn, tức năm mươi phần trăm."],
+ f:t=>{hd('Giao, hợp và tỉ lệ');ink(cir(520,290,140),sg(t,1,3),col.b,3.5);ink(cir(760,290,140),sg(t,2,4),col.o,3.5);
+  T('P: nặng',440,170,20,col.b,'center',sg(t,3,4));T('Q: ngủ ít',840,170,20,col.o,'center',sg(t,3,4));
+  const u=sg(t,13,15)*(1-sg(t,15,16)),n=sg(t,8,10)*(1-sg(t,12,13));
+  [[0,1],[1,0]].forEach(()=>0);
+  X.save();X.beginPath();X.arc(520,290,140,0,6.3);X.clip();X.beginPath();X.arc(760,290,140,0,6.3);al(.4*sg(t,5,7));X.fillStyle=col.y;X.fill();X.restore();
+  al(.3*sg(t,9,11));X.fillStyle=col.g;X.beginPath();X.arc(520,290,140,0,6.3);X.arc(760,290,140,0,6.3);X.fill();
+  T('1',450,290,34,col.fg,'center',sg(t,4,5));T('8',640,290,40,col.fg,'center',sg(t,5,6));T('3',830,290,34,col.fg,'center',sg(t,4,5));
+  T('và → 8 hàng',640,470,24,col.y,'center',sg(t,6,7)*(1-sg(t,9,10)));T('hoặc → 12 hàng',640,470,24,col.g,'center',sg(t,10,11));
+  [2,4,6,8].forEach((v,i)=>{const p=sg(t,17+i*.5,18+i*.5);RR(430+i*110,510,90,38,10,v<5?col.g:col.axis,p);T(v<5?'1':'0',475+i*110,529,22,col.fg,'center',p)});T('TB = 0,5',930,529,22,col.y,'left',sg(t,21,22))}},
+Q('Kiểm tra 2: và hoặc','Lọc "A và B" cho ra 8 hàng. Điều nào chắc chắn đúng với lọc "A hoặc B" trên cùng dữ liệu?',['Cũng ra đúng 8 hàng','Ra ít hơn 8 hàng','Ra ít nhất 8 hàng','Không thể so sánh hai kết quả'],2,'Tập thỏa "và" là phần giao, nằm trọn trong phần hợp của "hoặc". Vì vậy "hoặc" cho ra ít nhất bằng "và". Trong ví dụ có chín loài nặng, tám loài vừa nặng vừa ngủ ít, và phép hoặc cho mười hai loài.'),
+{t:'Bài giải: công thức hợp',d:34,
+ s:["Ta giải một bài có công thức từng bước. Đề bài: có chín loài nặng, gọi là tập P, và mười một loài ngủ ít, gọi là tập Q. Trong đó tám loài thuộc cả hai tập. Hỏi có bao nhiêu loài thuộc P hoặc Q?","Bước một, ta ghi những gì đã biết: kích thước của P là chín, của Q là mười một, và phần giao P giao Q có tám loài.","Bước hai, ta dùng công thức cho phần hợp: số phần tử của P hợp Q bằng số phần tử của P cộng số phần tử của Q, rồi trừ đi số phần tử của phần giao.","Vì sao phải trừ? Vì tám loài thuộc cả hai tập đã bị đếm hai lần, một lần trong P và một lần trong Q, nên ta phải bớt đi một lần.","Bước ba, thay số: chín cộng mười một bằng hai mươi, trừ tám còn mười hai loài.","Bước bốn là kiểm tra bằng cách chia vùng. Chỉ thuộc P là chín trừ tám bằng một loài, chỉ thuộc Q là mười một trừ tám bằng ba loài. Cộng ba vùng: một, tám, ba, ra mười hai. Hai cách tính khớp nhau."],
+ f:t=>{hd('Bài giải: |P ∪ Q|');bd(t,[['Biết: |P| = 9, |Q| = 11, |P ∩ Q| = 8',col.dim,1],['|P ∪ Q| = |P| + |Q| − |P ∩ Q|',col.y,7],['= 9 + 11 − 8',col.fg,16],['= 12 loài',col.g,20],['Kiểm tra: 1 + 8 + 3 = 12 ✓',col.b,25]],90,150,70,28);
+  ink(cir(900,330,95),sg(t,22,24),col.b,3.5);ink(cir(1030,330,95),sg(t,22.5,24.5),col.o,3.5);T('1',850,330,28,col.fg,'center',sg(t,25,26));T('8',965,330,32,col.fg,'center',sg(t,26,27));T('3',1080,330,28,col.fg,'center',sg(t,27,28))}},
+QA('Tự làm 1: công thức hợp','Tập P có 15 phần tử, tập Q có 10 phần tử, phần giao P ∩ Q có 6 phần tử. Phần hợp P ∪ Q có bao nhiêu phần tử?',['31','19','25','16'],1,'Dùng |P ∪ Q| = |P| + |Q| − |P ∩ Q| = 15 + 10 − 6 = 19. Phải trừ 6 vì các phần tử thuộc cả hai tập đã bị đếm hai lần. Đáp án 25 là quên trừ phần giao, đáp án 16 là lấy 10 + 6 không đúng ý nghĩa của công thức.'),
+{t:'Thang logarit',d:20,
+ s:["Khối lượng các loài trải từ vài chục gam của con dơi tới sáu tấn rưỡi của con voi.","Trên thang thường, gần như mọi loài dồn vào một góc, còn voi nằm lẻ loi tận bên phải.","Bây giờ ta lấy logarit. Mỗi bước bằng nhau trên trục tương ứng với khối lượng gấp lên một số lần như nhau.","Các loài tản ra đều hơn, và ta thấy được cấu trúc ở phần thân.","Logarit không đổi thứ tự các giá trị, nhưng nó là một lựa chọn biểu diễn, nên phải ghi rõ trên trục."],
+ f:t=>{hd('Thang thường và thang logarit');const W=[10,500,6e4,7e5,6.654e6],m=sg(t,8,13);
+  ink([[150,330],[1130,330]],sg(t,0,2),col.axis,4);
+  W.forEach((w,i)=>{const x=mx(150+980*w/6.654e6,150+980*Math.log(w)/Math.log(6.654e6),m);D(x,330,11,PAL[i],sg(t,2+i*.5,3+i*.5))});
+  T('dơi 10 g',150,380,20,col.b,'left',sg(t,3,4));T('voi 6654 kg',1130,380,20,col.p,'right',sg(t,5,6));
+  T('thang thường: dồn một góc',640,220,26,col.o,'center',sg(t,5,6)*(1-sg(t,7,8)));T('thang log: tản đều',640,220,26,col.g,'center',sg(t,12,13))}},
+{t:'Bài giải: logarit và lũy thừa',d:36,
+ s:["Bài tiếp theo: biến log khối lượng được tính bằng logarit tự nhiên của khối lượng đo bằng gam. Hỏi điều kiện log khối lượng lớn hơn mười hai ứng với bao nhiêu ki lô gam?","Bước một, ta nhớ rằng logarit tự nhiên và hàm e mũ là hai phép ngược nhau. Nếu ln của khối lượng lớn hơn mười hai thì khối lượng lớn hơn e mũ mười hai gam.","Bước hai, tính e mũ mười hai. Máy tính cho khoảng một trăm sáu mươi hai nghìn bảy trăm năm mươi lăm gam.","Bước ba, đổi đơn vị. Chia cho một nghìn để ra ki lô gam: khoảng một trăm sáu mươi ba ki lô gam. Vậy chín loài nặng hơn khoảng một trăm sáu mươi ba ki lô gam.","Bước bốn là kiểm tra ý nghĩa của thang log. Con dơi mười gam có ln bằng hai phẩy ba, còn con voi sáu nghìn sáu trăm năm mươi bốn ki lô gam có ln bằng mười lăm phẩy bảy mốt.","Hiệu hai giá trị là mười ba phẩy bốn mốt. Tăng một lượng như vậy trên thang log nghĩa là khối lượng nhân lên e mũ mười ba phẩy bốn mốt, khoảng sáu trăm sáu mươi lăm nghìn lần, đúng bằng tỉ số sáu triệu sáu trăm năm mươi bốn nghìn gam chia mười gam."],
+ f:t=>{hd('Bài giải: ln và e mũ');bd(t,[['log = ln(gam)  ⇒  gam = e^log',col.dim,1],['log > 12  ⇒  gam > e¹² ≈ 162 755',col.y,8],['162 755 g ÷ 1000 ≈ 163 kg',col.g,16],['Kiểm tra: ln 10 = 2,30 · ln 6 654 000 = 15,71',col.b,22],['Chênh 13,41 ⇒ gấp e^13,41 ≈ 665 400 lần',col.o,29]],90,170,70,27)}},
+QA('Tự làm 2: logarit','Một loài có log_bodywt = 9, với log_bodywt = ln(khối lượng tính bằng gam). Khối lượng của loài đó gần bằng bao nhiêu?',['≈ 81 kg','≈ 8,1 kg','≈ 9 kg','≈ 810 g'],1,'Khối lượng bằng e mũ chín gam, tức khoảng 8 103 gam. Đổi sang ki lô gam bằng cách chia 1 000, được khoảng 8,1 kg. Sai lầm hay gặp là lấy 9 làm khối lượng, hoặc quên đổi gam sang ki lô gam.'),
+{t:'Nhóm rồi tóm tắt',d:26,
+ s:["Một phân tích thật thường có nhiều bước: lọc, nhóm, tóm tắt, rồi diễn giải.","Điều quan trọng không phải viết ít dòng code mà là hiểu mỗi bước làm dữ liệu thay đổi thế nào.","Hãy xem mười hai quan sát, mỗi chấm thuộc một chế độ ăn. Bước nhóm gắn nhãn cho từng hàng và gom chúng lại.","Bước tóm tắt thu mỗi nhóm thành đúng một hàng, chứa số loài và giá trị trung bình.","Vì vậy một hàng của kết quả đại diện cho một nhóm, không còn là một con vật.","Nhớ thêm đối số giữ nhóm thiếu dữ liệu, nếu không bảy loài thiếu nhãn sẽ biến mất mà không có thông báo nào."],
+ f:t=>{hd('Chia nhóm → thu thành một hàng');const g=sg(t,6,10),c=sg(t,13,17),M=[.5,.8,.65];
+  for(let i=0;i<12;i++){const k=i%3,j=i/3|0,x0=300+(i%4)*60,y0=170+(i/4|0)*60,x1=280+j*70,y1=190+k*120,p=sg(t,.5+i*.2,1+i*.2);
+   const x=mx(mx(x0,x1,g),620+0,c*(j==0?1:0)),y=mx(y0,y1,g);D(x,y,13,PAL[k],p*(c>0&&j>0?1-c:1))}
+  [0,1,2].forEach(k=>{const p=sg(t,10+k*.3,11+k*.3);T(['carni','herbi','omni'][k],130,190+k*120,20,PAL[k],'left',p);
+   RR(640,170+k*120,520*M[k]*c,40,10,PAL[k],c);T('n = '+[4,4,4][k]+' · TB',650,190+k*120,18,col.bg||'#2c2d31','left',c)})}},
+Q('Kiểm tra 3: thứ tự thao tác','Bạn lọc các trận có top4 là đúng trước, rồi nhóm theo chiến thuật và lấy trung bình top4. Kết quả sẽ là gì?',['Tỉ lệ top 4 thật của từng chiến thuật','Một trăm phần trăm ở mọi nhóm, vì đã loại hết hàng không phải top 4','Không phần trăm ở mọi nhóm','Báo lỗi vì không nhóm sau khi lọc được'],1,'Code vẫn chạy đúng nhưng đổi mất câu hỏi. Sau khi lọc, mọi hàng còn lại đều top 4, nên trung bình luôn là một. Thao tác lọc làm thay đổi mẫu số, vì vậy thứ tự các bước có thể đổi cả câu hỏi.'),
+{t:'Nghịch lý Simpson',d:34,
+ s:["Đây là ví dụ đáng nhớ nhất của tuần. Hai thuật toán A và B được thử trên tác vụ dễ và tác vụ khó.","Ở tác vụ dễ, A thành công chín mươi phần trăm, B chín mươi lăm phần trăm. Ở tác vụ khó, A mười phần trăm, B hai mươi phần trăm.","Vậy trong cả hai nhóm, B đều tốt hơn.","Nhưng khi gộp lại, A đạt tám mươi hai phần trăm còn B chỉ ba mươi lăm phần trăm. Chiều so sánh đã đảo ngược.","Lý do là trọng số. Chín mươi phần trăm lượt chạy của A rơi vào tác vụ dễ, còn tám mươi phần trăm lượt chạy của B rơi vào tác vụ khó.","Số gộp vì thế không chỉ đo chất lượng thuật toán, mà còn đo việc thuật toán nào được giao loại việc nào. Dữ liệu mô phỏng này chỉ để minh họa."],
+ f:t=>{hd('Gộp hay tách?');const V=[[90,95],[10,20],[82,35]],N=['Dễ','Khó','Gộp'],S=[sg(t,3,7),sg(t,5,9),sg(t,14,19)];
+  V.forEach((v,i)=>{const x=150+i*370;ink([[x-20,430],[x+260,430]],sg(t,i*3,i*3+2),col.axis,3);
+   v.forEach((h,j)=>{RR(x+j*110,430-h*2.6*S[i],80,h*2.6*S[i],8,j?col.o:col.b,1);if(S[i]>.9)T(h+'%',x+40+j*110,415-h*2.6,20,col.fg,'center')});T(N[i],x+115,456,22,col.dim,'center',sg(t,i*3,i*3+2))});
+  T('B ✓',335,170,26,col.o,'center',sg(t,9,10)*(1-sg(t,13,14)));T('A ✓',1075,150,28,col.b,'center',sg(t,19,20));
+  [['A',90,col.b],['B',20,col.o]].forEach((r,i)=>{const p=sg(t,22,25),y=495+i*38;T(r[0],90,y,20,r[2],'left',p);RR(130,y-13,600*p*r[1]/100,26,6,col.g,p);RR(130+6*r[1]*p,y-13,600*p*(100-r[1])/100,26,6,col.r,p)});
+  T('xanh: phần việc dễ · đỏ: phần việc khó',760,515,18,col.dim,'left',sg(t,25,26))}},
+Q('Kiểm tra 4: nghịch lý Simpson','Phương án B tốt hơn A trong cả hai nhóm, nhưng khi gộp thì A lại cao hơn. Nguyên nhân chính là gì?',['Phép tính tỉ lệ bị sai','Trọng số khác nhau: A dồn phần lớn lượt vào nhóm dễ, B dồn phần lớn vào nhóm khó','B thực sự kém hơn A, số theo nhóm bị nhiễu','Cỡ mẫu một trăm quá nhỏ để so sánh'],1,'Tỉ lệ gộp là trung bình có trọng số của tỉ lệ trong từng nhóm. A có trọng số lớn ở nhóm dễ nên được nâng lên, còn B bị kéo xuống vì phần lớn việc của nó là việc khó. Khi không biết cơ chế phân bổ, ta không được kết luận phương án nào gây ra kết quả tốt hơn.'),
+{t:'Bài giải: Simpson bằng số',d:46,
+ s:["Ta giải trọn một bài nghịch lý Simpson. Hai thuật toán A và B được thử trên tác vụ dễ và khó. A thành công tám mươi mốt trên chín mươi ở tác vụ dễ và một trên mười ở tác vụ khó. B thành công mười chín trên hai mươi ở tác vụ dễ và mười sáu trên tám mươi ở tác vụ khó.","Bước một, tính tỉ lệ ở nhóm dễ. A là tám mươi mốt chia chín mươi bằng không phẩy chín, tức chín mươi phần trăm. B là mười chín chia hai mươi bằng không phẩy chín lăm, tức chín mươi lăm phần trăm.","Bước hai, nhóm khó. A là một chia mười bằng mười phần trăm. B là mười sáu chia tám mươi bằng hai mươi phần trăm. Vậy B cao hơn A ở cả hai nhóm.","Bước ba, tính tỉ lệ gộp. Với gộp, ta cộng tử số và cộng mẫu số, chứ không lấy trung bình hai tỉ lệ. A là tám mươi mốt cộng một bằng tám mươi hai, trên chín mươi cộng mười bằng một trăm, tức tám mươi hai phần trăm.","Bước bốn, B là mười chín cộng mười sáu bằng ba mươi lăm, trên hai mươi cộng tám mươi bằng một trăm, tức ba mươi lăm phần trăm. Vậy khi gộp, A lại cao hơn B rất nhiều.","Bước năm là giải thích bằng trọng số. Tỉ lệ gộp của A bằng chín mươi phần trăm lượt chạy nhân chín mươi phần trăm thành công, cộng mười phần trăm lượt chạy nhân mười phần trăm thành công, bằng không phẩy tám mốt cộng không phẩy không một, ra tám mươi hai phần trăm.","Điều then chốt là A dồn phần lớn lượt vào việc dễ, còn B dồn phần lớn vào việc khó, nên so sánh gộp là so sánh không công bằng."],
+ f:t=>{hd('Bài giải: tách rồi gộp');bd(t,[['Dễ:  A = 81/90 = 90%   B = 19/20 = 95%',col.b,1],['Khó:  A = 1/10 = 10%   B = 16/80 = 20%',col.b,8],['Gộp A = (81+1)/(90+10) = 82%',col.o,16],['Gộp B = (19+16)/(20+80) = 35%',col.o,22],['Trọng số: A = 0,9·0,90 + 0,1·0,10 = 0,82',col.y,29],['A dồn vào việc dễ, B dồn vào việc khó',col.g,37]],80,160,66,27)}},
+QA('Tự làm 3: Simpson','Thuật toán X: dễ 72/80, khó 2/20. Thuật toán Y: dễ 19/20, khó 20/80. Tỉ lệ thành công gộp của Y là bao nhiêu?',['95%','25%','60%','39%'],3,'Ở nhóm dễ, X là 90% còn Y là 95%. Ở nhóm khó, X là 10% còn Y là 25%. Gộp Y bằng (19 + 20) / (20 + 80) = 39/100 = 39%, còn gộp X bằng (72 + 2) / 100 = 74%. Y tốt hơn ở cả hai nhóm nhưng thấp hơn khi gộp, vì phần lớn lượt của Y nằm ở việc khó.'),
+{t:'Số gộp che mất cấu trúc',d:24,
+ s:["Trong ba trăm bốn mươi hai con chim có ghi khối lượng, một trăm bảy mươi hai con nặng trên bốn nghìn gam, khoảng năm mươi phẩy ba phần trăm.","Một báo cáo viết: khoảng một nửa chim vượt ngưỡng, nên loài không giúp ta hiểu nhiều.","Hãy điều kiện hóa theo loài. Adelie chỉ khoảng hai mươi ba phần trăm, Chinstrap khoảng hai mươi hai phần trăm.","Còn Gentoo là gần chín mươi chín phần trăm: biết một con là Gentoo thì gần như chắc chắn nó nặng trên ngưỡng.","Điều kiện hóa không sửa số liệu, nó đổi câu hỏi từ toàn bộ dữ liệu sang từng nhóm.","Và đừng quên: đây vẫn là liên hệ quan sát, chưa phải quan hệ nhân quả."],
+ f:t=>{hd('Một con số, ba câu chuyện');const a=sg(t,1,5);ink(cir(280,300,100),sg(t,0,1.5),col.axis,3);
+  al(1);X.strokeStyle=col.y;X.lineWidth=22;X.lineCap='round';X.beginPath();X.arc(280,300,100,-1.5708,-1.5708+6.2832*.503*a);X.stroke();T(Math.round(50.3*a*10)/10+'%',280,300,34,col.y,'center',sg(t,.5,1.5));
+  ar(420,300,560,300,col.dim,3.5,sg(t,7,9));
+  [['Adelie',23.2,col.b],['Chinstrap',22.1,col.o],['Gentoo',99.2,col.g]].forEach((r,i)=>{const p=sg(t,9+i*1.2,12+i*1.2),x=620+i*190;RR(x,480-3.6*r[1]*p,110,3.6*r[1]*p,8,r[2],1);T(r[0],x+55,515,19,col.fg,'center',p);T(r[1]+'%',x+55,468-3.6*r[1]*p,22,col.fg,'center',p)})}},
+{t:'Trục bị cắt',d:18,
+ s:["Cùng số liệu, nhưng ấn tượng có thể rất khác. Độ trễ trước là một trăm mili giây, sau là một trăm linh bốn.","Ở hình bên trái, cột bắt đầu từ không, và chênh lệch bốn phần trăm trông đúng là nhỏ.","Ở hình bên phải, trục bị cắt ở chín mươi tám, nên cột sau trông cao gấp ba cột trước.","Cột mã hóa giá trị bằng chiều dài, vì vậy cắt trục sẽ bóp méo ấn tượng.","Nếu cần nhấn chênh lệch nhỏ, hãy dùng điểm kèm nhãn trực tiếp, hoặc giữ trục bắt đầu từ không."],
+ f:t=>{hd('Đúng số, sai ấn tượng');[[0,[100,104],300],[1,[2,6],0]].forEach(([k,v,_],i)=>{const x=170+i*540,p=sg(t,2+i*5,5+i*5),sc=k?300/8*1:300/104;
+   ink([[x-20,450],[x+360,450]],sg(t,1,3),col.axis,3);v.forEach((h,j)=>{RR(x+j*160,450-h*sc*p,110,h*sc*p,8,j?col.o:col.b,1)});
+   T(['Trước 100 ms','Sau 104 ms'][0],x+55,480,18,col.dim,'center',p);T('Sau 104 ms',x+215,480,18,col.dim,'center',p)});
+  T('trục từ 0',350,540,22,col.g,'center',sg(t,5,6));T('trục cắt ở 98',890,540,22,col.r,'center',sg(t,10,11))}},
+{t:'Nhóm ẩn đảo cách đọc',d:26,
+ s:["Mỗi điểm là một lần đo máy chủ, trục ngang là mức tải và trục dọc là thông lượng.","Nhìn gộp, tải cao dường như đi cùng thông lượng cao.","Nhưng thực ra có hai loại máy chủ. Máy mạnh thường vừa được giao tải cao hơn vừa có thông lượng cao hơn.","Khi tách theo loại máy, trong từng loại thông lượng giảm khi tải tăng.","Biểu đồ gộp đã trộn khác biệt giữa các loại máy với thay đổi theo tải trong cùng loại máy.","Vì thế hãy luôn hỏi: mối liên hệ đang được nhìn ở mức biên hay trong từng nhóm? Dữ liệu này là giả định."],
+ f:t=>{hd('Gộp nói tăng, từng nhóm nói giảm');const Y=[6,5.5,5,4.5,4,9,8.5,8,7.5,7];ink([[140,480],[1140,480]],sg(t,0,2),col.axis,3);ink([[140,480],[140,150]],sg(t,0,2),col.axis,3);
+  Y.forEach((y,i)=>{const x=190+i*95,py=480-y*38,c=mx(0,1,sg(t,13,16));D(x,py,9,col.fg,sg(t,1+i*.2,2+i*.2));D(x,py,9,i<5?col.o:col.g,c)});
+  ink([[190,450],[1045,200]],sg(t,7,11),col.y,4,.9*(1-sg(t,13,14)));T('gộp: tăng?',620,170,22,col.y,'center',sg(t,9,11)*(1-sg(t,13,14)));
+  ink([[190,255],[570,305]],sg(t,16,19),col.o,4);ink([[665,140],[1045,200]],sg(t,17,20),col.g,4);T('trong từng loại máy: giảm',640,120,22,col.fg,'center',sg(t,18,20))}},
+Q('Kiểm tra 5: nhóm ẩn','Nhìn gộp, tải cao đi cùng thông lượng cao; nhưng trong từng loại máy chủ, tải cao lại đi cùng thông lượng thấp. Điều nào đúng?',['Một trong hai cách nhìn chắc chắn do tính sai','Loại máy chủ là nhóm ẩn: biểu đồ gộp trộn khác biệt giữa các loại với thay đổi theo tải trong từng loại','Dữ liệu nhiễu nên không kết luận được gì','Mối liên hệ gộp luôn đúng cho mọi nhóm'],1,'Máy mạnh vừa nhận tải cao hơn vừa có thông lượng cao hơn, nên mức biên đi lên. Trong từng loại máy, quan hệ lại đi xuống. Một mối liên hệ xuất hiện trong toàn bộ dữ liệu không nhất thiết cùng chiều trong mọi nhóm.'),
+{t:'Cùng trung bình, khác cấu trúc',d:24,
+ s:["Ta lọc lấy hai loài Chinstrap và Gentoo có chiều dài mỏ từ bốn mươi tới năm mươi milimet.","Sau khi lọc còn ba mươi tám con Chinstrap và một trăm linh một con Gentoo.","Hai nhóm có cùng trung bình chiều dài mỏ, bốn mươi sáu phẩy năm hai, trùng tới hai chữ số thập phân.","Nếu chỉ báo cáo con số ấy, người đọc sẽ tưởng hai loài có mỏ giống nhau.","Nhưng độ sâu mỏ khác rõ, mười bảy phẩy tám hai so với mười bốn phẩy bảy tám, và hai đám mây điểm tách hẳn nhau.","Tóm tắt bằng số và biểu đồ nên kiểm tra chéo lẫn nhau, không thay thế nhau. Hình chỉ minh họa."],
+ f:t=>{hd('Số giống nhau, hình khác nhau');const r=mkRng(9);ink([[140,480],[1100,480]],sg(t,0,2),col.axis,3);ink([[140,480],[140,140]],sg(t,0,2),col.axis,3);
+  for(let i=0;i<50;i++){const x=450+r()*360,k=i%3?1:0,y=(k?330+r()*80:210+r()*70);const p=sg(t,2+i*.06,3+i*.06);D(x,k?y+30:y,6,k?col.g:col.o,p)}
+  ink([[630,150],[630,470]],sg(t,10,13),col.y,3,.9,[]);T('cùng trung bình 46,52',630,128,22,col.y,'center',sg(t,11,13));
+  T('Chinstrap: sâu 17,82',930,235,20,col.o,'center',sg(t,15,17));T('Gentoo: sâu 14,78',930,385,20,col.g,'center',sg(t,17,19))}},
+{t:'Hai suy luận quá mạnh',d:22,
+ s:["Hãy đánh giá hai khẳng định.","Khẳng định thứ nhất: nếu một mối liên hệ xuất hiện trong toàn bộ dữ liệu thì phải cùng chiều trong mọi nhóm.","Sai, vì nghịch lý Simpson đã cho ta phản ví dụ.","Khẳng định thứ hai: nếu điều kiện hóa làm mối liên hệ rõ hơn thì ta đã chứng minh được nhân quả.","Cũng sai, vì điều kiện hóa chỉ làm phép so sánh cụ thể hơn, nó không tạo ra phản thực cần cho kết luận nhân quả.","Dữ liệu quan sát vẫn có thể có biến ẩn như kỹ năng hay bối cảnh."],
+ f:t=>{hd('Bác bỏ hai suy luận');[['Có ở dữ liệu gộp','⇒ cùng chiều ở mọi nhóm',col.b],['Điều kiện hóa làm rõ hơn','⇒ đã chứng minh nhân quả',col.o]].forEach((r,i)=>{const y=150+i*190,p=sg(t,1+i*8,3+i*8);RR(140,y,1000,140,18,r[2],p,3.5);T(r[0],180,y+50,28,col.fg,'left',p);T(r[1],180,y+98,28,col.fg,'left',p);if(t>6+i*8)cross(1060,y+70,32,sg(t,6+i*8,8+i*8))});
+  T('Simpson',1000,500,20,col.dim,'center',sg(t,9,10));T('biến ẩn',1000,540,20,col.dim,'center',sg(t,16,17))}},
+{t:'Tổng kết Tuần 03',d:18,
+ s:["Ta tổng kết lại tuần này.","Một biểu đồ gồm dữ liệu, ánh xạ, dạng hình học và nhóm. Ánh xạ mang thông tin, thiết lập chỉ là cách hiển thị.","Lọc giữ hàng, chọn giữ cột; nhóm rồi tóm tắt thu mỗi nhóm thành một hàng, và trung bình của biến logic là một tỉ lệ.","Số gộp có thể che mất cấu trúc, thậm chí đảo chiều như trong nghịch lý Simpson.","Điều kiện hóa giúp làm lộ cấu trúc ấy, nhưng không tự chứng minh nhân quả.","Hẹn gặp bạn ở tuần sau."],
+ f:t=>{hd('Mang theo sau Tuần 03');[['Ngữ pháp đồ họa','dữ liệu · ánh xạ · hình học · nhóm',col.b],['Điều kiện hóa','lọc hàng · và/hoặc · tỉ lệ',col.g],['Nhóm rồi tóm tắt','mỗi nhóm một hàng',col.o],['Cẩn thận','Simpson · trục cắt · nhân quả',col.r]].forEach((r,i)=>{const p=sg(t,1+i*2.5,2.5+i*2.5),x=110+(i%2)*540,y=150+(i/2|0)*190;RR(x,y,500,150,18,r[2],p,3.5);T(r[0],x+28,y+55,28,col.fg,'left',p);T(r[1],x+28,y+105,19,col.dim,'left',p)})}}
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/s.d);let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]})});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd()};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>

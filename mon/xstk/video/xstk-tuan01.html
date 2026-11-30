@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 01: bài giảng có lời dẫn và kiểm tra</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="ba" class="on" title="Bật/tắt giọng đọc (A)"></button>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+// ---- Dữ liệu dùng chung ----
+const pts=(()=>{const r=mkRng(11),a=[];for(let i=0;i<40;i++){const z=r(),x=.6+z*4+(r()-.5)*1.2,y=7.5-z*5.5+(r()-.5)*1.6;a.push([130+x*74,470-y*40,z])}return a})();
+const dat=(()=>{const r=mkRng(21),a=[];for(let i=0;i<600;i++)a.push([140+r()*1000,110+r()*320])
+  return a})();
+const mot=(()=>{const r=mkRng(33),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<160;i++){const m=gn()*1.4;a.push([m,12+4*m+gn()*4,3+.35*m+gn()*.4])}return a})();
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+const TB=[['23020150','Năm 1','3,15','15'],['23020482','Năm 2','3,82','32'],['23020917','Năm 3','2,76','64'],['23021306','Năm 4','3,40','98'],['23021553','Năm 2','3,05','41']];
+
+// ============================================================
+const sc=[
+{t:'Từ câu hỏi đến khẳng định',d:18,
+ s:["Chào mừng bạn đến với buổi đầu tiên của môn Xác suất thống kê.", "Trước khi tính bất kỳ con số nào, ta cần trả lời hai câu hỏi: dữ liệu này ghi lại cái gì, và nó cho phép ta nói đến đâu?", "Hãy nhìn vòng lặp này. Bên trái là thế giới thật, bên phải là dữ liệu.", "Ta đặt câu hỏi về thế giới để đi tới dữ liệu, rồi dùng dữ liệu để đưa ra khẳng định giúp hiểu lại thế giới.", "Nhưng đừng quên một điều: cái bảng số liệu không tự nhiên mà có.", "Trước đó, ai đó đã quyết định đo ai, đo cái gì, đo mấy lần, và có tác động vào đối tượng hay chỉ đứng ngoài quan sát.", "Tập hợp các quyết định ấy gọi là quá trình tạo dữ liệu, và nó nằm ở giữa chuỗi này.", "Vì vậy, khi đọc kết luận của người khác, ta đi ngược lại: kết luận này cần loại dữ liệu nào, thu thập ra sao, thì mới đứng vững?"],
+ f:t=>{hd('Vòng lặp dữ liệu');
+  ink(cir(300,200,80),sg(t,0,1.5),col.g,3.5);T('Thế giới',300,200,24,col.g,'center',sg(t,1,2));
+  ink(cir(980,200,80),sg(t,1,2.5),col.b,3.5);T('Dữ liệu',980,200,24,col.b,'center',sg(t,2,3));
+  ar(385,150,895,150,col.y,3.5,sg(t,2,4));T('đặt câu hỏi',640,125,20,col.y,'center',sg(t,3,4));
+  ar(895,250,385,250,col.o,3.5,sg(t,5,7));T('khẳng định',640,280,20,col.o,'center',sg(t,6,7));
+  ['Câu hỏi','Đơn vị, biến','Tạo dữ liệu','Dữ liệu','Phân tích','Khẳng định'].forEach((n,i)=>{
+   const x=130+i*204,s=9+i*.7,p=sg(t,s,s+.8),k=i==2?col.y:col.axis;
+   RR(x-80,420,160,64,14,k,p,3.5);T(n,x,452,19,i==2?col.y:col.fg,'center',p);
+   if(i<5)ar(x+84,452,x+120,452,col.dim,3,sg(t,s+.5,s+1.2))});
+ }},
+{t:'Một khảo sát 100 bạn',d:22,
+ s:["Ta bắt đầu bằng một ví dụ đơn giản. Giả sử ta khảo sát một trăm bạn cùng lớp.", "Mỗi hình người ở đây là một bạn trong lớp.", "Kết quả là tám mươi bạn nói rằng mình thích trà sữa, nghĩa là tám mươi phần trăm.", "Con số này nghe rất rõ ràng, nhưng nó mới chỉ là một con số.", "Câu nói chứa con số ấy mới quyết định ta được phép kết luận điều gì.", "Hãy xem bốn cách nói khác nhau với cùng một con số này."],
+ f:t=>{
+  hd('Một khảo sát');
+  for(let i=0;i<100;i++){
+    const x=150+(i%10)*46,y=105+(i/10|0)*46,a=sg(t,.3+i*.03,.8+i*.03);
+    pp(x,y,9,col.axis,a);
+    if(i<80)pp(x,y,9,col.y,sg(t,7+i*.06,7.4+i*.06));
+  }
+  const rp=sg(t,14,19),vis=sg(t,13,14);
+  al(vis);X.lineWidth=18;X.lineCap='round';X.strokeStyle=col.axis;X.beginPath();X.arc(900,300,110,0,6.2832);X.stroke();
+  if(rp>0){X.strokeStyle=col.y;X.beginPath();X.arc(900,300,110,-1.5708,-1.5708+6.2832*.8*rp);X.stroke()}
+  T(Math.round(80*rp)+'%',900,300,64,col.y,'center',vis);
+ }},
+{t:'Bốn loại khẳng định',d:34,
+ s:["Có bốn loại khẳng định, và ta phân biệt chúng bằng việc câu đó nói về ai và muốn làm gì, chứ không phải bằng từ khóa.", "Thứ nhất là tóm tắt. Câu chỉ mô tả đúng những bạn có trong dữ liệu, chẳng hạn trong một trăm bạn này, tám mươi bạn thích trà sữa.", "Thứ hai là tổng quát hóa. Ta đi từ mẫu sang cả một nhóm lớn hơn, như toàn trường. Điều này chỉ đáng tin nếu mẫu đại diện tốt cho nhóm đó.", "Thứ ba là khẳng định nhân quả: nếu ta thay đổi X thì Y sẽ thay đổi theo. Đây là loại mạnh nhất, nên cần bằng chứng mạnh nhất.", "Thứ tư là dự đoán. Ta dùng những gì đã biết để đoán giá trị chưa biết của một cá thể cụ thể, ví dụ một bạn mới chuyển vào lớp.", "Chỗ dễ nhầm nhất là tổng quát hóa và dự đoán, vì cả hai đều dùng dữ liệu cũ để nói về điều chưa thấy.", "Nhưng tổng quát hóa nhắm tới một con số của cả nhóm, còn dự đoán nhắm tới giá trị của một đối tượng cụ thể."],
+ f:t=>{
+  hd('Bốn loại khẳng định');
+  const Q=[[360,175],[920,175],[360,405],[920,405]],nm=['Tóm tắt','Khái quát hóa','Nhân quả','Dự đoán'],cs=[col.b,col.o,col.r,col.g];
+  Q.forEach(([x,y],i)=>T(nm[i],x,y+108,28,cs[i],'center',sg(t,i*8,i*8+1.5)));
+  { // Tóm tắt
+    const [x,y]=Q[0];ink(cir(x,y,80),sg(t,0,2),col.b,3.5);
+    for(let i=0;i<14;i++){const a=i*2.4,r=12+(i*37%58);D(x+r*Math.cos(a),y+r*Math.sin(a),7,col.b,sg(t,1.5+i*.1,2+i*.1))}
+  }
+  { // Khái quát hóa
+    const [x,y]=Q[1],s=8,rg=mkRng(5);ink(cir(x,y,95),sg(t,s,s+2),col.dim,2.5);
+    for(let i=0;i<40;i++){const a=rg()*6.28,r=Math.sqrt(rg())*85;D(x+r*Math.cos(a),y+r*Math.sin(a),4,col.dim,sg(t,s+1+i*.03,s+1.5+i*.03)*.7)}
+    ink(cir(x-30,y+15,32),sg(t,s+3,s+4),col.o,3.5);
+    for(let i=0;i<9;i++){const a=i*2.5,r=4+(i*13%24);D(x-30+r*Math.cos(a),y+15+r*Math.sin(a),5.5,col.o,sg(t,s+3.5+i*.1,s+4+i*.1))}
+    ar(x-5,y-8,x+70,y-60,col.o,3.5,sg(t,s+5,s+6.5));
+  }
+  { // Nhân quả
+    const [x,y]=Q[2],s=16,p=sg(t,s,s+1.5),on=t>s+3?1:0,k=on*Math.sin((t-s-3)*3.2),k2=on*Math.sin((t-s-3)*3.2-1);
+    D(x-70,y,(26+9*k)*p,col.r,.4);ink(cir(x-70,y,26+9*k),p,col.r,3.5);
+    D(x+70,y,(26+9*k2)*p,col.r,.4);ink(cir(x+70,y,26+9*k2),p,col.r,3.5);
+    ar(x-40,y,x+38,y,col.r,3.5,sg(t,s+2,s+3));
+    T('X',x-70,y,26,col.fg,'center',p);T('Y',x+70,y,26,col.fg,'center',p);
+  }
+  { // Dự đoán
+    const [x,y]=Q[3],s=24,p=sg(t,s,s+1.5),pr=sg(t,s+3,s+6),gx=x+60,gy=y+25,a=Math.PI+Math.PI*.8*pr;
+    pp(x-85,y-12,14,col.g,p);ar(x-55,y,x-12,y,col.g,3.5,sg(t,s+1.5,s+2.5));
+    al(p);X.lineWidth=14;X.lineCap='round';X.strokeStyle=col.axis;X.beginPath();X.arc(gx,gy,58,Math.PI,6.2832);X.stroke();
+    if(pr>0){al(p);X.strokeStyle=col.g;X.beginPath();X.arc(gx,gy,58,Math.PI,a);X.stroke()}
+    L(gx,gy,gx+44*Math.cos(a),gy+44*Math.sin(a),col.fg,3,p);D(gx,gy,6,col.fg,p);
+    T(Math.round(80*pr)+'%',gx,gy+34,24,col.g,'center',p);
+  }
+ }},
+{t:'Bẫy: tương quan ≠ nhân quả',d:26,
+ s:["Bây giờ ta xem một cái bẫy kinh điển trong đề thi.", "Giả sử khảo sát cho thấy người uống nhiều cà phê thì tỉ lệ mắc bệnh tim thấp hơn. Đường xu hướng đi xuống rất rõ.", "Dễ có người kết luận rằng uống cà phê giúp chữa bệnh tim. Nhưng đó là một khẳng định nhân quả.", "Hãy để ý một biến ẩn: lối sống. Người có lối sống lành mạnh có thể vừa uống cà phê đều đặn, vừa ít bệnh tim hơn.", "Khi tô màu theo lối sống, ta thấy hai nhóm tách hẳn nhau. Mối liên hệ này có thể hoàn toàn do biến ẩn tạo ra.", "Vì vậy, mũi tên trực tiếp từ cà phê sang bệnh tim chưa được chứng minh.", "Muốn kết luận nhân quả, ta phải chủ động can thiệp bằng một thử nghiệm ngẫu nhiên có đối chứng, gọi tắt là RCT."],
+ f:t=>{
+  hd('Cà phê và bệnh tim');
+  ink([[100,480],[570,480]],sg(t,0,1),col.axis,2.5);ink([[100,480],[100,130]],sg(t,0,1),col.axis,2.5);
+  T('Cà phê',335,515,22,col.dim,'center',sg(t,.5,1.5));T('Bệnh tim',100,112,22,col.dim,'left',sg(t,.5,1.5));
+  pts.forEach(([x,y,z],i)=>{const a=sg(t,.8+i*.1,1.2+i*.1);D(x,y,7*a,t>10?(z>.5?col.g:col.o):col.b,.95)});
+  ink([[174,170],[470,390]],sg(t,5,6.5),col.y,3.5);
+  const nd=sg(t,6.5,8);
+  ink(cir(780,380,52),nd,col.o,3.5);D(780,380,52*nd,col.o,.15);T('Cà phê',780,380,22,col.fg,'center',nd);
+  ink(cir(1100,380,52),nd,col.r,3.5);D(1100,380,52*nd,col.r,.15);T('Tim',1100,380,22,col.fg,'center',nd);
+  const ls=sg(t,8,9.5);
+  ink(cir(940,205,52),ls,col.g,3.5);D(940,205,52*ls,col.g,.2);T('Lối sống',940,205,20,col.fg,'center',ls);
+  ar(905,248,815,340,col.g,3.5,sg(t,10,11.5));ar(975,248,1065,340,col.g,3.5,sg(t,10.5,12));
+  ar(835,380,1045,380,col.dim,3.5,sg(t,12,13.5),.9);
+  if(t>14)cross(940,380,26,sg(t,14,15.5));
+  if(t>19){const a=sg(t,19,20);al(a);X.fillStyle=col.y;X.beginPath();X.ellipse(940,505,26*Math.abs(Math.cos((t-19)*5)),26,0,0,6.2832);X.fill();T('RCT',1030,505,30,col.y,'left',a)}
+ }},
+{t:'Giờ học và GPA: động lực ẩn',d:22,
+ s:["Ví dụ này còn rõ hơn, vì ta tự đặt luật cho dữ liệu mô phỏng.", "Có sáu trăm sinh viên. Nhìn đồ thị, ai học nhiều giờ hơn thì có GPA cao hơn.", "Nhưng trong mô phỏng, mỗi sinh viên có một mức động lực. Động lực cao thì vừa học nhiều giờ, vừa có GPA cao.", "Điều quan trọng là số giờ học không hề xuất hiện trong công thức tính GPA.", "Vậy nên mối liên hệ ta thấy hoàn toàn do động lực tạo ra, và kết luận học thêm thì GPA tăng là sai.", "Với dữ liệu thật, ta không biết công thức, nên một bảng quan sát chỉ cho phép nói về mối liên hệ."],
+ f:t=>{hd('Mô phỏng: giờ học → GPA?');
+  ink([[100,480],[590,480]],sg(t,0,1),col.axis,2.5);ink([[100,480],[100,130]],sg(t,0,1),col.axis,2.5);
+  T('Giờ học',345,515,22,col.dim,'center',sg(t,.5,1.5));T('GPA',100,112,22,col.dim,'left',sg(t,.5,1.5));
+  mot.forEach(([m,h,g],i)=>D(100+cl(h,0,26)*18,480-cl(g-2,0,2)*160,5*sg(t,.8+i*.02,1.2+i*.02),t>8?(m>0?col.p:col.dim):col.b,.85));
+  ink([[130,420],[560,250]],sg(t,4,5.5),col.y,3.5);
+  const nd=sg(t,7,8.5);
+  ink(cir(940,205,52),nd,col.p,3.5);D(940,205,52*nd,col.p,.2);T('Động lực',940,205,20,col.fg,'center',nd);
+  ink(cir(790,380,52),nd,col.b,3.5);D(790,380,52*nd,col.b,.15);T('Giờ học',790,380,20,col.fg,'center',nd);
+  ink(cir(1100,380,52),nd,col.g,3.5);D(1100,380,52*nd,col.g,.15);T('GPA',1100,380,22,col.fg,'center',nd);
+  ar(905,248,825,340,col.p,3.5,sg(t,9,10.5));ar(975,248,1065,340,col.p,3.5,sg(t,9.5,11));
+  ar(845,380,1045,380,col.dim,3.5,sg(t,12,13.5),.9);if(t>14)cross(945,380,26,sg(t,14,15.5));
+ }},
+{t:'Kiểm tra 1: bốn loại khẳng định',d:4,
+ qz:{"q": "Khảo sát 200 bệnh nhân tiểu đường cho thấy người đi bộ trên 10.000 bước mỗi ngày có đường huyết thấp hơn. Phát biểu “Đi bộ 10.000 bước mỗi ngày giúp hạ đường huyết” thuộc loại nào?", "o": ["Tóm tắt, được hỗ trợ đầy đủ", "Dự đoán, không được hỗ trợ", "Nhân quả, chưa được hỗ trợ đủ vì chỉ là nghiên cứu quan sát", "Tổng quát hóa, đủ vì cỡ mẫu 200 là lớn"], "a": 2, "e": "Cụm “giúp hạ” nói rằng can thiệp đi bộ làm đường huyết thay đổi, tức là khẳng định nhân quả. Đây chỉ là khảo sát quan sát nên có thể có biến ẩn như chế độ ăn hay việc uống thuốc đều. Muốn kết luận nhân quả cần thử nghiệm ngẫu nhiên có đối chứng."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Bảng dữ liệu & loại biến',d:26,
+ s:["Giờ ta chuyển sang cấu trúc của một bảng dữ liệu.", "Câu đầu tiên cần hỏi khi gặp một bảng mới là: mỗi hàng đại diện cho cái gì?", "Ở đây, mỗi hàng là một sinh viên. Ta gọi đó là đơn vị quan sát.", "Còn mỗi cột là một biến, tức một đặc điểm ta ghi lại trên từng đơn vị.", "Mã sinh viên là biến phân loại danh nghĩa, chỉ để phân biệt người này với người kia.", "Năm học là biến phân loại thứ bậc, vì năm một nhỏ hơn năm hai, nhưng khoảng cách giữa các năm không đo được.", "Điểm GPA là biến số liên tục, nhận mọi giá trị trong một khoảng. Số tín chỉ là biến số rời rạc, vì ta đếm từng bước.", "Loại biến sẽ quyết định ta được phép tính toán những gì."],
+ f:t=>{
+  hd('Bảng dữ liệu');
+  const x0=110,ry=i=>110+i*60,cc=[col.p,col.o,col.b,col.g],hn=['Mã SV','Năm học','GPA','Tín chỉ'];
+  for(let j=0;j<4;j++)RR(x0+150*j,110,150,360,0,cc[j],.13*sg(t,10+3*j,11+3*j));
+  for(let i=0;i<7;i++)ink([[x0,ry(i)],[x0+600,ry(i)]],sg(t,.2+i*.12,1+i*.12),col.axis,2.5);
+  for(let j=0;j<5;j++)ink([[x0+150*j,110],[x0+150*j,470]],sg(t,.4+j*.12,1.4+j*.12),col.axis,2.5);
+  hn.forEach((h,j)=>T(h,x0+150*j+75,ry(0)+30,22,cc[j],'center',sg(t,1,2)));
+  TB.forEach((r,i)=>r.forEach((v,j)=>T(v,x0+150*j+75,ry(i+1)+30,20,col.fg,'center',sg(t,1.5+i*.2,2.3+i*.2))));
+  const ra=sg(t,3,4)*(1-sg(t,6,6.5));
+  RR(x0-6,ry(2)-3,612,66,8,col.y,ra,3.5);pp(60,ry(2)+14,11,col.y,sg(t,3,4)*(1-sg(t,6,6.5)));
+  const ca=sg(t,6.5,7.5)*(1-sg(t,9.5,10));
+  RR(x0+300,107,150,366,8,col.y,ca,3.5);
+
+  const nm=['Danh nghĩa','Thứ bậc','Liên tục','Rời rạc'],yy=[170,270,370,470];
+  nm.forEach((n,j)=>{const s=10+3*j,p=sg(t,s,s+1.2);T(n,800,yy[j],22,cc[j],'left',p)});
+  { // danh nghĩa
+    const s=10;ink(cir(1000,170,16),sg(t,s,s+1),col.p,3.5);ink(rct(1050,154,32,32),sg(t,s+.5,s+1.5),col.p,3.5);ink([[1130,186],[1146,154],[1162,186],[1130,186]],sg(t,s+1,s+2),col.p,3.5);
+  }
+  { // thứ bậc
+    const s=13;ink([[975,300],[1015,300],[1015,280],[1055,280],[1055,260],[1095,260],[1095,240],[1135,240],[1135,220],[1175,220]],sg(t,s,s+2),col.o,3.5);
+  }
+  { // liên tục
+    const s=16,P=[];for(let i=0;i<=40;i++){const x=975+i*5;P.push([x,370+24*Math.sin(i*.28)])}
+    ink(P,sg(t,s,s+2),col.b,3.5);
+    if(t>s+2){const u=((t-s-2)*.14)%1,k=Math.floor(u*40);D(P[k][0],P[k][1],8,col.b)}
+  }
+  { // rời rạc
+    const s=19;ink([[975,490],[1185,490]],sg(t,s,s+1),col.g,2.5);
+    for(let i=0;i<5;i++){const a=sg(t,s+.5+i*.3,s+1+i*.3);ink([[990+i*42,490],[990+i*42,490-14-i*14]],a*1,col.g,3);D(990+i*42,490-14-i*14,8*a,col.g)}
+  }
+ }},
+{t:'Hệ thống phân loại biến',d:14,
+ s:["Hãy tóm lại cách phân loại này thành một sơ đồ cây.", "Gốc là mọi biến. Nó tách thành hai nhánh lớn: biến số và biến phân loại.", "Biến số là biến mà độ lớn của giá trị có ý nghĩa, cộng trừ và so sánh được. Nó lại chia thành liên tục và rời rạc.", "Biến phân loại là biến mà giá trị chỉ là các nhóm. Nó chia thành danh nghĩa, nếu các nhóm không có thứ tự, và thứ bậc, nếu có thứ tự tự nhiên.", "Hệ thống này sẽ được dùng xuyên suốt khóa học để chọn cách tóm tắt và vẽ biểu đồ phù hợp."],
+ f:t=>{hd('Hình 1.3');
+ const Nd=[['Mọi biến',640,140,col.fg,0],['Biến số',340,270,col.b,1.5],['Biến phân loại',940,270,col.p,1.5],['Liên tục',190,420,col.b,3],['Rời rạc',440,420,col.g,3.6],['Danh nghĩa',790,420,col.p,4.2],['Thứ bậc',1090,420,col.o,4.8]];
+ [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]].forEach(([p,q])=>{const A=Nd[p],B=Nd[q];ar(A[1],A[2]+34,B[1],B[2]-34,col.dim,3,sg(t,B[4]-.8,B[4]-.1))});
+ Nd.forEach(([n,x,y,k,s])=>{const p=sg(t,s,s+.8);RR(x-95,y-30,190,60,14,k,.12*p);RR(x-95,y-30,190,60,14,k,p,3.5);T(n,x,y,22,col.fg,'center',p)});}},
+{t:'Bẫy: cột số ≠ biến số',d:22,
+ s:["Đây là chỗ nhiều bạn hay nhầm: một cột chứa toàn chữ số chưa chắc là biến số.", "Mã sinh viên là số, nhưng nó chỉ dùng để gọi tên. Lấy trung bình mã sinh viên không cho ta biết điều gì.", "Mã bưu điện cũng vậy. Cộng trừ các mã bưu điện hoàn toàn vô nghĩa.", "Còn thang đánh giá từ một đến năm là biến thứ bậc. Khoảng cách từ một lên hai chưa chắc bằng khoảng cách từ bốn lên năm.", "Vì thế, hãy hỏi bản chất của dữ liệu, đừng nhìn vào việc nó được viết bằng chữ số hay chữ cái."],
+ f:t=>{
+  hd('Cột số, nhưng…');
+  const cx=[270,640,1010],lb=['Mã SV','Mã bưu điện','Thang 1–5'],tg=['Danh nghĩa','Danh nghĩa','Thứ bậc'],kc=[col.p,col.p,col.o];
+  cx.forEach((x,i)=>{
+    const s=i*5,p=sg(t,s,s+1);
+    T(lb[i],x,130,22,col.dim,'center',p);
+    if(i<2)T(i?'100000':'23020150',x,215,42,col.fg,'center',p);
+    else for(let k=0;k<5;k++){const px=x-100+k*50+10*Math.sin(t*2+k*1.9);D(px,215,17*p,col.o,.9);T(String(k+1),px,215,18,'#2c2d31','center',p)}
+    ar(x,265,x,325,col.dim,3.5,sg(t,s+1.5,s+2.5));
+    T('TB = ?',x,375,40,col.fg,'center',sg(t,s+2.5,s+3.2));
+    if(t>s+4)cross(x,375,50,sg(t,s+4,s+5));
+    T(tg[i],x,470,30,kc[i],'center',sg(t,s+4.5,s+5.5));
+  });
+ }},
+{t:'Bẫy: kiểu lưu trữ (dtype)',d:16,
+ s:["Một cái bẫy tương tự nằm ở phần mềm. Giả sử có một cột gồm các giá trị một đến năm, và pandas báo kiểu lưu trữ là int64.", "Từ đó ta kết luận được loại biến chưa? Câu trả lời là chưa.", "Nếu các số ấy là số lỗi tìm thấy trong một bài kiểm thử, thì đó là biến số rời rạc.", "Nhưng nếu chúng là mức đồng ý từ rất không đồng ý đến rất đồng ý, thì đó là biến phân loại thứ bậc.", "Kiểu dtype chỉ cho biết máy lưu cột này như thế nào. Còn phép cộng trừ có nghĩa hay không thì chỉ người hiểu dữ liệu mới biết."],
+ f:t=>{hd('dtype ≠ loại biến');
+  T('int64',640,100,26,col.dim,'center',sg(t,.5,1.5));
+  for(let i=0;i<5;i++){const x=520+i*60,a=sg(t,.3+i*.2,.8+i*.2);D(x,170,20*a,col.dim,.9);T(String(i+1),x,170,20,'#2c2d31','center',a)}
+  ar(600,215,330,300,col.g,3.5,sg(t,4,5.5));ar(680,215,950,300,col.o,3.5,sg(t,8,9.5));
+  for(let i=0;i<5;i++){const a=sg(t,5.5+i*.25,6+i*.25),yy=460-20-i*22;ink([[200+i*50,480],[200+i*50,yy]],a,col.g,3);D(200+i*50,yy,9*a,col.g)}
+  ink([[850,480],[890,480],[890,455],[930,455],[930,430],[970,430],[970,405],[1010,405],[1010,380],[1050,380]],sg(t,9.5,12),col.o,3.5);
+  T('số lỗi',330,330,22,col.g,'center',sg(t,5,6));T('mức đồng ý',950,330,22,col.o,'center',sg(t,9,10));
+ }},
+{t:'Đọc bảng bằng dtype',d:16,
+ s:["Hãy áp dụng vào bộ dữ liệu khoản vay loan50, gồm năm mươi khoản vay.", "Mỗi hàng là một khoản vay. Ta xem bốn cột: kỳ hạn, hạng khoản vay, bang của người vay và lãi suất.", "Phần mềm lưu kỳ hạn dưới dạng số thực, nhưng thực chất đó là số tháng, chỉ nhận ba mươi sáu hoặc sáu mươi, nên là biến số rời rạc.", "Hạng khoản vay và bang đều được lưu dạng chuỗi ký tự, nhưng hạng có thứ tự từ A đến G, còn bang thì không.", "Chỉ riêng lãi suất là dtype khớp với bản chất, một biến số liên tục.", "Ta có thể khai báo cho pandas biết hạng khoản vay là biến thứ bậc, để máy hiểu phép so sánh hạng tốt hơn."],
+ f:t=>{hd('loan50');
+ const x0=160,y0=130,w=240,h=56,hn=['term','grade','state','interest_rate'],R=[['60','B','CA','10,90'],['36','A','NJ','7,34'],['36','C','TX','12,62']],dt=['float64','object','object','float64'],tp=['rời rạc','thứ bậc','danh nghĩa','liên tục'],kc=[col.g,col.o,col.p,col.b];
+ for(let i=0;i<5;i++)ink([[x0,y0+i*h],[x0+4*w,y0+i*h]],sg(t,.2+i*.1,1+i*.1),col.axis,2.5);
+ for(let j=0;j<5;j++)ink([[x0+j*w,y0],[x0+j*w,y0+4*h]],sg(t,.4+j*.1,1.4+j*.1),col.axis,2.5);
+ hn.forEach((n,j)=>T(n,x0+j*w+w/2,y0+h/2,20,col.fg,'center',sg(t,1,2)));
+ R.forEach((r,i)=>r.forEach((v,j)=>T(v,x0+j*w+w/2,y0+h*(i+1)+h/2,20,col.dim,'center',sg(t,1.5+i*.2,2.3+i*.2))));
+ dt.forEach((d,j)=>{const x=x0+j*w+w/2,s=4+j*1.2,p=sg(t,s,s+1);RR(x0+j*w,y0,w,4*h,0,kc[j],.13*sg(t,s+1.5,s+2.5));T(d,x,400,22,col.dim,'center',p);ar(x,420,x,465,kc[j],3.5,sg(t,s+1,s+2));T(tp[j],x,500,26,kc[j],'center',sg(t,s+1.5,s+2.5))});}},
+{t:'Kiểm tra 2: loại biến',d:4,
+ qz:{"q": "Trong bảng quản lý sinh viên có bốn cột: (1) mã số sinh viên, (2) năm học 1–4, (3) điểm GPA thang 4, (4) số tín chỉ đã tích lũy. Phân loại đúng lần lượt là gì?", "o": ["Rời rạc, rời rạc, liên tục, rời rạc", "Danh nghĩa, thứ bậc, liên tục, rời rạc", "Thứ bậc, thứ bậc, liên tục, liên tục", "Danh nghĩa, rời rạc, rời rạc, rời rạc"], "a": 1, "e": "Mã sinh viên chỉ để gọi tên nên là danh nghĩa dù viết bằng số. Năm học có thứ tự nhưng khoảng cách không đo được nên là thứ bậc. GPA nhận mọi giá trị trong khoảng nên là liên tục. Số tín chỉ là số đếm nên là rời rạc."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Bảng đếm ≠ data frame',d:22,
+ s:["Bây giờ ta xem một khái niệm quan trọng: data frame không phải là bảng tính bất kỳ.", "Bảng này đếm số lần người ta báo cáo nhìn thấy người ngoài hành tinh, theo màu da và thời điểm.", "Nó gọn và dễ đọc, nhưng nó không phải data frame. Hàng đêm không phải một lần nhìn thấy, và ô năm mươi lăm không phải giá trị của một biến.", "Đó là kết quả đếm sau khi đã gộp dữ liệu.", "Muốn có data frame, ta quay về mức từng lần nhìn thấy: mỗi hàng là một lần, với hai biến là màu và thời điểm. Tổng cộng một trăm bốn mươi bốn hàng.", "Từ data frame đếm lại thành bảng thì dễ.", "Nhưng đi ngược lại chỉ làm được vì bảng này có đúng hai biến. Nếu bản gốc có thêm địa điểm hay người báo cáo, thông tin ấy đã mất và không thể dựng lại."],
+ f:t=>{hd('Người ngoài hành tinh');
+  const C4=[[55,col.g,.55],[11,col.b,.55],[23,col.g,1],[55,col.b,1]],cx=i=>230+(i%2)*150,cy=i=>245+(i>>1)*120;
+  T('Xanh lá',230,160,20,col.g,'center',sg(t,.5,1.5));T('Xanh dương',380,160,20,col.b,'center',sg(t,.5,1.5));
+  T('Đêm',110,245,20,col.dim,'center',sg(t,.5,1.5));T('Ngày',110,365,20,col.dim,'center',sg(t,.5,1.5));
+  C4.forEach(([n,k],i)=>{const p=sg(t,1+i*.4,2+i*.4);RR(cx(i)-65,cy(i)-48,130,96,10,k,.18*p);RR(cx(i)-65,cy(i)-48,130,96,10,k,p,3);T(String(n),cx(i),cy(i),40,col.fg,'center',p*(1-sg(t,6,7)*.6))});
+  let j=0;
+  C4.forEach(([n,k,o],i)=>{for(let q=0;q<n;q++,j++){
+   const s=6+j*.035,m=sg(t,s,s+1.5),gx=640+(j%16)*32+11,gy=150+((j/16)|0)*32+11,fx=cx(i)+((q*37)%90)-45,fy=cy(i)+((q*53)%60)-30;
+   if(t>s)RR(mx(fx,gx,m)-9,mx(fy,gy,m)-9,18,18,3,k,o*Math.min(1,(t-s)*3))}});
+  ar(900,490,340,490,col.y,3.5,sg(t,14,15.5));T('đếm',620,465,22,col.y,'center',sg(t,14.5,15.5));
+  ar(340,540,900,540,col.r,3.5,sg(t,17.5,19));if(t>18.5)cross(620,540,24,sg(t,18.5,20));
+ }},
+{t:'Một bảng, nhiều mức chi tiết',d:16,
+ s:["Một bảng có thể chứa nhiều mức chi tiết, và ta phải biết mình đang ở mức nào.", "Đây là bảng lịch sử học tập của phòng đào tạo. Mỗi hàng là một lượt sinh viên học một học phần, chứ không phải một sinh viên.", "An xuất hiện hai lần, vì An học hai học phần.", "Giờ thử thêm cột năm sinh. Năm sinh là đặc điểm của sinh viên, không phải của lượt học, nên nó bị chép lặp ở mọi dòng của An.", "Nếu tính năm sinh trung bình từ bảng này, An sẽ bị đếm hai lần.", "Muốn mỗi sinh viên chỉ có một dòng, ta cần một bảng riêng ở mức sinh viên.", "Hai bảng có cùng số hàng và số cột vẫn có thể có đơn vị quan sát khác nhau."],
+ f:t=>{hd('Đơn vị quan sát là gì?');
+  const x0=200,y0=160,w=170,h=70,hn=['Sinh viên','Học phần','Điểm','Năm sinh'],R=[['An','MAT1052','8,5','2006'],['An','PHY1001','7,5','2006'],['Bình','MAT1052','9,0','2005']],e=sg(t,5,6);
+  for(let i=0;i<5;i++){ink([[x0,y0+i*h],[x0+3*w,y0+i*h]],sg(t,.2+i*.1,1+i*.1),col.axis,2.5);ink([[x0+3*w,y0+i*h],[x0+4*w,y0+i*h]],e,col.axis,2.5)}
+  for(let j=0;j<5;j++)ink([[x0+j*w,y0],[x0+j*w,y0+4*h]],j<4?sg(t,.4+j*.1,1.4+j*.1):e,col.axis,2.5);
+  hn.forEach((s,j)=>T(s,x0+j*w+w/2,y0+h/2,21,j==3?col.o:col.fg,'center',j==3?e:sg(t,1,2)));
+  R.forEach((r,i)=>r.forEach((v,j)=>T(v,x0+j*w+w/2,y0+h*(i+1)+h/2,20,j==3?col.o:col.fg,'center',j==3?sg(t,5.5+i*.3,6.5+i*.3):sg(t,1.5+i*.2,2.3+i*.2))));
+  [0,1,2].forEach(i=>pp(150,y0+h*(i+1)+10,11,i<2?col.y:col.b,sg(t,2,3)));
+  const hl=sg(t,9,10);RR(x0+3*w+4,y0+h+4,w-8,2*h-8,8,col.r,hl,3.5);T('×2',x0+4*w+50,y0+2*h,34,col.r,'left',hl);
+  const rp=sg(t,13,14);pp(1050,250,16,col.y,rp);pp(1050,340,16,col.b,rp);ar(900,300,980,300,col.g,3.5,rp);
+ }},
+{t:'Đếm quan sát và biến',d:14,
+ s:["Hãy luyện đếm quan sát và biến trên hai bộ dữ liệu thật.", "Bộ thứ nhất là các phim của Vũ trụ Điện ảnh Marvel: hai mươi ba hàng, bảy cột. Mỗi hàng là một bộ phim.", "Cột tên phim là một biến, còn Iron Man là một giá trị của biến đó.", "Bộ thứ hai là chim cánh cụt ở trạm Palmer, Nam Cực: ba trăm bốn mươi bốn con, tám cột trong file của chúng ta.", "Bốn biến đo hình thái là chiều dài mỏ, chiều sâu mỏ, chiều dài cánh và khối lượng, đều là biến số liên tục.", "Loài, đảo và giới tính là ba biến phân loại danh nghĩa.", "Và nhớ rằng đơn vị quan sát không phải là một biến. Nó là loại đối tượng mà các biến được ghi lại trên đó."],
+ f:t=>{hd('Đếm hàng và cột');
+ const gr=(x0,cols,s0,lab,sub)=>{const nc=cols.length;for(let r=0;r<23;r++)for(let c=0;c<nc;c++){const a=sg(t,s0+r*.08+c*.02,s0+.4+r*.08+c*.02);RR(x0+c*20+9*(1-a),130+r*16+6*(1-a),18*a,13*a,2,cols[c],.85*(r>19?(23-r)/4:1))}T(lab,x0+nc*10,520,24,col.fg,'center',sg(t,s0+2,s0+3));T(sub,x0+nc*10,548,19,col.dim,'center',sg(t,s0+2,s0+3))};
+ gr(250,[col.p,col.dim,col.dim,col.dim,col.dim,col.dim,col.dim],.5,'23 hàng × 7 cột','mỗi hàng: một bộ phim');
+ gr(760,[col.p,col.p,col.b,col.b,col.b,col.b,col.p,col.o],5,'344 hàng × 8 cột','mỗi hàng: một con chim');}},
+{t:'Mỗi hàng nên là gì?',d:18,
+ s:["Cùng một dữ liệu, mỗi câu hỏi có thể cần một cấu trúc hàng khác nhau.", "Một phòng thí nghiệm theo dõi bốn mươi bộ pin, mỗi bộ ba cảm biến, ghi mỗi mười phút trong bảy ngày.", "Nếu mỗi hàng là một lần đo của một cảm biến, bảng có hơn một trăm hai mươi nghìn hàng.", "Câu hỏi A là: khi một cảm biến tăng nhiệt đột ngột, hai cảm biến còn lại thay đổi ra sao? Ta phải giữ cả bộ pin, cảm biến và thời điểm.", "Câu hỏi B là: bộ pin nào nóng nhất cả tuần? Chỉ cần bốn mươi hàng, mỗi bộ pin một hàng.", "Nhưng bảng bốn mươi hàng không còn trả lời được câu A. Không có một cấu trúc hàng tốt nhất cho mọi câu hỏi."],
+ f:t=>{hd('Chọn mức chi tiết');
+ RR(250,160,180,300,10,col.b,.5*sg(t,1,2.5));RR(250,160,180,300,10,col.b,sg(t,.5,2),3.5);
+ T('120.960 hàng',340,490,22,col.b,'center',sg(t,1.5,2.5));T('bộ pin × cảm biến × thời điểm',340,525,18,col.dim,'center',sg(t,1.5,2.5));
+ RR(950,448,180,12,4,col.g,sg(t,3,4));T('40 hàng',1040,490,22,col.g,'center',sg(t,3,4));T('mỗi bộ pin một hàng',1040,525,18,col.dim,'center',sg(t,3,4));
+ T('A: ba cảm biến cùng lúc',640,170,22,col.y,'center',sg(t,6,7));
+ ar(580,190,440,240,col.y,3.5,sg(t,7,8));ink([[498,217],[508,229],[528,203]],sg(t,8,8.8),col.g,5);
+ ar(700,190,960,430,col.y,3.5,sg(t,8.5,10));if(t>10)cross(830,312,14,sg(t,10,11));
+ T('B: bộ pin nóng nhất cả tuần',640,500,22,col.y,'center',sg(t,12,13));
+ ar(740,495,945,470,col.y,3.5,sg(t,13,14.5));ink([[830,482],[840,494],[860,468]],sg(t,14.5,15.3),col.g,5);}},
+{t:'Gộp dữ liệu đổi nghĩa "trung bình"',d:22,
+ s:["Gộp dữ liệu còn có thể âm thầm đổi nghĩa của từ trung bình.", "Giả sử có năm máy chủ. Hai máy nhanh được đo một nghìn lần, ba máy chậm chỉ được đo một trăm lần.", "Nếu lấy trung bình trên mọi lần đo, hai máy nhanh chiếm phần lớn nên con số chỉ khoảng hai mươi bảy mili giây.", "Còn nếu gộp mỗi máy thành một hàng rồi lấy trung bình các máy, mỗi máy chỉ được một phiếu, và kết quả là khoảng bốn mươi bảy mili giây.", "Không con số nào sai. Chúng trả lời hai câu hỏi khác nhau: một lần đo ngẫu nhiên trễ bao nhiêu, và một máy điển hình trễ bao nhiêu.", "Bảng gộp đã đổi đơn vị quan sát từ lần đo sang máy chủ."],
+ f:t=>{hd('Gộp dữ liệu');
+  const cn=[1000,1000,100,100,100],lt=[20,22,60,65,70],cs=[col.b,col.b,col.o,col.o,col.o];let x=140;
+  L(120,520,1160,520,col.axis,2.5,sg(t,0,1));
+  cn.forEach((n,i)=>{const w=n/2.3,p=sg(t,1+i*.8,2+i*.8),h=lt[i]*5*p;RR(x,520-h,w-5,h,4,cs[i],.55);T('S'+(i+1),x+w/2-2,548,20,col.dim,'center',p);if(i<2)T(n+' lần',x+w/2,520-h/2,22,col.fg,'center',p);x+=w});
+  ink([[130,386],[1150,386]],sg(t,7,9),col.y,3.5);T('27 ms · một lần đo',1148,362,22,col.y,'right',sg(t,8,9));
+  ink([[130,283],[1150,283]],sg(t,12,14),col.g,3.5);T('47 ms · một máy chủ',1148,259,22,col.g,'right',sg(t,13,14));
+ }},
+{t:'Kiểm tra 3: đơn vị quan sát',d:4,
+ qz:{"q": "Bảng điểm có mỗi hàng là một lượt sinh viên – học phần – học kỳ. Nếu tính “năm sinh trung bình” trực tiếp trên bảng này thì điều gì xảy ra?", "o": ["Không có vấn đề gì", "Sinh viên học nhiều học phần bị đếm nhiều lần", "Phần mềm báo lỗi", "Năm sinh trở thành biến phân loại"], "a": 1, "e": "Năm sinh là đặc điểm của sinh viên nhưng bị chép lặp ở mọi lượt học. Vì thế An có hai hàng sẽ bị đếm hai lần. Phần mềm vẫn tính ra con số mà không báo lỗi, nên người phân tích phải tự hỏi mỗi hàng là gì."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Cỡ mẫu thật sự',d:24,
+ s:["Bây giờ là một câu hỏi rất quan trọng cho các buổi sau: một trăm nghìn hàng có phải là cỡ mẫu một trăm nghìn không?", "Một kỹ sư có bảng log với một trăm nghìn hàng.", "Nhưng khi nhìn kỹ, những hàng ấy chỉ đến từ năm mươi người dùng, mỗi người bấm hai nghìn lần.", "Các lần đo của cùng một người liên quan chặt với nhau, vì họ có cùng thói quen và tốc độ thao tác.", "Đó là phép đo lặp. Số đơn vị độc lập thực sự chỉ là năm mươi.", "Vì vậy, khi viết n, hãy luôn nói rõ ta đang đếm cái gì."],
+ f:t=>{
+  hd('Hàng ≠ cỡ mẫu');
+  const m=sg(t,6,11),cp=i=>[170+(i%10)*105,150+((i/10)|0)*82];
+  for(let i=0;i<50;i++){const [cx,cy]=cp(i);ink(cir(cx,cy,34,28),sg(t,10+i*.03,11+i*.03),PAL[i%6],2.5,.7)}
+  dat.forEach(([x,y],i)=>{
+    const c=i%50,k=i/50|0,[cx,cy]=cp(c),a=k*2.4+c,r=7+k*1.9;
+    const tx=cx+r*Math.cos(a),ty=cy+r*Math.sin(a);
+    D(mx(x,tx,m),mx(y,ty,m),3.4,t>6.5?PAL[c%6]:col.dim,sg(t,0,1.5)*.85);
+  });
+  const a1=sg(t,.5,1.5)*(1-sg(t,12,13)),a2=sg(t,14,15);
+  T('100.000 hàng',640,525,40,col.fg,'center',a1);
+  T('n = 50',640,525,48,col.y,'center',a2);
+ }},
+{t:'Hàng ≠ đơn vị độc lập',d:18,
+ s:["Hãy xem điều này qua mô phỏng.", "Ta có một trăm thiết bị, chia làm hai loại, và cố ý cho hai loại hoàn toàn giống nhau.", "Nếu mỗi hàng là một thiết bị độc lập, chênh lệch giữa hai loại luôn rất sát số không, như đường màu cam hẹp này.", "Nhưng thực tế là một trăm thiết bị, mỗi thiết bị đo một nghìn lần.", "Chênh lệch giữa hai loại dao động rộng hơn rất nhiều, có lúc lệch tới vài độ dù hai loại giống hệt nhau.", "Lý do là một nghìn lần đo của cùng một thiết bị gần như lặp lại cùng một thông tin. Đo thêm lần nữa không cho ta biết gì mới."],
+ f:t=>{hd('Mô phỏng 300 lần nghiên cứu');
+  const px=x=>640+x*170;
+  L(110,480,1170,480,col.axis,2.5,sg(t,0,1));ink([[640,480],[640,140]],sg(t,0,1.5),col.dim,2,.6);
+  T('chênh lệch A − B',640,525,20,col.dim,'center',sg(t,.5,1.5));
+  const P2=[];for(let i=0;i<=60;i++){const x=-.15+.3*i/60;P2.push([px(x),480-300*Math.exp(-x*x/(2*.032*.032))])}
+  ink(P2,sg(t,3,6),col.o,4);T('100.000 thiết bị độc lập',700,190,22,col.o,'left',sg(t,5,6));
+  const P1=[];for(let i=0;i<=120;i++){const x=-3+6*i/120;P1.push([px(x),480-190*Math.exp(-x*x/2)])}
+  ink(P1,sg(t,9,13),col.b,4);T('100 thiết bị × 1.000 lần đo',880,300,22,col.b,'left',sg(t,12,13));
+ }},
+{t:'Một cột bị sắp riêng',d:16,
+ s:["Cuối cùng là một lỗi nhỏ nhưng rất dễ xảy ra khi làm việc với bảng.", "Trong bộ email50, mỗi hàng ghép nhãn thư rác với số dấu chấm than của cùng một lá thư.", "Nếu ta vô tình sắp xếp riêng một cột, các hàng sẽ bị xáo lại.", "Mỗi hàng giờ ghép nhãn của thư này với số dấu chấm than của một thư khác.", "Mọi phân tích trên bảng lệch này đều vô nghĩa, dù code vẫn chạy mà không báo lỗi.", "Đó là lý do mọi cột trong data frame phải mô tả cùng các đơn vị theo cùng một thứ tự hàng."],
+ f:t=>{hd('Thứ tự hàng');
+  const V=[0,2,0,1,0,3,0,1],rk=V.map((v,i)=>V.filter((u,j)=>u<v||(u===v&&j<i)).length),sp=[1,0,1,0,0,1,0,0],m=sg(t,6,9);
+  V.forEach((v,i)=>{const y0=150+i*45,y=mx(y0,150+rk[i]*45,m),a=sg(t,.2+i*.2,.8+i*.2);
+   D(420,y0,14*a,sp[i]?col.r:col.g,.95);T(v+'',880,y,24,col.fg,'center',a);
+   ink([[440,y0],[850,y]],sg(t,1.5+i*.1,2.5+i*.1),m>.3?col.r:col.dim,2.5,.8)});
+  T('spam',420,112,20,col.dim,'center',sg(t,.5,1.5));T('số dấu !',880,112,20,col.dim,'center',sg(t,.5,1.5));
+  if(t>11)cross(640,330,40,sg(t,11,12.5));
+ }},
+{t:'Tự thiết kế bảng',d:18,
+ s:["Bây giờ hãy thử tự thiết kế một bảng dữ liệu.", "Một nhóm muốn biết nhiệt độ phòng có liên quan đến thời gian hoàn thành một tác vụ hay không.", "Mỗi hàng nên là một người, trong một buổi, làm một tác vụ.", "Biến kết quả là thời gian hoàn thành. Biến giải thích chính là nhiệt độ phòng.", "Ba cột mã người, buổi và tác vụ giúp ta nhận ra những phép đo lặp.", "Nhưng nếu câu hỏi đổi thành: tăng nhiệt độ thì thời gian thay đổi bao nhiêu, thì chỉ sửa bảng là chưa đủ.", "Ta phải đổi cách tạo dữ liệu, chẳng hạn chủ động chỉnh nhiệt độ phòng theo một kế hoạch so sánh được."],
+ f:t=>{hd('Thiết kế data frame');
+ [['participant_id',col.p,'nhận diện đo lặp'],['session_id',col.p,'nhận diện đo lặp'],['task_id',col.p,'nhận diện đo lặp'],['room_temperature_c',col.o,'biến giải thích'],['completion_time_s',col.g,'biến kết quả']].forEach(([n,k,r],i)=>{
+  const x=150+i*245,p=sg(t,.5+i*.7,1.3+i*.7);RR(x-110,150,220,64,12,k,.14*p);RR(x-110,150,220,64,12,k,p,3.5);T(n,x,182,17,col.fg,'center',p);T(r,x,240,17,k,'center',sg(t,1.5+i*.7,2.5+i*.7))});
+ const dp=sg(t,9,10),an=-2.3+Math.sin((t-10)*1.3)*1.2;ink(cir(450,420,60),dp,col.o,3.5);
+ if(t>10)L(450,420,450+48*Math.cos(an),420+48*Math.sin(an),col.o,5);D(450,420,6,col.o,dp);T('chủ động chỉnh nhiệt độ',450,520,20,col.o,'center',dp);
+ ink(rct(790,385,260,70),sg(t,12,13),col.dim,3.5);T('thêm / đổi tên cột',920,420,20,col.dim,'center',sg(t,12,13));if(t>14)cross(920,420,40,sg(t,14,15.5));}},
+{t:'Cùng tên cột, khác nghĩa',d:16,
+ s:["Một bài tập cuối: cùng tên cột, nhưng khác nghĩa.", "Hai nhóm đều có bảng với ba cột: id, nhiệt độ và độ trễ.", "Ở nghiên cứu thứ nhất, mỗi hàng là một máy chủ. Trung bình độ trễ là độ trễ của một máy chủ điển hình.", "Ở nghiên cứu thứ hai, mỗi hàng là một gói tin. Trung bình độ trễ là của một gói tin điển hình, và máy nào xử lý nhiều gói sẽ có trọng số lớn hơn.", "Cùng tên cột, nhưng đơn vị quan sát khác nhau thì cách đọc kết quả cũng khác."],
+ f:t=>{hd('Cùng cột, khác đơn vị');
+ const tb=(x0,rows,rh,k,lab,res,s0)=>{const w=120,y0=190;
+  for(let i=0;i<=rows+1;i++)ink([[x0,y0+i*rh],[x0+3*w,y0+i*rh]],sg(t,s0+i*.08,s0+.8+i*.08),col.axis,2.5);
+  for(let j=0;j<4;j++)ink([[x0+j*w,y0],[x0+j*w,y0+(rows+1)*rh]],sg(t,s0,s0+1),col.axis,2.5);
+  ['id','temperature_c','latency_ms'].forEach((n,j)=>T(n,x0+j*w+w/2,y0+rh/2,15,k,'center',sg(t,s0+.5,s0+1.5)));
+  for(let i=1;i<=rows;i++)for(let j=0;j<3;j++)ink([[x0+j*w+w/2-20,y0+i*rh+rh/2],[x0+j*w+w/2+20,y0+i*rh+rh/2]],sg(t,s0+1+i*.1,s0+1.6+i*.1),col.dim,3);
+  T(lab,x0+1.5*w,155,24,k,'center',sg(t,s0,s0+1));T(res,x0+1.5*w,y0+(rows+1)*rh+40,20,k,'center',sg(t,s0+4,s0+5))};
+ tb(100,3,56,col.g,'Mỗi hàng: một máy chủ','TB = một máy chủ điển hình',.5);
+ tb(700,8,30,col.o,'Mỗi hàng: một gói tin','TB = một gói tin điển hình',6);}},
+{t:'Kiểm tra 4: cỡ mẫu độc lập',d:4,
+ qz:{"q": "Một công ty có bảng 100.000 hàng, đo lặp từ 100 thiết bị. Khi so sánh thiết bị loại A với loại B, số đơn vị độc lập là bao nhiêu?", "o": ["100.000", "1.000", "100", "2"], "a": 2, "e": "Các lần đo của cùng một thiết bị liên quan chặt với nhau nên chỉ có 100 thiết bị độc lập. Số hàng vẫn hữu ích để mô tả từng thiết bị, nhưng không đồng nghĩa với lượng thông tin độc lập. Khi viết n, hãy nói rõ đang đếm lần đo hay thiết bị."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Tổng kết',d:18,
+ s:["Hãy tóm lại những gì ta mang theo sau tuần một.", "Một: bắt đầu từ câu hỏi, vì câu hỏi quyết định cần đơn vị, biến và mức chi tiết nào.", "Hai: dữ liệu là sản phẩm của một quá trình tạo dữ liệu.", "Ba: sức mạnh của một kết luận phụ thuộc vào cách dữ liệu được tạo ra, chứ không phụ thuộc vào số hàng.", "Bốn: một hàng là một quan sát, nhưng chưa chắc là một đơn vị độc lập. Hãy tìm các phép đo lặp.", "Năm: gộp dữ liệu làm mất thông tin và có thể đổi đơn vị quan sát.", "Sáu: kiểu lưu trữ không quyết định loại biến. Hẹn gặp lại bạn ở tuần hai."],
+ f:t=>{hd('Mang theo sau Tuần 01');
+ ['Bắt đầu từ câu hỏi','Quá trình tạo dữ liệu','Mạnh yếu ≠ số hàng','Hàng ≠ đơn vị độc lập','Gộp = mất thông tin','dtype ≠ loại biến'].forEach((n,i)=>{
+  const x=250+(i%3)*390,y=210+((i/3)|0)*190,p=sg(t,.5+i*1.6,1.3+i*1.6),k=PAL[i];
+  RR(x-165,y-50,330,100,16,k,.14*p);RR(x-165,y-50,330,100,16,k,p,3.5);T(String(i+1),x-130,y,38,k,'center',p);T(n,x+25,y,21,col.fg,'center',p)});}}
+];
+
+// ============================================================
+const AD=[[3.6,7.056,5.352,5.928,4.056,7.176,4.896,7.368],[5.736,2.832,4.488,3.984,4.104,3.384],[6.456,7.752,9.528,7.848,7.872,6.12,6.216],[3.216,6.984,6.072,7.656,7.272,4.272,6.744],[4.32,6.072,7.464,4.392,6.072,5.616],[4.992],[3.24,4.512,5.304,4.44,4.728,6.096,8.184,3.48],[3.24,5.856,7.656,9.456,4.968],[4.704,6.864,5.112,7.08,5.544],[8.544,4.896,5.208,5.496,6.96],[4.56,7.344,7.56,6.36,4.128,5.88],[4.992],[4.824,5.16,8.664,3.096,9.288,3.168,8.784],[4.704,7.464,3.36,8.16,4.344,4.512,4.56],[3.48,7.32,4.56,6.792,6.672,3.768,6.816],[4.128,5.736,4.992,8.712,6.528,5.448],[3.696,6.624,6.024,6.912,7.944,3.864],[4.992],[5.808,3.12,5.376,5.304,4.968,4.296],[2.496,5.352,6.24,3.96,5.424,7.464],[4.032,5.28,4.272,4.152,5.016,5.352],[3.072,4.776,4.128,5.208,4.464,5.76,5.256],[3.888,4.488,6.744,9,4.56],[4.992],[2.952,5.808,3.864,5.736,6.624,4.416,5.568]];
+const GAP=.26;
+sc.forEach((s,i)=>{
+  const ds=AD[i]||[];
+  if(s.qz){
+    s.D=s.d;s.k=1;
+    s.s=s.s.map((x,j)=>[0,ds[j]||3,x,`audio/w01/s${String(i).padStart(2,'0')}_${String(j).padStart(2,'0')}.mp3`]);
+  }else{
+    let cur=.2;
+    s.s=s.s.map((x,j)=>{
+      const dur=ds[j]||Math.max(1.8,x.length/12);
+      const item=[cur,dur,x,`audio/w01/s${String(i).padStart(2,'0')}_${String(j).padStart(2,'0')}.mp3`];
+      cur+=dur+GAP;
+      return item;
+    });
+    s.D=Math.max(s.d,Math.ceil((cur+.25)*10)/10);
+    s.k=Math.min(2.4,s.D/s.d);
+  }
+});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),ba=$('#ba'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+const IV1=ic('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z');
+const IV0=ic('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd(1)};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,au=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const vo=new Audio(),voPre=new Audio();
+vo.preload='auto';voPre.preload='auto';
+let voKey='',preKey='';
+const flatCues=[];
+sc.forEach((s,i)=>{if(!s.qz)s.s.forEach((it,j)=>flatCues.push({key:`${i}_${j}`,src:it[3]}))});
+function cueSync(i,t,forceSeek){
+  if(!au||(!pl&&qi<0)){if(!vo.paused)vo.pause();return}
+  const s=sc[i];
+  let cue=null,jFound=-1,off=0;
+  if(s.qz){
+    if(qi===i&&s.s.length){cue=s.s[0];jFound=0;off=0}
+  }else if(pl){
+    for(let j=s.s.length-1;j>=0;j--){
+      const [a,dur]=s.s[j];
+      if(t>=a&&t<a+dur-.03){cue=s.s[j];jFound=j;off=Math.max(0,t-a);break}
+    }
+  }
+  if(!cue){if(!vo.paused)vo.pause();return}
+  const key=`${i}_${jFound}`;
+  if(voKey!==key){
+    voKey=key;
+    vo.src=cue[3];
+    vo.playbackRate=sp;
+    try{vo.currentTime=off}catch(_){}
+    vo.play().catch(()=>{});
+    const fi=flatCues.findIndex(x=>x.key===key);
+    if(fi>=0&&fi+1<flatCues.length&&preKey!==flatCues[fi+1].key){
+      preKey=flatCues[fi+1].key;voPre.src=flatCues[fi+1].src;
+    }
+  }else{
+    if(vo.playbackRate!==sp)vo.playbackRate=sp;
+    if(forceSeek&&Math.abs(vo.currentTime-off)>.25){try{vo.currentTime=off}catch(_){}}
+    if(vo.paused&&!vo.ended&&off<cue[1]-.12)vo.play().catch(()=>{});
+  }
+}
+window.addEventListener('pagehide',()=>{vo.pause()});
+
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;ba.innerHTML=au?IV1:IV0;ba.classList.toggle('on',!!au);if(!pl){ui.classList.remove('h');if(qi<0&&!vo.paused)vo.pause()}else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;voKey='';up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext;
+  cueSync(i,0,true)}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;vo.pause();voKey='';if(i>=0&&sc[i])g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(forceSeek){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+  cueSync(i,t,!!forceSeek);
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up();if(pl)rd(1)};
+bp.onclick=tg;
+ba.onclick=()=>{au^=1;up();if(!au)vo.pause();else rd(1)};
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×';vo.playbackRate=sp};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd(1)};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('pointerdown',()=>{if(au&&pl&&vo.paused&&voKey)vo.play().catch(()=>{})},{passive:true});
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='a'||e.key==='A')ba.click();
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 04: bài giảng có lời dẫn và kiểm tra</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+// ---- Dữ liệu dùng chung ----
+const pts=(()=>{const r=mkRng(11),a=[];for(let i=0;i<40;i++){const z=r(),x=.6+z*4+(r()-.5)*1.2,y=7.5-z*5.5+(r()-.5)*1.6;a.push([130+x*74,470-y*40,z])}return a})();
+const dat=(()=>{const r=mkRng(21),a=[];for(let i=0;i<600;i++)a.push([140+r()*1000,110+r()*320])
+  return a})();
+const mot=(()=>{const r=mkRng(33),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<160;i++){const m=gn()*1.4;a.push([m,12+4*m+gn()*4,3+.35*m+gn()*.4])}return a})();
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+const TB=[['23020150','Năm 1','3,15','15'],['23020482','Năm 2','3,82','32'],['23020917','Năm 3','2,76','64'],['23021306','Năm 4','3,40','98'],['23021553','Năm 2','3,05','41']];
+
+// ============================================================
+const RX=(()=>{const r=mkRng(3),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return(s-3)*1.41},a=[];for(let i=0;i<51;i++){const x=86+gn()*3.7;a.push([x,64.68-.62*x+gn()*2.05])}return a})();
+const YS=(()=>{const r=mkRng(8),y=RX.map(q=>q[1]);for(let i=50;i>0;i--){const j=r()*(i+1)|0;[y[i],y[j]]=[y[j],y[i]]}return y})();
+const PX=x=>130+(x-76)/20*640,PY=y=>500-(y-2)/20*380,LN=(a,b)=>[[PX(76),PY(a+b*76)],[PX(96),PY(a+b*96)]];
+const axs=(ox,oy,w,h,p)=>{ink([[ox,oy],[ox+w,oy]],p*2,col.axis,3);ink([[ox,oy],[ox,oy-h]],p*2-.6,col.axis,3)};
+const Q=(ti,q,o,a,e)=>({t:ti,d:4,qz:{q,o,a,e},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}});
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,XM=mean(RX.map(q=>q[0])),YM=mean(RX.map(q=>q[1]));
+const sse=b=>RX.reduce((s,q)=>s+(q[1]-YM-b*(q[0]-XM))**2,0);
+const chip4=(x,y,w,s,u,p,k)=>{RR(x,y,w,64,14,k,p,3.5);T(s,x+16,y+22,21,col.fg,'left',p);T(u,x+16,y+48,16,col.dim,'left',p)};
+const bd=(t,Ls,x0=110,y0=125,dy=54,z=27)=>Ls.forEach(([s,c,a],i)=>T(s,x0,y0+i*dy,z,c||col.fg,'left',sg(t,a,a+1.3)));
+const QA=(ti,q,o,a,e)=>Object.assign(Q(ti,q,o,a,e),{s:['Bây giờ đến lượt bạn. Đây là một bài tương tự với số liệu khác. Hãy tự làm nháp từng bước trên giấy rồi mới chọn đáp án.']});
+const sc=[
+{t:'Hai biến có liên hệ không',d:26,
+ s:["Ba tuần qua ta tóm tắt một biến, hoặc một biến phân loại đi cùng một biến khác. Tuần này ta hỏi: hai biến số liên hệ với nhau thế nào?","Mỗi chấm ở đây là một bang, với tỉ lệ tốt nghiệp trung học ở trục ngang và tỉ lệ nghèo ở trục dọc. Dữ liệu này là mô phỏng, dựng sao cho khớp các thống kê công bố.","Đi từ trái sang phải, các chấm trượt xuống: mối liên hệ có hướng âm, khá tuyến tính, độ mạnh vừa tới khá.","Để thấy liên hệ ấy có thật, ta thử xáo cột tỉ lệ nghèo, giữ nguyên phân phối riêng của từng cột nhưng ghép lại ngẫu nhiên.","Đám mây lập tức mất hẳn xu hướng. Vậy liên hệ nằm ở cách ghép hai cột với nhau, không nằm ở từng cột riêng lẻ."],
+ f:t=>{hd('Biểu đồ phân tán');axs(130,500,640,380,sg(t,0,2));RX.forEach((q,i)=>D(PX(q[0]),PY(mx(q[1],YS[i],sg(t,14,18))),6,col.b,sg(t,2+i*.08,3+i*.08)));
+  chip4(820,150,360,'Hướng: âm','dốc xuống',sg(t,8,9),col.o);chip4(820,235,360,'Dạng: khá tuyến tính','gần một đường thẳng',sg(t,9.5,10.5),col.g);chip4(820,320,360,'Độ mạnh: vừa tới khá','r ≈ −0,75',sg(t,11,12),col.y);T('sau khi xáo: không còn xu hướng',480,545,20,col.r,'center',sg(t,18,19))}},
+{t:'Hệ số tương quan r',d:28,
+ s:["Làm sao nén liên hệ ấy thành một con số? Ta chuẩn hóa mỗi biến: trừ trung bình rồi chia cho độ lệch chuẩn, được các giá trị z.","Hai đường xám là z bằng không, tức trung bình của mỗi biến, và chúng chia mặt phẳng thành bốn góc.","Với mỗi điểm, ta nhân z của x với z của y. Điểm ở góc trên trái hoặc dưới phải có tích âm, tô màu đỏ. Điểm ở hai góc còn lại có tích dương, tô màu xanh.","Hệ số tương quan chính là trung bình của các tích này, chia cho n trừ một.","Ở đây phần lớn điểm màu đỏ nên r khoảng âm không phẩy bảy bốn bảy.","Nhớ rằng r luôn nằm trong khoảng từ âm một tới một, và không có đơn vị."],
+ f:t=>{hd('r = trung bình các tích z');ink([[130,310],[710,310]],sg(t,2,4),col.axis,3);ink([[420,100],[420,520]],sg(t,2,4),col.axis,3);
+  RX.forEach((q,i)=>{const zx=(q[0]-86.01)/3.73,zy=(q[1]-11.35)/3.1,k=zx*zy<0?col.r:col.g;D(420+zx*80,310-zy*80,6,col.fg,sg(t,4+i*.04,5+i*.04));D(420+zx*80,310-zy*80,6,k,sg(t,12,15))});
+  T('r ≈ −0,747',950,250,48,col.y,'center',sg(t,18,20));T('−1 ≤ r ≤ 1',950,330,28,col.dim,'center',sg(t,23,25))}},
+{t:'r không nói được gì',d:26,
+ s:["Hệ số tương quan chỉ đo liên hệ tuyến tính, và nó có những giới hạn cần nhớ.","Hãy xem năm điểm nằm trên đường y bằng x bình phương. Biết x là biết chính xác y, nhưng r lại bằng không, vì hai nhánh của đường cong triệt tiêu nhau.","Giờ xét một nhóm điểm có xu hướng đi lên, đường thẳng dốc lên. Ta thêm một điểm ở rất xa bên phải và thấp.","Đường thẳng lập tức xoay xuống. Điểm nằm xa trung tâm theo trục x gọi là điểm có đòn bẩy cao, giống như đè lên đầu xa của một cái đòn.","Vì thế hãy luôn xem biểu đồ phân tán trước khi tin vào một con số tóm tắt. Các điểm trong hình chỉ để minh họa."],
+ f:t=>{hd('Giới hạn của r');const f=x=>x*x;axs(110,480,460,330,sg(t,0,2));
+  ink(Array.from({length:41},(_,i)=>{const x=-2+i*.1;return[340+x*100,470-f(x)*70]}),sg(t,2,6),col.b,3);[-2,-1,0,1,2].forEach(x=>D(340+x*100,470-f(x)*70,8,col.y,sg(t,5,7)));T('r = 0',340,130,32,col.y,'center',sg(t,7,8));
+  axs(700,480,460,330,sg(t,0,2));[[1,1.5],[2,2.4],[3,3],[4,4.2],[5,4.8]].forEach(q=>D(700+q[0]*38,480-q[1]*46,8,col.g,sg(t,8,10)));
+  const k=sg(t,17,21),y1=mx(1.2,3.5,k),y2=mx(5.2,1.6,k),xe=mx(5.8,10.8,k);ink([[700+.5*38,480-y1*46],[700+xe*38,480-y2*46]],sg(t,10,12),col.o,4);
+  D(700+10*38,480-.3*46,9,col.r,sg(t,14,16));T('đòn bẩy cao',1080,430,19,col.r,'center',sg(t,15,16))}},
+Q('Kiểm tra 1: hệ số tương quan','Biểu đồ phân tán giữa tỉ lệ tốt nghiệp và tỉ lệ nghèo dốc xuống, khá tuyến tính, độ mạnh vừa tới khá. Giá trị nào hợp lý nhất cho hệ số tương quan?',['0,60','−0,75','−1,50','0,02'],1,'Dấu âm khớp với xu hướng đi xuống, độ lớn khoảng bảy phần mười khớp với mức mạnh vừa tới khá. Giá trị âm một phẩy năm nằm ngoài miền từ âm một tới một, còn giá trị gần không ứng với đám mây không có xu hướng.'),
+{t:'Bài giải: tính tay ba điểm',d:50,
+ s:["Ta tính tay trọn vẹn trên bộ ba điểm: x bằng một, hai, ba và y bằng hai, bốn, ba. Cần tìm hệ số tương quan, đường hồi quy và các phần dư.","Bước một, tính trung bình. x ngang là một cộng hai cộng ba, chia ba, bằng hai. y ngang là hai cộng bốn cộng ba, chia ba, bằng ba.","Bước hai, tính độ lệch chuẩn. Các độ lệch của x là âm một, không và một. Bình phương lên rồi cộng được hai, chia n trừ một bằng hai, ta có phương sai bằng một nên s x bằng một. Với y, các độ lệch là âm một, một và không, tương tự nên s y cũng bằng một.","Bước ba, chuẩn hóa. Vì độ lệch chuẩn đều bằng một nên z của x là âm một, không, một và z của y là âm một, một, không.","Bước bốn, nhân từng cặp: âm một nhân âm một bằng một, hai cặp còn lại bằng không. Tổng bằng một, chia n trừ một là hai, nên r bằng không phẩy năm.","Bước năm, hệ số góc b một bằng r nhân s y chia s x, bằng không phẩy năm. Hệ số chặn b không bằng y ngang trừ b một nhân x ngang, bằng ba trừ không phẩy năm nhân hai, tức hai. Đường hồi quy là y mũ bằng hai cộng không phẩy năm x.","Bước sáu, tính phần dư. Giá trị đối chiếu là hai phẩy năm, ba và ba phẩy năm, nên phần dư là âm không phẩy năm, một và âm không phẩy năm. Tổng phần dư bằng không, đúng như tính chất của đường bình phương tối thiểu."],
+ f:t=>{hd('Bài giải: x = (1,2,3), y = (2,4,3)');bd(t,[['x̄ = 2 · ȳ = 3',col.dim,1],['s_x² = (1+0+1)/2 = 1 ⇒ s_x = 1 · s_y = 1',col.dim,7],['z_x = (−1, 0, 1) · z_y = (−1, 1, 0)',col.b,15],['r = (1+0+0)/(3−1) = 0,5',col.y,21],['b₁ = r·s_y/s_x = 0,5 · b₀ = 3 − 0,5·2 = 2',col.g,28],['ŷ = 2 + 0,5x ⇒ ŷ = (2,5; 3; 3,5)',col.g,35],['e = (−0,5; 1; −0,5) · Σe = 0',col.o,42]],70,150,62,26);
+  const px=x=>900+x*70,py=y=>520-y*60;[[1,2],[2,4],[3,3]].forEach(q=>D(px(q[0]),py(q[1]),8,col.b,sg(t,12,14)));ink([[px(.6),py(2.3)],[px(3.4),py(3.7)]],sg(t,30,34),col.y,4)}},
+QA('Tự làm 4: hệ số chặn','Cho x = (2, 4, 6) và y = (1, 3, 2). Biết s_x = 2, s_y = 1 và r = 0,5. Hệ số chặn b₀ của đường hồi quy là bao nhiêu?',['0,25','1,5','1','2'],2,'Trung bình: x̄ = 4 và ȳ = 2. Hệ số góc b₁ = r · s_y / s_x = 0,5 · 1 / 2 = 0,25. Hệ số chặn b₀ = ȳ − b₁ · x̄ = 2 − 0,25 · 4 = 1. Đường hồi quy là ŷ = 1 + 0,25x. Đáp án 0,25 là hệ số góc chứ không phải hệ số chặn.'),
+{t:'Đường hồi quy',d:26,
+ s:["Cách thứ hai để tóm tắt liên hệ tuyến tính là vẽ một đường thẳng, xác định bởi hai con số: hệ số chặn và hệ số góc.","Mô hình xấp xỉ của dữ liệu này là tỉ lệ nghèo dự báo bằng sáu mươi bốn phẩy sáu tám trừ không phẩy sáu hai nhân tỉ lệ tốt nghiệp.","Hệ số góc nghĩa là: hai bang chênh nhau một điểm phần trăm tốt nghiệp thì bang cao hơn được dự báo nghèo thấp hơn khoảng không phẩy sáu hai. Đây mới là mô tả liên hệ, chưa phải nhân quả.","Còn hệ số chặn là giá trị khi tỉ lệ tốt nghiệp bằng không, nhưng không bang nào ở gần đó.","Tương tự, thay tỉ lệ tốt nghiệp hai mươi vào phương trình vẫn ra một con số, nhưng đó là ngoại suy rất đáng nghi."],
+ f:t=>{hd('ŷ = 64,68 − 0,62·x');axs(130,500,640,380,1);RX.forEach(q=>D(PX(q[0]),PY(q[1]),5.5,col.b,.8));
+  ink(LN(64.68,-.62),sg(t,2,6),col.y,4);const a=sg(t,9,11);ink([[PX(84),PY(64.68-.62*84)],[PX(85),PY(64.68-.62*84)],[PX(85),PY(64.68-.62*85)]],a,col.g,3.5);T('+1 điểm tốt nghiệp',PX(84.5),PY(13.5)-26,17,col.g,'center',a);T('−0,62 điểm nghèo',PX(85)+14,PY(12.3),17,col.g,'left',a);
+  T('x = 0 và x = 20: ngoài vùng dữ liệu',460,545,20,col.r,'center',sg(t,18,20))}},
+{t:'Phần dư',d:24,
+ s:["Mỗi quan sát được tách làm hai phần: giá trị đối chiếu trên đường và phần dư, bằng giá trị quan sát trừ giá trị đối chiếu.","Phần dư dương nghĩa là điểm nằm trên đường, phần dư âm nghĩa là điểm nằm dưới đường.","Xét Rhode Island, có tỉ lệ tốt nghiệp tám mươi mốt và tỉ lệ nghèo mười phẩy ba.","Mô hình dự báo mười bốn phẩy bốn sáu, nên phần dư là âm bốn phẩy mười sáu: bang này nghèo ít hơn khoảng bốn điểm phần trăm so với mức mà đường dự báo.","Ở một ví dụ khác, nếu giá trị đối chiếu là mười một phẩy ba sáu và phần dư là năm phẩy bốn bốn, thì giá trị quan sát là mười sáu phẩy tám."],
+ f:t=>{hd('Phần dư e = y − ŷ');axs(130,500,640,380,1);ink(LN(64.68,-.62),1,col.y,4);
+  RX.forEach((q,i)=>{const yh=64.68-.62*q[0],p=sg(t,2+i*.06,3+i*.06);D(PX(q[0]),PY(q[1]),5.5,col.b,.9);ink([[PX(q[0]),PY(q[1])],[PX(q[0]),PY(yh)]],p,q[1]>yh?col.g:col.r,2.2)});
+  const a=sg(t,10,12);D(PX(81),PY(10.3),9,col.fg,a,3);T('Rhode Island: y = 10,3',PX(81)+16,PY(10.3)+24,18,col.fg,'left',a);T('ŷ = 14,46',PX(81)+16,PY(14.46)-16,18,col.y,'left',a);T('e = −4,16',PX(81)-12,PY(12.4),18,col.r,'right',sg(t,13,15))}},
+Q('Kiểm tra 2: phần dư','Với một quan sát, giá trị đối chiếu là 11,36 và phần dư là +5,44 (điểm phần trăm). Phát biểu nào đúng?',['Giá trị quan sát là 5,92 và điểm nằm dưới đường','Giá trị quan sát là 16,80 và điểm nằm trên đường','Giá trị quan sát là 16,80 và điểm nằm dưới đường','Không đủ thông tin để tính giá trị quan sát'],1,'Vì phần dư bằng giá trị quan sát trừ giá trị đối chiếu, giá trị quan sát bằng 11,36 cộng 5,44, tức 16,80. Phần dư dương nghĩa là quan sát cao hơn mức mô hình dự báo, tức điểm nằm trên đường.'),
+{t:'Bình phương tối thiểu',d:28,
+ s:["Vẽ bằng mắt thì mỗi người một đường. Ta cần một tiêu chuẩn chính xác.","Tiêu chuẩn là chọn đường làm tổng bình phương các phần dư nhỏ nhất. Hãy xem thanh dưới đây, nó đo tổng bình phương khi ta xoay đường thẳng.","Khi đường quá dốc hoặc quá phẳng, tổng này lớn. Nó chỉ nhỏ nhất ở đúng một hệ số góc.","Hệ số góc ấy bằng r nhân độ lệch chuẩn của y chia độ lệch chuẩn của x. Với dữ liệu này, khoảng âm không phẩy sáu hai ba.","Rồi hệ số chặn được suy ra để đường đi qua điểm trung bình. Cũng nhớ rằng hồi quy y theo x không phải là hồi quy x theo y vẽ ngược lại."],
+ f:t=>{hd('Chọn đường có tổng bình phương nhỏ nhất');axs(130,500,640,380,1);RX.forEach(q=>D(PX(q[0]),PY(q[1]),5,col.b,.8));
+  const b=-.6233+.7*Math.cos(t*.9)*Math.exp(-t/7)*(1-sg(t,16,19)),e=[[76,YM+b*(76-XM)],[96,YM+b*(96-XM)]];ink(e.map(p=>[PX(p[0]),PY(p[1])]),1,col.y,4);
+  D(PX(XM),PY(YM),8,col.g,1);RR(820,250,340,34,10,col.axis,1);RR(820,250,Math.min(340,340*sse(b)/sse(-1.4)),34,10,col.o,1);T('tổng bình phương phần dư',990,230,20,col.dim,'center');T('b₁ = r·s_y/s_x ≈ −0,623',990,340,26,col.y,'center',sg(t,19,21))}},
+{t:'Bài giải: từ thống kê tóm tắt',d:42,
+ s:["Bài này cho sẵn thống kê tóm tắt của dữ liệu nghèo đói và tốt nghiệp: x ngang tám mươi sáu phẩy không một, y ngang mười một phẩy ba lăm, s x ba phẩy bảy ba, s y ba phẩy một, và r âm không phẩy bảy lăm. Hãy suy ra đường hồi quy rồi dự báo tại tỉ lệ tốt nghiệp chín mươi.","Bước một, hệ số góc bằng r nhân s y chia s x. Thay số: âm không phẩy bảy lăm nhân ba phẩy một, chia ba phẩy bảy ba. Tử số là âm hai phẩy ba hai lăm, chia ba phẩy bảy ba được khoảng âm không phẩy sáu hai.","Bước hai, hệ số chặn bằng y ngang trừ b một nhân x ngang. Với hệ số góc làm tròn âm không phẩy sáu hai, ta có mười một phẩy ba lăm cộng không phẩy sáu hai nhân tám mươi sáu phẩy không một, tức mười một phẩy ba lăm cộng năm mươi ba phẩy ba ba, ra sáu mươi bốn phẩy sáu tám, đúng số công bố.","Bước ba, kiểm tra dấu. r âm thì hệ số góc phải âm, và ta thấy khớp.","Bước bốn, dự báo tại x bằng chín mươi: sáu mươi bốn phẩy sáu tám trừ không phẩy sáu hai nhân chín mươi, bằng sáu mươi bốn phẩy sáu tám trừ năm mươi lăm phẩy tám, ra tám phẩy tám tám. Chín mươi vẫn nằm trong vùng dữ liệu nên dự báo này có thể tin được ở mức mô tả."],
+ f:t=>{hd('Bài giải: b₁ = r·s_y/s_x');bd(t,[['x̄=86,01 · ȳ=11,35 · s_x=3,73 · s_y=3,10 · r=−0,75',col.dim,1],['b₁ = −0,75 · 3,10 / 3,73 = −2,325/3,73 ≈ −0,62',col.y,8],['b₀ = ȳ − b₁·x̄ = 11,35 + 0,62·86,01 = 64,68',col.g,16],['Dấu: r < 0 ⇒ b₁ < 0 ✓',col.b,25],['x = 90: ŷ = 64,68 − 0,62·90 = 8,88',col.o,30]],80,170,68,26)}},
+QA('Tự làm 5: từ thống kê tóm tắt','Cho x̄ = 50, ȳ = 70, s_x = 10, s_y = 15 và r = 0,8. Dự báo ŷ tại x = 60 là bao nhiêu?',['72','78','10','82'],3,'Hệ số góc b₁ = r · s_y / s_x = 0,8 · 15 / 10 = 1,2. Hệ số chặn b₀ = ȳ − b₁ · x̄ = 70 − 1,2 · 50 = 10. Dự báo tại x = 60: ŷ = 10 + 1,2 · 60 = 82. Đáp án 72 là lấy ȳ cộng 2, còn 10 chỉ là hệ số chặn.'),
+{t:'Chẩn đoán bằng phần dư',d:24,
+ s:["Một mô hình tuyến tính tốt nên để phần dư rải quanh không mà không còn cấu trúc.","Nếu phần dư vẽ thành đường cong rõ rệt, giả định về dạng quan hệ đang thất bại, vì quan hệ không thẳng.","Nếu phần dư xòe ra như hình phễu, độ biến thiên không đều: mô hình bỏ sót điều gì đó về mức dao động.","Chỉ khi là đám mây ngẫu nhiên quanh không, ta mới thấy mô hình ổn về mặt hình dạng.","Nhưng ngay cả khi đó, đám mây đẹp vẫn chưa đủ để kết luận nhân quả. Các hình ở đây chỉ để minh họa."],
+ f:t=>{hd('Biểu đồ phần dư');const r=mkRng(4);[['đường cong',x=>Math.cos(x*3)*50],['phễu',x=>0],['đám mây',x=>0]].forEach((c,k)=>{const ox=110+k*380,p=sg(t,k*4,k*4+2);ink([[ox,300],[ox+320,300]],p,col.axis,3);
+  for(let i=0;i<40;i++){const u=i/39,n=(r()-.5)*(k==1?20+u*140:40);D(ox+u*320,300+(k==0?-Math.cos((u-.5)*5)*70+30:0)+n,4.5,k==2?col.g:col.o,sg(t,k*4+1+i*.04,k*4+2+i*.04))}
+  T(c[0],ox+160,490,22,col.fg,'center',sg(t,k*4+3,k*4+4))})}},
+Q('Kiểm tra 3: hệ số góc','Biết x̄ = 86,01; ȳ = 11,35; s_x = 3,73; s_y = 3,10 và r = −0,75. Hệ số góc của đường hồi quy là bao nhiêu?',['−0,75','−0,62','−1,61','+0,62'],1,'Hệ số góc bằng r nhân s_y chia s_x, tức −0,75 × 3,10 / 3,73 ≈ −0,62. Dấu của hệ số góc luôn trùng dấu của r. Giá trị −1,61 là nghịch đảo, tức đường hồi quy ngược trục, không phải đường đang xét.'),
+{t:'Hồi quy nhiều biến',d:28,
+ s:["Hiện tượng thật thường liên quan tới nhiều biến cùng lúc, nên ta mở rộng mô hình thành nhiều biến giải thích.","Ví dụ giá bữa ăn ở các nhà hàng Manhattan được dự báo từ điểm đồ ăn và vị trí, phía đông hoặc phía tây.","Vị trí là biến phân loại hai mức, được mã hóa thành biến chỉ báo: bằng một nếu nhà hàng ở phía tây, bằng không nếu ở phía đông. Mức đứng trước theo bảng chữ cái là mức tham chiếu.","Kết quả là hai đường song song. Hệ số của điểm đồ ăn là hai phẩy tám bảy cho cả hai đường.","Còn hệ số của biến chỉ báo cho biết khoảng cách giữa hai đường: với cùng điểm đồ ăn, nhà hàng phía tây rẻ hơn khoảng một phẩy bốn sáu đô la. Dữ liệu trong hình là mô phỏng."],
+ f:t=>{hd('Hai đường song song');const r=mkRng(6),fx=x=>150+(x-14)*40,fy=y=>500-(y-10)*6.2;axs(130,520,640,420,sg(t,0,2));
+  [[0,col.b,'phía đông (tham chiếu)'],[1,col.o,'phía tây']].forEach(([g,c,n])=>{for(let i=0;i<22;i++){const x=15+r()*12;D(fx(x),fy(-15.97+2.87*x-1.46*g+(r()-.5)*9),5,c,sg(t,2+i*.08,3+i*.08)*.85)}
+   ink([[fx(14),fy(-15.97+2.87*14-1.46*g)],[fx(28),fy(-15.97+2.87*28-1.46*g)]],sg(t,9+g*2,13+g*2),c,4);T(n,820,200+g*40,22,c,'left',sg(t,10+g*2,12+g*2))});
+  const a=sg(t,20,22);ink([[fx(26),fy(-15.97+2.87*26)],[fx(26),fy(-15.97+2.87*26-1.46)]],a,col.y,5);T('−1,46',fx(26)+14,fy(55),22,col.y,'left',a);T('độ dốc chung 2,87',820,290,22,col.g,'left',sg(t,14,16))}},
+{t:'Bài giải: dự báo đa biến, phần dư',d:40,
+ s:["Bài cuối: mô hình giá bữa ăn bằng âm hai mươi bốn phẩy năm, cộng một phẩy sáu bốn nhân điểm đồ ăn, cộng một phẩy tám tám nhân điểm trang trí. Một nhà hàng có đồ ăn hai mươi bốn, trang trí hai mươi và giá thật là sáu mươi đô la. Hãy tính giá trị đối chiếu và phần dư.","Bước một, tính từng số hạng. Một phẩy sáu bốn nhân hai mươi bốn bằng ba mươi chín phẩy ba sáu. Một phẩy tám tám nhân hai mươi bằng ba mươi bảy phẩy sáu.","Bước hai, cộng lại với hệ số chặn: ba mươi chín phẩy ba sáu cộng ba mươi bảy phẩy sáu bằng bảy mươi sáu phẩy chín sáu, trừ hai mươi bốn phẩy năm, ra năm mươi hai phẩy bốn sáu đô la. Đó là giá trị đối chiếu.","Bước ba, phần dư bằng giá thật trừ giá trị đối chiếu, tức sáu mươi trừ năm mươi hai phẩy bốn sáu, bằng bảy phẩy năm bốn.","Bước bốn, diễn giải. Phần dư dương nghĩa là nhà hàng này đắt hơn khoảng bảy phẩy năm đô la so với mức mà mô hình dự báo từ đồ ăn và trang trí. Đây là một mô tả, không phải lời khẳng định nguyên nhân."],
+ f:t=>{hd('Bài giải: ŷ và e với hai biến');bd(t,[['ŷ = −24,5 + 1,64·food + 1,88·decor',col.dim,1],['food = 24, decor = 20, y = 60',col.dim,5],['1,64 · 24 = 39,36 · 1,88 · 20 = 37,6',col.b,10],['ŷ = −24,5 + 39,36 + 37,6 = 52,46',col.y,17],['e = y − ŷ = 60 − 52,46 = 7,54',col.g,24],['e > 0: đắt hơn mô hình dự báo ≈ 7,54 USD',col.o,31]],80,160,68,26)}},
+QA('Tự làm 6: dự báo đa biến','Với giá = −15,97 + 2,87·food − 1,46·geowest (geowest = 1 nếu ở phía tây, 0 nếu ở phía đông), nhà hàng phía tây có food = 22 được dự báo giá khoảng bao nhiêu?',['47,17','48,63','63,14','45,71'],3,'Tính 2,87 · 22 = 63,14. Cộng hệ số chặn: 63,14 − 15,97 = 47,17, đó là giá dự báo cho nhà hàng phía đông. Với phía tây, trừ thêm 1,46: 47,17 − 1,46 = 45,71. Đáp án 47,17 quên số hạng của biến chỉ báo.'),
+{t:'Giữ biến còn lại cố định',d:26,
+ s:["Hệ số của một biến trong mô hình nhiều biến trả lời một câu hỏi có điều kiện.","Hồi quy giá theo điểm đồ ăn một mình cho hệ số khoảng hai phẩy chín bốn. Nhưng khi thêm điểm trang trí, hệ số của đồ ăn chỉ còn một phẩy sáu bốn.","Lý do là nhà hàng đồ ăn ngon thường cũng đầu tư trang trí, với tương quan khoảng không phẩy năm không bốn.","Trong mô hình đơn, đồ ăn gánh luôn phần giá đi cùng trang trí đẹp. Khi giữ trang trí cố định, phần đó được tách ra.","Vì vậy cách đọc đúng là: so sánh hai nhà hàng có cùng điểm trang trí, nhà hàng có điểm đồ ăn cao hơn một được dự báo giá cao hơn khoảng một phẩy sáu bốn đô la."],
+ f:t=>{hd('Câu hỏi đã đổi');[['Đồ ăn',300,200,col.g],['Trang trí',980,200,col.p],['Giá',640,430,col.o]].forEach((n,i)=>{const p=sg(t,i*1.5,i*1.5+2);ink(cir(n[1],n[2],70),p,n[3],3.5);T(n[0],n[1],n[2],22,col.fg,'center',p)});
+  ar(375,225,565,395,col.g,3.5,sg(t,5,7));ar(905,225,715,395,col.p,3.5,sg(t,7,9));ar(380,180,900,180,col.dim,3,sg(t,10,12));T('tương quan 0,504',640,155,20,col.dim,'center',sg(t,11,12));
+  T('hệ số đồ ăn: '+mx(2.94,1.64,sg(t,15,19)).toFixed(2).replace('.',','),640,540,28,col.y,'center',sg(t,13,14))}},
+Q('Kiểm tra 4: giữ cố định','Trong mô hình giá = −24,5 + 1,64·food + 1,88·decor, cách diễn giải đúng của hệ số 1,64 là gì?',['Mọi nhà hàng đồ ăn tăng một điểm thì giá tăng 1,64 đô la','Với hai nhà hàng cùng điểm decor, nhà hàng có food cao hơn một điểm được dự báo giá cao hơn khoảng 1,64 đô la','Đồ ăn gây ra việc giá tăng thêm 1,64 đô la','Khi decor bằng không, giá tăng 1,64 đô la mỗi điểm food'],1,'Hệ số trong mô hình nhiều biến là một so sánh có điều kiện: giữ biến còn lại cố định, nêu rõ đối tượng so sánh, mức thay đổi một đơn vị và lượng thay đổi của giá trị dự báo. Cách diễn giải này mô tả liên hệ, không khẳng định nhân quả.'),
+{t:'Gộp nói lên, nhóm nói xuống',d:24,
+ s:["Hệ số của một biến có thể đổi dấu khi ta thêm biến thứ hai, vì câu hỏi đã đổi.","Hãy xem hai nhóm. Trong từng nhóm, mỗi khi x tăng một thì y giảm đúng một.","Nhưng nhóm B vừa có x lớn hơn vừa có mức y nền cao hơn nhóm A.","Đường hồi quy chung vì thế chủ yếu nối hai cụm, và có hệ số góc dương, khoảng hai phẩy ba bốn ba.","Đường chung che mất cả hai sự thật: có hai nhóm khác mức nền, và trong mỗi nhóm quan hệ là âm. Dữ liệu này là giả định."],
+ f:t=>{hd('Hai nhóm, hai câu chuyện');axs(130,500,900,380,sg(t,0,2));const fx=x=>150+x*80,fy=y=>500-y*21;
+  [[1,col.b,9],[6,col.o,21]].forEach(([x0,c,b],g)=>{for(let i=0;i<5;i++)D(fx(x0+i),fy(b-(x0+i)),8,c,sg(t,2+g*2+i*.3,3+g*2+i*.3))});
+  ink([[fx(.5),fy(4.3)],[fx(10.5),fy(19.8)]],sg(t,10,14),col.y,4,1);T('đường chung: dốc lên',fx(2.2),fy(10.5)-70,22,col.y,'left',sg(t,13,15));
+  ink([[fx(.8),fy(8.2)],[fx(5.2),fy(3.8)]],sg(t,16,18),col.b,4);ink([[fx(5.8),fy(15.2)],[fx(10.2),fy(10.8)]],sg(t,17,19),col.o,4);T('từng nhóm: dốc xuống',fx(8),fy(10.8)+60,22,col.fg,'center',sg(t,19,21))}},
+{t:'Tương quan chưa là nhân quả',d:24,
+ s:["Giả sử máy chủ có băng thông cao hơn thì thời gian tải trang thấp hơn: đường hồi quy dốc xuống.","Có thể nói tăng băng thông làm giảm thời gian tải không? Chưa chắc.","Kết nối băng thông cao chủ yếu được cấp cho máy chủ đời mới, và các máy này đồng thời có ổ lưu trữ nhanh hơn. Phần cứng là biến ẩn.","Đường hồi quy trộn ảnh hưởng của phần cứng với ảnh hưởng của băng thông.","Muốn kết luận nhân quả, ta cần can thiệp có kiểm soát: cùng một loại máy chủ, chạy dưới các mức giới hạn băng thông khác nhau do người làm thí nghiệm gán. Ví dụ này là giả định."],
+ f:t=>{hd('Biến ẩn');[['Băng thông',280,430,col.b],['Thời gian tải',1000,430,col.o],['Phần cứng đời mới',640,180,col.p]].forEach((n,i)=>{const p=sg(t,i*1.2,i*1.2+2);ink(cir(n[1],n[2],72),p,n[3],3.5);T(n[0],n[1],n[2],19,col.fg,'center',p)});
+  ar(370,430,900,430,col.dim,3.5,sg(t,5,7),.9);T('?',640,400,40,col.y,'center',sg(t,6,7));ar(590,235,330,375,col.p,3.5,sg(t,10,12));ar(690,235,950,375,col.p,3.5,sg(t,11,13));
+  T('can thiệp có kiểm soát: cùng máy, gán băng thông',640,540,21,col.g,'center',sg(t,17,19))}},
+{t:'Tổng kết Tuần 04',d:20,
+ s:["Ta tổng kết tuần này.","Hệ số tương quan đo mức độ tuyến tính, nằm giữa âm một và một, và không nói được gì về nhân quả.","Đường hồi quy chọn hệ số sao cho tổng bình phương phần dư nhỏ nhất. Hệ số góc đọc như mức thay đổi dự báo khi x tăng một đơn vị.","Hồi quy nhiều biến cho phép so sánh có điều kiện, với biến chỉ báo và mức tham chiếu cho biến phân loại.","Trong Python, ta dùng thư viện statsmodels với cú pháp công thức, nhưng điều quan trọng vẫn là diễn giải hệ số và phần dư.","Hẹn gặp bạn ở tuần sau."],
+ f:t=>{hd('Mang theo sau Tuần 04');[['Tương quan r','−1 ≤ r ≤ 1 · chỉ đo tuyến tính',col.b],['Hồi quy','ŷ = b₀ + b₁x · bình phương tối thiểu',col.y],['Nhiều biến','giữ biến khác cố định · tham chiếu',col.g],['Cẩn thận','đòn bẩy · ngoại suy · nhân quả',col.r]].forEach((r,i)=>{const p=sg(t,1+i*2.5,2.5+i*2.5),x=110+(i%2)*540,y=150+(i/2|0)*190;RR(x,y,500,150,18,r[2],p,3.5);T(r[0],x+28,y+55,28,col.fg,'left',p);T(r[1],x+28,y+105,18,col.dim,'left',p)});T('smf.ols("Poverty ~ Graduates", data=poverty).fit()',640,540,19,col.dim,'center',sg(t,13,15))}}
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/s.d);let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]})});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd()};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>
