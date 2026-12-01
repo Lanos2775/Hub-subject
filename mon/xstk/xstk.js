@@ -1339,8 +1339,10 @@ const XSTK_VIDEOS = {
   '1': 'video/xstk-tuan01.html',
   '3': 'video/xstk-tuan03.html',
   '4': 'video/xstk-tuan04.html',
+  '5': 'video/xstk-tuan05.html',
   '6': 'video/xstk-tuan06.html',
-  '7': 'video/xstk-tuan07.html'
+  '7': 'video/xstk-tuan07.html',
+  '9': 'video/xstk-tuan09.html'
 };
 
 function updateVideoButton(id) {
