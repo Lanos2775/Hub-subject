@@ -10,7 +10,7 @@ js/
   course.js              Đọc nội dung bài và biên dịch cú pháp [H2] / [BOX] / … thành HTML
   app.js                 Menu, chuyển bài, phím tắt, nạp lười quiz / công thức / lab
 quiz/
-  quiz-data.js           ← SỬA CÂU HỎI Ở ĐÂY (109 câu, lời giải viết bằng r`...`)
+  quiz-data.js           ← SỬA CÂU HỎI Ở ĐÂY (179 câu, lời giải viết bằng r`...`)
   quiz.js · quiz.css     Giao diện quiz
   img/*.webp             Ảnh đề (tên file = id câu hỏi, vd 1-1.webp)
 formulas/
