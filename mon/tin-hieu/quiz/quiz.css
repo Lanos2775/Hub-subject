@@ -26,9 +26,9 @@ body.qz-on h1 { font-size: 20px; margin: 4px 0 6px; }
 .qz-wrap { display: flex; gap: 20px; align-items: flex-start; }
 .qz-list { flex: 0 1 920px; min-width: 0; }
 .qz-side {
-  flex: 1 1 320px;
+  flex: 1 1 360px;
   min-width: 0;
-  max-width: 760px;
+  max-width: 840px;
   position: sticky;
   top: 56px;
   max-height: calc(100vh - 70px);
@@ -36,7 +36,7 @@ body.qz-on h1 { font-size: 20px; margin: 4px 0 6px; }
   background: var(--sub-alt);
   border: 1px solid var(--g);
   border-radius: var(--radius);
-  padding: 18px 22px;
+  padding: 14px 20px;
   font-size: 15.5px;
   line-height: 1.8;
 }
@@ -171,14 +171,14 @@ body.qz-on .qz-rail { display: block; }
 #qzPop.open { display: flex; }
 
 .qzp-box {
-  width: 80vw;
-  height: 80vh;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
   background: var(--bg);
-  border: 1px solid var(--g);
-  border-radius: var(--radius);
+  border: 0;
+  border-radius: 0;
   display: flex;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
 }
 .qzp-rail {
   flex: none;
@@ -191,35 +191,33 @@ body.qz-on .qz-rail { display: block; }
 }
 .qzp-rail .qr4 { grid-template-columns: repeat(4, 24px); justify-content: center; }
 .qzp-rail .qrb { width: 24px; height: 24px; font-size: 10.5px; }
-.qzp-main { flex: 1; min-width: 0; overflow: auto; padding: 6px 14px 16px; }
+.qzp-main { flex: 1; min-width: 0; overflow: auto; padding: 12px 26px 24px; }
 .qzp-main .qz-q { border-bottom: 0; }
 
 .qzx h4 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-size: 17px;
   font-weight: 700;
   color: var(--main);
   display: flex;
   justify-content: space-between;
   border-bottom: 1px solid var(--g);
-  padding-bottom: 9px;
+  padding-bottom: 7px;
 }
 .qzx h4 button { border: 0; background: none; font-size: 17px; color: var(--mut); cursor: pointer; }
 .qzx li, .qzx p { max-width: none; }
 .qzx ol { margin: 8px 0; padding-left: 20px; }
 
-.qans {
-  background: rgba(56, 217, 169, .08);
-  border: 1px solid var(--c2);
-  border-radius: var(--radius);
-  padding: 12px 18px;
-  margin: 10px 0 16px;
-  color: var(--ink);
+.qsec-title { font-size: 15px; font-weight: 700; color: var(--main); margin: 16px 0 8px; display: flex; align-items: center; gap: 5px; }
+.qzx > .qsec-title:first-child, .qzx h4 + .qsec-title { margin-top: 2px; }
+.qzx figure {
+  float: none;
+  width: 100%;
+  max-width: 680px;
+  margin: 12px auto;
 }
-.qans-badge { font-size: 11px; font-weight: 700; color: var(--c2); letter-spacing: .05em; margin-bottom: 5px; text-transform: uppercase; }
-.qans-main { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.6; }
-
-.qsec-title { font-size: 15px; font-weight: 700; color: var(--main); margin: 20px 0 9px; display: flex; align-items: center; gap: 5px; }
+.qzx figure svg { width: 100%; height: auto; display: block; }
+.qzx figcaption { font-size: 13px; color: var(--mut); margin-top: 6px; line-height: 1.5; }
 .qzx .fm { background: var(--sub-alt); border-left: 3px solid var(--c1); border-radius: var(--radius); padding: 12px 16px; margin: 9px 0 16px; font-size: 15px; line-height: 1.8; }
 .qzx .fm ul { margin: 0; padding-left: 18px; }
 .qzx .fm li { margin: 5px 0; }
