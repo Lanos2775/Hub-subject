@@ -19,6 +19,11 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
+  <!-- bản nhẹ hơn cho khung thẻ: nét thẳng hơn, ít vết lốm đốm ở mép -->
+  <filter id="pen-soft" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
 </svg>
 
 <!-- Logo góc trái -->
@@ -65,12 +70,16 @@
 
 <!-- Lớp chuyển cảnh vào/ra môn học (điều khiển bởi app.js, mục "Chuyển cảnh") -->
 <div id="fx" aria-hidden="true" hidden>
-  <div class="fx-msg">
-    <div class="fx-cmd"><b>$</b> <span id="fxCmd"></span></div>
-    <div class="fx-title"><span id="fxTitle"></span><i class="fx-caret"></i></div>
+  <div class="fx-stage">
+    <div class="fx-art" id="fxArt"></div>   <!-- hình minh họa lớn của môn, JS chèn vào -->
+    <div class="fx-msg">
+      <div class="fx-cmd"><b>$</b> <span id="fxCmd"></span><i class="fx-caret"></i></div>
+      <div class="fx-title" id="fxTitle"></div>
+      <div class="fx-track"><div class="fx-bar"></div></div>
+    </div>
   </div>
-  <div class="fx-bar"></div>
 </div>
+<div id="fxScan" hidden></div>
 
 <dialog id="fmDlg">
   <form method="dialog" id="fm">
@@ -123,7 +132,8 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Danh sách môn học (dữ liệu gốc). Sửa ở đây để thêm/bớt môn. -->
-<script type="application/json" id="seed">[
+<script type="application/json" id="seed">
+[
  {
   "id": "ban-dan",
   "title": "Vật lý bán dẫn và linh kiện",
@@ -131,7 +141,7 @@
   "code": "ENP2209",
   "desc": "Cấu trúc tinh thể, cơ học lượng tử, vùng năng lượng, bán dẫn ở trạng thái cân bằng (Buổi 1–5).",
   "status": "Đang học",
-  "color": "#6366f1",
+  "color": "#70b6e7",
   "src": "mon/ban-dan/ban-dan.html"
  },
  {
@@ -141,7 +151,7 @@
   "code": "MAT1093",
   "desc": "Logic, vị từ và lượng từ, phương pháp chứng minh, đại số Bool, Big-O, Euclid, RSA (Bài 1–6).",
   "status": "Đang học",
-  "color": "#a855f7",
+  "color": "#b5a0e5",
   "src": "mon/toan-roi-rac/toan-roi-rac.html"
  },
  {
@@ -151,7 +161,7 @@
   "code": "INT2215",
   "desc": "Con trỏ, quản lý bộ nhớ động, struct, hướng đối tượng C++, cấu trúc dữ liệu và giải thuật.",
   "status": "Đang học",
-  "color": "#34d399",
+  "color": "#78c192",
   "src": "mon/ltnc/lap-trinh-nang-cao.html"
  },
  {
@@ -161,7 +171,7 @@
   "code": "EMA2020",
   "desc": "Biểu diễn tín hiệu, hệ thống LTI, biến đổi Fourier, chuỗi Fourier, tích chập và miền tần số.",
   "status": "Đang học",
-  "color": "#06b6d4",
+  "color": "#de9e6d",
   "src": "mon/tin-hieu/tin-hieu.html"
  },
  {
@@ -171,10 +181,11 @@
   "code": "MAT1052",
   "desc": "Câu hỏi & Dữ liệu, Thống kê mô tả, Tương quan & Hồi quy OLS, Xác suất & Bayes, Biến ngẫu nhiên, Kỳ vọng & CLT (Tuần 1–7).",
   "status": "Đang học",
-  "color": "#f59e0b",
+  "color": "#e6939d",
   "src": "mon/xstk/xstk.html"
  }
-]</script>
+]
+</script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1338,7 +1338,9 @@ window.currentLessonId = currentLessonId;
 const XSTK_VIDEOS = {
   '1': 'video/xstk-tuan01.html',
   '3': 'video/xstk-tuan03.html',
-  '4': 'video/xstk-tuan04.html'
+  '4': 'video/xstk-tuan04.html',
+  '6': 'video/xstk-tuan06.html',
+  '7': 'video/xstk-tuan07.html'
 };
 
 function updateVideoButton(id) {

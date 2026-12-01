@@ -53,7 +53,97 @@
         '<div id="quiz-done" class="qz-done" hidden></div>' +
       '</div>' +
       '<div id="quiz-pause-layer" class="qz-pause-layer" hidden>' +
-        '<div class="qz-pause-text">ĐANG TẠM DỪNG!</div>' +
+        '<div class="qz-pause-scene" aria-hidden="true">' +
+          '<div class="qz-pause-grid"></div>' +
+          '<div class="qz-pause-aurora qz-au-a"></div>' +
+          '<div class="qz-pause-aurora qz-au-b"></div>' +
+          '<svg class="qz-fullwave" viewBox="0 0 1440 240" preserveAspectRatio="none">' +
+            '<path class="qz-fw-bg" d="M0,150 Q180,60 360,150 T720,150 T1080,150 T1440,150" fill="none" stroke="rgba(226,183,20,.14)" stroke-width="2"/>' +
+            '<path class="qz-fw-trace qz-fw-1" d="M0,150 Q180,60 360,150 T720,150 T1080,150 T1440,150" fill="none" stroke="rgba(226,183,20,.65)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="140 1600"/>' +
+            '<path class="qz-fw-bg" d="M0,105 Q240,210 480,105 T960,105 T1440,105" fill="none" stroke="rgba(125,196,228,.12)" stroke-width="2"/>' +
+            '<path class="qz-fw-trace qz-fw-2" d="M0,105 Q240,210 480,105 T960,105 T1440,105" fill="none" stroke="rgba(125,196,228,.55)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="120 1600"/>' +
+          '</svg>' +
+          '<div class="qz-floaters">' +
+            '<span class="qz-fl" style="--x:8%;--y:18%;--d:0s;--dur:7.5s;--c:#e2b714">P(A|B)</span>' +
+            '<span class="qz-fl" style="--x:88%;--y:19%;--d:-1.4s;--dur:8.2s;--c:#7dc4e4">E[X]</span>' +
+            '<span class="qz-fl" style="--x:11%;--y:46%;--d:-2.6s;--dur:6.8s;--c:#6cc08b">χ²</span>' +
+            '<span class="qz-fl" style="--x:86%;--y:48%;--d:-3.1s;--dur:7.9s;--c:#e0707c">Φ(z)</span>' +
+            '<span class="qz-fl" style="--x:7%;--y:76%;--d:-0.8s;--dur:8.6s;--c:#7dc4e4">μ ± 2σ</span>' +
+            '<span class="qz-fl" style="--x:89%;--y:75%;--d:-4.2s;--dur:7.2s;--c:#e2b714">n!</span>' +
+            '<span class="qz-fl qz-fl-big" style="--x:21%;--y:28%;--d:-1.9s;--dur:9.1s;--c:rgba(226,183,20,.55)">♠</span>' +
+            '<span class="qz-fl qz-fl-big" style="--x:76%;--y:30%;--d:-3.8s;--dur:8.8s;--c:rgba(224,112,124,.55)">♥</span>' +
+            '<span class="qz-fl qz-fl-big" style="--x:22%;--y:72%;--d:-5.1s;--dur:9.4s;--c:rgba(125,196,228,.5)">♦</span>' +
+            '<span class="qz-fl qz-fl-big" style="--x:75%;--y:70%;--d:-2.2s;--dur:8.4s;--c:rgba(108,192,139,.5)">♣</span>' +
+            '<span class="qz-fl" style="--x:32%;--y:14%;--d:-2.9s;--dur:7.6s;--c:rgba(209,208,197,.45)">∫ f(x)dx</span>' +
+            '<span class="qz-fl" style="--x:66%;--y:15%;--d:-1.1s;--dur:8.5s;--c:rgba(209,208,197,.45)">σ²</span>' +
+          '</div>' +
+          '<div class="qz-pause-orbit">' +
+            '<svg class="qz-orbit-svg qz-pause-spin-slow" viewBox="0 0 520 520">' +
+              '<circle cx="260" cy="260" r="242" fill="none" stroke="rgba(209,208,197,.12)" stroke-width="1.6" stroke-dasharray="4 14"/>' +
+              '<g transform="translate(260 18)">' +
+                '<rect x="-18" y="-18" width="36" height="36" rx="8" fill="#232528" stroke="#7dc4e4" stroke-width="2"/>' +
+                '<text y="6" text-anchor="middle" fill="#7dc4e4" font-size="16" font-weight="700" font-family="serif">λ</text>' +
+              '</g>' +
+              '<g transform="translate(260 502)">' +
+                '<rect x="-18" y="-18" width="36" height="36" rx="8" fill="#232528" stroke="#e0707c" stroke-width="2"/>' +
+                '<circle cx="-6" cy="-6" r="2.3" fill="#e0707c"/><circle cx="0" cy="0" r="2.3" fill="#e0707c"/><circle cx="6" cy="6" r="2.3" fill="#e0707c"/>' +
+              '</g>' +
+            '</svg>' +
+            '<svg class="qz-orbit-svg qz-pause-spin" viewBox="0 0 520 520">' +
+              '<circle cx="260" cy="260" r="196" fill="none" stroke="rgba(226,183,20,.26)" stroke-width="2" stroke-dasharray="12 16"/>' +
+              '<g transform="translate(260 64)">' +
+                '<rect x="-17" y="-17" width="34" height="34" rx="7" fill="#2c2e31" stroke="#e2b714" stroke-width="2.2"/>' +
+                '<circle cx="-7" cy="-7" r="2.3" fill="#e2b714"/><circle cx="7" cy="-7" r="2.3" fill="#e2b714"/>' +
+                '<circle cx="-7" cy="0" r="2.3" fill="#e2b714"/><circle cx="7" cy="0" r="2.3" fill="#e2b714"/>' +
+                '<circle cx="-7" cy="7" r="2.3" fill="#e2b714"/><circle cx="7" cy="7" r="2.3" fill="#e2b714"/>' +
+              '</g>' +
+              '<g transform="translate(260 456)">' +
+                '<circle r="17" fill="#2c2e31" stroke="#7dc4e4" stroke-width="2.2"/>' +
+                '<text y="6" text-anchor="middle" fill="#7dc4e4" font-size="18" font-weight="700" font-family="serif">π</text>' +
+              '</g>' +
+            '</svg>' +
+            '<svg class="qz-orbit-svg qz-pause-spin-rev" viewBox="0 0 520 520">' +
+              '<circle cx="260" cy="260" r="148" fill="none" stroke="rgba(125,196,228,.22)" stroke-width="2" stroke-dasharray="7 13"/>' +
+              '<g transform="translate(112 260)">' +
+                '<circle r="15" fill="#2c2e31" stroke="#e0707c" stroke-width="2.2"/>' +
+                '<text y="5" text-anchor="middle" fill="#e0707c" font-size="16" font-weight="700" font-family="serif">∑</text>' +
+              '</g>' +
+              '<g transform="translate(408 260)">' +
+                '<circle r="15" fill="#2c2e31" stroke="#6cc08b" stroke-width="2.2"/>' +
+                '<text y="5" text-anchor="middle" fill="#6cc08b" font-size="17" font-weight="700" font-family="serif">σ</text>' +
+              '</g>' +
+            '</svg>' +
+          '</div>' +
+          '<svg class="qz-bell-svg" viewBox="0 0 260 66">' +
+            '<path d="M12 58 C50 58 68 48 90 22 C108 4 152 4 170 22 C192 48 210 58 248 58" fill="none" stroke="rgba(226,183,20,.38)" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<path class="qz-bell-trace" d="M12 58 C50 58 68 48 90 22 C108 4 152 4 170 22 C192 48 210 58 248 58" fill="none" stroke="#e2b714" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="48 240"/>' +
+          '</svg>' +
+          '<div class="qz-pause-text">ĐANG TẠM DỪNG!</div>' +
+          '<div class="qz-pause-bars">' +
+            '<span class="qz-pbar" style="--c:#e0707c;--d:-0.48s;--s:0.45"></span>' +
+            '<span class="qz-pbar" style="--c:#e2b714;--d:-0.32s;--s:0.78"></span>' +
+            '<span class="qz-pbar" style="--c:#7dc4e4;--d:-0.16s;--s:1"></span>' +
+            '<span class="qz-pbar" style="--c:#e2b714;--d:-0.64s;--s:0.78"></span>' +
+            '<span class="qz-pbar" style="--c:#6cc08b;--d:-0.8s;--s:0.45"></span>' +
+          '</div>' +
+          '<div class="qz-pause-horizon">' +
+            '<span class="qz-hbar" style="--c:rgba(125,196,228,.45);--d:-0.1s;--s:0.18"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(125,196,228,.5);--d:-0.25s;--s:0.25"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(108,192,139,.5);--d:-0.4s;--s:0.35"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(108,192,139,.55);--d:-0.55s;--s:0.48"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(226,183,20,.6);--d:-0.7s;--s:0.65"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(226,183,20,.65);--d:-0.85s;--s:0.82"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(224,112,124,.7);--d:-1.0s;--s:0.94"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(226,183,20,.78);--d:-1.15s;--s:1.0"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(224,112,124,.7);--d:-1.3s;--s:0.94"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(226,183,20,.65);--d:-1.45s;--s:0.82"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(226,183,20,.6);--d:-1.6s;--s:0.65"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(108,192,139,.55);--d:-1.75s;--s:0.48"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(108,192,139,.5);--d:-1.9s;--s:0.35"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(125,196,228,.5);--d:-2.05s;--s:0.25"></span>' +
+            '<span class="qz-hbar" style="--c:rgba(125,196,228,.45);--d:-2.2s;--s:0.18"></span>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(dlg);
   }
@@ -138,9 +228,12 @@
       const stemHtml = String(item.q || '').trim();
       const options = item.o.map((optText, idx) => ({ html: String(optText), isCorrect: idx === item.a }));
       const solutionHtml = String(item.s || '').trim();
-      const plainWords = stemHtml.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
-      const durationMs = Math.min(28000, Math.max(15000, 12000 + plainWords * 220));
+      const plainText = (stemHtml + ' ' + item.o.join(' ')).replace(/<[^>]+>/g, ' ').trim();
+      const plainWords = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;
       const isCalculation = typeof item.calc === 'boolean' ? item.calc : (!!solutionHtml && isCalcSolution(solutionHtml));
+      const durationMs = isCalculation
+        ? Math.round(150000 + plainWords * 700)
+        : Math.round(12000 + plainWords * 350);
       list.push({ stemHtml, options, durationMs, solutionHtml, isCalculation });
     });
     questionCache[lid] = list;

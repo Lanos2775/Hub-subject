@@ -4,9 +4,9 @@
    1. Token & nền tảng
    2. Logo
    3. Hub: lưới thẻ môn học
-   4. Hình minh họa nét bút bi trong thẻ (.art) + hiệu ứng đổ màu khi hover
+   4. Khung thẻ (.frame) + hình minh họa (.art) nét bút bi, hiệu ứng đổ màu khi hover
    5. Màn hình xem môn học: nút chuyển môn (#vBar) + menu (#hmenu)
-   6. Chuyển cảnh (#fx)
+   6. Chuyển cảnh (#fx, #fxScan)
    7. Hộp thoại, toast
    8. Giảm chuyển động
    ========================================================================== */
@@ -20,8 +20,8 @@
   --mt-font-logo:"Lexend Deca",system-ui,sans-serif;
 
   /* Vị trí nút chuyển môn trong màn hình môn học (chỉnh ở đây) */
-  --vbar-top:5px;      /* cách mép trên */
-  --vbar-right:88px;   /* cách mép phải (16px cũ + 50px dời sang trái) */
+  --vbar-bottom:14px;  /* cách mép dưới */
+  --vbar-right:20px;   /* cách mép phải */
 
   color-scheme:dark;
 }
@@ -86,64 +86,76 @@ body.viewing .wrap{display:none}
 
 .tile{
   position:relative;display:flex;flex-direction:column;overflow:hidden;
-  background:var(--mt-sub-alt);border-left:4px solid var(--c,var(--mt-main));
-  border-radius:var(--mt-radius);cursor:pointer;
+  background:var(--mt-sub-alt);border-radius:var(--mt-radius);cursor:pointer;
   padding:clamp(.65rem,2vh,1.5rem) clamp(.9rem,1.6vw,1.5rem);
-  transition:background .15s;
+  transition:background .25s,opacity .26s,transform .26s,filter .26s;
 }
-.tile:hover{background:#2f3134}
+.tile:is(:hover,.play,:has(:focus-visible)){background:color-mix(in srgb,var(--c,var(--mt-main)) 7%,var(--mt-sub-alt))}
+/* Lúc chọn một thẻ (vào/ra môn), các thẻ còn lại lùi ra sau */
+.grid.focus .tile:not(.pick){opacity:.3;transform:scale(.985);filter:saturate(.5)}
 .tile-body{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column}
 .tile-title-btn{all:unset;display:block;max-width:62%;cursor:pointer;text-align:left}
 .tile-title-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
 .tile .cd{
   margin:0;font-size:clamp(1rem,3vh + .4rem,2.1rem);font-weight:500;line-height:1.25;letter-spacing:-.01em;
-  color:var(--mt-text);transition:color .18s ease;
+  color:var(--mt-text);transition:color .25s ease;
 }
-.tile:hover .cd{color:var(--mt-main)}
+.tile:is(:hover,.play) .cd{color:var(--c,var(--mt-main))}
 
 .empty{border:1.5px dashed var(--g);border-radius:var(--mt-radius);padding:48px 20px;text-align:center;flex:1}
 .empty h2{margin:0;color:var(--ink);font-size:20px}
 
-/* ---------- 4. HÌNH MINH HỌA NÉT BÚT BI (.art) ----------
-   Mỗi thẻ có 1 <svg> do app.js dựng (mục "Hình minh họa"), gồm 3 loại phần tử:
+/* ---------- 4. HÌNH MINH HỌA & KHUNG THẺ NÉT BÚT BI ----------
+   Mỗi thẻ có 2 lớp vẽ cùng một hệ thống:
+   .frame = khung viền thẻ (JS đặt path theo kích thước thật của thẻ, xem layoutFrames)
+   .art   = hình minh họa (JS dựng, xem mục "Hình minh họa" trong app.js)
+   Phần tử trong đó có 3 loại:
    .ol  = nét viền mờ luôn thấy (không tô màu bên trong)
    .ink = nét mực được "vẽ" chạy theo đường dẫn khi hover (stroke-dashoffset)
    .fl  = mảng màu đổ đầy (fill-opacity, có thể kèm scale: .pop / .rise / .grow)
-   Mỗi phần tử nhận --d (độ trễ), --t (thời lượng), --e (easing), --fo (độ đậm fill)
-   để mỗi hình có đúng kịch bản đổ màu riêng.
-   Trạng thái "bật" = hover, hoặc .play (JS gắn khi quay về hub), hoặc focus bàn phím. */
+   Mỗi phần tử nhận --d (độ trễ), --t (thời lượng), --e (easing), --fo (độ đậm fill);
+   --k là hệ số tốc độ chung (1 = bình thường, .75 = nhanh hơn, 0 = hiện đầy ngay).
+   Trạng thái "bật" = hover thẻ, hoặc .play (JS gắn khi quay về hub), hoặc focus bàn phím,
+   hoặc #fx.inked (hình lớn trong lớp chuyển cảnh). */
 .art{
   position:absolute;z-index:1;pointer-events:none;
   right:clamp(.5rem,1.6vw,1.4rem);top:12%;bottom:12%;width:60%;
   filter:url(#pen);
 }
 .art svg{display:block;width:100%;height:100%;overflow:visible}
+.frame{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:url(#pen-soft)}
 
-.art .ol{
+:is(.art,.frame) .ol{
   fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
-  opacity:.36;transition:opacity .35s;
+  opacity:.42;transition:opacity .35s;
 }
-.art .ol.dash{stroke-dasharray:3 4}
-.art .ink{
+.frame .ol{opacity:.5}
+:is(.art,.frame) .ol.dash{stroke-dasharray:3 4}
+:is(.art,.frame) .ink{
   fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:1 2;stroke-dashoffset:1.01;           /* ẩn hoàn toàn (pathLength=1) */
   transition:stroke-dashoffset .22s ease;                /* rút mực lại nhanh khi rời chuột */
 }
+.frame .ink{stroke-width:2.2}
 .art .fl{fill:var(--c);fill-opacity:0;stroke:none;transition:fill-opacity .2s,transform .2s}
 .art .fl.pop {transform:scale(.3);transform-box:fill-box;transform-origin:center}
 .art .fl.grow{transform:scale(0);transform-box:fill-box;transform-origin:center}
 .art .fl.rise{fill-opacity:.4;transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%}
 
-.tile:is(:hover,.play,:has(:focus-visible)) .art .ol{opacity:.55}
-.tile:is(:hover,.play,:has(:focus-visible)) .art .ink{
+:is(.tile:is(:hover,.play,:has(:focus-visible)),#fx.inked) .art .ol{opacity:.62}
+:is(.tile:is(:hover,.play,:has(:focus-visible)),#fx.inked) .frame .ol{opacity:.8}
+:is(.tile:is(:hover,.play,:has(:focus-visible)),#fx.inked) :is(.art,.frame) .ink{
   stroke-dashoffset:0;
-  transition:stroke-dashoffset var(--t,.5s) var(--e,ease) var(--d,0s);
+  transition:stroke-dashoffset calc(var(--t,.5s)*var(--k,1)) var(--e,ease) calc(var(--d,0s)*var(--k,1));
 }
-.tile:is(:hover,.play,:has(:focus-visible)) .art .fl{
+:is(.tile:is(:hover,.play,:has(:focus-visible)),#fx.inked) .art .fl{
   fill-opacity:var(--fo,.35);transform:none;
-  transition:fill-opacity var(--t,.3s) ease var(--d,0s),transform var(--t,.3s) cubic-bezier(.2,.8,.2,1) var(--d,0s);
+  transition:fill-opacity calc(var(--t,.3s)*var(--k,1)) ease calc(var(--d,0s)*var(--k,1)),
+             transform calc(var(--t,.3s)*var(--k,1)) cubic-bezier(.2,.8,.2,1) calc(var(--d,0s)*var(--k,1));
 }
-.tile:is(:hover,.play,:has(:focus-visible)) .art .fl.cursor{animation:blink 1.05s steps(1,end) var(--d,0s) infinite}
+:is(.tile:is(:hover,.play,:has(:focus-visible)),#fx.inked) .art .fl.cursor{
+  animation:blink 1.05s steps(1,end) calc(var(--d,0s)*var(--k,1)) infinite;
+}
 @keyframes blink{50%{opacity:0}}
 
 /* ---------- 5. MÀN HÌNH XEM MÔN HỌC ---------- */
@@ -156,10 +168,13 @@ body.viewing #viewer{display:flex}
 
 /* Nút chuyển môn: chỉ icon, không nền */
 .vbar{
-  position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--vbar-top));right:var(--vbar-right);z-index:60;
+  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + var(--vbar-bottom));right:var(--vbar-right);z-index:60;
   display:none;align-items:center;padding:0;background:none;border:0;box-shadow:none;
+  transition:opacity .15s,right .22s ease;
 }
 body.viewing .vbar{display:flex}
+/* Trang con đang mở popup/hộp thoại: nút lùi đi để không nằm đè lên popup (app.js: watchFrame) */
+.vbar.is-covered{opacity:0;pointer-events:none}
 .vbar-btn{
   all:unset;box-sizing:border-box;width:2rem;height:2rem;flex-shrink:0;
   display:inline-flex;align-items:center;justify-content:center;border-radius:.35rem;
@@ -174,16 +189,16 @@ body.viewing .vbar{display:flex}
 
 /* Menu thả xuống */
 #hmenu{
-  position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--vbar-top) + 2.5rem);right:var(--vbar-right);z-index:60;
+  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + var(--vbar-bottom) + 2.5rem);right:var(--vbar-right);z-index:60;
   display:none;flex-direction:column;gap:8px;
   width:min(280px,calc(100vw - var(--vbar-right) - 12px));
-  max-height:calc(100vh - env(safe-area-inset-top,0px) - 80px);overflow:auto;
+  max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--vbar-bottom) - 4rem);overflow:auto;
   background:var(--mt-sub-alt);border:1px solid var(--g);border-radius:var(--mt-radius);
   padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);
   animation:slideUpMenu .2s cubic-bezier(.16,1,.3,1);
 }
 #hmenu.on{display:flex}
-@keyframes slideUpMenu{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideUpMenu{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}   /* menu mở lên trên, trượt từ dưới lên */
 
 #hmenu .ttl{
   display:flex;flex-direction:column;gap:3px;flex-shrink:0;
@@ -212,22 +227,36 @@ body.viewing .vbar{display:flex}
 #vList button:hover .varr{opacity:1;transform:translateX(2px)}
 
 /* ---------- 6. CHUYỂN CẢNH (#fx) ----------
-   Vào môn: thẻ "nở" thành toàn màn hình (đúng vị trí thẻ vừa bấm), hiện "$ cd <môn>" như dòng lệnh,
-   thanh tiến trình màu môn chạy trong lúc trang tải, rồi mờ đi để lộ nội dung.
-   Ra hub: màn hình phủ lại, "$ cd ..", thu nhỏ về đúng thẻ vừa rời; thẻ đó tự đổ màu hình minh họa.
-   Toàn bộ chuyển động do WAAPI trong app.js điều khiển; CSS chỉ định nghĩa hình dạng. */
+   Vào môn: các thẻ khác lùi ra, thẻ vừa bấm nở thành toàn màn hình; hình minh họa của môn nở to
+   giữa màn hình và tự đổ màu; dòng lệnh "$ cd <môn>" được gõ ra; thanh tiến trình chạy trong lúc
+   trang tải; rồi một đường quét màu môn kéo từ trên xuống để lộ nội dung.
+   Ra hub: đường quét phủ màn hình từ trên xuống, "$ cd ..", rồi thu nhỏ về đúng thẻ vừa rời;
+   thẻ đó tự đổ màu lại. Toàn bộ chuyển động do WAAPI trong app.js điều khiển (hằng số FX);
+   CSS chỉ định nghĩa hình dạng. */
 #fx{
   position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  background:var(--mt-sub-alt);border-left:4px solid var(--c,var(--mt-main));
+  background:color-mix(in srgb,var(--c,var(--mt-main)) 7%,var(--mt-sub-alt));
+  border:2px solid var(--c,var(--mt-main));
   font-family:var(--mt-font);
 }
 #fx[hidden]{display:none}
-.fx-msg{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:0 1.5rem;text-align:center;opacity:0}
-.fx-cmd{color:var(--mt-sub);font-size:clamp(.8rem,1.6vw,1rem)}
+.fx-stage{display:flex;flex-direction:column;align-items:center;gap:1.2rem;max-width:100%;padding:0 1.5rem;text-align:center}
+.fx-art{opacity:0}
+#fx .art{
+  position:relative;inset:auto;right:auto;top:auto;bottom:auto;
+  width:min(72vw,560px);height:min(38vh,340px);filter:none;--k:.75;
+}
+#fx.still .art{--k:0}
+#fx.still .fx-art,#fx.still .fx-title{opacity:1}
+.fx-msg{display:flex;flex-direction:column;align-items:center;gap:.55rem}
+.fx-cmd{color:var(--mt-sub);font-size:clamp(.8rem,1.6vw,1rem);min-height:1.5em}
 .fx-cmd b{color:var(--c,var(--mt-main));font-weight:500}
-.fx-title{color:var(--mt-text);font-size:clamp(1.3rem,4vw,2.4rem);font-weight:500;line-height:1.25}
+.fx-title{color:var(--mt-text);font-size:clamp(1.3rem,4vw,2.4rem);font-weight:500;line-height:1.25;opacity:0}
 .fx-caret{display:inline-block;width:.55ch;height:1em;margin-left:.3ch;vertical-align:-.12em;background:var(--c,var(--mt-main));animation:blink 1s steps(1) infinite}
-.fx-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c,var(--mt-main));transform-origin:left;transform:scaleX(0)}
+.fx-track{width:min(320px,60vw);height:3px;background:color-mix(in srgb,var(--c,var(--mt-main)) 18%,transparent);border-radius:2px;overflow:hidden;opacity:0;margin-top:.4rem}
+.fx-bar{height:100%;background:var(--c,var(--mt-main));transform-origin:left;transform:scaleX(0)}
+/* Đường quét: mép dẫn đầu của lớp phủ khi nó phủ vào / rút đi */
+#fxScan{position:fixed;left:0;right:0;top:0;height:3px;z-index:301;pointer-events:none;background:var(--c,var(--mt-main))}
 
 /* ---------- 7. HỘP THOẠI, TOAST ---------- */
 dialog{

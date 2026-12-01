@@ -240,24 +240,140 @@ dialog.quiz-overlay::backdrop{
 
 .qz-pause-layer{
   position:fixed;inset:0;z-index:126;
-  background:rgba(24,25,28,.74);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  display:flex;align-items:center;justify-content:center;
-  padding:24px;cursor:pointer;
+  overflow:hidden;
+  background:rgba(20,21,24,.84);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  cursor:pointer;
 }
 .qz-pause-layer[hidden]{display:none}
+.qz-pause-scene{
+  position:relative;
+  overflow:hidden;
+  width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;
+  padding:24px;
+  user-select:none;
+}
+.qz-pause-grid{
+  position:absolute;inset:-48px;
+  background-image:radial-gradient(rgba(209,208,197,.12) 1.5px,transparent 1.5px);
+  background-size:48px 48px;
+  pointer-events:none;
+  opacity:.55;
+}
+.qz-pause-aurora{
+  position:absolute;
+  width:min(62vw,680px);height:min(62vw,680px);
+  border-radius:50%;
+  pointer-events:none;
+  opacity:.24;
+  filter:blur(48px);
+}
+.qz-au-a{
+  left:-10vw;top:-12vh;
+  background:radial-gradient(circle,rgba(226,183,20,.55),transparent 68%);
+}
+.qz-au-b{
+  right:-12vw;bottom:-14vh;
+  background:radial-gradient(circle,rgba(125,196,228,.5),transparent 68%);
+}
+.qz-fullwave{
+  position:absolute;left:0;top:50%;
+  width:100%;height:min(42vh,320px);
+  transform:translateY(-50%);
+  background:none;border:0;margin:0;border-radius:0;
+  pointer-events:none;
+  z-index:1;
+}
+.qz-floaters{
+  position:absolute;inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+.qz-fl{
+  position:absolute;
+  left:var(--x,50%);top:var(--y,50%);
+  transform:translate(-50%,-50%);
+  font-family:"JetBrains Mono","Be Vietnam Pro",monospace;
+  font-size:clamp(16px,2.2vw,28px);
+  font-weight:700;
+  color:var(--c,var(--ink));
+  opacity:.62;
+  white-space:nowrap;
+  text-shadow:0 2px 10px rgba(0,0,0,.45);
+}
+.qz-fl-big{font-size:clamp(26px,3.6vw,48px)}
+.qz-pause-orbit{
+  position:absolute;inset:50% auto auto 50%;
+  width:min(76vmin,660px);height:min(76vmin,660px);
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  z-index:1;
+}
+.qz-orbit-svg,.qz-bell-svg{
+  display:block;width:100%;height:auto;
+  background:none;border:0;margin:0;border-radius:0;
+}
+.qz-orbit-svg{position:absolute;inset:0;height:100%;overflow:visible}
+.qz-bell-svg{width:min(260px,58vw);position:relative;z-index:2;overflow:visible}
 .qz-pause-text{
+  position:relative;z-index:2;
   font-family:"Oi","Be Vietnam Pro",cursive;
-  font-size:clamp(36px,6.8vw,86px);
-  line-height:1.25;
+  font-size:clamp(40px,7vw,94px);
+  line-height:1.18;
   text-align:center;
   color:var(--main);
   transform:rotate(-3deg);
-  text-shadow:4px 5px 0 #16171a,8px 10px 0 rgba(224,112,124,.7);
+  text-shadow:4px 5px 0 #16171a,9px 11px 0 rgba(224,112,124,.72);
   user-select:none;
-  @media (prefers-reduced-motion: no-preference){
-    animation:qzPausePop .36s cubic-bezier(.34,1.56,.64,1) both;
+}
+.qz-pause-bars{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:11px;height:46px;
+}
+.qz-pbar{
+  display:block;width:12px;height:100%;
+  border-radius:999px;
+  background:var(--c,var(--main));
+  transform-origin:bottom center;
+  transform:scaleY(var(--s,.6));
+  opacity:.92;
+}
+.qz-pause-horizon{
+  position:absolute;left:0;right:0;bottom:0;
+  height:min(14vh,110px);
+  padding:0 clamp(14px,3vw,42px);
+  display:flex;align-items:flex-end;gap:clamp(6px,1.2vw,16px);
+  pointer-events:none;
+  z-index:1;
+}
+.qz-hbar{
+  flex:1;height:100%;
+  border-radius:8px 8px 0 0;
+  background:var(--c,rgba(226,183,20,.5));
+  transform-origin:bottom center;
+  transform:scaleY(var(--s,.5));
+}
+@media (prefers-reduced-motion: no-preference){
+  .qz-pause-grid{animation:qzGridDrift 12s linear infinite}
+  .qz-au-a{animation:qzAuroraFloat 10s ease-in-out infinite alternate}
+  .qz-au-b{animation:qzAuroraFloat 12s ease-in-out -4s infinite alternate-reverse}
+  .qz-fw-1{animation:qzFullWaveSlide 6.5s linear infinite}
+  .qz-fw-2{animation:qzFullWaveSlideRev 8s linear infinite}
+  .qz-fl{animation:qzFloaterBob var(--dur,8s) ease-in-out var(--d,0s) infinite alternate}
+  .qz-pause-spin-slow{animation:qzOrbitSpin 24s linear infinite}
+  .qz-pause-spin{animation:qzOrbitSpin 16s linear infinite}
+  .qz-pause-spin-rev{animation:qzOrbitSpinRev 11s linear infinite}
+  .qz-bell-trace{animation:qzBellSlide 2.6s ease-in-out infinite}
+  .qz-pause-text{
+    animation:
+      qzPausePop .36s cubic-bezier(.34,1.56,.64,1) both,
+      qzPauseFloat 3.4s ease-in-out .36s infinite;
   }
+  .qz-pbar{animation:qzBarWave 1.35s ease-in-out var(--d,0s) infinite alternate}
+  .qz-hbar{animation:qzBarWave 1.8s ease-in-out var(--d,0s) infinite alternate}
 }
 
 .qz-done{
@@ -326,5 +442,46 @@ dialog.quiz-overlay::backdrop{
 @keyframes qzPausePop{
   0%{opacity:0;transform:scale(.75) rotate(-7deg)}
   100%{opacity:1;transform:scale(1) rotate(-3deg)}
+}
+@keyframes qzPauseFloat{
+  0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}
+  50%{transform:translateY(-8px) rotate(-1.5deg) scale(1.03)}
+}
+@keyframes qzOrbitSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+@keyframes qzOrbitSpinRev{
+  from{transform:rotate(360deg)}
+  to{transform:rotate(0deg)}
+}
+@keyframes qzBellSlide{
+  0%{stroke-dashoffset:262;opacity:.45}
+  50%{opacity:1}
+  100%{stroke-dashoffset:0;opacity:.45}
+}
+@keyframes qzBarWave{
+  0%{transform:scaleY(calc(var(--s,.6) * 0.38));opacity:.65}
+  100%{transform:scaleY(var(--s,.85));opacity:1}
+}
+@keyframes qzGridDrift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(48px,48px,0)}
+}
+@keyframes qzAuroraFloat{
+  0%{transform:translate3d(0,0,0) scale(1);opacity:.2}
+  100%{transform:translate3d(6vw,5vh,0) scale(1.16);opacity:.34}
+}
+@keyframes qzFullWaveSlide{
+  from{stroke-dashoffset:1740}
+  to{stroke-dashoffset:0}
+}
+@keyframes qzFullWaveSlideRev{
+  from{stroke-dashoffset:0}
+  to{stroke-dashoffset:1720}
+}
+@keyframes qzFloaterBob{
+  0%{transform:translate(-50%,-50%) translateY(14px) rotate(-6deg) scale(.94);opacity:.44}
+  100%{transform:translate(-50%,-50%) translateY(-16px) rotate(6deg) scale(1.06);opacity:.78}
 }
 
