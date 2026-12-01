@@ -152,8 +152,10 @@ window.QZ = (() => {
         typeset(g('qzpMain'));
     }
     function toggle(f) {
-        const p = g('qzPop'), open = f === undefined ? !isOpen() : f;
+        const open = f === undefined ? !isOpen() : f;
         if (open) { init(); if (pi < 0) { pi = D.findIndex(q => !S[q.id]); if (pi < 0) pi = 0; } popRender(); }
+        const p = g('qzPop'); if (!p) return;
+        if (!open && p.contains(document.activeElement)) document.activeElement.blur();
         p.classList.toggle('open', open);
         p.setAttribute('aria-hidden', String(!open));
     }
@@ -170,7 +172,7 @@ window.QZ = (() => {
     // Popup (phím M) và thanh danh sách câu được tạo ở đây, nên tin-hieu.html không cần chứa markup quiz
     function buildDom() {
         document.body.insertAdjacentHTML('beforeend', `
-<div id="qzPop" aria-hidden="true">
+<div id="qzPop" role="dialog" aria-modal="true" aria-label="Quiz trắc nghiệm" aria-hidden="true">
   <div class="qzp-box">
     <button type="button" class="qzp-close" id="qzpClose" aria-label="Đóng quiz (Esc)">✕</button>
     <div class="qzp-rail" id="qzpRail"></div>

@@ -13,7 +13,7 @@
 
 /* ===== 1. Dữ liệu & IndexedDB ===== */
 const DB_NAME="hub-mon-hoc",STORE="subjects",REM="hub-mon-hoc-removed";
-const COLORS=["#38bdf8","#818cf8","#34d399","#06b6d4","#a78bfa","#f59e0b","#e2e8f0"];
+const COLORS=["#70b6e7","#b5a0e5","#78c192","#de9e6d","#e6939d","#c2ad61","#53c2c1"];   // xanh dương, tím, xanh lá, cam, hồng, vàng, ngọc (cùng độ sáng)
 const SANDBOX="allow-scripts allow-same-origin allow-popups allow-downloads allow-modals";
 
 let db=null,mem=new Map(),subjects=[],viewing=null,curUrl=null,editingId=null,codeId=null,replaceId=null;
@@ -166,17 +166,29 @@ function artStats(){
 
 const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats};
 const artCache={};
-function artFor(id){
+/* align: "xMaxYMid" (dính mép phải, dùng trong thẻ) hoặc "xMidYMid" (giữa, dùng cho hình lớn ở lớp chuyển cảnh) */
+function artHTML(id,align="xMaxYMid"){
   const fn=ART[id];if(!fn)return"";
-  return artCache[id]||(artCache[id]=`<div class="art" aria-hidden="true"><svg viewBox="0 0 240 180" preserveAspectRatio="xMaxYMid meet">${fn()}</svg></div>`);
+  const k=id+"|"+align;
+  return artCache[k]||(artCache[k]=`<div class="art" aria-hidden="true"><svg viewBox="0 0 240 180" preserveAspectRatio="${align} meet">${fn()}</svg></div>`);
 }
+const artFor=id=>artHTML(id);
 
 /* ===== 3. Render hub ===== */
+/* Khung thẻ: 2 path (viền mờ + nét mực) vẽ theo kích thước thật của thẻ, cập nhật khi thẻ đổi cỡ */
+const frameRO=typeof ResizeObserver!=="undefined"?new ResizeObserver(es=>es.forEach(e=>layoutFrame(e.target))):null;
+function layoutFrame(t){
+  const w=t.clientWidth,h=t.clientHeight;if(!w||!h)return;
+  const d=rr(3,3,w-6,h-6,5);                         // lùi 3px, bo 5 = bo thẻ (8) trừ phần lùi
+  t.querySelectorAll(":scope>.frame path").forEach(p=>p.setAttribute("d",d));
+}
 function render(){
   const el=$("#list");
+  if(frameRO)frameRO.disconnect();
   if(!subjects.length){el.innerHTML='<div class="empty"><h2>Chưa có môn nào</h2></div>';return}
   el.innerHTML='<div class="grid">'+subjects.map(s=>`
   <article class="tile" style="--c:${esc(s.color)}" data-id="${s.id}" data-a="open">
+    <svg class="frame" aria-hidden="true"><path class="ol"/><path class="ink" pathLength="1" style="--d:0s;--t:.95s;--e:cubic-bezier(.6,0,.3,1)"/></svg>
     ${artFor(s.id)}
     <div class="tile-body">
       <button type="button" class="tile-title-btn" data-a="open" aria-label="Mở ${esc(s.title)}">
@@ -184,16 +196,24 @@ function render(){
       </button>
     </div>
   </article>`).join("")+"</div>";
+  el.querySelectorAll(".tile").forEach(t=>{layoutFrame(t);if(frameRO)frameRO.observe(t)});
 }
 
 /* ===== 4. Chuyển cảnh =====
-   Trạng thái: fxBusy khóa các thao tác mở/đóng trong lúc đang chạy; nếu trình duyệt phát hashchange
-   (nút Back) giữa chừng thì ghi nhớ bằng pendingSync và đồng bộ lại ngay khi xong. */
-const fx=$("#fx"),fxMsg=$("#fx .fx-msg"),fxBar=$("#fx .fx-bar");
-let fxBusy=false,pendingSync=false;
+   Vào môn : thẻ khác lùi ra → thẻ vừa bấm nở thành toàn màn hình → hình minh họa lớn nở ra và đổ màu,
+             dòng lệnh "$ cd <môn>" được gõ → mở môn bên dưới, chờ trang tải → đường quét kéo từ trên xuống để lộ nội dung.
+   Ra hub  : đường quét phủ màn hình từ trên xuống → đóng môn bên dưới → thu nhỏ về đúng thẻ → thẻ tự đổ màu lại.
+   Bấm vào lớp phủ (hoặc Enter/Space/Esc) để bỏ qua phần chờ.
+   Trạng thái: fxBusy khóa các thao tác mở/đóng trong lúc chạy; nếu trình duyệt phát hashchange (nút Back)
+   giữa chừng thì ghi nhớ bằng pendingSync và đồng bộ lại ngay khi xong. */
+const FX={expand:480,cover:340,reveal:560,shrink:560,type:26,holdInk:1350};   // ms — chỉnh nhịp chuyển cảnh ở đây
+const EASE="cubic-bezier(.7,0,.2,1)",EASE_OUT="cubic-bezier(.2,.8,.2,1)",EASE_SCAN="cubic-bezier(.65,0,.35,1)";
+const fx=$("#fx"),fxStage=$("#fx .fx-stage"),fxArt=$("#fxArt"),fxCmd=$("#fxCmd"),fxTitle=$("#fxTitle"),
+      fxTrack=$("#fx .fx-track"),fxBar=$("#fx .fx-bar"),fxScan=$("#fxScan");
+const fxParts=[fx,fxStage,fxArt,fxTitle,fxTrack,fxBar,fxScan];
+let fxBusy=false,pendingSync=false,fxToken=0,fxSkip=null;
 const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const EASE="cubic-bezier(.7,0,.2,1)";
 
 /* Chạy 1 animation, luôn có lối thoát nếu tab bị ẩn làm animation đứng */
 function play(el,kf,opt){
@@ -203,17 +223,41 @@ function play(el,kf,opt){
 const fullBox=()=>({top:"0px",left:"0px",width:document.documentElement.clientWidth+"px",height:innerHeight+"px",borderRadius:"0px"});
 const boxOf=r=>({top:r.top+"px",left:r.left+"px",width:r.width+"px",height:r.height+"px",borderRadius:"8px"});
 
-function fxShow(color,cmd,title){
-  [fx,fxMsg,fxBar].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
-  fx.style.setProperty("--c",color);
-  $("#fxCmd").textContent=cmd;
-  $("#fxTitle").textContent=title;
+function armSkip(){return new Promise(r=>{fxSkip=r})}
+fx.addEventListener("click",()=>{if(fxSkip)fxSkip()});
+addEventListener("keydown",e=>{if(fxBusy&&fxSkip&&(e.key==="Enter"||e.key===" "||e.key==="Escape"))fxSkip()});
+
+/* Gõ chữ từng ký tự (dừng nếu lượt chuyển cảnh đã đổi) */
+function typeText(el,text,ms,tok){
+  return new Promise(res=>{
+    let i=0;el.textContent="";
+    const tick=()=>{
+      if(tok!==fxToken){res();return}
+      el.textContent=text.slice(0,++i);
+      if(i>=text.length)res();else setTimeout(tick,ms);
+    };
+    tick();
+  });
+}
+
+/* still=true: hiện sẵn đủ nội dung, hình đã đầy màu (dùng cho lượt ra hub) */
+function fxShow({color,cmd,title,art,still}){
+  fxToken++;
+  fxParts.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+  fx.style.setProperty("--c",color);fxScan.style.setProperty("--c",color);
+  fx.classList.toggle("still",!!still);fx.classList.toggle("inked",!!still);
+  fxArt.innerHTML=art||"";
+  fxCmd.textContent=still?cmd:"";
+  fxTitle.textContent=title;
   fx.hidden=false;
 }
-function fxDone(){
-  [fx,fxMsg,fxBar].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
-  fx.hidden=true;
-  fxBusy=false;
+function fxDone(keepPick){
+  fxToken++;
+  fxParts.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+  fx.hidden=true;fxScan.hidden=true;fx.classList.remove("inked","still");
+  const g=$(".grid");if(g)g.classList.remove("focus");
+  if(!keepPick)document.querySelectorAll(".tile.pick").forEach(t=>t.classList.remove("pick"));
+  fxSkip=null;fxBusy=false;
   if(pendingSync){pendingSync=false;syncHash()}
 }
 function frameReady(max){
@@ -225,43 +269,85 @@ function frameReady(max){
     setTimeout(fin,max);
   });
 }
-const msgIn=()=>fxMsg.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:220,fill:"forwards"});
 
-/* Vào môn: thẻ nở ra toàn màn hình → mở môn bên dưới → chờ trang tải → mờ đi */
+/* Đường quét phủ vào: mép dưới của lớp phủ đi từ trên xuống, kéo theo đường kẻ màu môn */
+async function coverIn(){
+  const H=innerHeight,o={duration:FX.cover,easing:EASE_SCAN,fill:"forwards"};
+  fxScan.hidden=false;
+  const a=fx.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}],o);
+  fxScan.animate([{transform:"translateY(0)"},{transform:`translateY(${H-3}px)`}],o);
+  await Promise.race([a.finished.catch(()=>{}),wait(FX.cover+300)]);
+  fxScan.hidden=true;
+}
+/* Đường quét rút đi: mép trên của lớp phủ đi từ trên xuống, để lộ nội dung phía sau */
+async function scanOut(){
+  const H=innerHeight,o={duration:FX.reveal,easing:EASE_SCAN,fill:"forwards"};
+  fxScan.hidden=false;
+  const a=fx.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(100% 0 0 0)"}],o);
+  fxScan.animate([{transform:"translateY(0)"},{transform:`translateY(${H}px)`}],o);
+  await Promise.race([a.finished.catch(()=>{}),wait(FX.reveal+300)]);
+}
+
+/* Vào môn */
 async function enterSubject(id,rect,was){
   const s=get(id);
   fxBusy=true;
+  const skipP=armSkip();
   try{
-    fxShow(s.color,"cd "+id,s.title);
-    if(was)       await play(fx,[{opacity:0},{opacity:1}],{duration:160,fill:"forwards"});   // chuyển môn: phủ nhanh
-    else if(rect) await play(fx,[boxOf(rect),fullBox()],{duration:420,easing:EASE});          // từ thẻ: nở ra
-    msgIn();
-    doOpen(id);
-    fxBar.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:900,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
-    await Promise.all([frameReady(1600),wait(260)]);
-    await play(fx,[{opacity:1},{opacity:0}],{duration:280,easing:"ease-out",fill:"forwards"});
+    const grid=$(".grid"),tile=rect&&document.querySelector(`.tile[data-id="${id}"]`);
+    if(rect&&grid)grid.classList.add("focus");
+    if(tile)tile.classList.add("pick");
+    fxShow({color:s.color,cmd:"cd "+id,title:s.title,art:artHTML(id,"xMidYMid")});
+    const tok=fxToken,t0=performance.now();
+
+    const expandP=was?coverIn():rect?play(fx,[boxOf(rect),fullBox()],{duration:FX.expand,easing:EASE}):Promise.resolve();
+    // phần "mở màn": hình lớn nở ra + đổ màu, gõ lệnh, hiện tên, chạy thanh tiến trình
+    const intro=(async()=>{
+      await wait(was?FX.cover*.5:rect?FX.expand*.4:0);
+      if(tok!==fxToken)return;
+      fxArt.animate([{opacity:0,transform:"scale(.82)"},{opacity:1,transform:"none"}],{duration:480,easing:EASE_OUT,fill:"forwards"});
+      fx.classList.add("inked");
+      await wait(160);
+      await typeText(fxCmd,"cd "+id,FX.type,tok);
+      if(tok!==fxToken)return;
+      fxTitle.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:280,easing:EASE_OUT,fill:"forwards"});
+      fxTrack.animate([{opacity:0},{opacity:1}],{duration:200,fill:"forwards"});
+      fxBar.animate([{transform:"scaleX(0)"},{transform:"scaleX(.9)"}],{duration:1100,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
+    })();
+
+    await expandP;
+    doOpen(id);                                         // mở môn bên dưới lớp phủ
+    const loaded=frameReady(1800);
+    const minShow=Math.max(0,FX.holdInk-(performance.now()-t0));
+    await Promise.race([skipP,Promise.all([intro,loaded,wait(minShow)])]);
+
+    fxBar.animate([{transform:getComputedStyle(fxBar).transform},{transform:"scaleX(1)"}],{duration:150,fill:"forwards"});
+    await Promise.race([wait(170),skipP]);
+    await scanOut();
   }finally{fxDone()}
 }
 
-/* Ra hub: phủ màn hình → đóng môn bên dưới → thu nhỏ về đúng thẻ → thẻ tự đổ màu hình minh họa */
+/* Ra hub */
 async function leaveSubject(){
   const id=viewing,s=get(id);
   fxBusy=true;
+  const skipP=armSkip();
   try{
-    fxShow(s?s.color:"#e2b714","cd ..","Danh sách môn");
-    fxMsg.animate([{opacity:0},{opacity:1}],{duration:160,fill:"forwards"});
-    await play(fx,[{opacity:0},{opacity:1}],{duration:200,easing:"ease-out",fill:"forwards"});
-    await wait(120);
+    fxShow({color:s?s.color:"#e2b714",cmd:"cd ..",title:"Danh sách môn",art:s?artHTML(id,"xMidYMid"):"",still:true});
+    await coverIn();
     doClose();
-    await wait(40);                                   // chờ hub dựng xong để đo vị trí thẻ
-    const tile=document.querySelector(`.tile[data-id="${id}"]`),r=tile&&tile.getBoundingClientRect();
-    fxMsg.animate([{opacity:1},{opacity:0}],{duration:140,fill:"forwards"});
+    await wait(60);                                      // chờ hub dựng xong để đo vị trí thẻ
+    const grid=$(".grid"),tile=document.querySelector(`.tile[data-id="${id}"]`),r=tile&&tile.getBoundingClientRect();
+    if(tile&&grid){grid.classList.add("focus");tile.classList.add("pick")}
+    await Promise.race([wait(260),skipP]);
+    fxStage.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.92)"}],{duration:200,easing:"ease-in",fill:"forwards"});
     if(r&&r.width){
-      setTimeout(()=>tile.classList.add("play"),280);
-      setTimeout(()=>tile.classList.remove("play"),2500);
-      await play(fx,[{...fullBox(),opacity:1},{...boxOf(r),opacity:1,offset:.8},{...boxOf(r),opacity:0}],{duration:520,easing:EASE,fill:"forwards"});
+      setTimeout(()=>{if(grid)grid.classList.remove("focus")},FX.shrink*.55);
+      setTimeout(()=>tile.classList.add("play"),FX.shrink*.6);
+      setTimeout(()=>tile.classList.remove("play","pick"),FX.shrink*.6+2800);
+      await play(fx,[{...fullBox(),opacity:1},{...boxOf(r),opacity:1,offset:.8},{...boxOf(r),opacity:0}],{duration:FX.shrink,easing:EASE,fill:"forwards"});
     }else await play(fx,[{opacity:1},{opacity:0}],{duration:260,fill:"forwards"});
-  }finally{fxDone()}
+  }finally{fxDone(true)}
 }
 
 /* ===== 5. Viewer & chuyển môn ===== */
@@ -271,11 +357,145 @@ function setMenu(on){$("#hmenu").classList.toggle("on",on);$("#hm").setAttribute
 
 function mountFrame(url){
   const old=$("#frame");if(old)old.remove();
+  stopWatch(true);
   const f=document.createElement("iframe");
   f.id="frame";f.title="Nội dung môn học";
   f.setAttribute("sandbox",SANDBOX);
+  f.addEventListener("load",()=>watchFrame(f));   // mỗi lần trang con tải/chuyển trang thì gắn lại bộ theo dõi popup
   f.src=url;
   $("#viewer").appendChild(f);
+}
+
+/* ===== Nút chuyển môn tránh popup của trang con =====
+   Nút nằm ở trang ngoài nên luôn đè lên mọi thứ trong iframe, kể cả popup của trang con.
+   Giải pháp: theo dõi trang con (cùng origin nên đọc được) và làm mờ nút (.is-covered) khi popup phủ lên nút.
+   Phát hiện, lấy mẫu 9 điểm trải khắp hình chữ nhật của nút (popup chỉ chạm mép nút cũng bị bắt):
+   1) <dialog open>, [popover] đang mở, hoặc aria-modal="true" đang hiện;
+   2) phần tử trên cùng tại các điểm đó nằm trong một khối fixed/absolute đang hiện, chiếm >= 25% màn hình.
+      Khối như vậy có sẵn từ lúc trang tải đến khi người dùng tương tác lần đầu trong trang con
+      được coi là khung ứng dụng và bỏ qua; riêng khối có id/class kiểu modal|popup|overlay|dialog|lightbox|backdrop|lab
+      thì vẫn tính là popup (popup chào mừng hiện sẵn lúc tải);
+   3) cờ thủ công: trang con đặt data-hub-hide-vbar lên <html>/<body>;
+   4) tin nhắn: trang con gửi parent.postMessage({hubVbar:"hide"},"*") khi mở popup và {hubVbar:"show"} khi đóng
+      (dùng được cả khi khác origin / mở bằng file://, nơi không đọc được trang con).
+   Gỡ lỗi: gõ hubVbarDebug=true trong Console của trang hub, mở popup, xem dòng "[vbar]" cho biết phần tử nào bị bắt.
+
+   NÉ NÚT BẤM CỦA TRANG CON: nếu vị trí mặc định (--vbar-right) đè lên nút bấm, link, ô nhập hoặc chữ của trang con
+   (vd. thanh công cụ ở góc), nút tự trượt sang TRÁI tới khoảng trống gần nhất trên cùng hàng với nút
+   (bước VBAR_STEP px); không có chỗ trống bên trái thì thử bên phải; không có chỗ nào thì làm mờ như khi có popup.
+   Tắt tính năng này: VBAR_DODGE=false. */
+const VBAR_DODGE=true,VBAR_STEP=24;
+const VBAR_BASE=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vbar-right"))||88;
+const INTERACTIVE='a[href],button,input,select,textarea,summary,label,[role="button"],[role="tab"],[role="link"],[role="menuitem"],[role="checkbox"],[role="switch"],[role="slider"],[contenteditable="true"],[tabindex]:not([tabindex="-1"]),[onclick]';
+function setVbarRight(px){
+  const root=document.documentElement;
+  if(px==null||Math.abs(px-VBAR_BASE)<.5)root.style.removeProperty("--vbar-right");
+  else root.style.setProperty("--vbar-right",px+"px");
+}
+let vbWatch=null,vbDom=false,vbMsg=false,vbKick=null;
+window.addEventListener("resize",()=>{if(vbKick)vbKick()});
+function applyCover(){const c=vbDom||vbMsg;$("#vBar").classList.toggle("is-covered",c);if(c)setMenu(false)}
+function stopWatch(resetMsg=true){
+  if(vbWatch){vbWatch.stop();vbWatch=null}
+  vbDom=false;if(resetMsg)vbMsg=false;
+  setVbarRight(null);
+  applyCover();
+}
+window.addEventListener("message",e=>{
+  const f=$("#frame");if(!f||e.source!==f.contentWindow)return;
+  const m=e.data;if(!m||typeof m!=="object"||!("hubVbar" in m))return;
+  vbMsg=m.hubVbar==="hide"||m.hubVbar===true;applyCover();
+});
+const POPUP_NAME=/modal|popup|pop-up|overlay|dialog|lightbox|backdrop|\blab/i;
+function watchFrame(f){
+  stopWatch(false);
+  let d;try{d=f.contentDocument}catch(e){return}
+  if(!d||!d.documentElement)return;
+  const win=d.defaultView,shell=new WeakSet();
+  let learning=true;
+  const dbg=(...a)=>{if(window.hubVbarDebug)console.log("[vbar]",...a)};
+  const showing=el=>{
+    const r=el.getBoundingClientRect();if(r.width<8||r.height<8)return false;
+    const cs=win.getComputedStyle(el);return cs.visibility!=="hidden"&&cs.display!=="none"&&+cs.opacity>.05;
+  };
+  const nameOf=el=>(el.id||"")+" "+(typeof el.className==="string"?el.className:"");
+  const covered=()=>{
+    const root=d.documentElement,body=d.body;
+    if(root.hasAttribute("data-hub-hide-vbar")||(body&&body.hasAttribute("data-hub-hide-vbar"))){dbg("cờ thủ công");return true}
+    const W=root.clientWidth||1,H=root.clientHeight||1;
+    for(const el of d.querySelectorAll('dialog[open],[aria-modal="true"],[popover]')){
+      if(!showing(el))continue;
+      let top=false;try{top=el.matches(":modal,:popover-open")}catch(e){}
+      const r=el.getBoundingClientRect();
+      if(top||(!el.hasAttribute("popover")&&r.width*r.height>=.2*W*H)){dbg("hộp thoại",el);return true}
+    }
+    const fr=f.getBoundingClientRect(),b=$("#hm").getBoundingClientRect();
+    if(!fr.width)return false;
+    const seen=new Set();
+    for(const ax of [.1,.5,.9])for(const ay of [.1,.5,.9]){
+      let el=d.elementFromPoint(b.left+b.width*ax-fr.left,b.top+b.height*ay-fr.top);
+      for(;el&&el!==body&&el!==root;el=el.parentElement){
+        if(seen.has(el))continue;seen.add(el);
+        const cs=win.getComputedStyle(el);
+        if(cs.position!=="fixed"&&cs.position!=="absolute")continue;
+        if(!showing(el))continue;
+        const r=el.getBoundingClientRect();
+        if(r.width*r.height<.25*W*H)continue;
+        if(shell.has(el))continue;
+        if(learning&&!POPUP_NAME.test(nameOf(el))){shell.add(el);continue}   // khung ứng dụng: ghi nhớ, bỏ qua
+        dbg("popup",el);return true;
+      }
+    }
+    return false;
+  };
+  /* Né nút bấm / chữ của trang con */
+  const blockedAt=(x,y)=>{
+    const el=d.elementFromPoint(x,y);
+    if(!el||el===d.documentElement||el===d.body)return false;
+    if(el.closest(INTERACTIVE))return true;
+    for(const n of el.childNodes){                         // chữ trực tiếp của phần tử: so với hình chữ nhật của từng dòng chữ
+      if(n.nodeType!==3||!n.nodeValue.trim())continue;
+      const rg=d.createRange();rg.selectNodeContents(n);
+      for(const r of rg.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-2&&y<=r.bottom+2)return true;
+    }
+    return false;
+  };
+  const place=()=>{
+    const fr=f.getBoundingClientRect(),b=$("#hm").getBoundingClientRect();
+    if(!fr.width||!b.width)return VBAR_BASE;
+    const docW=document.documentElement.clientWidth,pad=5;
+    const free=right=>{
+      const L=docW-right-b.width;
+      for(let i=0;i<5;i++)for(let j=0;j<5;j++)
+        if(blockedAt(L-pad+(b.width+2*pad)*i/4-fr.left,b.top-pad+(b.height+2*pad)*j/4-fr.top))return false;
+      return true;
+    };
+    const cands=[];
+    for(let r=VBAR_BASE;r<=docW-b.width-8;r+=VBAR_STEP)cands.push(r);       // mặc định rồi lần lượt sang trái
+    for(let r=VBAR_BASE-VBAR_STEP;r>=8;r-=VBAR_STEP)cands.push(r);          // hết chỗ bên trái thì thử bên phải
+    for(const r of cands)if(free(r)){dbg("vị trí nút",r);return r}
+    return null;
+  };
+  let timer=0;
+  const update=()=>{
+    timer=0;
+    vbDom=covered();
+    if(!vbDom&&VBAR_DODGE){const r=place();if(r===null)vbDom=true;else setVbarRight(r)}
+    applyCover();
+  };
+  const kick=()=>{if(!timer)timer=setTimeout(update,100)};
+  vbKick=kick;
+  // lần tương tác đầu tiên trong trang con: chốt danh sách "khung ứng dụng", từ đó khối mới xuất hiện là popup
+  const endLearning=()=>{if(!learning)return;covered();learning=false};
+  const evs=["pointerdown","keydown","touchstart"];
+  evs.forEach(t=>d.addEventListener(t,endLearning,true));
+  const mo=new MutationObserver(kick);
+  mo.observe(d.documentElement,{subtree:true,childList:true,attributes:true});
+  d.addEventListener("transitionend",kick,true);d.addEventListener("animationend",kick,true);
+  d.addEventListener("scroll",kick,true);                                  // cuộn trang làm nội dung trượt qua dưới nút
+  const iv=setInterval(()=>{if(!f.isConnected)stopWatch();else kick()},400);   // dự phòng cho popup đổi bằng CSS thuần
+  vbWatch={stop(){mo.disconnect();clearInterval(iv);clearTimeout(timer);vbKick=null;try{evs.forEach(t=>d.removeEventListener(t,endLearning,true))}catch(e){}}};
+  kick();
 }
 function renderSwitch(){
   const others=subjects.filter(s=>s.id!==viewing);
@@ -310,6 +530,7 @@ function doOpen(id){
 }
 function doClose(){
   setMenu(false);
+  stopWatch();
   document.body.classList.remove("viewing");
   const f=$("#frame");if(f)f.remove();
   freeUrl(curUrl);curUrl=null;
