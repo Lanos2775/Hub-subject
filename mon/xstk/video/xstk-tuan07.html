@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 07: Kỳ vọng, Phương sai, Liên tục &amp; CLT</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#dec054}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#dec05418}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#82c49c;background:#82c49c22}.qo.no{opacity:1;border-color:#d47d7d;background:#d47d7d22}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#82c49c}.qe .r{color:#d47d7d}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#e7ce70}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="ba" class="on" title="Bật/tắt giọng đọc (A)"></button>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const bk=v=>{v=cl(v);const s=1.45;return 1+(s+1)*Math.pow(v-1,3)+s*Math.pow(v-1,2)};
+const sg=(t,a,b)=>sm((t-a)/Math.max(.001,b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+
+// Bảng màu mực phác tay pastel lì — dịu mắt, hoàn toàn không phát sáng
+const col={
+  fg:'#dcdde2',dim:'#989ba5',axis:'#5c606a',card:'#35373d',card2:'#26272b',
+  y:'#dec054',b:'#7ea9cf',g:'#82c49c',r:'#d47d7d',o:'#d9966f',p:'#ac9bc9'
+};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function mkRng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+function T(s,x,y,z,c,a,o){
+  if(o!==undefined&&o<=.002)return;
+  al(o);X.fillStyle=c||col.fg;
+  X.font=`${z>=32?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;
+  X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y);
+}
+function L(a,b,c,d,k,w,o,ds){if(o!==undefined&&o<=.002)return;al(o);X.strokeStyle=k;X.lineWidth=w||2;X.lineCap='round';X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){if((o!==undefined&&o<=.002)||w<=0||h<=0)return;al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){if((o!==undefined&&o<=.002)||r<=0)return;al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,75,50,33,col.y);
+
+// ---- Nét bút phác tay ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.15,y+Math.cos(x*.08-y*.04)*1.15];
+const cir=(x,y,r,n=42)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const ell=(x,y,rx,ry,n=44)=>Array.from({length:n+1},(_,i)=>[x+rx*Math.cos(i/n*6.2832),y+ry*Math.sin(i/n*6.2832)]);
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0||(o!==undefined&&o<=.002)||P.length<2)return;
+  al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    const q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/Math.max(1e-6,Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  p=cl(p);if(p<=0)return;
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.88){const px=mx(x1,x2,p),py=mx(y1,y2,p),a=Math.atan2(y2-y1,x2-x1);ink([[px-13*Math.cos(a-.48),py-13*Math.sin(a-.48)],[px,py],[px-13*Math.cos(a+.48),py-13*Math.sin(a+.48)]],1,k,w,o)}
+}
+// Gạch chân, khoanh tròn, con trỏ bút & mũi tên dẫn mắt
+function uline(x,y,w,p,c=col.y,o=1){if(p>0)ink([[x,y],[x+w*.5,y+2.5],[x+w,y-1]],p,c,3,o)}
+function cirMark(x,y,rx,ry,p,c=col.y,o=1){if(p>0)ink(ell(x,y,rx,ry),p,c,2.5,o)}
+function ptr(x,y,dir='right',c=col.y,o=1,t=0){
+  if(o<=.02)return;
+  const bob=Math.sin(t*4.5)*4.5;
+  X.save();X.translate(x,y);
+  const ang=dir==='down'?Math.PI/2:dir==='up'?-Math.PI/2:dir==='left'?Math.PI:0;
+  X.rotate(ang);X.translate(bob,0);
+  ink([[-22,0],[6,0]],1,c,2.8,o);ink([[-5,-8],[6,0],[-5,8]],1,c,2.8,o);
+  X.restore();
+}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,4.2);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,4.2)}
+function area(fn,x0,x1,a,b,tx,ty,y0,fc,sc,o=1,p=1){
+  p=cl(p);if(o<=.002)return;
+  const end=mx(a,b,p);
+  if(end>a){
+    X.save();al(o*.24);X.fillStyle=fc;X.beginPath();X.moveTo(tx(a),y0);
+    for(let i=0;i<=60;i++){const x=mx(a,end,i/60);X.lineTo(tx(x),ty(fn(x)))}
+    X.lineTo(tx(end),y0);X.closePath();X.fill();X.restore();
+  }
+  const P=[];for(let i=0;i<=90;i++){const x=mx(x0,x1,i/90);P.push([tx(x),ty(fn(x))])}
+  ink(P,1,sc,3,o);
+}
+const axs=(ox,oy,w,h,p=1)=>{ar(ox,oy,ox+w,oy,col.axis,2.5,cl(p*1.5));ar(ox,oy,ox,oy-h,col.axis,2.5,cl(p*1.5))};
+const PIP={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
+function die(x,y,s,v,o,c){RR(x-s,y-s,2*s,2*s,s*.28,col.card,o);ink([[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s],[x-s,y-s]],1,c||col.fg,2.2,o);PIP[v].forEach(p=>D(x+p[0]*s*.5,y+p[1]*s*.5,s*.13,c||col.fg,o))}
+function coin(x,y,r,lbl,c,o=1){D(x,y,r,col.card,o);ink(cir(x,y,r),1,c,2.5,o);T(lbl,x,y,r*.8,c,'center',o)}
+
+// ---- Toán học ----
+const norm=(x,m=0,s=1)=>Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function lgam(z){
+  const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];
+  let x=z,y=z,tmp=x+5.5;tmp-=(x+.5)*Math.log(tmp);let ser=1.000000000190015;
+  for(let j=0;j<6;j++)ser+=c[j]/(++y);
+  return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+const chiP=(x,k)=>x<=0?0:Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.log(2)-lgam(k/2));
+const tP=(x,v)=>Math.exp(lgam((v+1)/2)-lgam(v/2)-.5*Math.log(v*Math.PI))*Math.pow(1+x*x/v,-(v+1)/2);
+function binP(n,p,k){
+  let s=0;for(let i=1;i<=n;i++)s+=Math.log(i);
+  for(let i=1;i<=k;i++)s-=Math.log(i);
+  for(let i=1;i<=n-k;i++)s-=Math.log(i);
+  return Math.exp(s+k*Math.log(p)+(n-k)*Math.log(1-p));
+}
+
+// ---- Dữ liệu tiền tính ----
+const PROD=(()=>{const r=mkRng(71),a=[];let s=0;for(let n=1;n<=120;n++){const u=r(),v=u<.04?0:u<.36?1:2;s+=v;a.push([v,s/n])}return a})();
+const BOX10=(()=>{const r=mkRng(72),vs=[0,0,1,1,1,2,3,3,4,4],a=[];let s=0;for(let n=1;n<=100;n++){const v=vs[(r()*10)|0];s+=v;a.push([v,s,s/n])}return a})();
+const ROUL=(()=>{const r=mkRng(73),ps=[];for(let k=0;k<10;k++){const a=[0];let y=0;for(let i=1;i<=120;i++){y+=r()<18/38?1:-1;a.push(y)}ps.push(a)}return ps})();
+const CLTS=(()=>{const r=mkRng(74),ns=[1,2,5,15,35];return ns.map(n=>{const b=Array(30).fill(0);for(let rep=0;rep<2400;rep++){let s=0;for(let j=0;j<n;j++)s+=-Math.log(Math.max(1e-9,r()));const z=(s/n-1)*Math.sqrt(n),bi=Math.floor((z+3)/6*30);if(bi>=0&&bi<30)b[bi]++}return b.map(v=>v/(2400*.2))})})();
+const BIN100=Array.from({length:31},(_,i)=>[35+i,binP(100,.5,35+i)]);
+
+// ---- Builder nhịp vừa phải (1.1s - 1.6s mượt mà theo câu nói) ----
+const SC=(ti,s,f)=>{
+  const n=s.join(' ').length;let D=Math.max(18,Math.ceil(n/11)+3);
+  let c=0;let A=s.map(x=>{const a=D*c/n;c+=x.length+1;return a});
+  return{t:ti,d:D,s,sync:(starts,dur)=>{A=starts;D=dur},f:(t)=>{
+    // sn(i, sec): khởi động mượt trong ~1.25s theo hàm smoothstep, không giật cục
+    const sn=(i,sec=1.25)=>sm((t-(A[i]||0))/sec);
+    const spn=(i,sec=1.15)=>bk(cl((t-(A[i]||0))/sec));
+    const at=i=>t>=A[i]&&(i+1>=A.length||t<A[i+1]);
+    const ph=(i,a,b)=>{const e=i+1<A.length?A[i+1]:D,l=e-A[i];return sm((t-(A[i]+a*l))/Math.max(.001,(b-a)*l))};
+    f(t,{sn,spn,at,ph,A,D});
+  }};
+};
+const Q=(ti,q,o,a,e)=>({t:ti,d:3.5,qz:{q,o,a,e},s:['Dừng một nhịp nhé — chọn nhanh đáp án để kiểm tra xem bạn đã nắm chắc phần vừa rồi chưa.'],f:t=>{hd('Kiểm tra nhanh');const p=1+.04*Math.sin(t*3.5);X.save();X.translate(640,340);X.scale(p,p);ink(cir(0,0,104),sm(t/1.1),col.y,3.5);T('?',0,4,116,col.y,'center',sm(t/1.0));X.restore()}});
+
+const sc=[
+// 1. TÁC DỤNG & BỨC TRANH LỚN TUẦN 07
+SC('1. Tuần 07 để làm gì?',
+[
+  'Trước khi vào công thức, hãy hỏi: học Tuần bảy để làm gì ngoài đời thực? Mọi dự báo từ định giá bảo hiểm, kiểm soát rủi ro đầu tư tới kiểm định chất lượng nhà máy đều xoay quanh tuần này.',
+  'Thay vì nhìn hàng nghìn con số rối mắt, Kỳ vọng cho ta giá trị trung bình dài hạn, còn Phương sai cảnh báo mức dao động may rủi quanh tâm đó.',
+  'Từ các mẫu lặp độc lập, Luật căn n và Chebyshev cho phép tính chuẩn cỡ mẫu cần khảo sát để sai số không vượt mức cho phép.',
+  'Và sang nửa sau, biến liên tục cùng Định lý Giới hạn Trung tâm sẽ là động cơ chạy toàn bộ phần suy diễn thống kê và kiểm định giả thuyết ở nửa cuối môn học!'
+],
+(t,m)=>{
+  hd('Tuần 07 để làm gì?');
+  // 4 icon phác tay đời thực: cân bảo hiểm, đồ thị rủi ro, kính lúp mẫu, hình chuông CLT
+  const items=[
+    [220,255,'E[X]','Định giá · Trung bình',col.y,1],
+    [500,255,'Var(X)','Rủi ro · Độ ổn định',col.r,1],
+    [780,255,'√n · Cheb','Cỡ mẫu khảo sát',col.b,2],
+    [1060,255,'f(x) · CLT','Suy diễn Tuần 9–15',col.g,3]
+  ];
+  // 1: Balancing shield/coin
+  const p0=m.sn(0,1.2);
+  ink([[145,270],[295,270]],p0,col.y,3.5);
+  X.fillStyle=col.y;al(p0);X.beginPath();X.moveTo(220,272);X.lineTo(208,296);X.lineTo(232,296);X.closePath();X.fill();
+  coin(175,246,20,'$',col.g,p0);coin(265,246,20,'₫',col.y,p0);
+
+  // 2: Risk jagged wave
+  ink([[425,295],[455,220],[485,290],[515,215],[545,288],[575,235]],m.sn(1,1.3),col.r,3);
+
+  // 3: Magnifier over sample dots
+  const p2=m.sn(2,1.3);
+  ink(cir(765,248,38),p2,col.b,3);ink([[793,275],[822,302]],p2,col.b,4);
+  for(let k=0;k<5;k++)D(746+k*9,248+Math.sin(k*2)*9,3.5,col.y,p2);
+
+  // 4: Bell wave
+  const bp=[];for(let i=-28;i<=28;i++){const z=i/10;bp.push([1060+z*34,288-norm(z)*205])}
+  ink(bp,m.sn(3,1.3),col.g,3);
+
+  items.forEach(([x,y,tt,sub,c,si],i)=>{
+    const op=cl(m.sn(Math.max(0,si-1),1.2)+.35);
+    T(tt,x,348,22,c,'center',op);T(sub,x,384,15,col.dim,'center',op);
+    if(m.at(si)){cirMark(x,y+12,92,65,1,c,.85);ptr(x,415,'up',c,1,t)}
+    if(i<3)ar(x+96,260,x+184,260,col.axis,2.2,m.sn(si,1.1));
+  });
+}),
+
+// 2. KỲ VỌNG E[X]: CÔNG THỨC, BẬP BÊNH & VÍ DỤ 1 (2 SẢN PHẨM)
+SC('2. E[X]: Công thức & Ví dụ 1',
+[
+  'Công thức Kỳ vọng rất dễ nhớ: lấy từng giá trị x nhân với xác suất tương ứng p x, rồi cộng toàn bộ lại. Về bản chất, đó là trung bình có trọng số.',
+  'Áp dụng ngay Ví dụ một: kiểm tra một cặp hai sản phẩm độc lập có tỉ lệ đạt tám mươi phần trăm. Số sản phẩm tốt có thể bằng không với xác suất bốn phần trăm, bằng một với ba mươi hai phần trăm, hoặc bằng hai với sáu mươi bốn phần trăm.',
+  'Nếu đặt ba quả cân nặng tương ứng lên thanh đòn đặt điểm tựa ở giữa tại một, khối hai nặng hơn hẳn nên thanh đổ ngay sang phải!',
+  'Trượt điểm tựa tới một phẩy sáu, thanh đòn bỗng cân bằng ngang phăng! Phép tính tay cho kết quả khớp từng số: không nhân bốn phần trăm cộng một nhân không phẩy ba hai cộng hai nhân không phẩy sáu bốn, đúng một phẩy sáu.',
+  'Ngoài thực tế, đây chính là số tiền hoàn vốn hay số lỗi trung bình một công ty tính để định giá bảo hành cho hàng vạn sản phẩm nối tiếp nhau.'
+],
+(t,m)=>{
+  hd('Kỳ vọng E[X] — Trọng tâm & Ví dụ 1');
+  T('E[X] = Σ x · p(x)',85,126,26,col.fg,'left',m.sn(0,1.2));
+  if(m.at(0)){uline(85,150,220,m.sn(0,1.2),col.y);ptr(325,126,'left',col.y,1,t)}
+
+  // Seesaw left with gentle damped swing
+  const x0=105,dx=170,yBar=350,gx=v=>x0+v*dx;
+  const moveFul=m.sn(3,1.5);
+  const ful=mx(gx(1),gx(1.6),moveFul);
+  const wobSw=Math.sin(t*3.2)*Math.exp(-Math.max(0,t-m.A[3])*.6)*.04;
+  const tilt=mx(0,1,m.sn(2,1.2))*(1-moveFul)*.16 + (moveFul>0?wobSw*(1-moveFul):0);
+  X.save();X.translate(ful,yBar);X.rotate(tilt);
+  ink([[gx(-.1)-ful,0],[gx(2.1)-ful,0]],m.sn(1,1.1),col.fg,5);
+  [[0,20,col.r,'0'],[1,34,col.b,'1'],[2,48,col.y,'2']].forEach(([v,r,c,lb],k)=>{
+    const dr=cl(m.spn(2,1.1+k*.15)),px=gx(v)-ful;
+    if(dr>0){const py=mx(-95,-r-4,dr);D(px,py,r,c,cl(dr));T(lb,px,py,16,'#2c2d31','center',cl(dr))}
+  });
+  X.restore();
+  al(m.sn(2,1.1));X.fillStyle=col.y;X.beginPath();X.moveTo(ful,yBar+4);X.lineTo(ful-14,yBar+32);X.lineTo(ful+14,yBar+32);X.closePath();X.fill();
+  T('1,6',ful,yBar+54,21,col.y,'center',m.sn(3,1.2));
+  if(m.at(3))ptr(ful,yBar+78,'up',col.y,1,t);
+
+  // Right clean worked steps
+  T('Ví dụ 1: p(0)=0,04  p(1)=0,32  p(2)=0,64',635,126,18,col.b,'left',m.sn(1,1.2));
+  const pS=m.sn(3,1.3);
+  if(pS>0){
+    T('E[X] = 0(0,04) + 1(0,32) + 2(0,64)',635,188,21,col.fg,'left',pS);
+    T('     = 0 + 0,32 + 1,28 = 1,60',635,238,23,col.y,'left',m.sn(3,1.4));
+    uline(880,260,90,m.sn(3,1.5),col.y);
+    if(m.at(3))ptr(992,238,'left',col.y,1,t);
+  }
+  const ox=655,oy=520,w=525,h=180;
+  if(m.sn(4,1.1)>0){
+    axs(ox,oy,w,h,m.sn(4,1.1));
+    const y16=oy-(1.6/2.2)*h;
+    L(ox,y16,ox+w,y16,col.y,2,1,[6,6]);T('1,6',ox-12,y16,16,col.y,'right',1);
+    const kRun=cl((t-m.A[4])/Math.max(1.2,m.D-m.A[4]-1));
+    ink(PROD.map(([,mn],i)=>[ox+(i/120)*w,oy-(mn/2.2)*h]),kRun,col.g,3);
+  }
+}),
+
+// 3. NHIỀU VÍ DỤ CHO KỲ VỌNG: BẢO HIỂM, CHI PHÍ (VD2) & BẪY CHIA BÁNH (BT1)
+SC('3. Cách dùng E[X]: Bảo hiểm, Chi phí & Chia bánh',
+[
+  'Hãy xem hai ví dụ thực tế để nắm cách dùng công thức Kỳ vọng! Ví dụ đầu về gói bảo hành máy tính: chín mươi tám phần trăm máy không hỏng, hai phần trăm máy hỏng phải đền năm triệu.',
+  'Tính ngay chi phí đền bù kỳ vọng mỗi máy: không nhân không phẩy chín tám cộng năm triệu nhân không phẩy không hai bằng một trăm nghìn. Hãng chỉ cần tính thêm ít nhất một trăm nghìn vào giá bán là hòa vốn dài hạn!',
+  'Khi gặp biểu thức bậc nhất như chi phí năm mươi cộng hai mươi X ở Ví dụ hai, ta cứ thay thẳng E bằng một phẩy sáu vào để được tám mươi hai nghìn — vì kỳ vọng hoàn toàn tuyến tính.',
+  'Ngược lại với hàm cong phi tuyến như Chia bánh của An: X bằng một chia N cộng một khi N là Nhị thức hai, không phẩy năm. Ta phải tính từng miếng một, nửa và một phần ba theo đúng xác suất một phần tư, một nửa, một phần tư.',
+  'Cộng lại ra bảy phần mười hai khoảng không phẩy năm tám ba — chứ không phải một chia trung bình cộng một bằng nửa chiếc như cách thế ẩu!'
+],
+(t,m)=>{
+  hd('Ứng dụng & Cách dùng E[X]');
+  // Top-left: Insurance example!
+  const pIns=m.sn(0,1.2);
+  T('VD Bảo hành:  98% → 0đ   |   2% → 5 triệu',80,124,18,col.b,'left',pIns);
+  if(m.sn(1,1.2)>0){
+    T('E[Đền bù] = 0(0,98) + 5tr(0,02) = 100k / máy',80,168,19,col.y,'left',m.sn(1,1.2));
+    if(m.at(1)){uline(388,190,155,1,col.y);ptr(565,168,'left',col.y,1,t)}
+  }
+
+  // Bottom-left: Linear VD2 + Xúc xắc 2 viên
+  const pLin=m.sn(2,1.2);
+  if(pLin>0){
+    T('Tuyến tính:  E[aX + b] = a·E[X] + b',80,265,20,col.g,'left',pLin);
+    T('VD2: C = 50 + 20X  ⇒  E[C] = 50 + 20(1,6) = 82',80,312,18,col.fg,'left',pLin);
+    if(m.at(2))ptr(55,312,'right',col.g,1,t);
+  }
+  T('E[X + Y] = E[X] + E[Y]  (2 xúc xắc: 3,5 + 3,5 = 7)',80,410,18,col.p,'left',m.sn(2,1.5));
+  die(150,475,24,3,m.sn(2,1.5),col.p);T('+',200,475,24,col.dim,'center',m.sn(2,1.5));die(250,475,24,4,m.sn(2,1.5),col.p);T('⇒ E[S₂] = 7',305,475,20,col.p,'left',m.sn(2,1.5));
+
+  ink([[595,110],[595,535]],m.sn(3,1.2),col.axis,2,[6,8]);
+
+  // Right: Cake Sharing Nonlinear Trap
+  const pc=m.sn(3,1.2);
+  if(pc>0){
+    T('Bẫy phi tuyến:  X = 1/(N+1),  N ~ Bin(2; 0,5)',635,124,18,col.r,'left',pc);
+    const pies=[[710,235,1,'1/4','1',col.g,0],[895,235,.5,'1/2','1/2',col.b,.2],[1080,235,1/3,'1/4','1/3',col.y,.4]];
+    pies.forEach(([x,y,fr,pr,lb,c,dl])=>{
+      const p=cl(m.spn(3,1.1+dl));if(p<=0)return;
+      D(x,y,48,col.card2,p);
+      X.save();al(p);X.fillStyle=c;X.beginPath();X.moveTo(x,y);X.arc(x,y,48,-Math.PI/2,-Math.PI/2+6.2832*fr);X.closePath();X.fill();X.restore();
+      ink(cir(x,y,48),1,c,2.2,p);
+      T(lb,x,y-68,18,c,'center',p);T('p='+pr,x,y+68,15,col.dim,'center',p);
+    });
+  }
+  const pRes=m.sn(4,1.3);
+  if(pRes>0){
+    T('E[X] = 1(1/4) + ½(1/2) + ⅓(1/4) = 7/12 ≈ 0,583 ✓',635,382,19,col.g,'left',pRes);
+    T('1/(E[N]+1) = 1/2 = 0,500',635,442,19,col.r,'left',pRes);
+    cross(805,442,16,m.sn(4,1.5),col.r);
+    if(m.at(4))ptr(618,382,'right',col.g,1,t);
+  }
+}),
+
+// 4. PHƯƠNG SAI ĐỂ LÀM GÌ? (RỦI RO ĐẦU TƯ) + CÔNG THỨC + GIẢI VÍ DỤ 3
+SC('4. Var(X): Đo rủi ro & Ví dụ 3',
+[
+  'Nếu Kỳ vọng đã cho biết mức trung bình, ta học Phương sai để làm gì? Nhìn hai danh mục đầu tư ở góc trên trái: cả hai đều lãi trung bình mười phần trăm một năm.',
+  'Nhưng cổ phiếu xanh đi êm đềm quanh mười phần trăm, còn cổ phiếu đỏ giật lên xuống cực gắt từ âm hai mươi tới dương bốn mươi phần trăm — độ lệch chuẩn đo chính rủi ro biến động đó!',
+  'Công thức tính tay cực nhanh là lấy trung bình bình phương E của X bình trừ đi bình phương của E X.',
+  'Áp dụng cho Ví dụ ba với cặp sản phẩm: bước một bình phương không, một, hai ra E X bình bằng hai phẩy tám tám; bước hai trừ một phẩy sáu bình ra phương sai không phẩy ba hai.',
+  'Khai căn ra độ lệch chuẩn khoảng không phẩy năm sáu sáu — cùng đơn vị sản phẩm, giúp so sánh trực tiếp độ ổn định.'
+],
+(t,m)=>{
+  hd('Phương sai Var(X): Đo rủi ro & Ví dụ 3');
+  // Top-left: Risk motivation wave chart (Stock A calm vs Stock B volatile around 10%!)
+  const ox=95,oy=215,w=460;
+  L(ox,oy,ox+w,oy,col.y,2,m.sn(0,1.1),[6,6]);T('E = +10%',ox+w+10,oy,15,col.y,'left',m.sn(0,1.1));
+  const calm=[],wild=[];
+  for(let i=0;i<=60;i++){
+    const u=i/60,x=ox+u*w;
+    calm.push([x,oy+Math.sin(u*14+t*1.8)*12]);
+    wild.push([x,oy+Math.sin(u*14+t*1.8)*58]);
+  }
+  ink(calm,m.sn(0,1.3),col.g,3);
+  ink(wild,m.sn(1,1.3),col.r,2.5);
+  T('SD nhỏ = êm',ox+60,oy-74,15,col.g,'left',m.sn(1,1.2));
+  T('SD lớn = rủi ro!',ox+250,oy-74,15,col.r,'left',m.sn(1,1.2));
+  if(m.at(1))ptr(ox+295,oy-56,'down',col.r,1,t);
+
+  // Bottom-left: Geometric squares around 1.6
+  const gx=v=>135+v*170,y0=495;
+  ink([[105,y0],[gx(2.2),y0]],m.sn(2,1.1),col.axis,2.5);
+  L(gx(1.6),300,gx(1.6),515,col.y,2,m.sn(2,1.1),[6,6]);
+  [[0,1.6,col.r],[1,.6,col.b],[2,.4,col.g]].forEach(([v,d,c])=>{
+    const p=m.sn(2,1.3),px=gx(v),sd=d*85*p;
+    D(px,y0,7,c,p);T(String(v),px,y0+22,15,col.fg,'center',p);
+    if(sd>1){RR(Math.min(px,gx(1.6)),y0-sd,Math.abs(px-gx(1.6)),sd,3,c,.22);ink([[Math.min(px,gx(1.6)),y0],[Math.min(px,gx(1.6)),y0-sd],[Math.max(px,gx(1.6)),y0-sd],[Math.max(px,gx(1.6)),y0]],p,c,2)}
+  });
+
+  // Right: Formula + Worked Example 3
+  T('Var(X) = E[(X−μ)²] = E[X²] − [E(X)]²',635,126,22,col.y,'left',m.sn(2,1.2));
+  if(m.at(2)){uline(875,150,230,1,col.y);ptr(615,126,'right',col.y,1,t)}
+  const s3=m.sn(3,1.3),s4=m.sn(4,1.3);
+  if(s3>0){
+    T('Ví dụ 3:',635,198,20,col.b,'left',s3);
+    T('1) E[X²] = 0²(0,04) + 1²(0,32) + 2²(0,64) = 2,88',635,248,19,col.fg,'left',s3);
+    T('2) Var(X) = 2,88 − 1,6² = 2,88 − 2,56 = 0,32',635,302,19,col.y,'left',s3);
+    if(m.at(3))ptr(615,302,'right',col.y,1,t);
+  }
+  if(s4>0){
+    T('3) SD(X) = √0,32 ≈ 0,566 sản phẩm',635,368,22,col.g,'left',s4);
+    uline(770,390,175,s4,col.g);
+    T('Luôn phải có E[X²] ≥ [E(X)]² (Var ≥ 0)',635,442,18,col.dim,'left',s4);
+    if(m.at(4))ptr(615,368,'right',col.g,1,t);
+  }
+}),
+
+// 5. ĐỔI THANG ĐO (BÀI TẬP 2: °C → °F + VÍ DỤ ĐỔI TIỀN TỆ)
+SC('5. Đổi thang đo: °C → °F & Đổi đơn vị',
+[
+  'Khi chuyển đổi đơn vị đo dạng Y bằng aX cộng b — ví dụ đổi độ C sang độ F hay đổi USD sang tiền Việt cộng phí vận chuyển — kỳ vọng nhận cả nhân a lẫn cộng b.',
+  'Nhưng hằng số cộng b lập tức biến mất khỏi phương sai! Kéo toàn bộ biểu đồ sang phải không hề làm độ tỏa rộng thay đổi, nên độ lệch chuẩn chỉ nhân trị tuyệt đối của a.',
+  'Giải Bài tập hai: nhiệt độ °C trung bình hai mươi lăm, độ lệch chuẩn ba, đổi sang °F bằng một phẩy tám X cộng ba mươi hai.',
+  'Kỳ vọng nhận cộng ba mươi hai thành bảy mươi bảy độ F; trong khi phương sai là một phẩy tám bình nhân chín bằng hai chín phẩy mười sáu, còn độ lệch chuẩn chỉ là năm phẩy bốn độ F!'
+],
+(t,m)=>{
+  hd('Đổi thang đo: Y = aX + b');
+  T('E[aX + b] = a·E[X] + b',80,124,23,col.fg,'left',m.sn(0,1.2));
+  T('Var(aX + b) = a²·Var(X)',80,174,23,col.y,'left',m.sn(1,1.2));
+  T('SD(aX + b) = |a|·SD(X)',80,224,21,col.g,'left',m.sn(1,1.3));
+  if(m.at(1))cirMark(165,174,42,20,1,col.r);
+
+  // Smooth curve stretch then shift
+  const str=mx(1,1.8,m.ph(1,0,.45)),shf=mx(0,170,m.ph(1,.45,.95));
+  const cP=[];for(let i=-30;i<=30;i++){const u=i/10;cP.push([215+shf+u*30*str,475-norm(u)*225])}
+  ink(cP,1,col.b,3.2);
+  L(215+shf-30*str,495,215+shf+30*str,495,col.y,2.8,1);
+  T(`SD × ${str.toFixed(1).replace('.',',')}`,215+shf,522,18,col.y,'center',1);
+  const pF=m.sn(1,1.5);
+  if(pF<1)T('+32',215+shf,355-pF*28,21,col.o,'center',1-pF);
+
+  const e0=m.sn(2,1.2),e1=m.sn(3,1.3);
+  T('Bài tập 2:  Y = 1,8X + 32   (E=25, SD=3)',635,124,19,col.b,'left',e0);
+  if(e1>0){
+    T('1) E[Y] = 1,8(25) + 32 = 77°F',635,198,21,col.fg,'left',e1);
+    T('2) Var(Y) = 1,8² · 3² = 29,16',635,264,21,col.y,'left',e1);
+    T('3) SD(Y) = 1,8 · 3 = 5,4°F',635,330,23,col.g,'left',e1);
+    uline(635,354,270,e1,col.g);
+    T('VD Tiền tệ: 25k·X + 30k  ⇒  SD × 25k (bỏ 30k)',635,425,17,col.dim,'left',m.sn(3,1.5));
+    if(m.at(3))ptr(615,330,'right',col.g,1,t);
+  }
+}),
+
+// 6. TỔNG HIỆU ĐỘC LẬP, X+X VS 2X, PYTAGO (ĐẦU TƯ ĐA DẠNG HÓA!)
+SC('6. Tổng hiệu độc lập, Pytago & Đa dạng hóa',
+[
+  'Với hai biến độc lập, phương sai của cả tổng X cộng Y LẪN hiệu X trừ Y đều BẰNG tổng hai phương sai! Tức lấy hiệu hai sai số độc lập vẫn làm sai số gộp to ra chứ không tự trừ hết.',
+  'Đồng thời hãy phân biệt rạch ròi: dồn hết tiền vào gấp đôi một biến hai X làm phương sai tăng gấp bốn; trong khi chia đều vào hai biến độc lập X cộng Y chỉ nhân đôi phương sai.',
+  'Đó chính là bí mật của đa dạng hóa rủi ro "không bỏ hết trứng vào một giỏ" trong tài chính và kỹ thuật!',
+  'Nhờ thế khi tính độ lệch chuẩn gộp, ta dùng Pytago: hai thành phần độc lập độ lệch chuẩn ba và bốn tạo thành độ lệch chuẩn chung bằng năm chứ không phải bảy.'
+],
+(t,m)=>{
+  hd('Tổng – Hiệu độc lập & Đa dạng hóa');
+  T('X, Y độc lập:  Var(X + Y) = Var(X − Y) = Var(X) + Var(Y)',80,124,23,col.y,'left',m.sn(0,1.2));
+  if(m.at(0)){cirMark(452,124,70,22,1,col.r);ptr(60,124,'right',col.y,1,t)}
+
+  // Left: Diversification visual (2 independent eggs vs 1 double egg)
+  const p2=m.sn(1,1.3);
+  if(p2>0){
+    RR(100,245,82,82,4,col.g,.24*p2);ink([[100,245],[182,245],[182,327],[100,327],[100,245]],p2,col.g,2.5);
+    RR(194,245,82,82,4,col.g,.24*p2);ink([[194,245],[276,245],[276,327],[194,327],[194,245]],p2,col.g,2.5);
+    T('X + Y → 2·Var',188,365,19,col.g,'center',p2);
+
+    RR(355,200,164,164,4,col.r,.2*p2);ink([[355,200],[519,200],[519,364],[355,364],[355,200]],p2,col.r,2.5);
+    L(437,200,437,364,col.r,1.5,p2*.7);L(355,282,519,282,col.r,1.5,p2*.7);
+    T('2X → 4·Var',437,402,19,col.r,'center',p2);
+    T('Đa dạng hóa: (X₁+X₂)/2 giảm một nửa Var!',295,465,17,col.b,'center',m.sn(2,1.2));
+    if(m.at(2))ptr(188,395,'up',col.g,1,t);
+  }
+
+  // Right: Pythagoras 3-4-5 + Worked Example
+  const p3=m.sn(3,1.3);
+  if(p3>0){
+    const ax=685,ay=435,s3=130,s4=165;
+    ink([[ax,ay],[ax+s3,ay],[ax+s3,ay-s4],[ax,ay]],p3,col.y,3.2);
+    RR(ax+s3-16,ay-16,16,16,0,col.y,p3,2);
+    T('3',ax+s3/2,ay+24,20,col.b,'center',p3);
+    T('4',ax+s3+18,ay-s4/2,20,col.o,'left',p3);
+    T('5',ax+s3/2-22,ay-s4/2-18,24,col.g,'center',p3);
+    T('VD: SD(X)=3, SD(Y)=4',905,270,19,col.fg,'left',p3);
+    T('SD(X ± Y) = √(3² + 4²) = 5 ✓',905,325,22,col.g,'left',p3);
+    T('3 + 4 = 7',905,390,20,col.dim,'left',p3);cross(960,390,18,m.sn(3,1.5),col.r);
+    if(m.at(3))ptr(885,325,'right',col.g,1,t);
+  }
+}),
+
+Q('Kiểm tra 1: Công thức Phương sai',
+  'Cho X, Y độc lập có SD(X) = 6 và SD(Y) = 8. Tính phương sai và độ lệch chuẩn của hiệu Z = 2X − Y.',
+  ['Var(Z) = 80, SD ≈ 8,94','Var(Z) = 208, SD ≈ 14,42','Var(Z) = 4, SD = 2','Var(Z) = 100, SD = 10'],
+  1,
+  'Var(2X − Y) = 2²Var(X) + (−1)²Var(Y) = 4·36 + 64 = 208, suy ra SD(Z) = √208 ≈ 14,42.'),
+
+// 7. 5 PHÂN PHỐI RỜI RẠC KÈM VÍ DỤ ÁP DỤNG NHANH
+SC('7. 5 phân phối rời rạc & Ví dụ tra nhanh',
+[
+  'Để giải nhanh bài tập Tuần bảy, bạn cần tra tức thì Kỳ vọng và Phương sai của năm phân phối rời rạc kèm ví dụ đi kèm.',
+  'Với một phép thử Bernoulli tám mươi phần trăm, kỳ vọng là không phẩy tám và phương sai không phẩy mười sáu; nhân mười lần cho Nhị thức sẽ ra kỳ vọng ba và phương sai hai phẩy một ở p bằng không phẩy ba.',
+  'Với Poisson đếm số lượt lỗi hay cuộc gọi trung bình bốn lần một giờ, cả Kỳ vọng lẫn Phương sai đều bằng bốn!',
+  'Còn Siêu bội chọn năm trong năm mươi sản phẩm chứa mười phế phẩm: kỳ vọng giữ nguyên một, nhưng phương sai bị co thêm hệ số bốn lăm chia bốn chín; cuối cùng gieo xúc xắc Đều một đến sáu cho trung bình ba phẩy năm.'
+],
+(t,m)=>{
+  hd('5 phân phối rời rạc — Công thức & Ví dụ');
+  const data=[
+    ['Ber(p)',[.3,.7],'E = p','Var = p(1−p)','p=0,8 ⇒ E=0,8, V=0,16',col.b,1],
+    ['Bin(n,p)',[.06,.2,.36,.26,.12],'E = np','Var = np(1−p)','Bin(10;0,3) ⇒ E=3, V=2,1',col.g,1],
+    ['Pois(λ)',[.15,.28,.26,.17,.09],'E = λ','Var = λ','Pois(4) ⇒ E = Var = 4',col.y,2],
+    ['Hyper(N,K,n)',[.05,.22,.46,.22,.05],'E = n·K/N','× (N−n)/(N−1)','(50,10,5) ⇒ co ×45/49',col.o,3],
+    ['Đều {1..m}',[.2,.2,.2,.2,.2],'E = (m+1)/2','Var = (m²−1)/12','m=6 ⇒ E=3,5, V=2,92',col.p,3]
+  ];
+  data.forEach(([nm,bs,e,v,ex,c,si],i)=>{
+    const y=132+i*86,p=m.sn(Math.max(0,si-1),1.1),act=m.at(si);
+    const bx=75,bw=95,bh=42;
+    L(bx,y+22,bx+bw,y+22,col.axis,1.6,cl(.5+p*.5));
+    const sw=bw/(bs.length*1.5);
+    bs.forEach((u,j)=>RR(bx+6+j*sw*1.4,y+22-u*bh*1.5,sw,u*bh*1.5,2,c,cl(.45+p*.55)));
+    T(nm,190,y+4,19,c,'left',cl(.5+p*.5));
+    T(e,380,y+4,18,col.fg,'left',cl(.5+p*.5));
+    T(v,550,y+4,18,col.y,'left',cl(.5+p*.5));
+    T(ex,825,y+4,17,col.dim,'left',cl(.5+p*.5));
+    if(act){uline(380,y+26,690,1,c,.65);ptr(55,y+4,'right',c,1,t)}
+  });
+}),
+
+// 8. CHIẾC HỘP I.I.D., TÁC DỤNG KHẢO SÁT & LUẬT CĂN N (VÍ DỤ 5-6)
+SC('8. Luật √n: Khảo sát mẫu & Ví dụ 5–6',
+[
+  'Luật căn n dùng để làm gì? Nó giải thích phép màu của thăm dò dư luận: chỉ cần hỏi khoảng một nghìn người ngẫu nhiên, ta đã ước lượng được cả triệu dân với sai số chỉ vài phần trăm!',
+  'Áp dụng cho hộp mười lá thăm ở Ví dụ năm có trung bình một phẩy chín và độ lệch chuẩn một phẩy bốn bốn sáu.',
+  'Khi rút một trăm lá có hoàn lại trong Ví dụ sáu: tổng S có độ lệch chuẩn phình to mười lần lên mười bốn phẩy bốn sáu.',
+  'Nhưng trung bình mẫu lại co độ lệch chuẩn nhỏ đi mười lần còn không phẩy một bốn lăm! Nhớ quy tắc thiết kế mẫu: muốn giảm sai số đi một nửa, ta phải tăng cỡ mẫu lên gấp bốn lần!'
+],
+(t,m)=>{
+  hd('Luật √n — Khảo sát & Ví dụ 5–6');
+  // Top-left Urn
+  ink([[95,122],[335,122],[335,232],[95,232],[95,122]],m.sn(0,1.1),col.y,2.5);
+  [0,0,1,1,1,2,3,3,4,4].forEach((v,i)=>{
+    const tx=122+(i%5)*44,ty=154+((i/5)|0)*44;
+    D(tx,ty,14,col.card,1,col.b);T(String(v),tx,ty,14,col.fg,'center',1);
+  });
+  T('μ = 1,9   σ ≈ 1,446',215,260,17,col.y,'center',m.sn(0,1.2));
+
+  // Dual live traces bottom-left
+  const ox=95,w=360,kL=cl((t-m.A[1])/Math.max(1.2,m.D-m.A[1]-1));
+  if(kL>0){
+    L(ox,348,ox+w,348,col.axis,1.5,1,[5,5]);
+    ink(BOX10.map(([,s],n)=>[ox+(n/100)*w,348-(s-1.9*(n+1))*2.6]),kL,col.o,2.5);
+    T('Sₙ',ox-14,348,16,col.o,'right',1);
+    L(ox,478,ox+w,478,col.y,1.5,1,[5,5]);
+    ink(BOX10.map(([,,mn],n)=>[ox+(n/100)*w,478-(mn-1.9)*46]),kL,col.g,2.5);
+    T('X̄ₙ',ox-14,478,16,col.g,'right',1);
+  }
+
+  // Right: Explicit formulas + VD6 + Survey 4x sample takeaway
+  const s1=m.sn(1,1.2),s2=m.sn(2,1.2),s3=m.sn(3,1.2);
+  T('E[Sₙ] = nμ          SD(Sₙ) = σ·√n',545,134,21,col.o,'left',s1);
+  if(s2>0){
+    T('VD6 (n=100):  E = 190   ·   SD = 1,446·√100 = 14,46',545,186,18,col.fg,'left',s2);
+    if(m.at(2)){uline(875,208,215,s2,col.o);ptr(525,186,'right',col.o,1,t)}
+  }
+  T('E[X̄ₙ] = μ           SD(X̄ₙ) = σ / √n',545,274,21,col.g,'left',s1);
+  if(s3>0){
+    T('VD6 (n=100):  E = 1,9   ·   SD = 1,446 / 10 ≈ 0,145',545,326,18,col.fg,'left',s3);
+    if(m.at(3)){uline(875,348,215,s3,col.g);ptr(525,326,'right',col.g,1,t)}
+    T('Muốn sai số giảm 1/2  ⇒  Cỡ mẫu tăng 4× !',545,418,20,col.y,'left',m.sn(3,1.5));
+    uline(835,442,195,m.sn(3,1.6),col.y);
+  }
+  T('E[s²] = σ²  (chia n − 1)',545,492,17,col.dim,'left',s3);
+}),
+
+// 9. ROULETTE MỸ & SÒNG BẠC DÀI HẠN
+SC('9. Roulette Mỹ: Ngắn hạn vs Dài hạn',
+[
+  'Xét mô hình lợi nhuận của sòng bạc Roulette Mỹ ba mươi tám ô: mười tám ô thắng một đô, hai mươi ô mất một đô.',
+  'Kỳ vọng mỗi ván âm một phần mười chín — khoảng âm năm phẩy ba xu, còn độ lệch chuẩn gần một đô.',
+  'Nhìn mười người chơi chạy một trăm hai mươi ván ở bên phải: ở hai ba chục ván đầu, biên độ ngẫu nhiên căn n lớn hơn lực kéo xuống nên nhiều người vẫn thắng lớn và rủ nhau chơi tiếp.',
+  'Nhưng nhờ Luật số lớn, nhà cái không cần đoán ai thắng thua: chỉ cần đủ nhiều ván, đường trung bình kéo hầu như cả đoàn xuống dưới vạch không!'
+],
+(t,m)=>{
+  hd('Roulette Mỹ — Lợi thế nhà cái dài hạn');
+  const cx=230,cy=260,R=115,rot=t*.95;
+  for(let i=0;i<38;i++){
+    const a0=rot+i*(6.2832/38),a1=rot+(i+1)*(6.2832/38);
+    al(1);X.fillStyle=i===0||i===19?col.g:i%2?col.r:'#232428';
+    X.beginPath();X.moveTo(cx,cy);X.arc(cx,cy,R,a0,a1);X.closePath();X.fill();
+  }
+  D(cx,cy,66,col.bg,1);ink(cir(cx,cy,66),1,col.y,2.5);
+  T('38 ô',cx,cy,20,col.fg,'center',1);
+  T('μ = (18−20)/38 ≈ −0,0526$',230,415,17,col.r,'center',m.sn(1,1.1));
+  T('σ ≈ 0,9986$',230,458,18,col.b,'center',m.sn(1,1.2));
+
+  const ox=470,oy=340,w=725,ySc=7.1;
+  L(ox,oy,ox+w,oy,col.axis,2,1,[5,5]);T('0$',ox-12,oy,16,col.dim,'right',1);
+  const kW=cl((t-m.A[2])/Math.max(1.2,m.D-m.A[2]-1));
+  if(kW>0){
+    const mLn=[],eT=[],eB=[];
+    for(let i=0;i<=120;i++){const x=ox+(i/120)*w,mn=-i/19;mLn.push([x,oy-mn*ySc]);eT.push([x,oy-(mn+1.5*Math.sqrt(i))*ySc]);eB.push([x,oy-(mn-1.5*Math.sqrt(i))*ySc])}
+    ink(eT,kW,col.b,1.8,.5);ink(eB,kW,col.b,1.8,.5);
+    ROUL.forEach((arr,k)=>ink(arr.map((v,i)=>[ox+(i/120)*w,oy-v*ySc]),kW,[col.g,col.o,col.p,col.b,col.r,col.g,col.y,col.b,col.o,col.p][k],1.8,.65));
+    ink(mLn,kW,col.y,3.5,1);
+    T('±σ√n',ox+w,oy-125,18,col.b,'right',1);
+    T('−0,0526·n',ox+w,oy+80,18,col.y,'right',1);
+  }
+}),
+
+// 10. CHEBYSHEV (BẢO CHỨNG CỠ MẪU BT3) & BẪY CON BẠC (BT4)
+SC('10. Chebyshev & Giải Bài tập 3, 4',
+[
+  'Trong công nghiệp hay kỹ thuật, đôi lúc ta chẳng biết phân phối gốc lệch ra sao — đó là lúc dùng bất đẳng thức Chebyshev để chặn cứng rủi ro tối đa!',
+  'Xem Bài tập ba đo lò sấy có độ lệch chuẩn một độ: muốn sai số trung bình vượt quá không phẩy hai nhỏ hơn một phần trăm dù phân phối bất kỳ.',
+  'Đặt một chia n nhân không phẩy không bốn nhỏ hơn không phẩy không một, giải ra phải đo ít nhất hai nghìn năm trăm mẫu — an toàn hơn hẳn con số một trăm sáu mươi sáu của CLT.',
+  'Còn Bài tập bốn vạch trần ngụy biện con bạc: nếu mười ván đầu toàn Sấp, tỉ lệ Ngửa sau n ván thêm tiến về một nửa nhờ pha loãng mười ván đầu chứ không hề "bù lại"!'
+],
+(t,m)=>{
+  hd('Chebyshev: Bảo chứng phi phân phối');
+  T('P(|X̄ₙ − μ| ≥ ε) ≤ σ² / (n·ε²)',80,126,23,col.y,'left',m.sn(0,1.2));
+  if(m.at(0))cirMark(425,126,75,20,1,col.o);
+
+  const s1=m.sn(1,1.2),s2=m.sn(2,1.3);
+  T('Bài tập 3:  σ=1,  ε=0,2,  α ≤ 0,01',80,204,19,col.b,'left',s1);
+  if(s2>0){
+    T('1 / (n · 0,2²) ≤ 0,01',80,262,21,col.fg,'left',s2);
+    T('n ≥ 1 / (0,04 · 0,01) = 2.500 ✓',80,318,22,col.g,'left',s2);
+    uline(335,340,95,s2,col.g);
+    T('So sánh: Chebyshev n≥2500   vs   CLT n≥166',80,384,17,col.dim,'left',s2);
+    if(m.at(2))ptr(455,318,'left',col.g,1,t);
+  }
+
+  ink([[595,115],[595,530]],m.sn(3,1.1),col.axis,2,[6,8]);
+  const p4=m.sn(3,1.2);
+  if(p4>0){
+    T('BT4 (10 Sấp đầu):  0,5n / (10 + n)',645,126,19,col.g,'left',p4);
+    const ox=685,oy=470,w=495,h=230;
+    axs(ox,oy,w,h,p4);
+    L(ox,oy-h*.7,ox+w,oy-h*.7,col.y,2,1,[6,6]);T('0,5',ox-12,oy-h*.7,16,col.y,'right',1);
+    ink(Array.from({length:120},(_,i)=>[ox+(i/120)*w,oy-(0.5*(i*2)/(10+i*2))*h*1.4]),m.sn(3,1.7),col.b,3.2);
+    if(m.at(3))ptr(ox+w*.75,oy-h*.65,'up',col.b,1,t);
+  }
+}),
+
+Q('Kiểm tra 2: Luật √n trong khảo sát',
+  'Để giảm một nửa sai số chuẩn σ/√n của ước lượng trung bình khi khảo sát ý kiến, ta cần điều chỉnh cỡ mẫu n thế nào?',
+  ['Tăng gấp 2 lần','Tăng gấp 4 lần','Giảm một nửa','Giữ nguyên n'],
+  1,
+  'Vì độ lệch chuẩn của trung bình là σ/√n, muốn giảm một nửa mẫu số √n phải tăng gấp 2 lần — tức cỡ mẫu n phải tăng lên 2² = 4 lần!'),
+
+// 11. BIẾN LIÊN TỤC & GIẢI VÍ DỤ 7-8
+SC('11. Biến liên tục & Giải Ví dụ 7–8',
+[
+  'Các đại lượng đo thời gian chờ, chiều cao hay điện áp chạy liên tục không đếm rời từng bước — xác suất tại đúng một điểm đơn lẻ luôn bằng không, còn xác suất trên khoảng là diện tích.',
+  'Đừng nhầm chiều cao f x là xác suất! Khi bóp hộp mật độ Đều từ rộng một về rộng nửa, chiều cao vọt lên hai — lớn hơn một hoàn toàn hợp lệ miễn diện tích bằng một.',
+  'Giải Ví dụ bảy tám: cho hàm mật độ f bằng hai x trên đoạn không một.',
+  'Bước một, tích phân từ không đến x cho hàm tích lũy F bằng x bình phương. Bước hai, tính xác suất từ không phẩy hai tới không phẩy sáu bằng không phẩy sáu bình trừ không phẩy hai bình, ra không phẩy ba hai.'
+],
+(t,m)=>{
+  hd('Hàm mật độ f(x) — Ví dụ 7–8');
+  T('P(X = a) = 0',80,126,21,col.r,'left',m.sn(0,1.1));
+  T('P(a < X < b) = ∫ f(x)dx = F(b) − F(a)',80,174,21,col.y,'left',m.sn(0,1.2));
+
+  // Paint-box squeeze left
+  const px=115,py=475,pw0=340,ph1=85,sq=m.sn(1,1.35);
+  L(px-15,py-ph1,px+pw0+15,py-ph1,col.axis,1.8,m.sn(1,1.1),[5,5]);
+  T('y=1',px-22,py-ph1,15,col.dim,'right',m.sn(1,1.1));
+  const cw=mx(pw0,pw0*.5,sq),ch=mx(ph1,ph1*2,sq);
+  RR(px,py-ch,cw,ch,3,col.g,.24);ink([[px,py],[px,py-ch],[px+cw,py-ch],[px+cw,py],[px,py]],1,col.g,2.8);
+  T(`f(x) = ${mx(1,2,sq).toFixed(1).replace('.',',')}`,px+cw/2,py-ch-20,19,col.g,'center',1);
+
+  // Right: f(x)=2x step solution
+  const ox=655,oy=360,gx=x=>ox+x*340,gy=y=>oy-y*92;
+  axs(ox,oy,385,195,m.sn(2,1.1));
+  area(x=>2*x,0,1,.2,.6,gx,gy,oy,col.y,col.b,m.sn(2,1.2),m.sn(3,1.3));
+  T('0,2',gx(.2),oy+22,15,col.fg,'center',m.sn(2,1.2));
+  T('0,6',gx(.6),oy+22,15,col.fg,'center',m.sn(2,1.2));
+  T('f(x) = 2x  ⇒  F(x) = x²',655,126,22,col.b,'left',m.sn(2,1.2));
+  if(m.sn(3,1.2)>0){
+    T('P(0,2 < X < 0,6) = 0,6² − 0,2² = 0,32',655,442,22,col.g,'left',m.sn(3,1.2));
+    uline(995,464,65,m.sn(3,1.4),col.g);
+    if(m.at(3))ptr(635,442,'right',col.g,1,t);
+  }
+  T('E[X] = 2/3   ·   Var = 1/18',655,500,18,col.dim,'left',m.sn(3,1.4));
+}),
+
+// 12. ĐỀU, MŨ (KHÔNG NHỚ + MẠNG/BẢO HÀNH), CHUẨN (CHAI NƯỚC + BẪY SCIPY)
+SC('12. Đều · Mũ · Chuẩn & Bẫy SciPy',
+[
+  'Ba phân phối liên tục thông dụng nhất: thứ nhất, phân phối Đều mô hình thời gian chờ xe buýt trong mười phút — tỉ lệ đợi từ phút hai đến năm đúng ba phần mười.',
+  'Thứ hai, phân phối Mũ mô tả khoảng chờ giữa các cuộc gọi hay gói tin mạng: nhờ tính không nhớ, đoạn đuôi còn lại phóng to lên khớp y hệt đường ban đầu!',
+  'Ví dụ mười ba: thời gian chờ trung bình hai phút cho lam-đa bằng nửa; xác suất phải đợi quá ba phút là e mũ âm một phẩy năm, tức không phẩy hai hai ba một — nhớ expon truyền kỳ vọng một chia lam-đa.',
+  'Thứ ba, dây chuyền đóng chai năm trăm mililit sai lệch hai mililit dùng phân phối Chuẩn: chai vượt năm trăm linh bốn là lệch quá hai độ lệch chuẩn, chiếm khoảng hai phẩy hai tám phần trăm — nhớ norm truyền sigma chứ không phải sigma bình.'
+],
+(t,m)=>{
+  hd('Đều · Mũ (Không nhớ) · Chuẩn');
+  L(455,115,455,535,col.axis,1.5,.5,[6,8]);
+  L(845,115,845,535,col.axis,1.5,.5,[6,8]);
+
+  // Col 1: Uniform + Animated bus rolling across [0..10]
+  T('U(0, 10)  [Xe buýt]',260,128,21,col.b,'center',1);
+  RR(105,175,300,56,4,col.b,.22);ink([[105,175],[405,175],[405,231],[105,231],[105,175]],1,col.b,2.5);
+  RR(165,175,90,56,2,col.y,.5);
+  T('P(2<X<5) = 3/10 = 0,3',105,285,18,col.y,'left',m.sn(0,1.2));
+  T('SD = 10/√12 ≈ 2,89',105,332,17,col.dim,'left',m.sn(0,1.3));
+  T('uniform(loc=a, scale=b−a)',105,445,16,col.g,'left',1);
+  if(m.at(0))ptr(90,445,'right',col.g,1,t);
+
+  // Col 2: Exponential Memoryless + VD13
+  T('Exp(λ)  [Chờ gói tin]',650,128,21,col.g,'center',1);
+  const ex0=505,ey0=260,exX=x=>ex0+x*54,exY=y=>ey0-y*130;
+  L(ex0,ey0,ex0+290,ey0,col.axis,2,1);
+  const op=[];for(let i=0;i<=55;i++){const x=i*5/55;op.push([exX(x),exY(.6*Math.exp(-.6*x))])}
+  ink(op,1,col.g,2.2,.4);
+  const sl=m.sn(1,1.4),cut=1.6,tp=[];
+  for(let i=0;i<=45;i++){const u=i*3.4/45;tp.push([exX(mx(cut+u,u,sl)),exY(.6*Math.exp(-.6*(cut+u))*mx(1,Math.exp(.6*cut),sl))])}
+  ink(tp,1,col.y,2.8,1);
+  T('TB=2p ⇒ λ=0,5',495,308,17,col.fg,'left',m.sn(2,1.2));
+  T('P(X>3) = e^(−1,5) ≈ 0,2231',495,348,17,col.y,'left',m.sn(2,1.3));
+  T('expon(scale = 1/λ)',495,445,17,col.g,'left',1);
+  if(m.at(2)){uline(495,468,195,1,col.r);ptr(480,445,'right',col.r,1,t)}
+
+  // Col 3: Normal + Bottle check + SciPy
+  T('N(μ, σ²)  [Đóng chai]',1045,128,21,col.y,'center',1);
+  area(z=>norm(z),-3,3,2,3,z=>1045+z*44,y=>260-y*195,260,col.r,col.y,1,1);
+  T('68 – 95 – 99,7%',1045,288,16,col.y,'center',1);
+  T('N(500, 2²): P(>504) ≈ 0,0228',880,348,17,col.r,'left',m.sn(3,1.3));
+  T('norm(loc=μ, scale=σ)',880,445,17,col.g,'left',1);
+  if(m.at(3)){uline(880,468,235,1,col.r);ptr(865,445,'right',col.r,1,t)}
+}),
+
+// 13. CHUẨN HÓA Z & VÍ DỤ THUẬN + NGƯỢC (TOP 5%)
+SC('13. Chuẩn hóa Z: Bài thuận & Bài ngược',
+[
+  'Làm sao dùng chung một bảng chuẩn tắc N không một? Ta dùng phép chuẩn hóa Z bằng X trừ mu chia sigma, và chiều ngược lại dùng công thức phân vị q p để tìm ngưỡng cắt điểm.',
+  'Giải ví dụ thuận với X theo chuẩn một trăm, độ lệch chuẩn mười lăm: muốn tìm tỉ lệ dưới một trăm mười lăm, trừ một trăm chia mười lăm ra Z bằng cộng một.',
+  'Quả chuông trượt tâm và co rộng đúng chuẩn tắc, giữ nguyên diện tích xanh tám mươi bốn phẩy mười ba phần trăm!',
+  'Ví dụ ngược hay hỏi nhất: cần chọn năm phần trăm người cao điểm nhất tức Phi nghịch đảo chín lăm phần trăm bằng một phẩy sáu bốn lăm, thay vào công thức ra ngưỡng một trăm hai mươi bốn phẩy bảy!'
+],
+(t,m)=>{
+  hd('Chuẩn hóa Z & Phân vị ngược');
+  const cx=360,oy=450,mv=m.sn(2,1.3),sq=m.sn(2,1.6);
+  const shPx=mx(80,0,mv),wSc=mx(1.36,1,sq),hSc=1/wSc;
+  const xAtZ=z=>cx+shPx+z*80*wSc;
+  X.save();al(.25);X.fillStyle=col.b;X.beginPath();X.moveTo(xAtZ(-3.1),oy);
+  for(let i=0;i<=70;i++){const z=mx(-3.1,1,i/70);X.lineTo(xAtZ(z),oy-norm(z)*450*hSc)}
+  X.lineTo(xAtZ(1),oy);X.closePath();X.fill();X.restore();
+  const cP=[];for(let i=0;i<=80;i++){const z=mx(-3.1,3.1,i/80);cP.push([xAtZ(z),oy-norm(z)*450*hSc])}
+  ink(cP,1,col.y,3.2);L(80,oy,625,oy,col.axis,2,1);
+  L(xAtZ(1),oy,xAtZ(1),oy-norm(1)*450*hSc,col.fg,2.2,1);
+  T(mv<.5?'μ=100':'0',xAtZ(0),oy+26,17,col.y,'center',1);
+  T(sq<.5?'115':'Z=+1',xAtZ(1),oy+26,17,col.fg,'center',1);
+  T('84,13%',xAtZ(-.2),oy-75,23,col.b,'center',1);
+
+  T('Z = (X − μ)/σ      |      q_p = μ + σ·Φ⁻¹(p)',675,126,20,col.y,'left',m.sn(0,1.2));
+  const s1=m.sn(1,1.2),s3=m.sn(3,1.2);
+  if(s1>0){
+    T('VD thuận:  N(100, 15²),  P(X ≤ 115)',675,198,19,col.b,'left',s1);
+    T('⇒ Z = (115−100)/15 = +1,00 ⇒ Φ(1) = 84,13%',675,244,18,col.fg,'left',m.sn(2,1.2));
+    if(m.at(2))ptr(655,244,'right',col.b,1,t);
+  }
+  if(s3>0){
+    T('VD ngược:  Tìm ngưỡng Top 5%  (p = 0,95)',675,334,19,col.p,'left',s3);
+    T('⇒ q = 100 + 15(1,645) = 124,7 ✓',675,380,21,col.g,'left',s3);
+    uline(675,404,355,s3,col.g);
+    if(m.at(3))ptr(655,380,'right',col.g,1,t);
+  }
+}),
+
+Q('Kiểm tra 3: Không nhớ & Tham số SciPy',
+  'Thời gian chờ có phân phối Mũ trung bình 5 phút. Đã đợi 3 phút chưa có xe; câu lệnh SciPy nào tính đúng xác suất phải đợi THÊM ít nhất 4 phút nữa?',
+  ['expon.sf(7, scale=5)','expon.sf(4, scale=0.2)','expon.sf(4, scale=5)','expon.cdf(4, scale=5)'],
+  2,
+  'Tính chất không nhớ bỏ qua 3 phút đã đợi: xác suất đợi thêm ≥ 4 phút đúng bằng P(X > 4), và expon truyền scale = kỳ vọng = 5.'),
+
+// 14. CLT: PHÉP MÀU HỘI TỤ & 3 ĐIỀU KHÔNG NÓI
+SC('14. CLT: Sức mạnh & 3 điều KHÔNG nói',
+[
+  'Đây là định lý mạnh nhất của thống kê: bất kể dữ liệu gốc méo mó cỡ nào, miễn các quan sát độc lập cùng phân phối và có phương sai hữu hạn, trung bình mẫu đều tiến về hình chuông Chuẩn!',
+  'Nhờ CLT, ta không cần biết công thức phân phối gốc phức tạp — chỉ cần biết trung bình và độ lệch chuẩn là ước lượng ngay được xác suất cho tổng hoặc trung bình mẫu lớn.',
+  'Theo dõi hai nghìn bốn trăm lần lấy trung bình từ phân phối Mũ cực lệch phải: tăng n từ một lên năm, mười lăm rồi ba mươi lăm, khối cột tự dựng cân đối thành hình chuông.',
+  'Nhưng nhớ ba giới hạn sống còn: một cá thể đơn lẻ không biến thành chuông nên cấm chia căn n; n ba mươi chưa hẳn hết lệch; và các mẫu bắt buộc phải độc lập!'
+],
+(t,m)=>{
+  hd('Định lý Giới hạn Trung tâm (CLT)');
+  const stage=t<m.A[2]?0:Math.min(4,Math.floor((t-m.A[2])/2.1)+1);
+  const ns=[1,2,5,15,35];
+  const blend=stage===0?1:sm(((t-m.A[2])%2.1)/.7);
+  const bA=CLTS[Math.max(0,stage-1)],bB=CLTS[stage];
+  const ox=95,oy=490,w=555,h=295,bw=w/30-2;
+  axs(ox,oy,w,h,1);
+  for(let i=0;i<30;i++){
+    const bh=Math.min(h-10,mx(bA[i],bB[i],blend)*580);
+    RR(ox+i*(w/30)+1,oy-bh,bw,bh,2,stage>=3?col.b:col.o,.78);
+  }
+  const nP=[];for(let i=0;i<=80;i++){const z=-3+i*6/80;nP.push([ox+(z+3)/6*w,oy-norm(z)*580])}
+  ink(nP,1,col.y,3.2);
+  T(`n = ${ns[stage]}`,620,175,36,col.y,'right',1);
+
+  T('Sₙ ≈ N(nμ, nσ²)',715,152,23,col.y,'left',1);
+  T('X̄ₙ ≈ N(μ, σ²/n)',715,204,23,col.g,'left',1);
+  T('Zₙ = (X̄ₙ − μ) / (σ/√n) → N(0, 1)',715,256,19,col.fg,'left',1);
+
+  const p3=m.sn(3,1.2);
+  T('1) 1 cá thể X₁  ↛  N  (cấm ÷ √n)',715,355,19,col.r,'left',p3);
+  T('2) n=30 (Exp): 0,012 ≠ 0,032',715,410,19,col.o,'left',p3);
+  T('3) Phải độc lập i.i.d. & σ² < ∞',715,465,19,col.p,'left',p3);
+  if(m.at(3))ptr(695,355,'right',col.r,1,t);
+}),
+
+// 15. XẤP XỈ NHỊ THỨC ±0,5 — HAI VÍ DỤ (≤ 45 VÀ ≥ 60)
+SC('15. Xấp xỉ Nhị thức: Giải 2 ví dụ ±0,5',
+[
+  'Khi np từ mười trở lên, ta dùng Chuẩn xấp xỉ Nhị thức nhưng phải nhớ hiệu chỉnh liên tục nửa đơn vị, vì cột nguyên k trải từ k trừ nửa tới k cộng nửa.',
+  'Phóng to cột bốn mươi lăm của Nhị thức một trăm, xác suất nửa: nếu cắt ngay bốn mươi lăm phẩy không sẽ chém đôi cột, ra sai số không phẩy một năm tám bảy!',
+  'Hiệu chỉnh cộng nửa thành bốn mươi lăm phẩy năm để ôm trọn cột bốn mươi lăm: Z bằng âm không phẩy chín cho đúng không phẩy một tám bốn một.',
+  'Tương tự khi hỏi lớn hơn bằng sáu mươi, ta phải lùi nửa đơn vị về năm mươi chín phẩy năm để không làm rơi mất cột sáu mươi!'
+],
+(t,m)=>{
+  hd('Hiệu chỉnh ±0,5 — Giải 2 ví dụ');
+  const zm=m.sn(1,1.3),kMin=mx(36,41.8,zm),kMax=mx(64,48.2,zm);
+  const ox=95,oy=490,w=555,h=295,gx=k=>ox+(k-kMin)/(kMax-kMin)*w,bw=w/(kMax-kMin)*.86;
+  axs(ox,oy,w,h,1);
+  BIN100.forEach(([k,pr])=>{
+    if(k<kMin-.6||k>kMax+.6)return;
+    const bh=pr*h*11.5,x0=gx(k-.5);
+    RR(x0+2,oy-bh,bw,bh,2,k===45?col.y:k<45?col.b:'#3d4048',k<=45?.8:.42);
+    if(zm>.45)T(String(k),gx(k),oy+24,15,k===45?col.y:col.dim,'center',zm);
+  });
+  const np=[];for(let i=0;i<=80;i++){const x=mx(kMin,kMax,i/80);np.push([gx(x),oy-norm(x,50,5)*h*11.5])}
+  ink(np,1,col.fg,2.5);
+  const cut=mx(45,45.5,m.sn(2,1.2)),isOk=cut>45.25;
+  L(gx(cut),155,gx(cut),oy+10,isOk?col.g:col.r,3.8,1);
+  T(isOk?'45,5 ✓':'45,0 ✗',gx(cut)+12,168,21,isOk?col.g:col.r,'left',1);
+
+  T('Bin(100; 0,5) ≈ N(50, 5²)',715,126,21,col.b,'left',1);
+  T('Không chỉnh: (45−50)/5 = −1,0 ⇒ 0,1587 ✗',715,186,18,col.r,'left',m.sn(1,1.2));
+  const okP=m.sn(2,1.2);
+  if(okP>0){
+    T('VD1 ≤ 45:  (45,5−50)/5 = −0,9 ⇒ 0,1841 ✓',715,246,18,col.g,'left',okP);
+    uline(1025,268,90,okP,col.g);
+    if(m.at(2))ptr(695,246,'right',col.g,1,t);
+  }
+  const ex2=m.sn(3,1.2);
+  if(ex2>0){
+    T('VD2 ≥ 60:  (59,5−50)/5 = +1,9 ⇒ 0,0287 ✓',715,310,18,col.o,'left',ex2);
+    if(m.at(3))ptr(695,310,'right',col.o,1,t);
+  }
+  T('≤ k → k + 0,5    |    < k → k − 0,5    |    ≥ k → k − 0,5',715,425,17,col.y,'left',1);
+}),
+
+// 16. χ²ᵥ VÀ STUDENT tᵥ — TÁC DỤNG SUY DIỄN TUẦN 9-15
+SC('16. χ²ᵥ & Student tᵥ: Nền cho Suy diễn',
+[
+  'Hai phân phối phát sinh cuối tuần bảy chính là công cụ trụ cột cho kiểm định giả thuyết ở nửa cuối học kỳ.',
+  'Khi bình phương nu bậc tự do bằng tổng bình phương nu biến chuẩn tắc độc lập: luôn dương, lệch phải, kỳ vọng bằng nu — dùng để kiểm định tỉ lệ và độ lệch mẫu.',
+  'Còn Student t xuất hiện mỗi khi ta phải ước lượng độ lệch chuẩn từ chính mẫu nhỏ thay vì biết trước sigma tổng thể!',
+  'Vì ước lượng thêm sai số nên hai đuôi Student t dày hơn Chuẩn rất nhiều: tại bậc tự do một có gần ba mươi phần trăm vượt ngoài hai độ lệch chuẩn.'
+],
+(t,m)=>{
+  hd('χ²ᵥ và Student tᵥ — Công cụ kiểm định');
+  T('χ²ᵥ = Z₁² + … + Zᵥ²   (E = ν)',85,128,21,col.o,'left',1);
+  const ox1=95,oy1=450,w1=480,h1=240;
+  axs(ox1,oy1,w1,h1,1);
+  [2,5,8].forEach((k,i)=>{
+    const pts=[];for(let u=.06;u<=15;u+=.25)pts.push([ox1+u/15*w1,oy1-chiP(u,k)*h1*3.3]);
+    ink(pts,m.sn(1,1.1+i*.15),[col.y,col.o,col.b][i],3);
+    T(`ν=${k}`,ox1+k/15*w1+22,oy1-chiP(Math.max(.5,k-1),k)*h1*3.3,15,[col.y,col.o,col.b][i],'left',m.sn(1,1.2));
+  });
+
+  T('tᵥ = Z / √(V/ν)',920,128,21,col.p,'center',1);
+  const ox2=920,oy2=450,tx=z=>ox2+z*65,ty=y=>oy2-y*540;
+  L(ox2-250,oy2,ox2+250,oy2,col.axis,2,1);
+  const np=[];for(let z=-3.6;z<=3.6;z+=.1)np.push([tx(z),ty(norm(z))]);
+  ink(np,m.sn(2,1.1),col.y,2.5,.65);
+  const tp=[];for(let z=-3.6;z<=3.6;z+=.1)tp.push([tx(z),ty(tP(z,1))]);
+  ink(tp,m.sn(2,1.2),col.r,3.5);
+  if(m.at(3)){ptr(tx(2.35),ty(tP(2.35,1))-26,'down',col.r,1,t);ptr(tx(-2.35),ty(tP(-2.35,1))-26,'down',col.r,1,t)}
+  T('t₁: 29,5%  vs  N(0,1): 4,6%',920,492,18,col.r,'center',m.sn(3,1.2));
+  T('ν > 1: E=0   ·   ν > 2: Var=ν/(ν−2)',920,530,17,col.dim,'center',m.sn(3,1.3));
+}),
+
+Q('Kiểm tra 4: Hiệu chỉnh liên tục',
+  'Với X ~ Bin(100; 0,5), khi dùng Chuẩn Y tính P(X < 40), cần hiệu chỉnh thành giá trị nào?',
+  ['P(Y ≤ 40,5)','P(Y ≤ 39,5)','P(Y ≤ 40,0)','P(Y ≥ 39,5)'],
+  1,
+  'Với biến nguyên, X < 40 chính là X ≤ 39. Bù thêm +0,5 vào cột 39 ta được 39 + 0,5 = 39,5 (hoặc nhớ X < k → k − 0,5 = 39,5)!'),
+
+// 17. BÀI TẬP 10 (DỰ TRỮ LINH KIỆN 2000 GIỜ)
+SC('17. Bài tập 10: Dự trữ linh kiện CLT',
+[
+  'Cùng vận dụng trọn vẹn CLT vào bài toán kỹ thuật thực tế: mỗi linh kiện sống trung bình một trăm giờ, độ lệch chuẩn ba mươi giờ; hỏng là thay ngay chiếc mới.',
+  'Cần chuẩn bị tổng cộng bao nhiêu chiếc để hệ thống chạy ít nhất hai nghìn giờ đạt độ tin cậy chín mươi lăm phần trăm?',
+  'Bước một hai: tổng thời gian sống Sₙ xấp xỉ chuẩn trung bình một trăm n, độ lệch chuẩn ba mươi căn n, đưa về bất đẳng thức một trăm n trừ hai nghìn chia ba mươi căn n lớn hơn bằng một phẩy sáu bốn lăm.',
+  'Bước ba bốn: đừng làm tròn ẩu căn n! Thử ngay n bằng hai mươi hai mới đạt chín mươi hai phẩy hai bốn phần trăm; nâng lên hai mươi ba bật vọt qua vạch chín lăm lên chín mươi tám phẩy một lăm phần trăm!'
+],
+(t,m)=>{
+  hd('Bài tập 10 — Dự trữ linh kiện (CLT)');
+  const step23=m.sn(3,1.45),showN=step23>.45?23:22,prob=mx(.9224,.9815,step23),isOk=prob>=.95;
+  const toX=h=>85+(h/2600)*475,nVis=Math.round(mx(8,22,m.sn(1,1.3)));
+  for(let i=0;i<nVis;i++)RR(toX(i*100),180,toX(100)-toX(0)-2,36,3,col.b,.82);
+  if(step23>0){RR(toX(2200),mx(125,180,bk(cl(step23*1.2))),toX(100)-toX(0)-2,36,3,col.g,1)}
+  L(toX(2000),148,toX(2000),240,col.y,3,1);T('2.000h',toX(2000),134,16,col.y,'center',1);
+
+  const bx=90,by=320,bw=475;
+  RR(bx,by,bw,40,8,col.card2,1,2);
+  RR(bx,by,bw*prob*m.sn(3,1.1),40,8,isOk?col.g:col.r,.88);
+  L(bx+bw*.95,by-14,bx+bw*.95,by+54,col.y,3,1,[5,5]);T('95%',bx+bw*.95,by-26,15,col.y,'center',1);
+  T(`n = ${showN}  →  ${(prob*100).toFixed(2).replace('.',',')}%`,325,408,28,isOk?col.g:col.r,'center',m.sn(3,1.1));
+  if(step23>.5)uline(215,432,225,step23,col.g);
+
+  T('μ=100h, σ=30h  ⇒  Sₙ ~ N(100n, (30√n)²)',635,148,19,col.b,'left',m.sn(0,1.2));
+  T('(100n − 2000)/(30√n) ≥ Φ⁻¹(0,95) ≈ 1,645',635,212,21,col.y,'left',m.sn(2,1.2));
+  const b3=m.sn(3,1.2);
+  if(b3>0){
+    T('n = 22: Z = 200/140,71 = 1,421 ⇒ 92,24% ✗',635,286,19,col.r,'left',b3);
+    T('n = 23: Z = 300/143,87 = 2,085 ⇒ 98,15% ✓',635,346,20,col.g,'left',b3);
+    if(step23>.5)ptr(615,346,'right',col.g,1,t);
+  }
+}),
+
+// 18. TỔNG KẾT TUẦN 07
+SC('18. Tổng kết Tuần 07',
+[
+  'Gói gọn Tuần bảy: Kỳ vọng định giá trung bình dài hạn, Phương sai đo độ rủi ro biến động và cộng dồn theo Pytago cho các biến độc lập.',
+  'Luật căn n và Chebyshev định lượng cỡ mẫu tin cậy; trong khi Đều, Mũ không nhớ và Chuẩn hóa Z mô hình hóa các đại lượng liên tục.',
+  'Và Định lý Giới hạn Trung tâm gom mọi mẫu lớn về hình chuông chuẩn, mở đường sang Tuần tám tổng ôn Giữa kỳ!'
+],
+(t,m)=>{
+  hd('Tổng kết Tuần 07');
+  const orb=[['E[X]=Σxp',col.y],['Pytago SD',col.g],['∫f(x)dx=1',col.b],['scale=1/λ',col.o],['CLT',col.y],['±0,5',col.r],['χ²ᵥ · tᵥ',col.p]];
+  const cx=640,cy=350,R=185;
+  ink(cir(cx,cy,R,60),m.sn(0,1.3),col.axis,2,.6);
+  orb.forEach(([lb,c],i)=>{
+    const a=t*.32+i*(6.2832/orb.length),px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);
+    D(px,py,42,col.card,1,c);T(lb,px,py,14,c,'center',1);
+  });
+  T('Tuần 08 →',cx,cy,30,col.y,'center',m.sn(2,1.2));
+}),
+
+Q('Kiểm tra chốt buổi: Bản chất CLT',
+  'Tuổi thọ bóng đèn X ~ Exp(0,01) (trung bình 100h, SD 100h). Khi lấy mẫu n = 100 bóng độc lập, phát biểu nào ĐÚNG?',
+  ['Tuổi thọ từng bóng Xᵢ dần trở thành phân phối Chuẩn',
+   'Trung bình mẫu X̄₁₀₀ xấp xỉ Chuẩn với SD = 100/√100 = 10 giờ',
+   'Vì n = 100 > 30 nên sai số ở mọi điểm bằng 0 tuyệt đối',
+   'Tổng tuổi thọ 100 bóng vẫn có kỳ vọng 100 giờ'],
+  1,
+  'CLT chỉ tác động lên trung bình X̄ₙ (làm SD co về σ/√n = 10h) và tổng Sₙ, còn từng cá thể Xᵢ vẫn giữ nguyên phân phối Mũ ban đầu!')
+];
+
+// ============================================================
+const AD=[[10.8,7.584,7.152,8.232],[9.888,12.6,6.984,12.264,7.32],[10.608,11.328,9.216,13.848,6.792],[9.696,9.168,5.256,9.768,6.552],[9.552,9.984,7.584,9.264],[11.064,9.384,6.168,8.4],[5.112],[6.672,10.416,6.216,11.064],[10.344,5.88,6.672,10.68],[6.72,5.928,9.36,7.8],[8.136,7.536,9.552,9.0],[5.112],[9.12,10.176,4.68,12.0],[8.352,8.448,11.184,12.168],[10.56,8.664,5.808,9.72],[5.112],[9.648,8.808,9.336,8.808],[8.88,8.808,7.344,6.984],[5.76,9.072,6.456,7.968],[5.112],[8.76,5.952,10.944,11.328],[7.656,7.56,6.24],[5.112]];
+const GAP=.28;
+sc.forEach((s,i)=>{
+  const ds=AD[i]||[];
+  const pad=k=>String(k).padStart(2,'0');
+  if(s.qz){
+    s.D=Math.max(s.d,(ds[0]||3.5)+.3);s.k=1;
+    s.s=s.s.map((x,j)=>[0,ds[j]||3.5,x,`audio/w07/s${pad(i)}_${pad(j)}.mp3`]);
+  }else{
+    let cur=.22;const starts=[];
+    s.s=s.s.map((x,j)=>{
+      const dur=ds[j]||Math.max(1.8,x.length/12);
+      starts.push(cur);
+      const item=[cur,dur,x,`audio/w07/s${pad(i)}_${pad(j)}.mp3`];
+      cur+=dur+GAP;
+      return item;
+    });
+    s.D=Math.ceil((cur+.35)*10)/10;s.k=1;
+    if(s.sync)s.sync(starts,s.D);
+  }
+});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),ba=$('#ba'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+const IV1=ic('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z');
+const IV0=ic('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');if(qi>=0){qz.classList.remove('on');qi=-1}pl=1;up();rd(1)};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,au=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const vo=new Audio(),voPre=new Audio();
+vo.preload='auto';voPre.preload='auto';
+let voKey='',preKey='';
+const flatCues=[];
+sc.forEach((s,i)=>{if(!s.qz)s.s.forEach((it,j)=>flatCues.push({key:`${i}_${j}`,src:it[3]}))});
+function cueSync(i,t,forceSeek){
+  if(!au||(!pl&&qi<0)){if(!vo.paused)vo.pause();return}
+  const s=sc[i];
+  let cue=null,jFound=-1,off=0;
+  if(s.qz){
+    if(qi===i&&s.s.length){cue=s.s[0];jFound=0;off=0}
+  }else if(pl){
+    for(let j=s.s.length-1;j>=0;j--){
+      const [a,dur]=s.s[j];
+      if(t>=a&&t<a+dur-.03){cue=s.s[j];jFound=j;off=Math.max(0,t-a);break}
+    }
+  }
+  if(!cue){if(!vo.paused)vo.pause();return}
+  const key=`${i}_${jFound}`;
+  if(voKey!==key){
+    voKey=key;
+    vo.src=cue[3];
+    vo.playbackRate=sp;
+    try{vo.currentTime=off}catch(_){}
+    vo.play().catch(()=>{});
+    const fi=flatCues.findIndex(x=>x.key===key);
+    if(fi>=0&&fi+1<flatCues.length&&preKey!==flatCues[fi+1].key){
+      preKey=flatCues[fi+1].key;voPre.src=flatCues[fi+1].src;
+    }
+  }else{
+    if(vo.playbackRate!==sp)vo.playbackRate=sp;
+    if(forceSeek&&Math.abs(vo.currentTime-off)>.25){try{vo.currentTime=off}catch(_){}}
+    if(vo.paused&&!vo.ended&&off<cue[1]-.12)vo.play().catch(()=>{});
+  }
+}
+window.addEventListener('pagehide',()=>{vo.pause()});
+
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;ba.innerHTML=au?IV1:IV0;ba.classList.toggle('on',!!au);if(!pl){ui.classList.remove('h');if(qi<0&&!vo.paused)vo.pause()}else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;voKey='';up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext;
+  cueSync(i,0,true)}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;vo.pause();voKey='';g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(forceSeek){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove('on');qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.35),cl((s.D-t)/.35));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+  cueSync(i,t,!!forceSeek);
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up();if(pl)rd(1)};
+bp.onclick=tg;
+ba.onclick=()=>{au^=1;up();if(!au)vo.pause();else rd(1)};
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×';vo.playbackRate=sp};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd(1)};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('pointerdown',()=>{if(au&&pl&&vo.paused&&voKey)vo.play().catch(()=>{})},{passive:true});
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='a'||e.key==='A')ba.click();
+  else if(e.key==='ArrowLeft'){e.preventDefault();const i=Math.max(0,idx()-1);g=ST[i];rd(1);sh()}
+  else if(e.key==='ArrowRight'){e.preventDefault();const i=Math.min(sc.length-1,idx()+1);g=ST[i];rd(1);sh()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>

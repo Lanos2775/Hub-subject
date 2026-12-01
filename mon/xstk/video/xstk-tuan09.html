@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 09: Từ mẫu đến tổng thể và khoảng tin cậy</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+// ---- Dữ liệu dùng chung ----
+const pts=(()=>{const r=mkRng(11),a=[];for(let i=0;i<40;i++){const z=r(),x=.6+z*4+(r()-.5)*1.2,y=7.5-z*5.5+(r()-.5)*1.6;a.push([130+x*74,470-y*40,z])}return a})();
+const dat=(()=>{const r=mkRng(21),a=[];for(let i=0;i<600;i++)a.push([140+r()*1000,110+r()*320])
+  return a})();
+const mot=(()=>{const r=mkRng(33),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<160;i++){const m=gn()*1.4;a.push([m,12+4*m+gn()*4,3+.35*m+gn()*.4])}return a})();
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+const TB=[['23020150','Năm 1','3,15','15'],['23020482','Năm 2','3,82','32'],['23020917','Năm 3','2,76','64'],['23021306','Năm 4','3,40','98'],['23021553','Năm 2','3,05','41']];
+
+// ============================================================
+const f=(v,d=1)=>v.toFixed(d).replace('.',',');
+const cb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const bn=(n,p)=>Array.from({length:n+1},(_,k)=>cb(n,k)*p**k*(1-p)**(n-k));
+const po=(l,m)=>{const a=[];let q=Math.exp(-l);for(let k=0;k<=m;k++){a.push(q);q*=l/(k+1)}return a};
+function bars(V,x0,x1,y0,H,k,p,o){o=o||{};const ga=o.a===undefined?1:o.a,n=V.length,st=(x1-x0)/n,w=st*.7,m=o.m||Math.max(...V);
+  V.forEach((v,i)=>{const a=sg(p,i/n*.5,i/n*.5+.5),h=v/m*H*a,c=o.c?o.c(i):k,x=x0+i*st+(st-w)/2;
+    if(h>0)RR(x,y0-h,w,h,3,c,.85*ga);
+    if(o.l)T(o.l(i,v),x+w/2,y0+20,o.fs||18,col.dim,'center',a*ga);
+    if(o.v&&a>.6)T(o.v(i,v),x+w/2,y0-h-14,o.fs||17,col.fg,'center',a*ga)});
+  L(x0,y0,x1,y0,col.axis,2.5,Math.min(1,p*3)*ga)}
+const FQ=(()=>{const r=mkRng(7),hp=[1,2,2,3,4],s=[];for(let i=0;i<5000;i++)s.push(hp[Math.floor(r()*5)]);return [50,500,5000].map(m=>[1,2,3,4].map(v=>s.slice(0,m).filter(x=>x===v).length/m))})();
+let SI=0,RT=0,SS=[0];
+function wk(Ls){Ls.forEach(([k,s],i)=>{const a=cl((RT-SS[i])/.6);if(a<=0)return;
+  const y=i==0?110:175+(i-1)*58,cur=i==SI?1:.72;
+  if(i==0){T(s,90,y,22,col.dim,'left',a);return}
+  D(62,y,15,col.y,.9*a);T(String(i),62,y,17,'#2c2d31','center',a);
+  if(k=='r'){X.font="600 25px 'Be Vietnam Pro',system-ui,sans-serif";const w=X.measureText(s).width+36;RR(100,y-26,w,52,10,col.y,.14*a);RR(100,y-26,w,52,10,col.y,a,3)}
+  T(s,118,y,25,k=='r'?col.y:col.fg,'left',a*cur)})}
+const nrm=(x,m,s)=>Math.exp(-0.5*((x-m)/s)*((x-m)/s))/(s*2.5066);
+function crv(fn,a,b,px,py,k,p,w,o){const P=[];for(let i=0;i<=80;i++){const x=a+(b-a)*i/80;P.push([px(x),py(fn(x))])}ink(P,p,k,w||3.5,o)}
+function fil(fn,a,b,px,py,y0,k,o){al(o);X.fillStyle=k;X.beginPath();X.moveTo(px(a),y0);for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;X.lineTo(px(x),py(fn(x)))}X.lineTo(px(b),y0);X.closePath();X.fill()}
+const lg=z=>{let s=0,x=z;while(x<8){s+=Math.log(x);x++}return (x-.5)*Math.log(x)-x+.9189385+1/(12*x)-s};
+const tp=(x,d)=>Math.exp(lg((d+1)/2)-lg(d/2)-.5*Math.log(d*Math.PI)-(d+1)/2*Math.log(1+x*x/d));
+function civ(lo,hi,mid,a,b,lb,k){const n=SS.length,p=sg(RT,SS[n-2],SS[n-2]+1),px=v=>880+(v-a)/(b-a)*320;k=k||col.y;
+  L(880,330,1200,330,col.axis,2.5,p);ink([[px(lo),330],[px(hi),330]],p,k,8);D(px(mid),330,9,k,p);
+  T(lb[0],px(lo),375,18,col.fg,'center',p);T(lb[1],px(hi),375,18,col.fg,'center',p);T(lb[2],px(mid),290,18,col.dim,'center',p)}
+const CI=(()=>{const r=mkRng(77),a=[];for(let i=0;i<100;i++){let s=0;for(let j=0;j<12;j++)s+=r();a.push((s-6)*.89)}return a})();
+function fm(c){const g=j=>cl((RT-SS[j])/.6),N=c.y.length,M=c.h.length,f2=c.f.length>1,y0=f2?292:252;
+ T('Tác dụng: '+c.u,90,108,22,col.g,'left',g(0)*(SI==0?1:.8));
+ const a1=g(1);RR(100,128,1080,f2?126:84,14,col.y,.1*a1);RR(100,128,1080,f2?126:84,14,col.y,a1,3.5);
+ c.f.forEach((s,k)=>T(s,640,(f2?160:170)+k*54,f2?32:40,col.y,'center',a1));
+ T('Ý nghĩa ký hiệu',90,y0,20,col.dim,'left',g(2));T('Cách áp dụng',660,y0,20,col.dim,'left',g(2+N));
+ c.y.forEach(([s,m],k)=>{const a=g(2+k),cu=SI==2+k?1:.75;T(s,90,y0+38+k*38,22,col.y,'left',a*cu);T(m,230,y0+38+k*38,19,col.fg,'left',a*cu)});
+ c.h.forEach((s,k)=>{const a=g(2+N+k),cu=SI==2+N+k?1:.75;T((k+1)+'. '+s,660,y0+38+k*44,19,col.fg,'left',a*cu)});
+ const b=2+N+M;(c.e||[]).forEach((s,k)=>T(k==0?'Ví dụ: '+s:s,90,482+k*38,22,k==c.e.length-1?col.y:col.fg,'left',g(b+k)))}
+const sc=[
+{t:'Một lớp, một con số',d:14,
+ s:["Chào mừng bạn đến với buổi chín, nơi ta đi từ một mẫu nhỏ đến kết luận về cả một tổng thể.", "Một lớp có năm trăm hai mươi bảy sinh viên. Giảng viên muốn biết trung bình mỗi bạn đã học ở trường bao nhiêu năm.", "Vì hỏi hết cả lớp thì mất công, giảng viên chỉ hỏi mười tám bạn ngồi hàng đầu, những chấm màu vàng trên hình, và được trung bình một phẩy bảy bảy năm.", "Con số này nói được gì về cả lớp? Nếu sai thì sai vì đâu? Và nếu muốn nói trung bình cả lớp nằm trong khoảng nào, ta cần biết thêm điều gì?", "Ba câu hỏi đó chính là nội dung của buổi học hôm nay."],
+ f:t=>{hd('Một lớp, một con số');
+ for(let i=0;i<527;i++){const x=110+(i%31)*20,y=140+((i/31)|0)*19.5,a=sg(t,.1+i*.003,.5+i*.003);D(x,y,6*a,col.dim,.6);if(i<18)D(x,y,8*sg(t,5,6),col.y)}
+ T('527 sinh viên',420,500,24,col.dim,'center',sg(t,2,3));
+ T('n = 18',1000,200,40,col.y,'center',sg(t,5,6));T('x̄ = 1,77',1000,280,44,col.y,'center',sg(t,6.5,7.5));T('μ = ?',1000,380,48,col.o,'center',sg(t,9,10));}},
+{t:'Tổng thể và mẫu',d:16,
+ s:["Trước hết ta phải tách bạch bốn khái niệm.", "Tổng thể là toàn bộ các đơn vị mà ta muốn kết luận, cỡ N. Ở đây là năm trăm hai mươi bảy sinh viên của lớp.", "Mẫu là những đơn vị thực sự được quan sát, cỡ n, tức mười tám bạn được hỏi.", "Một con số tóm tắt tổng thể gọi là tham số, như trung bình mu, cố định nhưng ta không biết.", "Một con số tính từ mẫu gọi là thống kê, như x ngang bằng một phẩy bảy bảy. Ta tính được nó, nhưng đổi mẫu là đổi giá trị.", "Cả buổi hôm nay xoay quanh một câu hỏi: dùng một thống kê để đoán một tham số thì có thể sai bao nhiêu, và sai vì đâu."],
+ f:t=>{hd('Tổng thể và mẫu');
+ const r=mkRng(5),P=[];for(let i=0;i<70;i++){const a=r()*6.28,d=Math.sqrt(r())*185;P.push([330+d*Math.cos(a),330+d*Math.sin(a)])}
+ ink(cir(330,330,200),sg(t,0,2),col.b,3.5);
+ P.forEach(([x,y],i)=>D(x,y,6*sg(t,1+i*.02,1.4+i*.02),(i<12&&t>5)?col.y:col.dim,.85));
+ ink(cir(930,330,110),sg(t,5,6.5),col.y,3.5);
+ P.slice(0,12).forEach(([x,y],i)=>{const q=sg(t,6.5+i*.1,7.5+i*.1),a=i/12*6.28,d=15+(i%3)*28;D(mx(x,930+d*Math.cos(a),q),mx(y,330+d*Math.sin(a),q),6,col.y,q)});
+ ar(560,300,800,300,col.y,3.5,sg(t,5,6.5));T('lấy mẫu',680,270,22,col.y,'center',sg(t,5.5,6.5));
+ ar(800,380,560,380,col.o,3.5,sg(t,10,11.5));T('suy ra',680,410,22,col.o,'center',sg(t,10.5,11.5));
+ T('tổng thể: N, tham số μ',330,550,22,col.b,'center',sg(t,3,4));T('mẫu: n, thống kê x̄',930,550,22,col.y,'center',sg(t,7,8));}},
+{t:'Chệch khác biến thiên',d:18,
+ s:["Có hai kiểu sai hoàn toàn khác nhau.", "Chệch là cách lấy dữ liệu làm kết quả lệch có hệ thống về một phía. Lặp lại bao nhiêu lần cũng lệch như thế, giống các viên đạn tụm lệch khỏi hồng tâm.", "Biến thiên là kết quả thay đổi ngẫu nhiên từ mẫu này sang mẫu khác. Lặp lại nhiều lần thì các kết quả rải quanh một tâm.", "Bốn tấm bia này cho ta bốn tổ hợp: không chệch và ít biến thiên là tốt nhất, còn chệch thì dù ít biến thiên vẫn tụm sát một điểm sai.", "Hãy nhớ trục này, vì tăng cỡ mẫu chỉ giúp giảm biến thiên."],
+ f:t=>{hd('Chệch ≠ biến thiên');
+ [[330,200,0,12,'không chệch · biến thiên nhỏ'],[930,200,0,42,'không chệch · biến thiên lớn'],[330,430,48,12,'chệch · biến thiên nhỏ'],[930,430,48,42,'chệch · biến thiên lớn']].forEach(([cx,cy,b,s,lb],j)=>{
+  const s0=j*3,p=sg(t,s0,s0+1.2),r=mkRng(20+j);
+  ink(cir(cx,cy,90),p,col.axis,3);ink(cir(cx,cy,45),p,col.axis,3);D(cx,cy,4,col.fg,p);
+  for(let i=0;i<14;i++){const a=r()*6.28,d=Math.sqrt(r())*s;D(cx+b*.7+d*Math.cos(a),cy-b*.7+d*Math.sin(a),6*sg(t,s0+1+i*.1,s0+1.4+i*.1),b?col.r:col.g,.9)}
+  T(lb,cx,cy+115,20,col.dim,'center',sg(t,s0+1,s0+2))});}},
+{t:'Hai cách lấy mẫu',d:18,
+ s:["Muốn mẫu đáng tin, ta phải chọn người bằng một cơ chế ngẫu nhiên.", "Cách cơ bản nhất là lấy mẫu ngẫu nhiên đơn: lập danh sách cả tổng thể rồi bốc ngẫu nhiên n người không lặp lại. Định nghĩa đầy đủ là mọi nhóm n đơn vị đều có cùng khả năng được chọn.", "Cách thứ hai là lấy mẫu hệ thống: chọn một bước k rồi lấy người ở các vị trí cách đều. Ở đây k bằng bốn, bắt đầu tại vị trí ba, ta được các mã ba, bảy, mười một, mười lăm và mười chín.", "Mẫu hệ thống chỉ có bốn khả năng, trong khi mẫu ngẫu nhiên đơn năm phần tử từ hai mươi người có tới mười lăm nghìn năm trăm lẻ bốn khả năng.", "Chọn thế nào sẽ quyết định phạm vi kết luận của ta."],
+ f:t=>{hd('Hai cách lấy mẫu');
+ const pick=[];{const r=mkRng(8);while(pick.length<5){const v=Math.floor(r()*20);if(!pick.includes(v))pick.push(v)}}
+ for(let i=0;i<20;i++){const x=130+i*52,p=sg(t,i*.05,.5+i*.05);[170,350].forEach(y=>{RR(x-20,y,40,40,6,col.axis,.3*p);RR(x-20,y,40,40,6,col.axis,p,2);T(String(i+1),x,y+20,16,col.dim,'center',p)})}
+ pick.forEach((i,j)=>RR(130+i*52-20,170,40,40,6,col.y,.8*sg(t,3+j*.6,3.6+j*.6)));
+ [2,6,10,14,18].forEach((i,j)=>RR(130+i*52-20,350,40,40,6,col.g,.8*sg(t,9+j*.6,9.6+j*.6)));
+ T('ngẫu nhiên đơn: bốc 5 mã bất kỳ',640,140,22,col.y,'center',sg(t,2.5,3.5));T('hệ thống: bước k = 4, bắt đầu r = 3',640,320,22,col.g,'center',sg(t,8.5,9.5));
+ T('4 mẫu hệ thống, nhưng 15 504 mẫu ngẫu nhiên đơn',640,470,22,col.fg,'center',sg(t,13,14));}},
+{t:'Ba nguồn chệch',d:20,
+ s:["Chệch có ba nguồn chính.", "Thứ nhất là chệch chọn mẫu: ta chọn người vì họ dễ hỏi, chẳng hạn các bạn ngồi hàng đầu. Nếu sinh viên năm nhất hay ngồi phía trước, trung bình mẫu sẽ thấp hơn trung bình cả lớp.", "Thứ hai là chệch đo lường: người được chọn đúng nhưng giá trị ghi lại sai, như máy đo luôn đọc cao hơn năm đơn vị, hay sinh viên khai sai năm học.", "Thứ ba là chệch không phản hồi: gửi khảo sát cho một nghìn người nhưng chỉ một trăm hai mươi người trả lời. Nếu khả năng trả lời liên quan đến điều đang đo, kết quả bị lệch.", "Phân biệt với biến thiên lấy mẫu: ba ngày chọn ba mẫu ngẫu nhiên cho ba trung bình khác nhau là chuyện bình thường, không chứng tỏ cách chọn sai."],
+ f:t=>{hd('Ba nguồn chệch');
+ const nm=['Chọn mẫu','Đo lường','Không phản hồi'],kc=[col.b,col.o,col.p];
+ nm.forEach((n,i)=>{const x=230+i*410,s=i*5,p=sg(t,s,s+1),q=sg(t,s+1,s+3);
+  RR(x-170,150,340,320,16,kc[i],.08*p);RR(x-170,150,340,320,16,kc[i],p,3);T(n,x,185,26,kc[i],'center',p);
+  if(i==0)for(let r=0;r<3;r++)for(let c=0;c<6;c++)D(x-100+c*40,260+r*50,13*q,r==0?col.y:col.dim,.9);
+  if(i==1){L(x-120,330,x+120,330,col.axis,3,q);D(x,330,8,col.g,q);D(x+60,330,8,col.r,q);ar(x,300,x+60,300,col.r,3,sg(t,s+2,s+3.5));T('luôn lệch +5',x,380,22,col.r,'center',sg(t,s+3,s+4))}
+  if(i==2)for(let k=0;k<30;k++)D(x-110+(k%10)*24,270+((k/10)|0)*34,9*q,k<4?col.g:col.dim,.9);
+  T(['x̄ thấp hơn μ','mọi giá trị lệch một phía','ai trả lời ≠ ngẫu nhiên'][i],x,435,20,col.fg,'center',sg(t,s+3.5,s+4.5))});}},
+{t:'Tăng cỡ mẫu không sửa chệch',d:20,
+ s:["Bây giờ ta thử một thí nghiệm. Dựng một lớp giả lập năm trăm hai mươi bảy sinh viên, với trung bình thật khoảng một phẩy sáu sáu sáu năm.", "So hai cách chọn: ngẫu nhiên đơn, và ưu tiên hàng đầu, nơi sinh viên năm nhất dễ được chọn gấp bốn lần năm tư.", "Với mười tám người, đường xanh của cách ngẫu nhiên đơn tụm quanh trung bình thật, còn đường đỏ của cách ưu tiên lệch sang trái.", "Tăng cỡ mẫu lên bảy mươi hai người, cả hai đường đều hẹp lại gần một nửa.", "Nhưng đường đỏ vẫn nằm ở một phẩy năm, độ chệch khoảng âm không phẩy mười bảy năm không hề giảm.", "Kết luận: hỏi thêm người ở hàng đầu cho một con số ổn định hơn, nhưng ổn định quanh một giá trị sai. Muốn sửa phải đổi cách chọn."],
+ f:t=>{hd('Tăng n: hết chệch chưa?');
+ const px=x=>150+(x-1.2)/.8*980,py=v=>470-v*55;
+ L(130,470,1150,470,col.axis,2.5,sg(t,0,1));L(px(1.666),150,px(1.666),470,col.fg,2.5,sg(t,1,2),[7,7]);T('μ ≈ 1,666',px(1.666)+70,165,20,col.fg,'center',sg(t,1,2));
+ crv(x=>nrm(x,1.666,.18),1.2,2,px,py,col.b,sg(t,2,4),3.5,.55);crv(x=>nrm(x,1.5,.17),1.2,2,px,py,col.r,sg(t,4,6),3.5,.55);
+ crv(x=>nrm(x,1.666,.08),1.2,2,px,py,col.b,sg(t,8,10));crv(x=>nrm(x,1.5,.08),1.2,2,px,py,col.r,sg(t,10,12));
+ T('n = 18',250,200,26,col.fg,'center',sg(t,2,3)*(1-sg(t,7,8)));T('n = 72',250,200,26,col.fg,'center',sg(t,8,9));
+ T('ngẫu nhiên đơn',1000,200,22,col.b,'center',sg(t,3,4));T('ưu tiên hàng đầu',1000,240,22,col.r,'center',sg(t,5,6));
+ ar(px(1.666),500,px(1.5),500,col.r,3.5,sg(t,13,14.5));T('chệch ≈ −0,17',px(1.58),530,20,col.r,'center',sg(t,14,15));}},
+{t:'Kiểm tra 1: chệch và cỡ mẫu',d:4,
+ qz:{"q": "Giảng viên chỉ hỏi sinh viên ngồi hàng đầu. Nếu hỏi nhiều gấp năm lần số người ở hàng đầu thì điều gì xảy ra?", "o": ["Hết chệch vì mẫu lớn hơn", "Kết quả ổn định hơn nhưng vẫn lệch quanh một giá trị sai", "Kết quả vừa chệch vừa dao động nhiều hơn", "Trở thành mẫu ngẫu nhiên đơn"], "a": 1, "e": "Tăng cỡ mẫu làm giảm biến thiên, nên các kết quả tụm sát hơn. Nhưng tâm của chúng vẫn lệch, vì cách chọn vẫn ưu tiên đúng nhóm đó. Muốn sửa chệch phải đổi cách chọn, ví dụ bốc ngẫu nhiên từ danh sách cả lớp."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Phân phối mẫu của trung bình',d:20,
+ s:["Bây giờ ta xét phân phối mẫu của trung bình. Hãy lặp lại cả quy trình: lấy một mẫu, tính trung bình, rồi lặp lại rất nhiều lần.", "Histogram của rất nhiều trung bình đó là phân phối mẫu.", "Lấy ví dụ điểm an toàn thực phẩm của năm nghìn bảy trăm sáu mươi sáu nhà hàng, với trung bình tám mươi bảy phẩy sáu và độ lệch chuẩn tám phẩy chín.", "Đường xanh là phân phối của từng nhà hàng: rộng, trải từ khoảng năm mươi đến một trăm điểm và lệch trái.", "Đường cam là phân phối của trung bình một trăm nhà hàng: hẹp lại chỉ còn vài điểm quanh tám mươi bảy phẩy sáu, và có dạng chuông nhờ định lý giới hạn trung tâm.", "Đây là chỗ hay nhầm nhất: độ lệch chuẩn tám phẩy chín mô tả từng nhà hàng, còn không phẩy tám chín mô tả trung bình."],
+ f:t=>{hd('Phân phối mẫu của trung bình');
+ const px=x=>110+(x-45)/60*1060,pop=x=>{const u=(x-40)/65;return u>0&&u<1?2.7*Math.pow(u,1.7)/65:0};
+ L(100,470,1180,470,col.axis,2.5,sg(t,0,1));
+ fil(pop,46,100,px,v=>470-v*5500,470,col.b,.25*sg(t,2,4));crv(pop,46,100,px,v=>470-v*5500,col.b,sg(t,2,4));
+ T('từng nhà hàng: σ = 8,9',380,200,22,col.b,'center',sg(t,4,5));
+ fil(x=>nrm(x,87.6,.88),82,93,px,v=>470-v*600,470,col.o,.3*sg(t,8,10));crv(x=>nrm(x,87.6,.88),82,93,px,v=>470-v*600,col.o,sg(t,8,10));
+ T('trung bình 100 nhà hàng: SE = 0,89',830,190,22,col.o,'center',sg(t,10,11));
+ L(px(87.6),470,px(87.6),210,col.fg,2,sg(t,10,11),[6,6]);T('87,6',px(87.6),495,20,col.fg,'center',sg(t,10,11));}},
+{t:'Sai số chuẩn giảm theo căn n',d:18,
+ s:["Công thức cho trung bình mẫu rất gọn: kỳ vọng bằng mu, và sai số chuẩn bằng xích ma chia căn n.", "Sai số chuẩn là độ lệch chuẩn của phân phối mẫu, tức độ dao động của một thống kê khi lặp lại việc lấy mẫu.", "Hãy xem các đường cong thu hẹp khi n tăng từ một lên bốn, mười sáu rồi sáu mươi tư.", "Vì có căn bậc hai, n gấp bốn lần thì sai số chuẩn chỉ giảm một nửa.", "Với ví dụ nhà hàng, sai số chuẩn bằng tám phẩy chín chia căn một trăm, tức không phẩy tám chín.", "Đừng dùng sai số chuẩn để mô tả độ phân tán của dữ liệu, vì nó chỉ mô tả độ dao động của trung bình."],
+ f:t=>{hd('SE = σ / √n');
+ const px=x=>640+x*250,py=v=>480-v*60;L(130,480,1150,480,col.axis,2.5,sg(t,0,1));
+ [1,4,16,64].forEach((n,i)=>{const s=1+i*3.5;crv(x=>nrm(x,0,1/Math.sqrt(n)),-2,2,px,py,PAL[i],sg(t,s,s+2.5));T('n = '+n+'  →  SE = '+f(1/Math.sqrt(n),3),1000,190+i*40,22,PAL[i],'center',sg(t,s+1,s+2))});
+ T('n gấp 4 → SE giảm một nửa',640,540,24,col.y,'center',sg(t,13,14));}},
+{t:'Công thức: sai số chuẩn của trung bình',d:10,
+ s:["Công thức trọng tâm đầu tiên của tuần chín là sai số chuẩn của trung bình mẫu. Tác dụng của nó là đo độ dao động của trung bình giữa các lần lấy mẫu.", "Kỳ vọng của x ngang bằng mu, và sai số chuẩn bằng xích ma chia căn n.", "Mu là trung bình của tổng thể, cũng là tâm của phân phối mẫu.", "Xích ma là độ lệch chuẩn của từng cá thể.", "N là cỡ mẫu.", "Vì có căn bậc hai, n gấp bốn lần thì sai số chuẩn chỉ giảm một nửa.", "Cách áp dụng, bước một: xác định xích ma và cỡ mẫu n.", "Bước hai: chia xích ma cho căn n.", "Bước ba: dùng kết quả để đánh giá trung bình mẫu thường lệch khỏi mu bao xa.", "Ví dụ: điểm nhà hàng có xích ma bằng tám phẩy chín, lấy mẫu một trăm nhà hàng.", "Sai số chuẩn bằng tám phẩy chín chia căn một trăm, tức không phẩy tám chín."],
+ f:t=>{hd('Công thức');fm({"u": "đo độ dao động của trung bình mẫu giữa các lần lấy mẫu", "f": ["E(X̄) = μ   ;   SE(X̄) = σ / √n"], "y": [["μ", "trung bình tổng thể, tâm của X̄"], ["σ", "độ lệch chuẩn của từng cá thể"], ["n", "cỡ mẫu"], ["√n", "n gấp 4 → SE giảm một nửa"]], "h": ["Xác định σ và n", "Chia σ cho √n", "Dùng SE đánh giá độ lệch của x̄"], "e": ["Điểm nhà hàng: σ = 8,9 ; n = 100", "SE = 8,9 / √100 = 0,89"]})}},
+{t:'Phân phối mẫu của tỉ lệ',d:16,
+ s:["Với biến có hoặc không, ta mã hóa mỗi người thành một hoặc không, và tỉ lệ mẫu là trung bình của các số này.", "Tỉ lệ mẫu có kỳ vọng bằng p, và sai số chuẩn bằng căn của p nhân một trừ p chia n.", "Giả sử tám mươi tám phần trăm người trưởng thành ủng hộ điện mặt trời. Hỏi một nghìn người thì sai số chuẩn khoảng không phẩy không một không ba, tức khoảng một điểm phần trăm.", "Hỏi hai trăm năm mươi người thì sai số chuẩn tăng lên khoảng không phẩy không hai không sáu, gấp đôi.", "Xấp xỉ chuẩn dùng được khi n nhân p và n nhân một trừ p đều ít nhất mười."],
+ f:t=>{hd('Phân phối mẫu của tỉ lệ');
+ const px=x=>150+(x-.82)/.12*980,py=v=>470-v*3;L(130,470,1150,470,col.axis,2.5,sg(t,0,1));
+ L(px(.88),170,px(.88),470,col.fg,2,sg(t,1,2),[6,6]);T('p = 0,88',px(.88),150,22,col.fg,'center',sg(t,1,2));
+ [[250,.0206],[1000,.0103],[4000,.0051]].forEach(([n,s],i)=>{const a=2+i*3;crv(x=>nrm(x,.88,s),.82,.94,px,py,PAL[i],sg(t,a,a+2.5));T('n = '+n+': SE ≈ '+f(s,4),1000,230+i*40,22,PAL[i],'center',sg(t,a+1,a+2))});
+ ink([[px(.88-.0206),500],[px(.88+.0206),500]],sg(t,11,12.5),col.y,5);T('0,88 ± 2·SE ≈ 0,86 – 0,90',px(.88),530,22,col.y,'center',sg(t,12,13));}},
+{t:'Công thức: sai số chuẩn của tỉ lệ',d:10,
+ s:["Công thức thứ hai là sai số chuẩn của tỉ lệ. Tác dụng của nó là đo độ dao động của tỉ lệ mẫu giữa các lần lấy mẫu.", "Kỳ vọng của p mũ bằng p, và sai số chuẩn bằng căn của p nhân một trừ p chia n.", "P mũ là tỉ lệ mẫu, bằng K chia n, chính là trung bình của các số không và một.", "P là tỉ lệ của tổng thể.", "N là cỡ mẫu.", "Xấp xỉ chuẩn dùng được khi n nhân p và n nhân một trừ p đều ít nhất mười.", "Cách áp dụng, bước một: tính p nhân một trừ p.", "Bước hai: chia cho n rồi lấy căn bậc hai.", "Bước ba: kiểm tra điều kiện xấp xỉ chuẩn.", "Ví dụ: p bằng không phẩy tám tám, hỏi một nghìn người.", "Sai số chuẩn bằng căn của không phẩy tám tám nhân không phẩy mười hai chia một nghìn, khoảng không phẩy không một không ba."],
+ f:t=>{hd('Công thức');fm({"u": "đo độ dao động của tỉ lệ mẫu", "f": ["E(p̂) = p   ;   SE(p̂) = √( p(1 − p) / n )"], "y": [["p̂ = K/n", "tỉ lệ mẫu, trung bình các số 0/1"], ["p", "tỉ lệ của tổng thể"], ["n", "cỡ mẫu"], ["điều kiện", "np ≥ 10 và n(1−p) ≥ 10"]], "h": ["Tính p(1 − p)", "Chia cho n rồi lấy căn", "Kiểm tra điều kiện xấp xỉ chuẩn"], "e": ["p = 0,88 ; n = 1000: √(0,88 · 0,12 / 1000)", "SE ≈ 0,0103"]})}},
+{t:'Ví dụ: sai số chuẩn của tỉ lệ',d:10,
+ s:["Ví dụ giải chi tiết về sai số chuẩn của tỉ lệ. Giả sử tám mươi tám phần trăm người trưởng thành ủng hộ điện mặt trời, tức p bằng không phẩy tám tám, và ta hỏi một nghìn người.", "Bước một: tâm của tỉ lệ mẫu đúng bằng p, tức không phẩy tám tám.", "Bước hai: sai số chuẩn bằng căn của không phẩy tám tám nhân không phẩy mười hai chia một nghìn, khoảng không phẩy không một không ba.", "Bước ba: kiểm tra điều kiện, n nhân p bằng tám trăm tám mươi và n nhân một trừ p bằng một trăm hai mươi, cả hai đều lớn hơn mười, nên xấp xỉ chuẩn dùng được.", "Bước bốn: phần lớn các mẫu cho tỉ lệ trong khoảng không phẩy tám tám cộng trừ hai lần không phẩy không một không ba, tức từ khoảng tám mươi sáu đến chín mươi phần trăm.", "Bước năm: nếu chỉ hỏi hai trăm năm mươi người, sai số chuẩn bằng khoảng không phẩy không hai không sáu, gấp đôi.", "Vậy cỡ mẫu giảm bốn lần thì sai số chuẩn tăng hai lần."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "p = 0,88, n = 1000: tâm và SE của p̂? Điều kiện chuẩn? Nếu n = 250?"], ["e", "Tâm: E(p̂) = p = 0,88"], ["e", "SE = √(0,88 · 0,12 / 1000) ≈ 0,0103"], ["e", "np = 880 ≥ 10 ; n(1 − p) = 120 ≥ 10"], ["e", "0,88 ± 2 · 0,0103 ≈ 86% – 90%"], ["r", "n = 250: SE ≈ 0,0206 (gấp đôi)"], ["e", "n giảm 4 lần → SE tăng 2 lần"]]);}},
+{t:'Kiểm tra 2: sai số chuẩn',d:4,
+ qz:{"q": "Điểm từng nhà hàng có độ lệch chuẩn 8,9. Trung bình của một mẫu ngẫu nhiên n = 100 nhà hàng có sai số chuẩn bằng bao nhiêu?", "o": ["8,9", "0,89", "0,089", "89"], "a": 1, "e": "SE(x̄) = σ / √n = 8,9 / √100 = 0,89. Con số 8,9 mô tả độ dao động của từng nhà hàng, còn 0,89 mô tả độ dao động của điểm trung bình giữa các mẫu. Đừng dùng SE để mô tả độ phân tán của dữ liệu."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Ba tiêu chí của ước lượng',d:20,
+ s:["Ước lượng điểm là một quy tắc tính từ mẫu. Một quy tắc tốt hay xấu được đánh giá bằng cách tưởng tượng dùng nó trên rất nhiều mẫu.", "Tiêu chí thứ nhất là không chệch: trung bình của ước lượng qua nhiều mẫu đúng bằng tham số. Đường xanh có tâm đúng, đường đỏ thì lệch.", "Tiêu chí thứ hai là vững: khi cỡ mẫu tăng, ước lượng tụm ngày càng sát tham số, đây chính là luật số lớn.", "Tiêu chí thứ ba là hiệu quả: trong các ước lượng không chệch, ước lượng nào có phương sai nhỏ nhất thì tốt nhất.", "Ví dụ, trung bình mẫu và chỉ lấy quan sát đầu tiên đều không chệch, nhưng trung bình mẫu có phương sai nhỏ hơn hai mươi lần với n bằng hai mươi.", "Vậy không chệch chưa đủ để gọi là ước lượng tốt, vì quan sát đầu không vững."],
+ f:t=>{hd('Ba tiêu chí của ước lượng');
+ const py=v=>470-v*150;
+ [[230,'không chệch'],[640,'vững'],[1050,'hiệu quả']].forEach(([cx,n],i)=>{const s=i*6,p=sg(t,s,s+1);L(cx-175,470,cx+175,470,col.axis,2.5,p);T(n,cx,170,26,PAL[i],'center',p);const px=x=>cx+x*55;
+  if(i==0){crv(x=>nrm(x,0,1),-3,3,px,py,col.g,sg(t,s+1,s+3));crv(x=>nrm(x,1.6,1),-3,3,px,py,col.r,sg(t,s+3,s+5));T('tâm đúng',cx-60,240,18,col.g,'center',sg(t,s+3,s+4));T('tâm lệch',cx+100,240,18,col.r,'center',sg(t,s+5,s+6))}
+  if(i==1)[1,.5,.25].forEach((sd,j)=>crv(x=>nrm(x,0,sd),-3,3,px,py,[col.dim,col.b,col.g][j],sg(t,s+1+j*1.4,s+2.4+j*1.4)));
+  if(i==2){crv(x=>nrm(x,0,2),-3,3,px,py,col.r,sg(t,s+1,s+3));crv(x=>nrm(x,0,.447),-3,3,px,py,col.g,sg(t,s+3,s+5));T('quan sát đầu',cx+100,330,18,col.r,'center',sg(t,s+2,s+3));T('trung bình mẫu',cx+100,230,18,col.g,'center',sg(t,s+4,s+5))}});}},
+{t:'Công thức: phương sai mẫu',d:10,
+ s:["Công thức thứ ba là phương sai mẫu. Tác dụng của nó là ước lượng phương sai và độ lệch chuẩn của tổng thể từ dữ liệu của mẫu.", "S bình phương bằng tổng bình phương độ lệch so với trung bình, chia n trừ một, và s là căn bậc hai của nó.", "X ngang là trung bình mẫu.", "Hiệu x i trừ x ngang là độ lệch của từng quan sát.", "Ta chia cho n trừ một thay vì n, để s bình phương là ước lượng không chệch của phương sai.", "Có thể tính nhanh bằng tổng bình phương trừ tổng bình phương chia n, như dưới đây.", "Cách áp dụng, bước một: tính trung bình mẫu.", "Bước hai: tính tổng bình phương độ lệch, hoặc dùng cách tính nhanh.", "Bước ba: chia cho n trừ một, rồi lấy căn nếu cần độ lệch chuẩn.", "Ví dụ: mười một bệnh nhân có tổng các giá trị là sáu mươi lăm và tổng bình phương là bốn trăm năm mươi bảy.", "Tổng bình phương độ lệch bằng bốn trăm năm mươi bảy trừ sáu mươi lăm bình phương chia mười một, khoảng bảy mươi hai phẩy chín mốt, nên s bình phương khoảng bảy phẩy hai chín mốt."],
+ f:t=>{hd('Công thức');fm({"u": "ước lượng phương sai và độ lệch chuẩn của tổng thể", "f": ["s² = Σ (xᵢ − x̄)² / (n − 1)   ;   s = √s²"], "y": [["x̄", "trung bình mẫu"], ["xᵢ − x̄", "độ lệch của từng quan sát"], ["n − 1", "bậc tự do, giúp s² không chệch"], ["tính nhanh", "Σ(x−x̄)² = Σx² − (Σx)²/n"]], "h": ["Tính x̄", "Tính Σ(x − x̄)² (hoặc tính nhanh)", "Chia n − 1, lấy căn nếu cần s"], "e": ["11 bệnh nhân: Σx = 65, Σx² = 457", "Σ(x−x̄)² = 457 − 65²/11 ≈ 72,91 → s² ≈ 7,291"]})}},
+{t:'Ví dụ: ước lượng điểm',d:10,
+ s:["Ví dụ giải chi tiết về ước lượng điểm. Số ngày từ lúc điều trị đến khi khỏi của mười một bệnh nhân là bốn, bốn, ba, tám, năm, sáu, bảy, mười hai, năm, ba, tám. Hãy ước lượng trung bình mu và phương sai xích ma bình phương.", "Bước một: tổng các giá trị là sáu mươi lăm, nên trung bình mẫu bằng sáu mươi lăm chia mười một, khoảng năm phẩy chín không chín ngày.", "Bước hai: để tính phương sai, ta cần tổng bình phương các giá trị, bằng bốn trăm năm mươi bảy.", "Bước ba: dùng công thức tính nhanh, tổng bình phương độ lệch bằng bốn trăm năm mươi bảy trừ sáu mươi lăm bình phương chia mười một, khoảng bảy mươi hai phẩy chín mốt.", "Bước bốn: phương sai mẫu bằng bảy mươi hai phẩy chín mốt chia mười, khoảng bảy phẩy hai chín mốt ngày bình phương.", "Bước năm: độ lệch chuẩn mẫu là căn của bảy phẩy hai chín mốt, khoảng hai phẩy bảy ngày.", "Ta chia cho n trừ một để ước lượng phương sai không chệch. Hai con số này chỉ mô tả thời gian khỏi, chưa nói gì về tác dụng của phương pháp điều trị."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Số ngày khỏi của 11 bệnh nhân: 4, 4, 3, 8, 5, 6, 7, 12, 5, 3, 8. Ước lượng μ và σ²."], ["e", "Σx = 65 → x̄ = 65 / 11 ≈ 5,909 ngày"], ["e", "Σx² = 457"], ["e", "Σ(x − x̄)² = 457 − 65²/11 ≈ 72,91"], ["r", "s² = 72,91 / 10 ≈ 7,291 ngày²"], ["e", "s = √7,291 ≈ 2,70 ngày"], ["e", "Chia n − 1 để không chệch"]]);}},
+{t:'Mức tin cậy 95% nghĩa là gì',d:22,
+ s:["Khoảng tin cậy trả lời thêm câu hỏi chính xác đến mức nào.", "Hãy lặp lại một trăm lần: lấy một mẫu, lập khoảng chín mươi lăm phần trăm bằng cùng một công thức. Mỗi đoạn ngang là một khoảng, đường đứng là mu, không bao giờ dịch chuyển.", "Các đoạn xanh chứa mu, còn các đoạn đỏ trượt ra ngoài. Khoảng chín mươi lăm phần trăm số đoạn chứa mu.", "Số này dao động quanh chín mươi lăm, vì số khoảng trúng là nhị thức một trăm, không phẩy chín lăm, với độ lệch chuẩn khoảng hai phẩy hai.", "Quan trọng: mu đứng yên, thứ thay đổi là hai đầu mút. Chín mươi lăm phần trăm là độ tin cậy của cách làm, không phải xác suất của một khoảng đã tính.", "Cũng đừng nhầm: khoảng nói về trung bình, không phải khoảng chứa chín mươi lăm phần trăm số cá thể."],
+ f:t=>{hd('100 khoảng tin cậy');
+ const px=v=>640+v*90;let hit=0;
+ L(px(0),130,px(0),530,col.fg,2.5,sg(t,0,1));T('μ',px(0),115,22,col.fg,'center',sg(t,0,1));
+ CI.forEach((d,i)=>{const ok=Math.abs(d)<=1.745;if(ok)hit++;const p=sg(t,1+i*.06,1.4+i*.06),y=140+i*3.9;ink([[px(d-1.745),y],[px(d+1.745),y]],p,ok?col.g:col.r,2.5,.9)});
+ T('chứa μ: '+hit+' / 100',1000,200,32,col.y,'center',sg(t,8,9));T('khoảng đỏ trượt ra ngoài',1000,250,22,col.r,'center',sg(t,9,10));}},
+{t:'Kiểm tra 3: diễn giải 95%',d:4,
+ qz:{"q": "Từ một mẫu ngẫu nhiên, khoảng tin cậy 95% cho điểm trung bình của nhà hàng là [84,3 ; 88,2]. Phát biểu nào phù hợp?", "o": ["95% nhà hàng có điểm từ 84,3 đến 88,2", "Điểm trung bình mẫu có xác suất 95% nằm trong khoảng này", "Ta tin cậy 95% rằng điểm trung bình của tổng thể nằm từ 84,3 đến 88,2", "Trung bình tổng thể thay đổi ngẫu nhiên sau mỗi lần lấy mẫu"], "a": 2, "e": "A sai vì khoảng nói về trung bình, không về từng nhà hàng. B sai vì trung bình mẫu là tâm của khoảng nên chắc chắn nằm trong đó. D sai vì μ là tham số cố định, thứ đổi theo mẫu là x̄ và hai đầu mút. C đúng: 95% là độ tin cậy của quy trình lập khoảng."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Công thức khoảng tin cậy',d:18,
+ s:["Bây giờ ta rút ra công thức. Nếu biết xích ma và tổng thể chuẩn, thì trung bình mẫu trừ mu rồi chia cho sai số chuẩn là một biến chuẩn tắc Z.", "Với mức chín mươi lăm phần trăm, Z nằm giữa âm một phẩy chín sáu và một phẩy chín sáu, phần xanh trên hình, với xác suất chín mươi lăm phần trăm.", "Hai đuôi đỏ, mỗi đuôi hai phẩy năm phần trăm, là phần còn lại.", "Giải bất đẳng thức để mu đứng giữa, ta được khoảng x ngang cộng trừ z sao nhân sai số chuẩn.", "Biên sai số E bằng z sao nhân sai số chuẩn, là nửa độ rộng của khoảng."],
+ f:t=>{hd('Từ Z đến khoảng tin cậy');
+ const px=x=>640+x*140,py=v=>420-v*600;L(200,420,1080,420,col.axis,2.5,sg(t,0,1));
+ fil(x=>nrm(x,0,1),-1.96,1.96,px,py,420,col.g,.3*sg(t,3,5));fil(x=>nrm(x,0,1),-3,-1.96,px,py,420,col.r,.5*sg(t,5,6));fil(x=>nrm(x,0,1),1.96,3,px,py,420,col.r,.5*sg(t,5,6));
+ crv(x=>nrm(x,0,1),-3,3,px,py,col.fg,sg(t,1,3));
+ T('95%',640,350,34,col.g,'center',sg(t,4,5));T('2,5%',px(-2.5),385,20,col.r,'center',sg(t,5.5,6.5));T('2,5%',px(2.5),385,20,col.r,'center',sg(t,5.5,6.5));
+ T('−1,96',px(-1.96),445,20,col.fg,'center',sg(t,4,5));T('1,96',px(1.96),445,20,col.fg,'center',sg(t,4,5));
+ ink([[px(-1.96),500],[px(1.96),500]],sg(t,9,11),col.y,7);D(640,500,9,col.y,sg(t,10,11));T('x̄',640,470,22,col.y,'center',sg(t,10,11));
+ T('x̄ ± z* · SE',640,545,26,col.y,'center',sg(t,11,12));}},
+{t:'Khi nào dùng t',d:20,
+ s:["Trong thực tế hiếm khi biết xích ma, nên có ba trường hợp.", "Biết xích ma thì dùng z. Chưa biết xích ma nhưng n lớn thì thay xích ma bằng s và vẫn dùng z xấp xỉ nhờ định lý giới hạn trung tâm.", "Chưa biết xích ma, tổng thể chuẩn và n nhỏ thì phải dùng phân phối t với n trừ một bậc tự do.", "Phân phối t có đuôi dày hơn chuẩn. Với mười lăm bậc tự do, giá trị tới hạn là hai phẩy một ba một, lớn hơn một phẩy chín sáu.", "Với ba bậc tự do thì lên tới ba phẩy một tám hai. Bậc tự do càng lớn thì t càng gần chuẩn.", "Dùng nhầm một phẩy chín sáu cho mẫu nhỏ sẽ cho khoảng quá hẹp, và mức tin cậy thật thấp hơn chín mươi lăm phần trăm."],
+ f:t=>{hd('z hay t ?');
+ const px=x=>640+x*150,py=v=>440-v*500;L(100,440,1180,440,col.axis,2.5,sg(t,0,1));
+ crv(x=>nrm(x,0,1),-3.8,3.8,px,py,col.dim,sg(t,1,3));crv(x=>tp(x,15),-3.8,3.8,px,py,col.o,sg(t,5,7));crv(x=>tp(x,3),-3.8,3.8,px,py,col.r,sg(t,9,11));
+ T('z: 1,96',1000,180,24,col.dim,'center',sg(t,2,3));T('t (df = 15): 2,131',1000,225,24,col.o,'center',sg(t,6,7));T('t (df = 3): 3,182',1000,270,24,col.r,'center',sg(t,10,11));
+ T('đuôi dày hơn',px(2.9),400,20,col.fg,'center',sg(t,11,12));T('df lớn → t gần chuẩn',640,520,22,col.y,'center',sg(t,14,15));}},
+{t:'Công thức: khoảng z khi biết σ',d:10,
+ s:["Công thức thứ tư là khoảng tin cậy khi biết xích ma. Tác dụng của nó là tìm một khoảng chứa trung bình tổng thể với mức tin cậy cho trước.", "Khoảng bằng x ngang cộng trừ z sao nhân xích ma chia căn n, và biên sai số E bằng z sao nhân xích ma chia căn n.", "X ngang là trung bình mẫu, đóng vai trò tâm của khoảng.", "Z sao là giá trị tới hạn của phân phối chuẩn, ví dụ một phẩy chín sáu cho mức chín mươi lăm phần trăm.", "Xích ma chia căn n chính là sai số chuẩn.", "E là biên sai số, tức nửa độ rộng của khoảng.", "Cách áp dụng, bước một: từ mức tin cậy suy ra z sao.", "Bước hai: tính sai số chuẩn rồi biên sai số E.", "Bước ba: khoảng chạy từ x ngang trừ E đến x ngang cộng E.", "Ví dụ: x ngang một trăm sáu mươi, xích ma năm, n năm mươi, mức chín mươi lăm phần trăm. Biên sai số bằng một phẩy chín sáu nhân năm chia căn năm mươi, khoảng một phẩy ba chín.", "Vậy khoảng là từ một trăm năm mươi tám phẩy sáu mốt đến một trăm sáu mươi mốt phẩy ba chín."],
+ f:t=>{hd('Công thức');fm({"u": "tìm khoảng chứa trung bình tổng thể khi biết σ", "f": ["x̄ ± z* · σ / √n", "E = z* · σ / √n"], "y": [["x̄", "trung bình mẫu, tâm khoảng"], ["z*", "z tới hạn, mức 95% → 1,96"], ["σ/√n", "sai số chuẩn"], ["E", "biên sai số, nửa độ rộng"]], "h": ["Từ mức tin cậy suy ra z*", "Tính SE rồi E = z* · SE", "Khoảng: x̄ − E đến x̄ + E"], "e": ["x̄ = 160, σ = 5, n = 50, 95%: E = 1,96·5/√50 ≈ 1,39", "Khoảng: [158,61 ; 161,39]"]})}},
+{t:'Ví dụ: khoảng z khi biết σ',d:10,
+ s:["Ví dụ giải chi tiết đầu tiên. Mẫu năm mươi sinh viên có chiều cao trung bình một trăm sáu mươi xăng ti mét, độ lệch chuẩn tổng thể xích ma bằng năm đã biết, và chiều cao có phân phối chuẩn. Ta lập khoảng tin cậy chín mươi lăm phần trăm.", "Bước một: biết xích ma và tổng thể chuẩn, nên đây là trường hợp một, dùng giá trị z.", "Bước hai: mức chín mươi lăm phần trăm nên anpha bằng không phẩy không năm, và z sao bằng một phẩy chín sáu.", "Bước ba: sai số chuẩn bằng xích ma chia căn n, tức năm chia căn năm mươi, khoảng không phẩy bảy không bảy một xăng ti mét.", "Bước bốn: biên sai số E bằng một phẩy chín sáu nhân không phẩy bảy không bảy một, khoảng một phẩy ba chín.", "Bước năm: khoảng là một trăm sáu mươi cộng trừ một phẩy ba chín, tức từ một trăm năm mươi tám phẩy sáu mốt đến một trăm sáu mươi mốt phẩy ba chín.", "Diễn giải: ta tin cậy chín mươi lăm phần trăm rằng chiều cao trung bình của tổng thể nằm trong khoảng này."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Mẫu 50 sinh viên, x̄ = 160 cm, σ = 5 cm đã biết, chuẩn. Khoảng tin cậy 95%."], ["e", "Biết σ, tổng thể chuẩn → công thức z"], ["e", "95% → α = 0,05 → z* = 1,96"], ["e", "SE = σ / √n = 5 / √50 ≈ 0,7071"], ["e", "E = 1,96 · 0,7071 ≈ 1,39"], ["r", "Khoảng: 160 ± 1,39 = [158,61 ; 161,39]"], ["e", "Tin cậy 95%: μ nằm trong khoảng này"]]);civ(158.61,161.39,160,157.2,162.8,['158,61','161,39','160']);}},
+{t:'Công thức: khoảng z xấp xỉ',d:10,
+ s:["Công thức thứ năm là khoảng z xấp xỉ. Tác dụng của nó là lập khoảng khi chưa biết xích ma nhưng cỡ mẫu đủ lớn.", "Khoảng bằng x ngang cộng trừ z sao nhân s chia căn n, trong đó s thay cho xích ma.", "S là độ lệch chuẩn mẫu, tính từ dữ liệu.", "Khi n lớn, định lý giới hạn trung tâm làm trung bình mẫu gần chuẩn, kể cả khi dữ liệu lệch.", "Z sao vẫn là giá trị tới hạn của phân phối chuẩn.", "Vì đã thay xích ma bằng s, mức tin cậy chỉ xấp xỉ, nên ta nói xấp xỉ chín mươi lăm phần trăm.", "Cách áp dụng, bước một: kiểm tra n đủ lớn và xem phân phối có lệch mạnh không.", "Bước hai: tính sai số chuẩn s chia căn n, rồi biên sai số E.", "Bước ba: lập khoảng x ngang cộng trừ E và diễn giải có chữ xấp xỉ.", "Ví dụ: một trăm nhà hàng với x ngang tám mươi sáu phẩy hai bảy và s bằng chín phẩy chín. Sai số chuẩn là không phẩy chín chín, biên sai số khoảng một phẩy chín bốn.", "Khoảng xấp xỉ từ tám mươi bốn phẩy ba ba đến tám mươi tám phẩy hai mốt."],
+ f:t=>{hd('Công thức');fm({"u": "lập khoảng khi chưa biết σ nhưng n lớn", "f": ["x̄ ± z* · s / √n"], "y": [["s", "độ lệch chuẩn mẫu, thay cho σ"], ["n lớn", "nhờ CLT, X̄ xấp xỉ chuẩn"], ["z*", "vẫn là giá trị tới hạn chuẩn"], ["xấp xỉ", "mức tin cậy chỉ xấp xỉ 1 − α"]], "h": ["Kiểm tra n đủ lớn, xem phân phối", "SE = s/√n ; E = z* · SE", "Khoảng x̄ ± E, ghi “xấp xỉ”"], "e": ["x̄ = 86,27, s = 9,9, n = 100: E = 1,96·0,99 ≈ 1,94", "Khoảng ≈ [84,33 ; 88,21]"]})}},
+{t:'Ví dụ: khoảng z xấp xỉ',d:10,
+ s:["Ví dụ giải chi tiết thứ hai. Trên mẫu ngẫu nhiên một trăm nhà hàng, điểm trung bình là tám mươi sáu phẩy hai bảy và độ lệch chuẩn mẫu là chín phẩy chín. Ta lập khoảng tin cậy chín mươi lăm phần trăm cho điểm trung bình.", "Bước một: chưa biết xích ma nhưng n bằng một trăm đủ lớn, nên đây là trường hợp hai, dùng z xấp xỉ với s thay cho xích ma.", "Bước hai: sai số chuẩn bằng s chia căn n, tức chín phẩy chín chia mười, bằng không phẩy chín chín.", "Bước ba: biên sai số bằng một phẩy chín sáu nhân không phẩy chín chín, khoảng một phẩy chín bốn.", "Bước bốn: khoảng là tám mươi sáu phẩy hai bảy cộng trừ một phẩy chín bốn, tức từ tám mươi bốn phẩy ba ba đến tám mươi tám phẩy hai mốt.", "Khoảng này chứa tám mươi bảy phẩy sáu, là giá trị mu giả định ở ví dụ trước. Đây là một trong chín mươi lăm phần trăm trường hợp trúng.", "Ta nói xấp xỉ chín mươi lăm phần trăm, vì đã thay xích ma bằng s và dùng định lý giới hạn trung tâm."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "n = 100, x̄ = 86,27, s = 9,9 (điểm an toàn thực phẩm). Khoảng tin cậy 95%."], ["e", "Chưa biết σ, n = 100 lớn → z xấp xỉ"], ["e", "SE = s / √n = 9,9 / 10 = 0,99"], ["e", "E = 1,96 · 0,99 ≈ 1,94"], ["r", "Khoảng: 86,27 ± 1,94 = [84,33 ; 88,21]"], ["e", "Chứa 87,6: một trong 95% lần trúng"], ["e", "“Xấp xỉ 95%”: đã thay σ bằng s"]]);civ(84.33,88.21,86.27,82.4,90.1,['84,33','88,21','86,27']);}},
+{t:'Công thức: khoảng t',d:10,
+ s:["Công thức thứ sáu là khoảng t. Tác dụng của nó là lập khoảng khi chưa biết xích ma, mẫu nhỏ và tổng thể gần chuẩn.", "Khoảng bằng x ngang cộng trừ t sao nhân s chia căn n, với bậc tự do bằng n trừ một.", "T sao là giá trị tới hạn của phân phối t với n trừ một bậc tự do.", "Bậc tự do bằng n trừ một, ví dụ mười sáu quan sát thì có mười lăm bậc tự do.", "T sao lớn hơn z sao vì phân phối t có đuôi dày hơn, nên khoảng rộng hơn.", "Điều kiện là tổng thể xấp xỉ chuẩn.", "Cách áp dụng, bước một: tính bậc tự do n trừ một rồi tra t sao.", "Bước hai: tính sai số chuẩn s chia căn n và biên sai số E bằng t sao nhân sai số chuẩn.", "Bước ba: khoảng là x ngang cộng trừ E.", "Ví dụ: mười sáu nữ sinh viên, x ngang một trăm sáu mươi mốt phẩy một hai năm, s bằng năm phẩy chín sáu năm, df bằng mười lăm nên t sao bằng hai phẩy một ba một.", "Biên sai số bằng hai phẩy một ba một nhân một phẩy bốn chín một, khoảng ba phẩy một tám. Khoảng là từ một trăm năm mươi bảy phẩy chín lăm đến một trăm sáu mươi tư phẩy ba."],
+ f:t=>{hd('Công thức');fm({"u": "lập khoảng khi chưa biết σ, mẫu nhỏ, tổng thể chuẩn", "f": ["x̄ ± t* · s / √n   ,   df = n − 1"], "y": [["t*", "t tới hạn với n − 1 bậc tự do"], ["df = n − 1", "bậc tự do"], ["t* > z*", "đuôi dày hơn, khoảng rộng hơn"], ["điều kiện", "tổng thể xấp xỉ chuẩn"]], "h": ["Tính df = n − 1, tra t*", "SE = s/√n ; E = t* · SE", "Khoảng x̄ ± E"], "e": ["n = 16, x̄ = 161,125, s = 5,965: df = 15, t* = 2,131", "E = 2,131·1,491 ≈ 3,18 → [157,95 ; 164,30]"]})}},
+{t:'Ví dụ: khoảng t, mẫu nhỏ',d:10,
+ s:["Ví dụ giải chi tiết thứ ba, với phân phối t. Chiều cao của mười sáu nữ sinh viên được chọn ngẫu nhiên, giả sử chuẩn, tổng là hai nghìn năm trăm bảy mươi tám xăng ti mét và tổng bình phương độ lệch là năm trăm ba mươi ba phẩy bảy lăm. Hãy lập khoảng tin cậy chín mươi lăm phần trăm.", "Bước một: trung bình mẫu bằng hai nghìn năm trăm bảy mươi tám chia mười sáu, bằng một trăm sáu mươi mốt phẩy một hai năm.", "Bước hai: phương sai mẫu chia cho n trừ một, tức năm trăm ba mươi ba phẩy bảy lăm chia mười lăm, khoảng ba mươi lăm phẩy năm tám, nên s khoảng năm phẩy chín sáu năm.", "Bước ba: sai số chuẩn bằng năm phẩy chín sáu năm chia căn mười sáu, tức chia bốn, khoảng một phẩy bốn chín một.", "Bước bốn: chưa biết xích ma, n nhỏ, có giả thiết chuẩn, nên dùng t với mười lăm bậc tự do. Giá trị tới hạn là hai phẩy một ba một, lớn hơn một phẩy chín sáu.", "Bước năm: biên sai số bằng hai phẩy một ba một nhân một phẩy bốn chín một, khoảng ba phẩy một tám. Khoảng là từ một trăm năm mươi bảy phẩy chín lăm đến một trăm sáu mươi tư phẩy ba.", "Nếu dùng nhầm một phẩy chín sáu, biên sai số chỉ là hai phẩy chín hai, khoảng hẹp hơn thực tế và mức tin cậy thật thấp hơn chín mươi lăm phần trăm."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "16 nữ sinh viên (chuẩn): Σx = 2578 ; Σ(x − x̄)² = 533,75. Khoảng tin cậy 95%."], ["e", "x̄ = 2578 / 16 = 161,125 cm"], ["e", "s² = 533,75 / 15 ≈ 35,58 → s ≈ 5,965"], ["e", "SE = 5,965 / √16 ≈ 1,491"], ["e", "df = 15 → t* = 2,131 (lớn hơn 1,96)"], ["r", "E ≈ 3,18 → [157,95 ; 164,30]"], ["e", "Dùng nhầm 1,96: E = 2,92 — hẹp quá"]]);civ(157.95,164.30,161.125,154.6,167.7,['157,95','164,30','161,125']);}},
+{t:'Ví dụ: tin cậy 90%',d:10,
+ s:["Ví dụ giải chi tiết thứ tư, với mức tin cậy chín mươi phần trăm. Mẫu năm mươi xe Porsche Boxster có số dặm trung bình bốn mươi lăm nghìn sáu trăm bảy mươi chín phẩy bốn và độ lệch chuẩn hai mươi sáu nghìn sáu trăm bốn mươi mốt.", "Bước một: chưa biết xích ma, n bằng năm mươi, nên dùng z xấp xỉ.", "Bước hai: mức chín mươi phần trăm nghĩa là anpha bằng không phẩy một, anpha chia hai bằng không phẩy không năm, và z sao bằng một phẩy sáu bốn lăm.", "Bước ba: sai số chuẩn bằng hai mươi sáu nghìn sáu trăm bốn mươi mốt chia căn năm mươi, khoảng ba nghìn bảy trăm sáu mươi tám dặm.", "Bước bốn: biên sai số bằng một phẩy sáu bốn lăm nhân ba nghìn bảy trăm sáu mươi tám, khoảng sáu nghìn một trăm chín mươi bảy dặm.", "Bước năm: khoảng là từ khoảng ba mươi chín nghìn bốn trăm tám mươi hai đến năm mươi mốt nghìn tám trăm bảy mươi bảy dặm.", "Nhận xét: độ lệch chuẩn bằng khoảng năm mươi tám phần trăm trung bình, mà số dặm không thể âm, nên dữ liệu nhiều khả năng lệch phải. Mức chín mươi phần trăm ở đây chỉ nên hiểu là xấp xỉ."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "n = 50 xe, x̄ = 45 679,4 mi, s = 26 641,675 mi. Khoảng tin cậy 90%."], ["e", "Chưa biết σ, n = 50 → z xấp xỉ"], ["e", "90% → α/2 = 0,05 → z* = 1,645"], ["e", "SE = 26 641,675 / √50 ≈ 3 767,7"], ["e", "E = 1,645 · 3 767,7 ≈ 6 197"], ["r", "Khoảng ≈ [39 482 ; 51 877] dặm"], ["e", "s ≈ 58% x̄ → lệch phải, chỉ xấp xỉ"]]);civ(39482,51877,45679.4,33000,58000,['39 482','51 877','45 679']);}},
+{t:'Kiểm tra 4: z hay t',d:4,
+ qz:{"q": "Mẫu 12 bóng đèn có tuổi thọ trung bình 1 020 giờ, s = 60 giờ. Giả sử tuổi thọ chuẩn và chưa biết σ. Nên dùng giá trị tới hạn nào và bậc tự do bao nhiêu?", "o": ["z, không có bậc tự do", "t với df = 12", "t với df = 11", "z với df = 11"], "a": 2, "e": "Chưa biết σ, n nhỏ và tổng thể chuẩn nên dùng t với df = n − 1 = 11, giá trị t* ≈ 2,201. Khoảng là 1 020 ± 2,201 · 60 / √12 ≈ 1 020 ± 38,1 giờ."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Chọn cỡ mẫu',d:18,
+ s:["Bài toán ngược: muốn biên sai số không vượt E thì cần bao nhiêu quan sát?", "Giải z nhân xích ma chia căn n nhỏ hơn hoặc bằng E theo n, ta được n lớn hơn hoặc bằng z nhân xích ma chia E, rồi bình phương.", "Đường cong này là biên sai số theo cỡ mẫu với xích ma bằng mười hai. Biên sai số giảm nhanh lúc đầu rồi chậm dần.", "Đường đứt ngang là E bằng ba. Giao điểm cho ta n khoảng sáu mươi hai.", "Kết quả luôn làm tròn lên, vì làm tròn xuống sẽ cho biên sai số vượt E.", "Và xích ma ở đây là giá trị dự kiến, lấy từ nghiên cứu trước hoặc dữ liệu thử nghiệm."],
+ f:t=>{hd('Biên sai số theo cỡ mẫu');
+ const px=n=>150+(n-5)/195*980,py=E=>480-E*30;L(130,480,1150,480,col.axis,2.5,sg(t,0,1));L(150,480,150,150,col.axis,2.5,sg(t,0,1));
+ crv(n=>23.52/Math.sqrt(n),5,200,px,py,col.b,sg(t,2,6));T('E = 1,96 · 12 / √n',800,200,24,col.b,'center',sg(t,4,5));
+ L(150,py(3),1150,py(3),col.y,2.5,sg(t,7,8),[8,6]);T('E = 3',190,py(3)-18,22,col.y,'center',sg(t,7,8));
+ L(px(62),py(3),px(62),480,col.g,3,sg(t,9,10));D(px(62),py(3),9,col.g,sg(t,9,10));T('n = 62',px(62),515,26,col.g,'center',sg(t,10,11));}},
+{t:'Công thức: cỡ mẫu cho trung bình',d:10,
+ s:["Công thức thứ bảy là cỡ mẫu cho trung bình. Tác dụng của nó là tính trước cần bao nhiêu quan sát để biên sai số không vượt quá một mức cho phép.", "N lớn hơn hoặc bằng z sao nhân xích ma không chia E, rồi bình phương.", "Xích ma không là độ lệch chuẩn dự kiến, lấy từ nghiên cứu trước hoặc dữ liệu thử nghiệm.", "E là biên sai số tối đa ta cho phép.", "Z sao đến từ mức tin cậy.", "Kết quả luôn làm tròn lên, vì làm tròn xuống sẽ cho biên sai số vượt E.", "Cách áp dụng, bước một: chọn xích ma không, E và mức tin cậy.", "Bước hai: thay vào công thức rồi bình phương.", "Bước ba: làm tròn lên số nguyên gần nhất lớn hơn.", "Ví dụ: xích ma không bằng mười hai phút, E bằng ba phút, mức chín mươi lăm phần trăm. Một phẩy chín sáu nhân mười hai chia ba, rồi bình phương, được sáu mươi mốt phẩy bốn bảy.", "Làm tròn lên, ta cần sáu mươi hai bản ghi hợp lệ."],
+ f:t=>{hd('Công thức');fm({"u": "tính trước cần bao nhiêu quan sát để biên sai số không vượt E", "f": ["n ≥ ( z* · σ₀ / E )²"], "y": [["σ₀", "độ lệch chuẩn dự kiến"], ["E", "biên sai số tối đa cho phép"], ["z*", "suy ra từ mức tin cậy"], ["làm tròn", "luôn làm tròn LÊN"]], "h": ["Chọn σ₀, E và mức tin cậy", "Thay vào, bình phương", "Làm tròn lên"], "e": ["σ₀ = 12, E = 3, 95%: n ≥ (1,96·12/3)² = 61,47", "n = 62 bản ghi"]})}},
+{t:'Ví dụ: cỡ mẫu cho trung bình',d:10,
+ s:["Ví dụ giải chi tiết thứ năm, về cỡ mẫu. Trung tâm hỗ trợ khách hàng có độ lệch chuẩn dự kiến mười hai phút, muốn khoảng tin cậy chín mươi lăm phần trăm với biên sai số không quá ba phút. Cần bao nhiêu bản ghi, và nếu mười phần trăm bản ghi hỏng thì chọn ban đầu bao nhiêu?", "Bước một: công thức cỡ mẫu là n lớn hơn hoặc bằng z nhân xích ma chia E, rồi bình phương.", "Bước hai: thay số, một phẩy chín sáu nhân mười hai chia ba bằng bảy phẩy tám bốn, rồi bình phương.", "Bước ba: bảy phẩy tám bốn bình phương được sáu mươi mốt phẩy bốn bảy. Ta phải làm tròn lên, không làm tròn xuống.", "Cần ít nhất sáu mươi hai bản ghi hợp lệ. Kiểm tra: với sáu mươi hai thì E khoảng hai phẩy chín chín, còn với sáu mươi mốt thì E khoảng ba phẩy không một, vượt ba.", "Bước năm: chỉ chín mươi phần trăm số yêu cầu cho bản ghi hợp lệ, nên không phẩy chín nhân m phải lớn hơn hoặc bằng sáu mươi hai, tức m lớn hơn hoặc bằng sáu mươi tám phẩy chín.", "Vậy chọn ban đầu sáu mươi chín yêu cầu. Nếu thực tế hỏng nhiều hơn mười phần trăm thì biên sai số sẽ hơi lớn hơn ba phút."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "σ ≈ 12 phút, tin cậy 95%, E ≤ 3. Cần bao nhiêu bản ghi? Hỏng 10% thì sao?"], ["e", "n ≥ (z · σ / E)²"], ["e", "= (1,96 · 12 / 3)² = 7,84²"], ["e", "= 61,47 → làm tròn lên"], ["r", "n = 62 bản ghi hợp lệ"], ["e", "Hỏng 10%: 0,9 · m ≥ 62 → m ≥ 68,9"], ["r", "Chọn ban đầu m = 69 yêu cầu"]]);}},
+{t:'Kiểm tra 5: cỡ mẫu',d:4,
+ qz:{"q": "Muốn biên sai số của khoảng tin cậy cho tỉ lệ giảm từ 4 xuống 2 điểm phần trăm, cỡ mẫu phải nhân lên bao nhiêu lần?", "o": ["2 lần", "4 lần", "8 lần", "16 lần"], "a": 1, "e": "n tỉ lệ với 1/E², nên E giảm một nửa thì n tăng gấp 4. Ví dụ với p₀ = 0,5, E = 0,04 cần 601 người, còn E = 0,02 cần khoảng 2 401 người."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Wald và Wilson',d:18,
+ s:["Với tỉ lệ, khoảng Wald là p mũ cộng trừ z nhân căn của p mũ nhân một trừ p mũ chia n.", "Điều kiện dùng: mẫu ngẫu nhiên, và cả số thành công lẫn số thất bại quan sát đều ít nhất mười.", "Với mẫu lớn như tám trăm tám mươi bảy trên một nghìn, khoảng Wald và khoảng Wilson gần như trùng nhau.", "Nhưng với mẫu nhỏ như ba trên hai mươi, khoảng Wald có đầu mút thò ra dưới không, mà tỉ lệ không thể âm.", "Khi đó hãy dùng khoảng Wilson. Và khi báo cáo, luôn ghi rõ đã dùng cách nào."],
+ f:t=>{hd('Khoảng cho tỉ lệ');
+ const px=x=>150+x*980;L(150,500,1130,500,col.axis,2.5,sg(t,0,1));[0,.25,.5,.75,1].forEach(v=>T(f(v,2),px(v),525,18,col.dim,'center',sg(t,0,1)));
+ T('n = 1000, p̂ = 0,887: Wald ≈ Wilson',640,170,24,col.fg,'center',sg(t,1,2));
+ ink([[px(.8674),215],[px(.9066),215]],sg(t,2,3),col.b,8);ink([[px(.8659),250],[px(.9052),250]],sg(t,3,4),col.o,8);
+ T('n = 20, p̂ = 3/20',640,320,24,col.fg,'center',sg(t,6,7));
+ ink([[px(0),385],[px(.306),385]],sg(t,7,8.5),col.b,8);ink([[px(-.006),385],[px(0),385]],sg(t,8,8.6),col.r,8);cross(px(-.006)-18,385,12,sg(t,9,10));
+ ink([[px(.052),430],[px(.361),430]],sg(t,10,11.5),col.o,8);
+ T('Wald',px(.306)+60,385,20,col.b,'left',sg(t,8,9));T('Wilson',px(.361)+60,430,20,col.o,'left',sg(t,11,12));T('Wald thò ra dưới 0',px(0)+10,345,20,col.r,'left',sg(t,9,10));}},
+{t:'Công thức: khoảng tin cậy cho tỉ lệ',d:10,
+ s:["Công thức thứ tám là khoảng tin cậy cho tỉ lệ, còn gọi là khoảng Wald. Tác dụng của nó là ước lượng tỉ lệ của cả tổng thể từ một mẫu.", "Khoảng bằng p mũ cộng trừ z sao nhân căn của p mũ nhân một trừ p mũ chia n.", "P mũ là tỉ lệ mẫu, đóng vai trò tâm của khoảng.", "Căn của p mũ nhân một trừ p mũ chia n là sai số chuẩn ước lượng, vì ta thay p chưa biết bằng p mũ.", "Điều kiện là n nhân p mũ và n nhân một trừ p mũ đều ít nhất mười.", "Với mẫu nhỏ hoặc p mũ gần không hay một, nên dùng khoảng Wilson.", "Cách áp dụng, bước một: kiểm tra mẫu ngẫu nhiên và điều kiện số thành công, số thất bại.", "Bước hai: tính sai số chuẩn rồi biên sai số E.", "Bước ba: lập khoảng và diễn giải cho tổng thể, tại thời điểm khảo sát.", "Ví dụ: khảo sát một nghìn người, p mũ bằng không phẩy tám tám bảy. Sai số chuẩn khoảng không phẩy không một, biên sai số khoảng không phẩy không một chín sáu.", "Khoảng là từ không phẩy tám sáu bảy bốn đến không phẩy chín không sáu sáu."],
+ f:t=>{hd('Công thức');fm({"u": "lập khoảng cho tỉ lệ của tổng thể", "f": ["p̂ ± z* · √( p̂(1 − p̂) / n )"], "y": [["p̂", "tỉ lệ mẫu, tâm khoảng"], ["√(p̂(1−p̂)/n)", "sai số chuẩn ước lượng"], ["điều kiện", "n·p̂ ≥ 10 và n(1−p̂) ≥ 10"], ["mẫu nhỏ", "dùng khoảng Wilson"]], "h": ["Kiểm tra mẫu ngẫu nhiên, điều kiện", "Tính SE rồi E = z* · SE", "Khoảng p̂ ± E, diễn giải"], "e": ["p̂ = 0,887, n = 1000: SE ≈ 0,0100 ; E ≈ 0,0196", "Khoảng: [0,8674 ; 0,9066]"]})}},
+{t:'Ví dụ: khoảng cho tỉ lệ',d:10,
+ s:["Ví dụ giải chi tiết thứ sáu, về khoảng cho tỉ lệ. Khảo sát ngẫu nhiên của Pew Research hỏi một nghìn người trưởng thành ở Hoa Kỳ, và tám mươi tám phẩy bảy phần trăm ủng hộ mở rộng điện mặt trời.", "Bước một: kiểm tra điều kiện. Có tám trăm tám mươi bảy người ủng hộ và một trăm mười ba người không, cả hai đều lớn hơn mười.", "Bước hai: sai số chuẩn bằng căn của không phẩy tám tám bảy nhân không phẩy một một ba chia một nghìn, khoảng không phẩy không một.", "Bước ba: biên sai số bằng một phẩy chín sáu nhân không phẩy không một, khoảng không phẩy không một chín sáu.", "Bước bốn: khoảng là không phẩy tám tám bảy cộng trừ không phẩy không một chín sáu, tức từ không phẩy tám sáu bảy bốn đến không phẩy chín không sáu sáu.", "Diễn giải: ta tin cậy xấp xỉ chín mươi lăm phần trăm rằng từ tám mươi sáu phẩy bảy đến chín mươi phẩy bảy phần trăm người trưởng thành Hoa Kỳ ủng hộ.", "Khoảng này nói về tỉ lệ của cả tổng thể tại thời điểm khảo sát, không nói về xác suất một người cụ thể ủng hộ."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Pew: 1 000 người, 88,7% ủng hộ điện mặt trời. Khoảng tin cậy 95% cho tỉ lệ."], ["e", "Điều kiện: 887 ủng hộ, 113 không, đều ≥ 10"], ["e", "SE = √(0,887 · 0,113 / 1000) ≈ 0,0100"], ["e", "E = 1,96 · 0,0100 ≈ 0,0196"], ["r", "Khoảng: 0,887 ± 0,0196 = [0,8674 ; 0,9066]"], ["e", "Tin cậy ≈ 95%: 86,7% – 90,7% ủng hộ"], ["e", "Nói về tỉ lệ tổng thể, tại thời điểm khảo sát"]]);civ(.8674,.9066,.887,.83,.94,['0,8674','0,9066','0,887']);}},
+{t:'Công thức: cỡ mẫu cho tỉ lệ',d:10,
+ s:["Công thức thứ chín là cỡ mẫu cho tỉ lệ. Tác dụng của nó là tính cỡ mẫu cần có khi ước lượng một tỉ lệ với biên sai số cho trước.", "N lớn hơn hoặc bằng z sao bình phương nhân p không nhân một trừ p không, chia E bình phương.", "P không là tỉ lệ dự kiến, lấy từ khảo sát thăm dò nếu có.", "Khi chưa biết gì, dùng p không bằng không phẩy năm, vì khi đó tích p nhân một trừ p lớn nhất nên cỡ mẫu an toàn nhất.", "E là biên sai số, viết dưới dạng tỉ lệ, ví dụ bốn điểm phần trăm là không phẩy không bốn.", "Và luôn làm tròn lên.", "Cách áp dụng, bước một: chọn p không, E và mức tin cậy.", "Bước hai: thay số vào công thức.", "Bước ba: làm tròn lên.", "Ví dụ: p không bằng không phẩy năm, E bằng không phẩy không bốn, mức chín mươi lăm phần trăm. Ba phẩy tám bốn một sáu nhân không phẩy hai lăm chia không phẩy không không một sáu bằng sáu trăm phẩy hai lăm.", "Làm tròn lên, ta cần sáu trăm linh một sinh viên."],
+ f:t=>{hd('Công thức');fm({"u": "tính cỡ mẫu khi ước lượng một tỉ lệ", "f": ["n ≥ z*² · p₀(1 − p₀) / E²"], "y": [["p₀", "tỉ lệ dự kiến"], ["p₀ = 0,5", "khi chưa biết: cho n lớn nhất"], ["E", "biên sai số, dạng tỉ lệ"], ["làm tròn", "luôn làm tròn LÊN"]], "h": ["Chọn p₀ (chưa biết → 0,5), E, mức tin cậy", "Thay vào công thức", "Làm tròn lên"], "e": ["p₀ = 0,5, E = 0,04, 95%: 3,8416·0,25/0,0016 = 600,25", "n = 601 sinh viên"]})}},
+{t:'Ví dụ: cỡ mẫu cho tỉ lệ',d:10,
+ s:["Ví dụ giải chi tiết thứ bảy, cỡ mẫu cho tỉ lệ. Trường muốn ước lượng tỉ lệ sinh viên đi xe buýt với mức tin cậy chín mươi lăm phần trăm và biên sai số không quá bốn điểm phần trăm, nhưng chưa có khảo sát thăm dò nào.", "Bước một: chưa biết tỉ lệ nên dùng p không bằng không phẩy năm, vì đó là giá trị cho cỡ mẫu lớn nhất, an toàn nhất.", "Bước hai: công thức là n lớn hơn hoặc bằng z bình phương nhân p không nhân một trừ p không, chia E bình phương, với E bằng không phẩy không bốn.", "Bước ba: thay số, ba phẩy tám bốn một sáu nhân không phẩy hai lăm, chia không phẩy không không một sáu.", "Bước bốn: kết quả là sáu trăm phẩy hai lăm, và ta làm tròn lên.", "Vậy cần ít nhất sáu trăm linh một sinh viên.", "Đừng đoán p không tùy ý. Đoán không phẩy hai cho ra ba trăm tám mươi lăm, nhưng nếu tỉ lệ thật là không phẩy năm thì biên sai số khoảng năm điểm phần trăm, vượt yêu cầu."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Tỉ lệ đi xe buýt: tin cậy 95%, E ≤ 4 điểm %. Chưa có khảo sát thăm dò."], ["e", "Chưa biết p → dùng p₀ = 0,5"], ["e", "n ≥ z² · p₀(1 − p₀) / E²"], ["e", "= 3,8416 · 0,25 / 0,0016"], ["e", "= 600,25 → làm tròn lên"], ["r", "n = 601 sinh viên"], ["e", "Đoán p₀ = 0,2 → 385: thiếu, E ≈ 5 điểm %"]]);}},
+{t:'Ví dụ: ủng hộ khoan dầu',d:10,
+ s:["Ví dụ giải chi tiết cuối cùng, trên dữ liệu thật. Khảo sát tám trăm hai mươi bảy cử tri ở California năm hai nghìn không trăm mười về khoan dầu ngoài khơi, có hai trăm tám mươi sáu người chọn support. Ta lập khoảng tin cậy chín mươi lăm phần trăm cho tỉ lệ ủng hộ.", "Bước một: tỉ lệ mẫu bằng hai trăm tám mươi sáu chia tám trăm hai mươi bảy, khoảng không phẩy ba bốn năm tám. Mẫu số là tất cả người được hỏi, kể cả người phản đối và người chưa có ý kiến.", "Bước hai: kiểm tra điều kiện, hai trăm tám mươi sáu người ủng hộ và năm trăm bốn mươi mốt người còn lại, cả hai đều lớn hơn mười.", "Bước ba: sai số chuẩn bằng căn của không phẩy ba bốn năm tám nhân không phẩy sáu năm bốn hai chia tám trăm hai mươi bảy, khoảng không phẩy không một sáu năm.", "Bước bốn: biên sai số bằng một phẩy chín sáu nhân không phẩy không một sáu năm, khoảng không phẩy không ba hai bốn.", "Bước năm: khoảng là từ không phẩy ba một ba bốn đến không phẩy ba bảy tám hai, và áp dụng cho cử tri đã đăng ký ở California tại thời điểm khảo sát.", "Lỗi hay gặp là bỏ nhóm không có ý kiến khỏi mẫu số. Khi đó ta đã trả lời một câu hỏi khác: trong số người đã có ý kiến, bao nhiêu phần trăm ủng hộ."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "California 2010: 827 cử tri, 286 chọn support. Khoảng tin cậy 95% cho tỉ lệ ủng hộ."], ["e", "p̂ = 286 / 827 ≈ 0,3458 (mẫu số: cả 827)"], ["e", "Điều kiện: 286 và 541 đều ≥ 10"], ["e", "SE = √(0,3458 · 0,6542 / 827) ≈ 0,0165"], ["e", "E = 1,96 · 0,0165 ≈ 0,0324"], ["r", "Khoảng: [0,3134 ; 0,3782]"], ["e", "Bỏ “no opinion” khỏi mẫu số là sai câu hỏi"]]);civ(.3134,.3782,.3458,.27,.42,['0,3134','0,3782','0,3458']);}},
+{t:'Kiểm tra 6: điều kiện khoảng tỉ lệ',d:4,
+ qz:{"q": "Điều kiện nào cần để lập khoảng tin cậy (Wald) cho tỉ lệ?", "o": ["Chỉ cần n·p̂ ≥ 10", "Chỉ cần n ≥ 30", "Cả n·p̂ ≥ 10 và n(1 − p̂) ≥ 10", "Cần biết trước σ của tổng thể"], "a": 2, "e": "Phải kiểm tra cả số thành công lẫn số thất bại quan sát đều đủ lớn, cùng với mẫu ngẫu nhiên. Khi mẫu nhỏ hoặc p̂ gần 0 hay 1, hãy dùng khoảng Wilson."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Tổng kết',d:18,
+ s:["Hãy tóm lại những gì ta mang theo sau tuần chín.", "Một: tham số cố định, thống kê đổi theo mẫu.", "Hai: tăng cỡ mẫu giảm biến thiên nhưng không sửa được chệch.", "Ba: sai số chuẩn là độ dao động của trung bình, còn xích ma hay s là độ dao động của cá thể.", "Bốn: chọn z hay t theo việc biết xích ma, cỡ mẫu và dạng phân phối.", "Năm: chín mươi lăm phần trăm là độ tin cậy của quy trình lập khoảng.", "Sáu: cỡ mẫu luôn làm tròn lên, và chưa biết tỉ lệ thì dùng p không bằng không phẩy năm. Hẹn gặp lại bạn ở tuần mười với bootstrap."],
+ f:t=>{hd('Mang theo sau Tuần 09');
+ ['Tham số cố định, thống kê đổi','Tăng n không sửa chệch','SE ≠ độ lệch chuẩn dữ liệu','Chọn z hay t','95% là của quy trình','Cỡ mẫu: làm tròn lên'].forEach((n,i)=>{
+  const x=250+(i%3)*390,y=210+((i/3)|0)*190,p=sg(t,.5+i*1.6,1.3+i*1.6),k=PAL[i];
+  RR(x-165,y-50,330,100,16,k,.14*p);RR(x-165,y-50,330,100,16,k,p,3.5);T(String(i+1),x-130,y,38,k,'center',p);T(n,x+25,y,19,col.fg,'center',p)});}}
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/s.d);let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]})});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd()};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  RT=t;SS=s.s.map(x=>x[0]);SI=0;SS.forEach((a,j)=>{if(t>=a)SI=j});
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>

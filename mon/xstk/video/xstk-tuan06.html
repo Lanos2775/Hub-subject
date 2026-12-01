@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 06: có ví dụ giải chi tiết</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+// ---- Dữ liệu dùng chung ----
+const pts=(()=>{const r=mkRng(11),a=[];for(let i=0;i<40;i++){const z=r(),x=.6+z*4+(r()-.5)*1.2,y=7.5-z*5.5+(r()-.5)*1.6;a.push([130+x*74,470-y*40,z])}return a})();
+const dat=(()=>{const r=mkRng(21),a=[];for(let i=0;i<600;i++)a.push([140+r()*1000,110+r()*320])
+  return a})();
+const mot=(()=>{const r=mkRng(33),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<160;i++){const m=gn()*1.4;a.push([m,12+4*m+gn()*4,3+.35*m+gn()*.4])}return a})();
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+const TB=[['23020150','Năm 1','3,15','15'],['23020482','Năm 2','3,82','32'],['23020917','Năm 3','2,76','64'],['23021306','Năm 4','3,40','98'],['23021553','Năm 2','3,05','41']];
+
+// ============================================================
+const f=(v,d=1)=>v.toFixed(d).replace('.',',');
+const cb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const bn=(n,p)=>Array.from({length:n+1},(_,k)=>cb(n,k)*p**k*(1-p)**(n-k));
+const po=(l,m)=>{const a=[];let q=Math.exp(-l);for(let k=0;k<=m;k++){a.push(q);q*=l/(k+1)}return a};
+function bars(V,x0,x1,y0,H,k,p,o){o=o||{};const ga=o.a===undefined?1:o.a,n=V.length,st=(x1-x0)/n,w=st*.7,m=o.m||Math.max(...V);
+  V.forEach((v,i)=>{const a=sg(p,i/n*.5,i/n*.5+.5),h=v/m*H*a,c=o.c?o.c(i):k,x=x0+i*st+(st-w)/2;
+    if(h>0)RR(x,y0-h,w,h,3,c,.85*ga);
+    if(o.l)T(o.l(i,v),x+w/2,y0+20,o.fs||18,col.dim,'center',a*ga);
+    if(o.v&&a>.6)T(o.v(i,v),x+w/2,y0-h-14,o.fs||17,col.fg,'center',a*ga)});
+  L(x0,y0,x1,y0,col.axis,2.5,Math.min(1,p*3)*ga)}
+const FQ=(()=>{const r=mkRng(7),hp=[1,2,2,3,4],s=[];for(let i=0;i<5000;i++)s.push(hp[Math.floor(r()*5)]);return [50,500,5000].map(m=>[1,2,3,4].map(v=>s.slice(0,m).filter(x=>x===v).length/m))})();
+let SI=0,RT=0,SS=[0];
+function wk(Ls){Ls.forEach(([k,s],i)=>{const a=cl((RT-SS[i])/.6);if(a<=0)return;
+  const y=i==0?110:175+(i-1)*58,cur=i==SI?1:.72;
+  if(i==0){T(s,90,y,22,col.dim,'left',a);return}
+  D(62,y,15,col.y,.9*a);T(String(i),62,y,17,'#2c2d31','center',a);
+  if(k=='r'){X.font="600 25px 'Be Vietnam Pro',system-ui,sans-serif";const w=X.measureText(s).width+36;RR(100,y-26,w,52,10,col.y,.14*a);RR(100,y-26,w,52,10,col.y,a,3)}
+  T(s,118,y,25,k=='r'?col.y:col.fg,'left',a*cur)})}
+function fm(c){const g=j=>cl((RT-SS[j])/.6),N=c.y.length,M=c.h.length,f2=c.f.length>1,y0=f2?292:252;
+ T('Tác dụng: '+c.u,90,108,22,col.g,'left',g(0)*(SI==0?1:.8));
+ const a1=g(1);RR(100,128,1080,f2?126:84,14,col.y,.1*a1);RR(100,128,1080,f2?126:84,14,col.y,a1,3.5);
+ c.f.forEach((s,k)=>T(s,640,(f2?160:170)+k*54,f2?32:40,col.y,'center',a1));
+ T('Ý nghĩa ký hiệu',90,y0,20,col.dim,'left',g(2));T('Cách áp dụng',660,y0,20,col.dim,'left',g(2+N));
+ c.y.forEach(([s,m],k)=>{const a=g(2+k),cu=SI==2+k?1:.75;T(s,90,y0+38+k*38,22,col.y,'left',a*cu);T(m,230,y0+38+k*38,19,col.fg,'left',a*cu)});
+ c.h.forEach((s,k)=>{const a=g(2+N+k),cu=SI==2+N+k?1:.75;T((k+1)+'. '+s,660,y0+38+k*44,19,col.fg,'left',a*cu)});
+ const b=2+N+M;(c.e||[]).forEach((s,k)=>T(k==0?'Ví dụ: '+s:s,90,482+k*38,22,k==c.e.length-1?col.y:col.fg,'left',g(b+k)))}
+const sc=[
+{t:'Từ một biến cố đến cả phân phối',d:14,
+ s:["Chào mừng bạn đến với buổi sáu của môn Xác suất thống kê.", "Ở tuần năm, ta tính xác suất của một biến cố đơn lẻ, chẳng hạn tổng hai xúc xắc bằng bảy.", "Tuần này ta hỏi một câu rộng hơn: làm sao mô tả toàn bộ các giá trị mà một đại lượng ngẫu nhiên có thể nhận, cùng xác suất của từng giá trị?", "Thanh màu vàng là biến cố tổng bằng bảy, với xác suất sáu phần ba mươi sáu.", "Khi vẽ thêm mọi thanh còn lại, ta có bức tranh đầy đủ gọi là phân phối xác suất.", "Cuối buổi, bạn sẽ lập được bảng phân phối, đọc được hàm phân phối tích lũy, và chọn được mô hình phù hợp cho từng bài toán."],
+ f:t=>{hd('Tuần 06: phân phối');
+ const V=[1,2,3,4,5,6,5,4,3,2,1].map(v=>v/36);
+ bars(V.map((v,i)=>i==5?v:v*sg(t,6+i*.2,7+i*.2)),150,1130,470,300,col.b,sg(t,0,2),{m:.17,c:i=>i==5?col.y:col.b,l:i=>String(i+2),v:(i,v)=>(i==5||t>9)?f(v*36,0)+'/36':''});
+ T('một biến cố: tổng bằng 7',640,150,24,col.y,'center',sg(t,2,3)*(1-sg(t,6,7)));
+ T('toàn bộ phân phối của tổng',640,150,24,col.b,'center',sg(t,8,9));}},
+{t:'Một hộp, năm lá thăm',d:16,
+ s:["Ta bắt đầu bằng ví dụ nhỏ nhất: một hộp có năm lá thăm ghi các số một, hai, hai, ba, bốn.", "Rút một lá ngẫu nhiên, thì mỗi lá có xác suất một phần năm. Gọi X là số ghi trên lá được rút.", "Có hai lá cùng ghi số hai, nên xác suất để X bằng hai là một phần năm cộng một phần năm, tức hai phần năm.", "Ba giá trị còn lại nằm trên đúng một lá nên mỗi giá trị có xác suất một phần năm.", "Bảng này gọi là phân phối xác suất của X, và tổng các xác suất luôn bằng một.", "Hãy nhớ: năm lá thăm đồng khả năng, nhưng bốn con số thì không đồng khả năng."],
+ f:t=>{hd('Một hộp, năm lá thăm');
+ [1,2,2,3,4].forEach((n,i)=>{const x=170+i*105,a=sg(t,.3+i*.3,1+i*.3),k=n==2?col.o:col.b;D(x,200,38*a,k,.2);ink(cir(x,200,38),a,k,3.5);T(String(n),x,200,30,col.fg,'center',a)});
+ T('mỗi lá: 1/5',350,290,22,col.dim,'center',sg(t,2.5,3.5));
+ ar(480,350,690,400,col.y,3.5,sg(t,5,6.5));
+ bars([.2,.4,.2,.2],700,1180,480,280,col.b,sg(t,6,9),{m:.4,c:i=>i==1?col.o:col.b,l:i=>String(i+1),v:(i,v)=>['1/5','2/5','1/5','1/5'][i]});
+ T('P(X = 2) = 1/5 + 1/5',940,150,24,col.o,'center',sg(t,10,11));}},
+{t:'Tần suất và xác suất',d:18,
+ s:["Bây giờ ta phân biệt hai thứ rất dễ lẫn: xác suất lý thuyết và tần suất thu được từ dữ liệu.", "Rút có hoàn lại m lần từ chiếc hộp ban nãy, rồi đếm xem mỗi số xuất hiện bao nhiêu lần.", "Với năm mươi lần rút, các cột lệch khỏi các chấm đỏ khá nhiều. Đó là chuyện bình thường, vì mẫu nhỏ.", "Với năm trăm lần, các cột đã gần các chấm đỏ hơn, và với năm nghìn lần thì rất sát.", "Nhưng xác suất không hứa trước kết quả của một mẫu nhỏ nào.", "Nó nói về cơ chế rút và tần suất dài hạn, còn tần suất là con số tính từ dữ liệu và sẽ đổi mỗi lần mô phỏng."],
+ f:t=>{hd('Mô phỏng và lý thuyết');
+ [0,1,2].forEach(j=>{const x0=90+j*360,x1=x0+330,s=1+j*4.5,p=sg(t,s,s+2.5);
+  bars(FQ[j],x0,x1,470,260,col.b,p,{m:.5,l:i=>String(i+1)});
+  T('m = '+[50,500,5000][j],(x0+x1)/2,150,24,col.fg,'center',sg(t,s,s+1));
+  [.2,.4,.2,.2].forEach((v,i)=>D(x0+i*(x1-x0)/4+(x1-x0)/8,470-v/.5*260,7,col.r,sg(t,s+2,s+3)))});
+ T('cột: tần suất mô phỏng · chấm đỏ: xác suất lý thuyết',640,525,20,col.dim,'center',sg(t,12,13));}},
+{t:'Tổng hai xúc xắc',d:18,
+ s:["Ví dụ tiếp theo là tổng của hai xúc xắc cân đối, gieo độc lập.", "Mỗi kết quả là một cặp có thứ tự, và có sáu nhân sáu bằng ba mươi sáu cặp đồng khả năng.", "Mỗi ô trong bảng này là một cặp, và con số trong ô là tổng của cặp đó.", "Tổng hai chỉ có một cặp, là một một, còn tổng bảy có tới sáu cặp nằm trên đường chéo.", "Vì vậy ta không được chia đều xác suất cho mười một giá trị của tổng.", "Các cặp đồng khả năng, nhưng mỗi tổng gom một số cặp khác nhau, nên tổng bảy có xác suất lớn nhất là một phần sáu."],
+ f:t=>{hd('Tổng hai xúc xắc');
+ for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const s=.3+(a+b)*.15,p=sg(t,s,s+.6),x=120+(b-1)*52,y=150+(a-1)*52,c=(a+b==7&&t>9)?col.y:col.o;
+  RR(x,y,48,48,6,c,(.15+.6*(6-Math.abs(a+b-7))/6)*p);RR(x,y,48,48,6,c,p*.8,2);T(String(a+b),x+24,y+24,17,col.fg,'center',p)}
+ bars([1,2,3,4,5,6,5,4,3,2,1],560,1180,470,280,col.b,sg(t,6,10),{m:6,c:i=>(i==5&&t>9)?col.y:col.b,l:i=>String(i+2),v:(i,v)=>v+'/36'});}},
+{t:'Quy tắc nhân và tổ hợp',d:18,
+ s:["Khi số kết quả lớn, ta không thể liệt kê hết mà cần các quy tắc đếm có hệ thống.", "Tất cả đều xuất phát từ quy tắc nhân. Geni có ba áo và hai quần.", "Với mỗi áo đều có hai cách chọn quần, nên sơ đồ cây có ba nhân hai bằng sáu đường đi.", "Điều kiện quan trọng là số cách ở mỗi bước không phụ thuộc vào lựa chọn trước đó.", "Bây giờ hãy xét năm lá chữ cái C, R, A, T, E và rút ba lá. Có hoàn lại, ghi thứ tự thì có một trăm hai mươi lăm từ.", "Không hoàn lại, vẫn ghi thứ tự, ta có năm nhân bốn nhân ba bằng sáu mươi từ, gọi là chỉnh hợp.", "Nếu chỉ quan tâm nhóm ba chữ, mỗi nhóm bị đếm ba giai thừa, tức sáu lần, nên còn mười nhóm. Đó là tổ hợp."],
+ f:t=>{hd('Quy tắc nhân');
+ D(150,300,14,col.fg,sg(t,0,.5));
+ [170,300,430].forEach((y,i)=>{const s=.5+i*.8,p=sg(t,s,s+.8);ink([[150,300],[400,y]],p,col.b,3);D(400,y,26*p,col.b,.3);T('áo '+(i+1),400,y-40,18,col.dim,'center',p);
+  [-35,35].forEach((d,j)=>{const s2=s+.8+j*.3,q=sg(t,s2,s2+.6);ink([[400,y],[660,y+d]],q,col.o,3);D(660,y+d,13*q,col.o)})});
+ T('3 × 2 = 6 bộ',400,520,30,col.y,'center',sg(t,4.5,5.5));
+ [['125','5³, có hoàn lại'],['60','5·4·3, chỉnh hợp'],['10','60 : 3!, tổ hợp']].forEach(([a,b],i)=>{const s=8+i*3.5,p=sg(t,s,s+1);T(a,900,190+i*130,56,[col.dim,col.o,col.g][i],'center',p);T(b,990,190+i*130,20,col.dim,'left',p)});}},
+{t:'Công thức: quy tắc nhân',d:10,
+ s:["Công thức tiếp theo là quy tắc nhân. Tác dụng của nó là đếm số cách làm một việc gồm nhiều bước liên tiếp.", "Công thức rất gọn: số cách bằng k một nhân k hai nhân và cứ thế đến k r.", "Ở đây r là số bước liên tiếp của việc ta cần làm.", "K j là số cách ở bước thứ j.", "Điều kiện quan trọng: số cách ở mỗi bước không được phụ thuộc vào lựa chọn trước đó, dù lựa chọn cụ thể thì có thể khác.", "Cách áp dụng, bước một: chia việc thành các bước liên tiếp.", "Bước hai: đếm số cách ở từng bước.", "Bước ba: nhân các số cách đó lại với nhau.", "Ví dụ: Geni có ba áo và hai quần. Chọn áo là bước một với ba cách, chọn quần là bước hai với hai cách, nên ta tính ba nhân hai.", "Kết quả là sáu bộ trang phục, đúng bằng sáu lá của sơ đồ cây."],
+ f:t=>{hd('Công thức');fm({"u": "đếm số cách làm một việc gồm nhiều bước", "f": ["k₁ · k₂ · … · k_r"], "y": [["r", "số bước liên tiếp"], ["kⱼ", "số cách ở bước j"], ["điều kiện", "kⱼ không phụ thuộc lựa chọn trước"]], "h": ["Chia việc thành các bước", "Đếm số cách ở từng bước", "Nhân các số cách với nhau"], "e": ["3 áo, 2 quần: 3 · 2", "= 6 bộ trang phục"]})}},
+{t:'Công thức: chỉnh hợp',d:10,
+ s:["Công thức thứ ba là chỉnh hợp. Tác dụng của nó là đếm số cách chọn k phần tử có thứ tự và không hoàn lại từ n phần tử.", "A n k bằng n giai thừa chia n trừ k giai thừa, tức n nhân n trừ một và cứ thế k thừa số.", "N là số phần tử phân biệt có sẵn.", "K là số phần tử được chọn ra.", "N giai thừa là tích từ một đến n, và quy ước không giai thừa bằng một.", "Cách áp dụng, bước một: tự hỏi thứ tự có quan trọng không.", "Bước hai: nếu có thứ tự và không hoàn lại, thì đó là chỉnh hợp.", "Bước ba: nhân n, n trừ một, và tiếp tục cho đủ k thừa số.", "Ví dụ: rút ba trong năm lá chữ cái C, R, A, T, E. Lần một có năm cách, lần hai bốn cách, lần ba ba cách.", "Vậy có năm nhân bốn nhân ba, tức năm giai thừa chia hai giai thừa, bằng sáu mươi từ."],
+ f:t=>{hd('Công thức');fm({"u": "đếm cách chọn k phần tử có thứ tự, không hoàn lại", "f": ["Aₙᵏ = n! / (n − k)! = n(n−1)…(n−k+1)"], "y": [["n", "số phần tử phân biệt"], ["k", "số phần tử được chọn"], ["n!", "n giai thừa, 0! = 1"]], "h": ["Hỏi: có cần thứ tự không?", "Có thứ tự, không hoàn lại → chỉnh hợp", "Nhân n(n−1)… đủ k thừa số"], "e": ["Rút 3 trong 5 chữ C,R,A,T,E: 5 · 4 · 3", "A₅³ = 5!/2! = 60 từ"]})}},
+{t:'Công thức: tổ hợp',d:10,
+ s:["Công thức thứ tư là tổ hợp. Tác dụng của nó là đếm số cách chọn một nhóm k phần tử mà không tính thứ tự.", "C n k bằng n giai thừa chia k giai thừa nhân n trừ k giai thừa.", "C n k đọc là n chọn k.", "K giai thừa là số cách sắp thứ tự cho mỗi nhóm k phần tử.", "Ta chia cho k giai thừa vì mỗi nhóm bị chỉnh hợp đếm k giai thừa lần.", "Tính chất đối xứng: chọn k phần tử để lấy cũng giống chọn n trừ k phần tử để bỏ.", "Cách áp dụng, bước một: kiểm tra xem ta chỉ quan tâm nhóm, không quan tâm thứ tự.", "Bước hai: tính chỉnh hợp A n k.", "Bước ba: chia kết quả cho k giai thừa.", "Ví dụ: nhóm ba chữ cái từ năm lá C, R, A, T, E. Chỉnh hợp cho sáu mươi, chia ba giai thừa bằng sáu.", "Được mười nhóm, tức năm chọn ba bằng mười."],
+ f:t=>{hd('Công thức');fm({"u": "đếm cách chọn một nhóm k phần tử, không tính thứ tự", "f": ["C(n,k) = n! / ( k! · (n − k)! )"], "y": [["C(n,k)", "đọc “n chọn k”"], ["k!", "số thứ tự của mỗi nhóm k phần tử"], ["chia k!", "vì mỗi nhóm bị đếm k! lần"], ["đối xứng", "C(n,k) = C(n,n−k)"]], "h": ["Hỏi: chỉ quan tâm nhóm?", "Tính chỉnh hợp Aₙᵏ", "Chia cho k!"], "e": ["Nhóm 3 chữ từ C,R,A,T,E: 60 / 3! = 60 / 6", "C(5,3) = 10 nhóm"]})}},
+{t:'Tam giác Pascal',d:14,
+ s:["Các số tổ hợp xếp thành một hình rất đẹp gọi là tam giác Pascal.", "Mỗi số bằng tổng của hai số ngay phía trên nó, và các cạnh luôn là một.", "Cộng cả một hàng lại, ta được hai mũ n, vì mỗi phần tử có hai lựa chọn là lấy hoặc bỏ.", "Tính đối xứng cho biết chọn k phần tử để lấy cũng là chọn n trừ k phần tử để bỏ, nên năm chọn hai bằng năm chọn ba bằng mười.", "Đây cũng là cầu nối sang phân phối nhị thức: số chuỗi có đúng k lần thành công trong n lần thử chính là n chọn k."],
+ f:t=>{hd('Tam giác Pascal');
+ for(let n=0;n<=5;n++)for(let k=0;k<=n;k++){const s=.4+n*1.2+k*.1,p=sg(t,s,s+.6),x=400+(k-n/2)*90,y=150+n*60,h=(n==5&&k==2&&t>9);
+  D(x,y,24*p,h?col.y:col.b,.18);ink(cir(x,y,24,24),p,h?col.y:col.b,3);T(String(Math.round(cb(n,k))),x,y,20,col.fg,'center',p)}
+ for(let n=0;n<=5;n++)T('tổng = '+2**n,820,150+n*60,22,col.g,'center',sg(t,5+n*.6,6+n*.6));
+ T('C(5,2) = C(5,3) = 10',1000,300,26,col.y,'center',sg(t,9,10));}},
+{t:'Ví dụ: đếm mật khẩu',d:10,
+ s:["Ví dụ giải chi tiết đầu tiên, về phép đếm. Mật khẩu gồm bốn chữ số từ không đến chín. Ta cần đếm số mật khẩu khi cho phép lặp và khi các chữ số phải khác nhau.", "Bước một: cho phép lặp, nên mỗi vị trí đều có mười cách chọn, độc lập với các vị trí còn lại. Theo quy tắc nhân, ta có mười nhân mười nhân mười nhân mười, tức mười mũ bốn, bằng mười nghìn mật khẩu.", "Bước hai: bắt buộc khác nhau. Vị trí đầu có mười cách, vị trí thứ hai chỉ còn chín cách vì không được trùng, vị trí thứ ba còn tám và vị trí cuối còn bảy.", "Bước ba: tích này chính là chỉnh hợp, bằng mười giai thừa chia sáu giai thừa, tức năm nghìn không trăm bốn mươi mật khẩu.", "Bước bốn: nếu chỉ quan tâm nhóm bốn chữ số mà không tính thứ tự, mỗi nhóm bị đếm bốn giai thừa lần, tức hai mươi bốn lần, nên ta chia cho hai mươi bốn.", "Kết quả là hai trăm mười nhóm, chính là tổ hợp mười chọn bốn. Hãy nhớ: có thứ tự thì dùng chỉnh hợp, không có thứ tự thì chia thêm cho k giai thừa."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Mật khẩu 4 chữ số (0–9): đếm khi cho lặp và khi các chữ số khác nhau"], ["r", "Cho lặp: 10 · 10 · 10 · 10 = 10⁴ = 10 000"], ["e", "Khác nhau: 10 · 9 · 8 · 7"], ["r", "= 10! / 6! = 5 040"], ["e", "Không thứ tự: mỗi nhóm bị đếm 4! = 24 lần"], ["r", "C(10,4) = 5 040 / 24 = 210"]]);}},
+{t:'Kiểm tra 1: phép đếm',d:4,
+ qz:{"q": "Hộp có năm lá ghi C, R, A, T, E. Rút ba lá không hoàn lại và ghi theo thứ tự thành một “từ”. Có bao nhiêu từ khác nhau?", "o": ["125", "60", "10", "15"], "a": 1, "e": "Lần một có 5 cách, lần hai còn 4, lần ba còn 3, nên 5·4·3 = 60 từ. Con số 125 là trường hợp có hoàn lại. Con số 10 là số nhóm ba chữ cái khi không tính thứ tự, vì mỗi nhóm bị đếm 3! = 6 lần."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Biến ngẫu nhiên là một hàm',d:20,
+ s:["Giờ ta đến khái niệm trung tâm của buổi học: biến ngẫu nhiên.", "Tung một đồng xu ba lần, ta có tám chuỗi như H H T hay T T T, mỗi chuỗi có xác suất một phần tám.", "Gọi X là số mặt ngửa. Mỗi chuỗi được gán một con số, chẳng hạn H H T được gán hai và T T T được gán không.", "Nói cách khác, biến ngẫu nhiên là một hàm đi từ không gian mẫu vào tập số thực.", "Nhiều chuỗi có thể cùng được gán một số. Để tìm xác suất của một giá trị, ta gom các chuỗi cùng giá trị và cộng xác suất của chúng.", "Kết quả là hàm khối xác suất: một phần tám, ba phần tám, ba phần tám, một phần tám.", "Chữ hoa X chỉ đại lượng khi chưa biết kết quả, còn chữ thường x là một giá trị cụ thể."],
+ f:t=>{hd('Biến ngẫu nhiên là một hàm');
+ const pal=[col.p,col.o,col.g,col.b],yv=x=>180+x*95;
+ ['HHH','HHT','HTH','THH','HTT','THT','TTH','TTT'].forEach((s,i)=>{const y=140+i*50,n=s.split('H').length-1;
+  T(s,190,y,26,col.fg,'center',sg(t,.3+i*.25,.9+i*.25));ar(250,y,520,yv(n),pal[n],3,sg(t,3+i*.5,4+i*.5),.8)});
+ for(let x=0;x<4;x++){const p=sg(t,2.5,3.5);D(560,yv(x),24*p,pal[x],.3);ink(cir(560,yv(x),24),p,pal[x],3);T(String(x),560,yv(x),22,col.fg,'center',p)}
+ bars([1,3,3,1],760,1180,480,260,col.b,sg(t,9,12),{m:3,c:i=>pal[i],l:i=>String(i),v:(i,v)=>v+'/8'});
+ T('X = số mặt ngửa',970,150,22,col.dim,'center',sg(t,8,9));}},
+{t:'Công thức: hàm khối xác suất',d:10,
+ s:["Công thức đầu tiên của buổi là hàm khối xác suất. Tác dụng của nó là mô tả toàn bộ phân phối của một biến rời rạc: mỗi giá trị đi kèm xác suất bao nhiêu.", "Đây là công thức: p X của x bằng xác suất để X bằng x, và tổng mọi khối xác suất bằng một.", "Ký hiệu thứ nhất, p X của x, là xác suất để X nhận đúng giá trị x.", "Mỗi khối phải nằm giữa không và một, vì xác suất không âm và không vượt quá một.", "Và tổng của mọi khối bằng một, vì mỗi kết quả của phép thử cho đúng một giá trị của X.", "Cách áp dụng, bước một: liệt kê không gian mẫu cùng xác suất của từng kết quả.", "Bước hai: với mỗi giá trị x, gom tất cả các kết quả cho X bằng x.", "Bước ba: cộng xác suất của các kết quả đã gom, rồi kiểm tra tổng bằng một.", "Ví dụ: tung đồng xu ba lần, X là số mặt ngửa. Một chuỗi không ngửa, ba chuỗi một ngửa, ba chuỗi hai ngửa, một chuỗi ba ngửa, mỗi chuỗi xác suất một phần tám, nên các khối là một phần tám, ba phần tám, ba phần tám, một phần tám.", "Cộng lại bằng một, nên đây là một hàm khối xác suất hợp lệ."],
+ f:t=>{hd('Công thức');fm({"u": "mô tả toàn bộ phân phối của biến rời rạc", "f": ["p_X(x) = P(X = x)   ;   Σ p_X(x) = 1"], "y": [["p_X(x)", "xác suất để X nhận đúng giá trị x"], ["0 ≤ p ≤ 1", "mỗi khối nằm giữa 0 và 1"], ["Σ p = 1", "mọi khối cộng lại bằng 1"]], "h": ["Liệt kê không gian mẫu", "Gom kết quả cùng giá trị x", "Cộng xác suất, kiểm tra tổng = 1"], "e": ["3 lần tung xu, X = số ngửa: 1/8, 3/8, 3/8, 1/8", "Tổng = 1 ✓"]})}},
+{t:'Roulette: 38 ô thành 2 giá trị',d:18,
+ s:["Hãy xem một ví dụ khác, là bánh xe roulette kiểu Mỹ với ba mươi tám ô đồng khả năng.", "Có mười tám ô đỏ, mười tám ô đen và hai ô xanh.", "Bạn đặt một đô la vào màu đỏ. Bóng rơi vào ô đỏ thì lời một đô la, ngược lại thì mất một đô la.", "Ba mươi tám kết quả được gom lại thành chỉ hai giá trị: cộng một với xác suất mười tám phần ba mươi tám, và trừ một với xác suất hai mươi phần ba mươi tám.", "Bây giờ chơi sáu lượt. Gọi N là số lượt thắng, thì tổng lãi ròng là hai N trừ sáu.", "N nhận các giá trị từ không đến sáu, còn tổng lãi nhận các mức từ âm sáu đến sáu.", "Và bảy mức lãi này không có cùng xác suất một phần bảy, vì mỗi mức gom một số chuỗi thắng thua khác nhau."],
+ f:t=>{hd('Roulette');
+ const cx=290,cy=320,sw=sg(t,0,3);
+ for(let i=0;i<38;i++){if(i/38<sw){const a0=i/38*6.2832-1.5708,k=(i==0||i==19)?col.g:(i%2?col.r:col.axis);al(.9);X.strokeStyle=k;X.lineWidth=34;X.lineCap='butt';X.beginPath();X.arc(cx,cy,130,a0+.01,a0+6.2832/38-.01);X.stroke()}}
+ if(t>3){const ba=-1.5708+Math.min(t,6)*5.5;D(cx+130*Math.cos(ba),cy+130*Math.sin(ba),11,col.y)}
+ bars([18/38,20/38],640,1180,480,280,col.b,sg(t,6.5,9),{m:.6,a:1-sg(t,13,14),c:i=>[col.g,col.r][i],l:i=>['+1','−1'][i],v:(i,v)=>['18/38','20/38'][i]});
+ T('lãi một lượt',910,150,24,col.fg,'center',sg(t,6.5,7.5)*(1-sg(t,13,14)));
+ bars(bn(6,18/38),640,1180,480,280,col.b,sg(t,14,17),{m:.35,a:sg(t,14,15),l:i=>String(2*i-6),v:(i,v)=>f(v,2),fs:16});
+ T('tổng lãi sáu lượt: L = 2N − 6',910,150,24,col.fg,'center',sg(t,14,15));}},
+{t:'Kiểm tra 2: biến ngẫu nhiên',d:4,
+ qz:{"q": "Tung đồng xu cân đối ba lần độc lập. Gọi X là số mặt ngửa trừ số mặt sấp. Xác suất P(X = 0) bằng bao nhiêu?", "o": ["3/8", "1/8", "0", "1/2"], "a": 2, "e": "Gọi N là số mặt ngửa thì X = N − (3 − N) = 2N − 3. Muốn X = 0 thì N = 1,5, điều này không thể xảy ra. Vậy P(X = 0) = 0. Biến rời rạc không bắt buộc nhận mọi số nguyên nằm giữa giá trị nhỏ nhất và lớn nhất."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Hàm phân phối tích lũy',d:20,
+ s:["Nhiều khi ta quan tâm đến câu hỏi không quá một ngưỡng nào đó, nên ta đặt tên riêng cho nó.", "Ví dụ, kiểm tra hai sản phẩm độc lập, mỗi sản phẩm đạt chuẩn với xác suất không phẩy tám.", "Số sản phẩm đạt X nhận các giá trị không, một, hai với xác suất không phẩy không bốn, không phẩy ba hai và không phẩy sáu bốn.", "Hàm phân phối tích lũy F của t là xác suất X không vượt quá t, nên ta cộng dồn các khối từ trái sang phải.", "Đồ thị có dạng bậc thang. Tại mỗi giá trị có khối dương, đồ thị nhảy lên đúng bằng khối đó.", "Chấm đặc là giá trị thật sự tại điểm nhảy, còn vòng tròn rỗng là giới hạn bên trái.", "Với ngưỡng một phẩy năm, chưa thêm giá trị nào, nên F vẫn bằng không phẩy ba sáu. Hàm này được định nghĩa cho mọi số thực."],
+ f:t=>{hd('Hàm phân phối tích lũy');
+ bars([.04,.32,.64],110,520,470,300,col.b,sg(t,.5,3),{m:.64,c:i=>[col.g,col.o,col.p][i],l:i=>String(i),v:(i,v)=>f(v,2)});
+ const XX=v=>760+(v+1)*100,YY=y=>470-y*300;
+ ink([[XX(-1),YY(0)],[XX(0),YY(0)],[XX(0),YY(.04)],[XX(1),YY(.04)],[XX(1),YY(.36)],[XX(2),YY(.36)],[XX(2),YY(1)],[XX(3),YY(1)]],sg(t,5,13),col.y,4);
+ [[0,.04],[1,.36],[2,1]].forEach(([v,F],i)=>{const a=sg(t,6+i*2.5,7+i*2.5);D(XX(v),YY(F),8*a,col.y,a);D(XX(v),YY([0,.04,.36][i]),7*a,col.y,a,3);T(f(F,2),XX(v)-34,YY(F)-14,19,col.fg,'center',a)});
+ L(XX(1.5),YY(0),XX(1.5),YY(.36),col.r,2.5,sg(t,14,15),[6,6]);D(XX(1.5),YY(.36),7,col.r,sg(t,14,15));T('F(1,5) = 0,36',XX(1.5),YY(.36)-30,20,col.r,'center',sg(t,14.5,15.5));}},
+{t:'Công thức: hàm phân phối tích lũy',d:10,
+ s:["Công thức thứ năm là hàm phân phối tích lũy. Tác dụng của nó là trả lời câu hỏi X không vượt quá một ngưỡng t cho trước.", "F của t bằng xác suất X nhỏ hơn hoặc bằng t, và xác suất X nằm trong khoảng từ a đến b bằng F b trừ F a.", "F của t là xác suất X không vượt quá t.", "Tổng lấy mọi giá trị không vượt quá t, kể cả giá trị bằng đúng t.", "Với khoảng, đầu trái a bị loại còn đầu phải b được lấy, nên có dấu nhỏ hơn ở trái và nhỏ hơn hoặc bằng ở phải.", "Đồ thị của biến rời rạc là hình bậc thang, nhảy lên đúng bằng khối xác suất tại mỗi giá trị.", "Cách áp dụng, bước một: viết hàm khối xác suất thành bảng.", "Bước hai: cộng dồn các khối từ trái sang phải.", "Bước ba: trước giá trị nhỏ nhất F bằng không, từ giá trị lớn nhất trở đi F bằng một.", "Ví dụ: hai sản phẩm có khối không phẩy không bốn, không phẩy ba hai, không phẩy sáu bốn. F của một bằng không phẩy không bốn cộng không phẩy ba hai, bằng không phẩy ba sáu.", "Xác suất có ít nhất một sản phẩm đạt là F hai trừ F không, bằng một trừ không phẩy không bốn, tức không phẩy chín sáu."],
+ f:t=>{hd('Công thức');fm({"u": "trả lời câu hỏi “X không vượt quá ngưỡng t”", "f": ["F(t) = P(X ≤ t) = Σ p(x) với x ≤ t", "P(a < X ≤ b) = F(b) − F(a)"], "y": [["F(t)", "xác suất X không vượt quá t"], ["x ≤ t", "cộng cả giá trị bằng đúng t"], ["a < X ≤ b", "đầu trái loại, đầu phải lấy"], ["đồ thị", "bậc thang, nhảy đúng bằng p(x)"]], "h": ["Viết PMF thành bảng", "Cộng dồn từ trái sang phải", "Ngoài tập giá trị: F = 0 hoặc 1"], "e": ["PMF 0,04 ; 0,32 ; 0,64: F(1) = 0,04 + 0,32 = 0,36", "P(0 < X ≤ 2) = F(2) − F(0) = 1 − 0,04 = 0,96"]})}},
+{t:'Dấu < hay ≤',d:18,
+ s:["Chỗ học sinh hay sai nhất là phân biệt dấu nhỏ hơn với dấu nhỏ hơn hoặc bằng.", "Xét sáu đường dây điện thoại, với xác suất số đường đang dùng là các khối trên hình.", "Nhiều nhất ba đường nghĩa là X nhỏ hơn hoặc bằng ba, nên ta cộng cả giá trị ba và được không phẩy bảy.", "Ít hơn ba đường thì không gồm giá trị ba, nên chỉ còn không phẩy bốn lăm.", "Hiệu hai con số này là không phẩy hai lăm, chính là xác suất có đúng ba đường đang dùng.", "Với khoảng từ hai đến bốn gồm cả hai đầu, công thức đúng là F bốn trừ F một, bằng không phẩy sáu lăm.", "Nếu trừ F hai thì ta đã bỏ mất khối tại hai."],
+ f:t=>{hd('Dấu < hay ≤ ?');
+ const ph=t<7?0:t<13?1:2,sel=i=>ph==0?i<=3:ph==1?i<=2:(i>=2&&i<=4);
+ bars([.10,.15,.20,.25,.20,.06,.04],120,800,480,300,col.b,sg(t,0,2.5),{m:.25,c:i=>sel(i)?col.g:col.axis,l:i=>String(i),v:(i,v)=>f(v,2)});
+ [['P(X ≤ 3) = 0,70','nhiều nhất 3 đường'],['P(X < 3) = 0,45','ít hơn 3: không gồm 3'],['P(2 ≤ X ≤ 4) = 0,65','F(4) − F(1)']].forEach(([a,b],j)=>{
+  const o=j==0?sg(t,3,4)*(1-sg(t,6.5,7)):j==1?sg(t,7,8)*(1-sg(t,12.5,13)):sg(t,13,14);T(a,990,260,26,col.y,'center',o);T(b,990,310,20,col.dim,'center',o)});}},
+{t:'Công thức: đổi câu hỏi sang F',d:10,
+ s:["Công thức tiếp theo thực ra là một bảng đổi câu hỏi sang hàm F. Tác dụng của nó là chuyển các cụm từ như ít nhất, ít hơn thành công thức, để không nhầm dấu nhỏ hơn với nhỏ hơn hoặc bằng.", "Khi X nhận giá trị nguyên: nhỏ hơn a là F của a trừ một, lớn hơn a là một trừ F của a, ít nhất a là một trừ F của a trừ một, và từ a đến b gồm hai đầu là F b trừ F của a trừ một.", "Một lưu ý trước: bảng này chỉ dùng khi X nhận giá trị nguyên.", "Dòng không quá a, hay nhiều nhất a, chính là F của a.", "Cụm ít hơn a không gồm a, nên là F của a trừ một.", "Cụm ít nhất a gồm cả a, nên là một trừ F của a trừ một.", "Cách áp dụng, bước một: gạch dưới cụm từ chỉ ngưỡng và xem có gồm đầu mút hay không.", "Bước hai: chọn dòng tương ứng trong bảng.", "Bước ba: thay F bằng c d f hoặc s f trong SciPy, nhớ s f là lớn hơn ngặt.", "Ví dụ: sáu đường dây, tính xác suất từ hai đến bốn đường đang dùng, gồm cả hai đầu.", "Công thức là F bốn trừ F một, bằng không phẩy chín trừ không phẩy hai lăm, tức không phẩy sáu lăm."],
+ f:t=>{hd('Công thức');fm({"u": "đổi cụm từ thành công thức, tránh nhầm < với ≤", "f": ["P(X < a) = F(a−1)  ;  P(X > a) = 1 − F(a)", "P(X ≥ a) = 1 − F(a−1)  ;  P(a ≤ X ≤ b) = F(b) − F(a−1)"], "y": [["X nguyên", "bảng chỉ dùng khi X nhận số nguyên"], ["≤ a, nhiều nhất a", "F(a)"], ["< a, ít hơn a", "F(a−1)"], ["≥ a, ít nhất a", "1 − F(a−1)"]], "h": ["Gạch dưới cụm: ≤, <, ≥, >", "Chọn dòng tương ứng trong bảng", "Thay F bằng cdf hoặc sf"], "e": ["6 đường dây: P(2 ≤ X ≤ 4) = F(4) − F(1)", "= 0,90 − 0,25 = 0,65"]})}},
+{t:'Ví dụ: tổng bằng 1 và CDF',d:10,
+ s:["Ví dụ giải chi tiết thứ hai, về hàm khối xác suất và hàm phân phối tích lũy. Biến X nhận các giá trị âm một, một, hai và bốn với xác suất không phẩy hai, không phẩy ba, không phẩy bốn, còn xác suất tại bốn chưa biết. Hãy tìm nó, rồi tính xác suất X không vượt quá một.", "Bước một: ta nhớ rằng một hàm khối xác suất hợp lệ phải có tổng các khối bằng một, vì mỗi kết quả cho đúng một giá trị của X.", "Bước hai: suy ra p bốn bằng một trừ tổng ba xác suất đã biết, là không phẩy chín, nên p bốn bằng không phẩy một. Cột còn thiếu đã được tìm ra.", "Bước ba: bây giờ chuyển sang câu hỏi. X không vượt quá một nghĩa là X nhận giá trị âm một hoặc giá trị một, vì hai và bốn đều lớn hơn một.", "Bước bốn: hai biến cố này xung khắc, nên ta cộng hai khối lại: không phẩy hai cộng không phẩy ba.", "Kết quả là F của một bằng không phẩy năm. Đây chính là giá trị của hàm phân phối tích lũy tại ngưỡng một.", "Bước cuối: ta kiểm tra bằng phần bù. Xác suất X lớn hơn một là không phẩy bốn cộng không phẩy một, cũng bằng không phẩy năm, và hai phần cộng lại đúng bằng một."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "X nhận −1, 1, 2, 4 với xác suất 0,2; 0,3; 0,4 và p₄. Tìm p₄ và P(X ≤ 1)."], ["e", "Tổng các khối xác suất bằng 1"], ["r", "p₄ = 1 − (0,2 + 0,3 + 0,4) = 0,1"], ["e", "X ≤ 1 gồm hai giá trị: −1 và 1"], ["e", "P(X ≤ 1) = 0,2 + 0,3"], ["r", "F(1) = 0,5"], ["e", "Kiểm tra: P(X > 1) = 0,5, 0,5 + 0,5 = 1"]]);bars([.2,.3,.4,.1],900,1200,470,240,col.b,sg(RT,SS[1],SS[1]+2),{m:.4,c:i=>SI>=4&&i<=1?col.g:(SI>=2&&i==3?col.y:col.b),l:i=>['−1','1','2','4'][i],v:(i,v)=>(i<3||SI>=2)?f(v,1):'?'});}},
+{t:'Kiểm tra 3: CDF',d:4,
+ qz:{"q": "Số đường dây đang dùng có PMF 0,10; 0,15; 0,20; 0,25; 0,20; 0,06; 0,04 tại 0 đến 6, nên F(1) = 0,25 và F(4) = 0,90. Xác suất P(2 ≤ X ≤ 4) bằng bao nhiêu?", "o": ["0,45", "0,65", "0,90", "0,70"], "a": 1, "e": "Muốn lấy cả giá trị 2 thì phải trừ F(1), chứ không trừ F(2). Vậy P(2 ≤ X ≤ 4) = F(4) − F(1) = 0,90 − 0,25 = 0,65. Nếu trừ F(2) = 0,45 thì ta bỏ mất khối xác suất tại 2."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Đều rời rạc và Bernoulli',d:18,
+ s:["Bây giờ ta làm quen với các phân phối rời rạc thông dụng, bắt đầu từ hai loại đơn giản nhất.", "Phân phối đều rời rạc có m giá trị với cùng xác suất một phần m, như xúc xắc cân đối với mỗi mặt một phần sáu.", "Nhưng tổng hai xúc xắc thì không đều, vì mỗi tổng ứng với số cặp khác nhau.", "Phân phối Bernoulli dành cho một lần thử có hai loại kết quả. Ta mã hóa thành công là một và thất bại là không.", "Xác suất thành công là p, và xác suất thất bại là một trừ p.", "Hãy xem p thay đổi: khối tại một tăng lên thì khối tại không giảm đi, hai chiều cao luôn cộng lại bằng một.", "Chữ thành công chỉ là tên gọi, có thể là phát hiện linh kiện lỗi."],
+ f:t=>{hd('Đều rời rạc và Bernoulli');
+ bars([1,1,1,1,1,1],100,560,470,260,col.b,sg(t,0,2),{m:1.2,l:i=>String(i+1),v:()=>'1/6'});T('đều: mỗi mặt 1/6',330,150,22,col.b,'center',sg(t,1,2));
+ const q=t<6?.5:t<10?mx(.5,.75,sg(t,6,8)):mx(.75,2/3,sg(t,10,12));
+ bars([1-q,q],760,1180,470,300,col.o,sg(t,3,5),{m:1,c:i=>[col.axis,col.o][i],l:i=>String(i),v:(i,v)=>f(v,2)});T('Bernoulli, p = '+f(q,2),970,150,22,col.o,'center',sg(t,4,5));}},
+{t:'Công thức: Bernoulli',d:10,
+ s:["Công thức tiếp theo là phân phối Bernoulli. Tác dụng của nó là mô hình hóa một lần thử chỉ có hai loại kết quả.", "X bằng một với xác suất p và bằng không với xác suất một trừ p. Có thể viết gọn thành p X của x bằng p mũ x nhân một trừ p mũ một trừ x.", "X bằng một nghĩa là thành công, ta mã hóa kết quả đang quan tâm là một.", "X bằng không nghĩa là thất bại.", "P là xác suất thành công, nằm giữa không và một. Chữ thành công chỉ là tên gọi, có thể là phát hiện linh kiện lỗi.", "Cách áp dụng, bước một: chọn kết quả đang quan tâm làm thành công và mã hóa là một.", "Bước hai: xác định p, xác suất của kết quả đó.", "Bước ba: xác suất còn lại là một trừ p.", "Ví dụ: tung một đồng xu lệch, ngửa là một và xác suất ngửa là hai phần ba.", "Vậy xác suất X bằng một là hai phần ba, và X bằng không là một phần ba."],
+ f:t=>{hd('Công thức');fm({"u": "mô hình một lần thử có hai kết quả", "f": ["P(X = 1) = p  ;  P(X = 0) = 1 − p", "p_X(x) = pˣ (1 − p)¹⁻ˣ , x ∈ {0, 1}"], "y": [["X = 1", "thành công, mã hóa là 1"], ["X = 0", "thất bại, mã hóa là 0"], ["p", "xác suất thành công, 0 ≤ p ≤ 1"]], "h": ["Chọn kết quả “thành công” = 1", "Xác định p", "Kết quả còn lại: 1 − p"], "e": ["Tung đồng xu lệch, ngửa = 1, p = 2/3", "P(X = 1) = 2/3 ; P(X = 0) = 1/3"]})}},
+{t:'Phân phối nhị thức',d:22,
+ s:["Lặp một phép thử Bernoulli n lần rồi đếm số lần thành công, ta được phân phối nhị thức.", "Mô hình này cần bốn điều kiện: n cố định trước, mỗi lần chỉ có hai kết quả, các lần độc lập và xác suất thành công p như nhau.", "Hãy kiểm tra với ba lần tung một đồng xu lệch có xác suất ngửa là hai phần ba.", "Các chuỗi có đúng hai mặt ngửa là S S F, S F S và F S S. Mỗi chuỗi có cùng xác suất, nên ta chỉ cần đếm có ba chuỗi.", "Đó chính là công thức: n chọn k nhân p mũ k nhân một trừ p mũ n trừ k.", "Bây giờ giữ n bằng hai mươi và đổi p.", "Khi p tăng, xác suất dồn về các giá trị k lớn hơn. Với p bằng không phẩy năm thì phân phối đối xứng, còn p gần không hoặc gần một thì lệch."],
+ f:t=>{hd('Nhị thức');
+ const a1=1-sg(t,9,10),a2=sg(t,10,11),p20=t<14?.25:t<17?mx(.25,.1,sg(t,14,16)):mx(.1,.5,sg(t,17,20));
+ bars(bn(3,2/3),300,980,470,300,col.b,sg(t,.5,3),{m:.5,a:a1,l:i=>String(i),v:(i,v)=>['1/27','6/27','12/27','8/27'][i],c:i=>i==2?col.y:col.b});
+ T('n = 3, p = 2/3',640,150,26,col.fg,'center',a1*sg(t,.5,1.5));T('SSF · SFS · FSS',725,175,20,col.y,'center',a1*sg(t,5,6));
+ bars(bn(20,p20),130,1150,470,300,col.b,sg(t,10,12),{m:.3,a:a2,l:i=>String(i),fs:14});
+ T('n = 20, p = '+f(p20,2),640,150,26,col.fg,'center',a2);}},
+{t:'Công thức: nhị thức',d:10,
+ s:["Công thức thứ bảy là phân phối nhị thức, một trong những công thức quan trọng nhất của buổi. Tác dụng của nó là tính xác suất có đúng k thành công trong n lần thử độc lập.", "Xác suất X bằng k bằng n chọn k nhân p mũ k nhân một trừ p mũ n trừ k.", "N là số lần thử, cố định trước.", "P là xác suất thành công của mỗi lần, và phải như nhau ở mọi lần.", "N chọn k là số chuỗi có đúng k lần thành công, vì ta chọn k vị trí cho thành công.", "Phần còn lại là xác suất của một chuỗi cụ thể, theo quy tắc nhân vì các lần độc lập.", "Cách áp dụng, bước một: kiểm tra bốn điều kiện, gồm n cố định, hai loại kết quả, độc lập và p như nhau.", "Bước hai: xác định n, p và giá trị k cần tính.", "Bước ba: thay vào công thức rồi tính.", "Ví dụ: ba lần tung đồng xu lệch có p bằng hai phần ba, tính xác suất đúng hai ngửa. Có ba chọn hai bằng ba chuỗi, mỗi chuỗi xác suất hai phần ba bình phương nhân một phần ba.", "Kết quả là ba nhân bốn phần chín nhân một phần ba, bằng bốn phần chín, tức mười hai phần hai mươi bảy."],
+ f:t=>{hd('Công thức');fm({"u": "đếm số lần thành công trong n lần thử độc lập", "f": ["P(X = k) = C(n,k) · pᵏ · (1 − p)ⁿ⁻ᵏ , k = 0,…,n"], "y": [["n", "số lần thử, cố định trước"], ["p", "xác suất thành công, như nhau mỗi lần"], ["C(n,k)", "số chuỗi có đúng k thành công"], ["pᵏ(1−p)ⁿ⁻ᵏ", "xác suất một chuỗi như vậy"]], "h": ["Kiểm tra 4 điều kiện nhị thức", "Xác định n, p, k", "Thay vào công thức, tính"], "e": ["n=3, p=2/3, k=2: C(3,2)·(2/3)²·(1/3)", "= 3 · 4/9 · 1/3 = 4/9"]})}},
+{t:'Đoán bừa 20 câu',d:18,
+ s:["Một ví dụ quen thuộc: bài trắc nghiệm hai mươi câu, mỗi câu bốn phương án và chỉ một phương án đúng.", "Sinh viên chọn bừa độc lập từng câu, nên mỗi câu đúng với xác suất một phần tư.", "Đủ bốn điều kiện: hai mươi câu cố định, mỗi câu đúng hoặc sai, độc lập, cùng xác suất. Vậy số câu đúng là nhị thức hai mươi, không phẩy hai lăm.", "Xác suất đúng đúng tám câu chỉ khoảng sáu phẩy không chín phần trăm.", "Còn xác suất đúng nhiều hơn hai câu, tức ít nhất ba câu, lên tới khoảng chín mươi phẩy tám bảy phần trăm.", "Ta tính bằng phần bù: một trừ xác suất không quá hai câu.", "Nếu sinh viên đã biết một số đáp án thì xác suất mỗi câu không còn là một phần tư và mô hình này không áp dụng được."],
+ f:t=>{hd('Đoán bừa 20 câu');
+ const r=mkRng(3);for(let i=0;i<20;i++){const ok=r()<.25,x=140+i*52,p=sg(t,.3+i*.2,.8+i*.2),k=ok?col.g:col.r;RR(x-20,150,40,40,8,k,.3*p);RR(x-20,150,40,40,8,k,p,3);T(ok?'✓':'✗',x,170,22,col.fg,'center',p)}
+ bars(bn(20,.25),150,1150,500,250,col.b,sg(t,5,8),{m:.22,c:i=>t>13?(i>=3?col.g:col.r):(i==8&&t>9?col.y:col.b),l:i=>String(i),fs:14});
+ T('P(X = 8) ≈ 6,09%',900,260,26,col.y,'center',sg(t,9,10)*(1-sg(t,12.5,13)));T('P(X > 2) ≈ 90,87%',900,260,26,col.g,'center',sg(t,13.5,14.5));}},
+{t:'Ví dụ: 50 sản phẩm, 2% lỗi',d:10,
+ s:["Ví dụ giải chi tiết thứ ba, so sánh nhị thức với Poisson. Dây chuyền có hai phần trăm sản phẩm lỗi, ta lấy độc lập năm mươi sản phẩm và tính xác suất có đúng một sản phẩm lỗi.", "Bước một: kiểm tra điều kiện nhị thức. Có năm mươi lần thử cố định, mỗi sản phẩm lỗi hoặc không, độc lập, cùng xác suất không phẩy không hai. Vậy X, số sản phẩm lỗi, là nhị thức năm mươi, không phẩy không hai.", "Bước hai: viết công thức cho k bằng một: năm mươi chọn một, nhân không phẩy không hai mũ một, nhân không phẩy chín tám mũ bốn mươi chín.", "Bước ba: năm mươi chọn một bằng năm mươi, nhân với không phẩy không hai được đúng một, nên hệ số này biến mất.", "Bước bốn: còn lại không phẩy chín tám mũ bốn mươi chín. Bấm máy ta được khoảng không phẩy ba bảy một sáu.", "Bước năm: bây giờ thử xấp xỉ Poisson. Tham số lam đa bằng n nhân p, tức năm mươi nhân không phẩy không hai, bằng một.", "Bước sáu: với Poisson một, xác suất đúng một sự kiện là e mũ âm một, khoảng không phẩy ba sáu bảy chín.", "Hai kết quả chỉ chênh nhau khoảng ba phần nghìn, vì n lớn và p nhỏ. Chấm cam trên hình bám sát các cột xanh."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Dây chuyền 2% lỗi. Lấy độc lập 50 sản phẩm: P(đúng 1 lỗi) theo nhị thức và Poisson."], ["e", "X = số sản phẩm lỗi ~ Binomial(50; 0,02)"], ["e", "P(X = 1) = C(50,1) · 0,02 · 0,98⁴⁹"], ["e", "C(50,1) · 0,02 = 50 · 0,02 = 1"], ["r", "P(X = 1) = 0,98⁴⁹ ≈ 0,3716"], ["e", "Poisson: λ = n · p = 50 · 0,02 = 1"], ["r", "P(X = 1) ≈ e⁻¹ ≈ 0,3679"], ["e", "Gần nhau vì n lớn, p nhỏ"]]);bars(bn(50,.02).slice(0,6),900,1200,470,240,col.b,sg(RT,SS[1],SS[1]+2),{m:.4,c:i=>SI>=3&&i==1?col.y:col.b,l:i=>String(i),v:(i,v)=>f(v,2)});po(1,5).forEach((v,i)=>D(900+i*50+25,470-v/.4*240,7,col.o,sg(RT,SS[5],SS[5]+.6)));}},
+{t:'Ví dụ: ít nhất 11 sản phẩm đạt',d:10,
+ s:["Ví dụ giải chi tiết thứ tư, về cụm từ ít nhất. Xác suất sản phẩm đạt chuẩn là không phẩy chín lăm, ta chọn độc lập mười hai sản phẩm. Hãy tính xác suất đúng mười một sản phẩm đạt và xác suất ít nhất mười một sản phẩm đạt.", "Bước một: mười hai sản phẩm độc lập, cùng xác suất đạt, nên X là nhị thức mười hai, không phẩy chín lăm. Ở đây thành công nghĩa là đạt chuẩn.", "Bước hai: đúng mười một sản phẩm đạt là mười hai chọn mười một, nhân không phẩy chín lăm mũ mười một, nhân xác suất một sản phẩm không đạt là không phẩy không năm.", "Bước ba: mười hai chọn mười một bằng mười hai, không phẩy chín lăm mũ mười một khoảng không phẩy năm sáu tám tám. Nhân lại, ta được khoảng không phẩy ba bốn một ba.", "Bước bốn: bây giờ là câu ít nhất mười một. Cụm này gồm cả mười một và mười hai, nên là X lớn hơn hoặc bằng mười một.", "Bước năm: xác suất đúng mười hai sản phẩm đạt là không phẩy chín lăm mũ mười hai, khoảng không phẩy năm bốn không bốn.", "Bước sáu: hai trường hợp xung khắc nên ta cộng: không phẩy ba bốn một ba cộng không phẩy năm bốn không bốn, khoảng không phẩy tám tám một sáu. Nếu quên trường hợp mười hai, ta sẽ chỉ được không phẩy ba bốn."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Xác suất đạt chuẩn 0,95. Chọn độc lập 12 sản phẩm: P(X = 11) và P(X ≥ 11)."], ["e", "X ~ Binomial(12; 0,95), thành công = đạt chuẩn"], ["e", "P(X = 11) = C(12,11) · 0,95¹¹ · 0,05"], ["r", "= 12 · 0,5688 · 0,05 ≈ 0,3413"], ["e", "“Ít nhất 11” gồm 11 và 12: X ≥ 11"], ["e", "P(X = 12) = 0,95¹² ≈ 0,5404"], ["r", "P(X ≥ 11) ≈ 0,3413 + 0,5404 = 0,8816"]]);bars(bn(12,.95).slice(7),900,1200,470,240,col.b,sg(RT,SS[1],SS[1]+2),{m:.6,c:i=>SI>=4&&i>=4?col.g:col.b,l:i=>String(i+7),v:(i,v)=>f(v,2),fs:16});}},
+{t:'Siêu bội: rút không hoàn lại',d:22,
+ s:["Phân phối siêu bội khác nhị thức ở cơ chế lấy mẫu: ở đây ta rút không hoàn lại từ một hộp hữu hạn.", "Hộp có mười lá, trong đó sáu lá ghi một và bốn lá ghi không. Rút ba lá không hoàn lại.", "Mọi nhóm ba lá đều đồng khả năng, và có mười chọn ba bằng một trăm hai mươi nhóm.", "Nhóm có đúng hai lá một: chọn hai trong sáu lá một và một trong bốn lá không, tức mười lăm nhân bốn bằng sáu mươi nhóm.", "Vậy xác suất bằng sáu mươi phần một trăm hai mươi, tức một nửa.", "Bây giờ so sánh rút có hoàn lại và không hoàn lại từ hộp bốn bóng, hai đỏ hai xanh, rút ba lần.", "Có hoàn lại thì có thể ra ba bóng đỏ, còn không hoàn lại thì không bao giờ, vì hộp chỉ có hai bóng đỏ.", "Lý do là sau mỗi lần rút, thành phần hộp đổi nên các lần rút phụ thuộc nhau."],
+ f:t=>{hd('Siêu bội: rút không hoàn lại');
+ const p1=1-sg(t,12,13);
+ for(let i=0;i<10;i++){const x=140+(i%5)*70,y=200+((i/5)|0)*70,p=sg(t,.3+i*.15,.8+i*.15),k=i<6?col.y:col.dim;D(x,y,26*p,k,.25*p1);ink(cir(x,y,26,24),p,k,3,p1);T(i<6?'1':'0',x,y,22,col.fg,'center',p*p1)}
+ [0,1,8].forEach((i,j)=>ink(cir(140+(i%5)*70,200+((i/5)|0)*70,34,28),sg(t,4+j*.7,5+j*.7),col.r,4,p1));
+ T('N = 10, K = 6, n = 3',250,350,22,col.fg,'center',sg(t,1,2)*p1);
+ bars([1/30,.3,.5,1/6],600,1180,470,280,col.b,sg(t,7,10),{m:.5,a:p1,l:i=>String(i),v:(i,v)=>['1/30','3/10','1/2','1/6'][i],c:i=>i==2?col.y:col.b});
+ bars([1/8,3/8,3/8,1/8],110,600,470,260,col.b,sg(t,13,15),{m:.5,a:sg(t,13,14),l:i=>String(i),v:(i,v)=>['1/8','3/8','3/8','1/8'][i]});
+ bars([0,.5,.5,0],680,1170,470,260,col.o,sg(t,13.5,16),{m:.5,a:sg(t,13,14),l:i=>String(i),v:(i,v)=>['0','1/2','1/2','0'][i]});
+ T('có hoàn lại',355,150,22,col.b,'center',sg(t,13.5,14.5));T('không hoàn lại',925,150,22,col.o,'center',sg(t,14,15));}},
+{t:'Công thức: siêu bội',d:10,
+ s:["Công thức tiếp theo là siêu bội. Tác dụng của nó là tính xác suất số thành công khi rút không hoàn lại từ một hộp hữu hạn.", "Xác suất X bằng k bằng K chọn k nhân N trừ K chọn n trừ k, chia cho N chọn n.", "N là tổng số phần tử trong hộp.", "K là số phần tử thành công có trong hộp.", "N nhỏ là cỡ mẫu, ta rút không hoàn lại.", "Và k là số thành công trong mẫu mà ta quan tâm.", "Cách áp dụng, bước một: xác định N, K, n và k từ đề bài.", "Bước hai: đếm nhóm thuận lợi bằng quy tắc nhân, chọn k trong K thành công và n trừ k trong N trừ K còn lại.", "Bước ba: chia cho tổng số nhóm n lá, là N chọn n.", "Ví dụ: hộp mười lá có sáu lá một, rút ba lá, tính xác suất đúng hai lá một. Sáu chọn hai nhân bốn chọn một chia mười chọn ba.", "Bằng mười lăm nhân bốn chia một trăm hai mươi, tức một nửa."],
+ f:t=>{hd('Công thức');fm({"u": "đếm thành công khi rút không hoàn lại từ hộp hữu hạn", "f": ["P(X = k) = C(K,k) · C(N−K, n−k) / C(N,n)"], "y": [["N", "tổng số phần tử trong hộp"], ["K", "số phần tử “thành công” trong hộp"], ["n", "cỡ mẫu, rút không hoàn lại"], ["k", "số thành công trong mẫu"]], "h": ["Xác định N, K, n, k", "Đếm nhóm thuận lợi C(K,k)·C(N−K,n−k)", "Chia cho tổng số nhóm C(N,n)"], "e": ["N=10, K=6, n=3, k=2: C(6,2)·C(4,1) / C(10,3)", "= 15 · 4 / 120 = 0,5"]})}},
+{t:'Siêu bội ≈ nhị thức',d:16,
+ s:["Khi nào hai mô hình này gần nhau? Khi hộp rất lớn so với cỡ mẫu.", "Xét cỡ mẫu mười và tỉ lệ thành công không phẩy ba, và so sánh xác suất đúng ba thành công.", "Nhị thức cho không phẩy hai sáu sáu tám. Siêu bội với một nghìn lá cho không phẩy hai sáu tám hai, gần như trùng.", "Nhưng với hộp chỉ hai mươi lá, rút mười lá là lấy đi một nửa hộp, và kết quả là không phẩy ba bảy một lăm, lệch rõ.", "Vì vậy khảo sát một nghìn người trong hàng triệu người thường được tính như lấy mẫu có hoàn lại.", "Khi dùng xấp xỉ, hãy hỏi mức sai lệch có chấp nhận được với bài toán không, chứ đừng chỉ dựa vào tên mô hình."],
+ f:t=>{hd('Siêu bội ≈ nhị thức');
+ T('P(X = 3), n = 10, tỉ lệ thành công 0,3',560,150,24,col.fg,'center',sg(t,.3,1));
+ bars([.2668,.2682,.3715],200,1080,470,300,col.b,sg(t,1,4),{m:.4,c:i=>[col.o,col.b,col.r][i],l:i=>['Nhị thức','N = 1000','N = 20'][i],v:(i,v)=>f(v,4),fs:22});
+ T('gần nhau',492,215,22,col.g,'center',sg(t,6,7));T('lệch rõ',933,150,22,col.r,'center',sg(t,8,9));}},
+{t:'Ví dụ: lô 20 sản phẩm, 3 lỗi',d:10,
+ s:["Ví dụ giải chi tiết thứ năm, về phân phối siêu bội. Một lô có hai mươi sản phẩm, trong đó ba sản phẩm lỗi. Ta lấy năm sản phẩm không hoàn lại và tính xác suất không có sản phẩm lỗi nào.", "Bước một: rút không hoàn lại từ hộp hữu hạn nên ta dùng siêu bội. Tổng số N bằng hai mươi, số sản phẩm lỗi K bằng ba, cỡ mẫu n bằng năm, và ta cần k bằng không.", "Bước hai: đếm tất cả các nhóm năm sản phẩm. Số nhóm là hai mươi chọn năm, bằng mười lăm nghìn năm trăm lẻ bốn, và mọi nhóm đồng khả năng.", "Bước ba: nhóm thuận lợi không chứa sản phẩm lỗi nào. Ta chọn không sản phẩm trong ba sản phẩm lỗi, và chọn đủ năm sản phẩm trong mười bảy sản phẩm tốt.", "Bước bốn: theo quy tắc nhân, số nhóm thuận lợi là ba chọn không, bằng một, nhân mười bảy chọn năm, bằng sáu nghìn một trăm tám mươi tám.", "Bước năm: chia số nhóm thuận lợi cho tổng số nhóm, ta được sáu nghìn một trăm tám mươi tám phần mười lăm nghìn năm trăm lẻ bốn, khoảng không phẩy ba chín chín một.", "Chú ý: không được nhân năm lần xác suất cố định, vì rút không hoàn lại làm thành phần lô thay đổi sau mỗi lần rút."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Lô 20 sản phẩm có 3 lỗi. Lấy 5 sản phẩm không hoàn lại: P(không có sản phẩm lỗi)."], ["e", "Siêu bội: N = 20, K = 3, n = 5, cần k = 0"], ["e", "Số nhóm 5 sản phẩm: C(20,5) = 15 504"], ["e", "Nhóm không lỗi: 0 trong 3 lỗi, 5 trong 17 tốt"], ["e", "C(3,0) · C(17,5) = 1 · 6 188"], ["r", "P(X = 0) = 6 188 / 15 504 ≈ 0,3991"], ["e", "Không nhân 5 xác suất cố định"]]);for(let i=0;i<20;i++){const x=900+(i%5)*55,y=220+((i/5)|0)*55,a=sg(RT,SS[1]+i*.05,SS[1]+.5+i*.05),k=i<3?col.r:col.dim;D(x,y,20*a,k,.3);ink(cir(x,y,20,20),a,k,3)}[4,7,9,12,18].forEach((i,j)=>ink(cir(900+(i%5)*55,220+((i/5)|0)*55,27,24),sg(RT,SS[3]+j*.3,SS[3]+.5+j*.3),col.y,3.5));}},
+{t:'Ví dụ: lớp 20 nam, 15 nữ',d:10,
+ s:["Ví dụ giải chi tiết thứ sáu, cũng là siêu bội. Lớp có hai mươi nam và mười lăm nữ, ta chọn ngẫu nhiên ba người và tính xác suất có đúng hai nữ.", "Bước một: chọn một nhóm ba người từ tổng thể hữu hạn, không hoàn lại. Vậy N bằng ba mươi lăm, K bằng mười lăm nữ, n bằng ba và k bằng hai.", "Bước hai: tổng số nhóm ba người là ba mươi lăm chọn ba, bằng sáu nghìn năm trăm bốn mươi lăm.", "Bước ba: chọn hai bạn nữ trong mười lăm bạn nữ có mười lăm chọn hai, bằng một trăm lẻ năm cách.", "Bước bốn: còn lại một chỗ cho một bạn nam trong hai mươi bạn nam, có hai mươi cách.", "Bước năm: hai việc này nối tiếp nhau nên theo quy tắc nhân, số nhóm thuận lợi là một trăm lẻ năm nhân hai mươi, bằng hai nghìn một trăm.", "Bước sáu: xác suất là hai nghìn một trăm phần sáu nghìn năm trăm bốn mươi lăm, khoảng không phẩy ba hai không chín, tức khoảng ba mươi hai phần trăm."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Lớp có 20 nam và 15 nữ. Chọn ngẫu nhiên 3 người: P(có đúng 2 nữ)."], ["e", "Siêu bội: N = 35, K = 15 nữ, n = 3, k = 2"], ["e", "Số nhóm 3 người: C(35,3) = 6 545"], ["e", "Chọn 2 trong 15 nữ: C(15,2) = 105"], ["e", "Chọn 1 trong 20 nam: C(20,1) = 20"], ["e", "Số nhóm thuận lợi: 105 · 20 = 2 100"], ["r", "P(X = 2) = 2 100 / 6 545 ≈ 0,3209"]]);for(let i=0;i<35;i++){const x=880+(i%7)*45,y=220+((i/7)|0)*45,a=sg(RT,SS[1]+i*.03,SS[1]+.4+i*.03),k=i<15?col.p:col.b;D(x,y,16*a,k,.4);ink(cir(x,y,16,18),a,k,3)}[0,1,20].forEach((i,j)=>ink(cir(880+(i%7)*45,220+((i/7)|0)*45,23,22),sg(RT,SS[5]+j*.3,SS[5]+.5+j*.3),col.y,3.5));}},
+{t:'Kiểm tra 4: chọn mô hình',d:4,
+ qz:{"q": "Chọn ngẫu nhiên 20 sinh viên, không hoàn lại, từ một khoa có 180 sinh viên và đếm số sinh viên thuận tay trái. Mô hình nào phù hợp nhất?", "o": ["Bernoulli", "Nhị thức, vì các lần chọn độc lập", "Siêu bội với N = 180 và n = 20", "Poisson"], "a": 2, "e": "Đây là mẫu không hoàn lại từ một tổng thể hữu hạn, nên là siêu bội với N = 180 và cỡ mẫu n = 20. Muốn tính số cụ thể còn cần biết K, số sinh viên thuận tay trái trong khoa. Không dùng nhị thức vì các lần chọn không độc lập."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Poisson: đếm sự kiện',d:20,
+ s:["Phân phối Poisson mô tả số sự kiện xảy ra trong một khoảng quan sát, mà không có số phép thử cố định.", "Tham số lam đa là số sự kiện trung bình trong cả khoảng đang đếm.", "Chẳng hạn máy chủ nhận trung bình bốn yêu cầu mỗi giây, thì trong một giây, lam đa bằng bốn.", "Nhưng nếu đếm trong ba giây thì lam đa bằng ba nhân bốn bằng mười hai. Đơn vị thời gian phải khớp với đơn vị tốc độ.", "Hãy xem hình dạng thay đổi theo lam đa. Với lam đa bằng một, xác suất dồn về không và một.", "Lam đa càng lớn thì phân phối càng dịch sang phải và dẹt hơn, và không có cận trên.", "Mô hình hợp lý khi tốc độ ổn định, các khoảng không giao nhau độc lập, và hầu như không có hai sự kiện cùng lúc."],
+ f:t=>{hd('Poisson: đếm sự kiện');
+ const p1=1-sg(t,8,9),lam=t<11?1:t<14?mx(1,4,sg(t,11,13)):mx(4,12,sg(t,14,17));
+ [0,1,2].forEach(i=>{const x=250+i*220,p=sg(t,.5+i*.8,1.3+i*.8)*p1;RR(x,180,200,70,10,col.b,.15*p);RR(x,180,200,70,10,col.b,p,3);T('1 giây · λ = 4',x+100,215,18,col.fg,'center',p)});
+ const mg=sg(t,4.5,6)*p1;RR(250,300,640,70,10,col.o,.2*mg);RR(250,300,640,70,10,col.o,mg,3.5);T('3 giây · λ = 3 × 4 = 12',570,335,24,col.o,'center',mg);
+ const V=po(lam,24);bars(V,130,1150,480,300,col.b,sg(t,8.5,10),{m:Math.max(...V)*1.15,a:sg(t,8,9),l:i=>i%2?'':String(i),fs:15});
+ T('λ = '+f(lam,1),640,150,26,col.fg,'center',sg(t,9,10));}},
+{t:'Công thức: Poisson',d:10,
+ s:["Công thức thứ chín là phân phối Poisson. Tác dụng của nó là mô tả số sự kiện xảy ra trong một khoảng quan sát, khi không có số lần thử cố định.", "Xác suất X bằng k bằng e mũ âm lam đa nhân lam đa mũ k chia k giai thừa, trong đó lam đa bằng tốc độ nhân độ dài khoảng.", "Lam đa là số sự kiện trung bình trong cả khoảng đang đếm.", "R và t là tốc độ và độ dài khoảng, phải cùng đơn vị thời gian.", "K là số sự kiện, nhận mọi số nguyên không âm, không có cận trên.", "Còn e xấp xỉ hai phẩy bảy một tám hai tám.", "Cách áp dụng, bước một: đổi tốc độ sang đúng khoảng cần đếm, lam đa bằng r nhân t.", "Bước hai: kiểm tra tốc độ ổn định và các khoảng không giao nhau độc lập.", "Bước ba: thay k vào công thức.", "Ví dụ: máy chủ nhận bốn yêu cầu mỗi giây, ta đếm trong ba giây.", "Lam đa bằng ba nhân bốn bằng mười hai, nên số yêu cầu là Poisson mười hai. Không dùng nguyên lam đa bằng bốn."],
+ f:t=>{hd('Công thức');fm({"u": "đếm số sự kiện xảy ra trong một khoảng quan sát", "f": ["P(X = k) = e^(−λ) · λᵏ / k! , k = 0, 1, 2, …", "λ = r · t   (tốc độ × độ dài khoảng)"], "y": [["λ", "số sự kiện trung bình trong cả khoảng"], ["r, t", "tốc độ và độ dài khoảng, cùng đơn vị"], ["k", "số sự kiện, không có cận trên"], ["e", "≈ 2,71828"]], "h": ["Đổi tốc độ sang đúng khoảng: λ = r·t", "Kiểm tra: ổn định, độc lập", "Thay k vào công thức"], "e": ["4 yêu cầu/giây, đếm 3 giây: λ = 3 · 4 = 12", "X ~ Poisson(12), không dùng λ = 4"]})}},
+{t:'Nhị thức ≈ Poisson',d:16,
+ s:["Poisson còn là giới hạn của nhị thức khi có rất nhiều phép thử và xác suất thành công rất nhỏ.", "Hãy so sánh nhị thức một nghìn, không phẩy không không ba với Poisson ba, với lam đa bằng n nhân p.", "Các cột xanh và cam gần như bằng nhau ở mọi giá trị k.", "Vì vậy Poisson là mô hình tự nhiên cho số lần xảy ra của một sự kiện hiếm trong rất nhiều cơ hội độc lập, như số cuộc gọi trong một phút hay số lỗi trên một trang in.", "Tuy nhiên nhị thức vẫn có cận trên n còn Poisson thì không, nên xấp xỉ không làm hai phân phối bằng nhau."],
+ f:t=>{hd('Nhị thức ≈ Poisson');
+ const A=bn(1000,.003),B=po(3,8);L(130,470,1150,470,col.axis,2.5,sg(t,0,1));
+ for(let k=0;k<=8;k++){const x=150+k*110,p=sg(t,.5+k*.4,1.2+k*.4),h1=A[k]/.25*300*p,h2=B[k]/.25*300*p;RR(x,470-h1,40,h1,3,col.b,.85);RR(x+44,470-h2,40,h2,3,col.o,.85);T(String(k),x+42,495,18,col.dim,'center',p)}
+ T('Nhị thức (1000; 0,003)',380,150,24,col.b,'center',sg(t,5,6));T('Poisson (3)',820,150,24,col.o,'center',sg(t,5.5,6.5));}},
+{t:'Công thức: Poisson xấp xỉ nhị thức',d:10,
+ s:["Công thức thứ mười cho ta cách tính nhanh nhị thức. Khi có rất nhiều phép thử và xác suất thành công rất nhỏ, nhị thức gần với Poisson.", "Nhị thức n, p xấp xỉ Poisson lam đa, với lam đa bằng n nhân p.", "Điều kiện thứ nhất là n lớn, nghĩa là có rất nhiều phép thử độc lập.", "Điều kiện thứ hai là p nhỏ, mỗi lần thành công rất hiếm.", "Khi đó lam đa bằng n nhân p chính là số thành công trung bình.", "Cách áp dụng, bước một: kiểm tra n lớn và p nhỏ.", "Bước hai: tính lam đa bằng n nhân p.", "Bước ba: dùng công thức Poisson thay cho công thức nhị thức.", "Ví dụ: một nghìn phép thử, p bằng không phẩy không không ba, nên lam đa bằng ba.", "Xác suất đúng ba thành công xấp xỉ e mũ âm ba nhân ba mũ ba chia sáu, khoảng không phẩy hai hai bốn, gần như bằng giá trị nhị thức không phẩy hai hai bốn bốn."],
+ f:t=>{hd('Công thức');fm({"u": "tính nhanh nhị thức khi n lớn và p nhỏ", "f": ["Binomial(n, p) ≈ Poisson(λ) , λ = n · p"], "y": [["n lớn", "rất nhiều phép thử độc lập"], ["p nhỏ", "mỗi lần thành công rất hiếm"], ["λ = n·p", "số thành công trung bình"]], "h": ["Kiểm tra n lớn, p nhỏ", "Tính λ = n·p", "Dùng công thức Poisson"], "e": ["n = 1000, p = 0,003 → λ = 3", "P(X = 3) ≈ e⁻³ · 3³/3! ≈ 0,2240"]})}},
+{t:'Ví dụ: máy chủ Poisson',d:10,
+ s:["Ví dụ giải chi tiết thứ bảy, về phân phối Poisson. Máy chủ nhận trung bình bốn yêu cầu mỗi giây. Hãy tính xác suất không có yêu cầu nào, và xác suất có nhiều hơn sáu yêu cầu, trong một giây.", "Bước một: ta đếm trong đúng một giây, và tốc độ cũng tính theo giây, nên lam đa bằng bốn. Vậy X là Poisson bốn.", "Bước hai: với k bằng không, e mũ âm bốn nhân bốn mũ không chia không giai thừa. Vì bốn mũ không bằng một và không giai thừa bằng một, kết quả là e mũ âm bốn, khoảng không phẩy không một tám ba.", "Bước ba: nhiều hơn sáu nghĩa là bảy, tám, chín và cứ thế không có cận trên, nên ta dùng phần bù: một trừ xác suất X không quá sáu.", "Bước bốn: tính từng khối từ không đến ba. Ta được không phẩy không một tám ba, không phẩy không bảy ba ba, không phẩy một bốn sáu năm và không phẩy một chín năm bốn.", "Bước năm: tiếp tục với bốn, năm và sáu, ta được không phẩy một chín năm bốn, không phẩy một năm sáu ba và không phẩy một không bốn hai.", "Bước sáu: cộng bảy khối lại được khoảng không phẩy tám tám chín ba, nên xác suất nhiều hơn sáu yêu cầu là một trừ số đó, khoảng không phẩy một một không bảy. Đó là phần đuôi màu đỏ trên hình."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Máy chủ nhận trung bình 4 yêu cầu/giây. Tính P(X = 0) và P(X > 6) trong một giây."], ["e", "X ~ Poisson(λ = 4) vì đếm trong 1 giây"], ["r", "P(X = 0) = e⁻⁴ · 4⁰ / 0! = e⁻⁴ ≈ 0,0183"], ["e", "“Nhiều hơn 6”: dùng phần bù 1 − P(X ≤ 6)"], ["e", "k = 0, 1, 2, 3: 0,0183 ; 0,0733 ; 0,1465 ; 0,1954"], ["e", "k = 4, 5, 6: 0,1954 ; 0,1563 ; 0,1042"], ["r", "Tổng ≈ 0,8893 → P(X > 6) ≈ 0,1107"]]);bars(po(4,12),880,1200,470,240,col.b,sg(RT,SS[1],SS[1]+2),{m:.21,c:i=>SI>=6&&i>6?col.r:(SI>=2&&i==0?col.y:col.b),l:i=>i%2?'':String(i),fs:15});}},
+{t:'Ví dụ: đổi khoảng đếm Poisson',d:10,
+ s:["Ví dụ giải chi tiết cuối cùng, về việc đổi đơn vị trong Poisson. Tổng đài nhận trung bình một phẩy năm cuộc gọi mỗi phút. Hãy tính xác suất có ít nhất một cuộc gọi trong hai phút.", "Bước một: đề cho tốc độ theo phút nhưng ta đếm trong hai phút, nên phải đổi: lam đa bằng một phẩy năm nhân hai, bằng ba cuộc gọi.", "Bước hai: vậy số cuộc gọi trong hai phút là Poisson ba. Hai khoảng một phút độc lập nên tham số cộng lại, đúng như hai hộp trên hình.", "Bước ba: ít nhất một cuộc gọi là phần bù của không có cuộc nào, nên ta chỉ cần tính xác suất không có cuộc nào.", "Bước bốn: xác suất không có cuộc nào là e mũ âm ba, khoảng không phẩy không bốn chín tám.", "Bước năm: lấy một trừ số đó, ta được xác suất ít nhất một cuộc gọi khoảng không phẩy chín năm không hai, tức khoảng chín mươi lăm phần trăm.", "Lỗi hay gặp là dùng nguyên lam đa bằng một phẩy năm. Đó là tham số của một phút, không phải của hai phút."],
+ f:t=>{hd('Ví dụ giải chi tiết');wk([["p", "Tổng đài nhận trung bình 1,5 cuộc/phút. Tính P(ít nhất 1 cuộc trong 2 phút)."], ["e", "Đổi đơn vị: λ = 1,5 · 2 = 3 cuộc trong 2 phút"], ["e", "X ~ Poisson(3)"], ["e", "“Ít nhất 1” là phần bù của “không có cuộc nào”"], ["e", "P(X = 0) = e⁻³ ≈ 0,0498"], ["r", "P(X ≥ 1) = 1 − 0,0498 ≈ 0,9502"], ["e", "Dùng λ = 1,5 là sai: đó là của 1 phút"]]);[0,1].forEach(i=>{const x=900+i*150,a=sg(RT,SS[1],SS[1]+.6);RR(x,200,140,60,10,col.b,.15*a);RR(x,200,140,60,10,col.b,a,3);T('1,5',x+70,230,22,col.fg,'center',a)});const g2=sg(RT,SS[2],SS[2]+.8);RR(900,310,290,60,10,col.o,.2*g2);RR(900,310,290,60,10,col.o,g2,3.5);T('λ = 3',1045,340,24,col.o,'center',g2);}},
+{t:'Kiểm tra 5: Poisson',d:4,
+ qz:{"q": "Máy chủ nhận trung bình 4 yêu cầu mỗi giây theo mô hình Poisson ổn định. Số yêu cầu trong 3 giây có phân phối nào?", "o": ["Poisson(4)", "Poisson(12)", "Poisson(3)", "Poisson(7)"], "a": 1, "e": "Tham số λ là số sự kiện trung bình trong cả khoảng đang đếm. Trong 3 giây, λ = 3 · 4 = 12. Cũng có thể xem đó là tổng của ba biến Poisson(4) độc lập, và tổng Poisson độc lập cộng các tham số."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Chọn mô hình',d:20,
+ s:["Giờ là kỹ năng quan trọng nhất của buổi học: chọn mô hình từ mô tả tình huống.", "Câu hỏi đầu tiên là cơ chế thử là gì.", "Chỉ một lần thử với hai loại kết quả thì nghĩ đến Bernoulli.", "Đếm số thành công trong n lần thử độc lập, cùng xác suất p, thì là nhị thức.", "Đếm số phần tử đặc biệt khi rút không hoàn lại từ một hộp hữu hạn thì là siêu bội.", "Còn đếm số sự kiện trong một khoảng thời gian hay không gian thì nghĩ đến Poisson.", "Ta có thể xác định họ mô hình khi chưa đủ tham số để tính số, nhưng luôn phải nêu điều kiện để mô hình hợp lý."],
+ f:t=>{hd('Chọn mô hình');
+ const nm=['Bernoulli','Nhị thức','Siêu bội','Poisson'],cd=['một lần thử, hai kết quả','n lần thử độc lập, cùng p','rút không hoàn lại từ hộp','số sự kiện trong một khoảng'],kc=[col.p,col.b,col.o,col.g];
+ ink(cir(640,150,30),sg(t,0,1),col.y,3.5);T('?',640,150,34,col.y,'center',sg(t,0,1));
+ nm.forEach((n,i)=>{const x=190+i*300,s=1+i*3,p=sg(t,s,s+1),q=sg(t,s+.8,s+2);ar(640,185,x,300,kc[i],3,p);
+  RR(x-120,310,240,190,16,kc[i],.12*p);RR(x-120,310,240,190,16,kc[i],p,3.5);T(n,x,340,26,kc[i],'center',p);T(cd[i],x,470,15,col.dim,'center',sg(t,s+1.2,s+2));
+  if(i==0)D(x,410,22*q,col.p);
+  if(i==1)for(let j=0;j<5;j++)D(x-80+j*40,410,12*q,j%3==1?col.dim:col.b);
+  if(i==2){ink(rct(x-60,385,120,50),q,col.o,3);for(let j=0;j<3;j++)D(x-30+j*30,410,9*q,col.y);ar(x+70,410,x+105,410,col.o,3,q)}
+  if(i==3){ink([[x-90,420],[x+90,420]],q,col.g,3);[-70,-40,-5,25,60,75].forEach(d=>D(x+d,420,7*q,col.g))}});}},
+{t:'Cảnh báo giả của hệ thống',d:16,
+ s:["Hai bài toán tổng hợp sẽ cho bạn thấy mô hình được dùng thế nào.", "Bài thứ nhất: hệ thống có tám cảm biến độc lập, mỗi cảm biến báo giả với xác suất không phẩy không bốn.", "Số cảnh báo giả là nhị thức tám, không phẩy không bốn.", "Xác suất có ít nhất một cảnh báo giả là một trừ không phẩy chín sáu mũ tám, khoảng hai mươi bảy phẩy tám sáu phần trăm.", "Con số này lớn hơn nhiều so với không phẩy không bốn của một cảm biến, vì hệ thống có tám cơ hội để báo giả.", "Cũng đừng cộng tám nhân không phẩy không bốn bằng không phẩy ba hai, vì các cảnh báo không xung khắc.", "Và nếu một nguồn nhiễu chung làm nhiều cảm biến cùng báo thì giả định độc lập có thể sai."],
+ f:t=>{hd('Cảnh báo giả của hệ thống');
+ for(let i=0;i<8;i++){const x=150+i*58,p=sg(t,.3+i*.2,.8+i*.2),bad=i==5&&t>5,k=bad?col.r:col.g;D(x,230,20*p,k,.3);ink(cir(x,230,20,20),p,k,3)}
+ T('mỗi cảm biến: 0,04',310,300,22,col.dim,'center',sg(t,3,4));
+ bars(bn(8,.04),620,1160,470,250,col.b,sg(t,4,7),{m:.8,c:i=>i==0?col.g:col.r,l:i=>String(i),v:(i,v)=>f(v*100,1)+'%',fs:16});
+ T('P(X ≥ 1) ≈ 27,86%',340,380,28,col.r,'center',sg(t,8,9));T('không phải 8 × 0,04 = 0,32',340,440,22,col.dim,'center',sg(t,9,10));ink([[190,440],[490,440]],sg(t,11,12),col.r,4);}},
+{t:'Kiểm tra 6: nhiều cơ hội',d:4,
+ qz:{"q": "Tám cảm biến độc lập, mỗi cảm biến báo giả với xác suất 0,04. Xác suất hệ thống có ít nhất một cảnh báo giả là bao nhiêu?", "o": ["0,04", "0,32", "Khoảng 0,2786", "Khoảng 0,7214"], "a": 2, "e": "Dùng phần bù: P(X ≥ 1) = 1 − P(X = 0) = 1 − 0,96⁸ ≈ 0,2786. Con số 0,32 là 8 · 0,04, chỉ là chặn trên vì các cảnh báo không xung khắc. Con số 0,7214 chính là xác suất không có cảnh báo nào."},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],
+ f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Tồn kho hai loại hàng',d:18,
+ s:["Bài thứ hai: cửa hàng có mười bộ truyền động xích và tám bộ truyền động trục.", "Mỗi khách chọn xích với xác suất không phẩy bảy lăm, độc lập. Xét mười lăm khách tiếp theo.", "Số khách chọn xích X là nhị thức mười lăm, không phẩy bảy lăm.", "Có mười tám bộ cho mười lăm khách, nhưng chưa chắc đủ đúng loại.", "Đủ xích cần X nhỏ hơn hoặc bằng mười. Đủ trục cần số khách chọn trục là mười lăm trừ X không quá tám, tức X lớn hơn hoặc bằng bảy.", "Phải thỏa đồng thời cả hai điều kiện, nên lấy phần giao: X từ bảy đến mười.", "Xác suất là F mười trừ F sáu, khoảng ba mươi phẩy chín ba phần trăm."],
+ f:t=>{hd('Tồn kho: 10 xích, 8 trục');
+ const st=1000/16,xc=i=>150+i*st+st/2,ok=i=>t>10&&i>=7&&i<=10;
+ bars(bn(15,.75),150,1150,500,230,col.b,sg(t,.5,3),{m:.24,c:i=>ok(i)?col.g:col.axis,l:i=>String(i),v:(i,v)=>ok(i)?f(v,2):'',fs:15});
+ ink([[xc(0)-20,200],[xc(10)+20,200]],sg(t,4,5.5),col.o,4);T('đủ xích: X ≤ 10',xc(5),175,22,col.o,'center',sg(t,4.5,5.5));
+ ink([[xc(7)-20,245],[xc(15)+20,245]],sg(t,6.5,8),col.p,4);T('đủ trục: X ≥ 7',xc(12),220,22,col.p,'center',sg(t,7,8));
+ T('7 ≤ X ≤ 10: P ≈ 30,93%',330,340,28,col.g,'center',sg(t,11,12));}},
+{t:'Tổng kết',d:18,
+ s:["Hãy tóm lại những gì ta mang theo sau tuần sáu.", "Một: hàm khối xác suất ghi xác suất tại từng giá trị, và các khối luôn cộng lại bằng một.", "Hai: hàm phân phối tích lũy là xác suất không vượt quá ngưỡng, nên phải phân biệt kỹ dấu nhỏ hơn với nhỏ hơn hoặc bằng.", "Ba: khi đếm, hãy hỏi thứ tự có quan trọng không, vì chỉnh hợp và tổ hợp khác nhau đúng một lượng giai thừa.", "Bốn: chọn mô hình theo cơ chế thử, rồi kiểm tra điều kiện của mô hình.", "Năm: với Poisson, tham số lam đa phải khớp với độ dài khoảng đang đếm.", "Sáu: mọi phép xấp xỉ đều cần điều kiện. Hẹn gặp lại bạn ở tuần bảy với biến ngẫu nhiên liên tục."],
+ f:t=>{hd('Mang theo sau Tuần 06');
+ ['PMF: tổng bằng 1','CDF: phân biệt < và ≤','Đếm: có cần thứ tự?','Chọn mô hình theo cơ chế','λ phải khớp đơn vị','Xấp xỉ cần điều kiện'].forEach((n,i)=>{
+  const x=250+(i%3)*390,y=210+((i/3)|0)*190,p=sg(t,.5+i*1.6,1.3+i*1.6),k=PAL[i];
+  RR(x-165,y-50,330,100,16,k,.14*p);RR(x-165,y-50,330,100,16,k,p,3.5);T(String(i+1),x-130,y,38,k,'center',p);T(n,x+25,y,21,col.fg,'center',p)});}}
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/s.d);let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]})});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd()};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  RT=t;SS=s.s.map(x=>x[0]);SI=0;SS.forEach((a,j)=>{if(t>=a)SI=j});
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>
