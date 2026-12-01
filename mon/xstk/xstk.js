@@ -1337,6 +1337,7 @@ window.currentLessonId = currentLessonId;
    ========================================================================== */
 const XSTK_VIDEOS = {
   '1': 'video/xstk-tuan01.html',
+  '2': 'video/xstk-tuan02.html',
   '3': 'video/xstk-tuan03.html',
   '4': 'video/xstk-tuan04.html',
   '5': 'video/xstk-tuan05.html',

@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Màn hình mở đầu: bật cờ sớm để lớp phủ che hub ngay từ khung hình đầu tiên (logic ở mục "Màn hình mở đầu" trong app.js).
+   Chỉ chạy khi: chưa xem trong phiên này (hoặc có ?intro), không mở thẳng một môn bằng #hash, không bật "giảm chuyển động". */
+(function(){try{
+  var force=location.search.indexOf("intro")>-1,seen=sessionStorage.getItem("hub-intro")==="1",upd=sessionStorage.getItem("hub-updated")==="1";
+  var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!location.hash&&!rm&&(force||!seen||upd)){
+    document.documentElement.classList.add("intro-on");
+    window.__introSafety=setTimeout(function(){document.documentElement.classList.remove("intro-on")},9000);   // chốt an toàn nếu app.js lỗi
+  }
+}catch(e){}})();
+</script>
 <title>NaN</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
@@ -24,6 +36,10 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="7" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
+  <mask id="inMask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
+    <rect x="0" y="0" width="1" height="1" fill="white"/>
+    <polygon id="inMaskPoly" fill="black" points="0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5"/>
+  </mask>
 </svg>
 
 <!-- Logo góc trái -->
@@ -67,6 +83,36 @@
     </div>
   </nav>
 </section>
+
+<!-- Màn hình mở đầu (JS điều khiển, xem "Màn hình mở đầu" trong app.js) -->
+<div id="intro" aria-hidden="true">
+  <canvas id="inCanvas"></canvas>
+  <div class="in-orb" id="inOrb">
+    <div class="in-eyebrow" id="inEyebrow">0 / 0</div>
+    <div class="in-glyph" id="inGlyph">
+      <span class="in-g-p">&gt;</span><span class="in-g-w" id="inWord">NaN</span><span class="in-g-c">_</span>
+    </div>
+    <div class="in-quip" id="inQuip">Cổ điển, tôn trọng</div>
+    <div class="in-pct" id="inPct">000%</div>
+  </div>
+  <button id="inPortal" class="in-portal" type="button" hidden aria-label="Bước vào điểm kỳ dị"></button>
+  <div class="in-corner in-bl">
+    <span class="in-prompt"><b>$</b> <span id="inTicker">đang khởi tạo...</span><i class="in-cur"></i></span>
+  </div>
+  <div class="in-corner in-br">
+    <span class="in-meta" id="inHint">nhấn phím bất kỳ hoặc click để vào</span>
+  </div>
+</div>
+<canvas id="inEdge" aria-hidden="true" hidden></canvas>
+
+<!-- Thông báo có phiên bản mới (JS điều khiển, xem "Báo có phiên bản mới" trong app.js) -->
+<div id="upd" role="status" aria-live="polite" hidden>
+  <div class="upd-msg"><i class="upd-dot"></i><span>Có phiên bản mới của hub. Tải lại trang để cập nhật.</span></div>
+  <div class="upd-acts">
+    <button type="button" id="updLater" class="upd-btn">Để sau</button>
+    <button type="button" id="updReload" class="upd-btn pri">Tải lại</button>
+  </div>
+</div>
 
 <!-- Lớp chuyển cảnh vào/ra môn học (điều khiển bởi app.js, mục "Chuyển cảnh") -->
 <div id="fx" aria-hidden="true" hidden>
@@ -141,7 +187,7 @@
   "code": "ENP2209",
   "desc": "Cấu trúc tinh thể, cơ học lượng tử, vùng năng lượng, bán dẫn ở trạng thái cân bằng (Buổi 1–5).",
   "status": "Đang học",
-  "color": "#70b6e7",
+  "color": "#e06c75",
   "src": "mon/ban-dan/ban-dan.html"
  },
  {
@@ -151,7 +197,7 @@
   "code": "MAT1093",
   "desc": "Logic, vị từ và lượng từ, phương pháp chứng minh, đại số Bool, Big-O, Euclid, RSA (Bài 1–6).",
   "status": "Đang học",
-  "color": "#b5a0e5",
+  "color": "#70b6e7",
   "src": "mon/toan-roi-rac/toan-roi-rac.html"
  },
  {
@@ -171,7 +217,7 @@
   "code": "EMA2020",
   "desc": "Biểu diễn tín hiệu, hệ thống LTI, biến đổi Fourier, chuỗi Fourier, tích chập và miền tần số.",
   "status": "Đang học",
-  "color": "#de9e6d",
+  "color": "#dcdbd2",
   "src": "mon/tin-hieu/tin-hieu.html"
  },
  {
@@ -181,7 +227,7 @@
   "code": "MAT1052",
   "desc": "Câu hỏi & Dữ liệu, Thống kê mô tả, Tương quan & Hồi quy OLS, Xác suất & Bayes, Biến ngẫu nhiên, Kỳ vọng & CLT (Tuần 1–7).",
   "status": "Đang học",
-  "color": "#e6939d",
+  "color": "#e0be4c",
   "src": "mon/xstk/xstk.html"
  }
 ]

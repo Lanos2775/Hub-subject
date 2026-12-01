@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 02: Tóm tắt dữ liệu (bài giảng có lời dẫn và kiểm tra)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="ba" class="on" title="Bật/tắt giọng đọc (A)"></button>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+// ---- Helper dùng chung cho Tuần 02 (đặt sau các hàm vẽ của Tuần 01) ----
+// P(t,A,i,d,o): tiến độ mượt, bắt đầu từ lúc câu lời giảng thứ i bắt đầu (+o giây), kéo dài d giây (mặc định 1,2)
+const P=(t,A,i,d,o)=>sg(t,A[i]+(o||0),A[i]+(o||0)+(d||1.2));
+const gs=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*2.5066283);          // mật độ chuẩn
+const curve=(f,a,b,n,mX,mY)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return [mX(x),mY(f(x))]});
+// nl: trục số vẽ dần. Trả về hàm đổi giá trị -> toạ độ x. st = bước vạch, fm = hàm định dạng nhãn
+function nl(x0,x1,y,lo,hi,st,p,k,fm,lz){
+  const m=v=>x0+(x1-x0)*(v-lo)/(hi-lo);ink([[x0,y],[x1,y]],p,k||col.axis,2.5);
+  const nn=Math.round((hi-lo)/st+1e-9);
+  for(let i=0;i<=nn;i++){const v=lo+i*st;ink([[m(v),y],[m(v),y+9]],p,k||col.axis,2);if(p>.7)T(fm?fm(v):String(Math.round(v*100)/100).replace('.',','),m(v),y+28,lz||16,col.dim,'center',p)}
+  return m;
+}
+// lưới ô (nr hàng, nc cột), vẽ dần
+function grid(x0,y0,cw,ch,nr,nc,p,k,w){
+  for(let i=0;i<=nr;i++)ink([[x0,y0+i*ch],[x0+nc*cw,y0+i*ch]],cl(p*1.4-i*.05),k||col.axis,w||2.5);
+  for(let j=0;j<=nc;j++)ink([[x0+j*cw,y0],[x0+j*cw,y0+nr*ch]],cl(p*1.4-j*.05),k||col.axis,w||2.5);
+}
+// cột đứng: đáy tại y, cao h (px) mọc theo p, có tô nhạt + viền bút bi
+function bar(x,y,w,h,c,p,o){if(p<=0)return;const hh=h*sm(p);RR(x,y-hh,w,hh,3,c,.28*(o===undefined?1:o));ink([[x,y],[x,y-hh],[x+w,y-hh],[x+w,y]],1,c,3,o)}
+// cột nằm ngang: gốc trái tại x, dài w
+function barH(x,y,w,h,c,p,o){if(p<=0)return;const ww=w*sm(p);RR(x,y,ww,h,3,c,.28*(o===undefined?1:o));ink([[x,y],[x+ww,y],[x+ww,y+h],[x,y+h]],1,c,3,o)}
+// dấu tích
+function chk(x,y,r,p,k){ink([[x-r,y],[x-r*.3,y+r*.7],[x+r,y-r*.8]],p,k||col.g,5)}
+// lò xo từ (x1,y1) tới (x2,y2) có n vòng, biên độ amp
+function spring(x1,y1,x2,y2,n,amp,p,c,w,o){
+  const P2=[[x1,y1]],dx=x2-x1,dy=y2-y1,L2=Math.hypot(dx,dy)||1,nx=-dy/L2,ny=dx/L2;
+  for(let i=1;i<n*2;i++){const u=i/(n*2),s=i%2?1:-1;P2.push([x1+dx*u+nx*amp*s,y1+dy*u+ny*amp*s])}
+  P2.push([x2,y2]);ink(P2,p,c,w||2.5,o);
+}
+// vùng tô chữ nhật nhạt
+function band(x,y,w,h,c,a,p){RR(x,y,w,h,0,c,(a===undefined?.15:a)*cl(p===undefined?1:p))}
+// đường nét đứt dọc/ngang (không vẽ dần)
+function dash(x1,y1,x2,y2,c,o,w){L(x1,y1,x2,y2,c,w||2.5,o,[8,7])}
+// tam giác điểm tựa chỉ xuống/lên
+function tri(x,y,s,c,o,up){al(o);X.fillStyle=c;X.beginPath();if(up){X.moveTo(x,y-s);X.lineTo(x-s*.8,y+s*.5);X.lineTo(x+s*.8,y+s*.5)}else{X.moveTo(x,y+s);X.lineTo(x-s*.8,y-s*.5);X.lineTo(x+s*.8,y-s*.5)}X.closePath();X.fill()}
+// ô bảng có chữ: tâm (x,y)
+const cell=(s,x,y,z,c,o)=>T(String(s),x,y,z||22,c||col.fg,'center',o);
+// phân vị nội suy tuyến tính của mảng đã sắp
+const qtl=(a,p)=>{const s=[...a].sort((u,v)=>u-v),h=(s.length-1)*p,i=Math.floor(h);return i+1<s.length?s[i]+(h-i)*(s[i+1]-s[i]):s[i]};
+const fmt=(v,d)=>(+v).toFixed(d===undefined?1:d).replace('.',',');
+// thẻ công thức: khung viết tay + công thức lớn + nhãn đọc; p tiến độ, s kích thước chữ
+function fmc(cx,cy,w,h,c,txt,lab,p,s){if(p<=0)return;RR(cx-w/2,cy-h/2,w,h,10,c,.10*p);ink(rct(cx-w/2,cy-h/2,w,h),Math.min(1,p*1.3),c,3.5);T(txt,cx,cy-(lab?12:0),s||44,col.fg,'center',cl(p*1.5-.3));if(lab)T(lab,cx,cy+h/2-26,20,c,'center',cl(p*1.5-.5))}
+
+// ===== Đợt A: dữ liệu + hàm phụ (tiền tố a_) =====
+const a_SP=['Adelie','Chinstrap','Gentoo'],a_IS=['Biscoe','Dream','Torgersen'];
+const a_CT=[[44,55,47],[0,68,0],[119,0,0]];
+const a_SC=[col.b,col.o,col.g];                 // màu theo loài
+const a_IC=[col.p,col.y,'#6cc4cf'];             // màu theo đảo
+const a_TIT=[[1438,654,2092],[52,57,109],[1490,711,2201]];
+const a_f=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const a_birds=(()=>{const r=mkRng(7),a=[];for(let s=0;s<3;s++)for(let i=0;i<3;i++)for(let k=0;k<a_CT[s][i];k++)a.push({s,i,sx:110+r()*440,sy:135+r()*380,u:r(),v:r(),w:r(),ph:r()*6.28});return a})();
+function a_poly(pts,c,o){al(o);X.fillStyle=c;X.beginPath();pts.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.fill()}
+function a_arc(cx,cy,r,a0,a1,n){n=n||30;return Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]})}
+function a_slice(cx,cy,r,a0,a1,c,o){if(a1<=a0)return;a_poly([[cx,cy],...a_arc(cx,cy,r,a0,a1,Math.max(4,Math.ceil((a1-a0)*14)))],c,o)}
+// cột chồng: vals từ dưới lên, sc px/đơn vị
+function a_stack(x,by,w,vals,sc,cols,p,o,lbl){let cum=0;const q=sm(cl(p));vals.forEach((v,i)=>{if(v<=0)return;const h=v*sc*q,y=by-cum*sc*q-h;RR(x,y,w,h,0,cols[i],.35*(o===undefined?1:o));ink(rct(x,y,w,h),1,cols[i],2.5,o);if(lbl&&p>.85&&v*sc>=24)T(lbl(v,i),x+w/2,y+h/2,15,col.fg,'center',cl((p-.85)*7)*(o===undefined?1:o));cum+=v})}
+// bảng Titanic 3x3 thu nhỏ; num/den = [hàng,cột,tiến độ]
+function a_mt(x,y,cw,ch,p,num,den,z){
+  if(den&&den[2]>0)RR(x+den[1]*cw,y+den[0]*ch,cw,ch,0,col.b,.3*den[2]);
+  if(num&&num[2]>0)RR(x+num[1]*cw,y+num[0]*ch,cw,ch,0,col.y,.38*num[2]);
+  grid(x,y,cw,ch,3,3,p,col.axis,2.5);
+  a_TIT.forEach((r,i)=>r.forEach((v,j)=>cell(a_f(v),x+j*cw+cw/2,y+i*ch+ch/2,z||19,col.fg,cl(p*2-.6))));
+}
+function a_mh(x,cw,y,p){['Tử vong','Sống sót','Tổng'].forEach((s,j)=>T(s,x+j*cw+cw/2,y,15,col.dim,'center',p))}
+// lưới 100 hình người
+function a_pg(x0,y0,nf,pf,ck,p){for(let i=0;i<100;i++){const x=x0+(i%10)*26,y=y0+((i/10)|0)*28;pp(x,y,6,i<nf*pf?ck:col.axis,sg(p*1.6-i*.006,0,.4))}}
+// biểu tượng nhỏ cho thẻ: 0 rẽ nhánh,1 bảng,2 cột chồng,3 histogram,4 bập bênh,5 đường thẳng,6 tròn
+function a_ic(k,cx,cy,p,c){
+  if(k==0){ink(cir(cx-45,cy,8,16),p,c,3);ink([[cx-36,cy],[cx-8,cy]],p,c,3);ar(cx-8,cy,cx+40,cy-26,c,3,p);ar(cx-8,cy,cx+40,cy+26,c,3,p)}
+  if(k==1){RR(cx-45,cy-30,90,60,0,c,.15*p);grid(cx-45,cy-30,30,30,2,3,p,c,3)}
+  if(k==2){[[.6,.3],[.3,.5]].forEach((v,i)=>{const x=cx-42+i*48;RR(x,cy-35,36,70,0,c,.12*p);ink(rct(x,cy-35,36,70),p,c,3);ink([[x,cy+35-70*v[0]],[x+36,cy+35-70*v[0]]],p,c,3)})}
+  if(k==3){[20,45,62,38,16].forEach((h,i)=>{const x=cx-45+i*18;RR(x,cy+35-h,18,h,0,c,.2*p);ink(rct(x,cy+35-h,18,h),p,c,2.5)})}
+  if(k==4){ink([[cx-55,cy+6],[cx+55,cy+6]],p,c,4);tri(cx,cy+34,20,c,p,true);D(cx-32,cy-6,8,c,p);D(cx+10,cy-6,8,c,p);D(cx+36,cy-6,8,c,p)}
+  if(k==5){ink([[cx-46,cy+36],[cx-46,cy-36]],p,c,2.5);ink([[cx-46,cy+36],[cx+46,cy+36]],p,c,2.5);ink([[cx-34,cy+24],[cx+36,cy-24]],p,c,3.5)}
+  if(k==6){ink(cir(cx,cy,38),p,c,3);ink([[cx,cy],[cx,cy-38]],p,c,3);ink([[cx,cy],[cx+33,cy+19]],p,c,3);ink([[cx,cy],[cx-30,cy+24]],p,c,3)}
+}
+const a_quizF=t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))};
+
+// ===== Đợt B: dữ liệu và hàm phụ (tiền tố b_) =====
+const b_gpa=(()=>{const a=[],top=[[3.7,16],[3.6,14],[3.8,13],[3.4,13],[3.5,12],[3.3,11],[4.0,9],[3.2,8],[3.9,7],[3.1,6],[3.0,6],[2.9,4],[2.8,3],[2.7,2],[2.6,1]];
+ top.forEach(([v,n])=>{for(let i=0;i<n;i++)a.push(v)});
+ const r=mkRng(7),gn=()=>{let s=0;for(let i=0;i<4;i++)s+=r();return s-2};
+ while(a.length<192){let v=Math.round((3.78-Math.abs(gn())*.95)*100)/100;if(v>=2.85&&v<=3.99&&Math.round(v*10)/10!==v)a.push(v)}
+ return a})();
+const b_gpaO=(()=>{const r=mkRng(3),o=b_gpa.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
+const b_p16=[39.1,39.5,40.3,36.7,39.3,38.9,39.2,41.1,38.6,34.6,36.6,38.7,42.5,34.4,46.0,37.8];
+const b_hours=(()=>{const r=mkRng(42),a=[];for(let i=0;i<195;i++)a.push(Math.round(-7*Math.log(1-r()*.999)*10)/10);a.push(62);return a})();
+const b_bins=(a,w,lo,hi)=>{const n=Math.ceil((hi-lo)/w-1e-9),c=new Array(n).fill(0);a.forEach(v=>{let k=Math.floor((v-lo)/w);if(k>=n)k=n-1;if(k>=0)c[k]++});return c};
+const b_kf=(t,T0,V,dur)=>{let j=-1;for(let i=0;i<T0.length;i++)if(t>=T0[i])j=i;if(j<=0)return V[0];const u=sg(t,T0[j],T0[j]+dur);return Math.exp(mx(Math.log(V[j-1]),Math.log(V[j]),u))};
+function b_hb(c,x0,bw,base,hs,k,p,o,lw){c.forEach((v,i)=>{if(!v)return;const h=v*hs*sm(cl(p*1.3-i/c.length*.3));if(h<=0)return;RR(x0+i*bw,base-h,bw,h,0,k,.3*(o===undefined?1:o));ink([[x0+i*bw,base],[x0+i*bw,base-h],[x0+(i+1)*bw,base-h],[x0+(i+1)*bw,base]],1,k,lw||2,o)})}
+function b_poly(Q,c,a){if(a<=0)return;al(a);X.fillStyle=c;X.beginPath();Q.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.fill()}
+const b_kde=(a,h,x)=>a.reduce((s,v)=>s+gs(x,v,h),0)/a.length;
+const b_shape=k=>{let sd=0;for(const ch of k)sd=sd*31+ch.charCodeAt(0);const r=mkRng(sd+5);
+ const rr=x=>x*Math.exp(-x/1.2),F={uni:x=>Math.pow(x,1.5)*Math.exp(-x/2.4),bi:x=>.35*gs(x,4,1.5)+.65*gs(x,15.5,1.5),mu:x=>.3*gs(x,3,1)+.3*gs(x,10,1)+.4*gs(x,16,1.2),fl:x=>1,rr:rr,ll:x=>rr(8-x),sy:x=>gs(x,4,1.3)};
+ const dom=['uni','bi','mu','fl'].includes(k)?20:8,a=[];for(let i=0;i<12;i++)a.push(F[k]((i+.5)*dom/12)*(1+(r()-.5)*.3));const m=Math.max(...a);return a.map(v=>v/m)};
+const b_STAT=[8,11,7,7,8,11,9,6,10,7,9];
+// xếp chồng dot plot GPA (làm tròn 0,04)
+const b_gst=(()=>{const c={},o=[];[...b_gpa].sort((u,v)=>u-v).forEach(v=>{const k=Math.round(v/.04);c[k]=(c[k]||0)+1;o.push([k*.04,c[k]-1])});return o})();
+const b_dp=(()=>{const s=[...b_p16].sort((u,v)=>u-v),c={};return s.map(v=>{const k=Math.min(25,Math.floor((v-34)/.5));c[k]=(c[k]||0)+1;return [v,k,c[k]-1]})})();
+const b_ctr=(m,lo,hi)=>m;
+
+// ---- Đợt C: dữ liệu và hàm phụ (tiền tố c_) ----
+const c_X=[8,11,7,7,8,11,9,6,10,7,9];
+const c_th=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const c_neg=s=>String(s).replace('-','−');
+const c_ring=(x,y,r,c,o,w)=>{al(o);X.strokeStyle=c;X.lineWidth=w||3;X.setLineDash([]);X.beginPath();X.arc(x,y,Math.max(0,r),0,6.2832);X.stroke()};
+const c_cdf=z=>{const t=1/(1+.3275911*Math.abs(z)/1.41421356),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z/2);return .5*(1+(z<0?-y:y))};
+const c_mix=(a,b,k)=>`rgb(${[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*k)).join(',')})`;
+// histogram từ mảng chiều cao: x0, bề rộng cột bw, đáy base, heights (px), màu (chuỗi hoặc mảng)
+function c_hist(x0,bw,base,hs,cs,p,o){
+  if(p<=0)return;const pts=[[x0,base]];
+  hs.forEach((h,i)=>{const hh=h*sm(cl(p*1.3-i/hs.length*.3)),c=Array.isArray(cs)?cs[i]:cs;
+    if(hh>.5)RR(x0+i*bw+1,base-hh,bw-2,hh,0,c,.32*(o===undefined?1:o));
+    pts.push([x0+i*bw,base-hh],[x0+(i+1)*bw,base-hh])});
+  pts.push([x0+hs.length*bw,base]);ink(pts,1,Array.isArray(cs)?cs[0]:cs,2.5,(o===undefined?1:o)*.9)}
+// gom đếm theo giá trị để xếp chồng
+function c_stack(vals){const cnt={};return vals.map(v=>{const k=cnt[v]||0;cnt[v]=k+1;return [v,k]})}
+// dữ liệu giờ tự học minh họa (khớp các mốc của sách)
+const c_study=(()=>{const r=mkRng(77),a=[],kn=[[0,2],[.25,10],[.5,15],[.75,20],[1,35]];
+  for(let i=0;i<187;i++){const p=(i+.5)/187;let v=35;for(let k=0;k<4;k++)if(p<=kn[k+1][0]){v=mx(kn[k][1],kn[k+1][1],(p-kn[k][0])/(kn[k+1][0]-kn[k][0]));break}a.push([v,r()*2-1])}
+  [36,40,45,49,60,69].forEach(v=>a.push([v,r()*2-1]));return a})();
+// giờ ngủ mô phỏng: số đếm tại các số nguyên 1..12
+const c_sleep=(()=>{const a=[];for(let k=1;k<=12;k++){const lo=k===1?-9:(k-.5-6.71)/2.03,hi=k===12?9:(k+.5-6.71)/2.03;a.push(217*(c_cdf(hi)-c_cdf(lo)))}return a})();
+// thu nhập minh họa (nghìn USD), 49 người, trung vị gần 74
+const c_inc=(()=>{const r=mkRng(5),gn=()=>{let s=0;for(let i=0;i<6;i++)s+=r();return s-3},a=[];for(let i=0;i<49;i++)a.push([Math.min(300,Math.max(22,Math.exp(Math.log(74)+.5*gn()*1.4))),r()]);return a})();
+// histogram giờ tự học minh họa (28 khoảng rộng 2,5 giờ)
+const c_hc=[8,10,14,16,28,20,26,18,22,6,5,3,9,2,1,0,1,0,1,1,0,0,0,0,1,0,0,1];
+function c_poly(Q,c,a){if(a<=0)return;al(a);X.fillStyle=c;X.beginPath();Q.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.fill()}
+
+// ---- Phụ trợ riêng cho đợt D (tiền tố d_) ----
+const d_sc24=(()=>{const r=mkRng(7),a=[];for(let i=0;i<24;i++){let s=0;for(let j=0;j<8;j++)s+=r();a.push(s-4)}
+  const m=a.reduce((u,v)=>u+v)/24,sd=Math.sqrt(a.reduce((u,v)=>u+(v-m)**2,0)/23);return a.map(v=>74+(v-m)/sd*8.9)})();
+const d_fill=(pts,yb,c,o)=>{al(o);X.fillStyle=c;X.beginPath();X.moveTo(pts[0][0],yb);pts.forEach(q=>X.lineTo(q[0],q[1]));X.lineTo(pts[pts.length-1][0],yb);X.closePath();X.fill()};
+const d_tw=s=>String(s).replace(/\B(?=(\d{3})+$)/g,'.');
+function d_stack(vals,m,y,r,c,pf,key){const cnt={},out=[];vals.forEach((v,i)=>{const k=key?key(v):Math.round(v*1000);cnt[k]=(cnt[k]||0)+1;const yy=y-r-(cnt[k]-1)*(2*r+1);const p=pf(i);if(p>0)D(m(v),yy,r*p,c,.95);out.push([m(v),yy])});return out}
+// bảng 3x3 loài x đảo với nhãn
+function d_tbl(x0,y0,cw,ch,vals,fm,p,tp){
+  grid(x0,y0,cw,ch,3,3,p,col.axis,2.5);
+  ['Biscoe','Dream','Torgersen'].forEach((n,j)=>T(n,x0+cw*j+cw/2,y0-22,16,col.dim,'center',tp));
+  ['Adelie','Chinstrap','Gentoo'].forEach((n,i)=>T(n,x0-10,y0+ch*i+ch/2,17,col.dim,'right',tp));
+  vals.forEach((r,i)=>r.forEach((v,j)=>T(fm(v),x0+cw*j+cw/2,y0+ch*i+ch/2,21,col.fg,'center',tp)));
+}
+// hình dạng chuẩn hóa 0..1 -> 0..1
+const d_shape={r:x=>{const u=x*6;return u*Math.exp(-u/.9)/.3311},l:x=>d_shape.r(1-x),s:x=>gs(x,.5,.15)/gs(.5,.5,.15)};
+const d_mixF=x=>(146*gs(x,38.8,2.7)+68*gs(x,48.8,3.3)+119*gs(x,47.5,3.1))/333;
+const d_mixMax=(()=>{let m=0;for(let x=30;x<=62;x+=.1)m=Math.max(m,d_mixF(x));return m})();
+// biểu tượng công thức (cảnh tổng kết)
+function d_ficon(k,cx,cy,p,c){
+  const o=1;
+  if(k==0){ink([[cx-50,cy+8],[cx+50,cy+8]],p,c,3);tri(cx,cy+26,12,col.y,p,true);[-32,-12,10,38].forEach(d=>D(cx+d,cy-2,6*p,c,.95))}
+  else if(k==1){D(cx,cy,5*p,c,.95);ar(cx-4,cy,cx-48,cy,c,3,p);ar(cx+4,cy,cx+48,cy,c,3,p)}
+  else if(k==2){ink(curve(x=>x*x,-1,1,30,x=>cx+x*46,y=>cy+26-y*50),p,c,3.5);D(cx,cy+26,5*p,col.y,.95)}
+  else if(k==3){ink(curve(x=>Math.abs(x),-1,1,2,x=>cx+x*46,y=>cy+26-y*50),p,c,3.5);D(cx-8,cy+26-4,5*p,col.y,.95)}
+  else if(k==4){ink(rct(cx-28,cy-28,56,56),p,c,3.5);RR(cx-28,cy-28,56,56,0,c,.2*p)}
+  else if(k==5){ink(rct(cx-26,cy-18,52,36),p,c,3.5);ink([[cx-2,cy-18],[cx-2,cy+18]],p,c,3.5);ink([[cx-26,cy],[cx-50,cy]],p,c,3);ink([[cx+26,cy],[cx+50,cy]],p,c,3)}
+  else if(k==6){ink(rct(cx-30,cy-16,40,32),p,c,3.5);ink([[cx+10,cy],[cx+30,cy]],p,c,3);dash(cx+36,cy-30,cx+36,cy+30,col.r,.9*p,2.5);D(cx+52,cy,5*p,col.r,.95)}
+  else if(k==7){[-30,-10,12].forEach(d=>D(cx+d,cy-18,5*p,c,.95));ar(cx,cy-6,cx,cy+8,col.dim,2.5,p);[-18,10,50].forEach(d=>D(cx+d,cy+26,5*p,col.o,.95))}
+  else{ink(rct(cx-46,cy+26-26,22,26),p,c,3);ink(rct(cx-10,cy+26-13,52,13),p,col.o,3);RR(cx-46,cy,22,26,0,c,.25*p);RR(cx-10,cy+13,52,13,0,col.o,.25*p)}
+}
+// xếp chồng chấm theo giá trị làm tròn: vals, mapper m, đáy y, bán kính r, màu c, hàm tiến độ pf(i)
+function d_st(vals,m,y,r,c,pf,a){const cnt={};vals.forEach((v,i)=>{const k=Math.round(v*2);cnt[k]=(cnt[k]||0)+1;const p=pf(i);if(p>0)D(m(v),y-r-(cnt[k]-1)*(2*r+1),r*p,c,a||.9)})}
+
+
+// ============================================================
+const sc=[
+{t:'Câu hỏi của buổi',
+ s:["Chào bạn, đây là buổi thứ hai của môn Xác suất thống kê, và tuần này ta học cách tóm tắt dữ liệu.",
+ "Hãy tưởng tượng một bảng có mười nghìn dòng, mà không ai đủ kiên nhẫn để đọc hết từng dòng một.",
+ "Vì vậy ta nén dữ liệu lại thành một bảng nhỏ, một biểu đồ, hoặc vài con số.",
+ "Nhưng nén nào cũng làm rơi rụng một phần thông tin, giống như những mảnh vụn rơi ra khỏi cái phễu này.",
+ "Câu hỏi của tuần này là: một bản tóm tắt có thể đúng về mặt số học mà vẫn trả lời sai câu hỏi hay không?",
+ "Câu trả lời là có, và chúng ta sẽ gặp rất nhiều ví dụ như thế trong buổi hôm nay.",
+ "Từ Tuần một ta nhớ có bốn loại khẳng định, và tuần này mình chỉ làm loại đầu tiên, đó là tóm tắt: mô tả đúng những gì dữ liệu đang có."],
+ f:(t,A)=>{hd('Nén dữ liệu');
+  const pd=P(t,A,1,1.4);
+  RR(110,120,170,400,6,col.dim,.1*pd);ink(rct(110,120,170,400),pd,col.dim,3);
+  for(let i=0;i<24;i++)ink([[125,140+i*16],[265-(i*7%50),140+i*16]],P(t,A,1,1.2,.3+i*.04),col.axis,2.5);
+  T('10.000 dòng',195,545,18,col.dim,'center',pd);
+  const pf=P(t,A,2,1.4);
+  a_poly([[340,130],[640,275],[640,375],[340,510]],col.y,.1*pf);
+  ink([[340,130],[640,275],[640,375],[340,510],[340,130]],pf,col.y,3.5);
+  const pos=(i,u)=>{const x=285+u*375,hh=190-cl((x-340)/300)*140,y0=325+(((i*53)%100)/100-.5)*330;return [x,325+(y0-325)*(hh/190)]};
+  for(let i=0;i<46;i++){
+   const ts=A[2]+.4+i*.11,u=cl((t-ts)/2.4);if(u<=0)continue;
+   const td=A[3]+.3+(i%7)*.2,lost=i%4===0;
+   if(lost&&t>td){const ud=cl((td-ts)/2.4),[x0,y0]=pos(i,ud),ft=t-td,y=Math.min(548,y0+160*ft*ft);D(x0+ft*14,y,4,col.r,.7*(1-sg(t,A[3]+5,A[3]+7)))}
+   else{const [x,y]=pos(i,u);D(x,y,4,col.b,.9*(1-sg(u,.8,1)))}
+  }
+  T('thông tin rơi rụng',500,545,17,col.r,'center',P(t,A,3,1,1.5));
+  const po=P(t,A,2,1.2,1.6);
+  grid(720,130,40,30,3,3,po,col.b,3);
+  [30,70,45].forEach((h,i)=>bar(720+i*42,380,34,h,col.o,po));
+  T('x̄',780,450,40,col.g,'center',po);
+  const p4=P(t,A,4,1.3);
+  [175,345,450].forEach((y,i)=>chk(890,y,16,P(t,A,4,.8,.3+i*.25),col.g));
+  ink(cir(1060,300,80),p4,col.y,4);T('?',1060,300,100,col.y,'center',P(t,A,4,1.3,.5));
+  const pc=P(t,A,6,1);RR(930,478,250,56,14,col.y,.15*pc);ink(rct(930,478,250,56),pc,col.y,3.5);T('tuần này: tóm tắt',1055,506,19,col.y,'center',pc);
+ }},
+{t:'Bạn sẽ làm được gì',
+ s:["Trước khi vào nội dung, hãy cùng nhìn xem sau buổi học này bạn sẽ làm được những gì.",
+ "Việc đầu tiên là chọn cách tóm tắt dựa trên loại biến và câu hỏi đang hỏi, rồi đọc được bảng liên hợp và chọn đúng mẫu số cho một câu hỏi về tỉ lệ.",
+ "Việc thứ ba là nhận ra mối liên hệ giữa hai biến phân loại qua phân phối có điều kiện, mà không vội nói đó là nhân quả.",
+ "Với biến số, bạn sẽ mô tả một phân phối theo bốn ý: hình dạng, trung tâm, độ phân tán và giá trị ngoại lai.",
+ "Bạn cũng sẽ giải thích vì sao trung vị và khoảng tứ phân vị ít bị kéo đi bởi giá trị cực đoan hơn trung bình và độ lệch chuẩn, và vì sao trung bình làm tổng bình phương sai lệch nhỏ nhất.",
+ "Cuối cùng là tự xây phản ví dụ cho những mệnh đề sai, suy ra tác động của phép đổi thang đo, và biết thêm về mốt cùng biểu đồ tròn theo đề cương.",
+ "Lộ trình của chúng ta là học trên lớp ba phần đầu, tự luyện phần phản biện và kiểm chứng bằng pandas, còn các khối giải thích sâu thì để đọc thêm khi cần."],
+ f:(t,A)=>{hd('Bảy việc làm được');
+  const pos=[[100,100],[375,100],[650,100],[925,100],[237,285],[512,285],[787,285]],ord=[1,1,2,3,4,5,5],off=[0,.6,0,0,0,0,.7],ic=[0,1,2,3,4,5,6],cc=[col.b,col.o,col.g,col.y,col.r,col.p,col.fg];
+  const mp=[0,1,2,3,4,5,6];
+  pos.forEach(([x,y],k)=>{const i=[0,1,2,3,4,5,6][k],s=[1,1,2,3,4,5,5][k],p=P(t,A,s,1.2,[0,.6,0,0,0,0,.8][k]),c=cc[k];
+   RR(x,y,250,150,14,c,.1*p);ink(rct(x,y,250,150),p,c,3);T(String(k+1),x+26,y+28,30,c,'center',p);a_ic([0,1,2,3,4,5,6][k],x+135,y+80,p,c)});
+  [['Học trên lớp: phần 1–3',col.b],['Tự luyện: phần 4–5',col.o],['Đọc sâu: khối “Vì sao?”',col.g]].forEach(([s,c],i)=>{const x=100+i*375,p=P(t,A,6,1,i*.5);RR(x,480,330,56,14,c,.14*p);ink(rct(x,480,330,56),p,c,3.5);T(s,x+165,508,19,col.fg,'center',p)});
+ }},
+{t:'Nhớ lại Tuần 01 và cách học',
+ s:["Trước khi đi tiếp, ta nhắc lại vài điều từ Tuần một, vì buổi này dùng lại chúng liên tục.",
+ "Một data frame là một bảng mà mỗi hàng là một đơn vị quan sát, còn mỗi cột là một biến; ví dụ mỗi hàng của dữ liệu chim cánh cụt là một con chim.",
+ "Cột loài là biến phân loại vì giá trị chỉ là tên nhóm, còn cột khối lượng là biến số vì cộng trừ và so sánh các giá trị đều có nghĩa.",
+ "Ta cũng nhớ bốn loại khẳng định: tóm tắt, khái quát hóa, nhân quả và dự đoán, và tuần này chỉ làm loại đầu tiên.",
+ "Về cách học với notebook này, mỗi ô code đều theo một nhịp bốn bước.",
+ "Đọc câu hỏi trước, rồi dự đoán kết quả bằng một câu, sau đó chạy để kiểm tra, và cuối cùng nêu kết luận kèm giả định và đơn vị.",
+ "Phần đáp án chỉ mở ra để đối chiếu sau khi bạn đã tự làm, vì chính lúc đoán sai mới là lúc ta học được nhiều nhất."],
+ f:(t,A)=>{hd('Nhắc lại và cách học');
+  const p1=P(t,A,1,1.4),x0=140,y0=130,cw=140,ch=54;
+  grid(x0,y0,cw,ch,4,3,p1,col.axis,2.5);
+  ['Loài','Đảo','Khối lượng'].forEach((s,j)=>T(s,x0+j*cw+cw/2,y0+ch/2,19,[col.p,col.p,col.g][j],'center',P(t,A,1,1,.8)));
+  [['Adelie','Torgersen','3750'],['Adelie','Torgersen','3800'],['Adelie','Torgersen','3250']].forEach((r,i)=>{r.forEach((v,j)=>T(v,x0+j*cw+cw/2,y0+ch*(i+1)+ch/2,17,col.fg,'center',P(t,A,1,1,1+i*.3)));pp(112,y0+ch*(i+1)+12,8,col.y,P(t,A,1,1,1+i*.3))});
+  const p2=P(t,A,2,1.2);
+  [[0,col.p],[1,col.p],[2,col.g]].forEach(([j,c])=>{RR(x0+j*cw,y0,cw,4*ch,0,c,.12*p2);T(j<2?'phân loại':'số',x0+j*cw+cw/2,y0+4*ch+28,18,c,'center',p2)});
+  const cq=[[790,200,'Tóm tắt',col.b],[1060,200,'Khái quát hóa',col.o],[790,370,'Nhân quả',col.r],[1060,370,'Dự đoán',col.g]],p3=P(t,A,3,1.4);
+  cq.forEach(([x,y,s,c],i)=>{const p=P(t,A,3,1.2,i*.4);ink(cir(x,y,55),p,c,3.5);T(s,x,y+82,19,c,'center',p);
+   if(i==0)for(let k=0;k<6;k++)D(x+26*Math.cos(k*1.05),y+26*Math.sin(k*1.05),5,c,p);
+   if(i==1){ink(cir(x,y,22),p,c,3);D(x,y,4,c,p)}
+   if(i==2)ar(x-26,y,x+26,y,c,3.5,p);
+   if(i==3)T('?',x,y,50,c,'center',p)});
+  ink(cir(790,200,66),P(t,A,3,1,1.7),col.y,5);
+  ['Đọc câu hỏi','Dự đoán','Chạy, kiểm tra','Kết luận'].forEach((s,i)=>{const x=100+i*285,pa=P(t,A,4,1,i*.3),pt=P(t,A,5,1,i*.7);
+   RR(x,480,230,56,14,col.y,.12*pa);ink(rct(x,480,230,56),pa,col.y,3.5);T(s,x+115,508,20,col.fg,'center',pt);if(i<3)ar(x+234,508,x+281,508,col.dim,3,pa)});
+ }},
+{t:'Ký hiệu',
+ s:["Trước khi đi vào các ví dụ, mình giới thiệu nhanh bộ ký hiệu của buổi này bằng một bộ dữ liệu cực nhỏ gồm ba số: hai, bốn và chín.",
+ "Số quan sát là n, ở đây n bằng ba, và quan sát thứ hai là x hai, bằng bốn; chỉ số nhỏ bên dưới chỉ là số thứ tự chứ không phải phép nhân.",
+ "Dấu xích-ma là tổng: cộng cả ba số lại ta được mười lăm.",
+ "Chia mười lăm cho ba ta được trung bình mẫu, đọc là x ngang, bằng năm; đó cũng là điểm tựa để thanh số này thăng bằng.",
+ "Trung vị là giá trị đứng giữa khi đã sắp xếp, nên trong ba số này trung vị bằng bốn.",
+ "Mỗi số lệch khỏi trung bình ba, một và bốn đơn vị; bình phương lên ta được các hình vuông có diện tích chín, một và mười sáu, cộng lại là hai mươi sáu.",
+ "Hai mươi sáu chính là tổng bình phương sai lệch quanh năm; chia cho n trừ một, tức là cho hai, ta được phương sai mẫu bằng mười ba.",
+ "Ngoài ra còn tứ phân vị thứ nhất và thứ ba, khoảng tứ phân vị là hiệu của chúng, và dấu giá trị tuyệt đối chỉ khoảng cách từ một số đến không; ta sẽ gặp lại tất cả ở phần sau."],
+ f:(t,A)=>{hd('Ký hiệu của buổi');
+  const m=nl(130,1150,255,0,10,1,P(t,A,0,1.5),col.axis,null,16);
+  [2,4,9].forEach((v,i)=>{const p=P(t,A,1,.7,i*.4);D(m(v),255,11*p,col.y);T('x'+(i+1),m(v),205,19,col.fg,'center',p)});
+  T('n = 3',190,115,26,col.b,'center',P(t,A,1,1));T('x2 = 4',400,115,26,col.o,'center',P(t,A,1,1,1));
+  T('Σ = 15',640,115,26,col.g,'center',P(t,A,2,1));T('x̄ = 5',880,115,26,col.r,'center',P(t,A,3,1));T('Med = 4',1090,115,26,col.p,'center',P(t,A,4,1));
+  const pr=P(t,A,3,1.2);tri(m(5),272,17,col.r,pr,true);T('x̄',m(5),318,19,col.r,'center',pr);
+  ink(cir(m(4),255,18),P(t,A,4,1),col.p,3.5);T('trung vị',m(4)-8,318,17,col.p,'center',P(t,A,4,1));
+  [[2,5,238],[4,5,224],[9,5,238]].forEach(([a,b,y],i)=>ink([[m(a),y],[m(b),y]],P(t,A,5,1,i*.3),col.o,3));
+  [[140,120,9],[300,40,1],[380,160,16]].forEach(([x,w,v],i)=>{const p=P(t,A,5,1.2,.6+i*.4),c=PAL[i+1];RR(x,540-w*sm(p),w,w*sm(p),0,c,.3);ink(rct(x,540-w,w,w),p,c,3);T(String(v),x+w/2,540-w/2,20,col.fg,'center',p)});
+  T('L(5) = 9 + 1 + 16 = 26',840,430,30,col.y,'center',P(t,A,6,1));T('s² = 26 / 2 = 13',840,490,30,col.g,'center',P(t,A,6,1,1.5));
+  T('Q1, Q3, IQR, |a|',1040,545,18,col.dim,'center',P(t,A,7,1));
+ }},
+{t:'Chọn công cụ theo loại biến',
+ s:["Bây giờ ta bắt đầu làm việc thật sự, và câu đầu tiên là chọn công cụ nào cho loại biến nào.",
+ "Nhớ lại: loài là biến phân loại, còn khối lượng cơ thể là biến số, nên ta không tóm tắt chúng bằng cùng một công cụ.",
+ "Nếu hỏi loài nào xuất hiện nhiều nhất, ta chỉ cần một bảng đếm hoặc biểu đồ cột, vì đó là một biến phân loại.",
+ "Nếu hỏi loài và đảo có liên hệ với nhau không, ta cần bảng liên hợp cùng các tỉ lệ có điều kiện, vì đây là hai biến phân loại.",
+ "Nếu hỏi khối lượng có phân phối lệch không, thì chỉ histogram mới cho thấy, vì hình dạng của một biến số chỉ hiện ra trên hình.",
+ "Còn nếu muốn một giá trị đại diện cho khối lượng điển hình, ta dùng trung bình hoặc trung vị, tùy hình dạng và mục đích.",
+ "Phần còn lại của buổi sẽ giải thích vì sao các lựa chọn này hợp lý."],
+ f:(t,A)=>{hd('Câu hỏi nào, công cụ nấy');
+  const pc=P(t,A,1,1);
+  RR(250,105,230,40,10,col.p,.15*pc);ink(rct(250,105,230,40),pc,col.p,3);T('species: phân loại',365,125,18,col.p,'center',pc);
+  RR(700,105,300,40,10,col.g,.15*pc);ink(rct(700,105,300,40),pc,col.g,3);T('body_mass_g: số',850,125,18,col.g,'center',pc);
+  const cd=[[100,165,2,'Loài nào xuất hiện nhiều nhất?','bảng đếm, biểu đồ cột',col.b,2],[680,165,1,'Loài và đảo có liên hệ không?','bảng liên hợp, tỉ lệ có điều kiện',col.o,3],[100,365,3,'Khối lượng có lệch không?','histogram',col.g,4],[680,365,4,'Giá trị điển hình của khối lượng?','trung bình hoặc trung vị',col.y,5]];
+  cd.forEach(([x,y,k,q,tl,c,s],i)=>{const p=P(t,A,s,1.2);RR(x,y,500,170,14,c,.1*p);ink(rct(x,y,500,170),p,c,3);T(String(i+1),x+26,y+28,28,c,'center',p);a_ic(k,x+95,y+90,p,c);T(q,x+175,y+62,18,col.fg,'center',P(t,A,s,1,.5),null);T(tl,x+175,y+115,19,c,'left',P(t,A,s,1,.9))});
+ }},
+{t:'Từ DataFrame đến bảng đếm',
+ s:["Ta bắt đầu từ dữ liệu chim cánh cụt Palmer, sau khi bỏ những con thiếu thông tin thì còn đúng ba trăm ba mươi ba con.",
+ "Nhìn vài hàng đầu của data frame, ta không thấy được gì về quan hệ giữa loài và đảo.",
+ "Nhưng nếu đếm số con theo từng cặp loài và đảo, như những chấm này đang bay vào đúng ô của chúng, thì bức tranh hiện ra ngay.",
+ "Ba trăm ba mươi ba dòng được nén thành một bảng bốn nhân bốn, gồm các ô đếm, tổng từng hàng, tổng từng cột và tổng chung.",
+ "Bảng cho thấy điều mà bảng thô giấu đi: loài Gentoo chỉ sống ở đảo Biscoe, loài Chinstrap chỉ có ở đảo Dream.",
+ "Còn loài Adelie có mặt ở cả ba đảo, nên biết một con là Gentoo thì ta biết ngay nó ở đâu, còn Adelie thì chưa chắc."],
+ f:(t,A)=>{hd('Bảng loài × đảo');
+  const bx=[600,720,820,920,1020,1120],by=i=>150+64*i,pg=P(t,A,2,1.4);
+  for(let i=0;i<=5;i++)ink([[600,by(i)],[1120,by(i)]],cl(pg*1.5-i*.05),col.axis,2.5);
+  for(let j=0;j<=5;j++)ink([[bx[j],150],[bx[j],470]],cl(pg*1.5-j*.05),col.axis,2.5);
+  a_IS.forEach((s,j)=>T(s,(bx[j+1]+bx[j+2])/2,182,17,col.fg,'center',pg));T('Tổng',(bx[4]+bx[5])/2,182,17,col.fg,'center',pg);
+  a_SP.forEach((s,i)=>T(s,660,by(i+1)+32,17,a_SC[i],'center',pg));T('Tổng',660,by(4)+32,17,col.fg,'center',pg);
+  const rk={'00':0,'01':1,'02':2,'11':3,'20':4},cnt=[[0,0,0],[0,0,0],[0,0,0]];
+  const vis=P(t,A,0,1.2);
+  a_birds.forEach(b=>{
+   const tdep=A[2]+.4+rk[''+b.s+b.i]*.9+b.w*.5,fp=sg(t,tdep,tdep+1.6),cx=(bx[b.i+1]+bx[b.i+2])/2,cy=by(b.s+1)+32;
+   const tx=cx+(b.u-.5)*80,ty=cy+(b.v-.5)*46,sx=b.sx+4*Math.sin(t*2+b.ph),sy=b.sy+4*Math.cos(t*1.7+b.ph);
+   if(fp>=1)cnt[b.s][b.i]++;
+   D(mx(sx,tx,fp),mx(sy,ty,fp),2.7,a_SC[b.s],.9*vis*(1-.0));
+  });
+  T('333 con chim',330,545,18,col.dim,'center',vis);
+  const pt=P(t,A,3,1.2);
+  cnt.forEach((r,s)=>r.forEach((v,i)=>{if(a_CT[s][i]>0)T(String(v),(bx[i+1]+bx[i+2])/2,by(s+1)+32,22,col.fg,'center',1)}));
+  [[0,163],[1,123],[2,47]].forEach(([j,v])=>T(String(v),(bx[j+1]+bx[j+2])/2,by(4)+32,22,col.y,'center',pt));
+  [146,68,119].forEach((v,i)=>T(String(v),(bx[4]+bx[5])/2,by(i+1)+32,22,col.y,'center',pt));T('333',(bx[4]+bx[5])/2,by(4)+32,24,col.y,'center',pt);
+  const p4=P(t,A,4,1),p5=P(t,A,5,1);
+  ink(rct(722,by(3)+3,96,58),p4,col.y,4);ink(rct(822,by(2)+3,96,58),p4,col.y,4);
+  ink(rct(722,by(1)+3,296,58),p5,col.g,4);
+ }},
+{t:'Hai cách vẽ bảng liên hợp',s:["Ta quay lại bảng loài và đảo, và bây giờ chuyển nó thành hình.","Có hai cách vẽ quen thuộc. Cách thứ nhất là biểu đồ cột chồng: mỗi cột là một loài, được chia màu theo đảo.","Chiều cao cả cột chính là tổng hàng, nên cột Adelie cao một trăm bốn mươi sáu con, đúng bằng số ở cột tổng.","Cách thứ hai là biểu đồ cột nhóm, các đảo đứng cạnh nhau bên trong từng loài.","Hình cột chồng làm nổi bật tổng số con của mỗi loài, nhưng khó so sánh từng đảo với nhau.","Ngược lại, cột nhóm làm tổng đó khó thấy hơn, nhưng rất dễ so xem Adelie sống nhiều hơn ở đảo nào.","Vậy nên chọn hình nào là tùy vào câu hỏi: ta muốn nhìn quy mô, hay muốn so từng ô."],
+ f:(t,A)=>{hd('Hình 1.2: loài × đảo');const by=500,sc=2.2;
+  ink([[90,by],[560,by]],P(t,A,1,1),col.axis,2.5);ink([[640,by],[1180,by]],P(t,A,3,1),col.axis,2.5);
+  a_IS.forEach((n,i)=>{D(300+i*150,118,8,a_IC[i],P(t,A,1,.8,i*.2));T(n,314+i*150,118,17,col.dim,'left',P(t,A,1,.8,i*.2))});
+  a_SP.forEach((n,s)=>{const x=120+s*140;a_stack(x,by,100,a_CT[s],sc,a_IC,P(t,A,1,2.2,s*.5),1,(v)=>v);T(n,x+50,by+26,17,col.dim,'center',P(t,A,1,1))});
+  const h=a_CT[0].reduce((a,b)=>a+b)*sc;const b2=P(t,A,2,1);ink([[238,by-h],[238,by-h]],b2,col.y,3);if(b2>0){dash(110,by-h,236,by-h,col.y,b2);T('146',250,by-h,22,col.y,'left',b2)}
+  a_SP.forEach((n,s)=>{a_CT[s].forEach((v,i)=>{const x=655+s*180+i*50;bar(x,by,44,v*sc,a_IC[i],P(t,A,3,1.8,s*.4+i*.15));if(v>0)T(String(v),x+22,by-v*sc-14,15,col.fg,'center',P(t,A,3,1.8,s*.4+i*.15+1))});T(n,655+s*180+72,by+26,17,col.dim,'center',P(t,A,3,1))});
+  ar(335,160,335,135,col.y,3,0);
+ }},
+{t:'Đọc bảng liên hợp',s:["Trước khi tính bất kỳ tỉ lệ nào, ta cần biết đọc một bảng liên hợp.","Đây là bảng hành khách tàu Titanic, chia theo nhóm tuổi và kết quả.","Con số sáu trăm năm mươi tư nằm trong một ô: đó là những hành khách vừa là người lớn, vừa sống sót.","Hai nghìn không trăm chín mươi hai là tổng hàng của người lớn: một nghìn bốn trăm ba mươi tám người tử vong cộng sáu trăm năm mươi tư người sống sót.","Bảy trăm mười một là tổng cột của những người sống sót, tức sáu trăm năm mươi tư người lớn cộng năm mươi bảy trẻ em.","Hai nghìn hai trăm linh một là tổng chung, và cũng bằng một nghìn bốn trăm chín mươi cộng bảy trăm mười một.","Bây giờ hãy viết một câu mô tả dựa trên đúng một ô, không dùng từ tỉ lệ: có năm mươi hai hành khách là trẻ em và đã tử vong."],
+ f:(t,A)=>{hd('Titanic: tuổi × kết quả');const x=330,y=190,cw=170,ch=86,p=P(t,A,1,1.8);
+  const a2=P(t,A,2,.8)*(1-P(t,A,3,.5)),a3=P(t,A,3,.8)*(1-P(t,A,4,.5)),a4=P(t,A,4,.8)*(1-P(t,A,5,.5)),a5=P(t,A,5,.8)*(1-P(t,A,6,.5)),a6=P(t,A,6,.8);
+  RR(x,y,3*cw,ch,0,col.o,.25*a3);RR(x+cw,y,cw,3*ch,0,col.g,.25*a4);RR(x,y,3*cw,3*ch,0,col.y,.13*a5);RR(x,y+ch,cw,ch,0,col.r,.35*a6);
+  a_mt(x,y,cw,ch,p,[0,1,a2],null,24);a_mh(x,cw,y-22,p);
+  ['Người lớn','Trẻ em','Tổng'].forEach((s,i)=>T(s,x-14,y+i*ch+ch/2,18,col.dim,'right',p));
+  if(a2>0){ink(cir(x+cw*1.5,y+ch/2,44,30),a2,col.y,4)}
+  if(a6>0)ink(cir(x+cw*.5,y+ch*1.5,44,30),a6,col.r,4);
+  T('ô',x+3*cw+50,y+ch/2,20,col.y,'left',a2);T('tổng hàng',x+3*cw+50,y+ch/2,20,col.o,'left',a3);T('tổng cột',x+3*cw+50,y+ch*1.5,20,col.g,'left',a4);T('tổng chung',x+3*cw+50,y+ch*2.5,20,col.y,'left',a5);
+ }},
+{t:'Đếm hay tỉ lệ?',s:["Bây giờ ta xem một lập luận rất hay gặp và rất dễ sai.","Một bạn kết luận rằng người lớn sống sót tốt hơn, vì sáu trăm năm mươi tư lớn hơn năm mươi bảy.","Hãy nhìn hai cột đếm: cột người lớn cao vút còn cột trẻ em thấp tè, nên so sánh này trông rất thuyết phục.","Nhưng có hai nghìn không trăm chín mươi hai người lớn mà chỉ có một trăm linh chín trẻ em, nên ta đang so hai nhóm lớn nhỏ chênh nhau gần hai mươi lần.","Muốn so khả năng sống sót, ta phải chia cho số người trong từng nhóm, tức là quy mỗi nhóm về một trăm hình người.","Với người lớn, khoảng ba mươi mốt phẩy ba phần trăm sống sót, còn với trẻ em là khoảng năm mươi hai phẩy ba phần trăm.","Vậy kết luận mô tả đúng là: trong bảng này, tỉ lệ sống sót của trẻ em cao hơn của người lớn, ngược hẳn với câu ban đầu."],
+ f:(t,A)=>{hd('654 > 57 ?');const bo=P(t,A,2,1.6),fo=1-P(t,A,4,.8);
+  ink([[200,500],[620,500]],bo,col.axis,2.5);bar(300,500,90,654*.4,col.g,bo,fo);bar(450,500,90,57*.4,col.g,bo,fo);
+  T('654',345,500-654*.4-18,24,col.g,'center',bo*fo);T('57',495,500-57*.4-18,24,col.g,'center',bo*fo);T('người lớn',345,528,17,col.dim,'center',bo*fo);T('trẻ em',495,528,17,col.dim,'center',bo*fo);
+  if(P(t,A,1,1)>0&&P(t,A,4,1)<1)ar(600,150,520,150,col.y,3,0);
+  const g=P(t,A,4,1);a_pg(250,150,31,1,col.y,g);a_pg(700,150,52,1,col.y,g);
+  ink([[240,440],[500,440]],g,col.axis,2);T('người lớn',370,490,20,col.dim,'center',g);T('trẻ em',830,490,20,col.dim,'center',g);
+  T('31,3%',370,120,34,col.y,'center',P(t,A,5,1));T('52,3%',830,120,34,col.y,'center',P(t,A,5,1,.8));
+  const c6=P(t,A,6,1);if(c6>0)ar(540,300,640,300,col.g,4,c6);
+ }},
+{t:'Một ô, ba mẫu số',s:["Ta đã thấy sáu trăm năm mươi tư là số người lớn sống sót, nhưng một ô có thể được chia cho nhiều con số khác nhau.","Nếu chia cho tổng chung, hai nghìn hai trăm linh một, ta được khoảng hai mươi chín phẩy bảy phần trăm: trong toàn bộ hành khách, bao nhiêu phần là người lớn sống sót?","Nếu chia cho tổng hàng, hai nghìn không trăm chín mươi hai, ta được khoảng ba mươi mốt phẩy ba phần trăm: trong số người lớn, bao nhiêu phần sống sót?","Nếu chia cho tổng cột, bảy trăm mười một, ta được khoảng chín mươi hai phần trăm: trong số người sống sót, bao nhiêu phần là người lớn?","Cùng một tử số mà ba mẫu số cho ba con số rất khác nhau, vì mỗi phép chia trả lời một câu hỏi khác.","Vì thế mỗi khi đọc hay viết một tỉ lệ, hãy luôn nói rõ mẫu số là ai."],
+ f:(t,A)=>{hd('Một ô, ba mẫu số');const cw=100,ch=66,y=210;
+  [[100,2,'654 / 2201','29,7%',col.b],[470,3,'654 / 2092','31,3%',col.o],[840,4,'654 / 711','92,0%',col.g]].forEach(([x,k,fr,pc,c],i)=>{
+   const p=P(t,A,k-1,1.5),d=P(t,A,k-1,.9,.8);
+   if(i==0)RR(x,y,3*cw,3*ch,0,c,.22*d);if(i==1)RR(x,y,3*cw,ch,0,c,.3*d);if(i==2)RR(x+cw,y,cw,3*ch,0,c,.3*d);
+   RR(x+cw,y,cw,ch,0,col.y,.4*d);a_mt(x,y,cw,ch,p,null,null,18);
+   if(d>0)ink(cir(x+cw*1.5,y+ch/2,36,24),d,col.y,3.5);
+   T(fr,x+150,y+3*ch+44,24,c,'center',P(t,A,k,1,.2)*0+d);T(pc,x+150,y+3*ch+92,40,c,'center',d);});
+ }},
+{t:'Thử thách mẫu số',s:["Giờ hãy thử thách bản thân: xác định mẫu số trước, rồi mới viết phân số.","Mẹo là cụm từ trong số chỉ ra mẫu số.","Câu A hỏi trong số người lớn, bao nhiêu phần sống sót. Mẫu số là tổng hàng người lớn, hai nghìn không trăm chín mươi hai, nên được khoảng ba mươi mốt phẩy ba phần trăm.","Câu B hỏi trong số người sống sót, bao nhiêu phần là trẻ em. Mẫu số lúc này là tổng cột sống sót, bảy trăm mười một, tử số là năm mươi bảy, được khoảng tám phần trăm.","Câu C hỏi trong toàn bộ hành khách, bao nhiêu phần là trẻ em sống sót. Mẫu số là tổng chung, hai nghìn hai trăm linh một, nên chỉ khoảng hai phẩy sáu phần trăm.","Câu trả lời lấy số đếm chia cho tổng sẽ không được chấp nhận nếu chưa nói rõ tổng nào."],
+ f:(t,A)=>{hd('Trong số ... ?');const cw=100,ch=66,y=200;
+  const m=P(t,A,1,1);T('“trong số ...”',640,130,34,col.y,'center',m);
+  [[100,2,'A',0,1,'r',col.o,'654 / 2092','31,3%'],[470,3,'B',1,1,'c',col.g,'57 / 711','8,0%'],[840,4,'C',1,1,'w',col.b,'57 / 2201','2,6%']].forEach(([x,k,L2,nr,nc,kind,c,fr,pc])=>{
+   const p=P(t,A,k-1,1.5),d=P(t,A,k-1,.9,1);
+   if(kind=='r')RR(x,y,3*cw,ch,0,c,.3*d);if(kind=='c')RR(x+cw,y,cw,3*ch,0,c,.3*d);if(kind=='w')RR(x,y,3*cw,3*ch,0,c,.22*d);
+   RR(x+nc*cw,y+nr*ch,cw,ch,0,col.y,.4*d);a_mt(x,y,cw,ch,p,null,null,18);
+   if(d>0)ink(cir(x+nc*cw+cw/2,y+nr*ch+ch/2,36,24),d,col.y,3.5);
+   T(L2,x-6,y-30,30,c,'left',p);T(fr,x+150,y+3*ch+44,24,c,'center',d);T(pc,x+150,y+3*ch+92,40,c,'center',d)});
+ }},
+{t:'Phân phối biên và có điều kiện',s:["Từ bảng liên hợp ta rút ra ba khái niệm quan trọng, bắt đầu với phân phối biên.","Phân phối biên mô tả một biến mà bỏ qua biến kia. Chẳng hạn, trong toàn bộ hành khách, khoảng chín mươi lăm phần trăm là người lớn và năm phần trăm là trẻ em.","Phân phối có điều kiện thì mô tả một biến bên trong một nhóm của biến kia.","Trong nhóm người lớn, khoảng ba mươi mốt phần trăm sống sót; trong nhóm trẻ em, khoảng năm mươi hai phần trăm sống sót.","Hai biến phân loại có mối liên hệ nếu phân phối có điều kiện của biến này thay đổi khi ta đi từ nhóm này sang nhóm kia của biến còn lại.","Ở đây hai phân phối có điều kiện khác nhau rõ, nên trong dữ liệu này nhóm tuổi và kết quả có liên hệ với nhau.","Nhưng chú ý rằng đây mới chỉ là mô tả dữ liệu, ta chưa nói gì về nguyên nhân."],
+ f:(t,A)=>{hd('Biên và có điều kiện');const by=500,sc=3.2;
+  const m=P(t,A,1,1.8);a_stack(170,by,120,[95,5],sc,[col.b,col.o],m,1,v=>v+'%');T('biên: tuổi',230,by+28,18,col.dim,'center',m);
+  ink([[110,by],[1180,by]],P(t,A,1,1),col.axis,2.5);
+  const c=P(t,A,3,1.8);a_stack(520,by,120,[31.3,68.7],sc,[col.g,col.r],c,1,v=>fmt(v)+'%');a_stack(720,by,120,[52.3,47.7],sc,[col.g,col.r],c,1,v=>fmt(v)+'%');
+  T('người lớn',580,by+28,18,col.dim,'center',c);T('trẻ em',780,by+28,18,col.dim,'center',c);T('có điều kiện: kết quả',680,150,20,col.y,'center',P(t,A,2,1));
+  const d=P(t,A,4,1.4);if(d>0){dash(500,by-31.3*sc,860,by-31.3*sc,col.y,d);dash(500,by-52.3*sc,860,by-52.3*sc,col.y,d);ar(1000,by-31.3*sc,1000,by-52.3*sc,col.y,3.5,P(t,A,5,1));}
+  T('khác nhau → liên hệ',1000,by-52.3*sc-30,20,col.y,'center',P(t,A,5,1,.6));
+  if(P(t,A,6,1)>0){ar(420,190,420,190,col.r,3,0);cross(1120,170,18,P(t,A,6,1.2),col.r);T('nhân quả?',1120,215,18,col.r,'center',P(t,A,6,1,.6))}
+ }},
+{t:'Hai hướng điều kiện hóa',s:["Điều kiện hóa còn có hướng, và hai hướng cho hai câu chuyện khác nhau.","Ở hình bên trái, mỗi cột là một loài, được chia màu theo đảo: trong mỗi loài, các con sống ở đảo nào?","Cột Gentoo chỉ có một màu, vì mọi con Gentoo đều ở đảo Biscoe, còn Adelie rải ra ở cả ba đảo.","Ở hình bên phải ta đảo lại: mỗi cột là một đảo, chia màu theo loài. Trên mỗi đảo, có những loài nào?","Cột Biscoe cho thấy một trăm mười chín trên một trăm sáu mươi ba, tức khoảng bảy mươi ba phần trăm số chim ở đó là Gentoo.","Hai hình dùng hai mẫu số khác nhau: bên trái chia cho tổng hàng, bên phải chia cho tổng cột.","Mỗi lần đọc một hình kiểu này, hãy hỏi trước: tôi đang điều kiện hóa theo biến nào?"],
+ f:(t,A)=>{hd('Hình 1.3: hai hướng');const by=490,sc=3.2,l=P(t,A,1,2),r=P(t,A,3,2);
+  ink([[100,by],[500,by]],P(t,A,1,1),col.axis,2.5);ink([[700,by],[1100,by]],P(t,A,3,1),col.axis,2.5);
+  a_SP.forEach((n,s)=>{const tot=a_CT[s].reduce((a,b)=>a+b);a_stack(120+s*130,by,100,a_CT[s].map(v=>v/tot*100),sc,a_IC,l,1,v=>Math.round(v)+'%');T(n,170+s*130,by+26,16,col.dim,'center',l)});
+  const IS=[[44,0,119],[55,68,0],[47,0,0]];a_IS.forEach((n,i)=>{const tot=IS[i].reduce((a,b)=>a+b);a_stack(720+i*130,by,100,IS[i].map(v=>v/tot*100),sc,a_SC,r,1,v=>Math.round(v)+'%');T(n,770+i*130,by+26,16,col.dim,'center',r)});
+  T('trong mỗi loài: đảo nào?',300,140,20,col.y,'center',l);T('trên mỗi đảo: loài nào?',900,140,20,col.y,'center',r);
+  const g=P(t,A,2,1);if(g>0)ink(rct(366,by-320,108,320),g,col.y,4);
+  const b=P(t,A,4,1);if(b>0)ink(rct(716,by-320,108,320),b,col.y,4);
+ }},
+{t:'Có liên hệ hay không',s:["Bây giờ ta đặt hình thật cạnh một bảng giả định để thấy rõ thế nào là có liên hệ.","Bên trái là dữ liệu thật: cơ cấu loài thay đổi hẳn từ đảo này sang đảo khác.","Biết con chim sống ở Biscoe thì ta đoán nó khá chắc là Gentoo, còn ở Torgersen thì chắc chắn là Adelie.","Bên phải là một bảng giả định, trong đó mỗi đảo đều có cùng cơ cấu: khoảng bốn mươi bốn phần trăm Adelie, hai mươi phần trăm Chinstrap và ba mươi sáu phần trăm Gentoo.","Các đường nét đứt cho thấy ranh giới các màu thẳng hàng qua mọi cột.","Khi đó, biết đảo nào cũng không giúp đoán loài, tức là hai biến không có liên hệ.","Đó chính là ý nghĩa của câu phân phối có điều kiện thay đổi."],
+ f:(t,A)=>{hd('Hình 1.4: có và không có liên hệ');const by=490,sc=3.2,l=P(t,A,1,2),r=P(t,A,3,2);
+  ink([[100,by],[560,by]],P(t,A,1,1),col.axis,2.5);ink([[700,by],[1160,by]],P(t,A,3,1),col.axis,2.5);
+  const R=[[27,0,73],[44.7,55.3,0],[100,0,0]];
+  a_IS.forEach((n,i)=>{a_stack(120+i*140,by,110,R[i],sc,a_SC,l,1,v=>Math.round(v)+'%');T(n,175+i*140,by+26,16,col.dim,'center',l);a_stack(720+i*140,by,110,[44,20,36],sc,a_SC,r,1,v=>v+'%');T(n,775+i*140,by+26,16,col.dim,'center',r)});
+  T('dữ liệu thật',340,140,20,col.y,'center',l);T('giả định: cơ cấu như nhau',940,140,20,col.y,'center',r);
+  const d=P(t,A,4,1.2);dash(700,by-44*sc,1150,by-44*sc,col.y,d);dash(700,by-64*sc,1150,by-64*sc,col.y,d);
+  SP_LEG();
+  function SP_LEG(){a_SP.forEach((n,s)=>{D(430+s*170,108,8,a_SC[s],P(t,A,0,1,s*.3));T(n,446+s*170,108,17,col.dim,'left',P(t,A,0,1,s*.3))})}
+  if(P(t,A,5,1)>0)chk(1130,170,16,P(t,A,5,1,.5)*0+P(t,A,5,1),col.g);
+ }},
+{t:'Liên hệ không phải nhân quả',s:["Đến đây ta gặp câu hỏi quan trọng: một mối liên hệ có cho phép ta nói tuổi gây ra khác biệt về khả năng sống sót không?","Hãy so hai phát biểu. Phát biểu thứ nhất nói: tuổi gây ra khác biệt về khả năng sống sót. Phát biểu thứ hai nói: trong dữ liệu Titanic này, tỉ lệ sống sót khác nhau giữa hai nhóm tuổi.","Phát biểu thứ hai chặt chẽ hơn, vì bảng chỉ cho biết các tỉ lệ khác nhau trong dữ liệu.","Phát biểu thứ nhất là một khẳng định nhân quả, tức là nói rằng chính tuổi làm kết quả thay đổi, và bảng liên hợp không đủ để nói như vậy.","Trên tàu Titanic, khác biệt này gắn với quy tắc ưu tiên phụ nữ và trẻ em lên xuồng cứu sinh, nghĩa là do cách con người hành xử với từng nhóm.","Tuổi tự nó không quyết định ai sống sót, và bảng cũng không cho ta biết gì về cơ chế đó.","Muốn nói về nhân quả, ta cần thêm lập luận và thiết kế nghiên cứu, những điều ta sẽ học ở Tuần mười hai và mười ba."],
+ f:(t,A)=>{hd('Liên hệ ≠ nhân quả');
+  const n1=P(t,A,1,1.2);ink(cir(260,430,58),n1,col.b,3.5);D(260,430,58*n1,col.b,.15);T('Tuổi',260,430,24,col.fg,'center',n1);
+  ink(cir(1020,430,58),n1,col.g,3.5);D(1020,430,58*n1,col.g,.15);T('Sống sót',1020,430,20,col.fg,'center',n1);
+  const w=P(t,A,2,1.2);ar(325,430,950,430,col.y,3.5,w,.9);T('liên hệ trong dữ liệu',640,470,20,col.y,'center',w);
+  const c=P(t,A,3,1.2);ar(325,395,950,395,col.r,3.5,c*.6);if(c>0)cross(640,395,22,P(t,A,3,1.4,.4),col.r);T('“gây ra”',640,360,22,col.r,'center',c);
+  const q=P(t,A,4,1.4);ink(cir(640,200,62),q,col.o,3.5);D(640,200,62*q,col.o,.18);T('ưu tiên',640,190,19,col.fg,'center',q);T('xuồng',640,212,19,col.fg,'center',q);
+  ar(300,385,590,235,col.o,3.2,P(t,A,4,1.4,.6));ar(690,235,985,385,col.o,3.2,P(t,A,4,1.4,1.0));
+  pp(215,525,10,col.o,P(t,A,4,1));pp(250,525,7,col.o,P(t,A,4,1));pp(1020,525,10,col.g,P(t,A,5,1));
+  T('?',640,300,60,col.dim,'center',P(t,A,5,1)*.8);
+ }},
+{t:'10.000 khoản vay',s:["Hãy thử một ví dụ lớn hơn: mười nghìn khoản vay của Lending Club, xét kiểu hồ sơ và tình trạng nhà ở.","Hồ sơ cá nhân là một người đứng tên, hồ sơ chung là hai người; tình trạng nhà ở là thế chấp, sở hữu hoặc đi thuê.","Hãy dự đoán trước: cùng dùng ô ba trăm sáu mươi hai hoặc ô ba nghìn bốn trăm chín mươi sáu, nhưng với mẫu số khác nhau, con số nào sẽ lớn hơn nhiều?","Trong số ba nghìn tám trăm năm mươi tám người thuê nhà, có ba trăm sáu mươi hai hồ sơ chung, tức là khoảng chín phẩy bốn phần trăm.","Còn trong số tám nghìn năm trăm linh năm hồ sơ cá nhân, có ba nghìn bốn trăm chín mươi sáu hồ sơ của người thuê nhà, tức là khoảng bốn mươi mốt phần trăm.","Vậy khoảng chín phần trăm người thuê nhà nộp hồ sơ chung, nhưng khoảng bốn mươi mốt phần trăm hồ sơ cá nhân là của người thuê nhà.","Hai con số rất khác nhau vì chúng trả lời hai câu hỏi khác nhau."],
+ f:(t,A)=>{hd('Lending Club: 10.000 khoản vay');const x=110,y=190,cw=130,ch=64,p=P(t,A,0,1.8);
+  const T4=[['MORTGAGE',3839,950,4789],['OWN',1170,183,1353],['RENT',3496,362,3858],['Tổng',8505,1495,10000]];
+  const r=P(t,A,3,.9)*(1-P(t,A,4,.5)*.8),c=P(t,A,4,.9);
+  RR(x,y+2*ch,3*cw,ch,0,col.o,.28*r);RR(x+0*cw,y,cw,4*ch,0,col.g,.28*c);
+  grid(x,y,cw,ch,4,3,p,col.axis,2.5);['individual','joint','Tổng'].forEach((s,j)=>T(s,x+j*cw+cw/2,y-20,16,col.dim,'center',p));
+  T4.forEach((rw,i)=>{T(rw[0],x-10,y+i*ch+ch/2,15,col.dim,'right',p);for(let j=0;j<3;j++)cell(a_f(rw[j+1]),x+j*cw+cw/2,y+i*ch+ch/2,19,(i==2&&j==1)||(i==2&&j==0)?col.y:col.fg,cl(p*2-.6))});
+  ink(cir(x+1.5*cw,y+2.5*ch,40,24),P(t,A,3,1),col.o,4);ink(cir(x+.5*cw,y+2.5*ch,40,24),P(t,A,4,1),col.g,4);
+  const mx0=700,m1=P(t,A,3,1.6),m2=P(t,A,4,1.6);
+  RR(mx0,230,420,34,6,col.axis,.5*m1);barH(mx0,230,420*.094,34,col.o,m1);T('9,4%',mx0+430,247,30,col.o,'left',m1);T('joint trong số người thuê nhà',mx0,205,17,col.dim,'left',m1);
+  RR(mx0,360,420,34,6,col.axis,.5*m2);barH(mx0,360,420*.411,34,col.g,m2);T('41,1%',mx0+430,377,30,col.g,'left',m2);T('người thuê nhà trong số hồ sơ cá nhân',mx0,335,17,col.dim,'left',m2);
+  if(P(t,A,5,1)>0)T('khác nhau xa',mx0+200,470,26,col.y,'center',P(t,A,5,1));
+ }},
+{t:'Một biến: số đếm hay tỉ lệ',s:["Bây giờ ta chuyển sang biểu đồ cột và hỏi: nên vẽ số đếm hay vẽ tỉ lệ?","Hãy bắt đầu với một biến duy nhất, kết quả của hành khách. Có một nghìn bốn trăm chín mươi người tử vong và bảy trăm mười một người sống sót.","Biểu đồ bên trái vẽ số đếm, còn gọi là tần số.","Biểu đồ bên phải vẽ tỉ lệ, hay tần suất tương đối, với khoảng sáu mươi bảy phẩy bảy phần trăm tử vong và ba mươi hai phẩy ba phần trăm sống sót.","Hai hình giống hệt nhau về hình dạng, chỉ có trục tung đổi đơn vị.","Với một biến, chọn hình nào cũng được, nhưng khi sang hai biến thì mọi chuyện sẽ khác."],
+ f:(t,A)=>{hd('Hình 1.5: cùng một hình dạng');const by=500;
+  const l=P(t,A,2,1.8),r=P(t,A,3,1.8);
+  ink([[130,by],[130,150]],P(t,A,1,1),col.axis,2.5);ink([[130,by],[520,by]],P(t,A,1,1),col.axis,2.5);ink([[700,by],[700,150]],P(t,A,1,1),col.axis,2.5);ink([[700,by],[1090,by]],P(t,A,1,1),col.axis,2.5);
+  [0,500,1000,1500].forEach(v=>{T(String(v),118,by-v*.2,15,col.dim,'right',l);});[0,20,40,60].forEach(v=>{T(v+'%',688,by-v*4.4,15,col.dim,'right',r)});
+  bar(190,by,100,1490*.2,col.r,l);bar(340,by,100,711*.2,col.g,l);bar(760,by,100,67.7*4.4,col.r,r);bar(910,by,100,32.3*4.4,col.g,r);
+  T('1.490',240,by-1490*.2-18,22,col.r,'center',l);T('711',390,by-711*.2-18,22,col.g,'center',l);T('67,7%',810,by-67.7*4.4-18,22,col.r,'center',r);T('32,3%',960,by-32.3*4.4-18,22,col.g,'center',r);
+  T('Tử vong',240,by+26,17,col.dim,'center',l);T('Sống sót',390,by+26,17,col.dim,'center',l);T('Tử vong',810,by+26,17,col.dim,'center',r);T('Sống sót',960,by+26,17,col.dim,'center',r);
+  T('tần số',325,130,22,col.y,'center',l);T('tần suất tương đối',895,130,22,col.y,'center',r);
+  const e=P(t,A,4,1);if(e>0){dash(190,by-1490*.2,1010,by-1490*.2,col.y,e*.6);T('=',640,by-200,60,col.y,'center',e)}
+ }},
+{t:'Ba cách vẽ cùng một bảng',s:["Giờ ta xem cùng một bảng Titanic được vẽ theo ba cách, và nhớ rằng đồ thị nào cũng phục vụ một câu hỏi.","Hình thứ nhất là cột chồng theo số đếm, màu đỏ là tử vong và màu xanh là sống sót.","Hình thứ hai là cột nhóm, cũng theo số đếm.","Cả hai hình nhấn mạnh quy mô: người lớn đông hơn hẳn, và phần sống sót của người lớn to hơn hẳn của trẻ em, nên mắt người xem dễ đọc thành người lớn sống sót tốt hơn.","Hình thứ ba chuẩn hóa mỗi nhóm về một, nên nhấn mạnh cơ cấu: phần sống sót của trẻ em lớn hơn.","Cả ba hình đều đúng với dữ liệu, nhưng một đồ thị đúng vẫn có thể phục vụ một lập luận sai nếu nó không khớp với câu hỏi.","Tóm lại: cột chồng theo số đếm để thấy quy mô từng nhóm, cột nhóm để so số lượng từng ô, và cột chồng chuẩn hóa để so tỉ lệ có điều kiện."],
+ f:(t,A)=>{hd('Hình 1.6: ba cách vẽ');const by=480,C2=[col.r,col.g],p1=P(t,A,1,1.8),p2=P(t,A,2,1.8),p3=P(t,A,4,1.8);
+  [[90,1],[480,2],[870,3]].forEach(([x,k])=>ink([[x,by],[x+320,by]],P(t,A,k,1),col.axis,2.5));
+  a_stack(120,by,90,[1438,654],.13,C2,p1,1,v=>v);a_stack(240,by,90,[52,57],.13,C2,p1,1,v=>v);
+  [[520,1438,654],[640,52,57]].forEach(([x,d,s])=>{bar(x,by,50,d*.13,col.r,p2);bar(x+56,by,50,s*.13,col.g,p2)});
+  a_stack(900,by,100,[68.7,31.3],3,C2,p3,1,v=>fmt(v)+'%');a_stack(1030,by,100,[47.7,52.3],3,C2,p3,1,v=>fmt(v)+'%');
+  [[165,0],[285,0],[570,0],[690,0],[950,0],[1080,0]].forEach(([x],i)=>T(i%2?'trẻ em':'người lớn',x,by+24,15,col.dim,'center',P(t,A,i<2?1:i<4?2:4,1)));
+  T('số đếm, chồng',215,140,20,col.y,'center',p1);T('số đếm, nhóm',605,140,20,col.y,'center',p2);T('chuẩn hóa',1000,140,20,col.y,'center',p3);
+  const q=P(t,A,3,1.2);if(q>0){ink(rct(115,by-654*.13-52*0,100,0),q,col.y,0);ink(cir(165,by-1438*.13-654*.065,36,24),q,col.y,3.5);ink(cir(285,by-52*.13-57*.065,18,20),q,col.y,3.5);ink(cir(950,by-68.7*3-31.3*1.5,40,24),P(t,A,4,1,1),col.y,3.5);ink(cir(1080,by-47.7*3-52.3*1.5,40,24),P(t,A,4,1,1),col.y,3.5)}
+ }},
+{t:'Biểu đồ cột hay histogram',s:["Ta thường nghe nói biểu đồ cột là các cột tách rời, còn histogram là các cột dính liền, nhưng đó không phải là tiêu chí đúng.","Hãy nhìn vào trục x. Biểu đồ thứ nhất có trục x là ba loài Adelie, Chinstrap và Gentoo.","Đây là biểu đồ cột: trục x là các nhóm, nên ta đổi chỗ Adelie và Gentoo thoải mái mà không mất thông tin.","Biểu đồ thứ hai có trục x là các khoảng giờ mỗi tuần: không đến năm, năm đến mười, mười đến mười lăm.","Đây là histogram: các khoảng liền nhau trên một thang số, nên thứ tự và độ rộng khoảng đều có nghĩa.","Nếu ta tráo các cột này, hình sẽ bị bóp méo ngay, vì giờ học nhiều hơn không thể đứng trước giờ học ít hơn.","Vậy hãy phân biệt hai loại biểu đồ bằng trục x, đừng dựa vào việc các cột có chạm nhau hay không."],
+ f:(t,A)=>{hd('Cột hay histogram?');const by=490,sw=P(t,A,2,1.6)*(1-P(t,A,3,1.2)),l=P(t,A,1,1.5),r=P(t,A,3,1.5);
+  ink([[100,by],[560,by]],l,col.axis,2.5);ink([[700,by],[1160,by]],r,col.axis,2.5);
+  const H=[146,68,119],X0=[130,260,390],cs=a_SC,nm=['Adelie','Chinstrap','Gentoo'],pos=[X0[2]*sw+X0[0]*(1-sw),X0[1],X0[0]*sw+X0[2]*(1-sw)];
+  [0,1,2].forEach(i=>{const x=i==0?pos[0]:i==2?pos[2]:pos[1];bar(x,by,100,H[i]*2.2,cs[i],l);T(nm[i],x+50,by+26,16,col.dim,'center',l)});
+  const HH=[150,270,120],xs=[720,860,1000],sh=P(t,A,5,.5)*(1-P(t,A,5,.5,.9));
+  [0,1,2].forEach(i=>{const x=xs[i]+Math.sin(t*20)*8*sh;bar(x,by,140,HH[i],col.b,r);T(['0–5','5–10','10–15'][i],x+70,by+26,16,col.dim,'center',r)});
+  T('giờ/tuần',1130,by+26,16,col.dim,'right',r);
+  const c=P(t,A,5,1.2);if(c>0)cross(930,300,34,c,col.r);
+  T('đổi chỗ được',330,150,22,col.g,'center',P(t,A,2,1));T('thứ tự có nghĩa',930,150,22,col.o,'center',P(t,A,4,1));
+ }},
+{t:'Biểu đồ tròn',s:["Ta còn một biểu đồ quen thuộc nữa, được bổ sung theo đề cương: biểu đồ tròn.","Biểu đồ tròn cũng chỉ biểu diễn phân phối của một biến phân loại: mỗi lát là một nhóm, và góc của lát tỉ lệ với tỉ lệ của nhóm.","Nó chỉ trả lời câu mỗi nhóm chiếm bao nhiêu phần của tổng, tức là cùng thông tin với biểu đồ cột tỉ lệ.","Hình này minh họa mục đích vay của năm mươi khoản vay; chỉ ba lát nhỏ là có số thật, năm, bốn và hai khoản vay, còn hai lát lớn được vẽ minh họa.","Mắt người so sánh độ dài tốt hơn nhiều so với góc hay diện tích, nên ba lát nhỏ này rất khó xếp thứ tự trên hình tròn.","Trên biểu đồ cột đã sắp xếp, thứ tự hiện ra ngay lập tức.","Vì vậy biểu đồ tròn chỉ dùng được khi có ít nhóm và các phần khác nhau rõ; còn nhiều nhóm hoặc các phần xấp xỉ nhau thì biểu đồ cột dễ đọc hơn."],
+ f:(t,A)=>{hd('Biểu đồ tròn và biểu đồ cột');const V=[24,15,5,4,2],C5=[col.b,col.o,col.g,col.p,col.r],cx=340,cy=320,R=165;
+  const sw=Math.PI*2*P(t,A,1,2.5);let a0=-Math.PI/2;
+  V.forEach((v,i)=>{const a1=a0+Math.PI*2*v/50,e=Math.min(a1,-Math.PI/2+sw);if(e>a0){a_slice(cx,cy,R,a0,e,C5[i],.3);ink([[cx,cy],...a_arc(cx,cy,R,a0,e,24)],1,C5[i],3)}a0=a1});
+  if(sw>=Math.PI*2-.01)ink(cir(cx,cy,R,40),1,col.axis,2);
+  const b=P(t,A,5,1.8);ink([[760,150],[760,480]],b,col.axis,2.5);
+  [24,15,5,4,2].forEach((v,i)=>{barH(762,160+i*64,v*18,44,C5[i],P(t,A,5,1.5,i*.2));if(i>1)T(String(v),762+v*18+30,182+i*64,24,C5[i],'left',P(t,A,5,1,i*.2+1))});
+  [['5',2],['4',3],['2',4]].forEach(([n,i],k)=>{const a=P(t,A,3,1,k*.4);const mid=(()=>{let s=-Math.PI/2;for(let j=0;j<i;j++)s+=Math.PI*2*V[j]/50;return s+Math.PI*V[i]/50})();T(n,cx+(R+30)*Math.cos(mid),cy+(R+30)*Math.sin(mid),24,C5[i],'center',a)});
+  const q=P(t,A,4,1.4);if(q>0){ink(cir(cx+130,cy+30,52,28),q,col.y,3.5);T('?',cx+130,cy+30,40,col.y,'center',q)}
+ }},
+{t:'Biểu đồ tròn: ba câu hỏi',s:["Ta kiểm tra khả năng dùng biểu đồ tròn qua ba câu hỏi nhỏ.","Câu đầu: từ biểu đồ tròn của mục đích vay, bạn xếp được các lát năm, bốn và hai khoản vay không? Rất khó, trong khi biểu đồ cột cho thấy thứ tự ngay.","Câu thứ hai: có thể vẽ bảng Titanic hai biến bằng một biểu đồ tròn không? Không, vì một biểu đồ tròn chỉ biểu diễn một phân phối.","Muốn so tỉ lệ sống sót giữa hai nhóm tuổi, ta phải vẽ hai biểu đồ tròn, một cho người lớn và một cho trẻ em, tức là hai phân phối có điều kiện.","Nhưng so hai góc ở hai hình khác nhau khó hơn so hai đoạn cột nằm cạnh nhau, nên cột chồng chuẩn hóa tiện hơn.","Câu thứ ba: có nên vẽ biểu đồ tròn cho khối lượng cơ thể không? Không, vì đó là biến số và các lát sẽ làm mất thứ tự trên trục số.","Với biến số ta dùng histogram."],
+ f:(t,A)=>{hd('Ba câu hỏi về biểu đồ tròn');
+  const p1=P(t,A,1,1.5);{const V=[5,4,2],C3=[col.g,col.p,col.r];let a=-1.3;V.forEach((v,i)=>{const e=a+Math.PI*2*v/50*5;a_slice(200,215,70,a,a+(e-a)*p1,C3[i],.35);ink([[200,215],...a_arc(200,215,70,a,a+(e-a)*p1,12)],1,C3[i],3);a=e+.05});
+   V.forEach((v,i)=>barH(330,170+i*34,v*22,24,C3[i],p1));T('?',90,215,40,col.y,'center',P(t,A,1,1))}
+  const p2=P(t,A,3,1.6),pie=(cx,cy,f,c1,c2,p)=>{a_slice(cx,cy,78,-Math.PI/2,-Math.PI/2+Math.PI*2*f*p,c1,.4);a_slice(cx,cy,78,-Math.PI/2+Math.PI*2*f*p,-Math.PI/2+Math.PI*2*p,c2,.4);ink(cir(cx,cy,78,36),p,col.axis,2.5)};
+  pie(640,215,.313,col.g,col.r,p2);pie(840,215,.523,col.g,col.r,p2);T('người lớn',640,320,16,col.dim,'center',p2);T('trẻ em',840,320,16,col.dim,'center',p2);
+  const p3=P(t,A,4,1.6);a_stack(990,330,70,[31.3,68.7],2.1,[col.g,col.r],p3,1);a_stack(1080,330,70,[52.3,47.7],2.1,[col.g,col.r],p3,1);ink([[980,330],[1160,330]],p3,col.axis,2.5);
+  const x2=P(t,A,2,1);if(x2>0&&P(t,A,3,1)<1)cross(740,215,26,x2,col.r);
+  const p5=P(t,A,5,1.6),hx=[0,28,60,95,120,100,70,45,25,12,5];
+  ink([[220,540],[760,540]],p5,col.axis,2.5);hx.forEach((h,i)=>bar(230+i*48,540,44,h*1.1,col.b,P(t,A,5,1.4,i*.08)));
+  ink(cir(930,450,52,30),p5,col.dim,3);if(P(t,A,5,1,.8)>0)cross(930,450,44,P(t,A,5,1,.8),col.r);T('khối lượng',930,530,17,col.dim,'center',p5);
+ }},
+{t:'Tiêu đề này có đúng không?',s:["Hãy ghép mọi thứ lại với một bài mẫu nhiều bước. Một bản tin viết: người lớn sống sót tốt hơn trẻ em vì có sáu trăm năm mươi tư người lớn sống sót nhưng chỉ năm mươi bảy trẻ em.","Đừng chọn công thức vội. Trước hết, chữ tốt hơn đang ngầm so sánh đại lượng nào? Nó nghĩa là khả năng sống sót trong nhóm cao hơn, tức là tỉ lệ sống sót trong từng nhóm tuổi.","Vậy mẫu số của người lớn là hai nghìn không trăm chín mươi hai, và của trẻ em là một trăm linh chín.","Ta được khoảng ba mươi mốt phẩy ba phần trăm cho người lớn và khoảng năm mươi hai phẩy ba phần trăm cho trẻ em, nên tiêu đề của bản tin là sai.","Bây giờ đổi câu hỏi: trong số người sống sót, bao nhiêu phần là người lớn? Tử số vẫn là sáu trăm năm mươi tư, nhưng mẫu số đổi thành bảy trăm mười một, được khoảng chín mươi hai phần trăm.","Vì sao cùng một ô mà mẫu số khác? Vì câu hỏi mới lấy nhóm người sống sót làm tập tham chiếu, nên mẫu số là tổng cột.","Con số chín mươi hai phần trăm chỉ phản ánh việc trên tàu có rất nhiều người lớn, nó không nói gì về khả năng sống sót của người lớn."],
+ f:(t,A)=>{hd('Bài mẫu: tiêu đề có đúng?');
+  const h=P(t,A,0,1.5);ink(rct(160,100,960,66),h,col.dim,3);RR(160,100,960,66,0,col.dim,.1*h);[0,1,2].forEach(i=>ink([[185,122+i*14],[185+(i?640:880),122+i*14]],P(t,A,0,1.5,.3+i*.3),col.dim,3.5));
+  const x=P(t,A,3,1.2);if(x>0)cross(640,133,40,x,col.r);
+  const m1=P(t,A,3,1.6);RR(260,235,500,30,6,col.axis,.5*P(t,A,2,1));RR(260,285,500,30,6,col.axis,.5*P(t,A,2,1));
+  barH(260,235,500*.313,30,col.o,m1);barH(260,285,500*.523,30,col.o,m1);T('người lớn 31,3%',780,250,20,col.o,'left',m1);T('trẻ em 52,3%',780,300,20,col.o,'left',m1);
+  const m2=P(t,A,4,1.8);ink([[160,410],[160,470]],m2,col.axis,2);barH(160,410,960*.92,60,col.b,m2);barH(160+960*.92,410,960*.08,60,col.o,m2);
+  T('người lớn 654 / 711 ≈ 92,0%',560,440,22,col.fg,'center',m2);T('trẻ em',1160,440,17,col.o,'center',m2);T('trong số người sống sót',160,392,18,col.dim,'left',m2);
+  const w=P(t,A,6,1);if(w>0)ar(900,520,900,478,col.y,3.5,w);T('nhiều người lớn trên tàu',900,540,18,col.y,'center',w);
+ }},
+{t:'Kiểm tra 1: chọn mẫu số',d:4,qz:{q:'Trong 10.000 khoản vay, ô "RENT & individual" có 3.496 hồ sơ; tổng cột individual là 8.505, tổng hàng RENT là 3.858. Phép chia 3.496 / 8.505 trả lời câu hỏi nào?',o:['Trong số người thuê nhà, bao nhiêu phần nộp hồ sơ cá nhân?','Trong số hồ sơ cá nhân, bao nhiêu phần là người thuê nhà?','Trong toàn bộ 10.000 khoản vay, bao nhiêu phần vừa thuê nhà vừa nộp hồ sơ cá nhân?','Trong số hồ sơ chung, bao nhiêu phần là người thuê nhà?'],a:1,e:'Mẫu số 8.505 là tổng cột individual, nên câu hỏi lấy hồ sơ cá nhân làm tập tham chiếu: 3.496 / 8.505 ≈ 41,1%. Đáp án A dùng mẫu số 3.858 (≈ 90,6%), đáp án C dùng 10.000 (= 35,0%), đáp án D dùng tổng cột joint 1.495 với tử số 362 (≈ 24,2%).'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:a_quizF},
+
+{t:'Thống kê là một hàm',
+ s:["Sang phần hai, ta làm việc với dữ liệu số, và trước hết cần hiểu một điều rất cơ bản: mọi con số tóm tắt thực chất là một hàm.","Ta đưa cả bộ dữ liệu vào hàm, và hàm trả ra đúng một con số.","Trung bình, trung vị, độ lệch chuẩn đều hoạt động theo cách này, và trong thống kê người ta gọi mọi con số tính từ dữ liệu là một thống kê.","Hãy nhìn hai bộ dữ liệu này: một bộ gồm các giá trị nằm sát nhau, một bộ gồm các giá trị trải rộng.","Cho cả hai vào cùng một hàm tính trung bình, ta nhận được cùng một con số.","Điều đó cho thấy hàm nào cũng giữ lại một số đặc điểm và vứt bỏ những đặc điểm khác, ở đây độ phân tán đã bị vứt đi.","Vì vậy câu hỏi của phần này là: với một biến số, ta cần giữ lại đặc điểm nào, và nên dùng hình hay dùng số để giữ?"],
+ f:(t,A)=>{hd('Thống kê là một hàm');
+  const dA=[7,7.5,8,8.5,9],dB=[2,5,8,11,14],ys=[220,420];
+  [dA,dB].forEach((d,r)=>{const m=nl(110,430,ys[r]+30,0,16,4,P(t,A,0,1.5),col.axis);d.forEach((v,i)=>D(m(v),ys[r],11*P(t,A,0,.8,.8+i*.2),r?col.o:col.b,.95))});
+  const mp=P(t,A,1,1.5);ink(rct(520,250,240,200),mp,col.y,3.5);RR(520,250,240,200,14,col.y,.1*mp);
+  const gr=mp*(.6+.4*Math.sin(t*2));const cx=640,cy=350;ink(cir(cx,cy,48+3*gr,36),mp,col.y,3);
+  for(let i=0;i<8;i++){const a=t*(1.2)+i*Math.PI/4;ink([[cx+48*Math.cos(a),cy+48*Math.sin(a)],[cx+62*Math.cos(a),cy+62*Math.sin(a)]],mp,col.y,6)}
+  T('f',cx,cy,40,col.y,'center',mp);
+  ar(445,220,515,320,col.b,3.5,P(t,A,1,1,.8));ar(445,420,515,380,col.o,3.5,P(t,A,1,1,1));
+  const op=P(t,A,4,1.2);ar(765,320,900,220,col.b,3.5,op);ar(765,380,900,420,col.o,3.5,op);
+  T('trung bình 8',1040,220,30,col.b,'center',op);T('trung bình 8',1040,420,30,col.o,'center',op);
+  const lo=P(t,A,5,1.5);if(lo>0){for(const [x,y,c] of [[1040,265,col.b],[1040,465,col.o]]){ink([[x-120,y],[x+120,y]],lo,col.r,3,.9)};T('độ phân tán bị bỏ',1040,500,22,col.r,'center',lo)}
+ }},
+{t:'Khi số đếm chưa đủ',
+ s:["Giờ hãy xem vì sao với biến số, bảng đếm từng giá trị thường chưa đủ.","Ta có điểm GPA của một trăm chín mươi hai sinh viên, và khoảng cách giữa các giá trị có nghĩa, vì ba phẩy sáu gần ba phẩy bảy hơn là gần hai phẩy chín.","Bảng đếm bỏ qua điều đó, và đây là tám giá trị xuất hiện nhiều nhất, từ mười sáu sinh viên xuống còn tám sinh viên.","Tổng cộng có sáu mươi hai giá trị khác nhau, nhiều giá trị chỉ xuất hiện một lần, nên đọc bảng này ta không thấy dữ liệu tập trung ở đâu.","Cách đơn giản nhất để thấy là biểu đồ chấm: mỗi sinh viên là một chấm đặt đúng vị trí GPA của mình trên trục số.","Các chấm này được dựng lại để minh họa, khớp với những số đếm vừa rồi, và chỗ nào chấm chồng lên nhau thì đậm hơn.","Bây giờ mắt ta thấy ngay các chấm dày đặc quanh ba phẩy sáu và thưa dần về phía GPA thấp."],
+ f:(t,A)=>{hd('GPA của 192 sinh viên');
+  const R=[[3.7,16],[3.6,14],[3.8,13],[3.4,13],[3.5,12],[3.3,11],[4.0,9],[3.2,8]];
+  const tp=P(t,A,2,1.5);grid(100,110,300,44,8,2,tp,col.axis,2);
+  R.forEach(([v,n],i)=>{const y=110+i*44+22,a=P(t,A,2,.8,.3+i*.15);cell(fmt(v),150,y,22,col.fg,a);barH(205,y-12,n*5,24,col.b,a);cell(n,205+n*5+22,y,18,col.dim,a)});
+  const f62=P(t,A,3,1);T('62 giá trị khác nhau',250,500,24,col.y,'center',f62);
+  const m=nl(500,1170,470,2.5,4.0,.5,P(t,A,4,1.2),col.axis,v=>fmt(v,1));
+  b_gpa.forEach((v,i)=>{const r=b_gpaO[i],s=A[4]+1+r*.012,u=sg(t,s,s+.6);if(u>0)D(m(v),mx(150,448,u*u),7,col.b,.3+.3*u)});
+  if(t>A[6]){const a=P(t,A,6,1);ink(cir(m(3.62),420,50,40),a,col.y,3)}
+ }},
+{t:'Mô tả bằng bốn ý',
+ s:["Biết đọc bảng và hình rồi, ta cần một khung để mô tả một phân phối cho đủ ý, thay vì chỉ gọi tên biểu đồ.","Ta quay lại biểu đồ chấm điểm GPA và hỏi bốn điều, bắt đầu từ hình dạng.","Các chấm dày nhất trong khoảng từ ba phẩy bốn đến ba phẩy chín rồi thưa dần về phía GPA thấp, nên phân phối lệch trái và bị chặn ở bốn phẩy không.","Thứ hai là trung tâm, nằm khoảng ba phẩy sáu.","Thứ ba là độ phân tán: phần lớn sinh viên nằm trong khoảng từ ba đến bốn.","Thứ tư là giá trị ngoại lai: vài sinh viên có GPA dưới hai phẩy chín, và riêng giá trị hai phẩy sáu tách hẳn khỏi phần còn lại.","Bốn ý này, hình dạng, trung tâm, độ phân tán và ngoại lai, là khung ta dùng cho mọi phân phối số trong khóa học."],
+ f:(t,A)=>{hd('Mô tả một phân phối');
+  const m=nl(110,1170,480,2.5,4.05,.5,P(t,A,0,1),col.axis,v=>fmt(v,1));
+  b_gst.forEach(([v,l],i)=>{const u=sg(t,.3+i*.008,.9+i*.008);D(m(v),470-l*8.6-4,4.2*u,col.b,.85)});
+  const s=P(t,A,2,1.5);ink([[m(3.4),150],[m(2.7),210]],s,col.o,4);ar(m(3.2),190,m(2.65),250,col.o,4,s);T('đuôi trái',m(2.95),140,22,col.o,'center',s);ink([[m(4.0),130],[m(4.0),470]],s,col.dim,2.5,.7);T('chặn ở 4,0',m(4.0)-6,115,18,col.dim,'right',s);
+  const c=P(t,A,3,1);tri(m(3.6),150,18,col.y,c);T('trung tâm ≈ 3,6',m(3.6),115,22,col.y,'center',c);
+  const sp=P(t,A,4,1.3);ink([[m(3.0),525],[m(3.0),540],[m(4.0),540],[m(4.0),525]],sp,col.g,3.5);T('phần lớn nằm trong 3,0–4,0',m(3.5),565,20,col.g,'center',sp*0+sp);
+  const o=P(t,A,5,1.2);ink(cir(m(2.6),462,20,30),o,col.r,3.5);T('ngoại lai 2,6',m(2.6),410,22,col.r,'center',o);
+ }},
+{t:'Từ dot plot đến histogram',
+ s:["Biểu đồ chấm rất trung thực, nhưng khi dữ liệu nhiều lên thì sao? Ta thử với một bộ nhỏ: chiều dài mỏ của mười sáu con chim cánh cụt đầu tiên trong dữ liệu Palmer.","Chiều dài mỏ được đo từ gốc đến chóp mỏ, tính bằng mi-li-mét, và đây là mười sáu chấm đặt đúng vị trí của chúng.","Khi dữ liệu đông hơn, các chấm sẽ chồng lên nhau và rất khó đọc.","Histogram giải quyết việc đó bằng cách chia trục số thành các khoảng liền nhau, ở đây mỗi khoảng rộng nửa mi-li-mét.","Rồi ta đếm số quan sát rơi vào mỗi khoảng: các chấm rơi xuống, xếp chồng trong từng khoảng, và mỗi khoảng trở thành một cột.","Ta mất vị trí chính xác của từng con, nhưng đổi lại thấy được hình dạng chung: phần đông mỏ dài quanh ba mươi chín mi-li-mét, và có một con nổi lên ở bốn mươi sáu."],
+ f:(t,A)=>{hd('16 chim cánh cụt: chiều dài mỏ (mm)');
+  const m=nl(110,1170,470,34,47,1,P(t,A,0,1.2),col.axis,v=>String(v),18),bw=(1060/13)*.5,R=13;
+  const sp=P(t,A,3,1.5);for(let k=0;k<26;k++){ink([[m(34)+k*bw,470],[m(34)+k*bw,478]],sp,col.dim,1.5,.8)}
+  b_dp.forEach(([v,k,l],i)=>{const a=P(t,A,1,.7,i*.12),f=P(t,A,4,1.4,i*.22),x=mx(m(v),m(34)+(k+.5)*bw,f),y0=mx(300,447,a*a),y=mx(y0,458-R-l*2*R+R,f)-(f>0?0:0);D(x,f>0?mx(447,458-l*2*R-R,f):y0,R*.85*Math.min(1,a*3),col.b,.95)});
+  if(t>A[4]){const f=P(t,A,4,2,1.2);const cn=b_bins(b_p16,.5,34,47);cn.forEach((n,k)=>{if(n)ink(rct(m(34)+k*bw,458-n*2*R,bw,n*2*R),f,col.y,2.5)})}
+  const a5=P(t,A,5,1.2);ar(m(46)-5,330,m(46),380,col.o,3.5,a5);T('46',m(46),310,22,col.o,'center',a5);tri(m(39),245,16,col.g,a5);
+ }},
+{t:'Histogram giờ ngoại khóa',
+ s:["Với dữ liệu nhiều hơn, histogram cho ta hình dạng rõ hơn, và đây là số giờ mỗi tuần một trăm chín mươi sáu sinh viên dành cho hoạt động ngoại khóa.","Dữ liệu này được mô phỏng cho có cùng hình dạng với hình trong sách, vì sách không công bố số liệu gốc, và mỗi khoảng rộng mười giờ.","Cột đầu tiên cao vọt, các cột sau thấp dần, chứng tỏ phần lớn sinh viên dành rất ít giờ.","Hãy mô tả bằng bốn ý: hình dạng là một đỉnh ở khoảng từ không đến mười giờ, lệch phải với đuôi kéo dài.","Trung tâm nằm ở đầu thang, và phần đông sinh viên dành dưới hai mươi giờ mỗi tuần.","Một sinh viên khai khoảng sáu mươi hai giờ, tách hẳn khỏi phần còn lại và trông bất thường, có thể là số thật, cũng có thể là khai sai.","Nhưng có một điều histogram không cho ta biết: giá trị chính xác của từng sinh viên, cũng như trung bình hay trung vị chính xác."],
+ f:(t,A)=>{hd('Giờ ngoại khóa mỗi tuần (dữ liệu mô phỏng)');
+  const C=[148,36,8,2,0,0,1],x0=150,bw=140,base=480,m=nl(x0,x0+7*bw,base,0,70,10,P(t,A,0,1),col.axis,v=>String(v),18);
+  b_hb(C,x0,bw,base,2.1,col.b,P(t,A,1,2.5),1,3);
+  C.forEach((n,i)=>{if(n)T(String(n),x0+i*bw+bw/2,base-n*2.1*sm(P(t,A,1,2.5))-18,20,col.dim,'center',P(t,A,2,1))});
+  const s=P(t,A,3,1.3);ar(x0+60,150,x0+330,215,col.o,3.5,s);T('lệch phải',x0+380,150,22,col.o,'left',s);
+  const c=P(t,A,4,1.2);ink([[x0,520],[x0,532],[x0+2*bw,532],[x0+2*bw,520]],c,col.g,3.5);T('dưới 20 giờ',x0+bw,556,20,col.g,'center',c);
+  const o=P(t,A,5,1.2);ink(cir(x0+6.5*bw,base-30,38,30),o,col.r,3.5);T('62 giờ?',x0+6.5*bw,base-95,22,col.r,'center',o);
+  const q=P(t,A,6,1.2);T('?',x0+3.5*bw,300,90,col.dim,'center',q*.7);T('giá trị từng người',x0+3.5*bw,370,20,col.dim,'center',q);
+ }},
+{t:'Độ rộng khoảng chia',
+ s:["Nhưng hình dạng của histogram còn phụ thuộc vào một quyết định của người vẽ, đó là độ rộng khoảng chia.","Ta giữ nguyên dữ liệu ngoại khóa mô phỏng và chỉ đổi độ rộng, bắt đầu với năm mươi giờ: gần như mọi thứ dồn vào một cột và hình không còn nói gì.","Thu hẹp còn hai mươi giờ rồi mười giờ, ta thấy rõ phần lớn sinh viên dồn ở giá trị thấp với đuôi kéo dài sang phải.","Tiếp tục thu hẹp xuống năm giờ, hai giờ và một giờ, số cột nhiều lên, hình lởm chởm, xuất hiện các khoảng trống và cột lẻ.","Những đỉnh nhỏ này phần lớn chỉ là dao động ngẫu nhiên, vì tổng số sinh viên không hề đổi.","Điều ổn định qua mọi cách chia là dữ liệu dồn ở thấp, đuôi dài bên phải và vài người khai rất nhiều giờ.","Vì vậy ta không nên kết luận số đỉnh từ một cách chia duy nhất, mà hãy thử vài độ rộng khác nhau.","Có một câu nhắc vui: dữ liệu luôn có thể bị tra tấn cho đến khi khai ra điều ta muốn nghe, và đổi độ rộng để tìm hình đẹp cho kết luận có sẵn chính là một ví dụ."],
+ f:(t,A)=>{hd('Cùng dữ liệu, đổi độ rộng khoảng');
+  const W=[50,20,10,5,2,1],T0=[A[1],A[2],A[2]+(A[3]-A[2])*.5,A[3],A[3]+(A[4]-A[3])*.5,A[4]];
+  const m=nl(130,1130,480,0,100,10,P(t,A,0,1),col.axis,v=>String(v),18);
+  let j=-1;T0.forEach((s,i)=>{if(t>=s)j=i});
+  if(j>=0){const w=W[j],C=b_bins(b_hours,w,0,100),mxv=Math.max(...C),hs=300/mxv,bw=10*w,pr=sg(t,T0[j],T0[j]+1.1);
+   b_hb(C,130,bw,480,hs,j<3?col.b:col.p,pr,1,j>3?1.5:2.5);
+   T('độ rộng '+w+' giờ',1140,120,28,col.y,'right',1);T(C.length+' cột',1140,160,22,col.dim,'right',1)}
+  const q=P(t,A,6,1.2);if(q>0){ink(cir(640,300,60,30),q,col.o,0);}
+ }},
+{t:'Histogram theo thang mật độ',s:["Trục tung của histogram không bắt buộc là số đếm: nó còn có thể là tỉ lệ hoặc mật độ.","Với một khoảng có độ rộng w chứa tỉ lệ q các quan sát, chiều cao cột theo thang mật độ là q chia cho w.","Khi đó diện tích của cột, bằng chiều cao nhân độ rộng, đúng bằng tỉ lệ q, và tổng diện tích mọi cột bằng một.","Hãy xem một ví dụ: bốn mươi phần trăm quan sát rơi vào một khoảng rộng hai đơn vị, còn mười phần trăm rơi vào một khoảng rộng nửa đơn vị.","Vẽ theo tỉ lệ, cột đầu cao gấp bốn lần cột sau, và ta dễ tưởng vùng đầu đông đúc hơn nhiều.","Nhưng theo mật độ, cột đầu cao không phẩy hai và cột sau cũng cao không phẩy hai: hai vùng dày đặc như nhau, chỉ có vùng đầu rộng hơn.","Chiều cao theo mật độ có thể lớn hơn một khi độ rộng nhỏ, và điều đó không vô lý vì tỉ lệ nằm ở diện tích. Tuần bảy sẽ dùng lại đúng ý này cho hàm mật độ."],
+ f:(t,A)=>{hd('Thang mật độ: q / w');const by=490,u=100,x1=240,x2=640;
+  ink([[150,by],[1000,by]],P(t,A,0,1),col.axis,2.5);ink([[150,by],[150,130]],P(t,A,0,1),col.axis,2.5);
+  const b=P(t,A,3,1.6),m=P(t,A,5,2),hA=mx(.4*560,.2*560,m),hB=mx(.1*560,.2*560,m);
+  RR(x1,by-hA*b,2*u,hA*b,0,col.b,.3);ink(rct(x1,by-hA*b,2*u,hA*b),1,col.b,3);RR(x2,by-hB*b,.5*u,hB*b,0,col.o,.3);ink(rct(x2,by-hB*b,.5*u,hB*b),1,col.o,3);
+  T('rộng 2',x1+u,by+26,18,col.dim,'center',b);T('rộng 0,5',x2+u/4,by+26,18,col.dim,'center',b);
+  T('40%',x1+u,by-hA*b/2,34,col.fg,'center',b);T('10%',x2+u/4,by-hB*b-24,26,col.fg,'center',b);
+  T(m<.5?'tỉ lệ':'mật độ',150,110,22,col.y,'left',P(t,A,3,1));
+  if(m>.9){T('0,2',120,by-.2*560,22,col.y,'right',1);dash(150,by-.2*560,780,by-.2*560,col.y,.8)}
+  const d=P(t,A,2,1.2);if(d>0){T('diện tích = q',840,300,26,col.g,'left',d)}
+ }},
+{t:'Công thức: mật độ',s:["Trước khi sang biểu đồ mật độ, hãy ghi lại công thức của thang mật độ.","Mật độ của một khoảng bằng q chia w, trong đó q là tỉ lệ quan sát rơi vào khoảng và w là bề rộng khoảng.","Chiều cao cột bằng q chia w, bề rộng bằng w, nên diện tích cột bằng đúng q.","Đọc thành lời: diện tích mỗi cột là tỉ lệ quan sát trong khoảng đó.","Vì vậy tổng diện tích mọi cột bằng một, và ta so sánh được các khoảng có độ rộng khác nhau."],
+ f:(t,A)=>{hd('Công thức 9');fmc(640,200,900,130,col.b,'mật độ = q / w','q: tỉ lệ trong khoảng, w: bề rộng',P(t,A,1,1.4),54);const p=P(t,A,2,1.4);RR(380,330,160,120,0,col.o,.25*p);ink(rct(380,330,160,120),p,col.o,3.5);T('w',460,470,26,col.o,'center',p);T('q / w',350,390,26,col.o,'right',p);T('diện tích = q',700,390,34,col.y,'left',P(t,A,3,1.2));T('tổng = 1',700,450,30,col.g,'left',P(t,A,4,1.2))}},
+{t:'Biểu đồ mật độ và băng thông',s:["Một histogram trông lởm chởm hay mịn là do độ rộng khoảng chia, và có một cách làm mịn hơn là biểu đồ mật độ.","Ta đặt một gò nhỏ lên mỗi quan sát, ở đây là mười sáu chiều dài mỏ của chim cánh cụt.","Rồi cộng tất cả các gò lại, ta được một đường cong mượt, và diện tích dưới đường cong bằng một.","Độ rộng của mỗi gò gọi là băng thông, và nó đóng vai trò giống độ rộng khoảng chia của histogram.","Khi băng thông rất nhỏ, đường cong bám sát từng quan sát và mọc lên nhiều đỉnh nhọn.","Khi băng thông tăng dần, đường cong mịn lại, và đến một lúc nào đó nó cho thấy một đỉnh rõ quanh ba mươi chín mi-li-mét.","Nếu băng thông quá lớn, mọi chi tiết bị là phẳng. Giống như độ rộng khoảng chia, băng thông là một lựa chọn, và ta nên thử vài giá trị."],
+ f:(t,A)=>{hd('Biểu đồ mật độ và băng thông');const by=480,h=b_kf(t,[0,A[4],A[5],A[6]],[1.5,.2,1.5,5],3.2);
+  const mL=v=>90+(v-31)/17*470,mR=v=>700+(v-31)/17*470;
+  nl(90,560,by,31,48,3,P(t,A,0,1),null,null,15);nl(700,1170,by,31,48,3,P(t,A,0,1),null,null,15);
+  const c=b_bins(b_p16,h,31,48),mxc=Math.max(...c);b_hb(c,90,470/17*h,by,Math.min(38,300/mxc),col.b,P(t,A,0,1.5),1,2);
+  const bm=P(t,A,1,1.2)*(1-P(t,A,4,.8));
+  if(bm>0)b_p16.forEach(v=>{ink(curve(x=>gs(x,v,1.5)/16*2400,v-4,v+4,30,mR,y=>by-Math.min(y,330)),bm,col.o,1.5,.7)});
+  b_p16.forEach((v,i)=>D(mR(v),by-8,4.5,col.y,P(t,A,1,.6,i*.05)));
+  const dc=curve(x=>b_kde(b_p16,h,x)*2400,31,48,200,mR,y=>by-Math.min(y,330));ink(dc,P(t,A,2,1.8),col.y,3.5);
+  T('h = '+fmt(h,1)+' mm',930,100,26,col.y,'center',P(t,A,3,1));T('histogram',325,130,22,col.dim,'center',P(t,A,0,1));T('mật độ',935,128,22,col.dim,'center',P(t,A,0,1));
+ }},
+{t:'Violin và biểu đồ hộp',s:["Khi muốn so sánh một biến số giữa vài nhóm, ta có thể đặt các đường mật độ cạnh nhau rồi lấy đối xứng qua trục, đó là violin plot.","Hình này so chiều dài mỏ của ba loài; đây là hình dựng gần đúng bằng các đường chuẩn, chứ không phải dữ liệu thô.","Bên trái là violin của Adelie, Chinstrap và Gentoo: độ rộng của mỗi violin cho thấy chỗ nào dữ liệu dày đặc.","Bên phải là biểu đồ hộp của cùng ba nhóm, mà ta sẽ học kỹ ở phần ba.","Cả hai hình kể cùng một câu chuyện: Adelie có mỏ ngắn hơn hẳn Chinstrap và Gentoo.","Violin cho thấy thêm hình dạng bên trong mỗi nhóm, còn biểu đồ hộp tính nhanh và gọn hơn nhưng giấu hình dạng đó đi."],
+ f:(t,A)=>{hd('Hình 2.8: mỏ theo loài');const S=[['Adelie',38.8,2.7,col.b,190],['Chinstrap',48.8,3.3,col.o,330],['Gentoo',47.5,3.1,col.g,470]];
+  const mL=v=>170+(v-30)/30*410,mR=v=>690+(v-30)/30*470;nl(170,580,530,30,60,10,P(t,A,0,1),null,null,15);nl(690,1160,530,30,60,10,P(t,A,0,1),null,null,15);
+  S.forEach(([n,m,s,c,y],i)=>{T(n,100,y,17,col.dim,'right',P(t,A,0,1,i*.2));
+   const p=P(t,A,2,1.6,i*.4),up=curve(x=>55*gs(x,m,s)/gs(m,m,s),m-3.6*s,m+3.6*s,40,mL,v=>y-v),dn=curve(x=>55*gs(x,m,s)/gs(m,m,s),m+3.6*s,m-3.6*s,40,mL,v=>y+v);
+   if(p>0){const cut=m-3.6*s+7.2*s*p,pt=[...up.filter((q,k)=>m-3.6*s+7.2*s*k/40<=cut),...dn.filter((q,k)=>m+3.6*s-7.2*s*k/40<=cut).reverse().reverse()];b_poly([...up.filter((q,k)=>m-3.6*s+7.2*s*k/40<=cut),...dn.filter((q,k)=>m+3.6*s-7.2*s*k/40>=m-3.6*s&&m+3.6*s-7.2*s*k/40<=cut)],c,.3);ink(up,p,c,3);ink(dn,p,c,3)}
+   const q=P(t,A,3,1.4,i*.3),q1=m-.674*s,q3=m+.674*s,lo=m-2.7*s,hi=m+2.7*s;
+   if(q>0){ink([[mR(lo),y],[mR(q1),y]],q,c,3);ink([[mR(q3),y],[mR(hi),y]],q,c,3);RR(mR(q1),y-24,mR(q3)-mR(q1),48,0,c,.3*q);ink(rct(mR(q1),y-24,mR(q3)-mR(q1),48),q,c,3);ink([[mR(m),y-24],[mR(m),y+24]],q,col.fg,4)}});
+  T('violin',345,120,22,col.y,'center',P(t,A,2,1));T('hộp',925,120,22,col.y,'center',P(t,A,3,1));T('chiều dài mỏ (mm)',640,98,16,col.dim,'center',P(t,A,0,1));
+  const z=P(t,A,4,1.2);if(z>0){dash(mL(38.8),150,mL(38.8),500,col.y,z*.6);dash(mR(38.8),150,mR(38.8),500,col.y,z*.6)}
+ }},
+{t:'Bảng tần số lãi suất',s:["Giờ ta đọc một bảng tần số thật: lãi suất của năm mươi khoản vay trong bộ dữ liệu loan năm mươi.","Mỗi lớp là một khoảng lãi suất, và con số bên trên là số khoản vay rơi vào lớp đó: mười một, mười lăm, tám, bốn, năm, bốn và ba.","Phần lớn khoản vay có lãi suất dưới mười lăm phần trăm, nhưng có một đuôi kéo về phía lãi suất cao: phân phối lệch phải.","Hãy chú ý lớp cuối cùng rộng gấp bốn lần các lớp khác, nên nếu vẽ chiều cao theo số đếm thì diện tích cột này bị thổi phồng; thang mật độ sẽ sửa điều đó.","Trung bình lãi suất của năm mươi khoản vay là mười một phẩy năm bảy phần trăm.","Con số này cho biết một vị trí trung tâm, nhưng không nói gì về cái đuôi kéo dài kia.","Một con số về trung tâm không thể thay việc nhìn hình dạng."],
+ f:(t,A)=>{hd('loan50: lãi suất (%)');const by=490,E=[5,7.5,10,12.5,15,17.5,20,30],C=[11,15,8,4,5,4,3],m=v=>120+(v-5)/25*980;
+  nl(120,1100,by,5,30,2.5,P(t,A,0,1),null,null,15);
+  C.forEach((c,i)=>{const p=P(t,A,1,1.6,i*.25);bar(m(E[i]),by,m(E[i+1])-m(E[i]),c*17,col.b,p);T(String(c),(m(E[i])+m(E[i+1]))/2,by-c*17-18,22,col.fg,'center',p)});
+  const e=P(t,A,2,1.4);if(e>0)ar(700,200,1000,300,col.o,3.5,e);T('đuôi phải',880,185,20,col.o,'center',e);
+  const d=P(t,A,3,1.4);if(d>0){const w=m(30)-m(20);ink(rct(m(20),by-3*17/4,w,3*17/4),d,col.y,3.5);dash(m(20),by-51,m(30),by-51,col.y,d*.5);T('mật độ',m(25),by-98,18,col.y,'center',d)}
+  const a=P(t,A,4,1);if(a>0){tri(m(11.57),by-0,0,col.r,0,false);tri(m(11.57),by-238,16,col.r,a,false);T('11,57%',m(11.57),by-275,24,col.r,'center',a)}
+ }},
+{t:'Số đỉnh',s:["Khi mô tả hình dạng bằng lời, ta để ý hai điều, và điều thứ nhất là số đỉnh.","Phân phối một đỉnh có một vùng dày nhất, rồi thưa dần về hai phía.","Phân phối hai đỉnh có hai vùng dày tách nhau bởi một chỗ trũng.","Phân phối nhiều đỉnh có từ ba vùng dày trở lên.","Và có những phân phối gần như phẳng, mà ta gọi là phân phối đều.","Những hình này là mô phỏng, và với dữ liệu thật hình không bao giờ gọn như hình phác thảo.","Nhiều đỉnh thường là dấu hiệu có điều gì đó đáng tìm hiểu, như ta sẽ thấy ngay sau đây."],
+ f:(t,A)=>{hd('Số đỉnh');[['uni','một đỉnh',130,260,col.b,1],['bi','hai đỉnh',690,260,col.o,2],['mu','nhiều đỉnh',130,500,col.g,3],['fl','đều',690,500,col.p,4]].forEach(([k,n,x0,by,c,si])=>{
+   const a=b_shape(k),p=P(t,A,si,1.8);ink([[x0,by],[x0+420,by]],P(t,A,si,1),col.axis,2.5);b_hb(a,x0,35,by,115,c,p,1,2.2);
+   T(n,x0+210,by-150,22,c,'center',P(t,A,si,1));
+   a.forEach((v,i)=>{if(k!='fl'&&v>.55&&(a[i-1]||0)<v&&(a[i+1]||0)<=v){tri(x0+i*35+17,by-v*115-24,11,col.y,P(t,A,si,1,1.4),false)}})});
+ }},
+{t:'Độ lệch',s:["Điều thứ hai khi mô tả hình dạng là độ lệch, tức là đuôi nào dài hơn.","Nếu đuôi bên phải dài hơn, ta nói phân phối lệch phải; nếu đuôi bên trái dài hơn, ta nói lệch trái.","Nếu hai đuôi dài như nhau, phân phối đối xứng.","Một ví dụ quen thuộc của phân phối lệch phải là thu nhập hộ gia đình: đường cong dưới đây chỉ là hình minh họa.","Các mốc mười phần trăm, năm mươi phần trăm, chín mươi phần trăm và chín mươi lăm phần trăm cho thấy nhóm giàu nhất có thu nhập cao hơn phần đông rất nhiều.","Trong khi nhóm nghèo nhất chỉ thấp hơn phần đông một chút, nên đuôi bên phải kéo rất dài.","Mô tả bằng lời luôn cần một chút phán đoán, nên hãy nêu những đặc điểm liên quan đến câu hỏi, đừng liệt kê máy móc."],
+ f:(t,A)=>{hd('Độ lệch');[['rr','lệch phải',120,col.o,1],['ll','lệch trái',500,col.g,1],['sy','đối xứng',880,col.b,2]].forEach(([k,n,x0,c,si])=>{const a=b_shape(k),by=250,p=P(t,A,si,1.6);ink([[x0,by],[x0+280,by]],P(t,A,si,1),col.axis,2.5);b_hb(a,x0,23.3,by,95,c,p,1,2);T(n,x0+140,by-120,20,c,'center',P(t,A,si,1))});
+  const f=x=>x*Math.exp(-x/1.6),N=240;let cdf=[0];for(let i=1;i<=N;i++)cdf.push(cdf[i-1]+f(i/N*12));const tot=cdf[N],qx=q=>{for(let i=0;i<=N;i++)if(cdf[i]/tot>=q)return i/N*12};
+  const m=x=>150+x/12*980,by=520,cv=curve(f,0,12,120,m,y=>by-y*340);const p=P(t,A,3,1.8);ink([[150,by],[1130,by]],p,col.axis,2.5);ink(cv,p,col.y,3.5);
+  [[.1,'10%'],[.5,'50%'],[.9,'90%'],[.95,'95%']].forEach(([q,l],i)=>{const a=P(t,A,4,.9,i*.5),x=m(qx(q));dash(x,by,x,by-200,col.o,a);T(l,x,by-215,20,col.o,'center',a)});
+  const e=P(t,A,5,1.2);if(e>0)ar(m(qx(.95))+10,by-60,1100,by-20,col.r,3.5,e);
+ }},
+{t:'Hai đỉnh do trộn nhóm',s:["Nhiều đỉnh thường báo hiệu điều gì đó đáng tìm hiểu, và ví dụ này cho thấy vì sao.","Chiều dài mỏ của mười sáu con Adelie đầu tiên chỉ có một đỉnh rõ, quanh ba mươi chín mi-li-mét.","Nhưng khi vẽ cho cả ba trăm ba mươi ba con, xuất hiện hai đỉnh, một ở khoảng ba mươi chín và một ở khoảng năm mươi.","Hãy tách theo loài để xem hai đỉnh đến từ đâu; các đường ở đây là hình dựng gần đúng bằng đường chuẩn.","Đỉnh bên trái chủ yếu là Adelie, còn đỉnh bên phải là Chinstrap và Gentoo, hai loài có mỏ dài hơn.","Vậy hai đỉnh là do hai nhóm khác nhau bị trộn lẫn vào nhau.","Thao tác tách theo nhóm này sẽ được học kỹ ở Tuần ba."],
+ f:(t,A)=>{hd('Hình 2.12: các nhóm bị trộn lẫn');const by=480,mL=v=>90+(v-32)/16*330,mR=v=>500+(v-30)/32*680;
+  nl(90,420,by,32,48,4,P(t,A,0,1),null,null,15);nl(500,1180,by,30,62,8,P(t,A,0,1),null,null,15);
+  ink(curve(x=>b_kde(b_p16,1.7,x)*2600,32,48,100,mL,y=>by-y),P(t,A,1,1.8),col.y,3.5);T('16 con',255,150,22,col.dim,'center',P(t,A,1,1));
+  const S=[[38.8,2.7,146,col.b],[48.8,3.3,68,col.o],[47.5,3.1,119,col.g]],mix=x=>S.reduce((s,[m,sd,w])=>s+w*gs(x,m,sd),0)/333,K=7000;
+  const p2=P(t,A,2,2);ink(curve(mix,30,62,160,mR,y=>by-y*K),p2,col.fg,3.5);T('333 con',840,150,22,col.dim,'center',P(t,A,2,1));
+  const s3=P(t,A,3,1.4);S.forEach(([m,sd,w,c],i)=>{const f=x=>w/333*gs(x,m,sd),cv=curve(f,30,62,160,mR,y=>by-y*K);b_poly([[mR(30),by],...cv,[mR(62),by]],c,.28*s3*P(t,A,3,1,i*.5));ink(cv,P(t,A,3,1.6,i*.5),c,3)});
+  ['Adelie','Chinstrap','Gentoo'].forEach((n,i)=>{T(n,mR(S[i][0]),by-gs(S[i][0],S[i][0],S[i][1])*S[i][2]/333*K-24+(i==2?-24:0),18,S[i][3],'center',P(t,A,4,1,i*.4))});
+ }},
+{t:'Giá trị ngoại lai',s:["Còn một đặc điểm nữa của phân phối mà ta không được bỏ qua: giá trị ngoại lai.","Giá trị ngoại lai là một quan sát nằm xa phần lớn dữ liệu, như hai hình mô phỏng này cho thấy.","Ở hình bên trái, một quan sát tách khỏi khối chính của phân phối lệch phải; ở hình bên phải, hai quan sát nằm xa hẳn phần thân gần đối xứng.","Một ngoại lai có thể là giá trị thật nhưng hiếm, có thể là dấu hiệu của một nhóm khác lẫn vào, hoặc có thể là lỗi đo hay lỗi nhập liệu.","Đừng xóa một điểm chỉ vì nó làm kết quả khó coi.","Hãy tìm hiểu nó trước: nó từ đâu đến, và nó cho ta biết điều gì về dữ liệu."],
+ f:(t,A)=>{hd('Ngoại lai');const by=330,L1=[14,18,14,8,5,3,1,0,0,0,0,0,0,1],R1=[0,1,4,10,18,22,18,12,8,4,1,0,0,1,0,1],p=P(t,A,1,1.8);
+  ink([[100,by],[520,by]],P(t,A,1,1),col.axis,2.5);ink([[680,by],[1180,by]],P(t,A,1,1),col.axis,2.5);
+  b_hb(L1.map((v,i)=>i==13?0:v),100,30,by,10,col.b,p);b_hb(R1.map((v,i)=>i==13||i==15?0:v),680,31,by,10,col.b,p);
+  const o=P(t,A,2,1.2);bar(100+13*30,by,30,10,col.y,o);bar(680+13*31,by,31,10,col.y,o);bar(680+15*31,by,31,10,col.y,o);
+  [[100+13*30+15,by-30],[680+13*31+15,by-30],[680+15*31+15,by-30]].forEach(([x,y])=>ink(cir(x,y,20,24),o,col.y,3.5));
+  const k=P(t,A,3,1.6);
+  ink(cir(250,470,34,24),k,col.y,3.5);[0,1,2,3,4].forEach(i=>ink([[250+Math.cos(i*1.256)*40,470+Math.sin(i*1.256)*40],[250+Math.cos(i*1.256)*52,470+Math.sin(i*1.256)*52]],k,col.y,3));T('hiếm nhưng thật',250,538,17,col.y,'center',k);
+  [0,1,2,3].forEach(i=>D(560+(i%2)*26,450+(i>>1)*26,9*k,col.o,.9));[0,1,2].forEach(i=>D(520+i*24,470+(i%2)*20,9*k,col.b,.7));T('nhóm khác lẫn vào',590,538,17,col.o,'center',k);
+  T('9 2',950,455,38,col.r,'center',k);ink([[905,470],[995,438]],k,col.r,4);ink([[1000,455],[1050,455]],k,col.dim,3);T('lỗi nhập',950,538,17,col.r,'center',k);
+  T('tìm hiểu trước khi xóa',640,130,24,col.g,'center',P(t,A,5,1));
+ }},
+{t:'Nhắc lại dấu tổng',s:["Trước khi nói về trung bình, ta nhắc lại cách đọc dấu tổng, vì nó sẽ xuất hiện liên tục.","Một bộ dữ liệu có n quan sát được viết là x một, x hai, đến x n; chỉ số bên dưới chỉ cho biết quan sát thứ mấy, nó không phải phép nhân.","Với dữ liệu hai, bốn và chín, tổng các x i là hai cộng bốn cộng chín, bằng mười lăm.","Tổng bình phương là bốn cộng mười sáu cộng tám mươi mốt, bằng một trăm linh một, còn bình phương của tổng là mười lăm bình phương, bằng hai trăm hai mươi lăm: hai con số này khác nhau.","Còn tổng các độ lệch khỏi năm là âm ba, âm một và bốn, cộng lại đúng bằng không.","Ba quy tắc cần nhớ: hằng số đưa ra ngoài dấu tổng, tổng của một tổng tách được, và cộng một hằng số n lần thì bằng n nhân hằng số.","Từ đó suy ra một điều quan trọng: tổng các độ lệch khỏi trung bình luôn bằng không."],
+ f:(t,A)=>{hd('Dấu tổng Σ');const V=[2,4,9],C3=[col.b,col.o,col.g],p1=P(t,A,1,1.2),s2=P(t,A,2,2.2);
+  ink([[90,500],[380,500]],p1,col.axis,2.5);let cum=0;
+  V.forEach((v,i)=>{const h=v*24,x=mx(110+i*62,225,s2),y=500-mx(0,cum*24,s2)-h;RR(x,y,i?mx(50,60,s2):50,h,0,C3[i],.3*p1);ink(rct(x,y,50,h),p1,C3[i],3);T(String(v),x+25,y+h/2,20,col.fg,'center',p1);cum+=v});
+  T('Σx = 15',255,104,32,col.y,'center',s2);ink([[300,500],[300,500-15*24]],s2,col.y,3);
+  const q=P(t,A,3,1.4),bg=P(t,A,3,1.6,1.6);ink([[420,500],[900,500]],q,col.axis,2.5);
+  V.forEach((v,i)=>{const x=[430,470,530][i],sd=v*14;RR(x,500-sd,sd,sd,0,C3[i],.3*q);ink(rct(x,500-sd,sd,sd),q,C3[i],3);T(String(v*v),x+sd/2,500-sd-14,18,C3[i],'center',q)});
+  T('Σx² = 101',520,150,28,col.fg,'center',q);ink(rct(680,290,210,210),bg,col.y,3.5);RR(680,290,210,210,0,col.y,.12*bg);T('(Σx)² = 225',785,150,28,col.y,'center',bg);T('225',785,395,38,col.y,'center',bg);T('≠',640,330,44,col.r,'center',bg);
+  const d=P(t,A,4,1.6),m=v=>1050+v*22;ink([[930,400],[1180,400]],d,col.axis,2.5);
+  [[-3,col.b],[-1,col.o],[4,col.g]].forEach(([v,c],i)=>{const y=370-i*38,pp2=P(t,A,4,1.2,i*.3);ar(1050,y,m(v),y,c,4,pp2);T(String(v),m(v)+(v<0?-14:14),y,20,c,v<0?'right':'left',pp2)});
+  tri(1050,424,12,col.y,d,true);T('x̄ = 5',1050,462,18,col.dim,'center',d);T('Σ(x − x̄) = 0',1055,150,26,col.y,'center',P(t,A,6,1));
+  const r=P(t,A,5,1.4);['Σ c·x = c·Σx','Σ(x+y) = Σx + Σy','Σ c = n·c'].forEach((s2,i)=>T(s2,260+i*370,545,19,col.g,'center',r*P(t,A,5,.8,i*.4)))
+ }},
+{t:'Trung bình là điểm tựa',s:["Bây giờ ta xem đại lượng đầu tiên để nói về trung tâm: trung bình.","Với mười một giá trị tám, mười một, bảy, bảy, tám, mười một, chín, sáu, mười, bảy và chín, ta đặt chúng lên một thanh cân.","Nếu đặt điểm tựa quá lệch về bên trái, bên phải nặng hơn và thanh cân bị nghiêng xuống.","Trượt điểm tựa dần sang phải, cho tới khi thanh cân thăng bằng ở khoảng tám phẩy bốn lăm.","Điểm thăng bằng ấy chính là trung bình mẫu: tổng mọi quan sát chia cho số quan sát, và vì tổng các độ lệch khỏi trung bình bằng không, nên hai bên cân nhau.","Vì trung bình dùng độ lớn của mọi giá trị, một quan sát bị đẩy xa ra sẽ kéo điểm tựa đi theo.","Cụ thể, đổi một quan sát một lượng delta thì trung bình đổi đúng delta chia cho n."],
+ f:(t,A)=>{hd('Trung bình = điểm cân bằng');const m=v=>160+(v-5)*96,by=370,pv=mx(11,14,P(t,A,5,2.2)),mean=(93-11+pv)/11,fx=mx(6,mean,P(t,A,3,3.5)),th=cl((mean-fx)*.08,-.16,.16);
+  const cnt={6:1,7:3,8:2,9:2,10:1,11:2};
+  X.save();X.translate(m(fx),by);X.rotate(th);
+  const q=P(t,A,1,1.2);ink([[m(5)-m(fx),0],[m(15)-m(fx),0]],q,col.dim,5);
+  Object.entries(cnt).forEach(([v,n])=>{for(let j=0;j<n;j++){let vv=+v,mv=(v==11&&j==1);const xx=m(mv?pv:vv)-m(fx),yy=-17-j*30,pr=P(t,A,1,.6,((+v)-6)*.12+j*.1);D(xx,yy*pr,14*pr,mv?col.y:col.b,.9)}});
+  for(let v=5;v<=15;v++){T(String(v),m(v)-m(fx),24,15,col.dim,'center',q)}
+  X.restore();
+  const f=P(t,A,2,.8);tri(m(fx),by+50,34,col.o,f,true);
+  if(P(t,A,4,1)>0)T('x̄ ≈ 8,45',m(fx),by+120,28,col.y,'center',P(t,A,4,1));
+  const e=P(t,A,5,1);if(e>0){ar(m(11),170,m(pv)+4,170,col.y,3.5,e);T('Δ',m(12.5),140,30,col.y,'center',e);T('trung bình đổi Δ / n',640,500,24,col.y,'center',P(t,A,6,1))}
+ }},
+{t:'Công thức: trung bình và tổng độ lệch',s:["Đây là hai công thức đầu tiên của tuần, và bạn nên thuộc cả hai.","Công thức thứ nhất: x ngang bằng một phần n nhân tổng của x i, với i chạy từ một đến n.","Đọc thành lời: trung bình là tổng mọi quan sát chia cho số quan sát.","Công thức thứ hai: tổng của x i trừ x ngang bằng không.","Đọc thành lời: các độ lệch khỏi trung bình luôn triệt tiêu nhau, phần dương bù đúng phần âm.","Đó chính là lý do ta nói trung bình là điểm cân bằng của dữ liệu.","Hãy nhớ cả hai công thức này, vì mọi thứ phía sau đều dựa vào chúng."],
+ f:(t,A)=>{hd('Công thức 1 và 2');fmc(640,230,980,150,col.b,'x̄ = (1/n) · Σ xᵢ','trung bình = tổng chia số quan sát',P(t,A,1,1.4),54);fmc(640,430,980,150,col.o,'Σ (xᵢ − x̄) = 0','các độ lệch triệt tiêu nhau',P(t,A,3,1.4),54)}},
+{t:'Chọn một số đại diện',s:["Ta đã thấy trung bình là điểm cân bằng, nhưng còn một cách hiểu khác sâu hơn: trung bình trả lời một câu hỏi về sai số.","Giả sử ta phải chọn một con số c để đại diện cho cả mười một giá trị này; chọn c nào thì tốt?","Ta cần một cách đo mức tốt: với mỗi quan sát lấy sai lệch x trừ c, bình phương lên, rồi cộng lại, ta được hàm L của c.","Hãy hình dung mỗi quan sát nối với c bằng một lò xo; khi c trượt đi, các lò xo bị kéo giãn, và L của c là tổng năng lượng của chúng.","Vẽ L của c theo c, ta được một parabol, và nó thấp nhất đúng tại trung bình, khoảng tám phẩy bốn lăm.","Trung vị bằng tám nằm rất gần nhưng không phải điểm thấp nhất của đường cong này.","Điều này luôn đúng, không chỉ với bộ số này: trung bình là con số làm tổng bình phương sai lệch nhỏ nhất."],
+ f:(t,A)=>{hd('L(c) = Σ (x − c)²');const m=v=>140+(v-4)*106.7,by=520,Lf=c=>28.727+11*(c-8.4545)**2;
+  const u=P(t,A,2,5.5),ca=mx(4,13,u),c=mx(ca,8.4545,P(t,A,4,2.5));
+  const q=P(t,A,1,1);b_STAT.forEach((v,i)=>D(m(v)+((i%3)-1)*5,150+(i%4)*12,7*q,col.b,.9));
+  const cx=m(c);ink([[130,300],[1110,300]],q,col.axis,2.5);
+  const sp=P(t,A,3,1.2);if(sp>0)b_STAT.forEach((v,i)=>{const d=Math.abs(v-c),k=cl(d/4);spring(m(v)+((i%3)-1)*5,170+(i%4)*12,cx,300,7,10-5*k,sp,k>.6?col.r:k>.3?col.o:col.dim,2.5,.55+.4*k)});
+  tri(cx,314,14,col.y,P(t,A,2,.6),true);T('c',cx,345,22,col.y,'center',P(t,A,2,.6));
+  ink([[130,by],[1110,by]],P(t,A,4,1),col.axis,2.5);for(let v=4;v<=13;v++)T(String(v),m(v),by+24,15,col.dim,'center',P(t,A,4,1));
+  const par=P(t,A,3,2.5);ink(curve(Lf,4,13,90,m,y=>by-y*.78),par,col.b,3.5);
+  if(par>.2){D(m(c),by-Lf(c)*.78,9,col.y,1);dash(m(c),by-Lf(c)*.78,m(c),300,col.y,.3)}
+  const md=P(t,A,5,1);if(md>0){dash(m(8),by,m(8),by-160,col.dim,md);T('trung vị 8',m(8)-50,by-175,17,col.dim,'right',md)}
+  const mn=P(t,A,4,1.2);if(mn>0){dash(m(8.4545),by,m(8.4545),by-230,col.r,mn);T('trung bình 8,45',m(8.4545)+14,by-210,19,col.r,'left',mn)}
+  T('L(c)',120,390,22,col.y,'right',P(t,A,3,1));
+ }},
+{t:'Đẳng thức L(c)',s:["Sự thật vừa thấy có một đẳng thức rất gọn đứng sau nó.","Tổng bình phương sai lệch khi chọn c bằng tổng bình phương sai lệch quanh trung bình, cộng thêm n lần bình phương khoảng cách từ c đến trung bình.","Phần đầu không phụ thuộc vào c, còn phần sau luôn không âm và chỉ bằng không khi c đúng bằng trung bình.","Hãy thử với dữ liệu hai, bốn và chín, có trung bình bằng năm: các độ lệch khỏi năm là âm ba, âm một và bốn, nên L của năm bằng chín cộng một cộng mười sáu, tức hai mươi sáu.","Vậy với mọi c ta có L của c bằng hai mươi sáu cộng ba nhân bình phương c trừ năm, mà không cần khai triển lại.","Chọn c là bốn hay sáu, lệch một đơn vị, thì L đều tăng thêm đúng ba và bằng hai mươi chín, đúng như kiểm tra trực tiếp.","Và trung bình chỉ tối ưu vì ta đã quyết định phạt sai lệch theo bình phương; đây là một lựa chọn mô hình hóa chứ không chỉ là mẹo đại số.","Hai cách chứng minh, bằng đại số hoặc bằng đạo hàm, nằm trong khối Vì sao để bạn đọc lại khi cần."],
+ f:(t,A)=>{hd('L(c) = 26 + 3 (c − 5)²');const m=v=>130+v*84,by=520,Lf=c=>(2-c)**2+(4-c)**2+(9-c)**2;
+  const q=P(t,A,3,1);ink([[110,by],[960,by]],q,col.axis,2.5);for(let v=0;v<=10;v+=2)T(String(v),m(v),by+24,15,col.dim,'center',q);
+  [2,4,9].forEach((v,i)=>D(m(v),by-14,9*q,[col.b,col.o,col.g][i],.95));
+  ink(curve(Lf,0,10,80,m,y=>by-y*2.8),P(t,A,1,2),col.b,3.5);
+  const c=t<A[5]?5:mx(mx(5,4,P(t,A,5,.8)),mx(4,6,P(t,A,5,1.5,1.4)),P(t,A,5,1,1.2)),cc=P(t,A,5,.6)>0?mx(mx(5,4,P(t,A,5,.8)),6,P(t,A,5,1.2,1.4)):5;
+  const cx=m(cc),L=Lf(cc);D(cx,by-L*2.8,9,col.y,P(t,A,3,1));
+  dash(130,by-26*2.8,960,by-26*2.8,col.g,P(t,A,2,1)*.8);T('26',108,by-26*2.8,20,col.g,'right',P(t,A,3,1));
+  const bx=1030,s=P(t,A,3,1);RR(bx,by-26*2.8,70,26*2.8,0,col.g,.3*s);ink(rct(bx,by-26*2.8,70,26*2.8),s,col.g,3);const ex=3*(cc-5)**2;
+  RR(bx,by-(26+ex)*2.8,70,ex*2.8,0,col.y,.5);if(ex>.01)T('+'+fmt(ex,1),bx+35,by-(26+ex)*2.8-16,20,col.y,'center',1);
+  T('n(c − x̄)²',bx+35,150,18,col.y,'center',P(t,A,1,1));T('Σ(x − x̄)²',bx+35,by+24,16,col.g,'center',P(t,A,2,1));
+  T('c = '+fmt(cc,1)+'   L = '+fmt(L,0),560,150,28,col.y,'center',P(t,A,4,1));
+ }},
+{t:'Công thức: chọn tâm',s:["Ta đã đi qua hai cách đo sai lệch, và mỗi cách cho một công thức đáng nhớ.","Với bình phương: L của c bằng tổng bình phương độ lệch quanh x ngang, cộng n nhân bình phương của c trừ x ngang.","Đọc thành lời: chọn tâm c lệch khỏi trung bình một đoạn d thì tổng bình phương sai lệch tăng thêm n nhân d bình phương.","Số hạng thêm vào luôn không âm, nên tổng nhỏ nhất đúng tại c bằng x ngang, tức trung bình là điểm làm tổng bình phương nhỏ nhất.","Với trị tuyệt đối: tổng của giá trị tuyệt đối x i trừ c nhỏ nhất tại trung vị.","Hai cách đo khác nhau cho hai tâm khác nhau: bình phương cho trung bình, trị tuyệt đối cho trung vị."],
+ f:(t,A)=>{hd('Công thức 3 và 4');fmc(640,220,1040,160,col.b,'L(c) = Σ(xᵢ − x̄)² + n(c − x̄)²','nhỏ nhất tại c = x̄',P(t,A,1,1.4),46);fmc(640,440,1040,160,col.g,'Σ|xᵢ − c| nhỏ nhất tại c = trung vị','đo bằng trị tuyệt đối → trung vị',P(t,A,4,1.4),46)}},
+{t:'Trị tuyệt đối cho trung vị',s:["Nếu ta đo sai lệch theo cách khác thì sao? Câu trả lời cho ta thấy trung bình không phải lựa chọn duy nhất.","Thay bình phương bằng trị tuyệt đối, ta đo mức tệ của c bằng tổng khoảng cách từ c đến các quan sát.","Với dữ liệu hai, bốn và chín, giá trị này bằng tám khi c là ba, bảy khi c là bốn, tám khi c là năm, chín khi c là sáu, và mười hai khi c là chín.","Điểm thấp nhất là bốn, đúng bằng trung vị, chứ không phải trung bình bằng năm.","Vậy bình phương ứng với trung bình, còn trị tuyệt đối ứng với trung vị: mỗi cách đo gần có một tâm tối ưu riêng.","Chọn cách đo sai số vì thế là một quyết định mô hình hóa, và ý này sẽ trở lại ở Tuần bốn khi tìm đường hồi quy, và ở Tuần mười bốn khi làm dự đoán."],
+ f:(t,A)=>{hd('Hai cách đo sai lệch');const by=480,mL=v=>110+v*44,mR=v=>690+v*44,Lf=c=>(2-c)**2+(4-c)**2+(9-c)**2,Af=c=>Math.abs(2-c)+Math.abs(4-c)+Math.abs(9-c);
+  ink([[100,by],[560,by]],P(t,A,0,1),col.axis,2.5);ink([[680,by],[1140,by]],P(t,A,1,1),col.axis,2.5);
+  for(let v=0;v<=10;v+=2){T(String(v),mL(v),by+24,15,col.dim,'center',P(t,A,0,1));T(String(v),mR(v),by+24,15,col.dim,'center',P(t,A,1,1))}
+  ink(curve(Lf,0,10,60,mL,y=>by-y*2.6),P(t,A,0,1.6),col.b,3.5);ink(curve(Af,0,10,60,mR,y=>by-y*16),P(t,A,1,1.6),col.o,3.5);
+  T('bình phương',330,150,22,col.b,'center',P(t,A,0,1));T('trị tuyệt đối',910,150,22,col.o,'center',P(t,A,1,1));
+  [3,4,5,6,9].forEach((v,i)=>{const a=P(t,A,2,.8,i*.5);D(mR(v),by-Af(v)*16,8*a,col.o,1);T(String(Af(v)),mR(v),by-Af(v)*16-22,22,col.o,'center',a)});
+  const z=P(t,A,3,1.2);D(mR(4),by-7*16,12,col.y,z);tri(mR(4),by+55,16,col.y,z,true);T('trung vị',mR(4),by+88,20,col.y,'center',z);
+  const w=P(t,A,4,1.2);D(mL(5),by-26*2.6,12,col.y,w);tri(mL(5),by+55,16,col.y,w,true);T('trung bình',mL(5),by+88,20,col.y,'center',w);
+ }},
+{t:'Trung vị',s:["Trung bình dùng độ lớn của mọi giá trị; còn trung vị chỉ quan tâm tới thứ tự, và ta xem nó qua cùng mười một giá trị.","Sắp các giá trị theo thứ tự tăng dần: sáu, bảy, bảy, bảy, tám, tám, chín, chín, mười, mười một, mười một.","Trung vị là giá trị đứng giữa: một nửa số quan sát nhỏ hơn hoặc bằng nó, một nửa lớn hơn hoặc bằng nó.","Với mười một giá trị, đó là giá trị thứ sáu, bằng tám.","Bây giờ kéo giá trị lớn nhất ra thật xa, và để ý rằng giá trị đứng giữa không hề nhúc nhích.","Đó là vì trung vị chỉ quan tâm tới thứ tự, không quan tâm giá trị lớn nhất lớn đến đâu.","Khi n chẵn, không có giá trị đứng giữa duy nhất, nên ta lấy trung bình của hai giá trị giữa."],
+ f:(t,A)=>{hd('Trung vị = giá trị đứng giữa');const S=[6,7,7,7,8,8,9,9,10,11,11],y=280,mv=P(t,A,4,2.2);
+  S.forEach((v,i)=>{const p=P(t,A,1,.7,i*.12),x=i==10?mx(150+i*90,1150,mv):150+i*90,c=i==5?col.y:col.b;ink(cir(x,y,28,24),p,c,3.5);D(x,y,28*p,c,.18+(i==5?.25*P(t,A,2,1):0));T(String(i==10&&mv>.5?'…':v),x,y,24,col.fg,'center',p)});
+  const b=P(t,A,2,1.4);if(b>0){ink([[150,y+50],[150,y+62],[510,y+62],[510,y+50]],b,col.g,3);ink([[690,y+50],[690,y+62],[1050,y+62],[1050,y+50]],b,col.o,3);T('5 giá trị ≤',330,y+90,20,col.g,'center',b);T('5 giá trị ≥',870,y+90,20,col.o,'center',b);ar(600,y-60,600,y-38,col.y,3.5,P(t,A,3,1))}
+  T('trung vị = 8',600,y-80,30,col.y,'center',P(t,A,3,1));
+  const r=P(t,A,5,1);if(r>0){T('không đổi',600,y+150,24,col.y,'center',r)}
+  const e=P(t,A,6,1.4);[3,5,8,9].forEach((v,i)=>{const x=450+i*100,c=i==1||i==2?col.y:col.b;ink(cir(x,470,26,22),e,c,3.5);D(x,470,26*e,c,.2);T(String(v),x,470,22,col.fg,'center',e)});T('(5 + 8) / 2 = 6,5',900,470,24,col.y,'center',P(t,A,6,1,.8));
+ }},
+{t:'Thay sáu bằng âm hai trăm',s:["Giờ ta xem điều gì xảy ra khi có một giá trị cực đoan, và hãy dự đoán trước khi nhìn.","Lấy cùng mười một giá trị rồi thay giá trị sáu bằng âm hai trăm, như một lỗi nhập liệu.","Trung bình tụt từ tám phẩy bốn lăm xuống khoảng âm mười phẩy hai bảy, còn trung vị vẫn bằng tám.","Vì sao? Trung bình dùng độ lớn của mọi giá trị, nên âm hai trăm kéo nó đi rất xa.","Trung vị chỉ dùng vị trí: âm hai trăm vẫn là giá trị nhỏ nhất, giống như sáu trước đó, nên giá trị đứng giữa không đổi.","Nếu mục đích là mô tả một quan sát điển hình, trung vị hợp hơn trong trường hợp này.","Nhưng không có luật lệch thì luôn dùng trung vị: nếu một công ty muốn biết tổng chi phí trên mọi khách hàng, trung bình nhân với số khách mới là đại lượng cần, dù phân phối chi phí lệch."],
+ f:(t,A)=>{hd('Một lỗi nhập liệu: 6 → −200');const m=v=>130+(v+220)*4.3,by=330,u=P(t,A,2,3),v6=mx(6,-200,u),mean=(87+v6)/11;
+  const q=P(t,A,0,1);nl(130,1130,by,-220,20,20,q,null,null,15);
+  const rest=[7,7,7,8,8,9,9,10,11,11];rest.forEach((v,i)=>D(m(v)+(i%3-1)*4,by-14-(i%4)*13,8*q,col.b,.9));D(m(v6),by-14,9*P(t,A,1,1),col.y,1);
+  tri(m(mean),by-110,18,col.r,P(t,A,1,1),false);T('trung bình',m(mean),by-155,22,col.r,'center',P(t,A,1,1));T(fmt(mean,2),m(mean),by-185,26,col.r,'center',P(t,A,1,1));
+  const md=P(t,A,2,1);ink([[m(8),by+45],[m(8),by+95]],md,col.fg,5);T('trung vị 8',m(8),by+120,24,col.fg,'center',md);
+  const z=P(t,A,6,1.4);if(z>0){T('tổng chi phí = n × trung bình',640,500,30,col.y,'center',z)}
+  if(P(t,A,5,1)>0)ar(m(8),by+130,m(8),by+130,col.g,3,0);
+ }},
+{t:'Ghi chép trên lớp',s:["Ta xem một ví dụ thực tế: phần trăm thời gian sinh viên thật sự ghi chép trong giờ học.","Theo khảo sát của sách OpenIntro, trung vị là tám mươi phần trăm còn trung bình là bảy mươi sáu phần trăm.","Sách không công bố dữ liệu gốc, nên hình này là một mô phỏng có hình dạng tương tự, với phân phối lệch trái.","Phần lớn sinh viên ghi chép khá nhiều, nhưng vài bạn hầu như không ghi chép, tạo thành một đuôi kéo về phía các giá trị thấp.","Đuôi ấy kéo trung bình xuống thấp hơn trung vị, đúng như điểm tựa của thanh cân bị lệch về phía đuôi dài.","Vì vậy khi trung bình thấp hơn trung vị, ta nghĩ đến phân phối lệch trái, còn khi trung bình cao hơn trung vị, ta nghĩ đến lệch phải."],
+ f:(t,A)=>{hd('Ghi chép trong giờ (mô phỏng)');const by=480,m=v=>140+v*9.6;nl(140,1100,by,0,100,10,P(t,A,0,1),null,v=>v+'%',15);
+  const H=[...Array(10).keys()].map(i=>((i+1)**3.2-i**3.2)*.66);b_hb(H,140,96,by,1,col.b,P(t,A,2,2),1,2);
+  const e=P(t,A,3,1.5);if(e>0)ar(420,250,230,340,col.o,3.5,e);
+  const a=P(t,A,4,1.2);if(a>0){dash(m(76),by,m(76),150,col.r,a);dash(m(80),by,m(80),150,col.fg,a);T('trung bình 76%',m(76)-10,140,22,col.r,'right',a);T('trung vị 80%',m(80)+10,140,22,col.fg,'left',a);tri(m(76),by+48,14,col.r,a,true)}
+ }},
+{t:'Mốt',s:["Bây giờ ta gặp thước đo trung tâm thứ ba, được bổ sung theo đề cương: mốt.","Mốt là giá trị xuất hiện nhiều lần nhất. Với biến phân loại, mốt là nhóm đông nhất; trong dữ liệu chim cánh cụt, mốt của loài là Adelie.","Đây là thước đo trung tâm duy nhất dùng được cho biến danh nghĩa, vì không thể lấy trung bình hay trung vị của Adelie, Gentoo và Chinstrap.","Với biến số rời rạc nhận ít giá trị, như kỳ hạn khoản vay, mốt là giá trị đếm được nhiều nhất, ở đây là ba mươi sáu tháng.","Dãy mười một giá trị của ta có một mốt là bảy, xuất hiện ba lần, thấp hơn cả trung vị bằng tám và trung bình bằng tám phẩy bốn lăm.","Với biến số liên tục, gần như mỗi giá trị chỉ xuất hiện một lần: mốt của khối lượng chim cánh cụt là ba nghìn tám trăm gam, nhưng chỉ có mười hai con trên ba trăm ba mươi ba con nặng đúng như vậy.","Con số ấy nói nhiều về thói quen làm tròn của người đo hơn là về hình dạng phân phối, nên với biến liên tục ta nói về đỉnh của histogram thay vì mốt."],
+ f:(t,A)=>{hd('Mốt');
+  const p1=P(t,A,1,1.6),pe=a=>{ink(cir(a[0],a[1],a[2],26),a[3],col.y,3.5)};
+  ink([[120,260],[540,260]],p1,col.axis,2.5);[[146,col.b],[68,col.o],[119,col.g]].forEach(([v,c],i)=>bar(150+i*120,260,90,v*.9,c,p1,i==0&&P(t,A,2,1)>0?1:.8));T('Adelie',195,286,16,col.y,'center',P(t,A,2,1));pe([195,260-146*.9-24,22,P(t,A,1,1.2,1.2)]);
+  const p3=P(t,A,3,1.4);ink([[690,260],[1150,260]],p3,col.axis,2.5);bar(760,260,110,150,col.b,p3);bar(930,260,110,95,col.b,p3,.6);T('36',815,286,18,col.y,'center',p3);T('60',985,286,18,col.dim,'center',p3);T('tháng',1100,286,16,col.dim,'right',p3);
+  const mS=v=>140+(v-5)*70,y4=490,p4=P(t,A,4,1.4);ink([[120,y4],[540,y4]],p4,col.axis,2.5);const cnt={6:1,7:3,8:2,9:2,10:1,11:2};
+  Object.entries(cnt).forEach(([v,n])=>{for(let j=0;j<n;j++)D(mS(v)+0,y4-14-j*22,9*p4,+v==7?col.y:col.b,.9)});tri(mS(8.4545),y4-100,10,col.r,p4,false);T('x̄',mS(8.4545),y4-125,18,col.r,'center',p4);dash(mS(8),y4,mS(8),y4-90,col.fg,p4);T('mốt 7',mS(7),y4+26,18,col.y,'center',p4);
+  const p6=P(t,A,5,1.6),r=mkRng(4);ink([[690,y4],[1150,y4]],p6,col.axis,2.5);for(let i=0;i<110;i++)D(700+r()*440,y4-8-Math.floor(r()*3)*8,3,col.b,.55*p6);
+  for(let j=0;j<12;j++)D(930,y4-10-j*9,4,col.y,P(t,A,5,.5,1+j*.05));T('3.800 g: 12 con',930,y4-130,18,col.y,'center',P(t,A,6,1));
+ }},
+{t:'Thước đo nào dùng được',s:["Hãy kiểm tra xem thước đo nào dùng được cho loại biến nào.","Với đảo, một biến danh nghĩa, chỉ có mốt là dùng được.","Với hạng khoản vay từ A đến G, một biến thứ bậc, ta dùng được mốt và trung vị, vì các hạng sắp được thứ tự nên có hạng đứng giữa, nhưng không có trung bình.","Với số ảnh đính kèm trong thư, một biến số rời rạc, cả ba đều dùng được; vì phần lớn thư không có ảnh nên mốt bằng không.","Với lãi suất, một biến liên tục, ta dùng trung bình và trung vị, còn mốt ít ý nghĩa nên ta nói về đỉnh của histogram.","Và có tình huống mà mốt là con số hữu ích nhất: một cửa hàng giày cần biết cỡ bán chạy nhất để nhập hàng.","Cỡ giày trung bình bốn mươi phẩy ba không phải một cỡ có thật, trong khi mốt cho ta đúng cỡ cần nhập."],
+ f:(t,A)=>{hd('Thước đo nào cho biến nào');const x0=360,cw=120,y0=190,rh=80,nm=['island','grade','số ảnh','interest_rate'],kd=['nominal','ordinal','đếm','liên tục'];
+  ['trung bình','trung vị','mốt'].forEach((s,j)=>T(s,x0+j*cw+cw/2,y0-30,17,col.dim,'center',P(t,A,0,1)));
+  grid(x0,y0,cw,rh,4,3,P(t,A,0,1.5),col.axis,2.5);
+  const M=[[0,0,1],[0,1,1],[1,1,1],[.4,.4,.4]];const R=[[0,0,1],[0,1,1],[1,1,1],[1,1,.4]];
+  nm.forEach((n,i)=>{T(n,x0-14,y0+i*rh+rh/2,19,col.fg,'right',P(t,A,i+1,.8));
+   R[i].forEach((v,j)=>{const x=x0+j*cw+cw/2,y=y0+i*rh+rh/2,p=P(t,A,i+1,.8,.5+j*.25);if(v==1)chk(x,y,16,p,col.g);else if(v==.4)ink([[x-12,y],[x+12,y]],p,col.dim,4);else cross(x,y,13,p,col.r)})});
+  const s=P(t,A,5,1.6),by=500,S=[[38,5],[39,10],[40,20],[41,14],[42,8],[43,3]];ink([[780,by],[1160,by]],s,col.axis,2.5);
+  S.forEach(([v,n],i)=>{bar(800+i*58,by,48,n*11,col.b,s,v==40?1:.7);T(String(v),824+i*58,by+24,16,col.dim,'center',s)});
+  const mm=P(t,A,6,1.2);if(mm>0){const x=800+(40.3-38)*58+24;tri(x,by-260,12,col.r,mm,false);T('40,3',x,by-290,22,col.r,'center',mm);ink(cir(824+2*58,by-20*11-24,22,24),mm,col.y,3.5)}
+ }},
+{t:'Kiểm tra 2: hình dạng và trung tâm',d:4,qz:{q:'Điểm của một bài thi rất dễ: nhiều bạn đạt điểm cao sát trần, một số ít bạn điểm thấp tạo đuôi bên trái. So sánh trung bình và trung vị của phân phối này thường thế nào?',o:['Trung bình lớn hơn trung vị','Trung bình bằng trung vị','Trung bình nhỏ hơn trung vị, vì vài điểm thấp kéo trung bình về phía đuôi trái','Không thể so sánh được nếu chưa biết số sinh viên'],a:2,e:'Trung bình dùng độ lớn của mọi giá trị nên bị các điểm thấp ở đuôi trái kéo xuống, còn trung vị chỉ dùng vị trí nên gần như đứng yên. Giống ví dụ thời gian ghi chép: trung vị 80%, trung bình 76%. Phân phối lệch phải thì ngược lại: trung bình thường lớn hơn trung vị. Hai số này bằng nhau chỉ khi phân phối cân đối, không phải luôn luôn.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Cùng trung tâm, khác độ phân tán',s:["Đến đây ta đã biết cách nói về trung tâm, nhưng chỉ một con số về trung tâm thì chưa đủ, và ví dụ sau cho thấy vì sao.","Hai bộ dữ liệu giả định: bộ A gồm bảy, tám, chín và bộ B gồm một, tám, mười lăm.","Cả hai có trung bình bằng trung vị bằng tám, nên chỉ nhìn trung tâm thì ta không phân biệt được chúng.","Nhưng rõ ràng B phân tán hơn: các giá trị của B cách tám tới bảy đơn vị, còn ở A chỉ cách một đơn vị.","Khoảng biến thiên, lớn nhất trừ nhỏ nhất, của A là hai và của B là mười bốn.","Ta muốn một thước đo phân tán bằng không khi mọi giá trị bằng nhau, lớn lên khi dữ liệu trải rộng, cùng đơn vị với dữ liệu, và không phụ thuộc hoàn toàn vào hai giá trị ở hai đầu như khoảng biến thiên.","Độ lệch chuẩn thỏa các tính chất đó: với A nó bằng một, với B nó bằng bảy."],
+ f:(t,A)=>{hd('Cùng trung tâm, khác phân tán');const m=v=>160+v*60;
+  [[7,8,9],[1,8,15]].forEach((S,k)=>{const y=k?450:200,c=k?col.o:col.b,q=P(t,A,1,1);ink([[150,y],[1130,y]],q,col.axis,2.5);T(k?'B':'A',110,y-20,34,c,'center',q);
+   S.forEach((v,i)=>D(m(v),y-16,12*P(t,A,1,.8,i*.2),c,.95));tri(m(8),y+34,13,col.y,P(t,A,2,1),true);T('TB = TV = 8',m(8),y+72,20,col.y,'center',P(t,A,2,1));
+   const d=P(t,A,3,1.4);S.forEach((v,i)=>{if(v!=8)ar(m(8),y-50-i*0,m(v),y-50,c,3,d)});
+   const r=P(t,A,4,1.2);ink([[m(S[0]),y-90],[m(S[0]),y-80],[m(S[2]),y-80],[m(S[2]),y-90]],r,col.g,3);T(k?'14':'2',m(8),y-108,22,col.g,'center',r);
+   const s=P(t,A,6,1.2);if(s>0){ink([[m(8),y+104],[m(8)+(k?7:1)*60,y+104]],s,col.r,6);T('s = '+(k?7:1),m(8)+(k?7:1)*60+16,y+104,24,col.r,'left',s)}});
+ }},
+{t:'Phương sai và độ lệch chuẩn',s:["Ta đã thấy B phân tán hơn A, và bây giờ cần một con số đo điều đó: độ lệch chuẩn.","Ý tưởng là đo xem các quan sát thường cách trung bình bao xa: lấy độ lệch của mỗi quan sát khỏi trung bình.","Rồi bình phương độ lệch, để âm dương không triệt tiêu nhau; mỗi độ lệch trở thành cạnh của một hình vuông, và diện tích hình vuông chính là bình phương độ lệch.","Với mười một giá trị quen thuộc, trung bình khoảng tám phẩy bốn lăm, tổng diện tích các hình vuông là khoảng hai mươi tám phẩy bảy ba; ta cũng tính nhanh được bằng tám trăm mười lăm trừ bảy trăm tám mươi sáu phẩy hai bảy.","Chia tổng này cho n trừ một, tức mười, ta được phương sai mẫu, khoảng hai phẩy tám bảy ba.","Lấy căn bậc hai, ta được độ lệch chuẩn mẫu, khoảng một phẩy sáu chín lăm: cạnh của một hình vuông trung bình.","Độ lệch chuẩn có cùng đơn vị với dữ liệu, còn phương sai có đơn vị bình phương, nên người ta hay báo độ lệch chuẩn hơn."],
+ f:(t,A)=>{hd('Độ lệch chuẩn = cạnh hình vuông trung bình');const mean=93/11,m=v=>200+(v-5)*130,q=P(t,A,0,1);
+  ink([[160,170],[1100,170]],q,col.axis,2.5);const S=[...c_X].sort((a,b)=>a-b);
+  S.forEach((v,i)=>D(m(v)+(i%2?6:-6)*(i>0&&S[i-1]==v?1:0),150-(i>0&&S[i-1]==v?20:0),8*P(t,A,0,.8,i*.08),col.b,.95));
+  tri(m(mean),198,13,col.y,P(t,A,1,1),true);
+  const d=P(t,A,1,1.4);S.forEach((v,i)=>{ar(m(mean),230+i*0,m(v),230,col.dim,2.5,d*(Math.abs(v-mean)>.2?1:0))});
+  let x=110;S.forEach((v,i)=>{const a=Math.abs(v-mean),s=a*58,pr=P(t,A,2,1.2,i*.18);RR(x,420-s*pr,s*pr,s*pr,0,i%2?col.o:col.b,.32);ink(rct(x,420-s,s,s),pr,i%2?col.o:col.b,2.5);x+=s+6});
+  ink([[100,422],[1060,422]],P(t,A,2,1),col.axis,2);
+  const a3=P(t,A,3,1);T('Σ = 28,73',210,470,30,col.y,'center',a3);const a4=P(t,A,4,1);T('÷ 10 → s² = 2,873',560,470,30,col.y,'center',a4);
+  const a5=P(t,A,5,1.4);T('√ → s = 1,695',950,470,30,col.r,'center',a5);const sd=1.695*58*a5;if(a5>0){RR(1000,420-sd,sd,sd,0,col.r,.3);ink(rct(1000,420-98,98,98),a5,col.r,3)}
+ }},
+{t:'Vì sao chia cho n − 1',s:["Có một chi tiết khiến nhiều bạn thắc mắc: vì sao khi tính phương sai mẫu ta chia cho n trừ một thay vì chia cho n?","Lý do thứ nhất: các độ lệch khỏi trung bình luôn có tổng bằng không, nên khi biết n trừ một độ lệch thì độ lệch cuối cùng bị xác định.","Với n bằng hai, hai độ lệch luôn có dạng d và âm d, nên thực chất chỉ có một con số mang thông tin về độ phân tán.","Lý do thứ hai: ta muốn đo độ phân tán quanh trung bình thật mu của tổng thể, nhưng chỉ có x ngang tính từ chính dữ liệu.","Dữ liệu luôn gần x ngang hơn hoặc bằng so với gần mu, nên tổng bình phương quanh mu bằng tổng quanh x ngang cộng n nhân bình phương khoảng cách giữa hai tâm.","Như vậy đo quanh x ngang cho kết quả hơi nhỏ; chia cho n trừ một thay cho n sẽ bù lại phần thiếu đó, và bù vừa đúng nếu xét trung bình qua nhiều mẫu.","Chứng minh vừa đúng cần khái niệm kỳ vọng nên nằm ở Tuần bảy, và khi n lớn thì chia cho n hay n trừ một gần như không khác nhau."],
+ f:(t,A)=>{hd('Vì sao n − 1?');const q=P(t,A,1,1);
+  ink([[100,300],[520,300]],q,col.axis,2.5);const xs=[260,340];D(300,300,9*q,col.y,1);xs.forEach((x,i)=>D(x+(i?20:-20)*0,300-0,12*q,i?col.o:col.b,.95));
+  ar(300,260,240,260,col.b,3.5,P(t,A,2,1));ar(300,230,380,230,col.o,3.5,P(t,A,2,1,.4));T('d',270,240,24,col.b,'center',P(t,A,2,1));T('−d',345,208,24,col.o,'center',P(t,A,2,1,.4));
+  T('2 quan sát, 1 thông tin',310,450,20,col.dim,'center',P(t,A,2,1));
+  const X2=[8.1,9.4,11.9,12.3,9.0,12.8],xb=X2.reduce((a,b)=>a+b)/6,mu=10,S1=X2.reduce((a,v)=>a+(v-mu)**2,0),S2=X2.reduce((a,v)=>a+(v-xb)**2,0),m=v=>660+(v-7)*85;
+  const p3=P(t,A,3,1);ink([[640,300],[1180,300]],p3,col.axis,2.5);X2.forEach((v,i)=>D(m(v),300-14-(i%2)*22,9*p3,col.b,.9));
+  tri(m(mu),326,13,col.g,p3,true);T('μ',m(mu),360,22,col.g,'center',p3);const r=P(t,A,4,1);tri(m(xb),326,13,col.y,r,true);T('x̄',m(xb),360,22,col.y,'center',r);
+  const b=P(t,A,4,1.5,.6),k=6;bar(760,520,70,S2*k,col.y,b);bar(860,520,70,S1*k,col.g,b);RR(860,520-S1*k,70,(S1-S2)*k*b,0,col.r,.5*b);
+  T('quanh x̄',795,545,16,col.y,'center',b);T('quanh μ',895,545,16,col.g,'center',b);T('+ n(x̄ − μ)²',1030,520-S1*k+10,19,col.r,'left',P(t,A,4,1,1.5));
+  const f=P(t,A,5,1.2);if(f>0)T('chia cho n − 1 để bù',950,150,24,col.y,'center',f);
+ }},
+{t:'Công thức: phương sai và IQR',s:["Đây là ba công thức đo độ phân tán của tuần.","Phương sai mẫu: s bình phương bằng một phần n trừ một nhân tổng bình phương độ lệch.","Độ lệch chuẩn là căn bậc hai của phương sai, nên có cùng đơn vị với dữ liệu.","Đọc thành lời: bình phương độ lệch, cộng lại, chia cho n trừ một, rồi lấy căn.","Khoảng tứ phân vị bằng Q ba trừ Q một.","Đọc thành lời: độ rộng của năm mươi phần trăm quan sát ở giữa.","Một cặp dựa trên độ lớn, một cặp dựa trên thứ tự, và bạn nên thuộc cả hai."],
+ f:(t,A)=>{hd('Công thức 5 và 6');fmc(640,190,1040,130,col.b,'s² = 1/(n−1) · Σ(xᵢ − x̄)²','phương sai mẫu',P(t,A,1,1.4),46);fmc(640,340,1040,110,col.o,'s = √s²','độ lệch chuẩn',P(t,A,2,1.4),46);fmc(640,490,1040,110,col.g,'IQR = Q₃ − Q₁','độ rộng của 50% ở giữa',P(t,A,4,1.4),46)}},
+{t:'Giờ ngủ của 217 sinh viên',s:["Hãy xem độ lệch chuẩn hoạt động thế nào trên một ví dụ: số giờ ngủ mỗi đêm của hai trăm mười bảy sinh viên.","Trong khảo sát của OpenIntro, trung bình là sáu phẩy bảy mốt giờ, phương sai bốn phẩy mười một giờ bình phương, và độ lệch chuẩn hai phẩy không ba giờ.","Hình này là mô phỏng có cùng cỡ mẫu, trung bình và độ lệch chuẩn xấp xỉ; sinh viên thường khai số giờ tròn nên các cột nhô lên ở số nguyên.","Vùng tô màu là khoảng từ trung bình trừ một độ lệch chuẩn đến trung bình cộng một độ lệch chuẩn.","Giờ bình phương là đơn vị rất khó hình dung, còn nói rằng thường lệch khoảng hai giờ so với trung bình thì dễ hiểu.","Vì vậy người ta hay báo độ lệch chuẩn hơn phương sai."],
+ f:(t,A)=>{hd('Giờ ngủ (mô phỏng, n = 217)');const by=490,m=v=>130+(v-.75)*83.3;nl(130,1130,by,1,12,1,P(t,A,0,1),null,null,16);
+  const p=P(t,A,2,2.2);c_sleep.forEach((c,i)=>{const k=i+1,h=c*5.6*sm(cl(p*1.4-i*.05));RR(m(k-.25),by-h,41,h,0,col.b,.32);ink([[m(k-.25),by],[m(k-.25),by-h],[m(k+.25),by-h],[m(k+.25),by]],1,col.b,2.5)});
+  const s=P(t,A,3,1.4);RR(m(6.71-2.03),170,m(6.71+2.03)-m(6.71-2.03),by-170,0,col.o,.17*s);dash(m(6.71),170,m(6.71),by,col.o,s);ar(m(6.71),150,m(8.74),150,col.o,3.5,s);ar(m(6.71),150,m(4.68),150,col.o,3.5,s);
+  T('x̄ = 6,71 giờ',m(6.71),120,24,col.o,'center',P(t,A,1,1));T('SD = 2,03 giờ',m(8.74)+16,150,22,col.o,'left',P(t,A,1,1,1.5));T('s² = 4,11 giờ²',900,230,22,col.dim,'left',P(t,A,1,1,3));
+ }},
+{t:'Tứ phân vị và tóm tắt năm số',s:["Có một cách thứ hai để đo độ phân tán, dựa vào thứ tự giống như trung vị: tứ phân vị.","Tứ phân vị thứ nhất có khoảng hai mươi lăm phần trăm dữ liệu nằm dưới nó; trung vị là năm mươi phần trăm; tứ phân vị thứ ba là bảy mươi lăm phần trăm.","Khoảng tứ phân vị là hiệu của tứ phân vị thứ ba và thứ nhất, tức độ rộng của năm mươi phần trăm quan sát ở giữa.","Tóm tắt năm số gồm giá trị nhỏ nhất, tứ phân vị thứ nhất, trung vị, tứ phân vị thứ ba và giá trị lớn nhất.","Với khối lượng chim cánh cụt, năm số là hai nghìn bảy trăm, ba nghìn năm trăm năm mươi, bốn nghìn không trăm năm mươi, bốn nghìn bảy trăm bảy mươi lăm và sáu nghìn ba trăm gam; các chấm ở đây chỉ để minh họa mật độ trong từng phần tư.","Khoảng tứ phân vị bằng một nghìn hai trăm hai mươi lăm gam.","Hai cặp thường đi cùng nhau là trung bình với độ lệch chuẩn, và trung vị với khoảng tứ phân vị; đó là thói quen hợp lý chứ không phải luật bắt buộc."],
+ f:(t,A)=>{hd('Tóm tắt năm số: khối lượng chim (g)');const m=v=>130+(v-2500)/4000*1000,y=300,K=[2700,3550,4050,4775,6300],CL=[col.b,col.g,col.o,col.p];
+  nl(130,1130,y+60,2500,6500,500,P(t,A,0,1),null,v=>c_th(v),15);
+  for(let q=0;q<4;q++)for(let i=0;i<16;i++){const v=K[q]+(i+.5)/16*(K[q+1]-K[q]);D(m(v),y-6-(i%3)*14,5.5*P(t,A,1,.6,q*.5+i*.03),CL[q],.9)}
+  K.forEach((v,i)=>{const p=P(t,A,i<1?3:i>3?3:1,1,i*.3);ink([[m(v),y-70],[m(v),y+40]],P(t,A,3,1,i*.25),i==2?col.y:col.dim,i==2?4:2.5);T(c_th(v),m(v),y+110+(i%2)*0,17,i==2?col.y:col.dim,'center',P(t,A,4,1,i*.2))});
+  T('25%',(m(K[0])+m(K[1]))/2,y-110,22,CL[0],'center',P(t,A,1,1));T('25%',(m(K[1])+m(K[2]))/2,y-110,22,CL[1],'center',P(t,A,1,1,.3));T('25%',(m(K[2])+m(K[3]))/2,y-110,22,CL[2],'center',P(t,A,1,1,.6));T('25%',(m(K[3])+m(K[4]))/2,y-110,22,CL[3],'center',P(t,A,1,1,.9));
+  const b=P(t,A,2,1.4);if(b>0){ink([[m(K[1]),y-150],[m(K[1]),y-140],[m(K[3]),y-140],[m(K[3]),y-150]],b,col.y,4);T('IQR = 1.225 g',m(4162),y-175,24,col.y,'center',P(t,A,5,1))}
+ }},
+{t:'Quy ước tính tứ phân vị',s:["Một điều thường gây bối rối là tứ phân vị tính tay có thể khác kết quả của máy tính.","Lý do là có nhiều quy ước tính tứ phân vị, và với n nhỏ chúng cho kết quả khác nhau; hãy xem mười một giá trị đã sắp xếp.","Cách nội suy tuyến tính, mặc định của numpy, pandas và Excel, đặt tứ phân vị thứ nhất ở vị trí ba phẩy năm và thứ ba ở vị trí tám phẩy năm.","Vị trí ba phẩy năm nằm giữa hai giá trị đều bằng bảy nên tứ phân vị thứ nhất bằng bảy, còn vị trí tám phẩy năm nằm giữa chín và mười nên tứ phân vị thứ ba bằng chín phẩy năm; khoảng tứ phân vị là hai phẩy năm.","Cách thứ hai, hay dạy khi tính tay, là chia dãy làm hai nửa, bỏ số ở giữa, rồi lấy trung vị của mỗi nửa: được bảy và mười, nên khoảng tứ phân vị là ba.","Hai cách đều đúng theo quy ước của chúng, nên khi làm bài tay hãy ghi rõ dùng cách nào.","Ngưỡng ngoại lai cũng đổi theo quy ước, nên một điểm sát ngưỡng có thể là ngoại lai theo cách này mà không phải theo cách kia."],
+ f:(t,A)=>{hd('Hai quy ước tứ phân vị');const S=[6,7,7,7,8,8,9,9,10,11,11],x=i=>150+i*90,y=300;
+  S.forEach((v,i)=>{const p=P(t,A,1,.7,i*.1);ink(cir(x(i),y,26,22),p,col.b,3);D(x(i),y,26*p,col.b,.18);T(String(v),x(i),y,22,col.fg,'center',p)});
+  const a=P(t,A,2,1.2);[[2.5,'Q1',7],[7.5,'Q3',9.5]].forEach(([i,l,v],k)=>{const xx=x(i)+45;ink([[xx,y+40],[xx,y+95]],a,col.o,4);T(l,xx,y+120,20,col.o,'center',a);T('= '+fmt(v,v%1?1:0),xx,y+148,24,col.o,'center',P(t,A,3,1,k*.8))});
+  T('nội suy: IQR = 2,5',640,y+195,28,col.o,'center',P(t,A,3,1,1.6));
+  const b=P(t,A,4,1.4);ink([[x(0)-30,y-50],[x(0)-30,y-62],[x(4)+30,y-62],[x(4)+30,y-50]],b,col.g,3.5);ink([[x(6)-30,y-50],[x(6)-30,y-62],[x(10)+30,y-62],[x(10)+30,y-50]],b,col.g,3.5);
+  ink(cir(x(2),y,36,24),b,col.g,4);ink(cir(x(8),y,36,24),b,col.g,4);ink(cir(x(5),y,36,24),b,col.dim,3);cross(x(5),y,16,P(t,A,4,1,.8),col.dim);
+  T('Q1 = 7',x(2),y-100,24,col.g,'center',P(t,A,4,1,.6));T('Q3 = 10',x(8),y-100,24,col.g,'center',P(t,A,4,1,.9));T('chia đôi: IQR = 3',640,y-150,28,col.g,'center',P(t,A,4,1,1.3));
+  if(P(t,A,6,1)>0)T('≠',640,y+30,40,col.r,'center',P(t,A,6,1)*0)
+ }},
+{t:'Biểu đồ hộp',s:["Biểu đồ hộp vẽ tóm tắt năm số thành hình, và ta xem nó qua số giờ tự học mỗi tuần của một trăm chín mươi ba sinh viên.","Bên trái là từng quan sát; các chấm ở đây được dựng minh họa sao cho khớp các mốc của sách.","Hộp đi từ tứ phân vị thứ nhất bằng mười đến tứ phân vị thứ ba bằng hai mươi, và vạch trong hộp là trung vị bằng mười lăm.","Hai râu vươn ra hai phía, nhưng đầu râu không nhất thiết là giá trị nhỏ nhất và lớn nhất.","Với quy ước một phẩy năm lần khoảng tứ phân vị, ngưỡng trên bằng hai mươi cộng mười lăm, tức ba mươi lăm; râu trên vươn tới quan sát xa nhất còn nằm trong ngưỡng này.","Các quan sát ngoài ngưỡng, ba mươi sáu, bốn mươi, bốn mươi lăm, bốn mươi chín, sáu mươi và sáu mươi chín, được vẽ riêng thành chấm và gọi là ngoại lai tiềm năng.","Ngưỡng dưới là âm năm, nên râu dưới đi tới giá trị nhỏ nhất; vì vậy râu trên dừng ở ba mươi lăm chứ không phải ở sáu mươi chín."],
+ f:(t,A)=>{hd('Hình 3.2: cấu tạo biểu đồ hộp');const yv=v=>530-v*6.2,q=P(t,A,1,1.4);
+  ink([[150,530],[150,yv(70)]],q,col.axis,2.5);[0,10,20,30,40,50,60,70].forEach(v=>T(String(v),138,yv(v),15,col.dim,'right',q));
+  c_study.forEach(([v,j],i)=>D(300+j*60,yv(v),3.6*P(t,A,1,.6,i*.004),i>=187&&P(t,A,5,1)>0?col.y:col.b,.55+(i>=187?.4*P(t,A,5,1):0)));
+  const bx=720,bw=130;const b=P(t,A,2,1.4);RR(bx,yv(20),bw,yv(10)-yv(20),0,col.b,.25*b);ink(rct(bx,yv(20),bw,yv(10)-yv(20)),b,col.b,3.5);ink([[bx,yv(15)],[bx+bw,yv(15)]],b,col.fg,5);
+  T('Q3 = 20',bx+bw+14,yv(20),19,col.dim,'left',b);T('trung vị = 15',bx+bw+14,yv(15),19,col.fg,'left',b);T('Q1 = 10',bx+bw+14,yv(10),19,col.dim,'left',b);
+  const w=P(t,A,3,1.2);ink([[bx+bw/2,yv(10)],[bx+bw/2,yv(2)]],w,col.b,3);ink([[bx+55,yv(2)],[bx+75,yv(2)]],w,col.b,3);
+  const u=P(t,A,4,1.4);dash(bx-60,yv(35),bx+bw+60,yv(35),col.o,u);ink([[bx+bw/2,yv(20)],[bx+bw/2,yv(35)]],u,col.b,3);ink([[bx+55,yv(35)],[bx+75,yv(35)]],u,col.b,3);T('ngưỡng 35',bx-70,yv(35),19,col.o,'right',u);
+  [36,40,45,49,60,69].forEach((v,i)=>{const o=P(t,A,5,.8,i*.2);D(bx+bw/2,yv(v),6*o,col.y,1);ink(cir(bx+bw/2,yv(v),11,16),o,col.y,2.5)});T('ngoại lai tiềm năng',bx+bw/2+40,yv(60),19,col.y,'left',P(t,A,5,1));
+  if(P(t,A,6,1)>0){ar(bx+bw/2+120,yv(69),bx+bw/2+120,yv(35)-4,col.r,3,P(t,A,6,1));T('không phải 69',bx+bw/2+135,yv(52),18,col.r,'left',P(t,A,6,1))}
+ }},
+{t:'Công thức: ngưỡng ngoại lai',s:["Biểu đồ hộp dùng hai ngưỡng để đánh dấu ngoại lai tiềm năng.","Ngưỡng dưới bằng Q một trừ một phẩy năm nhân khoảng tứ phân vị.","Ngưỡng trên bằng Q ba cộng một phẩy năm nhân khoảng tứ phân vị.","Đọc thành lời: quan sát nằm ngoài hai ngưỡng này được vẽ riêng thành chấm.","Râu dừng ở quan sát xa nhất còn nằm trong ngưỡng, không nhất thiết là giá trị nhỏ nhất hay lớn nhất.","Với giờ tự học, Q một bằng mười, Q ba bằng hai mươi, nên hai ngưỡng là âm năm và ba mươi lăm."],
+ f:(t,A)=>{hd('Công thức 7');fmc(640,210,1040,130,col.o,'Q₁ − 1,5 · IQR','ngưỡng dưới',P(t,A,1,1.4),54);fmc(640,370,1040,130,col.o,'Q₃ + 1,5 · IQR','ngưỡng trên',P(t,A,2,1.4),54);T('10 − 15 = −5     20 + 15 = 35',640,500,32,col.y,'center',P(t,A,5,1.4))}},
+{t:'Biểu đồ hộp che mất gì',s:["Biểu đồ hộp rất tiện, nhưng ta hãy hỏi nó che mất điều gì.","Nhìn hộp, ta chỉ ra ngay trung vị là vạch trong hộp, và hộp từ tứ phân vị thứ nhất đến thứ ba chứa năm mươi phần trăm quan sát ở giữa.","Nhờ vậy ta so nhanh trung tâm và độ phân tán giữa nhiều nhóm một cách gọn gàng.","Nhưng hộp nén dữ liệu rất mạnh: nó không cho thấy số đỉnh, khoảng trống, các cụm hay chi tiết ở đuôi.","Đặt cạnh histogram của cùng dữ liệu, ta thấy các số giờ tròn như mười, mười lăm, hai mươi và ba mươi được khai rất nhiều, và có một khoảng trống giữa năm mươi và sáu mươi giờ; hình này là dựng minh họa.","Vì vậy hãy xem thêm histogram hoặc dot plot: tóm tắt bằng số cộng với đồ thị thường mạnh hơn từng thứ đứng riêng."],
+ f:(t,A)=>{hd('Hộp so với histogram');const m=v=>130+v*14.3,y=190;nl(130,1130,520,0,70,10,P(t,A,0,1),null,null,15);
+  const b=P(t,A,1,1.4);RR(m(10),y-26,m(20)-m(10),52,0,col.b,.28*b);ink(rct(m(10),y-26,m(20)-m(10),52),b,col.b,3.5);ink([[m(15),y-26],[m(15),y+26]],b,col.fg,5);ink([[m(2),y],[m(10),y]],b,col.b,3);ink([[m(20),y],[m(35),y]],b,col.b,3);
+  [36,40,45,49,60,69].forEach(v=>D(m(v),y,6*b,col.y,1));
+  const h=P(t,A,4,2.2);c_hc.forEach((c,i)=>{const hh=c*9*sm(cl(h*1.4-i*.02));if(hh>0){RR(m(i*2.5),520-hh,m(2.5)-m(0),hh,0,col.b,.3);ink([[m(i*2.5),520],[m(i*2.5),520-hh],[m((i+1)*2.5),520-hh],[m((i+1)*2.5),520]],1,col.b,2)}});
+  const e=P(t,A,4,1.2,1.5);if(e>0){[10,15,20,30].forEach(v=>ink(cir(m(v+1.25),520-(c_hc[v/2.5]||0)*9-22,14,16),e,col.y,3));T('số tròn',m(34),330,22,col.y,'center',e);ink([[m(50),420],[m(60),420]],e,col.r,4);T('khoảng trống',m(55),390,20,col.r,'center',e)}
+  T('hộp',90,y,20,col.dim,'center',b);
+ }},
+{t:'Hai bộ cùng hộp',s:["Ta kết thúc phần này bằng một câu hỏi: hai phân phối có thể có cùng trung vị và cùng khoảng tứ phân vị nhưng hình dạng rất khác nhau không?","Đây là hai bộ dữ liệu mô phỏng: bộ một có một đỉnh, bộ hai có hai cụm tách rời, đã được dịch và co giãn để có đúng cùng trung vị và khoảng tứ phân vị.","Hãy đoán biểu đồ hộp của chúng trước khi nhìn.","Hai hộp có cùng vạch giữa và cùng chiều cao; chỉ râu và vài chấm ngoài là khác một chút.","Nhìn riêng biểu đồ hộp, không ai đoán được hai bộ khác nhau đến mức nào.","Histogram thì cho thấy bộ hai gồm hai cụm, và gần như không có quan sát nào ở đúng vị trí trung vị.","Nếu đây là dữ liệu thật, hai cụm thường là dấu hiệu của hai nhóm khác nhau bị trộn lẫn."],
+ f:(t,A)=>{hd('Cùng trung vị, cùng IQR');const m=v=>130+(v-20)*16.67,by=370;nl(130,1130,by,20,80,10,P(t,A,1,1),null,null,15);
+  const p1=P(t,A,5,2),p2=P(t,A,5,2,.5);const f1=x=>gs(x,50,10),f2=x=>.5*gs(x,43.25,1.7)+.5*gs(x,56.75,1.7);
+  const c1=curve(f1,20,80,100,m,y=>by-y*2600),c2=curve(f2,20,80,160,m,y=>by-Math.min(y*1000,230));
+  c_poly([[m(20),by],...c1,[m(80),by]],col.b,.22*p1);ink(c1,p1,col.b,3.5);c_poly([[m(20),by],...c2,[m(80),by]],col.o,.22*p2);ink(c2,p2,col.o,3.5);
+  const bx=P(t,A,3,1.4);[[430,col.b,23,77],[490,col.o,39.5,60.5]].forEach(([y,c,lo,hi],i)=>{ink([[m(lo),y],[m(43.26),y]],bx,c,3);ink([[m(56.74),y],[m(hi),y]],bx,c,3);RR(m(43.26),y-22,m(56.74)-m(43.26),44,0,c,.28*bx);ink(rct(m(43.26),y-22,m(56.74)-m(43.26),44),bx,c,3.5);ink([[m(50),y-22],[m(50),y+22]],bx,col.fg,5);T(i?'bộ 2':'bộ 1',100,y,20,c,'center',bx)});
+  if(P(t,A,3,1)>0)dash(m(50),130,m(50),460,col.y,P(t,A,3,1)*.7);
+  const q=P(t,A,2,1);if(q>0&&P(t,A,3,1)<.5)T('?',640,200,90,col.y,'center',q);
+  const z=P(t,A,5,1.2);if(z>0){ink(cir(m(50),by-30,26,22),z,col.r,3.5);T('trống',m(50)+50,by-70,19,col.r,'center',z)}
+  T('một đỉnh',m(66),170,22,col.b,'center',P(t,A,5,1));T('hai cụm',m(33),210,22,col.o,'center',P(t,A,5,1,.5));
+ }},
+{t:'Kiểm tra 3: đọc biểu đồ hộp',d:4,qz:{q:'Số giờ tự học của 193 sinh viên có Q1 = 10, Q3 = 20 (IQR = 10) và giá trị lớn nhất là 69. Với quy ước râu 1,5·IQR, đầu râu trên của biểu đồ hộp dừng ở đâu?',o:['Ở quan sát lớn nhất không vượt quá Q3 + 1,5·IQR = 35 (ở đây đúng 35)','Ở giá trị lớn nhất, 69','Ở Q3 = 20, vì râu chỉ là phần nối với hộp','Ở trung bình của các quan sát lớn hơn Q3'],a:0,e:'Râu trên vươn tới quan sát xa nhất còn nằm trong ngưỡng Q3 + 1,5·IQR = 20 + 15 = 35. Các quan sát lớn hơn 35 (36, 40, 45, 49, 60, 69) được vẽ riêng thành chấm, nên đầu râu không phải giá trị lớn nhất. Râu cũng không dừng ngay ở Q3, và không dùng trung bình nào cả.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Một giá trị cực đoan làm gì',s:["Bây giờ ta đặt câu hỏi: nếu chỉ một quan sát thay đổi, các tóm tắt phản ứng ra sao?","Hãy xem thu nhập năm của năm mươi người vay trong bộ loan năm mươi; các chấm ở đây là dựng minh họa quanh các con số thật của sách.","Ban đầu thu nhập cao nhất là ba trăm hai mươi lăm nghìn đô la, trung bình khoảng tám mươi sáu phẩy hai và trung vị khoảng bảy mươi bốn.","Bây giờ ta thay đúng giá trị lớn nhất bằng mười nghìn nghìn đô la, tức mười triệu; chấm ấy bay ra rất xa, khỏi cả khung hình.","Trung bình nhảy lên khoảng hai trăm bảy mươi chín phẩy bảy, gấp hơn ba lần, vì một người đã kéo cả tổng lên.","Độ lệch chuẩn tăng khoảng hai mươi bốn lần, còn trung vị và khoảng tứ phân vị thì không nhúc nhích, vì chúng chỉ phụ thuộc thứ tự.","Tính chất này gọi là tính vững, robust trong tiếng Anh: trung vị và khoảng tứ phân vị vững, trung bình và độ lệch chuẩn thì không."],
+ f:(t,A)=>{hd('Thay người cao nhất bằng 10.000');const m=v=>130+v*3,by=360;nl(130,1130,by+60,0,330,50,P(t,A,0,1),null,null,15);
+  const sw=P(t,A,3,1.5);c_inc.forEach(([v,j],i)=>D(m(v),by-20-j*130,5*P(t,A,1,.6,i*.02),col.b,.7));
+  const top=mx(m(325),1230,sw);D(top,by-80,8*P(t,A,1,.6,1),sw>0?col.r:col.y,1);if(sw>.1)T('10.000 →',1100,by-110,22,col.r,'center',sw);
+  const mean=mx(86.2,279.7,sw);tri(m(74),by+36,13,col.g,P(t,A,2,1),true);T('trung vị 74',m(74),by+0-170,20,col.g,'center',P(t,A,2,1));dash(m(74),by-165,m(74),by+30,col.g,P(t,A,2,1));
+  tri(m(mean),by+36,13,col.r,P(t,A,2,1),true);dash(m(mean),by-130,m(mean),by+30,col.r,P(t,A,2,1)*.8);T('TB = '+fmt(mean,1),m(mean)+(sw>.5?-100:80),by-140,20,col.r,'center',P(t,A,2,1));
+  if(P(t,A,5,1)>0){const q=P(t,A,5,1);T('TB × 3  ·  SD × 24',640,95,30,col.r,'center',q);T('trung vị, IQR: giữ nguyên',640,135,28,col.g,'center',P(t,A,5,1,.8))}
+ }},
+{t:'Chọn tóm tắt theo mục đích',s:["Vậy ta nên chọn tóm tắt nào? Có một quy tắc kinh nghiệm, nhưng mục đích mới là thứ quyết định.","Nếu phân phối gần đối xứng và không có giá trị cực đoan chi phối, trung bình và độ lệch chuẩn thường dễ hiểu và đủ dùng.","Nếu phân phối lệch mạnh hoặc có giá trị cực đoan, trung vị và khoảng tứ phân vị thường mô tả người điển hình trung thực hơn.","Nhưng nếu bạn cần tổng trên toàn bộ đơn vị, như tổng doanh thu hay tổng thời gian chờ, thì trung bình chính là đại lượng cần, dù dữ liệu lệch.","Vì tổng bằng n nhân trung bình, nên trung bình giữ lại thông tin về tổng, còn trung vị thì không.","Còn nếu bạn muốn mô tả một người điển hình, trung vị thường hợp hơn.","Tóm lại: đừng hỏi tóm tắt nào tốt hơn, hãy hỏi mình định trả lời câu hỏi gì."],
+ f:(t,A)=>{hd('Mục đích quyết định');const cx=[250,640,1030],c=[col.b,col.o,col.g],y=330;
+  [0,1,2].forEach(i=>{const p=P(t,A,i+1+(i==2?1:0),1.2);ink(rct(cx[i]-150,150,300,300),p,c[i],3.5);RR(cx[i]-150,150,300,300,0,c[i],.08*p)});
+  let p=P(t,A,1,1.2);const gx=u=>cx[0]-100+u*200;ink(curve(x=>gs(x,0,1),-2.4,2.4,60,gx.bind(0)&&(x=>cx[0]+x*40),yy=>y+60-yy*220),p,col.b,3.5);T('x̄, s',cx[0],190,34,col.b,'center',p);
+  p=P(t,A,2,1.2);ink(curve(x=>gs(x,0,1)*0+Math.exp(-x)*.9*(x>0?1:0)+(x<=0?0:0),0,3.3,60,x=>cx[1]-130+x*80,yy=>y+60-yy*220),p,col.o,3.5);const dd=[.2,.35,.5,.8,1.2,2.4];dd.forEach((v,i)=>D(cx[1]-130+v*80,y+80,5*p,col.o,.8));T('trung vị, IQR',cx[1],190,28,col.o,'center',p);
+  p=P(t,A,3,1.2);[0,1,2,3,4].forEach(i=>{const hh=[40,60,50,90,70][i]*p;RR(cx[2]-110+i*45,y+80-hh,36,hh,2,col.g,.4);ink(rct(cx[2]-110+i*45,y+80-hh,36,hh),1,col.g,2.5)});T('tổng = n · x̄',cx[2],190,28,col.g,'center',p);
+  const q=P(t,A,5,1);if(q>0){T('"người điển hình"',cx[1],490,22,col.o,'center',q)}
+  const q4=P(t,A,3,1);if(q4>0)T('"tổng"',cx[2],490,22,col.g,'center',q4);T('đối xứng',cx[0],490,22,col.b,'center',P(t,A,1,1));
+ }},
+{t:'Khi một con số đúng nhưng gây hiểu nhầm',s:["Hãy xem một bài thử thách: khi nào một con số đúng mà vẫn khiến người đọc hiểu sai.","Quay lại mười một giá trị quen thuộc, nhưng thay giá trị sáu bằng âm hai trăm, chẳng hạn do một lỗi nhập liệu.","Trung bình từ tám phẩy bốn lăm rơi xuống âm mười phẩy hai bảy, độ lệch chuẩn từ một phẩy bảy lên sáu mươi hai phẩy chín, còn trung vị vẫn bằng tám và khoảng tứ phân vị vẫn bằng hai phẩy năm.","Một báo cáo chỉ ghi trung bình bằng âm mười phẩy hai bảy đã che đi sự thật rằng mười trên mười một quan sát vẫn nằm trong khoảng từ bảy đến mười một.","Câu nói trung bình âm chứng tỏ phần lớn dữ liệu là số âm là sai: chỉ có một giá trị âm, nhưng độ lớn của nó đủ kéo tổng xuống dưới không.","Cặp tóm tắt tốt hơn là trung vị và khoảng tứ phân vị, đi kèm một dot plot hoặc biểu đồ hộp để điểm âm hai trăm hiện ra và ai đó kiểm tra xem nó có phải lỗi nhập không."],
+ f:(t,A)=>{hd('Thay 6 bằng −200');const m=v=>1130-(20-v)*(1000/220),y=330;nl(130,1130,y+70,-200,20,20,P(t,A,0,1),null,v=>c_neg(v),15);
+  const S=c_stack(c_X.map(v=>v));const sw=P(t,A,1,1.4);
+  S.forEach(([v,k],i)=>{const isE=v==6;const xv=isE?mx(6,-200,sw):v;D(m(xv),y-18-k*20,9*P(t,A,0,.8,i*.1),isE&&sw>.1?col.r:col.b,.95)});
+  const a=P(t,A,2,1.2);tri(m(-10.27),y+36,14,col.r,a,true);T('TB = −10,27',m(-10.27)-20,y-170,22,col.r,'right',a);dash(m(-10.27),y-150,m(-10.27),y+30,col.r,a*.8);
+  tri(m(8),y+36,14,col.g,a,true);T('trung vị = 8',m(8)+10,y+125,22,col.g,'right',a);dash(m(8),y-100,m(8),y+30,col.g,a*.8);
+  const q=P(t,A,3,1.2);if(q>0){ink([[m(7),y-120],[m(7),y-110],[m(11),y-110],[m(11),y-120]],q,col.g,0);RR(m(7)-3,y-95,m(11)-m(7)+6,95,6,col.g,.0);T('10 trên 11',m(9),y-215,22,col.g,'center',q);ar(m(9),y-200,m(9),y-110,col.g,3,q)}
+  if(P(t,A,4,1)>0){T('chỉ 1 số âm',m(-200)+50,y-90,22,col.r,'left',P(t,A,4,1))}
+ }},
+{t:'Chọn mẫu số trong bảng lỗi',s:["Bài tiếp theo kiểm tra thói quen chọn mẫu số của Phần một, trên một đợt kiểm thử thiết bị giả định.","Có hai loại thiết bị: A với một trăm thiết bị, gồm bảy mươi hai không lỗi, mười tám lỗi tạm thời và mười lỗi nghiêm trọng; B với hai trăm thiết bị, gồm một trăm năm mươi, ba mươi và hai mươi.","Câu một: trong số thiết bị A, bao nhiêu phần gặp lỗi nghiêm trọng? Mẫu số là một trăm, nên đáp án là mười trên một trăm, tức mười phần trăm.","Câu hai: trong số mọi lỗi nghiêm trọng, bao nhiêu phần thuộc loại A? Mẫu số bây giờ là ba mươi, nên là mười trên ba mươi, khoảng ba mươi ba phẩy ba phần trăm.","Câu ba: trong toàn bộ ba trăm thiết bị, bao nhiêu phần vừa là A vừa lỗi nghiêm trọng? Mẫu số là ba trăm, đáp án là mười trên ba trăm, khoảng ba phẩy ba phần trăm.","Một kỹ sư nói B nguy hiểm gấp đôi A vì có hai mươi lỗi nghiêm trọng so với mười; nhưng B có số thiết bị gấp đôi.","Tính trong từng loại, tỉ lệ lỗi nghiêm trọng của A là mười phần trăm và của B cũng là mười phần trăm, nên bảng này không ủng hộ nhận định đó."],
+ f:(t,A)=>{hd('Bảng lỗi (giả định)');const x0=300,y0=170,cw=170,rh=60,H=['Không lỗi','Tạm thời','Nghiêm trọng','Tổng'],R=['A','B','Tổng'],V=[[72,18,10,100],[150,30,20,200],[222,48,30,300]];
+  const p=P(t,A,1,1.4);H.forEach((h,j)=>T(h,x0+j*cw+cw/2,y0-24,19,col.dim,'center',p));R.forEach((r,i)=>T(r,x0-40,y0+i*rh+rh/2,24,col.y,'center',p));
+  ink(rct(x0,y0,cw*4,rh*3),p,col.axis,2.5);[1,2].forEach(i=>ink([[x0,y0+i*rh],[x0+cw*4,y0+i*rh]],p,col.axis,1.8));[1,2,3].forEach(j=>ink([[x0+j*cw,y0],[x0+j*cw,y0+rh*3]],p,col.axis,1.8));
+  V.forEach((r,i)=>r.forEach((v,j)=>cell(v,x0+j*cw+cw/2,y0+i*rh+rh/2,26,col.fg,P(t,A,1,1,.3+i*.1+j*.05))));
+  const hl=(i,j,w,h,c,s)=>{const q=P(t,A,s,1);if(q>0){RR(x0+j*cw+4,y0+i*rh+4,w*cw-8,h*rh-8,6,c,.25*q);ink(rct(x0+j*cw+4,y0+i*rh+4,w*cw-8,h*rh-8),q,c,4)}};
+  hl(0,2,1,1,col.o,2);hl(0,3,1,1,col.o,2);T('10 / 100 = 10%',x0+cw*4+30-110,y0+rh*3+60,26,col.o,'left',P(t,A,2,1)*(P(t,A,3,1)>0?0:1));
+  hl(2,2,1,1,col.g,3);hl(0,2,1,1,col.g,3);if(P(t,A,3,1)>0)T('10 / 30 ≈ 33,3%',640,y0+rh*3+60,26,col.g,'center',P(t,A,3,1)*(P(t,A,4,1)>0?0:1));
+  hl(2,3,1,1,col.b,4);hl(0,2,1,1,col.b,4);if(P(t,A,4,1)>0)T('10 / 300 ≈ 3,3%',640,y0+rh*3+60,26,col.b,'center',P(t,A,4,1)*(P(t,A,5,1)>0?0:1));
+  const q=P(t,A,5,1.4);if(q>0){bar(420,520,100,0.9*0+(10/100)*900*q,col.o,1);bar(620,520,100,(20/200)*900*q,col.r,1);bar(820,520,100,0,col.b,0);T('A: 10%',470,545,20,col.o,'center',q);T('B: 10%',670,545,20,col.r,'center',q)}
+ }},
+{t:'Chứng minh hoặc bác bỏ',s:["Bài này yêu cầu bác bỏ một mệnh đề nghe rất hợp lý: nếu trung bình bằng trung vị thì phân phối phải đối xứng.","Để bác bỏ, ta chỉ cần một phản ví dụ, và nó phải kiểm tra được bằng số.","Hãy lấy năm giá trị âm bốn, âm một, không, hai và ba.","Tổng bằng không nên trung bình bằng không, và giá trị đứng giữa cũng là không, nên trung bình bằng trung vị.","Nhưng quanh số không, phía âm có âm bốn và âm một, phía dương có hai và ba; âm bốn không có đối tác dương bốn.","Nếu lật dữ liệu qua số không, ta được bốn, một, không, âm hai và âm ba, một dãy khác hẳn, nên dữ liệu không đối xứng.","Bài học là trung bình bằng trung vị là điều kiện cần, chưa phải điều kiện đủ để kết luận hình dạng."],
+ f:(t,A)=>{hd('Phản ví dụ: TB = TV nhưng không đối xứng');const m=v=>640+v*110,y=300,S=[-4,-1,0,2,3];nl(160,1120,y+60,-5,5,1,P(t,A,2,1),null,v=>c_neg(v),18);
+  S.forEach((v,i)=>{D(m(v),y-10,14*P(t,A,2,.8,i*.15),col.b,.95);T(c_neg(v),m(v),y-60,22,col.fg,'center',P(t,A,2,1,i*.15))});
+  const a=P(t,A,3,1.2);tri(m(0),y+36,14,col.y,a,true);T('TB = TV = 0',m(0),y+130,26,col.y,'center',a);
+  const e=P(t,A,4,1.4);dash(m(0),y-120,m(0),y+30,col.dim,e);[[-4,4],[-1,1]].forEach(([u,v],i)=>{ar(m(u),y-95,m(-u),y-95,col.dim,2.5,e);});
+  const q=P(t,A,4,1,.8);if(q>0){ink(cir(m(4),y-10,14,18),q,col.r,3.5);T('thiếu +4',m(4),y-60,20,col.r,'center',q);T('có +1',m(1),y-100,0.1,col.dim,'center',0)}
+  const f=P(t,A,5,1.4);if(f>0){S.forEach((v,i)=>{D(m(-v),y+210,10*f,col.o,.9)});ink([[m(-5),y+210],[m(5),y+210]],f,col.axis,2);T('lật qua 0',m(-4.6),y+180,18,col.o,'left',f)}
+ }},
+{t:'Cùng trung bình và độ lệch chuẩn',s:["Bài tiếp theo bác bỏ mệnh đề: hai bộ dữ liệu có cùng trung bình và cùng độ lệch chuẩn thì về cơ bản giống nhau.","Ta cần hai bộ cùng số quan sát, cùng trung bình, cùng độ lệch chuẩn mẫu, nhưng phân bố khác rõ, và không được chỉ đổi thứ tự.","Bộ A gồm âm một ba lần và một ba lần, tức chỉ có hai giá trị, đối xứng.","Bộ B gồm âm hai, ba số không, và hai số một: dồn ba quan sát vào không và có đuôi trái tới âm hai.","Cả hai bộ đều có trung bình bằng không và tổng bình phương độ lệch bằng sáu.","Nên độ lệch chuẩn đều bằng căn của sáu phần năm, khoảng một phẩy không chín năm.","Trung bình và độ lệch chuẩn không xác định được hình dạng, chúng làm mất thông tin về số đỉnh, độ lệch và từng giá trị cụ thể."],
+ f:(t,A)=>{hd('Cùng x̄ = 0, cùng s = 1,095');const m=v=>640+v*120;[['A',[-1,-1,-1,1,1,1],col.b,230],['B',[-2,0,0,0,1,1],col.o,440]].forEach(([n,S,c,y],k)=>{const p=P(t,A,2+k,1);nl(180,1100,y,-3,3,1,p,null,v=>c_neg(v),17);T('bộ '+n,110,y-60,26,c,'center',p);
+   c_stack(S).forEach(([v,j],i)=>D(m(v),y-20-j*30,13*P(t,A,2+k,.8,i*.12),c,.95));
+   const a=P(t,A,4,1);tri(m(0),y+34,12,col.y,a,true)});
+  const q=P(t,A,5,1);if(q>0){T('Σ(x − x̄)² = 6  →  s ≈ 1,095',640,535,28,col.y,'center',q)}
+  const r=P(t,A,6,1);if(r>0)T('≠ hình dạng',1060,330,28,col.r,'center',r)
+ }},
+{t:'Đổi thang đo thì tóm tắt đổi thế nào',s:["Câu hỏi thử thách tiếp theo: nếu đổi thang đo, các tóm tắt thay đổi thế nào?","Cho dữ liệu x và y bằng a nhân x cộng b, chẳng hạn đổi độ C sang độ F với a bằng một phẩy tám và b bằng ba mươi hai.","Trước hết là trung bình: lấy tổng của a x i cộng b rồi chia cho n, ta được a nhân x ngang cộng b.","Tiếp theo là độ lệch: y i trừ y ngang bằng a nhân x i trừ x ngang, số b triệt tiêu, vì dịch cả dữ liệu không làm các điểm xa nhau hơn.","Bình phương độ lệch được a bình phương, nên phương sai nhân a bình phương và độ lệch chuẩn nhân giá trị tuyệt đối của a.","Trung vị biến đổi giống trung bình: nhân a rồi cộng b.","Còn độ phân tán thì chỉ nhân giá trị tuyệt đối của a, không bị ảnh hưởng bởi b."],
+ f:(t,A)=>{hd('Y = aX + b   (a = 1,8; b = 32)');const mx_=v=>130+v*16,y1=190,y2=430;nl(130,1130,y1+50,0,60,10,P(t,A,1,1),null,null,15);T('X',90,y1-6,28,col.b,'center',P(t,A,1,1));nl(130,1130,y2+50,0,60,10,P(t,A,1,1),null,null,15);T('Y',90,y2-6,28,col.o,'center',P(t,A,1,1));
+  const sw=P(t,A,2,1.6);c_stack(c_X).forEach(([v,k],i)=>{const xv=v,yv=1.8*v+32;D(mx_(xv),y1-18-k*16,8*P(t,A,1,.8,i*.1),col.b,.9);const q=sm(cl(sw*1.3-i*.03));const ax=mx_(mx(xv,yv,q));D(ax,mx(y1-18-k*16,y2-18-k*16,q),8*q,col.o,.9*q)});
+  const a=P(t,A,2,1.4);const mb=8.4545;tri(mx_(mb),y1+80,12,col.b,P(t,A,2,1),true);tri(mx_(1.8*mb+32),y2+80,12,col.o,a,true);
+  if(a>0){T('ȳ = a·x̄ + b',330,y2-20,24,col.o,'center',a)}
+  const d=P(t,A,3,1.2);if(d>0){ar(mx_(mb),y1+130,mx_(11),y1+130,col.b,3,d);T('x − x̄',mx_(9.7),y1+160,18,col.b,'center',d);ar(mx_(1.8*mb+32),y2+130,mx_(1.8*11+32),y2+130,col.o,3,d);T('a(x − x̄)',mx_(1.8*9.7+32),y2+160,18,col.o,'center',d)}
+  const s=P(t,A,4,1);if(s>0){T('s_Y = |a| · s_X',860,y1+100,28,col.y,'center',s)}
+  const q=P(t,A,5,1);if(q>0)T('Med(Y) = a·Med(X) + b',860,y1+150,26,col.g,'center',q);
+ }},
+{t:'Vì sao dùng giá trị tuyệt đối',s:["Còn hai câu hỏi cuối của bài này: vì sao độ lệch chuẩn và khoảng tứ phân vị dùng giá trị tuyệt đối của a, và nếu a âm thì thứ tự các quan sát ra sao.","Khi a dương, phép biến đổi giữ nguyên thứ tự; khi a âm, nó lật ngược thứ tự: giá trị bé nhất trở thành lớn nhất.","Trong cả hai trường hợp, giá trị đứng giữa vẫn đứng giữa, nên trung vị biến đổi y như trung bình.","Với khoảng tứ phân vị, khi a âm thì tứ phân vị thứ nhất của y bằng a nhân tứ phân vị thứ ba của x cộng b, và tứ phân vị thứ ba của y bằng a nhân tứ phân vị thứ nhất của x cộng b.","Hiệu của chúng là âm a nhân khoảng tứ phân vị của x, tức giá trị tuyệt đối của a nhân khoảng tứ phân vị.","Độ phân tán là một khoảng cách, nên không thể âm; hằng số b chỉ dịch mọi thứ sang ngang nên không xuất hiện.","Ví dụ: hộp của x có tứ phân vị ba và bảy, trung vị năm; sau khi lấy âm hai nhân x cộng một trăm, hộp của y từ tám mươi sáu đến chín mươi bốn, trung vị chín mươi, rộng gấp hai lần."],
+ f:(t,A)=>{hd('a < 0: thứ tự bị lật');const mX=v=>130+v*55,mY=v=>130+(v-70)*33;
+  nl(130,680,180,0,10,1,P(t,A,1,1),null,null,15);T('X',90,140,26,col.b,'center',P(t,A,1,1));
+  [2,3.5,5,6.5,8].forEach((v,i)=>{D(mX(v),150,10*P(t,A,1,.8,i*.2),[col.b,col.g,col.y,col.o,col.r][i],.95)});
+  nl(130,1130,430,70,100,5,P(t,A,2,1),null,null,15);T('Y',90,390,26,col.o,'center',P(t,A,2,1));
+  const f=P(t,A,2,1.6);[2,3.5,5,6.5,8].forEach((v,i)=>{const yv=-2*v+100,q=sm(cl(f*1.2-i*.05));D(mY(mx(70+(v)*0,yv,0)),0,0,col.b,0);D(mx(mX(v),mY(yv),q),mx(150,400,q),10*Math.max(P(t,A,1,.8,i*.2),0),[col.b,col.g,col.y,col.o,col.r][i],.95)});
+  const b=P(t,A,5,1.4);if(b>0){const xs=mX(3),xe=mX(7);RR(xs,200,xe-xs,50,0,col.b,.25*b);ink(rct(xs,200,xe-xs,50),b,col.b,3.5);ink([[mX(5),200],[mX(5),250]],b,col.fg,5);T('IQR = 4',mX(5),275,22,col.b,'center',b);
+   const ys=mY(86),ye=mY(94);RR(ys,460,ye-ys,50,0,col.o,.25*b);ink(rct(ys,460,ye-ys,50),b,col.o,3.5);ink([[mY(90),460],[mY(90),510]],b,col.fg,5);T('IQR = 8',mY(90),530,22,col.o,'center',b);T('Q₁(Y) = −2·Q₃(X) + 100 = 86',mY(94)+20,485,20,col.dim,'left',P(t,A,3,1))}
+  const r=P(t,A,1,1.2);if(r>0)T('thứ tự lật',900,300,26,col.r,'center',P(t,A,1,1.2,1))
+ }},
+{t:'Công thức: đổi thang đo',s:["Đây là công thức quan trọng cuối cùng: điều gì xảy ra với các tóm tắt khi đổi thang đo.","Cho y bằng a x cộng b, với a khác không.","Trung bình: y ngang bằng a nhân x ngang cộng b; trung vị cũng biến đổi y như vậy.","Phương sai: s y bình phương bằng a bình phương nhân s x bình phương.","Độ lệch chuẩn: s y bằng giá trị tuyệt đối của a nhân s x.","Khoảng tứ phân vị: IQR của y bằng giá trị tuyệt đối của a nhân IQR của x.","Đọc thành lời: vị trí đi theo phép biến đổi, còn độ phân tán chỉ nhân giá trị tuyệt đối của a, và hằng số b không xuất hiện."],
+ f:(t,A)=>{hd('Công thức 8: Y = aX + b');const R=[['ȳ = a·x̄ + b',col.b],['Med(Y) = a·Med(X) + b',col.b],['s²_Y = a² · s²_X',col.o],['s_Y = |a| · s_X',col.o],['IQR_Y = |a| · IQR_X',col.o]];R.forEach(([x,c],i)=>{const p=P(t,A,i+2-(i>0&&i<2?1:0)+(i>1?0:0),1.2);fmc(640,160+i*82,860,68,c,x,'',p,36)})}},
+{t:'Kiểm tra 4: đổi thang đo',d:4,qz:{q:'Dữ liệu X có trung bình 5, độ lệch chuẩn 3 và IQR = 4. Đặt Y = −2X + 100. Bộ ba (trung bình, SD, IQR) của Y là gì?',o:['(110, −6, −8)','(90, 6, 4)','(90, −6, 8)','(90, 6, 8)'],a:3,e:'Trung bình: −2·5 + 100 = 90. SD và IQR là khoảng cách nên nhân với |a| = 2: SD = 2·3 = 6, IQR = 2·4 = 8. Hằng số 100 chỉ dịch dữ liệu nên không ảnh hưởng độ phân tán, và độ phân tán không bao giờ âm.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Dữ liệu mà trung bình mô tả điển hình rất tệ',s:["Bài thử thách cuối của phần này yêu cầu ta tự xây một bộ dữ liệu để trung bình trở thành mô tả tệ.","Cụ thể: bảy giá trị, ít nhất năm giá trị nằm trong đoạn từ chín đến mười một, nhưng trung bình cả bộ nhỏ hơn không.","Hãy lấy chín, chín, mười, mười, mười, mười một và âm một trăm.","Có sáu trên bảy giá trị nằm trong đoạn chín đến mười một, còn trung vị bằng mười.","Nhưng trung bình bằng âm bốn mươi mốt phần bảy, khoảng âm năm phẩy tám sáu, tức nằm ở nơi không có quan sát nào.","Một quan sát cực đoan đã kéo trung bình ra khỏi cụm chính, nên để mô tả giá trị điển hình ta dùng trung vị và khoảng tứ phân vị, kèm dot plot, và kiểm tra xem âm một trăm là gì."],
+ f:(t,A)=>{hd('Cụm ở 10, trung bình ở −5,86');const m=v=>1130-(20-v)*(1000/130),y=340;nl(130,1130,y+70,-110,20,10,P(t,A,0,1),null,v=>c_neg(v),15);
+  const S=[9,9,10,10,10,11,-100];S.forEach((v,i)=>{const q=P(t,A,2,.8,i*.15);if(q>0)D(m(v),y-18-(i>0&&S[i-1]==v?1:0)*24,10*q,v<0?col.r:col.b,.95)});
+  const a=P(t,A,3,1.2);RR(m(9)-14,y-70,m(11)-m(9)+28,80,8,col.g,.12*a);ink(rct(m(9)-14,y-70,m(11)-m(9)+28,80),a,col.g,3);T('6 trên 7',m(10),y-100,22,col.g,'center',a);
+  const b=P(t,A,4,1.2);tri(m(-5.86),y+36,14,col.r,b,true);dash(m(-5.86),y-90,m(-5.86),y+30,col.r,b*.8);T('TB = −5,86',m(-5.86)-14,y-100,24,col.r,'right',b);ink(cir(m(-5.86),y-18,16,18),b,col.r,3);T('không có ai ở đây',m(-5.86)-120,y-40,18,col.dim,'center',P(t,A,4,1,.8));
+  ar(m(-100)+20,y-60,m(-100)+20,y-34,col.r,3,P(t,A,5,1));T('−100: lỗi?',m(-100)+30,y-80,22,col.r,'left',P(t,A,5,1))
+ }},
+{t:'Bài thi bù: trung bình mới',s:["Một ví dụ nhỏ cho thấy trung bình phản ứng thế nào khi có thêm một quan sát: bài thi bù.","Lớp có hai mươi lăm sinh viên; hai mươi bốn bạn thi cùng ngày có trung bình bảy mươi bốn và độ lệch chuẩn mẫu tám phẩy chín; các điểm ở đây là dựng minh họa.","Bạn còn lại thi bù và được sáu mươi bốn điểm, thấp hơn trung bình.","Vậy trung bình mới tăng hay giảm? Chắc chắn là giảm, vì thêm một điểm thấp hơn trung bình thì kéo trung bình xuống.","Tính cụ thể: hai mươi bốn nhân bảy mươi bốn cộng sáu mươi bốn, chia cho hai mươi lăm, bằng bảy mươi ba phẩy sáu.","Mức giảm chỉ bốn phần mười điểm, vì bạn thi bù chỉ chiếm một phần hai mươi lăm của lớp."],
+ f:(t,A)=>{hd('Thêm một điểm 64');const m=v=>130+(v-40)*(1000/60),y=330;nl(130,1130,y+60,40,100,5,P(t,A,0,1),null,null,15);
+  d_st(d_sc24,m,y,9,col.b,i=>P(t,A,1,.6,i*.03));tri(m(74),y+34,13,col.y,P(t,A,1,1,.8),true);T('74',m(74),y+95,0.1,col.y,'center',0);
+  const a=P(t,A,2,1.6);const px=mx(m(64),m(64),a);D(m(64),mx(120,y-9,sm(a)),9*P(t,A,2,.5),col.r,.95);T('64',m(64),y-50,24,col.r,'center',a);
+  const b=P(t,A,3,1.2);ar(m(74),y-150,m(73.6)-2,y-150,col.g,4,b);T('giảm',m(74)-60,y-170,26,col.g,'right',b);
+  const c=P(t,A,4,1.2);tri(m(73.6),y+34,13,col.g,c,true);T('(24·74 + 64) / 25 = 73,6',640,y+180,30,col.g,'center',c);
+  if(P(t,A,5,1)>0)T('1/25 lớp',m(64),y+125,22,col.dim,'center',P(t,A,5,1))
+ }},
+{t:'Bài thi bù: độ lệch chuẩn mới',s:["Còn độ lệch chuẩn thì sao: tăng hay giảm một chút?","Trực giác: sáu mươi bốn cách trung bình khoảng mười điểm, xa hơn một chút so với mức lệch điển hình tám phẩy chín, nên độ lệch chuẩn tăng nhẹ.","Để tính cụ thể, tổng bình phương độ lệch của hai mươi bốn bạn quanh bảy mươi bốn là hai mươi ba nhân tám phẩy chín bình phương, khoảng một nghìn tám trăm hai mươi mốt phẩy tám ba.","Khi đổi tâm sang bảy mươi ba phẩy sáu, tổng này tăng thêm hai mươi bốn nhân bốn phần mười bình phương, tức ba phẩy tám bốn, đúng theo đẳng thức đã học.","Cộng thêm bạn thi bù, với bình phương độ lệch chín mươi hai phẩy mười sáu.","Chia tổng cho hai mươi bốn rồi lấy căn, ta được khoảng tám phẩy chín bốn: tăng rất nhẹ, vì một điểm mới chỉ chiếm một phần hai mươi lăm lớp."],
+ f:(t,A)=>{hd('Cộng ba khối bình phương');const y=300,sc=.33,x0=110;
+  const w1=1821.83*sc,a=P(t,A,2,1.2);RR(x0,y-50,w1*a,100,0,col.b,.3);ink(rct(x0,y-50,w1*a,100),a,col.b,3.5);T('1.821,83',x0+w1/2,y,26,col.b,'center',a);
+  const b=P(t,A,3,1.2),w2=14;RR(x0+w1,y-50,w2*b,100,0,col.g,.5);ink(rct(x0+w1,y-50,w2*b,100),b,col.g,3);T('+ 3,84',x0+w1+w2/2,y-85,22,col.g,'center',b);
+  const c=P(t,A,4,1.2),w3=92.16*sc;RR(x0+w1+w2+4,y-50,w3*c,100,0,col.r,.3);ink(rct(x0+w1+w2+4,y-50,w3*c,100),c,col.r,3.5);T('+ 92,16',x0+w1+w2+4+w3/2,y+85,22,col.r,'center',c);
+  const d=P(t,A,5,1.4);if(d>0){T('÷ 24  →  √  →  s ≈ 8,94',640,440,34,col.y,'center',d);T('8,9  →  8,94',640,495,26,col.dim,'center',d)}
+  const e=P(t,A,1,1);if(e>0){ar(1000,150,1000,230,col.o,3.5,e);T('64 xa 74 hơn một chút',1000,130,22,col.o,'center',e)}
+ }},
+{t:'Điểm thi và biểu đồ hộp',s:["Bây giờ ta thực hành đọc biểu đồ hộp với hai mươi điểm thi đã sắp tăng dần, từ năm mươi bảy đến chín mươi bốn.","Theo quy ước của sách, tóm tắt năm số là năm mươi bảy, bảy mươi hai phẩy năm, bảy mươi tám phẩy năm, tám mươi hai phẩy năm và chín mươi bốn.","Khoảng tứ phân vị bằng tám mươi hai phẩy năm trừ bảy mươi hai phẩy năm, tức mười.","Hai ngưỡng là bảy mươi hai phẩy năm trừ mười lăm, bằng năm mươi bảy phẩy năm, và tám mươi hai phẩy năm cộng mười lăm, bằng chín mươi bảy phẩy năm.","Điểm năm mươi bảy nằm dưới ngưỡng dưới nên là ngoại lai tiềm năng; chín mươi bốn không vượt ngưỡng trên.","Vì vậy râu dưới dừng ở sáu mươi sáu, quan sát nhỏ nhất còn trong ngưỡng, và năm mươi bảy được vẽ thành chấm riêng.","Với pandas, tứ phân vị là bảy mươi hai phẩy bảy lăm và tám mươi hai phẩy hai lăm, nên khoảng tứ phân vị là chín phẩy năm và ngưỡng dưới năm mươi tám phẩy năm; kết luận không đổi."],
+ f:(t,A)=>{hd('20 điểm thi');const m=v=>130+(v-50)*(1000/50),y=330,S=[57,66,69,71,72,73,74,77,78,78,79,79,81,81,82,83,83,88,89,94];nl(130,1130,y+110,50,100,5,P(t,A,0,1),null,null,15);
+  d_st(S,m,y+90,8,col.b,i=>P(t,A,0,.8,i*.05));
+  const bx=P(t,A,1,1.4),by=y-50;RR(m(72.5),by-30,m(82.5)-m(72.5),60,0,col.b,.25*bx);ink(rct(m(72.5),by-30,m(82.5)-m(72.5),60),bx,col.b,3.5);ink([[m(78.5),by-30],[m(78.5),by+30]],bx,col.fg,5);
+  [72.5,78.5,82.5,94].forEach((v,i)=>T(String(v).replace('.',','),m(v),by-50,17,col.dim,'center',P(t,A,1,1,i*.15)));
+  const q=P(t,A,2,1.2);ink([[m(72.5),by+50],[m(72.5),by+60],[m(82.5),by+60],[m(82.5),by+50]],q,col.y,3.5);T('IQR = 10',m(77.5),by+85,24,col.y,'center',q);
+  const f=P(t,A,3,1.2);dash(m(57.5),by-70,m(57.5),by+120,col.o,f);dash(m(97.5),by-70,m(97.5),by+120,col.o,f);T('57,5',m(57.5)+4,by-90,19,col.o,'center',f);T('97,5',m(97.5),by-90,19,col.o,'center',f);
+  const w=P(t,A,5,1.2);ink([[m(72.5),by],[m(66),by]],w,col.b,3);ink([[m(66),by-12],[m(66),by+12]],w,col.b,3);ink([[m(82.5),by],[m(94),by]],w,col.b,3);ink([[m(94),by-12],[m(94),by+12]],w,col.b,3);
+  const o=P(t,A,4,1);if(o>0){D(m(57),by,7*o,col.y,1);ink(cir(m(57),by,15,18),o,col.y,3);T('ngoại lai',m(57),by+55,20,col.y,'center',o)}
+ }},
+{t:'Quan điểm về nhập cư: bảng',s:["Ta chuyển sang dữ liệu phân loại thực: chín trăm mười người được hỏi nên xử lý thế nào với người lao động nhập cư không giấy tờ, phân theo khuynh hướng chính trị tự nhận.","Bảng có bốn câu trả lời: xin nhập quốc tịch, làm lao động tạm thời, rời khỏi đất nước và chưa chắc chắn; và ba nhóm: bảo thủ, tự do và trung dung.","Câu một: tỉ lệ nhóm bảo thủ trong toàn mẫu? Tổng cột bảo thủ là ba trăm bảy mươi hai, chia cho chín trăm mười, khoảng bốn mươi phẩy chín phần trăm.","Câu hai: tỉ lệ chọn xin nhập quốc tịch trong toàn mẫu? Tổng hàng là hai trăm bảy mươi tám, chia cho chín trăm mười, khoảng ba mươi phẩy năm phần trăm.","Cả hai câu đều dùng mẫu số là toàn mẫu, nên đây là các phân phối biên.","Câu ba là câu quan trọng: trong từng nhóm khuynh hướng, tỉ lệ chọn xin nhập quốc tịch là bao nhiêu? Ta sẽ tính ở cảnh sau."],
+ f:(t,A)=>{hd('910 người × 3 khuynh hướng');const x0=380,y0=190,cw=170,rh=60,H=['Bảo thủ','Tự do','Trung dung','Tổng'],R=['Nhập quốc tịch','Lao động tạm','Rời đất nước','Chưa chắc','Tổng'],V=[[57,101,120,278],[121,28,113,262],[179,45,126,350],[15,1,4,20],[372,175,363,910]];
+  const p=P(t,A,1,1.4);H.forEach((h,j)=>T(h,x0+j*cw+cw/2,y0-24,19,col.dim,'center',p));R.forEach((r,i)=>T(r,x0-14,y0+i*rh+rh/2-0,19,col.y,'right',p));
+  ink(rct(x0,y0,cw*4,rh*5),p,col.axis,2.5);for(let i=1;i<5;i++)ink([[x0,y0+i*rh],[x0+cw*4,y0+i*rh]],p,col.axis,1.6);for(let j=1;j<4;j++)ink([[x0+j*cw,y0],[x0+j*cw,y0+rh*5]],p,col.axis,1.6);
+  V.forEach((r,i)=>r.forEach((v,j)=>cell(v,x0+j*cw+cw/2,y0+i*rh+rh/2,24,col.fg,P(t,A,1,1,.3+i*.08+j*.05))));
+  const hl=(i,j,w,h,c,s)=>{const q=P(t,A,s,1);if(q>0){RR(x0+j*cw+4,y0+i*rh+4,w*cw-8,h*rh-8,6,c,.22*q);ink(rct(x0+j*cw+4,y0+i*rh+4,w*cw-8,h*rh-8),q,c,4)}};
+  hl(4,0,1,1,col.o,2);hl(4,3,1,1,col.o,2);hl(0,3,1,1,col.g,3);hl(4,3,1,1,col.g,3);
+  if(P(t,A,2,1)>0&&P(t,A,3,1)<=0)T('372 / 910 ≈ 40,9%',640,y0+rh*5+45,28,col.o,'center',P(t,A,2,1));if(P(t,A,3,1)>0)T('278 / 910 ≈ 30,5%',640,y0+rh*5+45,28,col.g,'center',P(t,A,3,1));
+  hl(0,0,1,1,col.b,5);hl(0,1,1,1,col.b,5);hl(0,2,1,1,col.b,5);
+ }},
+{t:'Quan điểm về nhập cư: tỉ lệ có điều kiện',s:["Bây giờ tính tỉ lệ chọn xin nhập quốc tịch trong từng nhóm khuynh hướng, tức chia mỗi số ở hàng đầu cho tổng cột của nó.","Nhóm bảo thủ: năm mươi bảy trên ba trăm bảy mươi hai, khoảng mười lăm phẩy ba phần trăm.","Nhóm tự do: một trăm lẻ một trên một trăm bảy mươi lăm, khoảng năm mươi bảy phẩy bảy phần trăm.","Nhóm trung dung: một trăm hai mươi trên ba trăm sáu mươi ba, khoảng ba mươi ba phẩy một phần trăm.","So với tỉ lệ chung ba mươi phẩy năm phần trăm, ba nhóm khác nhau rất rõ, nên trong mẫu này khuynh hướng chính trị và câu trả lời có liên hệ với nhau.","Nhưng bảng không cho phép nói khuynh hướng chính trị gây ra quan điểm: đó vẫn chỉ là mối liên hệ."],
+ f:(t,A)=>{hd('Xin nhập quốc tịch trong từng nhóm');const by=480,H=4.6,x=i=>300+i*260,Vv=[[15.3,'Bảo thủ',col.o,57,372],[57.7,'Tự do',col.b,101,175],[33.1,'Trung dung',col.g,120,363]];
+  ink([[200,by],[1100,by]],P(t,A,0,1),col.axis,2.5);
+  Vv.forEach(([v,n,c,a,b],i)=>{const p=P(t,A,1+i,1.4);bar(x(i),by,140,v*H,c,p);T(a+' / '+b,x(i)+70,by+30,19,col.dim,'center',p);T(n,x(i)+70,by+58,22,c,'center',p);T(fmt(v,1)+'%',x(i)+70,by-v*H*sm(p)-16,28,c,'center',p)});
+  const d=P(t,A,4,1.4);dash(200,by-30.5*H,1100,by-30.5*H,col.y,d);T('chung 30,5%',200,by-30.5*H-16,22,col.y,'left',d);
+  const e=P(t,A,5,1.2);if(e>0){ar(560,150,640,150,col.dim,3,e);T('liên hệ',480,150,26,col.g,'center',e);cross(760,150,18,e,col.r);T('nhân quả',860,150,26,col.dim,'left',e)}
+ }},
+{t:'Chọn tóm tắt theo hình dạng',s:["Bài tiếp theo luyện cách đoán hình dạng rồi chọn tóm tắt: với mỗi biến, chọn giữa trung bình với độ lệch chuẩn và trung vị với khoảng tứ phân vị.","Biến thứ nhất là số thú cưng trong một hộ: phần lớn hộ có không, một hoặc hai con, một số ít nuôi rất nhiều, nên lệch phải; trung vị và khoảng tứ phân vị thường hữu ích hơn.","Biến thứ hai là chiều cao của nam giới trưởng thành: gần đối xứng, không có giá trị cực đoan chi phối, nên trung bình và độ lệch chuẩn hợp lý.","Biến thứ ba là điểm của một bài thi rất dễ: nhiều người đạt điểm cao sát trần, vài điểm thấp tạo đuôi bên trái, nên lệch trái, và trung vị cùng khoảng tứ phân vị thường vững hơn.","Đây là quy tắc kinh nghiệm dựa trên hình dạng, không phải luật."],
+ f:(t,A)=>{hd('Đoán hình dạng, chọn tóm tắt');const cx=[250,640,1030],F=[d_shape.r,d_shape.s,d_shape.l],C=[col.o,col.b,col.o],N=['số thú cưng','chiều cao nam','bài thi dễ'],Z=['trung vị + IQR','trung bình + SD','trung vị + IQR'],y=400;
+  [0,1,2].forEach(i=>{const p=P(t,A,i+1,1.4);ink(rct(cx[i]-170,150,340,330),p,C[i],3);RR(cx[i]-170,150,340,330,0,C[i],.07*p);T(N[i],cx[i],185,24,C[i],'center',p);
+   const pts=curve(F[i],0,1,60,x=>cx[i]-130+x*260,yy=>y-yy*160);d_fill(pts,y,C[i],.25*p);ink(pts,p,C[i],3.5);ink([[cx[i]-140,y],[cx[i]+140,y]],p,col.axis,2);
+   T(Z[i],cx[i],450,22,C[i],'center',P(t,A,i+1,1,.8))})
+ }},
+{t:'Tình huống Palmer: chọn công cụ',s:["Bây giờ ta ghép mọi thứ trong một tình huống tổng hợp về chim cánh cụt Palmer, với ba biến: loài, đảo và khối lượng cơ thể.","Hai biến đầu, loài và đảo, là biến phân loại danh nghĩa; biến thứ ba, khối lượng tính bằng gam, là biến số liên tục.","Với từng biến phân loại, ta mở đầu bằng bảng đếm hoặc tỉ lệ và biểu đồ cột.","Với cặp loài và đảo, ta dùng bảng liên hợp và các tỉ lệ có điều kiện.","Với khối lượng, ta vẽ histogram, rồi nói về trung tâm và độ phân tán.","Chọn công cụ theo loại biến và câu hỏi, đó là điều ta làm xuyên suốt tuần này."],
+ f:(t,A)=>{hd('Loại biến → công cụ');const y=190,rows=[['loài',col.b,0],['đảo',col.o,1],['khối lượng',col.g,2]];
+  rows.forEach(([n,c,i],k)=>{const yy=y+k*130,p=P(t,A,1,1,k*.3);ink(rct(110,yy-36,230,72),p,c,3.5);RR(110,yy-36,230,72,0,c,.15*p);T(n,225,yy,28,c,'center',p);T(k<2?'phân loại':'số',225,yy+58,18,col.dim,'center',p);
+   const a=P(t,A,2+(k==2?2:0),1,0);ar(350,yy,520,yy,col.dim,3,P(t,A,k<2?2:4,1))});
+  [0,1].forEach(k=>{const p=P(t,A,2,1.2);[40,70,55].forEach((h,i)=>bar(560+i*60+k*0,y+k*0+50,44,h,k?col.o:col.b,p))});
+  const p3=P(t,A,3,1.2);const ox=800,oy=y+60;ink([[ox,oy],[ox+260,oy]],p3,col.axis,2);ink(rct(ox+20,oy-40,80,40),p3,col.dim,3);ink(rct(ox+110,oy-40,80,40),p3,col.dim,3);T('bảng liên hợp',ox+130,oy+30,20,col.dim,'center',p3);
+  const h=P(t,A,4,1.4);c_hist(560,36,y+260+60,[10,30,60,80,70,45,25,12].map(v=>v*.9),col.g,h);T('histogram',700,y+260+95,20,col.dim,'center',h);
+  T('hai biến',930,y+140,22,col.o,'center',P(t,A,3,1))
+ }},
+{t:'Tình huống Palmer: ba mẫu số',s:["Tiếp theo ta xét ô năm mươi lăm trong bảng loài và đảo: có năm mươi lăm con Adelie được ghi nhận ở đảo Dream, trong tổng ba trăm ba mươi ba con.","Câu bốn: tỉ lệ Adelie ở Dream trên toàn bộ ba trăm ba mươi ba con, mẫu số là toàn mẫu, bằng khoảng mười sáu phẩy năm phần trăm.","Câu năm: tỉ lệ Adelie sống ở Dream, trong số các con Adelie, mẫu số là một trăm bốn mươi sáu, bằng khoảng ba mươi bảy phẩy bảy phần trăm.","Câu sáu: tỉ lệ Adelie, trong số các con ở Dream, mẫu số là một trăm hai mươi ba, bằng khoảng bốn mươi bốn phẩy bảy phần trăm.","Cùng một ô, ba mẫu số, ba câu trả lời khác nhau.","Còn lệnh crosstab với normalize bằng index trả lời câu hỏi: trong mỗi loài, các con phân bố trên các đảo ra sao, nên mỗi hàng cộng lại bằng một."],
+ f:(t,A)=>{hd('Ô 55 và ba mẫu số');const V=[[44,55,47],[0,68,0],[119,0,0]],p=P(t,A,0,1.4);d_tbl(300,170,150,64,V,v=>String(v),p,p);
+  const hl=(i,j,w,h,c,s)=>{const q=P(t,A,s,1);if(q>0){RR(300+j*150+4,170+i*64+4,w*150-8,h*64-8,6,c,.22*q);ink(rct(300+j*150+4,170+i*64+4,w*150-8,h*64-8),q,c,4)}};
+  hl(0,1,1,1,col.y,0);hl(0,0,3,3,col.b,1);hl(0,0,3,1,col.o,3);hl(0,1,1,3,col.g,4);
+  const o=[[1,'55 / 333 ≈ 16,5%',col.b],[2,'55 / 146 ≈ 37,7%',col.o],[3,'55 / 123 ≈ 44,7%',col.g]];
+  o.forEach(([s,tx,c],i)=>{const q=P(t,A,s,1);if(q>0)T(tx,830,200+i*70,28,c,'left',q)});
+  const q=P(t,A,5,1.2);if(q>0){ar(300-30,170+32,300-30+0,170+32,col.o,0,0);T('mỗi hàng = 1',640,470,30,col.y,'center',q);ink([[300,450],[750,450]],q,col.y,3)}
+ }},
+{t:'Tình huống Palmer: khối lượng và nhân quả',s:["Hai câu cuối của tình huống nói về khối lượng và về nhân quả.","Khối lượng cơ thể có phân phối lệch phải; con điển hình nặng khoảng bốn nghìn không trăm năm mươi gam, và năm mươi phần trăm ở giữa trải trong khoảng một nghìn hai trăm hai mươi lăm gam.","Trung bình khoảng bốn nghìn hai trăm lẻ bảy gam, cao hơn trung vị đúng như dự đoán với phân phối lệch phải; ta chọn trung vị và khoảng tứ phân vị cho khối lượng điển hình, nhưng trung bình không vì thế mà sai.","Về mối liên hệ giữa loài và đảo, nó rất mạnh: Gentoo chỉ ở Biscoe, Chinstrap chỉ ở Dream.","Nhưng câu loài chim cánh cụt quyết định hòn đảo nó sống là một khẳng định nhân quả, còn bảng chỉ cho thấy liên hệ.","Loài và nơi sống có thể cùng phản ánh lịch sử di cư, thức ăn hay địa hình, và bảng không cho ta biết gì về cơ chế."],
+ f:(t,A)=>{hd('Khối lượng chim và câu hỏi nhân quả');const m=v=>130+(v-2500)/4000*520,y=400;nl(130,650,y+10,2500,6500,1000,P(t,A,1,1),null,v=>c_th(v),14);
+  const p=P(t,A,1,1.4),pts=curve(d_shape.r,0,1,60,x=>m(2700+x*3600),yy=>y-yy*220);d_fill(pts,y,col.b,.25*p);ink(pts,p,col.b,3.5);
+  const a=P(t,A,2,1.2);dash(m(4050),y-200,m(4050),y,col.g,a);T('trung vị 4.050',m(4050)-6,y-250,20,col.g,'right',a);const b=P(t,A,2,1,1);dash(m(4207),y-170,m(4207),y,col.r,b);T('TB 4.207',m(4207)+6,y-185,20,col.r,'left',b);
+  const q=P(t,A,3,1.2);[['Gentoo','Biscoe',col.g,0],['Chinstrap','Dream',col.o,1]].forEach(([s,i,c,k])=>{T(s,740,170+k*50,22,c,'left',q);ar(870,170+k*50,950,170+k*50,c,3,q);T(i,970,170+k*50,22,c,'left',q)});
+  const w=P(t,A,4,1.2);if(w>0){T('loài',770,370,28,col.b,'center',w);ar(830,370,980,370,col.dim,3.5,w);T('đảo',1050,370,28,col.o,'center',w);cross(905,370,22,P(t,A,4,1,.6),col.r)}
+  const c=P(t,A,5,1.2);if(c>0){['lịch sử di cư','thức ăn','địa hình'].forEach((s,i)=>{T(s,910,430+i*34,20,col.dim,'center',P(t,A,5,.8,i*.3))})}
+ }},
+{t:'Kiểm tra 5: giá trị cực đoan',d:4,qz:{q:'Trong dữ liệu thu nhập của 50 người vay, ta thay thu nhập cao nhất bằng một số lớn hơn hàng chục lần. Cặp đại lượng nào gần như chắc chắn không đổi?',o:['Trung bình và độ lệch chuẩn','Trung vị và khoảng tứ phân vị','Trung bình và trung vị','Độ lệch chuẩn và khoảng tứ phân vị'],a:1,e:'Trung vị và khoảng tứ phân vị chỉ phụ thuộc thứ tự của các quan sát, và giá trị lớn nhất vẫn là lớn nhất, nên chúng không đổi. Trung bình và độ lệch chuẩn dùng độ lớn của từng giá trị nên bị kéo mạnh: trung bình tăng khoảng ba lần, độ lệch chuẩn khoảng hai mươi bốn lần.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Mẫu số nằm ở đâu trong code',s:["Bây giờ ta xem mẫu số nằm ở đâu trong code pandas, và đọc kết quả như đọc một bảng bằng tay.","Lệnh value counts đếm số con mỗi loài, thêm normalize bằng True thì chia cho tổng thành tỉ lệ, còn crosstab với margins bằng True thêm tổng hàng, tổng cột và tổng chung.","Với normalize bằng index, mỗi hàng được chia cho tổng hàng, nên mỗi hàng cộng lại bằng một: đó là phân phối đảo trong từng loài.","Với normalize bằng columns, mỗi cột được chia cho tổng cột, nên mỗi cột cộng lại bằng một: đó là phân phối loài trên từng đảo.","Index chỉ các hàng, nhãn hàng của bảng gọi là index, còn columns chỉ các cột.","Hãy luôn tự hỏi: mỗi con số đang dùng mẫu số nào, và trả lời câu hỏi nào."],
+ f:(t,A)=>{hd('normalize = "index" và "columns"');const R=[[.301,.377,.322],[0,1,0],[1,0,0]],C=[[.270,.447,1],[0,.553,0],[.730,0,0]],f=v=>String(v.toFixed(2)).replace('.',',');
+  const p=P(t,A,2,1.2),q=P(t,A,3,1.2);
+  d_tbl(110,200,130,60,R,f,P(t,A,1,1),P(t,A,1,1));d_tbl(740,200,130,60,C,f,P(t,A,1,1),P(t,A,1,1));
+  T('"index"',305,130,26,col.o,'center',P(t,A,2,1));T('"columns"',935,130,26,col.g,'center',P(t,A,3,1));
+  for(let i=0;i<3;i++){const a=P(t,A,2,1,i*.3);if(a>0){RR(114,204+i*60,382,52,6,col.o,.16*a);ink(rct(114,204+i*60,382,52),a,col.o,3);T('= 1',520,230+i*60,22,col.o,'left',a)}}
+  for(let j=0;j<3;j++){const a=P(t,A,3,1,j*.3);if(a>0){RR(744+j*130,204,122,172,6,col.g,.16*a);ink(rct(744+j*130,204,122,172),a,col.g,3);T('= 1',805+j*130,410,22,col.g,'center',a)}}
+  T('trong mỗi loài: ở đảo nào?',305,450,22,col.o,'center',P(t,A,2,1,.8));T('trên mỗi đảo: loài nào?',935,450,22,col.g,'center',P(t,A,3,1,.8));
+ }},
+{t:'Kiểm chứng phép đổi thang đo',s:["Cuối cùng ta kiểm chứng bằng code điều đã suy luận về đổi thang đo.","Lấy x là dãy mười một giá trị quen thuộc và y bằng ba x cộng năm; từ bốn tóm tắt của x, ta dự đoán bốn tóm tắt của y.","Trung bình và trung vị biến đổi theo ba nhân cộng năm: tám phẩy bốn lăm thành ba mươi phẩy ba sáu, và tám thành hai mươi chín.","Độ lệch chuẩn và khoảng tứ phân vị chỉ nhân ba: một phẩy sáu chín lăm thành năm phẩy không tám lăm, hai phẩy năm thành bảy phẩy năm.","Cột ba nhân x cộng năm không khớp ở hai hàng độ phân tán, vì đã cộng thừa năm.","Thử đổi thành y bằng âm hai x cộng một trăm: độ lệch chuẩn và khoảng tứ phân vị bằng hai lần của x. Code chỉ xác nhận lập luận, không thay cho lập luận."],
+ f:(t,A)=>{hd('Y = 3X + 5');const x0=360,y0=190,cw=230,rh=70,H=['X','Y = 3X + 5','3·(X) + 5'],R=['trung bình','trung vị','SD','IQR'],V=[['8,455','30,364','30,364'],['8','29','29'],['1,695','5,085','10,085'],['2,5','7,5','12,5']];
+  const p=P(t,A,1,1.4);H.forEach((h,j)=>T(h,x0+j*cw+cw/2,y0-28,24,[col.b,col.o,col.dim][j],'center',p));R.forEach((r,i)=>T(r,x0-16,y0+i*rh+rh/2,22,col.y,'right',p));
+  ink(rct(x0,y0,cw*3,rh*4),p,col.axis,2.5);for(let i=1;i<4;i++)ink([[x0,y0+i*rh],[x0+cw*3,y0+i*rh]],p,col.axis,1.6);for(let j=1;j<3;j++)ink([[x0+j*cw,y0],[x0+j*cw,y0+rh*4]],p,col.axis,1.6);
+  V.forEach((r,i)=>r.forEach((v,j)=>cell(v,x0+j*cw+cw/2,y0+i*rh+rh/2,26,col.fg,P(t,A,1,1,.3+i*.1+j*.05))));
+  const a=P(t,A,2,1.2);[0,1].forEach(i=>chk(x0+cw*3+36,y0+i*rh+rh/2,14,a,col.g));
+  const b=P(t,A,3,1.2);[2,3].forEach(i=>{RR(x0+cw+4,y0+i*rh+4,cw-8,rh-8,6,col.o,.2*b);ink(rct(x0+cw+4,y0+i*rh+4,cw-8,rh-8),b,col.o,3.5);T('×3',x0+cw*1+cw-18,y0+i*rh+14,17,col.o,'center',b)});
+  const c=P(t,A,4,1);[2,3].forEach(i=>cross(x0+cw*3+36,y0+i*rh+rh/2,14,c,col.r));
+  const d=P(t,A,5,1.2);if(d>0)T('Y = −2X + 100  →  SD, IQR × 2',640,540,28,col.y,'center',d)
+ }},
+{t:'Tổng kết: chọn tóm tắt',s:["Đến đây ta tổng kết tuần này, bắt đầu từ cách chọn tóm tắt từ câu hỏi và loại biến.","Với biến phân loại, ta bắt đầu bằng số đếm và tỉ lệ, dùng bảng liên hợp cho hai biến; tiếp theo là phân phối có điều kiện và mối liên hệ; câu hỏi then chốt là mẫu số là ai.","Với biến số, ta bắt đầu bằng histogram hoặc dot plot; tiếp theo là hình dạng, trung tâm, độ phân tán và giá trị ngoại lai.","Câu hỏi then chốt ở đây là tóm tắt nào hợp với hình dạng và mục đích, và có vững trước giá trị cực đoan không.","Hai câu hỏi then chốt này, mẫu số và tính vững, là thứ bạn nên mang đi nhiều nhất."],
+ f:(t,A)=>{hd('Chọn tóm tắt: hai cột');const cx=[340,940];['biến phân loại','biến số'].forEach((n,i)=>{const p=P(t,A,i+1,1.2);T(n,cx[i],150,30,i?col.o:col.b,'center',p);ink(rct(cx[i]-250,175,500,300),p,i?col.o:col.b,3);RR(cx[i]-250,175,500,300,0,i?col.o:col.b,.06*p)});
+  const p1=P(t,A,1,1.4);[40,70,55].forEach((h,i)=>bar(cx[0]-150+i*55,300,42,h,col.b,p1));grid(cx[0]+30,230,50,36,2,2,p1,col.b,2.5);
+  const p2=P(t,A,2,1.4);c_hist(cx[1]-190,30,300,[10,30,60,80,70,45,25,12].map(v=>v*.8),col.o,p2);
+  const q1=P(t,A,1,1);T('đếm · tỉ lệ · bảng liên hợp',cx[0],345,20,col.dim,'center',q1);const q2=P(t,A,2,1);T('hình · tâm · phân tán · ngoại lai',cx[1],345,20,col.dim,'center',q2);
+  const k1=P(t,A,3,1.2);T('mẫu số là ai?',cx[0],420,34,col.y,'center',k1);const k2=P(t,A,4,1.2);T('hợp hình dạng? vững?',cx[1],420,34,col.y,'center',k2);
+  const e=P(t,A,5,1);if(e>0)T('mẫu số  ·  tính vững',640,520,30,col.g,'center',e)
+ }},
+{t:'Tổng kết: chín công thức',s:["Tuần này có chín công thức, và mỗi công thức đều đọc được thành lời.","Trung bình là tổng mọi quan sát chia cho số quan sát; các độ lệch khỏi trung bình luôn triệt tiêu nhau.","Chọn tâm c lệch trung bình một đoạn d thì tổng bình phương sai lệch tăng n nhân d bình phương, nhỏ nhất tại trung bình; còn đo bằng giá trị tuyệt đối thì tâm tốt nhất là trung vị.","Phương sai mẫu là tổng bình phương độ lệch chia cho n trừ một; độ lệch chuẩn là căn của nó; khoảng tứ phân vị là Q ba trừ Q một.","Hai ngưỡng Q một trừ một phẩy năm lần khoảng tứ phân vị và Q ba cộng một phẩy năm lần đánh dấu ngoại lai tiềm năng.","Khi đổi y bằng a x cộng b, vị trí đi theo phép biến đổi còn độ phân tán chỉ nhân giá trị tuyệt đối của a; và với histogram theo thang mật độ, diện tích cột bằng tỉ lệ quan sát."],
+ f:(t,A)=>{hd('Chín công thức, chín hình');const N=['x̄ = Σx / n','Σ(x − x̄) = 0','L(c) nhỏ nhất ở x̄','Σ|x − c| nhỏ nhất ở TV','s² = Σ(x − x̄)² / (n − 1)','IQR = Q₃ − Q₁','Q ± 1,5·IQR','Y = aX + b','mật độ = q / w'];
+  N.forEach((n,k)=>{const cx=240+(k%3)*400,cy=200+Math.floor(k/3)*150,s=[1,1,2,3,4,5,6,7,8][k],p=P(t,A,[1,1,2,2,3,3,4,5,5][k],1.2,(k%3)*.2);if(p>0){d_ficon(k,cx,cy,p,[col.b,col.o,col.g][k%3]);T(n,cx,cy+66,19,col.fg,'center',p)}})
+ }},
+{t:'Tổng kết: lỗi hay gặp',s:["Cuối phần tổng kết, ta điểm lại các lỗi hay gặp để tránh.","Lỗi thứ nhất: so số đếm thô giữa hai nhóm có kích thước khác nhau; hãy so tỉ lệ trong từng nhóm.","Lỗi thứ hai: viết tỉ lệ mà không nói mẫu số; hãy nói trong số ai trước khi chia.","Lỗi thứ ba: đọc mối liên hệ thành nhân quả; chỉ nói trong dữ liệu này tỉ lệ khác nhau giữa các nhóm.","Lỗi thứ tư: kết luận số đỉnh từ một độ rộng khoảng duy nhất, hay nghĩ đầu râu là giá trị nhỏ nhất và lớn nhất.","Lỗi thứ năm: viết tổng bình phương bằng bình phương của tổng, hay thấy tứ phân vị khác đáp án tay mà nghĩ máy sai.","Lỗi cuối: viết độ lệch chuẩn của y bằng a nhân độ lệch chuẩn của x khi a âm; phải dùng giá trị tuyệt đối."],
+ f:(t,A)=>{hd('Lỗi → cách sửa');const E=[['số đếm thô','tỉ lệ trong nhóm'],['tỉ lệ, không mẫu số','"trong số …"'],['liên hệ = nhân quả','chỉ nói "khác nhau"'],['một độ rộng khoảng','thử nhiều độ rộng'],['Σx² = (Σx)²','bình phương ≠ tổng'],['s_Y = a·s_X','s_Y = |a|·s_X']];
+  E.forEach(([a,b],i)=>{const y=170+i*62,p=P(t,A,Math.min(6,1+Math.floor(i*0.9+.2)),1,i%2*.3);if(p>0){T(a,330,y,24,col.r,'right',p);cross(370,y,14,p,col.r);ar(410,y,520,y,col.dim,3,p);chk(570,y,14,p,col.g);T(b,610,y,24,col.g,'left',p)}})
+ }},
+{t:'Tự kiểm tra: tóm tắt không chỉ là chọn hàm',s:["Một bạn nói: tóm tắt dữ liệu chỉ là chọn một hàm trong phần mềm. Hãy viết lại thành một câu đúng hơn.","Một câu trả lời tốt: tóm tắt dữ liệu là chọn bảng, biểu đồ hoặc con số phù hợp với loại biến và câu hỏi đang hỏi, nói rõ mẫu số khi dùng tỉ lệ, biết tóm tắt đó bỏ đi thông tin gì, và diễn giải kết quả trong ngữ cảnh.","Giờ ba câu luyện tập. Câu một: lớp bốn mươi sinh viên có trung bình đúng sáu phẩy năm; một điểm tám phẩy năm bị gõ nhầm thành tám mươi lăm, thì trung bình lệch bao nhiêu?","Một quan sát đổi bảy mươi sáu phẩy năm, nên trung bình đổi bảy mươi sáu phẩy năm chia bốn mươi, khoảng một phẩy chín mốt; trung bình sai là khoảng tám phẩy bốn mốt.","Câu hai: nhiệt độ có trung bình hai mươi lăm độ C và độ lệch chuẩn ba độ; đổi sang độ F, trung bình là một phẩy tám nhân hai mươi lăm cộng ba mươi hai, bằng bảy mươi bảy, và độ lệch chuẩn là năm phẩy bốn, vì ba mươi hai không ảnh hưởng.","Câu ba: vì sao tổng bình phương quanh trung bình không vượt tổng bình phương quanh bảy? Vì tổng quanh bảy bằng tổng quanh trung bình cộng n nhân bình phương hiệu, và số hạng sau không âm."],
+ f:(t,A)=>{hd('Ba câu luyện tập');const p=P(t,A,1,1.2);T('chọn hàm?',300,170,34,col.r,'center',P(t,A,0,1));cross(300,170,60,P(t,A,0,1,.8),col.r);ar(420,170,500,170,col.dim,3.5,p);T('loại biến · câu hỏi · mẫu số · thông tin bị bỏ · ngữ cảnh',530,170,22,col.g,'left',p);
+  const a=P(t,A,3,1.4);T('85 thay vì 8,5',250,300,24,col.o,'center',P(t,A,2,1));ar(250,320,250,350,col.o,3,P(t,A,2,1));T('76,5 / 40 ≈ 1,91',250,380,26,col.o,'center',a);T('8,41',250,425,34,col.r,'center',P(t,A,3,1,.8));
+  const b=P(t,A,4,1.4);T('25 °C → 77 °F',640,300,26,col.b,'center',P(t,A,4,1));T('s = 1,8 · 3 = 5,4',640,380,26,col.b,'center',b);
+  const c=P(t,A,5,1.4);T('Σ(x − 7)²',1030,300,26,col.g,'center',P(t,A,5,1));T('= Σ(x − x̄)² + n(7 − x̄)²',1030,380,22,col.g,'center',c);T('≥',1030,430,40,col.y,'center',c)
+ }},
+{t:'Chuẩn bị cho Tuần 03',s:["Tuần này ta trả lời câu hỏi nên dùng tóm tắt nào và tóm tắt đó nói gì.","Tuần ba học cách xây một biểu đồ một cách có hệ thống: từ dữ liệu, thuộc tính hình ảnh và hình học biểu diễn.","Ta cũng học cách tách dữ liệu theo nhóm để so sánh.","Ví dụ mở đầu: ở Hình hai chấm mười hai, ta đã tách chiều dài mỏ theo loài để giải thích hai đỉnh.","Tuần ba sẽ biến thao tác đó thành một quy trình có hệ thống.","Để chuẩn bị, bạn có thể đọc phần mở đầu và các mục hai chấm hai, hai chấm bốn trong bản dịch STAT hai mươi; các mục hướng dẫn ngôn ngữ R có thể bỏ qua.","Hẹn gặp lại các bạn ở Tuần ba."],
+ f:(t,A)=>{hd('Tuần 03: tách nhóm để so sánh');const m=v=>130+(v-30)/35*1000,y=400;nl(130,1130,y+10,30,65,5,P(t,A,0,1),null,null,15);
+  const a=P(t,A,3,1.4),ptsA=curve(d_mixF,30,65,100,m,yy=>y-yy*2200);d_fill(ptsA,y,col.dim,.2*a);ink(ptsA,a,col.dim,3.5);
+  const b=P(t,A,4,2);[[38.8,2.7,146,col.b],[48.8,3.3,68,col.o],[47.5,3.1,119,col.g]].forEach(([mu,sd,n,c],i)=>{const q=P(t,A,4,1.4,i*.4);const pts=curve(x=>n/333*gs(x,mu,sd),30,65,80,m,yy=>y-yy*2200);d_fill(pts,y,c,.25*q);ink(pts,q,c,3.5)});
+  T('Adelie',m(38.8),y-210,22,col.b,'center',P(t,A,4,1));T('Chinstrap',m(48.8)+40,y-130,22,col.o,'center',P(t,A,4,1,.4));T('Gentoo',m(47.5)-40,y-170,22,col.g,'center',P(t,A,4,1,.8));
+  const c=P(t,A,2,1);if(c>0)T('tách theo nhóm',640,150,34,col.y,'center',c)
+ }},
+
+];
+
+// ============================================================
+const AD=[[5.544,4.992,5.064,5.4,5.76,4.728,7.608],[4.584,7.704,6.384,7.152,8.952,7.656,7.68],[4.968,8.496,7.296,7.032,4.248,7.224,6.216],[7.584,9.144,4.128,6.768,5.088,8.544,7.368,9.408],[5.16,6.912,6.216,7.056,6.792,6.144,3.96],[6.48,5.112,6.696,6.96,6.696,7.152],[3.936,7.128,6.48,4.56,5.256,6.168,5.4],[4.152,4.464,5.784,7.128,6.0,5.472,6.984],[3.576,5.592,6.072,7.56,6.312,6.408,6.912],[6.12,8.4,7.896,7.296,5.784,4.536],[4.752,3.192,9.696,10.224,9.576,4.824],[4.752,9.384,4.128,6.504,6.744,6.168,4.752],[4.2,6.408,6.432,7.296,6.528,5.376,4.848],[4.56,4.608,6.336,9.096,3.84,4.992,3.672],[6.264,11.736,4.92,7.368,7.728,5.16,6.552],[6.072,6.864,8.04,6.96,7.872,6.576,3.912],[4.656,7.704,3.792,7.536,4.056,4.968],[5.88,5.04,3.192,9.144,5.928,6.504,7.944],[6.816,5.928,6.552,6.288,5.88,6.168,5.136],[4.728,7.032,5.952,8.328,6.432,3.912,7.608],[3.744,9.336,7.944,8.256,6.144,8.208,2.568],[10.392,10.92,5.832,7.176,10.608,7.704,6.792],[4.992],[7.224,4.248,7.368,6.048,4.368,6.288,6.84],[4.656,8.232,6.384,7.056,6.264,6.36,5.28],[6.144,4.872,7.8,3.36,4.584,7.224,6.864],[9.624,6.576,4.104,5.928,6.984,8.52],[7.704,6.84,5.4,6.072,4.68,7.08,6.432],[5.4,7.584,6.216,7.488,5.16,5.784,5.448,8.376],[5.232,6.048,6.504,6.864,5.568,7.128,9.096],[4.176,6.552,5.4,4.2,5.208],[6.36,5.112,5.376,5.472,4.968,6.552,8.856],[7.224,6.216,7.08,4.632,5.208,6.288],[5.376,9.312,6.552,8.136,4.08,4.992,3.6],[5.184,4.176,3.696,3.12,4.224,5.016,4.968],[4.488,6.312,3.576,5.832,7.368,4.872,6.576],[4.896,5.664,6.432,5.352,6.408,3.768,3.528],[4.704,5.592,8.016,7.272,3.432,4.968],[5.208,8.904,5.88,9.216,5.208,7.968,4.752],[4.056,9.552,5.208,5.232,8.112,5.448,5.328],[4.08,5.712,4.152,3.912,5.16,3.984,4.272],[6.504,5.616,7.824,8.064,6.648,4.464,5.784],[3.48,7.128,5.496,10.272,6.576,7.2,7.056,5.664],[4.512,6.72,6.384,6.864,5.088,5.544],[6.504,5.64,9.696,4.704,6.12,8.328],[6.696,9.48,6.408,4.224,5.304,5.208,5.808],[5.064,5.184,5.52,6.096,7.128,5.016,8.88],[4.872,5.688,6.096,6.48,5.592,7.392],[4.728,8.88,7.224,7.344,7.224,10.056,7.8],[3.336,3.936,8.76,7.056,6.792,5.88,5.28],[4.992],[6.816,6.576,5.4,6.576,5.088,9.936,5.088],[5.568,5.712,7.8,10.44,5.952,6.192,6.456],[6.432,7.248,7.08,6.84,8.16,8.736,7.608],[3.12,4.992,4.656,5.712,3.0,4.008,4.992],[5.832,8.184,7.68,4.992,5.808,3.408],[5.304,7.8,6.216,6.696,11.832,3.432,7.224],[4.68,7.152,8.472,10.8,9.36,4.92,6.168],[6.432,5.112,6.48,5.112,8.544,8.928,7.08],[3.624,3.816,3.84,4.224,5.472,6.12],[3.888,7.416,4.608,6.192,10.536,6.168],[6.72,8.256,2.88,4.896,4.248,5.664,5.184],[4.992],[5.208,6.384,6.84,6.984,6.048,6.696,7.152],[6.264,6.552,6.384,7.584,5.832,4.128,4.848],[4.608,5.976,9.576,7.224,7.824,8.928],[5.376,10.392,9.12,9.936,10.224,6.36,7.488],[6.0,4.92,4.368,5.712,6.792,8.16,5.4],[5.928,7.584,5.136,6.744,4.296,4.68,6.84],[4.584,7.344,6.552,8.208,6.312,3.816,4.872],[8.184,7.08,5.76,10.152,6.024,6.096,10.752],[4.896,3.504,5.4,4.344,4.344,5.664,7.344],[4.992],[5.208,6.912,5.424,4.608,6.216,9.624],[5.232,8.016,4.128,7.056,6.528,5.064],[3.432,7.512,8.688,7.92,4.272,7.44],[5.808,7.776,4.608,7.44,5.256,6.336,9.312],[8.064,9.264,8.904,8.808,4.44,7.536],[6.288,5.304,5.52,5.472,7.8,5.256],[7.416,9.888,7.776,9.528,3.72],[7.344,7.344,4.68,4.488,4.704,4.656],[7.848,7.776,8.28,7.632,4.152,8.184],[3.72,8.712,10.128,6.456,6.072,6.528],[4.992],[5.232,9.456,7.152,7.272,5.16,4.944],[3.744,7.56,6.912,7.032,4.944,7.992],[5.064,9.552,7.44,5.952,4.944],[3.936,5.568,9.408,7.464,6.096,9.792],[3.72,5.64,5.184,5.808,6.312,6.288,6.432],[6.552,12.048,9.456,8.304,12.648,10.176],[4.368,6.048,3.384,5.832,3.528,8.88,2.52]];
+const GAP=.28;
+sc.forEach((s,i)=>{
+  const ds=AD[i]||[];
+  const pad=k=>String(k).padStart(2,'0');
+  if(s.qz){
+    s.D=Math.max(s.d,(ds[0]||3.5)+.3);s.k=1;
+    s.s=s.s.map((x,j)=>[0,ds[j]||3.5,x,`audio/w02/s${pad(i)}_${pad(j)}.mp3`]);
+  }else{
+    let cur=.22;
+    s.s=s.s.map((x,j)=>{
+      const dur=ds[j]||Math.max(1.8,x.length/12);
+      const item=[cur,dur,x,`audio/w02/s${pad(i)}_${pad(j)}.mp3`];
+      cur+=dur+GAP;
+      return item;
+    });
+    s.D=Math.max(s.d||0,Math.ceil((cur+.35)*10)/10);
+    s.k=s.D/(s.d||s.D);
+  }
+  s.A=s.s.map(x=>x[0]/s.k);
+});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),ba=$('#ba'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+const IV1=ic('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z');
+const IV0=ic('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');if(qi>=0){qz.classList.remove('on');qi=-1}pl=1;up();rd(1)};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,au=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const vo=new Audio(),voPre=new Audio();
+vo.preload='auto';voPre.preload='auto';
+let voKey='',preKey='';
+const flatCues=[];
+sc.forEach((s,i)=>{if(!s.qz)s.s.forEach((it,j)=>flatCues.push({key:`${i}_${j}`,src:it[3]}))});
+function cueSync(i,t,forceSeek){
+  if(!au||(!pl&&qi<0)){if(!vo.paused)vo.pause();return}
+  const s=sc[i];
+  let cue=null,jFound=-1,off=0;
+  if(s.qz){
+    if(qi===i&&s.s.length){cue=s.s[0];jFound=0;off=0}
+  }else if(pl){
+    for(let j=s.s.length-1;j>=0;j--){
+      const [a,dur]=s.s[j];
+      if(t>=a&&t<a+dur-.03){cue=s.s[j];jFound=j;off=Math.max(0,t-a);break}
+    }
+  }
+  if(!cue){if(!vo.paused)vo.pause();return}
+  const key=`${i}_${jFound}`;
+  if(voKey!==key){
+    voKey=key;
+    vo.src=cue[3];
+    vo.playbackRate=sp;
+    try{vo.currentTime=off}catch(_){}
+    vo.play().catch(()=>{});
+    const fi=flatCues.findIndex(x=>x.key===key);
+    if(fi>=0&&fi+1<flatCues.length&&preKey!==flatCues[fi+1].key){
+      preKey=flatCues[fi+1].key;voPre.src=flatCues[fi+1].src;
+    }
+  }else{
+    if(vo.playbackRate!==sp)vo.playbackRate=sp;
+    if(forceSeek&&Math.abs(vo.currentTime-off)>.25){try{vo.currentTime=off}catch(_){}}
+    if(vo.paused&&!vo.ended&&off<cue[1]-.12)vo.play().catch(()=>{});
+  }
+}
+window.addEventListener('pagehide',()=>{vo.pause()});
+
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;ba.innerHTML=au?IV1:IV0;ba.classList.toggle('on',!!au);if(!pl){ui.classList.remove('h');if(qi<0&&!vo.paused)vo.pause()}else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;voKey='';up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext;
+  cueSync(i,0,true)}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;vo.pause();voKey='';g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(forceSeek){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove('on');qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k,s.A);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+  cueSync(i,t,!!forceSeek);
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up();if(pl)rd(1)};
+bp.onclick=tg;
+ba.onclick=()=>{au^=1;up();if(!au)vo.pause();else rd(1)};
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×';vo.playbackRate=sp};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd(1)};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('pointerdown',()=>{if(au&&pl&&vo.paused&&voKey)vo.play().catch(()=>{})},{passive:true});
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='a'||e.key==='A')ba.click();
+  else if(e.key==='ArrowLeft'){e.preventDefault();const i=Math.max(0,idx()-1);g=ST[i];rd(1);sh()}
+  else if(e.key==='ArrowRight'){e.preventDefault();const i=Math.min(sc.length-1,idx()+1);g=ST[i];rd(1);sh()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>

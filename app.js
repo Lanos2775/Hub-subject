@@ -5,15 +5,17 @@
    2. Hình minh họa nét bút bi cho từng thẻ môn   (artChip, artGraph, artCode, artWave, artStats)
    3. Render hub
    4. Chuyển cảnh vào/ra môn học                   (enterSubject, leaveSubject)
+   4b. Màn hình mở đầu                              (runIntro)
    5. Viewer & chuyển môn                           (doOpen, doClose, openSubject, closeViewer)
    6. Sửa thông tin / Sửa mã nguồn
    7. Sự kiện hub & điều hướng
+   7b. Báo có phiên bản mới                         (checkUpdate)
    8. Khởi động
    ========================================================================== */
 
 /* ===== 1. Dữ liệu & IndexedDB ===== */
 const DB_NAME="hub-mon-hoc",STORE="subjects",REM="hub-mon-hoc-removed";
-const COLORS=["#70b6e7","#b5a0e5","#78c192","#de9e6d","#e6939d","#c2ad61","#53c2c1"];   // xanh dương, tím, xanh lá, cam, hồng, vàng, ngọc (cùng độ sáng)
+const COLORS=["#e06c75","#70b6e7","#78c192","#dcdbd2","#e0be4c","#b5a0e5","#53c2c1"];   // đỏ, lam, xanh lá, trắng, vàng, tím, ngọc (cùng độ sáng)
 const SANDBOX="allow-scripts allow-same-origin allow-popups allow-downloads allow-modals";
 
 let db=null,mem=new Map(),subjects=[],viewing=null,curUrl=null,editingId=null,codeId=null,replaceId=null;
@@ -166,11 +168,17 @@ function artStats(){
 
 const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats};
 const artCache={};
-/* align: "xMaxYMid" (dính mép phải, dùng trong thẻ) hoặc "xMidYMid" (giữa, dùng cho hình lớn ở lớp chuyển cảnh) */
-function artHTML(id,align="xMaxYMid"){
+/* align: "xMaxYMid" (dính mép phải, dùng trong thẻ) hoặc "xMidYMid" (giữa, dùng cho hình lớn ở lớp chuyển cảnh).
+   framed=true: thêm khung bút bi nhỏ quanh hình và thu hình lại 80% để lọt trong khung (dùng ở màn hình mở đầu). */
+const FRAME_PATH=rr(2,2,236,176,12);
+function artHTML(id,align="xMaxYMid",framed=false){
   const fn=ART[id];if(!fn)return"";
-  const k=id+"|"+align;
-  return artCache[k]||(artCache[k]=`<div class="art" aria-hidden="true"><svg viewBox="0 0 240 180" preserveAspectRatio="${align} meet">${fn()}</svg></div>`);
+  const k=id+"|"+align+(framed?"|f":"");
+  if(artCache[k])return artCache[k];
+  const inner=framed
+    ?`${ol(FRAME_PATH)}${ink(FRAME_PATH,0,.95,2.2,";--e:cubic-bezier(.6,0,.3,1)")}<g transform="translate(24 18) scale(.8)">${fn()}</g>`
+    :fn();
+  return artCache[k]=`<div class="art" aria-hidden="true"><svg viewBox="0 0 240 180" preserveAspectRatio="${align} meet">${inner}</svg></div>`;
 }
 const artFor=id=>artHTML(id);
 
@@ -279,13 +287,13 @@ async function coverIn(){
   await Promise.race([a.finished.catch(()=>{}),wait(FX.cover+300)]);
   fxScan.hidden=true;
 }
-/* Đường quét rút đi: mép trên của lớp phủ đi từ trên xuống, để lộ nội dung phía sau */
-async function scanOut(){
-  const H=innerHeight,o={duration:FX.reveal,easing:EASE_SCAN,fill:"forwards"};
+/* Đường quét rút đi: mép trên của lớp phủ (el) đi từ trên xuống, để lộ nội dung phía sau */
+async function scanOut(el=fx,dur=FX.reveal){
+  const H=innerHeight,o={duration:dur,easing:EASE_SCAN,fill:"forwards"};
   fxScan.hidden=false;
-  const a=fx.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(100% 0 0 0)"}],o);
+  const a=el.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(100% 0 0 0)"}],o);
   fxScan.animate([{transform:"translateY(0)"},{transform:`translateY(${H}px)`}],o);
-  await Promise.race([a.finished.catch(()=>{}),wait(FX.reveal+300)]);
+  await Promise.race([a.finished.catch(()=>{}),wait(dur+300)]);
 }
 
 /* Vào môn */
@@ -348,6 +356,980 @@ async function leaveSubject(){
       await play(fx,[{...fullBox(),opacity:1},{...boxOf(r),opacity:1,offset:.8},{...boxOf(r),opacity:0}],{duration:FX.shrink,easing:EASE,fill:"forwards"});
     }else await play(fx,[{opacity:1},{opacity:0}],{duration:260,fill:"forwards"});
   }finally{fxDone(true)}
+}
+
+/* ===== 4b. Màn hình mở đầu & Khóa màn hình =====
+   Kỳ dị NaN: hoàn toàn độc lập với danh sách môn học.
+   - Khi mới vào trang (hoặc có ?intro, hoặc vừa cập nhật): chạy boot -> dừng ở trạng thái sẵn sàng,
+     CHỜ nhấn phím bất kỳ hoặc click bất kỳ vào màn hình mới mở cửa sập bát giác vào hub.
+   - Khi ở hub chính và ấn Esc: chạy chuyển cảnh đóng cửa sập bát giác về màn hình khóa (#intro).
+   - Khi bấm "Tải lại" lúc có bản mới: khóa vào màn hình loading ở chế độ cập nhật, hiển thị tiến độ tải rồi reload. */
+const INTRO={enabled:true,openMs:560,closeMs:500};
+const introEl=$("#intro"),inMaskPoly=$("#inMaskPoly"),inEdge=$("#inEdge");
+let introGate;const introReady=new Promise(r=>{introGate=r});
+let introBusy=false;
+
+const INTRO_EXPR=["0 / 0","[] + {}","0.1 + 0.2","![] == []","undefined","NaN === NaN"];
+const INTRO_ROLL=["0.30000000004","NaN","false","true","???","NaN"];
+const INTRO_QUIPS=[
+  "Á tao bắt được một thằng vào học trộm",
+  "Tao biết mày giỏi rồi không phải học đâu",
+  "Học làm gì, một đêm cân cả kỳ",
+  "Anh em mình cứ thế thôi hẹ hẹ hẹ",
+  "Giảm sức mạnh con tướng này giúp em",
+  "Học nhiều thế này thì chống thế boy nào được",
+  "\"Hồi chiều...hồi chiều trời mưa...\"",
+  "Cổ điển, tôn trọng",
+  "Sao mày bảo mày không học gì",
+  "Học là dấu hiệu của mất sự tin tưởng vào năng lực của bản thân",
+  "Sau này giàu rồi thì đừng quên bạn"
+];
+
+/**
+ * Rotate lock-screen jokes randomly every 5s without repeating consecutively.
+ */
+function startQuipCycle(quipEl){
+  let alive=true,last=INTRO_QUIPS.indexOf(quipEl.textContent);
+  const timer=setInterval(()=>{
+    if(!alive)return;
+    let idx=Math.floor(Math.random()*INTRO_QUIPS.length);
+    if(INTRO_QUIPS.length>1&&idx===last)idx=(idx+1+Math.floor(Math.random()*(INTRO_QUIPS.length-1)))%INTRO_QUIPS.length;
+    last=idx;
+    const next=INTRO_QUIPS[idx];
+    const anim=quipEl.animate([{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(-6px) scale(0.96)"}],{duration:170,easing:"ease-in"});
+    anim.onfinish=()=>{
+      if(!alive)return;
+      quipEl.textContent=next;
+      quipEl.animate([{opacity:0,transform:"translateY(8px) scale(0.95)"},{opacity:1,transform:"translateY(-1px) scale(1.03)",offset:0.65},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:280,easing:EASE_OUT});
+    };
+  },5000);
+  return ()=>{alive=false;clearInterval(timer)};
+}
+
+/**
+ * 60fps Canvas stage + hidden Particle Fusion Easter Egg:
+ * - Passive constellation & mouse embers
+ * - Gathering particles loosely draws them into a gently swirling, breathing cluster until critical mass (80)
+ * - Moving too fast strains & snaps outer particle bonds; critical mass triggers Collapse -> Supernova -> Slow Black Hole Devour -> Void White Portal -> Plunge.
+ */
+function createSingularityCanvas(canvas,orbEl,opts={}){
+  const ctx=canvas.getContext("2d");
+  const CRITICAL=80;
+  const COLLAPSE_MS=1050,EXPLODE_MS=900,DEVOUR_MS=4600,PLUNGE_MS=1450;
+  let W=innerWidth,H=innerHeight,dpr=1,cx=W/2,cy=H/2,R=200;
+  let raf=0,prog=0,fusionEnabled=false,phase="idle",phaseT0=0;
+  let singX=W/2,singY=H/2,bhX=W/2,bhY=H/2,flashA=0,blackA=0,blastAt=0;
+  const ptr={x:W/2,y:H/2,sx:W/2,sy:H/2,lx:W/2,ly:H/2,psx:W/2,psy:H/2,spd:0,active:false};
+  const rings=[{r:10,a:0.9,spd:18,w:2.5}];
+  const embers=[],shards=[],warpRays=[];
+
+  const mkNode=(edge=false)=>{
+    let x=Math.random()*W,y=Math.random()*H;
+    let vx=(Math.random()-.5)*0.65,vy=(Math.random()-.5)*0.65;
+    if(edge){
+      const s=Math.floor(Math.random()*4);
+      if(s===0){x=-12;y=Math.random()*H;vx=0.55+Math.random()*0.85}
+      else if(s===1){x=W+12;y=Math.random()*H;vx=-(0.55+Math.random()*0.85)}
+      else if(s===2){x=Math.random()*W;y=-12;vy=0.55+Math.random()*0.85}
+      else{x=Math.random()*W;y=H+12;vy=-(0.55+Math.random()*0.85)}
+    }
+    return {
+      x,y,vx,vy,
+      r:1.3+Math.random()*1.7,gold:Math.random()<0.42,ph:Math.random()*Math.PI*2,
+      bound:false,orbAng:Math.random()*Math.PI*2,orbSeed:Math.random(),cooldownUntil:0
+    };
+  };
+  const nodes=Array.from({length:84},()=>mkNode(false));
+
+  function resize(){
+    W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    cx=W/2;cy=H/2;
+    R=Math.max(156,Math.min(275,Math.min(W*0.4,H*0.33)));
+  }
+  resize();
+
+  const onMove=e=>{
+    ptr.x=e.clientX;ptr.y=e.clientY;
+    if(!ptr.active){ptr.sx=ptr.x;ptr.sy=ptr.y;ptr.lx=ptr.x;ptr.ly=ptr.y}
+    ptr.active=true;
+    if(phase!=="idle")return;
+    const dist=Math.hypot(ptr.x-ptr.lx,ptr.y-ptr.ly);
+    if(dist>10&&embers.length<40){
+      embers.push({
+        x:ptr.x+(Math.random()-.5)*8,y:ptr.y+(Math.random()-.5)*8,
+        vx:(ptr.x-ptr.lx)*0.06+(Math.random()-.5)*0.8,
+        vy:(ptr.y-ptr.ly)*0.06-0.3-Math.random()*0.6,
+        a:0.75,sz:1.4+Math.random()*1.8
+      });
+      ptr.lx=ptr.x;ptr.ly=ptr.y;
+    }
+  };
+  const onLeave=()=>{ptr.active=false};
+  addEventListener("pointermove",onMove,{passive:true});
+  addEventListener("pointerleave",onLeave);
+  addEventListener("resize",resize);
+
+  let prev=performance.now();
+  const t0=prev;
+  function draw(now){
+    const dt=Math.min(0.05,(now-prev)/1000);prev=now;
+    const t=(now-t0)/1000;
+    const tx=ptr.active?ptr.x:cx,ty=ptr.active?ptr.y:cy;
+    ptr.psx=ptr.sx;ptr.psy=ptr.sy;
+    ptr.sx+=(tx-ptr.sx)*0.22;ptr.sy+=(ty-ptr.sy)*0.22;
+    const stepD=Math.hypot(ptr.sx-ptr.psx,ptr.sy-ptr.psy);
+    ptr.spd=ptr.active?(ptr.spd*0.45+(stepD/Math.max(0.008,dt))*0.55):0;
+    const nx=(ptr.sx-cx)/Math.max(1,W),ny=(ptr.sy-cy)/Math.max(1,H);
+
+    if(orbEl&&phase==="idle"){
+      orbEl.style.transform=`translate3d(${(nx*12).toFixed(1)}px,${(ny*9).toFixed(1)}px,0)`;
+    }
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    const boundNodes=nodes.filter(n=>n.bound);
+    const ratio=Math.min(1,boundNodes.length/CRITICAL);
+
+    // ---- PHA IDLE & GOM HẠT (RẤT DỄ ĐỨT LIÊN KẾT NẾU KHÔNG DI CHUYỂN CHẬM) ----
+    if(phase==="idle"){
+      let freeCnt=0;
+      for(const n of nodes)if(!n.bound)freeCnt++;
+      if(fusionEnabled&&ptr.active){
+        for(let k=0;k<2&&freeCnt<80;k++){nodes.push(mkNode(true));freeCnt++}
+      }
+      const grabR=135+ratio*45;
+      const snapR=40+ratio*10;
+      const maxLag=34+ratio*8;
+      const strain=Math.max(0,(ptr.spd-275)/220);
+      const follow=0.145+ratio*0.025;
+      for(const n of nodes){
+        if(!n.bound){
+          n.x+=n.vx;n.y+=n.vy;
+          if(Math.hypot(n.vx,n.vy)>0.72){n.vx*=0.975;n.vy*=0.975}
+          if(n.x<-25)n.x=W+25;else if(n.x>W+25)n.x=-25;
+          if(n.y<-25)n.y=H+25;else if(n.y>H+25)n.y=-25;
+          if(ptr.active&&now>=n.cooldownUntil){
+            const dx=ptr.sx-n.x,dy=ptr.sy-n.y,d=Math.hypot(dx,dy);
+            if(fusionEnabled&&d<snapR&&ptr.spd<330){
+              n.bound=true;
+              n.orbAng=Math.atan2(n.y-ptr.sy,n.x-ptr.sx);
+              embers.push({x:n.x,y:n.y,vx:0,vy:-0.4,a:0.9,sz:2.1});
+            }else if(d<grabR&&d>4){
+              const f=(1-d/grabR)*(fusionEnabled?(1.25+ratio*1.4):0.4);
+              n.x+=dx/d*f;n.y+=dy/d*f;
+            }
+          }
+        }else{
+          // Quay nhẹ nhàng & dập dìu chuyển động quanh con trỏ
+          n.orbAng+=(0.45+ratio*0.55)*dt;
+          const baseR=(42-ratio*28)*(0.3+0.7*n.orbSeed);
+          const breathe=Math.sin(t*(2.1+n.orbSeed*1.4)+n.ph)*(2.2+(1-ratio)*2.0);
+          const sway=Math.sin(t*1.4+n.ph)*0.15;
+          const rr=Math.max(3,baseR+breathe);
+          const gx=ptr.sx+Math.cos(n.orbAng+sway)*rr;
+          const gy=ptr.sy+Math.sin(n.orbAng+sway)*rr;
+          n.x+=(gx-n.x)*follow;n.y+=(gy-n.y)*follow;
+
+          // Chỉ cần di chuyển không chậm -> kéo giãn vượt ngưỡng, đứt liên kết & văng hạt ra liền
+          const dLag=Math.hypot(gx-n.x,gy-n.y);
+          const shearSnap=strain>0.12&&Math.random()<strain*0.42*(0.35+n.orbSeed);
+          if(dLag>maxLag||shearSnap){
+            n.bound=false;
+            n.cooldownUntil=now+1150;
+            const outAng=Math.atan2(n.y-ptr.sy,n.x-ptr.sx)+(Math.random()-.5)*0.7;
+            const fling=1.6+Math.random()*1.4;
+            n.vx=Math.cos(outAng)*fling;
+            n.vy=Math.sin(outAng)*fling;
+            embers.push({x:n.x,y:n.y,vx:n.vx*0.8,vy:n.vy*0.8,a:0.9,sz:2.2,c:"#e06c75"});
+          }
+        }
+      }
+
+      let boundNow=0;
+      for(const n of nodes)if(n.bound)boundNow++;
+      if(fusionEnabled&&boundNow>=CRITICAL){
+        phase="collapse";phaseT0=now;
+        singX=ptr.sx;singY=ptr.sy;bhX=singX;bhY=singY;
+        if(orbEl)orbEl.style.transform="";
+        if(opts.onCritical)opts.onCritical();
+      }
+    }
+
+    // ---- PHA 1: SỤP ĐỔ THÀNH ĐIỂM KỲ DỊ ----
+    if(phase==="collapse"){
+      const u=Math.min(1,(now-phaseT0)/COLLAPSE_MS);
+      const shk=u*5;
+      introEl.style.transform=`translate(${((Math.random()-.5)*shk).toFixed(1)}px,${((Math.random()-.5)*shk).toFixed(1)}px)`;
+      for(const n of nodes){
+        const dx=singX-n.x,dy=singY-n.y;
+        const ang=Math.atan2(dy,dx)+0.95;
+        const spd=(9+u*22)*(n.bound?1.3:0.75);
+        n.x+=Math.cos(ang)*spd*0.26+dx*(0.08+u*0.2);
+        n.y+=Math.sin(ang)*spd*0.26+dy*(0.08+u*0.2);
+      }
+      const coreR=Math.max(2,28*(1-u));
+      const halo=ctx.createRadialGradient(singX,singY,0,singX,singY,coreR*2.9);
+      halo.addColorStop(0,"rgba(255,250,230,0.98)");
+      halo.addColorStop(0.45,"rgba(226,183,20,0.75)");
+      halo.addColorStop(1,"rgba(226,183,20,0)");
+      ctx.fillStyle=halo;ctx.beginPath();ctx.arc(singX,singY,coreR*2.9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(singX,singY,coreR*0.45,0,Math.PI*2);ctx.fill();
+
+      if(u>=1){
+        phase="explode";phaseT0=now;flashA=0.82;
+        rings.push(
+          {cx:singX,cy:singY,r:6,a:1,spd:26,w:5,c:"255,247,214"},
+          {cx:singX,cy:singY,r:4,a:0.95,spd:18,w:3.5,c:"226,183,20"},
+          {cx:singX,cy:singY,r:2,a:0.85,spd:12,w:2.5,c:"224,108,117"}
+        );
+        for(let i=0;i<96;i++){
+          const a=Math.random()*Math.PI*2,spd=4+Math.random()*17;
+          shards.push({
+            x:singX,y:singY,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,
+            sz:1.5+Math.random()*3,c:i%4===0?"#ffffff":i%3===0?"#e06c75":"#e2b714",a:1
+          });
+        }
+      }
+    }
+
+    // ---- PHA 2: PHÁT NỔ SIÊU TÂN TINH ----
+    if(phase==="explode"){
+      const u=Math.min(1,(now-phaseT0)/EXPLODE_MS);
+      const shk=(1-u)*8;
+      introEl.style.transform=`translate(${((Math.random()-.5)*shk).toFixed(1)}px,${((Math.random()-.5)*shk).toFixed(1)}px)`;
+      flashA=Math.max(0,0.82*(1-u*2));
+      for(const s of shards){
+        s.x+=s.vx;s.y+=s.vy;s.vx*=0.955;s.vy*=0.955;
+      }
+      if(u>=1){
+        introEl.style.transform="";
+        phase="devour";phaseT0=now;
+      }
+    }
+
+    // ---- PHA 3: HỐ ĐEN HÚT CHẬM ĐỂ CHIÊM NGƯỠNG -> MÀN ĐEN & VÒNG TRÒN TRẮNG ----
+    if(phase==="devour"){
+      const u=Math.min(1,(now-phaseT0)/DEVOUR_MS);
+      const moveU=Math.min(1,u/0.28);
+      bhX=singX+(cx-singX)*(1-Math.pow(1-moveU,3));
+      bhY=singY+(cy-singY)*(1-Math.pow(1-moveU,3));
+      blackA=Math.max(0,Math.min(1,(u-0.18)/0.68));
+
+      // Hút chậm theo đường xoắn trôn ốc vào chân trời sự kiện
+      const pull=0.016+u*0.068;
+      const swirl=2.2+u*8.5;
+      for(const s of shards){
+        const dx=bhX-s.x,dy=bhY-s.y,d=Math.hypot(dx,dy)+0.1;
+        const ang=Math.atan2(dy,dx)+0.88;
+        s.x+=Math.cos(ang)*swirl+dx*pull;
+        s.y+=Math.sin(ang)*swirl+dy*pull;
+        s.a=d<28?0:Math.max(0,1-u*0.82);
+      }
+      for(const n of nodes){
+        const dx=bhX-n.x,dy=bhY-n.y,d=Math.hypot(dx,dy)+0.1;
+        const ang=Math.atan2(dy,dx)+0.95;
+        n.x+=Math.cos(ang)*(swirl*0.75)+dx*pull;
+        n.y+=Math.sin(ang)*(swirl*0.75)+dy*pull;
+      }
+      if(u>=1){
+        phase="void";blackA=1;flashA=0;
+        if(opts.onVoid)opts.onVoid();
+      }
+    }
+
+    // ---- PHA 4 & 5: HƯ VÔ ĐEN + VÒNG TRÒN TRẮNG & RƠI VÀO HỐ ĐEN MÉO GÓC MÁY ----
+    const fadeWorld=(phase==="void"||phase==="plunge")?0:phase==="devour"?Math.max(0,1-blackA):phase==="blast"?Math.max(0,1-(now-blastAt)/360):1;
+
+    if(fadeWorld>0.01){
+      ctx.lineWidth=0.8;
+      const strained=ptr.spd>280;
+      for(let i=0;i<nodes.length;i++){
+        const a=nodes[i];
+        if(phase==="idle"&&ptr.active&&!a.bound){
+          const dp=Math.hypot(a.x-ptr.sx,a.y-ptr.sy);
+          if(dp<135){
+            ctx.strokeStyle=`rgba(226,183,20,${((1-dp/135)*0.21*fadeWorld).toFixed(3)})`;
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(ptr.sx,ptr.sy);ctx.stroke();
+          }
+        }
+        for(let j=i+1;j<nodes.length;j++){
+          const b=nodes[j];
+          if(a.bound&&b.bound&&phase==="idle"){
+            const d=Math.hypot(a.x-b.x,a.y-b.y);
+            if(d<58){
+              ctx.lineWidth=0.7+ratio*1.35;
+              const colStr=strained?"224,108,117":ratio>0.75?"255,205,130":ratio>0.4?"226,183,20":"235,233,220";
+              ctx.strokeStyle=`rgba(${colStr},${((0.24+ratio*0.58)*(1-d/58)*fadeWorld).toFixed(3)})`;
+              ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+            }
+          }else if(!a.bound&&!b.bound){
+            const d=Math.hypot(a.x-b.x,a.y-b.y);
+            if(d<125){
+              ctx.lineWidth=0.75;
+              ctx.strokeStyle=`rgba(209,208,197,${((1-d/125)*0.11*fadeWorld).toFixed(3)})`;
+              ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+            }
+          }
+        }
+        const pulse=0.55+0.45*Math.sin(t*2.2+a.ph);
+        ctx.globalAlpha=(a.bound?(0.78+0.22*ratio):(0.35+0.45*pulse))*fadeWorld;
+        ctx.fillStyle=a.bound?(ratio>0.78?"#fff2c6":ratio>0.45?"#e2b714":"#e6939d"):(a.gold?"#e2b714":"#e2e1d8");
+        ctx.beginPath();ctx.arc(a.x,a.y,a.bound?a.r*(1+ratio*0.55):a.r,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+
+      if(phase==="idle"&&fusionEnabled&&boundNodes.length>=3){
+        const cr=14+ratio*28;
+        const cg=ctx.createRadialGradient(ptr.sx,ptr.sy,0,ptr.sx,ptr.sy,cr);
+        const coreCol=ratio>0.75?"255,235,175":ratio>0.4?"226,183,20":"209,208,197";
+        cg.addColorStop(0,`rgba(${coreCol},${(0.14+ratio*0.55).toFixed(3)})`);
+        cg.addColorStop(1,`rgba(${coreCol},0)`);
+        ctx.fillStyle=cg;ctx.beginPath();ctx.arc(ptr.sx,ptr.sy,cr,0,Math.PI*2);ctx.fill();
+      }
+
+      for(let i=embers.length-1;i>=0;i--){
+        const em=embers[i];
+        em.x+=em.vx;em.y+=em.vy;em.a*=0.93;
+        if(em.a<0.03){embers.splice(i,1);continue}
+        ctx.globalAlpha=em.a*fadeWorld;ctx.fillStyle=em.c||"#e2b714";
+        ctx.beginPath();ctx.arc(em.x,em.y,em.sz,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+
+      for(const s of shards){
+        if(s.a<=0.02)continue;
+        ctx.globalAlpha=s.a;ctx.fillStyle=s.c;
+        ctx.beginPath();ctx.arc(s.x,s.y,s.sz,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+
+      const ringAlpha=phase==="devour"?Math.max(0,1-blackA*1.35):fadeWorld;
+      if(ringAlpha>0.01){
+        ctx.save();
+        ctx.globalAlpha=ringAlpha;
+        ctx.beginPath();ctx.arc(cx,cy,R*1.04,0,Math.PI*2);
+        ctx.strokeStyle="rgba(255,255,255,0.05)";ctx.lineWidth=1;ctx.stroke();
+
+        ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);
+        ctx.strokeStyle="rgba(255,255,255,0.08)";ctx.lineWidth=2.2;ctx.stroke();
+
+        if(prog>0.002){
+          const a0=-Math.PI/2,a1=a0+prog*Math.PI*2;
+          ctx.save();
+          ctx.shadowColor="rgba(226,183,20,0.55)";ctx.shadowBlur=18;
+          ctx.beginPath();ctx.arc(cx,cy,R,a0,a1);
+          ctx.strokeStyle="#e2b714";ctx.lineWidth=3.2;ctx.lineCap="round";ctx.stroke();
+          ctx.restore();
+          const hx=cx+Math.cos(a1)*R,hy=cy+Math.sin(a1)*R;
+          const glow=ctx.createRadialGradient(hx,hy,0,hx,hy,16);
+          glow.addColorStop(0,"rgba(255,243,196,0.95)");glow.addColorStop(1,"rgba(226,183,20,0)");
+          ctx.fillStyle=glow;ctx.beginPath();ctx.arc(hx,hy,16,0,Math.PI*2);ctx.fill();
+        }
+
+        for(let w=0;w<2;w++){
+          ctx.beginPath();
+          for(let i=0;i<=96;i++){
+            const a=i/96*Math.PI*2;
+            const amp=w===0?(Math.sin(a*5+t*2.8)*4+Math.cos(a*9-t*1.9)*2):(Math.cos(a*4-t*2.3)*3.5+Math.sin(a*7+t*1.6)*2);
+            const rr=R*(w===0?0.74:0.71)+amp;
+            const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          }
+          ctx.strokeStyle=w===0?"rgba(226,183,20,0.24)":"rgba(209,208,197,0.12)";
+          ctx.lineWidth=1.25;ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // Màn đen nuốt chửng màu & toàn khung hình (trong devour / void / plunge / blast)
+    if(blackA>0.005){
+      const voidR=Math.hypot(W,H)*(0.12+blackA*0.95);
+      const bg=ctx.createRadialGradient(bhX,bhY,Math.min(voidR*0.55,140),bhX,bhY,voidR);
+      bg.addColorStop(0,`rgba(0,0,0,${Math.min(1,blackA*1.35).toFixed(3)})`);
+      bg.addColorStop(1,`rgba(0,0,0,${(blackA*blackA).toFixed(3)})`);
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    }
+
+    // Hố đen + đĩa bồi tụ đang hút chậm trong pha devour (chuyển dần sang trắng ở cuối pha)
+    if(phase==="devour"){
+      const u=Math.min(1,(now-phaseT0)/DEVOUR_MS);
+      const grow=Math.sin(Math.min(1,u*1.3)*Math.PI*0.5);
+      const hr=u>0.82?(82-(u-0.82)/0.18*34):(14+grow*68);
+      const wh=Math.max(0,(u-0.75)/0.25);
+      const rc=Math.round(255).toString();
+      const gc=Math.round(232+wh*23);
+      const bc=Math.round(155+wh*100);
+      ctx.save();
+      ctx.shadowColor=`rgba(${rc},${gc},${bc},0.9)`;ctx.shadowBlur=26;
+      ctx.strokeStyle=`rgba(${rc},${gc},${bc},0.95)`;
+      ctx.lineWidth=2.6;
+      ctx.beginPath();ctx.arc(bhX,bhY,hr+2,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle="#000000";
+      ctx.beginPath();ctx.arc(bhX,bhY,hr,0,Math.PI*2);ctx.fill();
+    }
+
+    // Vòng tròn trắng ở chính giữa màn hình đen sau khi hút xong
+    if(phase==="void"){
+      ctx.fillStyle="#000000";ctx.fillRect(0,0,W,H);
+      const hov=(ptr.active&&Math.hypot(ptr.sx-cx,ptr.sy-cy)<74)?1:0;
+      const pr=48+Math.sin(t*2.4)*1.4-hov*2.5;
+      const aura=ctx.createRadialGradient(cx,cy,pr*0.75,cx,cy,pr*(2.3+hov*0.4));
+      aura.addColorStop(0,`rgba(255,255,255,${(0.2+hov*0.14).toFixed(3)})`);
+      aura.addColorStop(0.5,"rgba(255,255,255,0.06)");
+      aura.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(cx,cy,pr*(2.4+hov*0.4),0,Math.PI*2);ctx.fill();
+
+      ctx.fillStyle="#000000";ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.fill();
+      ctx.save();
+      ctx.shadowColor="rgba(255,255,255,0.92)";ctx.shadowBlur=18+hov*10;
+      ctx.strokeStyle="#ffffff";ctx.lineWidth=2.6+hov*0.9;
+      ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
+
+    // Pha bị hút vào vòng tròn trắng với góc máy méo mó như rơi vào hố đen thật
+    if(phase==="plunge"){
+      const u=Math.min(1,(now-phaseT0)/PLUNGE_MS);
+      const ease=u*u*(1.15+u*0.85);
+      ctx.fillStyle="#000000";ctx.fillRect(0,0,W,H);
+
+      // Méo góc máy 3D mạnh dần trên khung #intro (giữ scale đủ lớn để không hở mép)
+      const rx=(Math.sin(u*9.5)*7+u*10).toFixed(2);
+      const ry=(Math.cos(u*8.2)*7-u*9).toFixed(2);
+      const rz=(Math.sin(u*6.5)*8+u*u*28).toFixed(2);
+      const skx=(Math.sin(u*14)*(4+u*15)).toFixed(2);
+      const sky=(Math.cos(u*11.5)*(3+u*11)).toFixed(2);
+      const scl=(1.32+u*u*2.6).toFixed(3);
+      introEl.style.transform=`perspective(460px) scale(${scl}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) skew(${skx}deg,${sky}deg)`;
+      introEl.style.filter=`contrast(${(1+u*0.85).toFixed(2)}) brightness(${(1+u*0.65).toFixed(2)})`;
+
+      // Điểm hút lệch trục tạo cảm giác rơi xoáy chân thực
+      const vx=cx+Math.sin(u*10)*48*(1-u*0.5);
+      const vy=cy+Math.cos(u*8.5)*36*(1-u*0.5);
+
+      // Lưới không-thời gian méo (các vòng elip lệch trục lao về phía người xem)
+      for(let k=0;k<8;k++){
+        const p=(k/8+u*2.2)%1;
+        const rxE=36+Math.pow(p,2.1)*Math.hypot(W,H)*0.78;
+        const ryE=rxE*(0.62+0.34*Math.sin(u*7+k));
+        ctx.save();
+        ctx.translate(vx,vy);
+        ctx.rotate(u*2.4+k*0.42);
+        ctx.strokeStyle=`rgba(255,255,255,${((1-p)*0.28).toFixed(3)})`;
+        ctx.lineWidth=1+p*2.4;
+        ctx.beginPath();ctx.ellipse(0,0,rxE,ryE,0,0,Math.PI*2);ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vệt sáng tương đối tính bẻ cong lao qua mép ống kính
+      for(const ryRay of warpRays){
+        ryRay.r+=ryRay.spd*(0.6+ease*4.2);
+        ryRay.a+=ryRay.curve*dt*(1+u*3.5);
+        if(ryRay.r>Math.hypot(W,H)*0.9){ryRay.r=14+Math.random()*30}
+        const r0=ryRay.r,r1=r0+18+ease*135;
+        ctx.strokeStyle=ryRay.c;
+        ctx.lineWidth=ryRay.w*(1+u*1.8);
+        ctx.beginPath();
+        ctx.moveTo(vx+Math.cos(ryRay.a)*r0,vy+Math.sin(ryRay.a)*r0);
+        ctx.lineTo(vx+Math.cos(ryRay.a+ryRay.curve*0.04)*r1,vy+Math.sin(ryRay.a+ryRay.curve*0.04)*r1);
+        ctx.stroke();
+      }
+
+      // Vòng tròn trắng méo dần + quang sai xanh/vàng phóng đại nuốt trọn góc máy
+      const hr=48+Math.pow(u,2.3)*Math.hypot(W,H)*0.85;
+      const sxR=hr*(1+Math.sin(u*15)*0.18);
+      const syR=hr*(1-Math.sin(u*15)*0.14);
+      ctx.save();
+      ctx.translate(vx,vy);ctx.rotate(u*1.6);
+      ctx.strokeStyle="rgba(125,215,255,0.65)";ctx.lineWidth=2.5+u*4;
+      ctx.beginPath();ctx.ellipse(-6*u,-4*u,sxR*1.04,syR*0.97,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="rgba(255,220,135,0.65)";ctx.lineWidth=2.5+u*4;
+      ctx.beginPath();ctx.ellipse(6*u,4*u,sxR*0.97,syR*1.04,0,0,Math.PI*2);ctx.stroke();
+      ctx.shadowColor="rgba(255,255,255,0.95)";ctx.shadowBlur=24+u*30;
+      ctx.strokeStyle="#ffffff";ctx.lineWidth=3+u*6;
+      ctx.beginPath();ctx.ellipse(0,0,sxR,syR,0,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+
+      flashA=u>0.8?(u-0.8)/0.2*0.92:0;
+    }
+
+    // Chớp sáng siêu tân tinh / Big Bang
+    if(phase==="blast"&&flashA>0){flashA*=0.86;if(flashA<0.01)flashA=0}
+    if(flashA>0.01){
+      ctx.fillStyle=`rgba(255,248,225,${flashA.toFixed(3)})`;
+      ctx.fillRect(0,0,W,H);
+    }
+
+    for(let i=rings.length-1;i>=0;i--){
+      const rg=rings[i];rg.r+=rg.spd;rg.a*=0.915;
+      if(rg.a<0.02){rings.splice(i,1);continue}
+      ctx.beginPath();ctx.arc(rg.cx??cx,rg.cy??cy,rg.r,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(${rg.c||"226,183,20"},${rg.a.toFixed(3)})`;
+      ctx.lineWidth=rg.w;ctx.stroke();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  raf=requestAnimationFrame(draw);
+
+  return {
+    setProg:p=>{prog=Math.max(0,Math.min(1,p))},
+    enableFusion:on=>{fusionEnabled=!!on},
+    setBlackout:()=>{phase="void";blackA=1},
+    plunge:()=>{
+      phase="plunge";phaseT0=performance.now();blackA=1;flashA=0;
+      warpRays.length=0;
+      for(let i=0;i<115;i++){
+        warpRays.push({
+          a:Math.random()*Math.PI*2,r:16+Math.random()*90,
+          spd:3+Math.random()*11,w:0.9+Math.random()*2.1,
+          curve:(Math.random()<0.5?1:-1)*(0.35+Math.random()*0.95),
+          c:i%4===0?"rgba(165,225,255,0.88)":i%3===0?"rgba(255,228,150,0.85)":"rgba(255,255,255,0.9)"
+        });
+      }
+    },
+    pulse:()=>rings.push({r:R*0.7,a:0.75,spd:14,w:2.2}),
+    blast:(epic=false)=>{
+      phase="blast";blastAt=performance.now();blackA=epic?1:0;flashA=epic?0.9:0;
+      if(epic){
+        rings.push(
+          {r:6,a:1,spd:34,w:5,c:"255,247,214"},
+          {r:R*0.45,a:0.95,spd:26,w:4,c:"226,183,20"},
+          {r:R*0.25,a:0.85,spd:18,w:2.8,c:"224,108,117"}
+        );
+      }else{
+        rings.push({r:R*0.65,a:0.95,spd:28,w:4},{r:R*0.45,a:0.75,spd:19,w:2.5});
+      }
+    },
+    stop:()=>{
+      cancelAnimationFrame(raf);
+      removeEventListener("pointermove",onMove);
+      removeEventListener("pointerleave",onLeave);
+      removeEventListener("resize",resize);
+      introEl.style.transform="";introEl.style.filter="";
+      if(orbEl)orbEl.style.transform="";
+    }
+  };
+}
+
+/**
+ * Synchronized SVG octagon aperture mask + glowing gold laser edge canvas.
+ * mode = "open" (0 -> maxR, reveals hub) or "close" (maxR -> 0, locks to #intro).
+ */
+function animateAperture(mode,dur){
+  return new Promise(resolve=>{
+    const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+    const cx=W/2,cy=H/2,maxR=Math.hypot(W,H)*0.68;
+    const sides=8,opening=mode==="open";
+    inEdge.width=Math.round(W*dpr);inEdge.height=Math.round(H*dpr);
+    inEdge.hidden=false;
+    const ctx=inEdge.getContext("2d");
+    introEl.classList.add("masked");
+
+    const ease=t=>opening
+      ?(t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2)
+      :(1-Math.pow(1-t,3));
+
+    const vSparks=Array.from({length:16},(_,i)=>({
+      side:i%sides,off:(Math.random()-.5)*0.3,spd:0.6+Math.random()*0.7,sz:1.5+Math.random()*2
+    }));
+
+    const t0=performance.now();
+    function step(now){
+      const raw=Math.min(1,(now-t0)/Math.max(1,dur));
+      const e=ease(raw);
+      const r=opening?e*maxR:(1-e)*maxR;
+      const rot=opening?(e*Math.PI/4):((1-e)*Math.PI/4);
+
+      // Cập nhật lỗ bát giác chuẩn hóa [0..1] cho SVG <mask>
+      const maskPts=[];
+      const pxPts=[];
+      for(let i=0;i<sides;i++){
+        const a=rot+i/sides*Math.PI*2;
+        const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+        pxPts.push([x,y]);
+        maskPts.push(`${(x/W).toFixed(4)},${(y/H).toFixed(4)}`);
+      }
+      if(inMaskPoly)inMaskPoly.setAttribute("points",maskPts.join(" "));
+
+      // Vẽ viền laser vàng + khung echo + tia sáng trên #inEdge
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,W,H);
+      if(r>2){
+        ctx.save();
+        ctx.shadowColor="rgba(226,183,20,0.85)";ctx.shadowBlur=18;
+        ctx.strokeStyle="#e2b714";ctx.lineWidth=2.6;
+        ctx.beginPath();
+        pxPts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        ctx.closePath();ctx.stroke();
+        ctx.restore();
+
+        // Khung bát giác phụ mờ hơn chạy lệch nhịp nhẹ
+        ctx.strokeStyle="rgba(209,208,197,0.28)";ctx.lineWidth=1;
+        ctx.beginPath();
+        for(let i=0;i<sides;i++){
+          const a=rot-0.08+i/sides*Math.PI*2,r2=r*1.06;
+          const x=cx+Math.cos(a)*r2,y=cy+Math.sin(a)*r2;
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.closePath();ctx.stroke();
+
+        // Tia sáng ở các đỉnh bát giác
+        ctx.fillStyle="#fff3c4";
+        for(const sp of vSparks){
+          const a=rot+sp.side/sides*Math.PI*2+sp.off*(1-raw);
+          const rr=r*(1+raw*0.04*sp.spd);
+          ctx.globalAlpha=Math.max(0,(1-Math.abs(raw-0.5)*1.6)*0.9);
+          ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,sp.sz,0,Math.PI*2);ctx.fill();
+        }
+        ctx.globalAlpha=1;
+      }
+
+      if(raw<1){requestAnimationFrame(step)}
+      else{
+        inEdge.hidden=true;
+        ctx.clearRect(0,0,W,H);
+        if(opening){
+          introEl.classList.remove("masked");
+          if(inMaskPoly)inMaskPoly.setAttribute("points","0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5");
+        }else{
+          if(inMaskPoly)inMaskPoly.setAttribute("points","0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5");
+          introEl.classList.remove("masked");
+        }
+        resolve();
+      }
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/**
+ * Wait until user clicks (without dragging) on #intro or presses any key,
+ * OR resolve "easter" if the particle-fusion Easter egg hits critical mass.
+ */
+function waitForUnlock(setCriticalHandler){
+  return new Promise(resolve=>{
+    let downX=0,downY=0,locked=false;
+    const cleanup=()=>{
+      introEl.removeEventListener("pointerdown",onDown);
+      introEl.removeEventListener("click",onClick);
+      window.removeEventListener("keydown",onKey,true);
+    };
+    const onDown=e=>{downX=e.clientX;downY=e.clientY};
+    const onClick=e=>{
+      if(locked)return;
+      if(Math.hypot(e.clientX-downX,e.clientY-downY)>14)return;
+      e.stopPropagation();cleanup();resolve("unlock");
+    };
+    const onKey=e=>{
+      if(locked||e.repeat||e.key==="Shift"||e.key==="Control"||e.key==="Alt"||e.key==="Meta")return;
+      e.preventDefault();e.stopPropagation();cleanup();resolve("unlock");
+    };
+    if(setCriticalHandler)setCriticalHandler(()=>{
+      if(locked)return;
+      locked=true;cleanup();resolve("easter");
+    });
+    introEl.addEventListener("pointerdown",onDown);
+    introEl.addEventListener("click",onClick);
+    window.addEventListener("keydown",onKey,true);
+  });
+}
+
+/**
+ * Act 1-5 DOM choreography after critical mass:
+ * Collapse + Supernova -> Slow gravitational devour -> Wait on pitch black with white center circle ->
+ * Click center circle -> Distorted camera plunge into black hole -> Warped emergence into Hub.
+ */
+async function runEasterSequence(cv,orb,voidReady){
+  const els=[$("#inEyebrow"),$("#inGlyph"),$("#inQuip"),$("#inPct"),$("#intro .in-bl"),$("#intro .in-br")].filter(Boolean);
+  const portal=$("#inPortal");
+  // 1.05s collapse + 0.90s explosion = 1.95s before black hole begins slowly devouring DOM
+  await wait(1950);
+  const cx=innerWidth/2,cy=innerHeight/2;
+  introEl.animate([{filter:"saturate(1)"},{filter:"saturate(0)"}],{duration:3400,easing:"ease-in",fill:"forwards"});
+  els.forEach((el,i)=>{
+    const r=el.getBoundingClientRect();
+    const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+    const rot=(i%2?1:-1)*(24+i*9);
+    el.animate([
+      {transform:"none",filter:"saturate(1) brightness(1)",opacity:1},
+      {transform:`translate(${(dx*0.32).toFixed(1)}px,${(dy*0.32).toFixed(1)}px) scale(0.78) rotate(${(rot*0.35).toFixed(1)}deg)`,filter:"saturate(0.25) brightness(0.65)",opacity:0.88,offset:0.45},
+      {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(0.02) rotate(${rot}deg)`,filter:"saturate(0) brightness(0)",opacity:0}
+    ],{duration:3200,delay:i*85,easing:"cubic-bezier(.42,0,.88,.35)",fill:"forwards"});
+  });
+  await voidReady;
+
+  introEl.getAnimations().forEach(a=>a.cancel());
+  els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.opacity="0"});
+  introEl.classList.add("void-wait");
+  if(portal){
+    portal.hidden=false;
+    await new Promise(res=>{
+      const onPortal=e=>{
+        e.stopPropagation();
+        portal.removeEventListener("click",onPortal);
+        res();
+      };
+      portal.addEventListener("click",onPortal);
+    });
+    portal.hidden=true;
+  }
+
+  introEl.classList.remove("void-wait");
+  introEl.classList.add("plunging");
+  document.body.style.backgroundColor="#000";
+  cv.plunge();
+  await wait(1420);
+
+  introEl.style.transform="";introEl.style.filter="";
+  await revealHubFromIntro(cv,orb,true);
+  document.body.style.backgroundColor="";
+  introEl.classList.remove("plunging");
+  els.forEach(el=>{el.style.opacity=""});
+}
+
+function triggerTileWave(){
+  document.querySelectorAll(".tile").forEach((t,i)=>{
+    const d=80+i*80;
+    setTimeout(()=>t.classList.add("play"),d);
+    setTimeout(()=>t.classList.remove("play"),d+2500);
+  });
+}
+
+/**
+ * Open the hub from #intro using the rotating octagon aperture transition
+ * (or distorted gravitational emergence when epic=true).
+ */
+async function revealHubFromIntro(cv,orb,epic=false){
+  const wrap=$(".wrap");
+  if(!reduced()){
+    cv.blast(epic);
+    const dur=epic?780:INTRO.openMs;
+    if(wrap){
+      if(epic){
+        wrap.animate([
+          {transform:"perspective(380px) scale(0.16) rotateX(24deg) rotateZ(-22deg) skew(14deg,-9deg)",filter:"blur(12px) contrast(2) brightness(1.65) saturate(0)",opacity:0.05},
+          {transform:"perspective(620px) scale(1.04) rotateX(-3deg) rotateZ(2deg) skew(-2deg,1deg)",filter:"blur(1px) contrast(1.08) brightness(1.05) saturate(0.9)",opacity:1,offset:0.72},
+          {transform:"none",filter:"none",opacity:1}
+        ],{duration:940,easing:"cubic-bezier(.16,1,.3,1)"});
+      }else{
+        wrap.animate([{transform:"scale(0.93)",opacity:0.35},{transform:"none",opacity:1}],{duration:dur+90,easing:EASE_OUT});
+      }
+    }
+    if(!epic)orb.animate([{transform:"scale(1)",opacity:1},{transform:"scale(0.86)",opacity:0,offset:0.35},{transform:"scale(1.18)",opacity:0}],{duration:dur*0.75,easing:EASE_OUT,fill:"forwards"});
+    triggerTileWave();
+    await animateAperture("open",dur);
+  }
+}
+
+async function runIntro(mode="boot"){
+  const root=document.documentElement;
+  if(window.__introSafety){clearTimeout(window.__introSafety);window.__introSafety=0}
+  if(!introEl)return;
+  if(mode==="boot"){
+    if(!root.classList.contains("intro-on"))return;
+    if(!INTRO.enabled){root.classList.remove("intro-on");return}
+  }
+  if(introBusy)return;
+  introBusy=true;
+
+  const wasUpdated=mode==="boot"&&(()=>{try{const v=sessionStorage.getItem("hub-updated")==="1";if(v)sessionStorage.removeItem("hub-updated");return v}catch(e){return false}})();
+  try{sessionStorage.setItem("hub-intro","1")}catch(e){}
+
+  const canvas=$("#inCanvas"),orb=$("#inOrb"),eyebrow=$("#inEyebrow"),word=$("#inWord"),
+        glyph=$("#inGlyph"),quip=$("#inQuip"),pct=$("#inPct"),
+        ticker=$("#inTicker"),hint=$("#inHint");
+
+  const randQuip=()=>INTRO_QUIPS[Math.floor(Math.random()*INTRO_QUIPS.length)];
+  let criticalCb=null,voidRes=null;
+  const voidReady=new Promise(r=>{voidRes=r});
+  const cv=createSingularityCanvas(canvas,orb,{
+    onCritical:()=>{if(criticalCb)criticalCb()},
+    onVoid:()=>{if(voidRes)voidRes()}
+  });
+  const setP=p=>{cv.setProg(p);pct.textContent=String(Math.round(p*100)).padStart(3,"0")+"%"};
+
+  let fastForward=false,stopQuips=null;
+  const onEarlySkip=e=>{
+    if(e.type==="keydown"&&(e.repeat||e.key==="Shift"||e.key==="Control"||e.key==="Alt"||e.key==="Meta"))return;
+    fastForward=true;
+  };
+
+  try{
+    if(mode==="lock"){
+      // Đóng từ hub chính về màn hình khóa bằng cửa sập bát giác
+      root.classList.add("intro-on");
+      eyebrow.textContent="ĐÃ KHÓA MÀN HÌNH";eyebrow.classList.add("hit");
+      word.textContent="NaN";quip.textContent=randQuip();
+      ticker.textContent="đã khóa màn hình — nhấn phím bất kỳ hoặc click để mở";
+      hint.textContent="nhấn phím bất kỳ hoặc click để mở khóa";
+      setP(1);
+      if(!reduced()){
+        const wrap=$(".wrap");
+        if(wrap)wrap.animate([{transform:"scale(1)",opacity:1},{transform:"scale(0.94)",opacity:0.4}],{duration:INTRO.closeMs,easing:EASE});
+        await animateAperture("close",INTRO.closeMs);
+        cv.pulse();
+        orb.animate([{transform:"scale(0.84)",opacity:0.4},{transform:"scale(1.03)",opacity:1,offset:0.65},{transform:"scale(1)",opacity:1}],{duration:340,easing:EASE_OUT});
+      }
+      introEl.classList.add("ready");
+      cv.enableFusion(true);
+      stopQuips=startQuipCycle(quip);
+      const outcome=await waitForUnlock(cb=>{criticalCb=cb});
+      stopQuips();stopQuips=null;
+      introEl.classList.remove("ready");
+      if(outcome==="easter"){await runEasterSequence(cv,orb,voidReady);return}
+      ticker.textContent="đang mở khóa...";
+      await revealHubFromIntro(cv,orb);
+      return;
+    }
+
+    if(wasUpdated){
+      // Vừa reload xong sau khi cập nhật bản mới
+      introEl.classList.add("updating");
+      eyebrow.textContent="CẬP NHẬT HOÀN TẤT";eyebrow.classList.add("hit");
+      word.textContent="NaN";quip.textContent="Đã cập nhật lên phiên bản mới nhất";
+      ticker.textContent="tải xong bản mới — nhấn phím bất kỳ hoặc click để vào";
+      hint.textContent="nhấn phím bất kỳ hoặc click để vào hub";
+      setP(1);cv.pulse();
+      await Promise.race([introReady,wait(800)]);
+      introEl.classList.add("ready");
+      cv.enableFusion(true);
+      stopQuips=startQuipCycle(quip);
+      const outcome=await waitForUnlock(cb=>{criticalCb=cb});
+      stopQuips();stopQuips=null;
+      introEl.classList.remove("ready","updating");
+      if(outcome==="easter"){await runEasterSequence(cv,orb,voidReady);return}
+      await revealHubFromIntro(cv,orb);
+      return;
+    }
+
+    // Chế độ boot bình thường khi mới mở trang
+    introEl.addEventListener("pointerdown",onEarlySkip);
+    window.addEventListener("keydown",onEarlySkip,true);
+    hint.textContent="click hoặc bấm phím để tua nhanh";
+    quip.textContent=randQuip();
+
+    for(let i=0;i<INTRO_ROLL.length&&!fastForward;i++){
+      eyebrow.textContent=INTRO_EXPR[i%INTRO_EXPR.length];
+      word.textContent=INTRO_ROLL[i];
+      setP((i+1)/INTRO_ROLL.length*0.22);
+      await wait(95);
+    }
+    eyebrow.textContent="NaN === NaN";eyebrow.classList.add("hit");
+    word.textContent="NaN";
+    if(!fastForward){
+      cv.pulse();
+      glyph.animate([{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:320,easing:"cubic-bezier(.2,1.5,.4,1)"});
+    }
+
+    const sweepDur=1450,t0=performance.now();
+    let stage=0;
+    while(!fastForward){
+      const u=Math.min(1,(performance.now()-t0)/sweepDur);
+      setP(0.22+(1-Math.pow(1-u,2.1))*0.77);
+      if(u>0.28&&stage<1){stage=1;ticker.textContent="đang khởi tạo không gian học..."}
+      if(u>0.64&&stage<2){stage=2;ticker.textContent="đang đồng bộ dữ liệu..."}
+      if(u>=1)break;
+      await wait(28);
+    }
+    if(!fastForward){
+      setP(0.99);
+      ticker.textContent="sắp xong rồi...";
+      await wait(200);
+    }
+
+    introEl.removeEventListener("pointerdown",onEarlySkip);
+    window.removeEventListener("keydown",onEarlySkip,true);
+    await Promise.race([introReady,wait(800)]);
+
+    setP(1);cv.pulse();
+    ticker.textContent="đã sẵn sàng — nhấn phím bất kỳ hoặc click để vào";
+    hint.textContent="nhấn phím bất kỳ hoặc click để vào";
+    introEl.classList.add("ready");
+    cv.enableFusion(true);
+
+    stopQuips=startQuipCycle(quip);
+    const outcome=await waitForUnlock(cb=>{criticalCb=cb});
+    stopQuips();stopQuips=null;
+    introEl.classList.remove("ready");
+    if(outcome==="easter"){await runEasterSequence(cv,orb,voidReady);return}
+    await revealHubFromIntro(cv,orb);
+  }finally{
+    if(stopQuips)stopQuips();
+    introEl.removeEventListener("pointerdown",onEarlySkip);
+    window.removeEventListener("keydown",onEarlySkip,true);
+    cv.stop();
+    const p=$("#inPortal");if(p)p.hidden=true;
+    document.body.style.backgroundColor="";
+    [introEl,orb,quip,eyebrow,glyph,pct,$("#intro .in-bl"),$("#intro .in-br")].forEach(e=>{
+      if(e){e.getAnimations().forEach(a=>a.cancel());e.style.opacity=""}
+    });
+    introEl.classList.remove("masked","ready","updating","void-wait","plunging");
+    if(inEdge)inEdge.hidden=true;
+    root.classList.remove("intro-on");
+    eyebrow.classList.remove("hit");
+    word.textContent="NaN";pct.textContent="000%";
+    introBusy=false;
+  }
+}
+
+/**
+ * Lock hub back to #intro screen on Esc.
+ */
+function lockToIntro(){
+  if(introBusy||fxBusy||viewing||document.documentElement.classList.contains("intro-on"))return;
+  runIntro("lock");
+}
+
+/**
+ * Update hub assets through the #intro loading screen, then reload.
+ */
+async function updateAndReload(){
+  if(introBusy)return;
+  introBusy=true;
+  updEl.hidden=true;
+  const root=document.documentElement;
+  const canvas=$("#inCanvas"),orb=$("#inOrb"),eyebrow=$("#inEyebrow"),word=$("#inWord"),
+        quip=$("#inQuip"),pct=$("#inPct"),ticker=$("#inTicker"),hint=$("#inHint");
+  root.classList.add("intro-on");
+  introEl.classList.add("updating");
+  eyebrow.textContent="CẬP NHẬT HỆ THỐNG";eyebrow.classList.add("hit");
+  word.textContent="NaN";quip.textContent="Đang cập nhật trang lên phiên bản mới...";
+  ticker.textContent="đang kết nối tới bản mới nhất...";
+  hint.textContent="vui lòng chờ quá trình cập nhật...";
+  const cv=createSingularityCanvas(canvas,orb);
+  const setP=p=>{cv.setProg(p);pct.textContent=String(Math.round(p*100)).padStart(3,"0")+"%"};
+  setP(0);
+
+  try{
+    if(!reduced())await animateAperture("close",460);
+    cv.pulse();
+    const urls=[...updUrls(),...subjectUrls()];
+    const total=Math.max(1,urls.length);
+    let done=0;
+    const t0=performance.now();
+    await Promise.all(urls.map(u=>fetch(u,{cache:"reload"}).catch(()=>{}).finally(()=>{
+      done++;
+      setP(0.92*(done/total));
+      ticker.textContent=`đang tải bản cập nhật mới (${done}/${total})...`;
+    })));
+    const rem=Math.max(0,900-(performance.now()-t0));
+    if(rem)await wait(rem);
+    setP(1);cv.pulse();
+    ticker.textContent="cập nhật xong — đang khởi động lại trang...";
+    await wait(280);
+    try{sessionStorage.setItem("hub-updated","1")}catch(e){}
+    location.reload();
+  }catch(e){
+    cv.stop();
+    introEl.classList.remove("masked","updating");
+    root.classList.remove("intro-on");
+    introBusy=false;
+    location.reload();
+  }
 }
 
 /* ===== 5. Viewer & chuyển môn ===== */
@@ -702,9 +1684,65 @@ $("#vList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");i
 window.addEventListener("hashchange",syncHash);
 window.addEventListener("keydown",e=>{
   if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;
+  if(introBusy||document.documentElement.classList.contains("intro-on"))return;
   if($("#hmenu").classList.contains("on"))setMenu(false);
   else if(document.body.classList.contains("viewing"))goHub();
+  else if(!fxBusy)lockToIntro();
 });
+
+/* ===== 7b. Báo có phiên bản mới =====
+   Cách làm: lúc mở trang, chụp "dấu vân tay" (hash nội dung) của các file đang chạy: trang hub, mọi <script src> và
+   <link rel=stylesheet> cùng origin, theo đúng bản trình duyệt đang giữ. Sau đó cứ mỗi UPDATE.interval, và khi quay lại tab,
+   tải lại các file đó bỏ qua cache (cache:"no-store") rồi so với bản lúc mở. Khác nhau => hiện thông báo.
+   Các trang môn (src) chỉ so ETag / Last-Modified bằng HEAD (nhẹ), nếu máy chủ có gửi.
+   Nút "Tải lại" tải bản mới nhất của tất cả các file vào cache (cache:"reload") rồi mới reload, nhờ vậy không bị dính file cũ.
+   Không đọc được (mở bằng file://, mất mạng) thì im lặng bỏ qua. Gỡ lỗi: hubUpdateDebug=true, hubCheckUpdate(). */
+const UPDATE={interval:300000,minGap:60000};
+const updEl=$("#upd");
+let updBase=null,updShown="",updDismissed="",updLast=0;
+const fnv=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+":"+t.length};
+function sameOrigin(u){try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname+x.search:null}catch(e){return null}}
+const updUrls=()=>{
+  const set=new Set([location.pathname]);
+  document.querySelectorAll('script[src],link[rel="stylesheet"][href]').forEach(el=>{const u=sameOrigin(el.src||el.href);if(u)set.add(u)});
+  return [...set];
+};
+const subjectUrls=()=>subjects.map(x=>x.src&&sameOrigin(x.src)).filter(Boolean);
+async function updSnapshot(cache){
+  const out={};
+  await Promise.all([
+    ...updUrls().map(async u=>{try{const r=await fetch(u,{cache});if(r.ok)out[u]=fnv(await r.text())}catch(e){}}),
+    ...subjectUrls().map(async u=>{try{
+      const r=await fetch(u,{method:"HEAD",cache});
+      const g=r.ok&&(r.headers.get("etag")||r.headers.get("last-modified"));
+      if(g)out[u]=g;
+    }catch(e){}})
+  ]);
+  return out;
+}
+async function updBaseline(){updBase=await updSnapshot("default")}
+async function checkUpdate(force){
+  if(!updBase||!Object.keys(updBase).length)return;
+  const now=Date.now();
+  if(!force&&now-updLast<UPDATE.minGap)return;
+  updLast=now;
+  const cur=await updSnapshot("no-store");
+  const changed=Object.keys(cur).filter(u=>updBase[u]!==undefined&&cur[u]!==updBase[u]).sort();
+  if(window.hubUpdateDebug)console.log("[update]",changed.length?changed:"không đổi");
+  if(!changed.length)return;
+  const sig=changed.map(u=>u+"="+cur[u]).join("|");
+  if(sig===updShown||sig===updDismissed)return;      // đã báo / đã bấm "Để sau" cho đúng bản này; có bản mới hơn nữa thì báo lại
+  updShown=sig;updEl.dataset.sig=sig;updEl.hidden=false;
+}
+window.hubCheckUpdate=()=>checkUpdate(true);
+$("#updLater").onclick=()=>{updDismissed=updEl.dataset.sig||"";updEl.hidden=true};
+$("#updReload").onclick=e=>{
+  const b=e.currentTarget;b.disabled=true;
+  updateAndReload();
+};
+setInterval(()=>checkUpdate(),UPDATE.interval);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+window.addEventListener("focus",()=>checkUpdate());
 
 /* ===== 8. Khởi động ===== */
 (async function init(){
@@ -729,5 +1767,8 @@ window.addEventListener("keydown",e=>{
   }
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   render();
+  introGate();                           // cho màn hình mở đầu biết dữ liệu môn đã sẵn sàng
   syncHash();
+  setTimeout(updBaseline,1500);          // chụp dấu vân tay phiên bản đang chạy
 })();
+runIntro();
