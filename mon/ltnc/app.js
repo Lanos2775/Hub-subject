@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const I={menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',book:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',exam:'<svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>',palette:'<svg viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>',redo:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',eye:'<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>'};
+const KEY='ltnc-ontap-v1';let S=JSON.parse(localStorage.getItem(KEY)||'{}');const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const I={menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',book:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',exam:'<svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',palette:'<svg viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>',redo:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',eye:'<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>'};
 $('#x').innerHTML=I.x;
 $('#menu-btn').innerHTML=I.menu;
 document.querySelector('[data-v="theory"]').innerHTML=I.book;
@@ -40,8 +41,39 @@ const hl=c=>esc(c).replace(/(\/\/[^\n]*|"(?:\\.|[^"])*"|@Override|\b(?:class|int
   const cls=/^(String|Employee|Manager|Report|Storage|Printable|List|ArrayList|Callable|Runnable|Future|ExecutorService|Executors|Exception|Thread|System|Object|Integer|Double|double|int|boolean|LogLevel|Map|HashMap|IllegalArgumentException)$/.test(m)?'drac-ty':'drac-kw';
   return SYN[m]?`<span class="${cls} kw" data-k="${m}">${m}</span>`:`<span class="${cls}">${m}</span>`;
 });
-const code=c=>`<div class="code-wrap"><button class="code-btn" title="Bật/tắt tô màu cú pháp (Dracula)">${I.palette}</button><pre>${hl(c)}</pre></div>`;
-document.addEventListener('click',e=>{const cb=e.target.closest('.code-btn');if(cb){cb.closest('.code-wrap').classList.toggle('drac');return}const k=e.target.closest('.kw');if(k){const s=SYN[k.dataset.k];$('#pc').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p>${s[2]?'<pre>'+hl(s[2])+'</pre>':''}`;$('#pop').hidden=false}else if(e.target.id==='pop'||e.target.closest('#x'))$('#pop').hidden=true});
+const code=(c,cid)=>{
+  const id=cid||('c'+Math.abs(c.split('').reduce((a,b)=>((a<<5)-a)+b.charCodeAt(0)|0,0)));
+  const notes=(S._notes&&S._notes[id])||{};
+  const lines=hl(c).split('\n').map((ln,idx)=>`<span class="code-line" data-ln="${idx}">${ln}${notes[idx]?`<span class="code-note" data-ln="${idx}">${esc(notes[idx])}</span>`:''}</span>`).join('');
+  return `<div class="code-wrap" data-cid="${id}"><div class="code-tools"><button class="code-btn" data-note title="Bật/tắt chế độ ghi chú viết tay">${I.pen}</button><button class="code-btn" data-drac title="Bật/tắt tô màu cú pháp (Dracula)">${I.palette}</button></div><pre>${lines}</pre></div>`;
+};
+document.addEventListener('click',e=>{
+  const dr=e.target.closest('[data-drac]');if(dr){dr.closest('.code-wrap').classList.toggle('drac');return}
+  const nt=e.target.closest('[data-note]');if(nt){nt.closest('.code-wrap').classList.toggle('note-on');return}
+  const cn=e.target.closest('.code-note');
+  if(cn&&cn.closest('.code-wrap.note-on')){
+    e.stopPropagation();
+    const w=cn.closest('.code-wrap'),cid=w.dataset.cid,ln=cn.dataset.ln,curTxt=cn.textContent;
+    const inp=document.createElement('input');inp.className='note-inp';inp.value=curTxt;inp.placeholder='Ghi chú...';
+    cn.replaceWith(inp);
+    setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},0);
+    const done=()=>{const v=inp.value.trim();S._notes=S._notes||{};S._notes[cid]=S._notes[cid]||{};if(v){S._notes[cid][ln]=v;const sp=document.createElement('span');sp.className='code-note';sp.dataset.ln=ln;sp.textContent=v;inp.replaceWith(sp)}else{delete S._notes[cid][ln];inp.remove()}save()};
+    inp.onblur=done;inp.onkeydown=ev=>{if(ev.key==='Enter')inp.blur();if(ev.key==='Escape'){inp.value=curTxt;inp.blur()}};
+    return;
+  }
+  const cl=e.target.closest('.code-line');
+  if(cl&&cl.closest('.code-wrap.note-on')&&!cl.querySelector('.note-inp')){
+    const ex=cl.querySelector('.code-note');if(ex){ex.click();return}
+    const w=cl.closest('.code-wrap'),cid=w.dataset.cid,ln=cl.dataset.ln;
+    const inp=document.createElement('input');inp.className='note-inp';inp.placeholder='Viết ghi chú...';
+    cl.appendChild(inp);
+    setTimeout(()=>inp.focus(),0);
+    const done=()=>{const v=inp.value.trim();S._notes=S._notes||{};S._notes[cid]=S._notes[cid]||{};if(v){S._notes[cid][ln]=v;const sp=document.createElement('span');sp.className='code-note';sp.dataset.ln=ln;sp.textContent=v;inp.replaceWith(sp)}else{inp.remove()}save()};
+    inp.onblur=done;inp.onkeydown=ev=>{if(ev.key==='Enter')inp.blur();if(ev.key==='Escape'){inp.value='';inp.blur()}};
+    return;
+  }
+  const k=e.target.closest('.kw');if(k){const s=SYN[k.dataset.k];$('#pc').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p>${s[2]?'<pre>'+hl(s[2])+'</pre>':''}`;$('#pop').hidden=false}else if(e.target.id==='pop'||e.target.closest('#x'))$('#pop').hidden=true
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pop').hidden=true});
 /* ---------- LÝ THUYẾT ---------- */
 const T=[
@@ -314,70 +346,8 @@ class Logger {
   }
 }`)}<p>Thêm loại log mới = thêm một lớp và đăng ký, <b>không sửa Logger</b> (OCP). Logger chỉ phụ thuộc interface (DIP), mỗi lớp một nhiệm vụ (SRP), dễ test từng loại.</p>`}
 ])]},
-{id:'n1',name:'Đề luyện số 1',qs:[
-ES('<b>Bài 1 – Đoạn code 1 (Tự luận).</b>',[
-{q:'<b>1.</b> Output của chương trình là gì?',sol:'<p><code>1 1 2</code></p>'},
-{q:'<b>2.</b> Giải thích vì sao <code>n</code> và <code>total</code> cho kết quả khác nhau.',sol:'<p><code>n</code> là biến instance nên mỗi đối tượng có bản sao riêng; <code>total</code> là biến <code>static</code> dùng chung cho toàn lớp nên được cộng dồn qua cả hai lần gọi constructor.</p>'}
-],C4),
-ES('<b>Bài 1 – Đoạn code 2 (Tự luận).</b>',[
-{q:'<b>3.</b> Output của chương trình là gì?',sol:'<p><code>CF1</code></p>'},
-{q:'<b>4.</b> Giải thích thứ tự thực thi của <code>catch</code> và <code>finally</code> khi có <code>return</code>.',sol:'<p><code>catch</code> in <code>C</code> và chuẩn bị trả về <code>1</code>, nhưng khối <code>finally</code> luôn chạy trước khi phương thức kết thúc nên in <code>F</code> rồi mới trả về <code>1</code>.</p>'}
-],C5),
-ES('<b>Bài 1 – Đoạn code 3 (Tự luận).</b>',[
-{q:'<b>5.</b> Chương trình có biên dịch được không? Nếu không, lỗi ở dòng nào và sửa thế nào?',sol:'<p><b>Không biên dịch được</b> ở dòng <code>a.fetch()</code>, vì trình biên dịch kiểm tra theo kiểu khai báo <code>Animal</code> (không có phương thức <code>fetch()</code>). Sửa bằng cách ép kiểu an toàn: <code>if (a instanceof Dog d) d.fetch();</code>.</p>'},
-{q:'<b>6.</b> Nếu gọi <code>a.sound()</code> thì kết quả là gì?',sol:'<p>In ra <code>Woof</code> nhờ đa hình runtime (gọi phương thức của đối tượng thật <code>Dog</code>).</p>'}
-],C6),
-ES('<b>Bài 2 (2.5đ).</b> Hệ thống đặt đồ ăn trực tuyến: khách hàng, nhà hàng, shipper. Món ăn gồm đồ ăn và đồ uống; một số món có thể tùy chỉnh topping. Thanh toán bằng tiền mặt, thẻ, ví điện tử. Đơn hàng có trạng thái thay đổi theo thời gian.',[
-{q:'<b>1)</b> Xác định các lớp chính và quan hệ.',sol:'<p><code>User</code> (abstract) ← <code>Customer</code>, <code>Shipper</code>; <code>Restaurant</code>; <code>MenuItem</code> (abstract) ← <code>Food</code>, <code>Drink</code>; <code>Order</code> ◆— <code>OrderItem</code> *—1 <code>MenuItem</code>.</p>'},
-{q:'<b>2)</b> Dùng abstract class và interface hợp lý.',sol:'<p><code>MenuItem</code> là abstract class; topping dùng Decorator <code>ToppingDecorator extends MenuItem</code>; thanh toán dùng <code>interface PaymentMethod { boolean pay(double amount); }</code>.</p>'},
-{q:'<b>3)</b> Vẽ biểu đồ lớp mức khái quát.',sol:`<svg class="uml-svg" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="12" fill="#e2e1d8"><rect x="20" y="20" width="120" height="36" rx="6" fill="#2e3034" stroke="#e2b714"/><text x="80" y="42" text-anchor="middle">Customer</text><rect x="190" y="20" width="120" height="36" rx="6" fill="#2e3034" stroke="#45484e"/><text x="250" y="42" text-anchor="middle">Order</text><rect x="360" y="20" width="130" height="36" rx="6" fill="#2e3034" stroke="#e2b714"/><text x="425" y="42" text-anchor="middle">MenuItem</text><rect x="190" y="120" width="140" height="40" rx="6" fill="#2e3034" stroke="#7fc29b"/><text x="260" y="144" text-anchor="middle">PaymentMethod</text><path d="M140,38 L190,38 M310,38 L360,38" stroke="#8fa8d9"/><path d="M250,56 L250,120" stroke="#7fc29b" stroke-dasharray="4 3"/></svg>`},
-{q:'<b>4)</b> Mở rộng thêm hình thức thanh toán và mã giảm giá thế nào?',sol:'<p>Thêm lớp mới cài đặt <code>PaymentMethod</code> (OCP); tách giảm giá thành <code>interface DiscountPolicy { double apply(double total); }</code> để không sửa lớp <code>Order</code>.</p>'}
-]),
-ES('<b>Bài 3 (1đ).</b> <code>int shippingFee(double distanceKm, boolean isMember)</code>: distanceKm hợp lệ trong [0, 20]. Nếu distanceKm ≤ 3 thì phí 0 với thành viên, 10 với không; nếu &gt; 3 thì phí 15.',[
-{q:'Sinh bộ test theo phân tích giá trị biên.',sol:'<p>Các biên: −0.1 | 0, 0.1 | 2.9, 3, 3.1 | 19.9, 20 | 20.1. Thay đổi từng biến quanh biên kết hợp <code>isMember</code> = true/false.</p>'}
-]),
-ES('<b>Bài 4 (1.5đ).</b> Cho lớp <code>ShapeCalc</code> có <code>double area(String type, double a, double b)</code> dùng if/else theo <code>type</code> ("RECT", "TRI", "CIRCLE").',[
-{q:'<b>1)</b> Nêu vấn đề thiết kế / code smell.',sol:'<p>Vi phạm OCP (thêm hình phải sửa hàm), magic number <code>3.14</code>, tham số <code>b</code> dư thừa với hình tròn, primitive obsession (<code>type</code> là String).</p>'},
-{q:'<b>2)</b> Đề xuất cải thiện.',sol:'<p>Tách thành <code>abstract class Shape { abstract double area(); }</code> với các lớp con <code>Rect</code>, <code>Triangle</code>, <code>Circle</code> (Replace Conditional with Polymorphism).</p>'}
-])]},
-{id:'n2',name:'Đề luyện số 2',qs:[
-ES('<b>Bài 1 – Đoạn code 1 (Tự luận).</b>',[
-{q:'<b>1.</b> Output của chương trình là gì?',sol:'<p><code>P.show(0)</code> — constructor lớp cha chạy trước và gọi phương thức bị override ở lớp con khi field của con chưa khởi tạo (giá trị mặc định <code>0</code>).</p>'}
-],C8),
-ES('<b>Bài 1 – Đoạn code 2 (Tự luận).</b>',[
-{q:'<b>2.</b> Output của chương trình là gì?',sol:'<p><code>AF</code> — truy cập ngoài biên mảng ném <code>ArrayIndexOutOfBoundsException</code>, khối <code>catch</code> bắt và in <code>A</code>, sau đó <code>finally</code> luôn chạy in <code>F</code>.</p>'}
-],C9),
-ES('<b>Bài 1 – Đoạn code 3 (Tự luận).</b>',[
-{q:'<b>3.</b> Vì sao <code>t.run()</code> và <code>t.start()</code> in ra tên thread khác nhau?',sol:'<p><code>t.run()</code> chạy đồng bộ trên thread hiện tại (<code>main</code>); <code>t.start()</code> tạo thread mới (<code>Thread-0</code>) rồi mới gọi <code>run()</code>.</p>'}
-],C10),
-ES('<b>Bài 2 (2.5đ).</b> Hệ thống quản lý bãi đỗ xe thông minh: xe máy, ô tô, xe điện; có vé lượt và vé tháng; một số vị trí có trạm sạc.',[
-{q:'<b>1)</b> Xác định các lớp chính, abstract class/interface và cách mở rộng thêm loại xe mới.',sol:'<p><code>Vehicle</code> (abstract) ← <code>Motorbike</code>, <code>Car</code>, <code>ElectricCar</code>; <code>interface Chargeable</code> cho xe điện; <code>interface FeePolicy</code> (Strategy) cho vé lượt/vé tháng.</p>'}
-]),
-ES('<b>Bài 3 (1đ).</b> <code>double discount(int points)</code>: points hợp lệ trong [0, 1000]. Dưới 100 giảm 0%; từ 100 đến 499 giảm 5%; từ 500 trở lên giảm 10%.',[
-{q:'Sinh bộ test theo phân tích giá trị biên.',sol:'<p>Các biên: −1 (không hợp lệ), 0, 99, 100, 499, 500, 1000, 1001 (không hợp lệ).</p>'}
-]),
-ES('<b>Bài 4 (1.5đ).</b> Lớp <code>NotificationService</code> dùng chuỗi <code>if/else</code> gửi qua "EMAIL", "SMS", "PUSH".',[
-{q:'Chỉ ra code smell và cách refactor theo SOLID.',sol:'<p>Vi phạm OCP và SRP. Refactor bằng <code>interface Notifier { void send(String msg); }</code> với <code>EmailNotifier</code>, <code>SmsNotifier</code>, <code>PushNotifier</code> và inject vào <code>NotificationService</code> (DIP).</p>'}
-])]},
-{id:'n3',name:'Đề luyện số 3',qs:[
-ES('<b>Bài 1 – Đoạn code 1 (Tự luận).</b>',[
-{q:'<b>1.</b> Output của chương trình là gì?',sol:'<p><code>open -> close</code> — khối <code>try-with-resources</code> tự động gọi <code>close()</code> của <code>AutoCloseable</code> khi thoát khối.</p>'}
-],C11),
-ES('<b>Bài 1 – Đoạn code 2 (Tự luận).</b>',[
-{q:'<b>2.</b> Hai thread cùng thực hiện <code>data[0]++</code> 1000 lần. Giá trị cuối có chắc chắn bằng 2000 không? Vì sao?',sol:'<p><b>Không</b>, vì <code>data[0]++</code> không phải thao tác nguyên tử (gồm đọc–cộng–ghi), dễ xảy ra <b>race condition</b>. Cần dùng <code>synchronized</code> hoặc <code>AtomicInteger</code>.</p>'}
-],C7),
-ES('<b>Bài 2 (2.5đ).</b> Hệ thống đặt vé xem phim: khách hàng, nhân viên; phim 2D, 3D, IMAX; ghế thường và ghế VIP; thanh toán đa kênh.',[
-{q:'Thiết kế các lớp chính, abstract class/interface và cách mở rộng thêm loại ghế mới.',sol:'<p><code>Movie</code> (abstract) ← <code>Movie2D</code>, <code>Movie3D</code>; <code>Seat</code> (abstract) ← <code>StandardSeat</code>, <code>VipSeat</code>; <code>Booking</code> kết nối <code>Customer</code> và <code>Showtime</code>; thêm loại ghế mới chỉ cần kế thừa <code>Seat</code> (OCP).</p>'}
-]),
-ES('<b>Bài 3 (1đ).</b> <code>boolean canGraduate(int credits, double gpa)</code>: credits ∈ [0, 200], gpa ∈ [0.0, 4.0]; đạt khi credits ≥ 120 và gpa ≥ 2.0.',[
-{q:'Sinh bộ test theo phân tích giá trị biên.',sol:'<p>Biên credits: −1, 0, 119, 120, 200, 201. Biên gpa: −0.1, 0.0, 1.99, 2.0, 4.0, 4.1.</p>'}
-]),
-ES('<b>Bài 4 (1.5đ).</b> Lớp <code>PaymentProcessor</code> xử lý trực tiếp logic tính phí cho từng loại thẻ bằng <code>switch</code>.',[
-{q:'Nêu vấn đề thiết kế và đề xuất cải thiện.',sol:'<p>Vi phạm OCP/SRP. Tách thành <code>interface FeeStrategy</code> cho từng loại thẻ để dễ thêm phương thức thanh toán mới mà không sửa <code>PaymentProcessor</code>.</p>'}
-])]}
-];
+...(typeof EXTRA_EX!=="undefined"?EXTRA_EX:[])];
 /* ---------- State & render ---------- */
-const KEY='ltnc-ontap-v1';let S=JSON.parse(localStorage.getItem(KEY)||'{}');const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 let view='theory',cur=null,tab=T.some(t=>t[0]===S._tab)?S._tab:T[0][0];
 const L=i=>String.fromCharCode(65+i),menu=h=>$('#menu-content').innerHTML=h,tbr=h=>$('#tb-right').innerHTML=h;
 const autoResize=t=>{if(!t)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'};
@@ -432,6 +402,6 @@ $('#app').innerHTML=`${mc.length?`<h2 class="ph">Phần I · Trắc nghiệm (${
 e.qs.forEach((q,i)=>right(e,i));stat(e);
 $('#bk').onclick=list;
 $('#rall').onclick=()=>{if(confirm('Làm lại cả bài?')){S[e.id]={};save();exam()}};
-$('#del').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu đã lưu của tất cả đề?')){S={};save();exam()}}}
+$('#del').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu bài làm đã lưu của tất cả đề?')){const keep=S._notes;const clearNotes=confirm('Bạn có muốn xóa cả các ghi chú viết tay trên code không?\n(OK = Xóa cả ghi chú | Cancel = Giữ lại ghi chú)');S=clearNotes?{}:{_notes:keep};save();exam()}}}
 function go(v){view=v;$('#menu-pop').hidden=true;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));v==='theory'?theory():list();scrollTo(0,0)}
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>go(b.dataset.v));go('exam');

@@ -247,10 +247,15 @@ pre {
   margin: 0;
   padding-top: 34px;
 }
-.code-btn {
+.code-tools {
   position: absolute;
   top: 6px;
   right: 8px;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}
+.code-btn {
   background: var(--tint);
   border: 1px solid var(--g);
   color: var(--mut);
@@ -263,9 +268,52 @@ pre {
   padding: 0;
 }
 .code-btn:hover,
-.code-wrap.drac .code-btn {
+.code-wrap.drac .code-btn[data-drac],
+.code-wrap.note-on .code-btn[data-note] {
   color: var(--main);
   border-color: var(--main);
+}
+.code-btn[data-ndel]:hover {
+  color: var(--err);
+  border-color: var(--err);
+}
+.code-line {
+  display: block;
+  position: relative;
+}
+.code-wrap.note-on .code-line:hover {
+  background: rgba(255, 255, 255, 0.04);
+  cursor: text;
+}
+.code-note {
+  font-family: "Patrick Hand", cursive;
+  font-size: 16px;
+  color: #ff5555;
+  margin-left: 12px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-style: normal;
+  pointer-events: none;
+}
+.code-wrap.note-on .code-note {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.code-note.sel {
+  text-decoration: underline wavy #f1fa8c;
+}
+.note-inp {
+  font-family: "Patrick Hand", cursive;
+  font-size: 16px;
+  color: #f1fa8c;
+  background: none;
+  border: none;
+  outline: none;
+  margin-left: 12px;
+  min-width: 140px;
+  width: 45%;
+  padding: 0;
 }
 .code-btn svg {
   width: 13px;
