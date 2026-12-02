@@ -296,10 +296,15 @@ async function scanOut(el=fx,dur=FX.reveal){
   await Promise.race([a.finished.catch(()=>{}),wait(dur+300)]);
 }
 
-/* Vào môn */
+/* Vào môn (tận dụng chuyển cảnh hố đen #intro cho từng môn khi ở Chế độ Chân trời Sự kiện) */
 async function enterSubject(id,rect,was){
   const s=get(id);
   fxBusy=true;
+  if(singularityUnlocked&&!reduced()){
+    try{await runSingularityPortalFx("in",id,s.color,was)}
+    finally{fxDone()}
+    return;
+  }
   const skipP=armSkip();
   try{
     const grid=$(".grid"),tile=rect&&document.querySelector(`.tile[data-id="${id}"]`);
@@ -335,13 +340,18 @@ async function enterSubject(id,rect,was){
   }finally{fxDone()}
 }
 
-/* Ra hub */
+/* Ra hub (tận dụng chuyển cảnh hố đen #intro khi ở Chế độ Chân trời Sự kiện) */
 async function leaveSubject(){
-  const id=viewing,s=get(id);
+  const id=viewing,s=get(id),color=s?s.color:"#e2b714";
   fxBusy=true;
+  if(singularityUnlocked&&!reduced()){
+    try{await runSingularityPortalFx("out",id,color,false)}
+    finally{fxDone(true)}
+    return;
+  }
   const skipP=armSkip();
   try{
-    fxShow({color:s?s.color:"#e2b714",cmd:"cd ..",title:"Danh sách môn",art:s?artHTML(id,"xMidYMid"):"",still:true});
+    fxShow({color,cmd:"cd ..",title:"Danh sách môn",art:s?artHTML(id,"xMidYMid"):"",still:true});
     await coverIn();
     doClose();
     await wait(60);                                      // chờ hub dựng xong để đo vị trí thẻ
@@ -406,16 +416,113 @@ function startQuipCycle(quipEl){
   return ()=>{alive=false;clearInterval(timer)};
 }
 
+/** Runtime-only flag: reset automatically whenever page reloads. */
+let singularityUnlocked=false,bhSkyStarted=false;
+
+/** Activate 3D warped Black-Hole Hub (subject names stretched in 3D, no card art/tethers/outer rings/particles). */
+function activateSingularityHub(){
+  singularityUnlocked=true;
+  document.documentElement.classList.add("singularity-mode");
+  if(bhSkyStarted)return;
+  const sky=$("#bhSky");if(!sky)return;
+  bhSkyStarted=true;
+  const ctx=sky.getContext("2d");
+  let W=innerWidth,H=innerHeight,dpr=1;
+  const fit=()=>{W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);sky.width=Math.round(W*dpr);sky.height=Math.round(H*dpr)};
+  fit();addEventListener("resize",fit);
+
+  const loop=now=>{
+    const t=now/1000;
+    const root=document.documentElement;
+    if(root.classList.contains("singularity-mode")&&
+       !root.classList.contains("intro-on")&&
+       !document.body.classList.contains("viewing")){
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,W,H);
+      const grid=$(".grid");
+      const gr=grid?grid.getBoundingClientRect():{left:0,top:0,width:W,height:H};
+      const cx=gr.left+gr.width/2,cy=gr.top+gr.height/2;
+      const bhR=Math.min(54,Math.max(32,Math.min(gr.width,gr.height)*0.1));
+
+      // Hố đen 3D với hào quang bẻ cong ánh sáng bất đối xứng (không elip ngoài, không hạt bay, không đường nối)
+      const glow=ctx.createRadialGradient(cx-bhR*0.22,cy-bhR*0.18,bhR*0.65,cx,cy,bhR*3.4);
+      glow.addColorStop(0,"rgba(255,248,225,0.48)");
+      glow.addColorStop(0.28,"rgba(226,183,20,0.2)");
+      glow.addColorStop(0.58,"rgba(110,165,255,0.07)");
+      glow.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,bhR*3.4,0,Math.PI*2);ctx.fill();
+
+      // Vùng khối cầu 3D đen đặc + đổ bóng lõm không-thời gian bên trong chân trời sự kiện
+      ctx.fillStyle="#000000";ctx.beginPath();ctx.arc(cx,cy,bhR,0,Math.PI*2);ctx.fill();
+      const sphere=ctx.createRadialGradient(cx+bhR*0.24,cy+bhR*0.22,bhR*0.1,cx,cy,bhR);
+      sphere.addColorStop(0,"rgba(0,0,0,1)");
+      sphere.addColorStop(0.76,"rgba(0,0,0,0.96)");
+      sphere.addColorStop(1,"rgba(255,235,180,0.16)");
+      ctx.fillStyle=sphere;ctx.beginPath();ctx.arc(cx,cy,bhR,0,Math.PI*2);ctx.fill();
+
+      // Viền photon 3D lệch sáng Doppler ôm gọn quanh mặt cầu
+      ctx.save();
+      const rim=ctx.createLinearGradient(cx-bhR,cy-bhR,cx+bhR,cy+bhR);
+      rim.addColorStop(0,"rgba(255,250,235,0.95)");
+      rim.addColorStop(0.55,"rgba(255,220,140,0.55)");
+      rim.addColorStop(1,"rgba(165,215,255,0.28)");
+      ctx.shadowColor="rgba(255,236,185,0.85)";ctx.shadowBlur=22;
+      ctx.strokeStyle=rim;ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.arc(cx,cy,bhR,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+
+      // Tên các môn học bị kéo dãn, bẻ nghiêng méo mó 3 chiều hút về tâm hố đen
+      const tiles=[...document.querySelectorAll(".tile")];
+      const rx=Math.max(105,Math.min(gr.width*0.33,365));
+      const ry=Math.max(88,Math.min(gr.height*0.3,190));
+      tiles.forEach((tile,i)=>{
+        const hov=tile.matches(":hover,:focus-within,.pick")?1:0;
+        const ang=(i/Math.max(1,tiles.length))*Math.PI*2-Math.PI/2+t*0.048;
+        const tug=(1-hov)*(0.09+0.13*(0.5+0.5*Math.sin(t*1.25+i*1.6)));
+        const wobX=Math.cos(t*0.85+i*2.1)*(1-hov)*4;
+        const wobY=Math.sin(t*1.15+i*1.4)*(1-hov)*3.5;
+        const ox=Math.cos(ang)*rx*(1-tug)+wobX;
+        const oy=Math.sin(ang)*ry*(1-tug)+wobY;
+
+        if(!fxBusy&&!introBusy){
+          const d=1-hov*0.88;
+          const rxDeg=(-Math.sin(ang)*30+Math.sin(t+i)*5)*d;
+          const ryDeg=(Math.cos(ang)*36+Math.cos(t*0.9+i)*5)*d;
+          const rzDeg=(Math.cos(ang)*10+Math.sin(t*0.7+i)*3)*d;
+          const skx=(Math.sin(ang*2)*16)*d;
+          const sky=(-Math.cos(ang*2)*10)*d;
+          const sx=hov?1.12:(1.2+tug*0.34);
+          const sy=hov?1.12:(0.82-tug*0.14);
+          tile.style.setProperty("--ox",ox.toFixed(1)+"px");
+          tile.style.setProperty("--oy",oy.toFixed(1)+"px");
+          tile.style.setProperty("--rx",rxDeg.toFixed(1)+"deg");
+          tile.style.setProperty("--ry",ryDeg.toFixed(1)+"deg");
+          tile.style.setProperty("--rz",rzDeg.toFixed(1)+"deg");
+          tile.style.setProperty("--skx",skx.toFixed(1)+"deg");
+          tile.style.setProperty("--sky",sky.toFixed(1)+"deg");
+          tile.style.setProperty("--sx",sx.toFixed(3));
+          tile.style.setProperty("--sy",sy.toFixed(3));
+        }
+      });
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
 /**
  * 60fps Canvas stage + hidden Particle Fusion Easter Egg:
  * - Passive constellation & mouse embers
  * - Gathering particles loosely draws them into a gently swirling, breathing cluster until critical mass (80)
  * - Moving too fast strains & snaps outer particle bonds; critical mass triggers Collapse -> Supernova -> Slow Black Hole Devour -> Void White Portal -> Plunge.
  */
+const hexRgb=h=>{const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h||"");return m?`${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)}`:"226,183,20"};
+
 function createSingularityCanvas(canvas,orbEl,opts={}){
   const ctx=canvas.getContext("2d");
   const CRITICAL=80;
-  const COLLAPSE_MS=1050,EXPLODE_MS=900,DEVOUR_MS=4600,PLUNGE_MS=1450;
+  const COLLAPSE_MS=1050,EXPLODE_MS=900,DEVOUR_MS=4600,PLUNGE_MS=1450,SUCK_MS=2350;
+  let suckMs=SUCK_MS;
   let W=innerWidth,H=innerHeight,dpr=1,cx=W/2,cy=H/2,R=200;
   let raf=0,prog=0,fusionEnabled=false,phase="idle",phaseT0=0;
   let singX=W/2,singY=H/2,bhX=W/2,bhY=H/2,flashA=0,blackA=0,blastAt=0;
@@ -639,8 +746,8 @@ function createSingularityCanvas(canvas,orbEl,opts={}){
       }
     }
 
-    // ---- PHA 4 & 5: HƯ VÔ ĐEN + VÒNG TRÒN TRẮNG & RƠI VÀO HỐ ĐEN MÉO GÓC MÁY ----
-    const fadeWorld=(phase==="void"||phase==="plunge")?0:phase==="devour"?Math.max(0,1-blackA):phase==="blast"?Math.max(0,1-(now-blastAt)/360):1;
+    // ---- PHA 4, 5 & 6: HƯ VÔ ĐEN + VÒNG TRÒN TRẮNG, RƠI VÀO HỐ ĐEN & HÚT NGƯỢC KHI ESC ----
+    const fadeWorld=(phase==="void"||phase==="plunge"||phase==="suckIn")?0:phase==="devour"?Math.max(0,1-blackA):phase==="blast"?Math.max(0,1-(now-blastAt)/360):1;
 
     if(fadeWorld>0.01){
       ctx.lineWidth=0.8;
@@ -857,6 +964,79 @@ function createSingularityCanvas(canvas,orbEl,opts={}){
       flashA=u>0.8?(u-0.8)/0.2*0.92:0;
     }
 
+    // Pha hút ngược Hub về hố đen khi ấn Esc: dài, mượt, không bị cắt cụt (hội tụ êm về vòng trắng 48px)
+    if(phase==="suckIn"){
+      const u=Math.min(1,(now-phaseT0)/suckMs);
+      const maxD=Math.hypot(W,H)*0.78;
+      // Nền tối tăng dần từ trong suốt đến đen đặc hoàn toàn ở 62%
+      blackA=Math.min(1,Math.pow(Math.min(1,u/0.62),1.35));
+      ctx.fillStyle=`rgba(0,0,0,${blackA.toFixed(3)})`;
+      ctx.fillRect(0,0,W,H);
+
+      // Lắng dần ở 35% cuối để chuyển tiếp sang màn hình vòng trắng 0% giật
+      const settle=Math.max(0,(u-0.65)/0.35);
+      const calm=1-Math.pow(settle,1.6);
+
+      // Các vòng không-thời gian méo thu nhỏ xoáy vào tâm rồi tan êm
+      if(calm>0.01){
+        for(let k=0;k<7;k++){
+          const p=Math.max(0.04,((k/7-u*2.4)%1+1)%1);
+          const rxE=48+Math.pow(p,1.9)*maxD;
+          const ryE=rxE*(0.66+0.26*Math.sin(u*9+k));
+          ctx.save();
+          ctx.translate(cx,cy);
+          ctx.rotate(-u*3.6+k*0.45);
+          ctx.strokeStyle=`rgba(255,255,255,${((1-Math.abs(p-0.5)*1.5)*0.3*calm).toFixed(3)})`;
+          ctx.lineWidth=(1+p*2.1)*calm;
+          ctx.beginPath();ctx.ellipse(0,0,rxE,ryE,0,0,Math.PI*2);ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Vệt sáng xoáy ngược giảm tốc & mờ dần khi mọi thứ đã bị hút sạch
+      for(const ryRay of warpRays){
+        ryRay.r-=ryRay.spd*(1.1+u*2.8)*(0.25+0.75*calm);
+        ryRay.a+=ryRay.curve*dt*(1.5+u*3.2)*calm;
+        if(ryRay.r<42){
+          if(settle>0.25)continue;
+          ryRay.r=maxD*(0.6+Math.random()*0.4);
+        }
+        const r0=ryRay.r,r1=r0+(20+u*80)*calm;
+        ctx.save();
+        ctx.globalAlpha=calm;
+        ctx.strokeStyle=ryRay.c;
+        ctx.lineWidth=ryRay.w*(0.85+0.6*calm);
+        ctx.beginPath();
+        ctx.moveTo(cx+Math.cos(ryRay.a)*r0,cy+Math.sin(ryRay.a)*r0);
+        ctx.lineTo(cx+Math.cos(ryRay.a-ryRay.curve*0.04)*r1,cy+Math.sin(ryRay.a-ryRay.curve*0.04)*r1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Lỗ đen phồng nhẹ giữa cao trào rồi co êm đúng về bán kính 48px khớp pha void
+      const swell=Math.sin(Math.min(1,u/0.75)*Math.PI)*56*(1-settle);
+      const pr=48+swell+(Math.sin(t*2.4)*1.4)*settle;
+      const auraA=0.2+0.22*Math.sin(u*Math.PI)*(1-settle);
+      const aura=ctx.createRadialGradient(cx,cy,pr*0.75,cx,cy,pr*(2.3+0.5*(1-settle)));
+      aura.addColorStop(0,`rgba(255,255,255,${auraA.toFixed(3)})`);
+      aura.addColorStop(0.5,"rgba(255,255,255,0.06)");
+      aura.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(cx,cy,pr*2.8,0,Math.PI*2);ctx.fill();
+
+      ctx.fillStyle="#000000";ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.fill();
+      ctx.save();
+      ctx.shadowColor="rgba(255,255,255,0.92)";ctx.shadowBlur=18+16*calm;
+      ctx.strokeStyle=`rgba(255,255,255,${(0.55+u*0.45).toFixed(3)})`;
+      ctx.lineWidth=2.6+1.2*calm;
+      ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+
+      if(u>=1){
+        phase="void";blackA=1;flashA=0;
+        if(opts.onVoid)opts.onVoid();
+      }
+    }
+
     // Chớp sáng siêu tân tinh / Big Bang
     if(phase==="blast"&&flashA>0){flashA*=0.86;if(flashA<0.01)flashA=0}
     if(flashA>0.01){
@@ -878,7 +1058,28 @@ function createSingularityCanvas(canvas,orbEl,opts={}){
   return {
     setProg:p=>{prog=Math.max(0,Math.min(1,p))},
     enableFusion:on=>{fusionEnabled=!!on},
-    setBlackout:()=>{phase="void";blackA=1},
+    setBlackout:()=>{phase="void";blackA=1;rings.length=0},
+    triggerEaster:()=>{
+      if(phase!=="idle")return;
+      phase="collapse";phaseT0=performance.now();
+      singX=ptr.active?ptr.sx:cx;singY=ptr.active?ptr.sy:cy;
+      bhX=singX;bhY=singY;
+      if(orbEl)orbEl.style.transform="";
+    },
+    suckIn:(dur=SUCK_MS,accent=null)=>{
+      suckMs=Math.max(200,dur||SUCK_MS);
+      phase="suckIn";phaseT0=performance.now();blackA=0;flashA=0;
+      rings.length=0;warpRays.length=0;
+      const maxD=Math.hypot(W,H)*0.82,rgb=accent?hexRgb(accent):"255,228,150";
+      for(let i=0;i<95;i++){
+        warpRays.push({
+          a:Math.random()*Math.PI*2,r:60+Math.random()*maxD,
+          spd:5+Math.random()*12,w:0.9+Math.random()*1.9,
+          curve:(Math.random()<0.5?1:-1)*(0.4+Math.random()*0.95),
+          c:i%4===0?"rgba(165,225,255,0.82)":i%3===0?`rgba(${rgb},0.85)`:"rgba(255,255,255,0.88)"
+        });
+      }
+    },
     plunge:()=>{
       phase="plunge";phaseT0=performance.now();blackA=1;flashA=0;
       warpRays.length=0;
@@ -892,16 +1093,17 @@ function createSingularityCanvas(canvas,orbEl,opts={}){
       }
     },
     pulse:()=>rings.push({r:R*0.7,a:0.75,spd:14,w:2.2}),
-    blast:(epic=false)=>{
-      phase="blast";blastAt=performance.now();blackA=epic?1:0;flashA=epic?0.9:0;
+    blast:(epic=false,accent=null)=>{
+      const rgb=accent?hexRgb(accent):"226,183,20";
+      phase="blast";blastAt=performance.now();blackA=epic?1:0;flashA=epic?0.75:0;
       if(epic){
         rings.push(
           {r:6,a:1,spd:34,w:5,c:"255,247,214"},
-          {r:R*0.45,a:0.95,spd:26,w:4,c:"226,183,20"},
-          {r:R*0.25,a:0.85,spd:18,w:2.8,c:"224,108,117"}
+          {r:R*0.45,a:0.95,spd:26,w:4,c:rgb},
+          {r:R*0.25,a:0.8,spd:18,w:2.8,c:"255,255,255"}
         );
       }else{
-        rings.push({r:R*0.65,a:0.95,spd:28,w:4},{r:R*0.45,a:0.75,spd:19,w:2.5});
+        rings.push({r:R*0.65,a:0.95,spd:28,w:4,c:rgb},{r:R*0.45,a:0.75,spd:19,w:2.5});
       }
     },
     stop:()=>{
@@ -916,14 +1118,14 @@ function createSingularityCanvas(canvas,orbEl,opts={}){
 }
 
 /**
- * Synchronized SVG octagon aperture mask + glowing gold laser edge canvas.
- * mode = "open" (0 -> maxR, reveals hub) or "close" (maxR -> 0, locks to #intro).
+ * Synchronized SVG octagon aperture mask + glowing laser edge canvas (color customizable per subject).
+ * mode = "open" (0 -> maxR, reveals behind) or "close" (maxR -> 0, covers screen).
  */
-function animateAperture(mode,dur){
+function animateAperture(mode,dur,color="#e2b714"){
   return new Promise(resolve=>{
     const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
     const cx=W/2,cy=H/2,maxR=Math.hypot(W,H)*0.68;
-    const sides=8,opening=mode==="open";
+    const sides=8,opening=mode==="open",rgb=hexRgb(color);
     inEdge.width=Math.round(W*dpr);inEdge.height=Math.round(H*dpr);
     inEdge.hidden=false;
     const ctx=inEdge.getContext("2d");
@@ -944,9 +1146,7 @@ function animateAperture(mode,dur){
       const r=opening?e*maxR:(1-e)*maxR;
       const rot=opening?(e*Math.PI/4):((1-e)*Math.PI/4);
 
-      // Cập nhật lỗ bát giác chuẩn hóa [0..1] cho SVG <mask>
-      const maskPts=[];
-      const pxPts=[];
+      const maskPts=[],pxPts=[];
       for(let i=0;i<sides;i++){
         const a=rot+i/sides*Math.PI*2;
         const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
@@ -955,20 +1155,18 @@ function animateAperture(mode,dur){
       }
       if(inMaskPoly)inMaskPoly.setAttribute("points",maskPts.join(" "));
 
-      // Vẽ viền laser vàng + khung echo + tia sáng trên #inEdge
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,W,H);
       if(r>2){
         ctx.save();
-        ctx.shadowColor="rgba(226,183,20,0.85)";ctx.shadowBlur=18;
-        ctx.strokeStyle="#e2b714";ctx.lineWidth=2.6;
+        ctx.shadowColor=`rgba(${rgb},0.85)`;ctx.shadowBlur=18;
+        ctx.strokeStyle=color;ctx.lineWidth=2.6;
         ctx.beginPath();
         pxPts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
         ctx.closePath();ctx.stroke();
         ctx.restore();
 
-        // Khung bát giác phụ mờ hơn chạy lệch nhịp nhẹ
-        ctx.strokeStyle="rgba(209,208,197,0.28)";ctx.lineWidth=1;
+        ctx.strokeStyle="rgba(255,255,255,0.28)";ctx.lineWidth=1;
         ctx.beginPath();
         for(let i=0;i<sides;i++){
           const a=rot-0.08+i/sides*Math.PI*2,r2=r*1.06;
@@ -977,8 +1175,7 @@ function animateAperture(mode,dur){
         }
         ctx.closePath();ctx.stroke();
 
-        // Tia sáng ở các đỉnh bát giác
-        ctx.fillStyle="#fff3c4";
+        ctx.fillStyle="#ffffff";
         for(const sp of vSparks){
           const a=rot+sp.side/sides*Math.PI*2+sp.off*(1-raw);
           const rr=r*(1+raw*0.04*sp.spd);
@@ -992,13 +1189,8 @@ function animateAperture(mode,dur){
       else{
         inEdge.hidden=true;
         ctx.clearRect(0,0,W,H);
-        if(opening){
-          introEl.classList.remove("masked");
-          if(inMaskPoly)inMaskPoly.setAttribute("points","0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5");
-        }else{
-          if(inMaskPoly)inMaskPoly.setAttribute("points","0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5");
-          introEl.classList.remove("masked");
-        }
+        if(inMaskPoly)inMaskPoly.setAttribute("points","0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5");
+        introEl.classList.remove("masked");
         resolve();
       }
     }
@@ -1006,17 +1198,66 @@ function animateAperture(mode,dur){
   });
 }
 
+/** Reuse smooth lock<->hub black-hole portal transition (#intro + #inCanvas + #inEdge) tinted per subject. */
+async function runSingularityPortalFx(mode,id,color,was){
+  const root=document.documentElement;
+  const canvas=$("#inCanvas"),orb=$("#inOrb"),els=[orb,$("#intro .in-bl"),$("#intro .in-br")].filter(Boolean);
+  let voidRes=null;const voidReady=new Promise(r=>{voidRes=r});
+  const cv=createSingularityCanvas(canvas,orb,{onVoid:()=>{if(voidRes)voidRes()}});
+  els.forEach(e=>{e.style.opacity="0"});
+  root.classList.add("intro-on");
+  try{
+    if(mode==="in"){
+      if(was){
+        introEl.classList.add("void-wait");cv.setBlackout();
+        await animateAperture("close",400,color);
+      }else{
+        introEl.classList.add("void-suck");cv.suckIn(540,color);
+        const wrap=$(".wrap");
+        if(wrap)wrap.animate([{transform:"none",opacity:1},{transform:"scale(0.9)",opacity:0}],{duration:500,easing:"ease-in"});
+        await voidReady;
+        introEl.classList.remove("void-suck");
+        introEl.classList.add("void-wait");
+      }
+      doOpen(id);
+      await frameReady(520);
+      cv.blast(true,color);
+      await animateAperture("open",480,color);
+    }else{
+      introEl.classList.add("void-wait");cv.setBlackout();
+      await animateAperture("close",400,color);
+      doClose();
+      await wait(35);
+      const wrap=$(".wrap");
+      if(wrap)wrap.animate([{transform:"scale(0.9)",opacity:0.35},{transform:"none",opacity:1}],{duration:500,easing:EASE_OUT});
+      cv.blast(true,color);
+      await animateAperture("open",460,color);
+    }
+  }finally{
+    cv.stop();
+    if(inEdge)inEdge.hidden=true;
+    if(inMaskPoly)inMaskPoly.setAttribute("points","0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5");
+    introEl.classList.remove("masked","void-wait","void-suck");
+    root.classList.remove("intro-on");
+    els.forEach(e=>{e.style.opacity=""});
+  }
+}
+
 /**
- * Wait until user clicks (without dragging) on #intro or presses any key,
- * OR resolve "easter" if the particle-fusion Easter egg hits critical mass.
+ * Wait until user clicks (without dragging) on #intro or presses a key (except Space x7 cheat),
+ * OR resolve "easter" on critical mass or pressing Spacebar 7 times.
  */
 function waitForUnlock(setCriticalHandler){
   return new Promise(resolve=>{
-    let downX=0,downY=0,locked=false;
+    let downX=0,downY=0,locked=false,spCount=0,spAt=0,critCb=null;
     const cleanup=()=>{
       introEl.removeEventListener("pointerdown",onDown);
       introEl.removeEventListener("click",onClick);
       window.removeEventListener("keydown",onKey,true);
+    };
+    const triggerEaster=()=>{
+      if(locked)return;
+      locked=true;cleanup();resolve("easter");
     };
     const onDown=e=>{downX=e.clientX;downY=e.clientY};
     const onClick=e=>{
@@ -1026,44 +1267,28 @@ function waitForUnlock(setCriticalHandler){
     };
     const onKey=e=>{
       if(locked||e.repeat||e.key==="Shift"||e.key==="Control"||e.key==="Alt"||e.key==="Meta")return;
+      if(e.code==="Space"||e.key===" "){
+        e.preventDefault();e.stopPropagation();
+        const now=performance.now();
+        if(now-spAt>1800)spCount=0;
+        spAt=now;spCount++;
+        if(spCount>=7)triggerEaster();
+        return;
+      }
+      spCount=0;
       e.preventDefault();e.stopPropagation();cleanup();resolve("unlock");
     };
-    if(setCriticalHandler)setCriticalHandler(()=>{
-      if(locked)return;
-      locked=true;cleanup();resolve("easter");
-    });
+    critCb=triggerEaster;
+    if(setCriticalHandler)setCriticalHandler(critCb);
     introEl.addEventListener("pointerdown",onDown);
     introEl.addEventListener("click",onClick);
     window.addEventListener("keydown",onKey,true);
   });
 }
 
-/**
- * Act 1-5 DOM choreography after critical mass:
- * Collapse + Supernova -> Slow gravitational devour -> Wait on pitch black with white center circle ->
- * Click center circle -> Distorted camera plunge into black hole -> Warped emergence into Hub.
- */
-async function runEasterSequence(cv,orb,voidReady){
-  const els=[$("#inEyebrow"),$("#inGlyph"),$("#inQuip"),$("#inPct"),$("#intro .in-bl"),$("#intro .in-br")].filter(Boolean);
+/** Wait for user click on the center white portal, then plunge with camera warp into Singularity Hub. */
+async function awaitPortalPlunge(cv,orb){
   const portal=$("#inPortal");
-  // 1.05s collapse + 0.90s explosion = 1.95s before black hole begins slowly devouring DOM
-  await wait(1950);
-  const cx=innerWidth/2,cy=innerHeight/2;
-  introEl.animate([{filter:"saturate(1)"},{filter:"saturate(0)"}],{duration:3400,easing:"ease-in",fill:"forwards"});
-  els.forEach((el,i)=>{
-    const r=el.getBoundingClientRect();
-    const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
-    const rot=(i%2?1:-1)*(24+i*9);
-    el.animate([
-      {transform:"none",filter:"saturate(1) brightness(1)",opacity:1},
-      {transform:`translate(${(dx*0.32).toFixed(1)}px,${(dy*0.32).toFixed(1)}px) scale(0.78) rotate(${(rot*0.35).toFixed(1)}deg)`,filter:"saturate(0.25) brightness(0.65)",opacity:0.88,offset:0.45},
-      {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(0.02) rotate(${rot}deg)`,filter:"saturate(0) brightness(0)",opacity:0}
-    ],{duration:3200,delay:i*85,easing:"cubic-bezier(.42,0,.88,.35)",fill:"forwards"});
-  });
-  await voidReady;
-
-  introEl.getAnimations().forEach(a=>a.cancel());
-  els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.opacity="0"});
   introEl.classList.add("void-wait");
   if(portal){
     portal.hidden=false;
@@ -1084,10 +1309,40 @@ async function runEasterSequence(cv,orb,voidReady){
   cv.plunge();
   await wait(1420);
 
+  activateSingularityHub();
   introEl.style.transform="";introEl.style.filter="";
   await revealHubFromIntro(cv,orb,true);
   document.body.style.backgroundColor="";
   introEl.classList.remove("plunging");
+}
+
+/**
+ * Act 1-5 DOM choreography after critical mass:
+ * Collapse + Supernova -> Slow gravitational devour -> Wait on pitch black with white center circle ->
+ * Click center circle -> Distorted camera plunge into black hole -> Warped emergence into Singularity Hub.
+ */
+async function runEasterSequence(cv,orb,voidReady){
+  cv.triggerEaster();
+  const els=[$("#inEyebrow"),$("#inGlyph"),$("#inQuip"),$("#inPct"),$("#intro .in-bl"),$("#intro .in-br")].filter(Boolean);
+  // 1.05s collapse + 0.90s explosion = 1.95s before black hole begins slowly devouring DOM
+  await wait(1950);
+  const cx=innerWidth/2,cy=innerHeight/2;
+  introEl.animate([{filter:"saturate(1)"},{filter:"saturate(0)"}],{duration:3400,easing:"ease-in",fill:"forwards"});
+  els.forEach((el,i)=>{
+    const r=el.getBoundingClientRect();
+    const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+    const rot=(i%2?1:-1)*(24+i*9);
+    el.animate([
+      {transform:"none",filter:"saturate(1) brightness(1)",opacity:1},
+      {transform:`translate(${(dx*0.32).toFixed(1)}px,${(dy*0.32).toFixed(1)}px) scale(0.78) rotate(${(rot*0.35).toFixed(1)}deg)`,filter:"saturate(0.25) brightness(0.65)",opacity:0.88,offset:0.45},
+      {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(0.02) rotate(${rot}deg)`,filter:"saturate(0) brightness(0)",opacity:0}
+    ],{duration:3200,delay:i*85,easing:"cubic-bezier(.42,0,.88,.35)",fill:"forwards"});
+  });
+  await voidReady;
+
+  introEl.getAnimations().forEach(a=>a.cancel());
+  els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.opacity="0"});
+  await awaitPortalPlunge(cv,orb);
   els.forEach(el=>{el.style.opacity=""});
 }
 
@@ -1159,6 +1414,71 @@ async function runIntro(mode="boot"){
   };
 
   try{
+    if(mode==="easter-quick"){
+      // Kích hoạt nhanh sự kiện hố đen bằng phím tắt ẩn (nhấn Space 7 lần trên Hub)
+      root.classList.add("intro-on");
+      eyebrow.textContent="NaN === NaN";eyebrow.classList.add("hit");
+      word.textContent="NaN";quip.textContent=randQuip();
+      ticker.textContent="cảnh báo: điểm kỳ dị bùng phát!";
+      hint.textContent="";
+      setP(1);
+      await runEasterSequence(cv,orb,voidReady);
+      return;
+    }
+
+    if(mode==="void-lock"){
+      // Đang ở Chế độ Chân trời Sự kiện: ấn Esc sẽ hút ngược toàn bộ hub về lại hố đen
+      root.classList.add("intro-on");
+      const lockEls=[orb,$("#intro .in-bl"),$("#intro .in-br")].filter(Boolean);
+      lockEls.forEach(e=>{e.style.opacity="0"});
+      introEl.classList.add("void-suck");
+
+      const wrap=$(".wrap"),brand=$(".brand-float"),tiles=[...document.querySelectorAll(".tile")];
+      const cx=innerWidth/2,cy=innerHeight/2;
+      const hubAnims=[];
+      if(!reduced()){
+        cv.suckIn();
+        if(wrap){
+          hubAnims.push(wrap.animate([
+            {transform:"none",filter:"none",opacity:1},
+            {transform:"perspective(460px) scale(0.72) rotateX(-8deg) rotateZ(8deg) skew(-5deg,3deg)",filter:"blur(2px) saturate(0.45)",opacity:0.85,offset:0.42},
+            {transform:"perspective(360px) scale(0.08) rotateX(-22deg) rotateZ(34deg) skew(-15deg,10deg)",filter:"blur(10px) saturate(0) contrast(1.85) brightness(0.1)",opacity:0}
+          ],{duration:1580,easing:"cubic-bezier(.48,0,.86,.32)",fill:"forwards"}));
+        }
+        if(brand){
+          const r=brand.getBoundingClientRect();
+          const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+          hubAnims.push(brand.animate([
+            {transform:"none",opacity:1},
+            {transform:`translate(${(dx*0.35).toFixed(1)}px,${(dy*0.2).toFixed(1)}px) scale(0.7) rotate(12deg)`,opacity:0.8,offset:0.38},
+            {transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(0.03) rotate(42deg)`,filter:"saturate(0)",opacity:0}
+          ],{duration:1380,easing:"cubic-bezier(.48,0,.86,.32)",fill:"forwards"}));
+        }
+        tiles.forEach((tile,i)=>{
+          const ox=parseFloat(tile.style.getPropertyValue("--ox"))||0;
+          const oy=parseFloat(tile.style.getPropertyValue("--oy"))||0;
+          const ang=Math.atan2(oy,ox),rad=Math.hypot(ox,oy);
+          const midAng=ang+0.68,midR=rad*0.58;
+          const rot=(i%2?1:-1)*(26+i*8);
+          const startT=getComputedStyle(tile).transform;
+          hubAnims.push(tile.animate([
+            {transform:startT==="none"?"translate(-50%,-50%)":startT,filter:"none",opacity:1},
+            {transform:`translate(-50%,-50%) translate3d(${(Math.cos(midAng)*midR).toFixed(1)}px,${(Math.sin(midAng)*midR).toFixed(1)}px,0) rotate(${(rot*0.45).toFixed(1)}deg) skew(${(i%2?1:-1)*12}deg) scale(0.75,0.55)`,filter:"blur(2px) saturate(0.4)",opacity:0.85,offset:0.42},
+            {transform:`translate(-50%,-50%) translate3d(0px,0px,0) rotate(${rot}deg) skew(${(i%2?1:-1)*18}deg) scale(0.03)`,filter:"blur(6px) saturate(0)",opacity:0}
+          ],{duration:1450,delay:i*45,easing:"cubic-bezier(.48,0,.86,.32)",fill:"forwards"}));
+        });
+        await voidReady;
+      }else{
+        cv.setBlackout();
+      }
+
+      hubAnims.forEach(a=>a.cancel());
+      introEl.classList.remove("void-suck");
+      await awaitPortalPlunge(cv,orb);
+      lockEls.forEach(e=>{e.style.opacity=""});
+      return;
+    }
+
     if(mode==="lock"){
       // Đóng từ hub chính về màn hình khóa bằng cửa sập bát giác
       root.classList.add("intro-on");
@@ -1267,7 +1587,7 @@ async function runIntro(mode="boot"){
     [introEl,orb,quip,eyebrow,glyph,pct,$("#intro .in-bl"),$("#intro .in-br")].forEach(e=>{
       if(e){e.getAnimations().forEach(a=>a.cancel());e.style.opacity=""}
     });
-    introEl.classList.remove("masked","ready","updating","void-wait","plunging");
+    introEl.classList.remove("masked","ready","updating","void-wait","void-suck","plunging");
     if(inEdge)inEdge.hidden=true;
     root.classList.remove("intro-on");
     eyebrow.classList.remove("hit");
@@ -1277,11 +1597,11 @@ async function runIntro(mode="boot"){
 }
 
 /**
- * Lock hub back to #intro screen on Esc.
+ * Lock hub back to #intro screen on Esc (uses gravitational void suction when Singularity Mode is active).
  */
 function lockToIntro(){
   if(introBusy||fxBusy||viewing||document.documentElement.classList.contains("intro-on"))return;
-  runIntro("lock");
+  runIntro(singularityUnlocked?"void-lock":"lock");
 }
 
 /**
@@ -1682,9 +2002,22 @@ $("#vBackMenu").onclick=goHub;
 $("#hm").onclick=e=>{e.stopPropagation();setMenu(!$("#hmenu").classList.contains("on"))};
 $("#vList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openSubject(b.dataset.id)});
 window.addEventListener("hashchange",syncHash);
+let hubSpaceCount=0,hubSpaceAt=0;
 window.addEventListener("keydown",e=>{
-  if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;
-  if(introBusy||document.documentElement.classList.contains("intro-on"))return;
+  if(document.querySelector("dialog[open]")||introBusy||document.documentElement.classList.contains("intro-on"))return;
+  if(!singularityUnlocked&&!viewing&&!fxBusy&&(e.code==="Space"||e.key===" ")&&!e.repeat){
+    const ae=document.activeElement;
+    if(!ae||!ae.matches('input,textarea,select,[contenteditable="true"]')){
+      e.preventDefault();
+      const now=performance.now();
+      if(now-hubSpaceAt>1800)hubSpaceCount=0;
+      hubSpaceAt=now;hubSpaceCount++;
+      if(hubSpaceCount>=7){hubSpaceCount=0;runIntro("easter-quick")}
+      return;
+    }
+  }
+  if(e.key!==" "&&e.code!=="Space")hubSpaceCount=0;
+  if(e.key!=="Escape")return;
   if($("#hmenu").classList.contains("on"))setMenu(false);
   else if(document.body.classList.contains("viewing"))goHub();
   else if(!fxBusy)lockToIntro();
@@ -1720,8 +2053,8 @@ async function updSnapshot(cache){
   ]);
   return out;
 }
-async function updBaseline(){updBase=await updSnapshot("default")}
-async function checkUpdate(force){
+async function updBaseline(){updBase=await updSnapshot("no-store")}
+async function checkUpdate(force){return;
   if(!updBase||!Object.keys(updBase).length)return;
   const now=Date.now();
   if(!force&&now-updLast<UPDATE.minGap)return;

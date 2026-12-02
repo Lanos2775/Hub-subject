@@ -293,39 +293,7 @@ ES('<b>Bài 1 – Đoạn code 3 (Tự luận).</b>',[
 ES('<b>Bài 2 (2.5đ).</b> Hệ thống thư viện số có độc giả và thủ thư. Tài nguyên gồm sách điện tử, video học tập, tài liệu PDF; một số tải xuống được, một số chỉ xem trực tuyến. Người dùng mượn tài nguyên, hệ thống ghi lịch sử mượn/trả; một số tài nguyên giới hạn số lượt truy cập đồng thời.',[
 {q:'<b>1)</b> Xác định các lớp chính và quan hệ giữa các lớp.',sol:'<p><code>User</code> (abstract) ← <code>Reader</code>, <code>Librarian</code>; <code>Resource</code> (abstract) ← <code>EBook</code>, <code>Video</code>, <code>PdfDocument</code>; <code>BorrowRecord</code> (user, resource, ngày mượn, ngày trả); <code>Library</code> (quản lý danh sách, lịch sử).</p>'},
 {q:'<b>2)</b> Sử dụng abstract class và interface hợp lý.',sol:'<p><code>Resource</code> là abstract class chứa field chung (id, title) và method abstract <code>getType()</code>. Khả năng không dùng chung cho mọi lớp → interface: <code>Downloadable { void download(); }</code> (EBook, PdfDocument cài; Video không), <code>Limited { int getMaxConcurrent(); }</code> cho tài nguyên giới hạn lượt truy cập.</p>'},
-{q:'<b>3)</b> Vẽ biểu đồ lớp mức khái quát.',sol:`<svg class="uml-svg" viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="12" fill="#e2e1d8">
-  <defs>
-    <marker id="inh" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#1e2023" stroke="#e2b714" stroke-width="1.5"/></marker>
-    <marker id="comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="10" orient="auto"><path d="M1,5 L7,1 L13,5 L7,9 Z" fill="#e2b714"/></marker>
-  </defs>
-  <!-- User hierarchy -->
-  <rect x="30" y="20" width="140" height="44" rx="6" fill="#2e3034" stroke="#e2b714"/><text x="100" y="38" text-anchor="middle" fill="#a3a29a" font-size="10">«abstract»</text><text x="100" y="54" text-anchor="middle" font-weight="600">User</text>
-  <rect x="10" y="110" width="82" height="34" rx="6" fill="#2e3034" stroke="#45484e"/><text x="51" y="131" text-anchor="middle">Reader</text>
-  <rect x="106" y="110" width="88" height="34" rx="6" fill="#2e3034" stroke="#45484e"/><text x="150" y="131" text-anchor="middle">Librarian</text>
-  <path d="M51,110 L51,88 L100,88 L100,64" fill="none" stroke="#e2b714" marker-end="url(#inh)"/>
-  <path d="M150,110 L150,88 L100,88" fill="none" stroke="#e2b714"/>
-  <!-- BorrowRecord & Library -->
-  <rect x="140" y="210" width="130" height="40" rx="6" fill="#2e3034" stroke="#45484e"/><text x="205" y="234" text-anchor="middle">BorrowRecord</text>
-  <rect x="310" y="210" width="120" height="40" rx="6" fill="#2e3034" stroke="#45484e"/><text x="370" y="234" text-anchor="middle">Library</text>
-  <path d="M51,144 L51,230 L140,230" fill="none" stroke="#8fa8d9"/><text x="60" y="224" fill="#a3a29a" font-size="10">1</text><text x="126" y="224" fill="#a3a29a" font-size="10">*</text>
-  <path d="M310,230 L270,230" fill="none" stroke="#e2b714" marker-start="url(#comp)"/>
-  <!-- Resource hierarchy -->
-  <rect x="330" y="20" width="150" height="44" rx="6" fill="#2e3034" stroke="#e2b714"/><text x="405" y="38" text-anchor="middle" fill="#a3a29a" font-size="10">«abstract»</text><text x="405" y="54" text-anchor="middle" font-weight="600">Resource</text>
-  <rect x="240" y="110" width="84" height="34" rx="6" fill="#2e3034" stroke="#45484e"/><text x="282" y="131" text-anchor="middle">EBook</text>
-  <rect x="340" y="110" width="84" height="34" rx="6" fill="#2e3034" stroke="#45484e"/><text x="382" y="131" text-anchor="middle">Video</text>
-  <rect x="440" y="110" width="110" height="34" rx="6" fill="#2e3034" stroke="#45484e"/><text x="495" y="131" text-anchor="middle">PdfDocument</text>
-  <path d="M282,110 L282,88 L405,88 L405,64" fill="none" stroke="#e2b714" marker-end="url(#inh)"/>
-  <path d="M382,110 L382,88" fill="none" stroke="#e2b714"/>
-  <path d="M495,110 L495,88 L405,88" fill="none" stroke="#e2b714"/>
-  <path d="M205,210 L205,175 L405,175 L405,144" fill="none" stroke="#8fa8d9"/>
-  <path d="M370,210 L370,175" fill="none" stroke="#e2b714" marker-start="url(#comp)"/>
-  <!-- Interfaces -->
-  <rect x="570" y="20" width="130" height="44" rx="6" fill="#2e3034" stroke="#7fc29b"/><text x="635" y="38" text-anchor="middle" fill="#7fc29b" font-size="10">«interface»</text><text x="635" y="54" text-anchor="middle">Downloadable</text>
-  <rect x="570" y="110" width="130" height="44" rx="6" fill="#2e3034" stroke="#7fc29b"/><text x="635" y="128" text-anchor="middle" fill="#7fc29b" font-size="10">«interface»</text><text x="635" y="144" text-anchor="middle">Limited</text>
-  <path d="M495,110 L495,78 L635,78 L635,64" fill="none" stroke="#7fc29b" stroke-dasharray="4 3" marker-end="url(#inh)"/>
-  <path d="M382,144 L382,165 L635,165 L635,154" fill="none" stroke="#7fc29b" stroke-dasharray="4 3" marker-end="url(#inh)"/>
-  <text x="20" y="292" fill="#a3a29a" font-size="11">Kế thừa: nét liền ▲  |  Cài đặt (implements): nét đứt ▲  |  Hợp thành (composition): thoi đặc ◆  |  Kết hợp: —</text>
-</svg>`},
+{q:'<b>3)</b> Vẽ biểu đồ lớp mức khái quát.',umlSol:{nodes:[{id:1,label:'«abstract» User',x:40,y:20},{id:2,label:'Reader',x:10,y:160},{id:3,label:'Librarian',x:165,y:160},{id:4,label:'BorrowRecord',x:140,y:320},{id:5,label:'Library',x:380,y:320},{id:6,label:'«abstract» Resource',x:380,y:20},{id:7,label:'EBook',x:300,y:160},{id:8,label:'Video',x:450,y:160},{id:9,label:'PdfDocument',x:600,y:160},{id:10,label:'«interface» Downloadable',x:610,y:20},{id:11,label:'«interface» Limited',x:610,y:300}],edges:[{from:2,to:1,type:'inh'},{from:3,to:1,type:'inh'},{from:7,to:6,type:'inh'},{from:8,to:6,type:'inh'},{from:9,to:6,type:'inh'},{from:2,to:4,type:'assoc',m1:'1',m2:'*'},{from:4,to:6,type:'assoc',m1:'*',m2:'1'},{from:5,to:4,type:'comp'},{from:5,to:6,type:'comp'},{from:7,to:10,type:'imp'},{from:9,to:10,type:'imp'},{from:8,to:11,type:'imp'}]},sol:''},
 {q:'<b>4)</b> Nếu hệ thống bổ sung audiobook và cơ chế thuê tài nguyên theo thời hạn, hãy giải thích thiết kế cần mở rộng như thế nào để hạn chế sửa mã nguồn cũ.',sol:'<p>Thêm <code>Audiobook extends Resource</code> không sửa lớp cũ (OCP). Cơ chế thuê theo hạn: tách thành chiến lược <code>interface BorrowPolicy { boolean canBorrow(User,Resource); Date dueDate(Date start); }</code> với <code>StandardPolicy</code>, <code>RentalPolicy</code>; <code>Library</code> chỉ phụ thuộc interface (DIP). Có thể dùng Decorator <code>TimedLoan</code> bọc <code>BorrowRecord</code>.</p>'}
 ]),
 ES('<b>Bài 3 (1đ).</b> <code>boolean canBorrow(int borrowedBooks, boolean hasOverdue, int membershipLevel)</code>. Được mượn nếu borrowedBooks &lt; 5, hasOverdue == false, membershipLevel ≥ 1. Nếu borrowedBooks &lt; 0 hoặc membershipLevel &lt; 0 thì dữ liệu không hợp lệ.',[
@@ -380,14 +348,225 @@ el.innerHTML=`<div class="rh"><span class="mut">Chọn đáp án</span>${re}</di
 el.querySelector('[data-re]').onclick=()=>{delete B[i];save();right(e,i);stat(e)};
 el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{B[i]={a:+b.dataset.j};save();right(e,i);stat(e)});return}
 const subs=q.subs||[{q:'',sol:q.sol}];B[i]=B[i]&&typeof B[i]==='object'&&!('a' in B[i])?B[i]:{};
-el.innerHTML=subs.map((sb,k)=>{const st=B[i][k]||{};
-return `<div class="sub-q" data-k="${k}"><div class="sub-h">${sb.q?`<p>${sb.q}</p>`:'<span class="mut">Bài làm của bạn</span>'}<button class="ic" data-rek="${k}" title="Làm lại ý này">${I.redo}</button></div><textarea placeholder="Viết câu trả lời cho ý này...">${esc(st.a||'')}</textarea><div class="act"><button class="btn" data-eyek="${k}">${I.eye} ${st.s?'Ẩn lời giải':'Xem lời giải'}</button><div class="rate" title="Tự đánh giá mức độ làm đúng"><button data-r="bad" class="${st.r==='bad'?'on':''}">Chưa đạt</button><button data-r="mid" class="${st.r==='mid'?'on':''}">Gần đúng</button><button data-r="ok" class="${st.r==='ok'?'on':''}">Đúng</button></div></div>${st.s?`<div class="sol">${sb.sol}</div>`:''}</div>`}).join('');
-el.querySelectorAll('.sub-q').forEach(box=>{const k=+box.dataset.k,t=box.querySelector('textarea');
-autoResize(t);
-t.oninput=()=>{autoResize(t);B[i][k]=Object.assign(B[i][k]||{},{a:t.value});save();stat(e)};
+el.innerHTML=subs.map((sb,k)=>{const st=B[i][k]||{},isUml=!!(sb.umlSol||/biểu đồ lớp/i.test(sb.q));
+return `<div class="sub-q" data-k="${k}"><div class="sub-h">${sb.q?`<p>${sb.q}</p>`:'<span class="mut">Bài làm của bạn</span>'}<button class="ic" data-rek="${k}" title="Làm lại ý này">${I.redo}</button></div>${isUml?`<div class="uml-board" data-uml="${k}"></div>`:`<textarea placeholder="Viết câu trả lời cho ý này...">${esc(st.a||'')}</textarea>`}<div class="act"><button class="btn" data-eyek="${k}">${I.eye} ${st.s?'Ẩn lời giải':'Xem lời giải'}</button><div class="rate" title="Tự đánh giá mức độ làm đúng"><button data-r="bad" class="${st.r==='bad'?'on':''}">Chưa đạt</button><button data-r="mid" class="${st.r==='mid'?'on':''}">Gần đúng</button><button data-r="ok" class="${st.r==='ok'?'on':''}">Đúng</button></div></div>${st.s?`<div class="sol">${sb.umlSol?'<div class="uml-board ro" data-uml-sol="'+k+'"></div>':sb.sol}</div>`:''}</div>`}).join('');
+el.querySelectorAll('.sub-q').forEach(box=>{const k=+box.dataset.k,t=box.querySelector('textarea'),ub=box.querySelector('[data-uml]'),us=box.querySelector('[data-uml-sol]');
+if(t){autoResize(t);t.oninput=()=>{autoResize(t);B[i][k]=Object.assign(B[i][k]||{},{a:t.value});save();stat(e)}}
+if(ub)initUmlBoard(ub,B[i],k,subs[k].umlSol,()=>{save();stat(e);if(subs[k].umlSol)right(e,i)});
+if(us)renderUmlBoard(us,subs[k].umlSol,true);
 box.querySelector('[data-rek]').onclick=()=>{delete B[i][k];save();right(e,i);stat(e)};
 box.querySelector('[data-eyek]').onclick=()=>{const o=B[i][k]=B[i][k]||{a:''};o.s=!o.s;save();right(e,i);stat(e)};
 box.querySelectorAll('.rate button').forEach(rb=>rb.onclick=()=>{const o=B[i][k]=B[i][k]||{a:''};o.r=o.r===rb.dataset.r?'':rb.dataset.r;save();right(e,i);stat(e)})})}
+function gradeUml(diag,sol){
+  const norm=s=>s.trim().toLowerCase();
+  const sNodes=new Set(sol.nodes.map(n=>norm(n.label)));
+  const uNodes=new Set(diag.nodes.map(n=>norm(n.label)));
+  let mn=0;sNodes.forEach(x=>{if(uNodes.has(x))mn++});
+  const lbl=(arr,id)=>{const n=arr.find(x=>x.id===id);return n?norm(n.label):''};
+  const sEdges=new Set(sol.edges.map(e=>`${lbl(sol.nodes,e.from)}>${lbl(sol.nodes,e.to)}:${e.type}`));
+  const uEdges=new Set(diag.edges.map(e=>`${lbl(diag.nodes,e.from)}>${lbl(diag.nodes,e.to)}:${e.type}`));
+  let me=0;sEdges.forEach(x=>{if(uEdges.has(x))me++});
+  const tot=sNodes.size+sEdges.size;
+  return tot?Math.round(((mn+me)/tot)*100):100;
+}
+function nodeHtml(label){
+  const m=label.match(/^(«abstract»|«interface»)\s+(.+)$/);
+  if(m)return `<span class="uml-tag">${esc(m[1])}</span><span class="uml-name">${esc(m[2])}</span>`;
+  return `<span class="uml-name">${esc(label)}</span>`;
+}
+function nodeCls(label){
+  if(label.startsWith('«abstract»'))return ' abs';
+  if(label.startsWith('«interface»'))return ' int';
+  return '';
+}
+function nodeBox(n){
+  const isSpec=n.label.startsWith('«');
+  const txt=isSpec?n.label.replace(/^«[^»]+»\s*/,''):n.label;
+  return {w:Math.max(112,txt.length*8+34),h:isSpec?50:36};
+}
+function orthoPath(a,b,nodes,idx,edges){
+  const ba=nodeBox(a),bb=nodeBox(b),ax=a.x+ba.w/2,ay=a.y+ba.h/2,bx=b.x+bb.w/2,by=b.y+bb.h/2,dx=bx-ax,dy=by-ay;
+  const side=(from,to)=>Math.abs(to.y-from.y)>=Math.abs(to.x-from.x)?(to.y>=from.y?'b':'t'):(to.x>=from.x?'r':'l');
+  const slot=(nid,s)=>{
+    const list=edges.map((e,i)=>({e,i})).filter(x=>(x.e.from===nid&&side(nodes.find(n=>n.id===x.e.from),nodes.find(n=>n.id===x.e.to))===s)||(x.e.to===nid&&side(nodes.find(n=>n.id===x.e.to),nodes.find(n=>n.id===x.e.from))===s));
+    const pos=Math.max(0,list.findIndex(x=>x.i===idx));
+    return (pos+1)/(list.length+1);
+  };
+  if(Math.abs(dy)>=Math.abs(dx)){
+    const sA=dy>=0?'b':'t',sB=dy>=0?'t':'b';
+    const x1=a.x+ba.w*slot(a.id,sA),x2=b.x+bb.w*slot(b.id,sB);
+    const sy=dy>=0?a.y+ba.h:a.y,ey=dy>=0?b.y:b.y+bb.h;
+    let my=(sy+ey)/2;
+    if(nodes.some(n=>{const bn=nodeBox(n);return n.id!==a.id&&n.id!==b.id&&my>n.y-6&&my<n.y+bn.h+6&&((x1>=n.x&&x1<=n.x+bn.w)||(x2>=n.x&&x2<=n.x+bn.w))}))my+=28;
+    return {d:`M${x1},${sy} L${x1},${my} L${x2},${my} L${x2},${ey}`,p1:[x1+10,sy+(dy>=0?22:-12)],p2:[x2+10,ey+(dy>=0?-14:22)]};
+  }
+  const sA=dx>=0?'r':'l',sB=dx>=0?'l':'r';
+  const y1=a.y+ba.h*slot(a.id,sA),y2=b.y+bb.h*slot(b.id,sB);
+  const sx=dx>=0?a.x+ba.w:a.x,ex=dx>=0?b.x:b.x+bb.w;
+  let mx=(sx+ex)/2;
+  if(nodes.some(n=>{const bn=nodeBox(n);return n.id!==a.id&&n.id!==b.id&&mx>n.x-6&&mx<n.x+bn.w+6&&((y1>=n.y&&y1<=n.y+bn.h)||(y2>=n.y&&y2<=n.y+bn.h))}))mx+=32;
+  return {d:`M${sx},${y1} L${mx},${y1} L${mx},${y2} L${ex},${y2}`,p1:[sx+(dx>=0?14:-24),y1-10],p2:[ex+(dx>=0?-24:14),y2-10]};
+}
+function renderUmlBoard(el,diag,ro){
+  el.innerHTML=`<div class="uml-canvas"><svg class="uml-lines"><defs><marker id="m-inh" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#1e2023" stroke="#e2b714" stroke-width="1.5"/></marker><marker id="m-imp" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#1e2023" stroke="#7fc29b" stroke-width="1.5"/></marker><marker id="m-comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="8" markerHeight="7" orient="auto"><path d="M1,5 L7,1 L13,5 L7,9 Z" fill="#e2b714"/></marker><marker id="m-assoc" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M2,2 L10,6 L2,10" fill="none" stroke="#8fa8d9" stroke-width="1.8"/></marker></defs></svg></div>`;
+  const cv=el.querySelector('.uml-canvas'),svg=el.querySelector('.uml-lines');
+  const drawRo=()=>{
+    cv.querySelectorAll('.uml-node').forEach(n=>n.remove());
+    svg.querySelectorAll('path,text').forEach(x=>x.remove());
+    diag.edges.forEach((eg,idx)=>{
+      const a=diag.nodes.find(n=>n.id===eg.from),b=diag.nodes.find(n=>n.id===eg.to);if(!a||!b)return;
+      const {d:dStr,p1,p2}=orthoPath(a,b,diag.nodes,idx,diag.edges);
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.dataset.idx=idx;p.setAttribute('d',dStr);p.setAttribute('fill','none');
+      p.setAttribute('stroke',eg.type==='imp'?'#7fc29b':eg.type==='assoc'?'#8fa8d9':'#e2b714');p.setAttribute('stroke-width','2');
+      if(eg.type==='imp'){p.setAttribute('stroke-dasharray','6 4');p.setAttribute('marker-end','url(#m-imp)')}
+      if(eg.type==='inh')p.setAttribute('marker-end','url(#m-inh)');
+      if(eg.type==='comp')p.setAttribute('marker-start','url(#m-comp)');
+      if(eg.type==='assoc')p.setAttribute('marker-end','url(#m-assoc)');
+      svg.appendChild(p);
+      if(eg.m1){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','uml-mult');t.dataset.idx=idx;t.dataset.end='p1';t.setAttribute('x',p1[0]);t.setAttribute('y',p1[1]);t.textContent=eg.m1;svg.appendChild(t)}
+      if(eg.m2){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','uml-mult');t.dataset.idx=idx;t.dataset.end='p2';t.setAttribute('x',p2[0]);t.setAttribute('y',p2[1]);t.textContent=eg.m2;svg.appendChild(t)}
+    });
+    diag.nodes.forEach(n=>{
+      const nd=document.createElement('div');nd.className='uml-node'+nodeCls(n.label);nd.style.left=n.x+'px';nd.style.top=n.y+'px';nd.innerHTML=nodeHtml(n.label);
+      nd.onpointerdown=ev=>{
+        ev.stopPropagation();const sx=ev.clientX-n.x,sy=ev.clientY-n.y;
+        const onMove=mv=>{n.x=mv.clientX-sx;n.y=mv.clientY-sy;nd.style.left=n.x+'px';nd.style.top=n.y+'px';drawRo()};
+        const onUp=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp)};
+        window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+      };
+      cv.appendChild(nd);
+    });
+  };
+  cv.onpointerdown=ev=>{
+    if(ev.target!==cv&&ev.target!==svg)return;
+    let lx=ev.clientX,ly=ev.clientY;
+    const onMove=mv=>{const dx=mv.clientX-lx,dy=mv.clientY-ly;lx=mv.clientX;ly=mv.clientY;diag.nodes.forEach(n=>{n.x+=dx;n.y+=dy});drawRo()};
+    const onUp=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp)};
+    window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+  };
+  drawRo();
+}
+function initUmlBoard(el,Bi,k,sol,onSave){
+  const st=Bi[k]=Bi[k]||{};
+  if(!st.diag)st.diag={nodes:[{id:1,label:'ClassA',x:40,y:40},{id:2,label:'ClassB',x:240,y:40}],edges:[]};
+  const d=st.diag;let selA=null,selB=null,selEdge=null,nid=d.nodes.reduce((m,n)=>Math.max(m,n.id),0)+1;
+  el.innerHTML=`<div class="uml-tb"><button data-act="add">+ Class</button><button data-act="add-abs">+ &lt;&lt;abstract&gt;&gt;</button><button data-act="add-int">+ &lt;&lt;interface&gt;&gt;</button><button data-rel="inh">extends ▲</button><button data-rel="imp">implements ◁</button><button data-rel="comp">composition ◆</button><button data-rel="assoc">association →</button><button data-act="del-e">Delete edge</button><button data-act="clr">Clear</button>${sol?`<button data-act="grade">Grade</button><span class="uml-score">${st.score!==undefined?`Score: ${st.score}%`:''}</span>`:''}</div><div class="uml-canvas"><svg class="uml-lines"><defs><marker id="m-inh" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#1e2023" stroke="#e2b714" stroke-width="1.5"/></marker><marker id="m-imp" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#1e2023" stroke="#7fc29b" stroke-width="1.5"/></marker><marker id="m-comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="8" markerHeight="7" orient="auto"><path d="M1,5 L7,1 L13,5 L7,9 Z" fill="#e2b714"/></marker><marker id="m-assoc" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M2,2 L10,6 L2,10" fill="none" stroke="#8fa8d9" stroke-width="1.8"/></marker></defs></svg></div>`;
+  const cv=el.querySelector('.uml-canvas'),svg=el.querySelector('.uml-lines');
+  const syncSel=()=>{
+    cv.querySelectorAll('.uml-node').forEach(nd=>{const id=+nd.dataset.id;nd.classList.toggle('sel',selA===id||selB===id)});
+    svg.querySelectorAll('path.vis').forEach(ln=>ln.classList.toggle('sel',selEdge===+ln.dataset.idx));
+    cv.querySelectorAll('.uml-mpop').forEach(p=>p.remove());
+    if(selEdge!==null&&d.edges[selEdge]){
+      const eg=d.edges[selEdge],a=d.nodes.find(n=>n.id===eg.from),b=d.nodes.find(n=>n.id===eg.to);
+      if(a&&b){
+        const ba=nodeBox(a),bb=nodeBox(b),mx=(a.x+ba.w/2+b.x+bb.w/2)/2,my=(a.y+ba.h/2+b.y+bb.h/2)/2;
+        const pop=document.createElement('div');pop.className='uml-mpop';pop.style.left=Math.max(8,mx-70)+'px';pop.style.top=Math.max(8,my-16)+'px';
+        const opts=['','1','*','0..1','0..*','1..*'].map(v=>`<option value="${v}">${v||'—'}</option>`).join('');
+        pop.innerHTML=`<span>Đầu:</span><select data-side="m1">${opts}</select><span>Cuối:</span><select data-side="m2">${opts}</select>`;
+        pop.querySelector('[data-side="m1"]').value=eg.m1||'';pop.querySelector('[data-side="m2"]').value=eg.m2||'';
+        pop.onpointerdown=ev=>ev.stopPropagation();
+        pop.querySelectorAll('select').forEach(s=>s.onchange=()=>{eg[s.dataset.side]=s.value;save();draw()});
+        cv.appendChild(pop);
+      }
+    }
+  };
+  const draw=()=>{
+    cv.querySelectorAll('.uml-node').forEach(n=>n.remove());
+    svg.querySelectorAll('path.vis,path.hit,text.uml-mult').forEach(l=>l.remove());
+    d.edges.forEach((eg,idx)=>{
+      const a=d.nodes.find(n=>n.id===eg.from),b=d.nodes.find(n=>n.id===eg.to);if(!a||!b)return;
+      const {d:dStr,p1,p2}=orthoPath(a,b,d.nodes,idx,d.edges);
+      const ln=document.createElementNS('http://www.w3.org/2000/svg','path');
+      ln.setAttribute('class','vis');ln.dataset.idx=idx;ln.setAttribute('d',dStr);ln.setAttribute('fill','none');
+      ln.setAttribute('stroke',eg.type==='imp'?'#7fc29b':eg.type==='assoc'?'#8fa8d9':'#e2b714');
+      ln.setAttribute('stroke-width','2.2');
+      if(selEdge===idx)ln.classList.add('sel');
+      if(eg.type==='imp'){ln.setAttribute('stroke-dasharray','6 4');ln.setAttribute('marker-end','url(#m-imp)')}
+      if(eg.type==='inh')ln.setAttribute('marker-end','url(#m-inh)');
+      if(eg.type==='comp')ln.setAttribute('marker-start','url(#m-comp)');
+      if(eg.type==='assoc')ln.setAttribute('marker-end','url(#m-assoc)');
+      const hit=document.createElementNS('http://www.w3.org/2000/svg','path');
+      hit.setAttribute('class','hit');hit.dataset.idx=idx;hit.setAttribute('d',dStr);hit.setAttribute('fill','none');
+      hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width','14');
+      hit.onclick=ev=>{ev.stopPropagation();selEdge=selEdge===idx?null:idx;selA=selB=null;syncSel()};
+      svg.appendChild(ln);svg.appendChild(hit);
+      if(eg.m1){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','uml-mult');t.dataset.idx=idx;t.dataset.end='p1';t.setAttribute('x',p1[0]);t.setAttribute('y',p1[1]);t.textContent=eg.m1;svg.appendChild(t)}
+      if(eg.m2){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','uml-mult');t.dataset.idx=idx;t.dataset.end='p2';t.setAttribute('x',p2[0]);t.setAttribute('y',p2[1]);t.textContent=eg.m2;svg.appendChild(t)}
+    });
+    d.nodes.forEach(n=>{
+      const nd=document.createElement('div');nd.className='uml-node'+nodeCls(n.label)+((selA===n.id||selB===n.id)?' sel':'');
+      nd.dataset.id=n.id;nd.style.left=n.x+'px';nd.style.top=n.y+'px';
+      nd.innerHTML=`${nodeHtml(n.label)}<button class="nx" title="Xóa thẻ">×</button>`;
+      nd.querySelector('.nx').onclick=ev=>{ev.stopPropagation();d.nodes=d.nodes.filter(x=>x.id!==n.id);d.edges=d.edges.filter(x=>x.from!==n.id&&x.to!==n.id);if(selA===n.id)selA=null;if(selB===n.id)selB=null;save();draw()};
+      nd.ondblclick=ev=>{
+        ev.stopPropagation();const inp=document.createElement('input');
+        inp.className='uml-edit';inp.value=n.label;nd.innerHTML='';nd.appendChild(inp);
+        setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},0);
+        const ok=()=>{const v=inp.value.trim();if(v)n.label=v;save();draw()};
+        inp.onblur=ok;inp.onkeydown=e2=>{if(e2.key==='Enter')inp.blur();if(e2.key==='Escape'){inp.value=n.label;inp.blur()}};
+      };
+      nd.onpointerdown=ev=>{
+        if(ev.target.classList.contains('nx')||ev.target.classList.contains('uml-edit'))return;
+        if(document.activeElement&&document.activeElement.classList.contains('uml-edit'))document.activeElement.blur();
+        ev.stopPropagation();
+        let moved=false;const sx=ev.clientX-n.x,sy=ev.clientY-n.y;
+        const onMove=mv=>{
+          if(Math.abs(mv.clientX-sx-n.x)>3||Math.abs(mv.clientY-sy-n.y)>3)moved=true;
+          if(!moved)return;
+          n.x=mv.clientX-sx;n.y=mv.clientY-sy;nd.style.left=n.x+'px';nd.style.top=n.y+'px';
+          svg.querySelectorAll('path.vis,path.hit').forEach(ln=>{const eg=d.edges[+ln.dataset.idx];if(!eg)return;const a=d.nodes.find(x=>x.id===eg.from),b=d.nodes.find(x=>x.id===eg.to);if(a&&b)ln.setAttribute('d',orthoPath(a,b,d.nodes,+ln.dataset.idx,d.edges).d)});
+          svg.querySelectorAll('text.uml-mult').forEach(t=>{const eg=d.edges[+t.dataset.idx];if(!eg)return;const a=d.nodes.find(x=>x.id===eg.from),b=d.nodes.find(x=>x.id===eg.to);if(a&&b){const pt=orthoPath(a,b,d.nodes,+t.dataset.idx,d.edges)[t.dataset.end];t.setAttribute('x',pt[0]);t.setAttribute('y',pt[1])}})
+        };
+        const onUp=()=>{
+          window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
+          if(moved){save();return}
+          selEdge=null;
+          if(!selA)selA=n.id;
+          else if(selA===n.id)selA=null;
+          else if(!selB)selB=n.id;
+          else{selA=n.id;selB=null}
+          syncSel();
+        };
+        window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+      };
+      cv.appendChild(nd);
+    });
+  };
+  cv.onpointerdown=ev=>{
+    if(document.activeElement&&document.activeElement.classList.contains('uml-edit'))document.activeElement.blur();
+    if(ev.target!==cv&&ev.target!==svg)return;
+    let moved=false,lx=ev.clientX,ly=ev.clientY;
+    const onMove=mv=>{
+      const dx=mv.clientX-lx,dy=mv.clientY-ly;
+      if(Math.abs(dx)>2||Math.abs(dy)>2)moved=true;
+      lx=mv.clientX;ly=mv.clientY;d.nodes.forEach(n=>{n.x+=dx;n.y+=dy});draw();
+    };
+    const onUp=()=>{
+      window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
+      if(moved)save();
+      else{selA=selB=selEdge=null;syncSel()}
+    };
+    window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+  };
+  el.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{
+    const tp=b.dataset.rel;
+    if(selEdge!==null&&d.edges[selEdge]){d.edges[selEdge].type=tp;save();draw();return}
+    if(selA&&selB){
+      const ex=d.edges.find(x=>x.from===selA&&x.to===selB);
+      if(ex)ex.type=tp;else d.edges.push({from:selA,to:selB,type:tp});
+      selA=selB=null;save();draw();
+    }
+  });
+  el.querySelector('[data-act="del-e"]').onclick=()=>{if(selEdge!==null){d.edges.splice(selEdge,1);selEdge=null;save();draw()}};
+  el.querySelector('[data-act="add"]').onclick=()=>{d.nodes.push({id:nid++,label:'NewClass',x:30+((d.nodes.length*28)%320),y:30+((d.nodes.length*24)%220)});save();draw()};
+  el.querySelector('[data-act="add-abs"]').onclick=()=>{d.nodes.push({id:nid++,label:'«abstract» Name',x:30+((d.nodes.length*28)%320),y:30+((d.nodes.length*24)%220)});save();draw()};
+  el.querySelector('[data-act="add-int"]').onclick=()=>{d.nodes.push({id:nid++,label:'«interface» Name',x:30+((d.nodes.length*28)%320),y:30+((d.nodes.length*24)%220)});save();draw()};
+  el.querySelector('[data-act="clr"]').onclick=()=>{d.nodes=[];d.edges=[];selA=selB=selEdge=null;save();draw()};
+  const gb=el.querySelector('[data-act="grade"]');
+  if(gb)gb.onclick=()=>{st.score=gradeUml(d,sol);onSave()};
+  draw();
+}
 /* Điểm + điều hướng câu hỏi trong menu */
 function stat(e){const B=S[e.id]||{};let m=0,ok=0,t=0,esDone=0,esTotal=0;
 const nv=e.qs.map((q,i)=>{const s=B[i];let c='',n;if(q.t==='mc'){n=++m;if(s){c=s.a===q.a?'ok':'bad';if(c==='ok')ok++}}else{n='TL'+(++t);const subs=q.subs||[1];esTotal+=subs.length;if(s){const done=subs.filter((_,k)=>s[k]&&(s[k].a||s[k].s)).length;esDone+=done;if(done>0)c='dn'}}return `<a class="${c}" href="#q${i}">${n}</a>`}).join('');
