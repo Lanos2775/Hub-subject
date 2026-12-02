@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buổi 8: Hạt tải dư &amp; Vận chuyển lưỡng cực (6 Sân khấu Lab 3D)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #070a0f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #eef4fb;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #070a0f; }
+  #st {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #1d2b3b 0%, #121a24 58%, #0b1017 100%);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+  }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+  #hud2d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+  #vig {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 46%, transparent 58%, rgba(6, 9, 14, 0.56) 100%);
+  }
+
+  #ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #pins-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .pin-card {
+    position: absolute; transform: translate(0, -50%);
+    background: rgba(12, 18, 28, 0.86);
+    border: 1px solid rgba(148, 185, 224, 0.32); border-left: 3px solid #38bdf8;
+    border-radius: 6px; padding: 5px 10px;
+    backdrop-filter: blur(6px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; opacity: 0;
+  }
+  .pin-card.amber { border-left-color: #f59e0b; }
+  .pin-card.rose { border-left-color: #fb7185; }
+  .pin-card .pk { font-size: clamp(11px, 1.08vw, 14px); font-weight: 800; color: #ffffff; line-height: 1.15; }
+  .pin-card .pv { font-size: clamp(9.5px, 0.88vw, 11.5px); font-weight: 600; color: #9ec5e8; margin-top: 1px; }
+  .pin-card.amber .pv { color: #fcd34d; }
+  .pin-card.rose .pv { color: #fda4af; }
+
+  #title-card {
+    position: absolute; left: 50%; bottom: 28%;
+    transform: translate(-50%, 10px) scale(0.96);
+    text-align: center; opacity: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  #title-card h1 {
+    font-size: clamp(28px, 4.2vw, 56px);
+    font-weight: 900; letter-spacing: 0.06em; color: #ffffff; white-space: nowrap;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.82), 0 0 32px rgba(56, 189, 248, 0.32);
+  }
+  #title-card .badge {
+    display: inline-block; padding: 5px 16px; border-radius: 999px;
+    background: linear-gradient(135deg, #2b6cb0, #0ea5e9);
+    color: #ffffff; font-size: clamp(12px, 1.25vw, 16px); font-weight: 700;
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.38);
+  }
+
+  #stat-pop {
+    position: absolute; left: 5.5%; top: 16%;
+    border-left: 4px solid #f5d547;
+    padding: 4px 12px; opacity: 0;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.88);
+  }
+  #stat-pop .s-num { font-size: clamp(22px, 2.9vw, 38px); font-weight: 900; color: #f5d547; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  #stat-pop .s-lbl { font-size: clamp(11px, 1.05vw, 14px); font-weight: 700; color: #e2e8f0; margin-top: 2px; }
+
+  #sub {
+    position: absolute; left: 50%; bottom: 10.6%;
+    transform: translateX(-50%); max-width: 88%; text-align: center;
+    font-size: clamp(16px, 2.0vw, 26px); font-weight: 800; line-height: 1.32; color: #ffffff;
+    text-shadow:
+      -1.5px -1.5px 0 #070b10, 1.5px -1.5px 0 #070b10,
+      -1.5px  1.5px 0 #070b10, 1.5px  1.5px 0 #070b10,
+       0 3px 12px rgba(0, 0, 0, 0.94);
+    padding: 4px 12px; pointer-events: none; transition: opacity 0.14s ease;
+  }
+  #sub.e { opacity: 0; }
+  #sub .hl { color: #f5d547; }
+
+  #hero-play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 74px; height: 74px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(12, 19, 29, 0.72);
+    backdrop-filter: blur(8px); color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55); z-index: 8;
+  }
+  #hero-play.h { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.9); }
+
+  #ui {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 16px 8px;
+    background: linear-gradient(to top, rgba(6, 10, 15, 0.88), rgba(6, 10, 15, 0));
+    transition: opacity 0.25s ease, transform 0.25s ease; z-index: 10;
+  }
+  #ui.h { opacity: 0; pointer-events: none; transform: translateY(6px); }
+  #bar { display: flex; align-items: center; justify-content: flex-start; gap: 8px; font-size: 13px; margin-bottom: 8px; }
+  #pg { position: relative; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); cursor: pointer; margin-bottom: 0; display: flex; gap: 2px; align-items: center; }
+  .seg { position: relative; height: 100%; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .seg > i { display: block; height: 100%; width: 0%; background: #ffffff; border-radius: 999px; }
+  .grp { display: flex; align-items: center; gap: 8px; }
+  button.ic { height: 30px; min-width: 30px; padding: 0 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.08); color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #tm { font-variant-numeric: tabular-nums; font-size: 12px; color: #dbeafe; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="st">
+    <canvas id="gl"></canvas>
+    <canvas id="hud2d" width="1280" height="720"></canvas>
+    <div id="vig"></div>
+
+    <div id="ov">
+      <svg id="pins-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+        <g id="pinA-g" opacity="0">
+          <circle id="pinA-dot" cx="0" cy="0" r="5" fill="#0c1118" stroke="#38bdf8" stroke-width="2.5"/>
+          <polyline id="pinA-line" points="0,0 0,0 0,0" fill="none" stroke="rgba(125,211,252,0.9)" stroke-width="1.8"/>
+        </g>
+        <g id="pinB-g" opacity="0">
+          <circle id="pinB-dot" cx="0" cy="0" r="5" fill="#0c1118" stroke="#f59e0b" stroke-width="2.5"/>
+          <polyline id="pinB-line" points="0,0 0,0 0,0" fill="none" stroke="rgba(251,191,36,0.9)" stroke-width="1.8"/>
+        </g>
+        <g id="pinC-g" opacity="0">
+          <circle id="pinC-dot" cx="0" cy="0" r="5" fill="#0c1118" stroke="#fb7185" stroke-width="2.5"/>
+          <polyline id="pinC-line" points="0,0 0,0 0,0" fill="none" stroke="rgba(251,113,133,0.9)" stroke-width="1.8"/>
+        </g>
+      </svg>
+
+      <div id="pinA-card" class="pin-card"><div class="pk" id="pinA-k"></div><div class="pv" id="pinA-v"></div></div>
+      <div id="pinB-card" class="pin-card amber"><div class="pk" id="pinB-k"></div><div class="pv" id="pinB-v"></div></div>
+      <div id="pinC-card" class="pin-card rose"><div class="pk" id="pinC-k"></div><div class="pv" id="pinC-v"></div></div>
+
+      <div id="title-card">
+        <h1>HẠT TẢI DƯ</h1>
+        <span class="badge">Sinh · Tái hợp · Vận chuyển lưỡng cực</span>
+      </div>
+
+      <div id="stat-pop">
+        <div class="s-num" id="s-num"></div>
+        <div class="s-lbl" id="s-lbl"></div>
+      </div>
+
+      <div id="sub" class="e"></div>
+    </div>
+
+    <button id="hero-play" aria-label="Phát video" title="Phát / Tạm dừng (Space)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+
+    <div id="ui">
+      <div id="bar">
+        <div class="grp">
+          <button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button>
+          <span id="tm">0:00 / 2:08</span>
+        </div>
+      </div>
+      <div id="pg" title="Kéo để tua"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const TOT = 129.04;
+  const CUES = [
+    { start: 0.00, end: 8.22, dur: 8.06, src: './audio/b08/cue01.mp3', parts: [
+      [0.00, 'Ở hai buổi trước, hạt tải đứng yên trong <span class="hl">cân bằng nhiệt</span>.'],
+      [3.90, 'Nhưng muốn <span class="hl">pin mặt trời</span> hay đèn LED chạy,<br>ta phải phóng thích <span class="hl">hạt tải dư</span>!']
+    ]},
+    { start: 8.22, end: 17.00, dur: 8.62, src: './audio/b08/cue02.mp3', parts: [
+      [8.22, 'Nhìn giữa <span class="hl">vùng hóa trị</span> và <span class="hl">vùng dẫn</span>: nhiệt hất electron nhảy lên'],
+      [12.70, 'rồi rơi xuống tái hợp đúng bằng tốc độ sinh: <span class="hl">G₀ = R₀</span>!']
+    ]},
+    { start: 17.00, end: 26.88, dur: 9.72, src: './audio/b08/cue03.mp3', parts: [
+      [17.00, 'Chiếu photon xuống: từng cặp <span class="hl">δn = δp</span> đồng loạt bật lên!'],
+      [21.85, 'Hạt đa số đổi <span class="hl">+0,2%</span>, còn hạt thiểu số tăng <span class="hl">hàng chục tỉ lần</span>!']
+    ]},
+    { start: 26.88, end: 38.15, dur: 11.11, src: './audio/b08/cue04.mp3', parts: [
+      [26.88, 'Tắt sáng, hạt dư giảm theo <span class="hl">e^(−t/τ)</span> với thời gian sống <span class="hl">τ</span>.'],
+      [32.10, '<span class="hl">GaAs</span> phát quang thành LED, còn <span class="hl">Si</span> tái hợp qua <span class="hl">bẫy SRH</span> &amp; <span class="hl">Auger</span>.']
+    ]},
+    { start: 38.15, end: 47.21, dur: 8.90, src: './audio/b08/cue05.mp3', parts: [
+      [38.15, 'Đặt nguồn sáng cố định ở mép trái: hạt khuếch tán sang phải'],
+      [42.40, 'tắt dần theo <span class="hl">e^(−x/Lₙ)</span>, <span class="hl">Lₙ = √(Dₙ·τₙ₀)</span> — chuẩn bề dày pin mặt trời!']
+    ]},
+    { start: 47.21, end: 55.00, dur: 7.63, src: './audio/b08/cue06.mp3', parts: [
+      [47.21, 'Xét khối kiểm toán <span class="hl">dx</span>: độ tăng hạt bằng dòng vào trừ dòng ra,'],
+      [51.30, 'ghép với trôi &amp; khuếch tán: <span class="hl">−∂F/∂x + g − R = ∂p/∂t</span>.']
+    ]},
+    { start: 55.00, end: 63.75, dur: 8.59, src: './audio/b08/cue07.mp3', parts: [
+      [55.00, 'Bật điện trường <span class="hl">E</span>: nếu hai đám <span class="hl">tách rời giả định</span>,'],
+      [59.40, 'electron nhẹ sẽ chạy vọt đi bỏ xa lỗ trống nặng!']
+    ]},
+    { start: 63.75, end: 72.41, dur: 8.50, src: './audio/b08/cue08.mp3', parts: [
+      [63.75, 'Thực tế <span class="hl">điện trường nội E_int</span> giật lại như dây thun —'],
+      [68.10, 'kéo đi chung <span class="hl">(vận chuyển lưỡng cực)</span>, quy tốc độ về <span class="hl">hạt thiểu số</span>!']
+    ]},
+    { start: 72.41, end: 83.49, dur: 10.92, src: './audio/b08/cue09.mp3', parts: [
+      [72.41, 'Bơm riêng cụm lỗ trống vào thanh N: <span class="hl">electron đa số ùa vào bù</span>'],
+      [77.65, 'chỉ trong <span class="hl">τ_d ≈ 0,54 ps</span> — nhanh gấp 100.000× so với <span class="hl">τ</span>!']
+    ]},
+    { start: 83.49, end: 92.27, dur: 8.62, src: './audio/b08/cue10.mp3', parts: [
+      [83.49, 'Trên thanh <span class="hl">Haynes–Shockley</span>: bắn xung sáng tại điểm <span class="hl">A</span>,'],
+      [87.85, 'đám hạt vừa trôi theo <span class="hl">E</span> tới <span class="hl">B</span> vừa loang rộng và hao hụt.']
+    ]},
+    { start: 92.27, end: 101.09, dur: 8.66, src: './audio/b08/cue11.mp3', parts: [
+      [92.27, 'Cận cảnh tua chậm <span class="hl">1 hạt dích dắc</span>: trôi kết hợp khuếch tán,'],
+      [96.75, 'lao thẳng tới chạm <span class="hl">đầu dò B</span> tạo sóng xung kích!']
+    ]},
+    { start: 101.09, end: 110.20, dur: 8.95, src: './audio/b08/cue12.mp3', parts: [
+      [101.09, 'Sóng tại B: đỉnh <span class="hl">t₀</span> cho <span class="hl">μₚ</span>, độ rộng <span class="hl">Δt</span> cho <span class="hl">Dₚ</span> (Einstein),'],
+      [105.75, 'còn diện tích dưới xung suy ra ngay <span class="hl">τₚ₀</span>!']
+    ]},
+    { start: 110.20, end: 119.50, dur: 9.14, src: './audio/b08/cue13.mp3', parts: [
+      [110.20, 'So hai trạng thái <span class="hl">Tối (cân bằng)</span> vs <span class="hl">Sáng (hạt dư)</span>:'],
+      [114.65, 'một mức <span class="hl">E_F</span> tách đôi thành <span class="hl">E_Fn</span> và <span class="hl">E_Fp</span> riêng biệt.']
+    ]},
+    { start: 119.50, end: 128.86, dur: 9.36, src: './audio/b08/cue14.mp3', parts: [
+      [119.50, '<span class="hl">E_Fn</span> đa số đứng yên, còn <span class="hl">E_Fp</span> thiểu số dịch mạnh!'],
+      [124.05, 'Khoảng tách <span class="hl">E_Fn − E_Fp</span> tạo nên điện áp <span class="hl">pin mặt trời &amp; LED</span>!']
+    ]}
+  ];
+
+  const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const invLerp = (a, b, v) => cl((v - a) / (b - a));
+  const ease = u => { u = cl(u); return u * u * (3 - 2 * u); };
+  const easeOut = u => { u = cl(u); return 1 - Math.pow(1 - u, 3); };
+  const easeInOut = u => { u = cl(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+
+  /* ---------- Three.js Dark CAD Studio ---------- */
+  const st = document.getElementById('st');
+  const canvas = document.getElementById('gl');
+  const hud = document.getElementById('hud2d');
+  const ctx = hud.getContext('2d');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x111923, 0.025);
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
+  const world = new THREE.Group();
+  scene.add(world);
+
+  function resize() {
+    const r = st.getBoundingClientRect();
+    renderer.setSize(Math.max(320, r.width), Math.max(180, r.height), false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  scene.add(new THREE.HemisphereLight(0xa3c9ee, 0x0b121b, 0.74));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
+  keyLight.position.set(5.5, 9.5, 6.2); keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.78);
+  rimLight.position.set(-7.0, 4.5, -5.5);
+  scene.add(rimLight);
+  const actLight = new THREE.PointLight(0xf59e0b, 1.25, 18, 1.7);
+  actLight.position.set(0, 2.4, 2.2);
+  scene.add(actLight);
+
+  const studioGrid = new THREE.GridHelper(32, 32, 0x3b5875, 0x1e2e40);
+  studioGrid.position.y = -1.35;
+  studioGrid.material.transparent = true; studioGrid.material.opacity = 0.56;
+  scene.add(studioGrid);
+  const subGrid = new THREE.GridHelper(32, 96, 0x1b2b3a, 0x152230);
+  subGrid.position.y = -1.36;
+  subGrid.material.transparent = true; subGrid.material.opacity = 0.34;
+  scene.add(subGrid);
+  const stageDisc = new THREE.Mesh(new THREE.CircleGeometry(7.2, 64), new THREE.MeshStandardMaterial({ color: 0x0b121b, roughness: 0.9, metalness: 0.1 }));
+  stageDisc.rotation.x = -Math.PI / 2; stageDisc.position.y = -1.345; stageDisc.receiveShadow = true;
+  scene.add(stageDisc);
+
+  /* ==========================================================================
+     STAGE 1: 3D Band-to-Band Excitation & LED vs SRH (0 -> 37.96s) [Tab 1 + 2]
+     ========================================================================== */
+  const bandStage = new THREE.Group();
+  world.add(bandStage);
+
+  const cbSlabMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.25, roughness: 0.24, metalness: 0.15, transparent: true, opacity: 0.48 });
+  const vbSlabMat = new THREE.MeshStandardMaterial({ color: 0x9d174d, emissive: 0x831843, emissiveIntensity: 0.22, roughness: 0.28, metalness: 0.15, transparent: true, opacity: 0.52 });
+  const cbSlab = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.72, 2.2), cbSlabMat);
+  cbSlab.position.set(0, 1.05, 0);
+  cbSlab.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.2, 0.72, 2.2)), new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.6 })));
+  const vbSlab = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.72, 2.2), vbSlabMat);
+  vbSlab.position.set(0, -0.95, 0); vbSlab.receiveShadow = true;
+  vbSlab.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.2, 0.72, 2.2)), new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.6 })));
+  bandStage.add(cbSlab, vbSlab);
+
+  // Photon beams hitting from above
+  const phGroup1 = new THREE.Group();
+  bandStage.add(phGroup1);
+  const phMats1 = [];
+  const phBeams1 = [];
+  for (let i = 0; i < 6; i++) {
+    const pm = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.5, transparent: true, opacity: 0 });
+    phMats1.push(pm);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.085, 2.5, 12), pm);
+    beam.position.set(-2.3 + i * 0.92, 2.35, (i % 2 === 0 ? -0.35 : 0.35));
+    beam.rotation.z = 0.18;
+    phGroup1.add(beam);
+    phBeams1.push({ mesh: beam, ph: i / 6 });
+  }
+
+  // Band-jump pairs (rising up VB -> CB leaving pink holes, then falling back with gold flash ripples)
+  const bandPairs = [];
+  const eGeo = new THREE.SphereGeometry(0.135, 20, 16);
+  const hGeo = new THREE.SphereGeometry(0.135, 20, 16);
+  const bEMat = new THREE.MeshStandardMaterial({ color: 0xcffafe, emissive: 0x0ea5e9, emissiveIntensity: 0.75, roughness: 0.18 });
+  const bHMat = new THREE.MeshStandardMaterial({ color: 0xfbcfe8, emissive: 0xf43f5e, emissiveIntensity: 0.55, roughness: 0.22 });
+  const dashJumpMat = new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.6 });
+  for (let i = 0; i < 16; i++) {
+    const eMesh = new THREE.Mesh(eGeo, bEMat);
+    const hMesh = new THREE.Mesh(hGeo, bHMat);
+    const jGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.95, 0), new THREE.Vector3(0, 1.05, 0)]);
+    const jLine = new THREE.Line(jGeo, dashJumpMat.clone());
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 24), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    bandStage.add(eMesh, hMesh, jLine, ring);
+    bandPairs.push({ eMesh, hMesh, jLine, ring, bx: -2.9 + (i % 8) * 0.83, bz: (i < 8 ? -0.45 : 0.45), ph: (i * 0.29) % 1 });
+  }
+  // Extra steady majority holes sitting in VB (+0.2% baseline)
+  for (let i = 0; i < 14; i++) {
+    const m = new THREE.Mesh(hGeo, bHMat);
+    m.position.set(-3.1 + (i % 7) * 1.03, -0.95, i < 7 ? -0.78 : 0.78);
+    bandStage.add(m);
+  }
+
+  // Cue 4 actors inside Bandgap: Left = GaAs LED photons shooting UP; Right = Si SRH Trap Octahedrons mid-gap
+  const ledGroup = new THREE.Group();
+  bandStage.add(ledGroup);
+  const ledRayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 });
+  const ledRays = [];
+  for (let i = 0; i < 4; i++) {
+    const ray = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.4, 12), ledRayMat);
+    ray.position.set(-2.6 + i * 0.55, 1.75, 0);
+    ledGroup.add(ray);
+    ledRays.push({ mesh: ray, ph: i / 4 });
+  }
+  const srhGroup = new THREE.Group();
+  bandStage.add(srhGroup);
+  const srhMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.85, roughness: 0.25, transparent: true, opacity: 0 });
+  const srhCrystals = [];
+  for (let i = 0; i < 3; i++) {
+    const oct = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 0), srhMat);
+    oct.position.set(0.35 + i * 0.65, 0.05 + (i % 2 === 0 ? -0.12 : 0.12), (i % 3 - 1) * 0.3);
+    srhGroup.add(oct);
+    srhCrystals.push(oct);
+  }
+  // Auger 3-particle collision actor on far right (x = 2.6)
+  const augerGroup = new THREE.Group();
+  bandStage.add(augerGroup);
+  const augerKickMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.4, transparent: true, opacity: 0 });
+  const augerBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 16), augerKickMat);
+  const augerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.55, 10), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.75 }));
+  augerBeam.position.set(2.65, 1.15, 0);
+  augerGroup.add(augerBall, augerBeam);
+
+  /* ==========================================================================
+     STAGE 2: Diffusion Length L Slab + Density Strip & Control Volume dx (37.96 -> 54.96s) [Tab 3]
+     ========================================================================== */
+  const diffStage = new THREE.Group();
+  world.add(diffStage);
+  diffStage.visible = false;
+
+  const dSlabBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.26, 2.0), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.2 }));
+  dSlabBase.position.set(0, -0.95, 0);
+  const dSlabGlass = new THREE.Mesh(new THREE.BoxGeometry(7.6, 1.45, 2.0), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.14, transparent: true, opacity: 0.18, depthWrite: false }));
+  dSlabGlass.position.set(0, -0.1, 0);
+  dSlabGlass.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.6, 1.45, 2.0)), new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 })));
+  diffStage.add(dSlabBase, dSlabGlass);
+
+  // Left glowing injection source wall (x = -3.8) + Vertical x = L_n Laser Slice (x = -1.2)
+  const srcWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.5, 2.05), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.25 }));
+  srcWall.position.set(-3.8, -0.1, 0);
+  const lSliceMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
+  const lSlice = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.55), lSliceMat);
+  lSlice.rotation.y = Math.PI / 2; lSlice.position.set(-1.1, -0.1, 0);
+  const lWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.1, 1.55)), new THREE.LineBasicMaterial({ color: 0xfde047 }));
+  lWire.rotation.y = Math.PI / 2; lWire.position.copy(lSlice.position);
+  const l3Slice = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.55), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
+  l3Slice.rotation.y = Math.PI / 2; l3Slice.position.set(1.85, -0.1, 0);
+  diffStage.add(srcWall, lSlice, lWire, l3Slice);
+
+  // Front apron 16-bar spatial density gradient strip (exp(-x/L)) straight from lab-b8.js Tab 3
+  const stripMats = [];
+  for (let i = 0; i < 16; i++) {
+    const frac = Math.exp(-i / 5.5);
+    const sm = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12 + 0.85 * frac });
+    stripMats.push(sm);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.12), sm);
+    bar.position.set(-3.55 + i * 0.47, -0.92, 1.07);
+    diffStage.add(bar);
+  }
+  // Streaming exponentially decaying Brownian carriers
+  const diffParts = [];
+  for (let i = 0; i < 36; i++) {
+    const pm = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 14), bEMat);
+    diffStage.add(pm);
+    diffParts.push({ mesh: pm, ph: i / 36, y: -0.5 + (i % 5) * 0.22, z: ((i * 37) % 9 - 4) * 0.18, maxX: 0.15 + Math.pow((i % 9) / 8, 1.8) * 0.9 });
+  }
+
+  // Cue 6 Control Volume dx + Flux Arrows (F_in > F_out)
+  const cvGroup = new THREE.Group();
+  diffStage.add(cvGroup);
+  const cvMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 });
+  const cvBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.7, 1.25, 1.5)), cvMat);
+  cvBox.position.set(0, -0.1, 0);
+  const fInMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.85, transparent: true, opacity: 0 });
+  const fOutMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, transparent: true, opacity: 0 });
+  const fInSh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.15, 16), fInMat); fInSh.rotation.z = Math.PI / 2; fInSh.position.set(-1.65, -0.1, 0);
+  const fInTp = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.46, 16), fInMat); fInTp.rotation.z = -Math.PI / 2; fInTp.position.set(-0.95, -0.1, 0);
+  const fOutSh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 1.15, 16), fOutMat); fOutSh.rotation.z = Math.PI / 2; fOutSh.position.set(1.65, -0.1, 0);
+  const fOutTp = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.36, 16), fOutMat); fOutTp.rotation.z = -Math.PI / 2; fOutTp.position.set(2.25, -0.1, 0);
+  const cvGenRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 12, 24), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85 }));
+  cvGenRing.position.set(0, -0.1, 0);
+  cvGroup.add(cvBox, fInSh, fInTp, fOutSh, fOutTp, cvGenRing);
+
+  /* ==========================================================================
+     STAGE 3: Ambipolar A/B ("Tách rời" vs "Dây thun E_int") + Radial τ_d + Lamps (54.96 -> 83.04s) [Tab 4 + 6]
+     ========================================================================== */
+  const ambiStage = new THREE.Group();
+  world.add(ambiStage);
+  ambiStage.visible = false;
+
+  const aFloor = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.24, 2.4), new THREE.MeshStandardMaterial({ color: 0x162233, roughness: 0.36, metalness: 0.18 }));
+  aFloor.position.set(0, -1.0, 0); aFloor.receiveShadow = true;
+  ambiStage.add(aFloor);
+  // External Field E rail arrows on back
+  for (let i = -2; i <= 2; i++) {
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 }));
+    sh.rotation.z = Math.PI / 2; sh.position.set(i * 1.4, -0.4, -1.05);
+    const tp = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.65 }));
+    tp.rotation.z = -Math.PI / 2; tp.position.set(i * 1.4 + 0.45, -0.4, -1.05);
+    ambiStage.add(sh, tp);
+  }
+
+  // Swarms for Cue 7 (Unlinked separation) -> Cue 8 (Bungee Tether locked drift)
+  const swarmE = [], swarmH = [];
+  for (let i = 0; i < 18; i++) {
+    const em = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 16), bEMat);
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 16), bHMat);
+    ambiStage.add(em, hm);
+    swarmE.push({ mesh: em, ox: ((i % 6) - 2.5) * 0.26, oy: -0.3 + Math.floor(i / 6) * 0.35, oz: ((i * 23) % 7 - 3) * 0.16 });
+    swarmH.push({ mesh: hm, ox: ((i % 6) - 2.5) * 0.26, oy: -0.3 + Math.floor(i / 6) * 0.35, oz: ((i * 31) % 7 - 3) * 0.16 });
+  }
+  // Elastic E_int tether springs (3 bold parallel cords across clear gap) connecting swarm centers
+  const tetherMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.5, transparent: true, opacity: 0 });
+  const tetherGroup = new THREE.Group();
+  ambiStage.add(tetherGroup);
+  for (let k = -1; k <= 1; k++) {
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.35, 12), tetherMat);
+    cord.rotation.z = Math.PI / 2; cord.position.set(0, k * 0.28, k * 0.14);
+    tetherGroup.add(cord);
+  }
+
+  // Cue 9: Dielectric Relaxation (center positive glow + 24 radially sprinting electrons + Twin Lamps)
+  const relaxGroup = new THREE.Group();
+  ambiStage.add(relaxGroup);
+  const posCoreMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 1.0, transparent: true, opacity: 0 });
+  const posCore = new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 20), posCoreMat);
+  posCore.position.set(-0.6, 0.05, 0);
+  relaxGroup.add(posCore);
+  const radialElecs = [];
+  for (let i = 0; i < 20; i++) {
+    const rm = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 12), bEMat);
+    relaxGroup.add(rm);
+    radialElecs.push({ mesh: rm, ang: (i / 20) * Math.PI * 2, yOff: ((i % 5) - 2) * 0.16, delay: (i % 4) * 0.16 });
+  }
+  // Twin Comparison Indicator Lamps (τ_d vs τ) on front-right pedestal
+  const lampTdMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 1.2, roughness: 0.2 });
+  const lampTauMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.2, roughness: 0.2 });
+  const lampTd = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 18), lampTdMat);
+  lampTd.position.set(2.05, -0.45, 0.55);
+  const lampTau = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 18), lampTauMat);
+  lampTau.position.set(2.95, -0.45, 0.55);
+  relaxGroup.add(lampTd, lampTau);
+
+  /* ==========================================================================
+     STAGE 4: Haynes-Shockley 3D Bar + Zigzag Hero Follow Camera (83.04 -> 100.64s) [Tab 0 + 5]
+     ========================================================================== */
+  const hsStage = new THREE.Group();
+  world.add(hsStage);
+  hsStage.visible = false;
+
+  const hsBar = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.92, 1.45), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.26, metalness: 0.18, transparent: true, opacity: 0.44 }));
+  hsBar.position.set(0, -0.35, 0); hsBar.castShadow = true; hsBar.receiveShadow = true;
+  hsBar.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2, 0.92, 1.45)), new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })));
+  hsStage.add(hsBar);
+
+  const probeA = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.15, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.7, metalness: 0.5, roughness: 0.2 }));
+  probeA.rotation.x = Math.PI; probeA.position.set(-2.9, 0.68, 0);
+  const probeB = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.15, 16), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.7, metalness: 0.5, roughness: 0.2 }));
+  probeB.rotation.x = Math.PI; probeB.position.set(2.9, 0.68, 0);
+  // Overhead photon pulse laser shooting Probe A at pulse launch + yellow E field arrows along bar
+  const hsLaserMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0 });
+  const hsLaser = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.24, 2.2, 14), hsLaserMat);
+  hsLaser.position.set(-2.9, 1.45, 0);
+  hsStage.add(probeA, probeB, hsLaser);
+  for (let i = -2; i <= 2; i++) {
+    const esh = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.75, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.6 }));
+    esh.rotation.z = Math.PI / 2; esh.position.set(i * 1.35, -0.95, 0.85);
+    const etp = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.75 }));
+    etp.rotation.z = -Math.PI / 2; etp.position.set(i * 1.35 + 0.45, -0.95, 0.85);
+    hsStage.add(esh, etp);
+  }
+
+  const hsSwarm = [];
+  const hsHoleMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, emissive: 0xf43f5e, emissiveIntensity: 0.85, roughness: 0.2, transparent: true, opacity: 0.92 });
+  for (let i = 0; i < 42; i++) {
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), hsHoleMat);
+    hsStage.add(hm);
+    hsSwarm.push({ mesh: hm, dx: ((i * 37) % 19 - 9) * 0.08, dy: ((i * 23) % 7 - 3) * 0.09, dz: ((i * 17) % 9 - 4) * 0.11, killU: 0.32 + (i % 10) * 0.08 });
+  }
+
+  // Hero Tracked Electron + Partner Hole + 28-step Zigzag Trajectory Line + B-Plate Shockwaves!
+  const heroGroup = new THREE.Group();
+  hsStage.add(heroGroup);
+  const heroPairMatE = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0ea5e9, emissiveIntensity: 1.0, roughness: 0.15 });
+  const heroPairMatH = new THREE.MeshStandardMaterial({ color: 0xfda4af, emissive: 0xf43f5e, emissiveIntensity: 0.95, roughness: 0.18 });
+  const heroElec = new THREE.Mesh(new THREE.SphereGeometry(0.20, 22, 18), heroPairMatE);
+  const heroHole = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), heroPairMatH);
+  heroGroup.add(heroElec, heroHole);
+
+  const ZIG_STEPS = 24;
+  const ZIG_PTS = [];
+  for (let i = 0; i <= ZIG_STEPS; i++) {
+    const u = i / ZIG_STEPS;
+    const x = lerp(-2.9, 2.9, u);
+    const y = -0.35 + (i === 0 || i === ZIG_STEPS ? 0 : Math.sin(i * 2.3) * 0.22 + Math.cos(i * 4.1) * 0.11);
+    const z = (i === 0 || i === ZIG_STEPS ? 0 : Math.cos(i * 2.9) * 0.26);
+    ZIG_PTS.push(new THREE.Vector3(x, y, z));
+  }
+  const zigPos = new Float32Array((ZIG_STEPS + 1) * 3);
+  const zigGeo = new THREE.BufferGeometry();
+  zigGeo.setAttribute('position', new THREE.BufferAttribute(zigPos, 3));
+  const zigLine = new THREE.Line(zigGeo, new THREE.LineBasicMaterial({ color: 0xfde047 }));
+  hsStage.add(zigLine);
+  const zigBeads = [];
+  const zigBeadGeo = new THREE.SphereGeometry(0.045, 10, 8);
+  const zigBeadMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+  for (let i = 0; i <= ZIG_STEPS; i++) {
+    const bm = new THREE.Mesh(zigBeadGeo, zigBeadMat);
+    bm.position.copy(ZIG_PTS[i]); hsStage.add(bm); zigBeads.push(bm);
+  }
+
+  const shockRings = [];
+  for (let i = 0; i < 3; i++) {
+    const sr = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.045, 12, 32), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0 }));
+    sr.rotation.y = Math.PI / 2; sr.position.set(2.9, -0.35, 0);
+    hsStage.add(sr);
+    shockRings.push(sr);
+  }
+
+  /* ==========================================================================
+     STAGE 5 & 6: Full-Stage Clean 2D Cuts (Haynes-Shockley Waveform + Dark/Lit Split + Quasi-Fermi)
+     ========================================================================== */
+  function render2DCurveScene(t) {
+    ctx.clearRect(0, 0, 1280, 720);
+
+    // Cut 2D-A (101.00 -> 110.20s): Haynes-Shockley Oscilloscope Trace at B
+    if (t >= 101.00 && t < 110.20) {
+      const a = easeOut(invLerp(101.00, 101.7, t)) * (1 - ease(invLerp(109.4, 110.20, t)));
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.strokeStyle = 'rgba(148, 185, 224, 0.42)'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(220, 130); ctx.lineTo(220, 520); ctx.lineTo(1060, 520); ctx.stroke();
+      ctx.fillStyle = '#93c5fd'; ctx.font = '700 18px system-ui, sans-serif';
+      ctx.fillText('Tín hiệu xung V_B(t)', 234, 148); ctx.fillText('Thời gian đo tại B (t)', 915, 552);
+
+      const mu = 540, sig = 92;
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+      ctx.beginPath(); ctx.moveTo(240, 515);
+      for (let i = 0; i <= 90; i++) {
+        const px = lerp(240, 1000, i / 90);
+        const py = 515 - 325 * Math.exp(-Math.pow((px - mu) / sig, 2));
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(1000, 515); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 5.5; ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const px = lerp(240, 1000, i / 90);
+        const py = 515 - 325 * Math.exp(-Math.pow((px - mu) / sig, 2));
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      const trU = easeOut(invLerp(101.2, 108.5, t)), trx = lerp(240, 960, trU), try_ = 515 - 325 * Math.exp(-Math.pow((trx - mu) / sig, 2));
+      ctx.fillStyle = '#f5d547'; ctx.beginPath(); ctx.arc(trx, try_, 9, 0, Math.PI * 2); ctx.fill();
+      const e1y = 515 - 325 * Math.exp(-1);
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = '#f5d547'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(mu, 190); ctx.lineTo(mu, 520); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(mu - sig, e1y); ctx.lineTo(mu + sig, e1y); ctx.stroke();
+
+      ctx.fillStyle = '#f5d547'; ctx.font = '800 22px system-ui, sans-serif';
+      ctx.fillText('1. Đỉnh t₀ ⇒ μₚ = d / (E · t₀)', 670, 210);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText('2. Bề rộng Δt ⇒ Dₚ (kiểm định Einstein)', 670, 255);
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText('3. Diện tích A ∝ e^(−t₀ / τₚ₀) ⇒ τₚ₀', 670, 300);
+      ctx.fillStyle = '#f5d547'; ctx.font = '700 18px system-ui, sans-serif';
+      ctx.fillText('t₀', mu - 8, 548);
+      ctx.restore();
+    }
+
+    // Cut 2D-B (110.20 -> 129.04s): Dark-vs-Lit Boxes (from lab-b8.js Tab 7!) + Quasi-Fermi Split
+    else if (t >= 110.20) {
+      const a = easeOut(invLerp(110.20, 110.9, t));
+      const splitU = easeOut(invLerp(113.5, 120.2, t));
+      ctx.save(); ctx.globalAlpha = a;
+
+      // Top Left vs Top Right comparison windows (Dark Equilibrium vs Lit Excess) inspired by lab-b8.js Tab 7
+      const drawWin = (x0, label, borderCol, ne, nh) => {
+        ctx.strokeStyle = borderCol; ctx.lineWidth = 2.2;
+        ctx.strokeRect(x0, 74, 340, 128);
+        ctx.fillStyle = borderCol; ctx.font = '800 17px system-ui, sans-serif';
+        ctx.fillText(label, x0 + 12, 62);
+        for (let i = 0; i < ne; i++) {
+          const px = x0 + 20 + ((i * 0.618033) % 1) * 300 + Math.sin(t * 2.5 + i) * 4;
+          const py = 92 + ((i * 0.754877) % 1) * 92 + Math.cos(t * 2.8 + i) * 3;
+          ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+        for (let i = 0; i < nh; i++) {
+          const px = x0 + 20 + ((i * 0.414213) % 1) * 300 + Math.sin(t * 2.1 + i) * 4;
+          const py = 92 + ((i * 0.831259) % 1) * 92 + Math.cos(t * 2.3 + i) * 3;
+          ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+      };
+      drawWin(220, 'Tối: Cân bằng (np = nᵢ²)', 'rgba(148,185,224,0.65)', 12, 2);
+      drawWin(720, 'Sáng: Có hạt dư (δn = δp)', 'rgba(245,213,71,0.85)', 24, 14);
+
+      // Clean Full-Width Quasi-Fermi Energy Band Diagram below
+      ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(220, 265); ctx.lineTo(1060, 265); ctx.stroke(); // E_c
+      ctx.beginPath(); ctx.moveTo(220, 525); ctx.lineTo(1060, 525); ctx.stroke(); // E_v
+      ctx.fillStyle = '#93c5fd'; ctx.font = '800 19px system-ui, sans-serif';
+      ctx.fillText('E_c (Dải dẫn)', 225, 250);
+      ctx.fillText('E_v (Dải hóa trị)', 225, 550);
+
+      const yFi = 395;
+      ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(220, yFi); ctx.lineTo(1060, yFi); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 17px system-ui, sans-serif';
+      ctx.fillText('E_Fi (Thuần)', 225, yFi - 10);
+
+      const yFn = lerp(318, 315, splitU); // stays nearly glued!
+      const yFp = lerp(318, 468, splitU); // plunges sharply!
+
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(220, yFn); ctx.lineTo(790, yFn); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc'; ctx.font = '800 20px system-ui, sans-serif';
+      ctx.fillText('E_Fn (Đa số gần như đứng yên)', 235, yFn - 12);
+
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(220, yFp); ctx.lineTo(790, yFp); ctx.stroke();
+      ctx.fillStyle = '#fda4af'; ctx.font = '800 20px system-ui, sans-serif';
+      ctx.fillText('E_Fp (Thiểu số dịch mạnh!)', 235, yFp + 24);
+
+      if (splitU > 0.25) {
+        ctx.strokeStyle = '#f5d547'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(815, yFn + 4); ctx.lineTo(815, yFp - 4); ctx.stroke();
+        ctx.fillStyle = '#f5d547'; ctx.font = '800 21px system-ui, sans-serif';
+        ctx.fillText('E_Fn − E_Fp', 835, (yFn + yFp) * 0.5 - 14);
+        ctx.fillStyle = '#fde68a'; ctx.font = '700 17px system-ui, sans-serif';
+        ctx.fillText('np = nᵢ² · e^((E_Fn−E_Fp)/kT)', 835, (yFn + yFp) * 0.5 + 14);
+        ctx.fillStyle = '#7dd3fc'; ctx.font = '800 17px system-ui, sans-serif';
+        ctx.fillText('⇒ Điện áp pin mặt trời & LED', 835, (yFn + yFp) * 0.5 + 42);
+      }
+      ctx.restore();
+    }
+  }
+
+  /* ---------- UI, 3D Pins & Audio ---------- */
+  const titleCard = document.getElementById('title-card'), statPop = document.getElementById('stat-pop');
+  const sNum = document.getElementById('s-num'), sLbl = document.getElementById('s-lbl'), subEl = document.getElementById('sub');
+  const pins = ['A', 'B', 'C'].map(id => ({
+    g: document.getElementById(`pin${id}-g`), dot: document.getElementById(`pin${id}-dot`),
+    line: document.getElementById(`pin${id}-line`), card: document.getElementById(`pin${id}-card`),
+    k: document.getElementById(`pin${id}-k`), v: document.getElementById(`pin${id}-v`)
+  }));
+
+  const tmpVec = new THREE.Vector3();
+  function projectPin(worldPos, dx, dy, pin, title, desc, theme, alpha) {
+    if (alpha <= 0.02) { pin.g.setAttribute('opacity', '0'); pin.card.style.opacity = '0'; return; }
+    pin.k.textContent = title; pin.v.textContent = desc || '';
+    pin.v.style.display = desc ? 'block' : 'none';
+    pin.card.className = 'pin-card' + (theme ? ' ' + theme : '');
+    tmpVec.copy(worldPos); world.localToWorld(tmpVec); tmpVec.project(camera);
+    const sx = (tmpVec.x * 0.5 + 0.5) * 1280, sy = (-tmpVec.y * 0.5 + 0.5) * 720;
+    const mx = sx + dx * 0.45, my = sy + dy, ex = sx + dx, ey = sy + dy;
+    pin.g.setAttribute('opacity', alpha.toFixed(3));
+    pin.dot.setAttribute('cx', sx.toFixed(1)); pin.dot.setAttribute('cy', sy.toFixed(1));
+    pin.line.setAttribute('points', `${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+    pin.card.style.left = (ex / 1280 * 100).toFixed(2) + '%'; pin.card.style.top = (ey / 720 * 100).toFixed(2) + '%';
+    pin.card.style.opacity = alpha.toFixed(3);
+  }
+
+  let actx = null;
+  function playTone(f1, f2, dur, type = 'triangle', vol = 0.03) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const osc = actx.createOscillator(), g = actx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(f1, actx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + dur);
+      g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.linearRampToValueAtTime(vol, actx.currentTime + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      osc.connect(g); g.connect(actx.destination); osc.start(); osc.stop(actx.currentTime + dur + 0.02);
+    } catch (_) {}
+  }
+  const SFX_TIMES = [16.95, 26.83, 37.96, 54.96, 63.54, 71.96, 83.04, 91.82, 100.64, 109.75];
+  let sfxFlags = SFX_TIMES.map(() => 0);
+  function triggerSfx(t) { if (pl) SFX_TIMES.forEach((ts, i) => { if (t >= ts && !sfxFlags[i]) { sfxFlags[i] = 1; playTone(215 + i * 20, 420 + i * 28, 0.30); } }); }
+
+  const vo = new Audio(), voPre = new Audio(); vo.preload = 'auto'; voPre.preload = 'auto'; vo.volume = 1.0;
+  const bgm = new Audio(encodeURI('./audio/nhạc nền.mp3')); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0.08;
+  let voKey = -1, preKey = -1;
+  function syncVoice(t, forceSeek) {
+    if (!pl) { if (!vo.paused) vo.pause(); if (!bgm.paused) bgm.pause(); return; }
+    if (forceSeek && Number.isFinite(bgm.duration) && bgm.duration > 0) { try { bgm.currentTime = t % bgm.duration; } catch (_) {} }
+    if (bgm.paused) bgm.play().catch(() => {});
+    let idx = -1, off = 0;
+    for (let i = 0; i < CUES.length; i++) if (t >= CUES[i].start && t < CUES[i].end - 0.02) { idx = i; off = t - CUES[i].start; break; }
+    if (idx < 0 || off >= CUES[idx].dur) { if (!vo.paused) vo.pause(); return; }
+    if (voKey !== idx) {
+      voKey = idx; vo.src = CUES[idx].src; try { vo.currentTime = off; } catch (_) {} vo.play().catch(() => {});
+      if (idx + 1 < CUES.length && preKey !== idx + 1) { preKey = idx + 1; voPre.src = CUES[idx + 1].src; }
+    } else {
+      if (forceSeek && Math.abs(vo.currentTime - off) > 0.25) { try { vo.currentTime = off; } catch (_) {} }
+      if (vo.paused && !vo.ended && off < CUES[idx].dur - 0.1) vo.play().catch(() => {});
+    }
+  }
+
+  /* ---------- Multi-Stage Choreography ---------- */
+  const CAM_POS = new THREE.Vector3(), CAM_TGT = new THREE.Vector3();
+  const pA = new THREE.Vector3(), pB = new THREE.Vector3(), pC = new THREE.Vector3();
+  let lastSub = '';
+
+  function renderAt(t, forceSeek = false) {
+    t = cl(t, 0, TOT);
+
+    const isStage1 = t < 38.15;
+    const isStage2 = t >= 38.15 && t < 55.00;
+    const isStage3 = t >= 55.00 && t < 83.49;
+    const isStage4 = t >= 83.49 && t < 101.00;
+    const isFull2D = t >= 101.00;
+
+    bandStage.visible = isStage1;
+    diffStage.visible = isStage2;
+    ambiStage.visible = isStage3;
+    hsStage.visible = isStage4;
+    stageDisc.visible = !isFull2D;
+    hud.style.display = isFull2D ? 'block' : 'none';
+
+    let fov = 40;
+    if (isStage1) {
+      const u = easeInOut(t / 38.15);
+      CAM_POS.set(lerp(-3.2, 2.2, u), lerp(1.05, 1.55, u), lerp(5.8, 5.2, u));
+      CAM_TGT.set(0, 0.05, 0); fov = lerp(42, 37, u);
+    } else if (isStage2) {
+      const u = easeInOut((t - 38.15) / 16.85);
+      CAM_POS.set(lerp(-1.4, 0.6, u), lerp(1.35, 1.5, u), lerp(6.0, 4.7, u));
+      CAM_TGT.set(lerp(-0.4, 0.0, u), -0.15, 0); fov = 37;
+    } else if (isStage3) {
+      const u = easeInOut((t - 55.00) / 28.49);
+      CAM_POS.set(lerp(-1.6, 1.8, u), lerp(1.6, 1.45, u), lerp(5.9, 5.2, u));
+      CAM_TGT.set(lerp(0, 0.25, u), -0.25, 0); fov = 38;
+    } else if (isStage4) {
+      if (t < 92.27) {
+        // Wide Haynes-Shockley bar
+        const u = easeInOut((t - 83.49) / 8.78);
+        CAM_POS.set(lerp(-1.5, 1.2, u), lerp(1.75, 1.55, u), lerp(6.9, 6.2, u));
+        CAM_TGT.set(0, -0.2, 0); fov = 38;
+      } else {
+        // Ultra-smooth level horizontal pan following the tracked carrier (ZERO vertical/depth shake!)
+        const fu = easeInOut(invLerp(92.27, 99.0, t));
+        const panX = lerp(-2.2, 2.2, fu);
+        CAM_POS.set(panX, 0.95, 4.15);
+        CAM_TGT.set(panX * 0.75, -0.25, 0);
+        fov = 35;
+      }
+    } else {
+      CAM_POS.set(0, 1.2, 6.0); CAM_TGT.set(0, 0, 0);
+    }
+    camera.position.copy(CAM_POS);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(CAM_TGT);
+
+    /* ---------- Animate Active Stage ---------- */
+    if (isStage1) {
+      const hookPh = cl(invLerp(4.0, 4.8, t)) * (1 - cl(invLerp(7.8, 8.3, t))) * 0.65;
+      const phOn = Math.max(hookPh, cl(invLerp(17.0, 18.0, t)) * (1 - cl(invLerp(26.6, 27.5, t))));
+      phGroup1.visible = phOn > 0.02;
+      phMats1.forEach(m => m.opacity = phOn * 0.78);
+      phBeams1.forEach(b => b.mesh.position.y = 2.35 - ((t * 1.6 + b.ph) % 1) * 0.75);
+
+      const isQuiet = t < 3.9;
+      const isDecay = t >= 26.88;
+      const nActive = isQuiet ? 3 : (t >= 17.0 && t < 26.88) ? 16 : isDecay ? Math.max(2, Math.round(16 * Math.exp(-(t - 26.88) * 0.35))) : 6;
+      bandPairs.forEach((bp, i) => {
+        const show = i < nActive;
+        bp.eMesh.visible = bp.hMesh.visible = bp.jLine.visible = bp.ring.visible = show;
+        if (!show) return;
+        const cyc = (t * 0.62 + bp.ph) % 1;
+        let ey;
+        if (isQuiet) {
+          ey = 1.05; bp.jLine.visible = false; bp.ring.material.opacity = 0;
+        } else if (isDecay) {
+          const drop = cl((invLerp(27.0, 36.8, t) + bp.ph * 0.25) % 1);
+          ey = lerp(1.05, -0.95, drop);
+          bp.jLine.material.color.setHex(0xf59e0b);
+          bp.ring.material.opacity = drop > 0.85 ? (1 - drop) * 6 : 0;
+        } else {
+          ey = cyc < 0.45 ? lerp(-0.95, 1.05, cyc / 0.45) : lerp(1.05, -0.95, (cyc - 0.45) / 0.55);
+          bp.jLine.material.color.setHex(cyc < 0.45 ? 0x38bdf8 : 0xfde047);
+          bp.ring.material.opacity = (cyc < 0.14 || cyc > 0.88) ? 0.8 : 0;
+        }
+        bp.eMesh.position.set(bp.bx + Math.sin(t * 2.5 + i) * 0.12, ey, bp.bz);
+        bp.hMesh.position.set(bp.bx, -0.95, bp.bz);
+        bp.ring.position.set(bp.bx, -0.58, bp.bz);
+        bp.ring.scale.setScalar(1 + (cyc < 0.14 ? cyc * 6 : (1 - cyc) * 6));
+        const pos = bp.jLine.geometry.attributes.position.array;
+        pos[0] = bp.bx; pos[1] = -0.95; pos[2] = bp.bz;
+        pos[3] = bp.eMesh.position.x; pos[4] = ey; pos[5] = bp.bz;
+        bp.jLine.geometry.attributes.position.needsUpdate = true;
+      });
+
+      const cue4U = cl(invLerp(31.8, 33.0, t));
+      ledGroup.visible = srhGroup.visible = augerGroup.visible = cue4U > 0.02;
+      ledRayMat.opacity = cue4U * 0.78; srhMat.opacity = cue4U * 0.92; augerKickMat.opacity = cue4U;
+      ledRays.forEach(r => r.mesh.position.y = 1.65 + ((t * 1.4 + r.ph) % 1) * 0.65);
+      srhCrystals.forEach((c, idx) => c.rotation.y = t * 2.6 + idx);
+      const augU = (t * 0.85) % 1;
+      augerBall.position.set(2.65, lerp(0.85, 2.2, easeOut(augU)), 0);
+    }
+
+    if (isStage2) {
+      const isCV = t >= 47.21;
+      lSlice.visible = lWire.visible = l3Slice.visible = !isCV;
+      srcWall.material.emissiveIntensity = isCV ? 0.25 : 1.25;
+      diffParts.forEach(p => {
+        const u = (t * 0.52 + p.ph) % 1;
+        p.mesh.position.set(lerp(-3.65, -3.65 + p.maxX * 7.1, u), p.y + Math.sin(t * 3 + p.ph * 8) * 0.08, p.z);
+        p.mesh.visible = !isCV || u < 0.72;
+      });
+      const cvOn = cl(invLerp(47.21, 48.2, t));
+      cvGroup.visible = cvOn > 0.02;
+      cvMat.opacity = cvOn * 0.88; fInMat.opacity = cvOn * 0.9; fOutMat.opacity = cvOn * 0.75;
+      cvGenRing.scale.setScalar(0.65 + ((t * 1.5) % 1) * 0.7);
+      cvGenRing.material.opacity = cvOn * (1 - ((t * 1.5) % 1));
+    }
+
+    if (isStage3) {
+      const isTether = t >= 63.75 && t < 72.41;
+      const isRelax = t >= 72.41;
+      swarmE.forEach((e, i) => {
+        e.mesh.visible = !isRelax;
+        if (isRelax) return;
+        let cx;
+        if (!isTether) {
+          const u = invLerp(55.0, 63.5, t);
+          cx = lerp(-0.1, -2.55, u);
+        } else {
+          const u = invLerp(63.8, 72.0, t);
+          cx = lerp(0.3, -1.7, u) - 0.55;
+        }
+        e.mesh.position.set(cx + e.ox, e.oy + Math.sin(t * 3 + i) * 0.06, e.oz);
+      });
+      swarmH.forEach((h, i) => {
+        h.mesh.visible = !isRelax;
+        if (isRelax) return;
+        let cx;
+        if (!isTether) {
+          const u = invLerp(55.0, 63.5, t);
+          cx = lerp(0.1, 2.25, u);
+        } else {
+          const u = invLerp(63.8, 72.0, t);
+          cx = lerp(0.3, -1.7, u) + 0.85; // clean gap for amber elastic tethers!
+        }
+        h.mesh.position.set(cx + h.ox, h.oy + Math.cos(t * 2.7 + i) * 0.05, h.oz);
+      });
+      tetherGroup.visible = isTether;
+      if (tetherGroup.visible) {
+        tetherMat.opacity = cl(invLerp(63.8, 64.5, t));
+        tetherGroup.position.set(swarmE[0].mesh.position.x + 0.7, -0.05, 0);
+      }
+
+      relaxGroup.visible = isRelax;
+      if (isRelax) {
+        const ru = ((t - 72.41) * 0.42) % 1;
+        const radExp = Math.exp(-ru * 4.5);
+        posCoreMat.opacity = 0.22 + 0.72 * radExp;
+        posCore.scale.setScalar(0.55 + 0.65 * radExp);
+        radialElecs.forEach(r => {
+          const p = cl((ru - r.delay * 0.35) / 0.55);
+          const dist = lerp(2.5, 0.32, easeOut(p));
+          r.mesh.position.set(-0.6 + Math.cos(r.ang) * dist, 0.05 + r.yOff, Math.sin(r.ang) * dist * 0.75);
+        });
+        const tdOn = radExp > 0.25;
+        lampTdMat.color.setHex(tdOn ? 0xf43f5e : 0x1e293b);
+        lampTdMat.emissiveIntensity = tdOn ? 1.5 : 0.0;
+        lampTauMat.emissiveIntensity = 1.4;
+      }
+    }
+
+    if (isStage4) {
+      const isFollow = t >= 92.27;
+      hsLaser.visible = !isFollow && t < 86.2;
+      hsLaserMat.opacity = !isFollow ? cl(invLerp(83.5, 84.1, t)) * (1 - cl(invLerp(85.5, 86.2, t))) * 0.85 : 0;
+
+      const pktU = isFollow ? 0.55 : cl(invLerp(83.8, 92.0, t));
+      const pktX = lerp(-2.75, 2.55, pktU);
+      const spread = 0.28 + pktU * 1.45;
+      hsSwarm.forEach(h => {
+        h.mesh.visible = isFollow ? false : pktU < h.killU;
+        h.mesh.position.set(pktX + h.dx * spread, -0.35 + h.dy * (0.8 + pktU * 0.6), h.dz);
+      });
+
+      heroGroup.visible = zigLine.visible = isFollow;
+      zigBeads.forEach((bm, idx) => bm.visible = isFollow && idx <= Math.floor(cl(invLerp(92.27, 99.0, t)) * ZIG_STEPS));
+      if (isFollow) {
+        const fu = cl(invLerp(92.27, 99.0, t));
+        const fSteps = Math.floor(fu * ZIG_STEPS);
+        const curIdx = Math.min(fSteps, ZIG_STEPS - 1);
+        const frac = fu * ZIG_STEPS - fSteps;
+        const hp = ZIG_PTS[curIdx].clone().lerp(ZIG_PTS[Math.min(curIdx + 1, ZIG_STEPS)], frac);
+        heroElec.position.copy(hp);
+        heroHole.position.set(hp.x - 0.28, hp.y - 0.08, hp.z + 0.14);
+
+        const za = zigGeo.attributes.position.array;
+        for (let i = 0; i <= ZIG_STEPS; i++) {
+          const p = i <= fSteps ? ZIG_PTS[i] : hp;
+          za[i * 3] = p.x; za[i * 3 + 1] = p.y; za[i * 3 + 2] = p.z;
+        }
+        zigGeo.attributes.position.needsUpdate = true;
+
+        const hitU = cl(invLerp(98.5, 100.9, t));
+        shockRings.forEach((sr, idx) => {
+          const s = cl((hitU - idx * 0.16) / 0.65);
+          sr.visible = hitU > 0.01 && s > 0 && s < 1;
+          if (sr.visible) { sr.scale.setScalar(0.3 + s * 2.2); sr.material.opacity = 1 - s; }
+        });
+      } else {
+        shockRings.forEach(sr => sr.visible = false);
+      }
+    }
+
+    actLight.color.setHex(isStage4 ? 0xfb7185 : isStage3 ? 0xf59e0b : 0x38bdf8);
+    renderer.render(scene, camera);
+    render2DCurveScene(t);
+
+    /* ---------- Title, Borderless Hero Stat & Unclipped Pins ---------- */
+    const tcOp = easeOut(invLerp(0.4, 1.1, t)) * (1 - ease(invLerp(7.2, 8.1, t)));
+    titleCard.style.opacity = tcOp.toFixed(3);
+    titleCard.style.transform = `translate(-50%, ${(1 - tcOp) * 14}px) scale(${0.96 + tcOp * 0.04})`;
+
+    let sOn = 0;
+    if (t >= 20.5 && t < 26.6) { sOn = 1; sNum.textContent = '×10¹¹ lần'; sLbl.textContent = 'Hạt thiểu số n bùng nổ, đa số +0,2%'; }
+    else if (t >= 41.5 && t < 46.8) { sOn = 1; sNum.textContent = 'Bề dày ~ Lₙ'; sLbl.textContent = 'Thiết kế pin mặt trời thu kịp hạt'; }
+    else if (t >= 76.5 && t < 82.8) { sOn = 1; sNum.textContent = 'τ_d ≈ 0,54 ps'; sLbl.textContent = 'Nhanh hơn τ tới 100.000×'; }
+    statPop.style.opacity = sOn ? '1' : '0';
+
+    let uA = 0, uB = 0, uC = 0;
+    if (t >= 8.6 && t < 16.7) {
+      uA = uB = easeOut(invLerp(8.6, 9.4, t)) * (1 - ease(invLerp(15.9, 16.7, t)));
+      pA.set(-1.5, 1.05, 0.3); pB.set(0.6, -0.95, 0.3);
+      projectPin(pA, 65, -45, pins[0], 'Vùng dẫn (Electron −)', '', '', uA);
+      projectPin(pB, 65, 36, pins[1], 'Vùng hóa trị (Lỗ trống +)', 'Cân bằng G₀ = R₀', 'amber', uB);
+    } else if (t >= 17.5 && t < 26.5) {
+      uA = easeOut(invLerp(17.5, 18.3, t)) * (1 - ease(invLerp(25.7, 26.5, t)));
+      pA.set(0.3, 0.25, 0.4);
+      projectPin(pA, 78, -45, pins[0], 'Cặp dư bật lên: δn = δp', '', 'amber', uA);
+    } else if (t >= 31.8 && t < 38.0) {
+      uA = uB = uC = easeOut(invLerp(31.8, 32.6, t)) * (1 - ease(invLerp(37.2, 38.0, t)));
+      pA.set(-2.0, 1.5, 0); pB.set(0.95, 0.05, 0); pC.set(2.65, 1.1, 0);
+      projectPin(pA, -165, -35, pins[0], 'GaAs trực tiếp (LED)', '', '', uA);
+      projectPin(pB, -95, -52, pins[1], 'Si: Bẫy SRH', '', 'amber', uB);
+      projectPin(pC, -160, -45, pins[2], 'Auger: đá văng hạt 3', '', 'rose', uC);
+    } else if (t >= 38.6 && t < 47.0) {
+      uA = uB = easeOut(invLerp(38.6, 39.4, t)) * (1 - ease(invLerp(46.2, 47.0, t)));
+      pA.set(-3.7, 0.1, 0.5); pB.set(-1.1, 0.35, 0.4);
+      projectPin(pA, 48, -52, pins[0], 'Nguồn mép trái', '', 'amber', uA);
+      projectPin(pB, 65, -52, pins[1], 'x = Lₙ (còn 36,8%)', 'Lₙ = √(Dₙ·τₙ₀)', '', uB);
+    } else if (t >= 47.6 && t < 54.8) {
+      uA = uB = easeOut(invLerp(47.6, 48.4, t)) * (1 - ease(invLerp(54.0, 54.8, t)));
+      pA.set(-1.3, 0.1, 0); pB.set(0.0, 0.52, 0.4);
+      projectPin(pA, -185, -45, pins[0], 'F_vào > F_ra', '', '', uA);
+      projectPin(pB, 75, -50, pins[1], 'Khối kiểm toán dx: +g − R', '−∂F/∂x + g − R = ∂p/∂t', 'amber', uB);
+    } else if (t >= 55.4 && t < 63.5) {
+      uA = uB = easeOut(invLerp(55.4, 56.2, t)) * (1 - ease(invLerp(62.7, 63.5, t)));
+      pA.set(swarmE[0].mesh.position.x, 0.3, 0); pB.set(swarmH[0].mesh.position.x, 0.25, 0);
+      projectPin(pA, -170, -52, pins[0], 'Electron nhanh', '', '', uA);
+      projectPin(pB, 55, -52, pins[1], 'Lỗ trống chậm → Tách điện tích!', '', 'rose', uB);
+    } else if (t >= 64.2 && t < 72.1) {
+      uA = easeOut(invLerp(64.2, 65.0, t)) * (1 - ease(invLerp(71.3, 72.1, t)));
+      pA.set(tetherGroup.position.x, 0.2, 0);
+      projectPin(pA, 65, -55, pins[0], 'Dây thun E_int', 'Quy tốc độ về hạt thiểu số', 'amber', uA);
+    } else if (t >= 72.8 && t < 83.2) {
+      uA = uB = easeOut(invLerp(72.8, 73.6, t)) * (1 - ease(invLerp(82.4, 83.2, t)));
+      pA.set(-0.6, 0.35, 0); pB.set(2.5, -0.15, 0.55);
+      projectPin(pA, -180, -55, pins[0], 'Electron đa số ùa vào bù', '', '', uA);
+      projectPin(pB, -180, -68, pins[1], 'Đèn τ_d tắt ngay · Đèn τ còn sáng', '', 'amber', uB);
+    } else if (t >= 83.8 && t < 92.0) {
+      uA = uB = easeOut(invLerp(83.8, 84.6, t)) * (1 - ease(invLerp(91.2, 92.0, t)));
+      pA.set(-2.9, 0.25, 0); pB.set(2.9, 0.25, 0);
+      projectPin(pA, 48, -55, pins[0], 'Tiếp điểm A (bơm xung)', '', 'amber', uA);
+      projectPin(pB, -205, -55, pins[1], 'Đầu dò B (cách đoạn d)', '', 'rose', uB);
+    } else if (t >= 92.6 && t < 100.8) {
+      uA = easeOut(invLerp(92.6, 93.4, t)) * (1 - ease(invLerp(100.0, 100.8, t)));
+      pA.copy(heroElec.position);
+      projectPin(pA, -195, -55, pins[0], 'Theo dõi 1 hạt (tua chậm)', 'Trôi μE + khuếch tán dích dắc', 'amber', uA);
+    }
+    if (!uA) projectPin(pA, 0, 0, pins[0], '', '', '', 0);
+    if (!uB) projectPin(pB, 0, 0, pins[1], '', '', '', 0);
+    if (!uC) projectPin(pC, 0, 0, pins[2], '', '', '', 0);
+
+    let tx = '';
+    for (const c of CUES) if (t >= c.start && t < c.end) for (const [ts, html] of c.parts) if (t >= ts) tx = html;
+    if (tx !== lastSub) { lastSub = tx; subEl.innerHTML = tx; subEl.classList.toggle('e', !tx); }
+
+    segs.forEach((seg, i) => {
+      const c = CUES[i];
+      const w = t <= c.start ? 0 : t >= c.end ? 100 : ((t - c.start) / (c.end - c.start)) * 100;
+      seg.firstChild.style.width = w.toFixed(2) + '%';
+    });
+    tm.textContent = `${ft(t)} / ${ft(TOT)}`;
+    triggerSfx(t); syncVoice(t, forceSeek);
+  }
+
+  /* ---------- Minimal White-Bar Player Transport ---------- */
+  const IP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const IA = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  const pg = document.getElementById('pg'), ui = document.getElementById('ui'), bp = document.getElementById('bp'), tm = document.getElementById('tm'), heroPlay = document.getElementById('hero-play');
+  const segs = CUES.map(c => { const s = document.createElement('div'); s.className = 'seg'; s.style.flex = String(c.end - c.start); s.appendChild(document.createElement('i')); pg.appendChild(s); return s; });
+
+  let g = 0, pl = 0, lt = 0, dr = 0, ht = null;
+  const ft = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const showUI = () => { ui.classList.remove('h'); clearTimeout(ht); if (pl) ht = setTimeout(() => ui.classList.add('h'), 2600); };
+  const updateButtons = () => { bp.innerHTML = pl ? IA : IP; heroPlay.classList.toggle('h', !!pl); if (!pl) { ui.classList.remove('h'); if (!vo.paused) vo.pause(); if (!bgm.paused) bgm.pause(); } else showUI(); };
+  function togglePlay() { if (g >= TOT - 0.02) { g = 0; sfxFlags = SFX_TIMES.map(() => 0); voKey = -1; } pl ^= 1; updateButtons(); if (pl) renderAt(g, true); }
+  function loop(now) { if (lt && pl) { g += Math.min(0.08, (now - lt) / 1000); if (g >= TOT) { g = TOT; pl = 0; updateButtons(); } } lt = now; renderAt(g, false); requestAnimationFrame(loop); }
+
+  bp.onclick = togglePlay; heroPlay.onclick = togglePlay; canvas.onclick = togglePlay;
+  const seekTo = e => { const r = pg.getBoundingClientRect(); g = cl((e.clientX - r.left) / r.width) * TOT; sfxFlags = SFX_TIMES.map(ts => (g >= ts ? 1 : 0)); renderAt(g, true); };
+  pg.onpointerdown = e => { dr = 1; pg.setPointerCapture(e.pointerId); seekTo(e); };
+  pg.onpointermove = e => { if (dr) seekTo(e); };
+  pg.onpointerup = () => { dr = 0; };
+  st.addEventListener('pointermove', showUI);
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); g = cl(g - 3.0, 0, TOT); sfxFlags = SFX_TIMES.map(ts => (g >= ts ? 1 : 0)); renderAt(g, true); showUI(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); g = cl(g + 3.0, 0, TOT); sfxFlags = SFX_TIMES.map(ts => (g >= ts ? 1 : 0)); renderAt(g, true); showUI(); }
+  });
+  window.addEventListener('pagehide', () => { vo.pause(); bgm.pause(); });
+  window.__demo = {
+    seek(t) { g = cl(t, 0, TOT); pl = 0; updateButtons(); renderAt(g, true); },
+    play() { if (!pl) togglePlay(); }, pause() { if (pl) togglePlay(); }, total: TOT,
+    audioState() { return { bgmVol: bgm.volume, bgmDur: bgm.duration, bgmErr: bgm.error ? bgm.error.code : null, voVol: vo.volume }; }
+  };
+
+  updateButtons();
+  const qT = new URLSearchParams(location.search).get('t');
+  if (qT !== null && !Number.isNaN(Number(qT))) { g = cl(Number(qT), 0, TOT); renderAt(g, false); }
+  else renderAt(0.0, false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
