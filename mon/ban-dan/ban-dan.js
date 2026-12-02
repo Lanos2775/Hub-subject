@@ -1091,9 +1091,66 @@ function renderLS(curId) {
 })();
 
 
-/* ===== Thanh taskbar: nhãn bài, ghim công thức, chuyển buổi, lên đầu ===== */
+/* ===== Thanh taskbar: nhãn bài, ghim công thức, phòng thí nghiệm, video 3D, chuyển buổi ===== */
 (function taskbar() {
   const $ = id => document.getElementById(id);
+  const BAN_DAN_VIDEOS = {
+    '8': { src: 'video/buoi-08-hat-tai-du.html', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
+    '9': { src: 'video/buoi-09-tiep-giap-pn.html', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
+    '9.5': { src: 'video/buoi-095-diot-pn.html', title: 'Điốt tiếp giáp p-n' }
+  };
+
+  let vpOv = null, vpFrame = null, vpBd = null, vpTt = null, vpCurId = null;
+  function ensureVidPopup() {
+    if (vpOv) return;
+    vpOv = document.createElement('div');
+    vpOv.id = 'vp-ov'; vpOv.hidden = true;
+    vpOv.setAttribute('role', 'dialog');
+    vpOv.setAttribute('aria-modal', 'true');
+    vpOv.setAttribute('aria-label', 'Video 3D minh họa');
+    vpOv.innerHTML =
+      '<div class="vp-win">' +
+        '<div class="vp-h">' +
+          '<span class="vp-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="2"/><polygon points="6.5,5.5 11,8 6.5,10.5" fill="currentColor" stroke="none"/></svg></span>' +
+          '<span class="vp-bd"></span>' +
+          '<span class="vp-tt"></span>' +
+          '<button class="vp-x" type="button" aria-label="Đóng video" title="Đóng video">×</button>' +
+        '</div>' +
+        '<div class="vp-body"><iframe id="vp-frame" allow="autoplay" allowfullscreen></iframe></div>' +
+      '</div>';
+    document.body.appendChild(vpOv);
+    vpFrame = $('vp-frame');
+    vpBd = vpOv.querySelector('.vp-bd');
+    vpTt = vpOv.querySelector('.vp-tt');
+    // Chỉ cho phép đóng qua nút × (hoặc nút trên taskbar), không đóng khi bấm ra ngoài hoặc tab ra ngoài
+    vpOv.querySelector('.vp-x').onclick = closeVidPopup;
+  }
+  function openVidPopup(id) {
+    const info = BAN_DAN_VIDEOS[String(id)];
+    if (!info) return;
+    ensureVidPopup();
+    vpCurId = String(id);
+    vpBd.textContent = 'Video 3D · Buổi ' + vpCurId;
+    vpTt.textContent = info.title;
+    if (vpFrame.getAttribute('data-src') !== info.src) {
+      vpFrame.setAttribute('data-src', info.src);
+      vpFrame.src = info.src;
+    }
+    vpOv.hidden = false;
+    const bv = $('tb-vid');
+    if (bv) { bv.classList.add('on'); bv.setAttribute('aria-pressed', 'true'); }
+  }
+  function closeVidPopup() {
+    if (!vpOv || vpOv.hidden) return;
+    try { vpFrame.contentWindow && vpFrame.contentWindow.__demo && vpFrame.contentWindow.__demo.pause(); } catch (_) {}
+    vpFrame.removeAttribute('data-src');
+    vpFrame.src = 'about:blank';
+    vpOv.hidden = true;
+    const bv = $('tb-vid');
+    if (bv) { bv.classList.remove('on'); bv.setAttribute('aria-pressed', 'false'); }
+  }
+  window.VideoPopup = { open: () => openVidPopup(cur), close: closeVidPopup };
+
   let cur = '7';
   const idx = () => BAN_DAN_LESSONS.findIndex(l => String(l.id) === String(cur));
   window.updateTaskbar = id => {
@@ -1105,6 +1162,9 @@ function renderLS(curId) {
     $('tb-prev').disabled = i <= 0;
     $('tb-next').disabled = i >= BAN_DAN_LESSONS.length - 1;
     $('tb-lab').hidden = !(['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(id)) || (String(id) === '9' && !!window.LabB9) || (String(id) === '9.5' && !!window.LabB95) || (String(id) === '10' && !!window.LabB10) || (String(id) === '11' && !!window.LabB11) || (String(id) === '12' && !!window.LabB12));
+    const bv = $('tb-vid');
+    if (bv) bv.hidden = !BAN_DAN_VIDEOS[String(id)];
+    if (vpCurId !== String(id)) closeVidPopup();
     if (String(id) !== '1' && window.LabB1) LabB1.close();
     if (String(id) !== '2' && window.LabB2) LabB2.close();
     if (String(id) !== '3' && window.LabB3) LabB3.close();
@@ -1161,7 +1221,14 @@ function renderLS(curId) {
     );
     r && !r.hidden ? L.close() : L.open();
   };
-  $('tb-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('tb-vid').onclick = () => { vpOv && !vpOv.hidden ? closeVidPopup() : openVidPopup(cur); };
+  document.addEventListener('keydown', e => {
+    const ty = e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+    if (!ty && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'v' || e.key === 'V') && BAN_DAN_VIDEOS[cur]) {
+      e.preventDefault();
+      vpOv && !vpOv.hidden ? closeVidPopup() : openVidPopup(cur);
+    }
+  });
   const fp = $('fp'), bf = $('tb-fp');
   bf.onclick = () => {
     if (!window.formulaPin) return;
