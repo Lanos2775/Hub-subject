@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 10: Bootstrap và mở đầu kiểm định (bài giảng có lời dẫn và kiểm tra)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(980px,94vw);padding:10px 20px;border-radius:10px;background:rgba(36,37,41,.94);border:1px solid #4c4f58;color:#dcdde2;font-size:clamp(14px,1.45vw,19px);font-weight:400;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .2s;z-index:5}
+#sub.e{opacity:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#mn{position:fixed;top:0;right:0;bottom:0;width:min(340px,86vw);background:#242529f5;border-left:1px solid #4c4f58;padding:18px 8px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:20}
+#mn.o{transform:none}
+#mn div{padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:#dcdde2}
+#mn div:hover{background:#ffffff12}
+#mn div.c{color:var(--ac);background:#e5b91a18}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="mn"></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bm" title="Mục lục (M)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+// ---- Helper dùng chung cho Tuần 02 (đặt sau các hàm vẽ của Tuần 01) ----
+// P(t,A,i,d,o): tiến độ mượt, bắt đầu từ lúc câu lời giảng thứ i bắt đầu (+o giây), kéo dài d giây (mặc định 1,2)
+const P=(t,A,i,d,o)=>sg(t,A[i]+(o||0),A[i]+(o||0)+(d||1.2));
+const gs=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*2.5066283);          // mật độ chuẩn
+const curve=(f,a,b,n,mX,mY)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return [mX(x),mY(f(x))]});
+// nl: trục số vẽ dần. Trả về hàm đổi giá trị -> toạ độ x. st = bước vạch, fm = hàm định dạng nhãn
+function nl(x0,x1,y,lo,hi,st,p,k,fm,lz){
+  const m=v=>x0+(x1-x0)*(v-lo)/(hi-lo);ink([[x0,y],[x1,y]],p,k||col.axis,2.5);
+  const nn=Math.round((hi-lo)/st+1e-9);
+  for(let i=0;i<=nn;i++){const v=lo+i*st;ink([[m(v),y],[m(v),y+9]],p,k||col.axis,2);if(p>.7)T(fm?fm(v):String(Math.round(v*100)/100).replace('.',','),m(v),y+28,lz||16,col.dim,'center',p)}
+  return m;
+}
+// lưới ô (nr hàng, nc cột), vẽ dần
+function grid(x0,y0,cw,ch,nr,nc,p,k,w){
+  for(let i=0;i<=nr;i++)ink([[x0,y0+i*ch],[x0+nc*cw,y0+i*ch]],cl(p*1.4-i*.05),k||col.axis,w||2.5);
+  for(let j=0;j<=nc;j++)ink([[x0+j*cw,y0],[x0+j*cw,y0+nr*ch]],cl(p*1.4-j*.05),k||col.axis,w||2.5);
+}
+// cột đứng: đáy tại y, cao h (px) mọc theo p, có tô nhạt + viền bút bi
+function bar(x,y,w,h,c,p,o){if(p<=0)return;const hh=h*sm(p);RR(x,y-hh,w,hh,3,c,.28*(o===undefined?1:o));ink([[x,y],[x,y-hh],[x+w,y-hh],[x+w,y]],1,c,3,o)}
+// cột nằm ngang: gốc trái tại x, dài w
+function barH(x,y,w,h,c,p,o){if(p<=0)return;const ww=w*sm(p);RR(x,y,ww,h,3,c,.28*(o===undefined?1:o));ink([[x,y],[x+ww,y],[x+ww,y+h],[x,y+h]],1,c,3,o)}
+// dấu tích
+function chk(x,y,r,p,k){ink([[x-r,y],[x-r*.3,y+r*.7],[x+r,y-r*.8]],p,k||col.g,5)}
+// lò xo từ (x1,y1) tới (x2,y2) có n vòng, biên độ amp
+function spring(x1,y1,x2,y2,n,amp,p,c,w,o){
+  const P2=[[x1,y1]],dx=x2-x1,dy=y2-y1,L2=Math.hypot(dx,dy)||1,nx=-dy/L2,ny=dx/L2;
+  for(let i=1;i<n*2;i++){const u=i/(n*2),s=i%2?1:-1;P2.push([x1+dx*u+nx*amp*s,y1+dy*u+ny*amp*s])}
+  P2.push([x2,y2]);ink(P2,p,c,w||2.5,o);
+}
+// vùng tô chữ nhật nhạt
+function band(x,y,w,h,c,a,p){RR(x,y,w,h,0,c,(a===undefined?.15:a)*cl(p===undefined?1:p))}
+// đường nét đứt dọc/ngang (không vẽ dần)
+function dash(x1,y1,x2,y2,c,o,w){L(x1,y1,x2,y2,c,w||2.5,o,[8,7])}
+// tam giác điểm tựa chỉ xuống/lên
+function tri(x,y,s,c,o,up){al(o);X.fillStyle=c;X.beginPath();if(up){X.moveTo(x,y-s);X.lineTo(x-s*.8,y+s*.5);X.lineTo(x+s*.8,y+s*.5)}else{X.moveTo(x,y+s);X.lineTo(x-s*.8,y-s*.5);X.lineTo(x+s*.8,y-s*.5)}X.closePath();X.fill()}
+// ô bảng có chữ: tâm (x,y)
+const cell=(s,x,y,z,c,o)=>T(String(s),x,y,z||22,c||col.fg,'center',o);
+// phân vị nội suy tuyến tính của mảng đã sắp
+const qtl=(a,p)=>{const s=[...a].sort((u,v)=>u-v),h=(s.length-1)*p,i=Math.floor(h);return i+1<s.length?s[i]+(h-i)*(s[i+1]-s[i]):s[i]};
+const fmt=(v,d)=>(+v).toFixed(d===undefined?1:d).replace('.',',');
+// thẻ công thức: khung viết tay + công thức lớn + nhãn đọc; p tiến độ, s kích thước chữ
+function fmc(cx,cy,w,h,c,txt,lab,p,s){if(p<=0)return;RR(cx-w/2,cy-h/2,w,h,10,c,.10*p);ink(rct(cx-w/2,cy-h/2,w,h),Math.min(1,p*1.3),c,3.5);T(txt,cx,cy-(lab?12:0),s||44,col.fg,'center',cl(p*1.5-.3));if(lab)T(lab,cx,cy+h/2-26,20,c,'center',cl(p*1.5-.5))}
+
+// ===== Tuần 10: hàm phụ và dữ liệu (tiền tố w_) =====
+const w_lf=(()=>{const a=[0];for(let i=1;i<=2000;i++)a[i]=a[i-1]+Math.log(i);return a})();
+const w_lc=(n,k)=>k<0||k>n?-Infinity:w_lf[n]-w_lf[k]-w_lf[n-k];
+const w_C=(n,k)=>Math.round(Math.exp(w_lc(n,k)));
+const w_pb=(n,k,p)=>k<0||k>n?0:Math.exp(w_lc(n,k)+(k?k*Math.log(p):0)+(n-k?(n-k)*Math.log(1-p):0));
+const w_pbs=(n,p)=>Array.from({length:n+1},(_,k)=>w_pb(n,k,p));
+const w_pct=v=>fmt(v*100,v*100<1?2:1)+'%';
+// ô token có giá trị 0/1 (hoặc nhãn), tâm (x,y)
+function w_tok(x,y,r,v,c,p,lab){if(p<=0)return;const q=sm(p);D(x,y,r*q,v?c:col.axis,v?.9:.35);ink(cir(x,y,r,24),p,v?c:col.dim,2.6);if(lab!==undefined)T(String(lab),x,y,Math.round(r*1.05),v?'#2c2d31':col.fg,'center',q)}
+// cột phân phối: vals (mảng cao 0..1), vẽ từ x0 với bề rộng bw, đáy base, cao tối đa hs; hi(i) trả về màu hoặc null
+function w_bars(vals,x0,bw,base,hs,c,p,hi,gap){const n=vals.length,g=gap===undefined?1:gap;vals.forEach((v,i)=>{const h=v*hs*sm(cl(p*1.3-i/n*.3));if(h<.8)return;const cc=(hi&&hi(i))||c;RR(x0+i*bw+g/2,base-h,bw-g,h,0,cc,.38);ink([[x0+i*bw+g/2,base],[x0+i*bw+g/2,base-h],[x0+(i+1)*bw-g/2,base-h],[x0+(i+1)*bw-g/2,base]],1,cc,2)})}
+// mô phỏng bootstrap B=4000 cho 100 linh kiện, p=0,62 (minh họa): đếm theo k
+const w_boot=(()=>{const r=mkRng(20261010),c=new Array(101).fill(0),a=[];for(let b=0;b<4000;b++){let k=0;for(let i=0;i<100;i++)if(r()<.62)k++;c[k]++;a.push(k)}return {c,a}})();
+const w_sd=a=>{const m=a.reduce((u,v)=>u+v,0)/a.length;return Math.sqrt(a.reduce((u,v)=>u+(v-m)**2,0)/(a.length-1))};
+function w_poly(Q,c,a){if(a<=0)return;al(a);X.fillStyle=c;X.beginPath();Q.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.closePath();X.fill()}
+
+// ===== Phần B: bootstrap SE, khoảng, hồi quy =====
+const w_qk=(c,q)=>{let s=0;for(let k=0;k<c.length;k++){s+=c[k];if(s>=q*c.reduce((u,v)=>u+v,0))return k}return c.length-1};
+// 4 thiết bị (x,y)
+const w_xy=[[1,2],[2,3],[3,5],[4,4]];
+function w_slope(P2){const mx_=P2.reduce((u,q)=>u+q[0],0)/P2.length,my=P2.reduce((u,q)=>u+q[1],0)/P2.length;let a=0,b=0;P2.forEach(q=>{a+=(q[0]-mx_)*(q[1]-my);b+=(q[0]-mx_)**2});return b?a/b:NaN}
+
+// ===== Phần C: kiểm định tỉ lệ =====
+const w_pH0=w_pbs(100,.5);
+const w_tailP=(k0)=>{let s=0;for(let k=k0;k<=100;k++)s+=w_pH0[k];return s};
+const w_nrmSf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?p:1-p};
+
+// mô phỏng 50.000 thí nghiệm dưới H0 (minh họa): tích lũy số lần K>=62
+const w_mcc=(()=>{const r=mkRng(20261011),cum=new Int32Array(50001),cdf=[];let s=0;w_pH0.forEach(v=>{s+=v;cdf.push(s)});let c=0;for(let i=1;i<=50000;i++){const u=r();let k=0;while(k<100&&cdf[k]<u)k++;if(k>=62)c++;cum[i]=c}return cum})();
+
+// ===== Phần D: gán lại nhóm, Gilbert, tổng hợp =====
+const w_hyp=(N,Dd,n,k)=>Math.exp(w_lc(Dd,k)+w_lc(N-Dd,n-k)-w_lc(N,n));
+const w_DUR=[1,2,3,4,5,7,8]; // cảm biến đạt (đánh số 1..12)
+
+
+// ============================================================
+const sc=[
+{t:'Câu hỏi của buổi',s:["Chào mừng các bạn đến với Tuần mười, và ta bắt đầu bằng một tình huống rất đời thường.","Một nhóm kỹ thuật lấy ngẫu nhiên một trăm linh kiện và thấy sáu mươi hai linh kiện đạt chuẩn tiết kiệm điện.","Họ có hai câu hỏi.","Câu một: tỉ lệ đạt của cả lô khoảng bao nhiêu, và con số không phẩy sáu hai có thể sai đến đâu, khi nhóm chỉ có một mẫu và không muốn dựa vào công thức?","Câu hai: nếu tỉ lệ đạt thật chỉ là năm mươi phần trăm như mức chuẩn cũ, thì thấy sáu mươi hai trên một trăm có phải chuyện hiếm không?","Câu một dẫn đến bootstrap, câu hai dẫn đến kiểm định giả thuyết.","Cả hai đều dựng một phân phối cho thống kê, nhưng dựng từ hai nơi khác nhau, và đó là sợi chỉ xuyên suốt cả tuần này."],
+ f:(t,A)=>{hd('62 trên 100 linh kiện đạt');const x0=150,y0=160;
+  for(let i=0;i<100;i++){const x=x0+(i%10)*32,y=y0+Math.floor(i/10)*32,p=P(t,A,1,.5,i*.012);const ok=i<62;w_tok(x,y,11,ok?1:0,col.g,p)}
+  T('62 đạt · 38 không',300,500,22,col.dim,'center',P(t,A,1,1,1.2));
+  const c1=P(t,A,3,1.2),c2=P(t,A,4,1.2);
+  RR(600,150,580,150,12,col.b,.10*c1);ink(rct(600,150,580,150),c1,col.b,3.5);T('p ≈ ?  sai đến đâu?',890,205,34,col.fg,'center',c1);T('chỉ có MỘT mẫu',890,255,22,col.dim,'center',c1);
+  RR(600,340,580,150,12,col.o,.10*c2);ink(rct(600,340,580,150),c2,col.o,3.5);T('nếu p = 0,5: 62/100 hiếm?',890,395,32,col.fg,'center',c2);T('so với mức chuẩn cũ',890,445,22,col.dim,'center',c2);
+  const b=P(t,A,5,1.2);T('bootstrap',1000,125,26,col.b,'center',b);T('kiểm định',1000,515,26,col.o,'center',b);
+ }},
+{t:'Bạn sẽ làm được gì',s:["Sau buổi này, bạn sẽ làm được sáu việc.","Thứ nhất, dùng bootstrap, tức lấy mẫu lại có hoàn lại, để ước lượng sai số chuẩn và lập khoảng tin cậy theo phân vị.","Thứ hai, giải thích vì sao bootstrap phải lấy có hoàn lại, và bootstrap không sửa được những gì.","Thứ ba, thực hiện đủ sáu bước của một kiểm định, từ đơn vị và dữ liệu đến giả thuyết, thống kê, phân phối dưới giả thuyết không, giá trị p và kết luận.","Thứ tư, tính giá trị p chính xác bằng phân phối nhị thức và siêu bội, rồi so với xấp xỉ chuẩn và mô phỏng.","Thứ năm, lập kiểm định ngẫu nhiên hóa, tức gán lại nhóm, cho thí nghiệm hai nhóm, đúng với cơ chế gán của thiết kế.","Thứ sáu, diễn giải đúng giá trị p và nêu giới hạn khi dữ liệu chỉ là quan sát."],
+ f:(t,A)=>{hd('Sáu việc làm được');const L=['lấy mẫu lại','SE · khoảng tin cậy','sáu bước','p chính xác','gán lại nhóm','diễn giải p'],S=[1,2,3,3,4,5];
+  L.forEach((n,i)=>{const cx=240+(i%3)*400,cy=210+Math.floor(i/3)*190,p=P(t,A,[1,2,3,4,5,6][i],1.2);if(p>0){ink(rct(cx-170,cy-70,340,140),p,[col.b,col.o,col.g][i%3],3.5);RR(cx-170,cy-70,340,140,0,[col.b,col.o,col.g][i%3],.08*p);ink(cir(cx-120,cy,28,24),p,col.y,3);T(String(i+1),cx-120,cy,30,col.y,'center',p);T(n,cx+30,cy,26,col.fg,'center',cl(p*1.5-.3))}});
+ }},
+{t:'Nhớ lại từ các buổi trước',s:["Trước khi vào bài, ta nhắc lại năm công cụ sẽ dùng liên tục trong tuần này.","Công cụ thứ nhất là phân phối nhị thức từ Tuần sáu: xác suất K bằng k bằng tổ hợp n chập k nhân p mũ k nhân một trừ p mũ n trừ k, kỳ vọng n nhân p, độ lệch chuẩn căn của n p một trừ p.","Công cụ thứ hai là phân phối siêu bội: rút không hoàn lại n phần tử từ N phần tử có D phần tử thành công.","Công cụ thứ ba là tổ hợp: số cách chọn k phần tử từ n phần tử, chẳng hạn tổ hợp mười hai chập sáu bằng chín trăm hai mươi bốn.","Công cụ thứ tư, từ Tuần chín: sai số chuẩn của tỉ lệ bằng căn của p một trừ p chia n, và khoảng chín mươi lăm phần trăm có dạng ước lượng cộng trừ một phẩy chín sáu sai số chuẩn.","Công cụ thứ năm, từ Tuần hai: phân vị mức hai phẩy năm phần trăm là giá trị mà hai phẩy năm phần trăm dữ liệu nhỏ hơn nó."],
+ f:(t,A)=>{hd('Năm công cụ cần nhớ');
+  fmc(340,190,560,120,col.b,'C(n,k) pᵏ (1−p)ⁿ⁻ᵏ','nhị thức: E = np, SD = √(np(1−p))',P(t,A,1,1.4),34);
+  fmc(920,190,480,120,col.o,'C(D,k)·C(N−D,n−k) / C(N,n)','siêu bội: rút không hoàn lại',P(t,A,2,1.4),26);
+  fmc(250,340,320,110,col.g,'C(12,6) = 924','tổ hợp',P(t,A,3,1.4),34);
+  fmc(640,340,380,110,col.y,'SE = √(p(1−p)/n)','Tuần 9: ước lượng ± 1,96 SE',P(t,A,4,1.4),30);
+  fmc(1010,340,340,110,col.p,'phân vị 2,5%','Tuần 2',P(t,A,5,1.4),32);
+ }},
+{t:'Ký hiệu: hai thế giới',s:["Có một quy ước ký hiệu giúp ta khỏi nhầm lẫn suốt tuần này, nên hãy dừng lại một chút.","Thứ nhất, p mũ bằng không phẩy sáu hai là tỉ lệ đã quan sát, còn p không bằng không phẩy năm là tỉ lệ được giả định trong giả thuyết không.","Bootstrap dùng p mũ; kiểm định dùng p không.","Thứ hai, mọi thứ có dấu sao, như T sao, thuộc về thế giới lấy mẫu lại, nơi mẫu gốc đã cố định và chỉ có việc rút lại là ngẫu nhiên.","Đừng nhầm sai số chuẩn sao, tính từ mẫu đã thấy, với sai số chuẩn thật của tổng thể.","Các ký hiệu còn lại: T là thống kê, t obs là giá trị quan sát, B là số lần lấy mẫu lại, H không và H A là hai giả thuyết, và an-pha là mức ý nghĩa chọn trước."],
+ f:(t,A)=>{hd('Hai tỉ lệ, hai thế giới');const a=P(t,A,1,1.2);
+  RR(120,150,480,150,12,col.b,.10*a);ink(rct(120,150,480,150),a,col.b,3.5);T('p̂ = 0,62',360,205,46,col.b,'center',a);T('đã QUAN SÁT → bootstrap',360,265,22,col.dim,'center',cl(P(t,A,2,1)));
+  RR(680,150,480,150,12,col.o,.10*a);ink(rct(680,150,480,150),a,col.o,3.5);T('p₀ = 0,50',920,205,46,col.o,'center',a);T('GIẢ ĐỊNH → kiểm định',920,265,22,col.dim,'center',cl(P(t,A,2,1)));
+  const s=P(t,A,3,1.4);if(s>0){ink(cir(260,430,100,40),s,col.g,3.5);RR(160,330,200,200,100,col.g,.08*s);T('T*',260,415,44,col.g,'center',s);T('mẫu gốc cố định',260,465,17,col.dim,'center',s);T('rút lại = ngẫu nhiên',260,490,16,col.dim,'center',s)}
+  const c=P(t,A,5,1.4);['T · t_obs','B','H₀ · H_A','α'].forEach((x,i)=>{const px=520+i*170;if(c>0){ink(rct(px-70,410,140,70),cl(c*1.3-i*.2),col.y,3);T(x,px,445,26,col.fg,'center',cl(c*1.5-i*.2))}});
+ }},
+{t:'Vấn đề: chỉ có một mẫu',s:["Ở Tuần chín, ta hiểu sai số chuẩn bằng cách tưởng tượng lấy hàng nghìn mẫu mới từ tổng thể.","Với trung bình và tỉ lệ, phân phối của thống kê qua các mẫu đã có công thức sẵn.","Nhưng với trung vị, phân vị, hệ số tương quan hay hệ số hồi quy, phân phối mẫu rất khó tính bằng công thức.","Và trong thực tế, ta chỉ có một mẫu, không thể đi lấy thêm hàng nghìn mẫu khác.","Vậy ta cần một cách giả lập việc lấy mẫu lặp lại mà chỉ dùng mẫu đang có.","Đó chính là ý tưởng của bootstrap."],
+ f:(t,A)=>{hd('Muốn nhiều mẫu, chỉ có một');const a=P(t,A,0,1.4);ink(cir(250,330,130,60),a,col.dim,3.5);T('tổng thể',250,330,28,col.dim,'center',a);
+  const r=mkRng(3);for(let i=0;i<40;i++){const u=r()*6.28,d=Math.sqrt(r())*105;D(250+d*Math.cos(u),330+d*Math.sin(u),4*a,col.dim,.6)}
+  [0,1,2].forEach(i=>{const q=P(t,A,1,1,i*.35),y=190+i*140;if(q>0){ar(390,330,600,y,col.b,2.5,q*.9,.6);ink(cir(680,y,50,30),q,col.b,3);T('mẫu '+(i+1),680,y,20,col.b,'center',q);T('T₁ , T₂ , …',860,y,24,col.b,'center',q*.8)}});
+  const d=P(t,A,2,1.2);['trung vị','phân vị','tương quan','hệ số góc'].forEach((x,i)=>{if(d>0){T(x,1010,150+i*40,22,col.o,'left',cl(d*1.4-i*.2))}});if(d>0)T('khó có công thức',1010,330,26,col.r,'left',d);
+  const e=P(t,A,3,1.2);if(e>0){ink(cir(680,190,62,30),e,col.y,5);T('thực tế: chỉ 1 mẫu',900,525,28,col.y,'center',e);ar(760,500,700,255,col.y,3,e)}
+ }},
+{t:'Ý tưởng bootstrap',s:["Mẫu đã có là hình ảnh thu nhỏ tốt nhất của tổng thể mà ta biết.","Bootstrap coi mẫu như một tổng thể thay thế, rồi lặp lại việc lấy mẫu từ chính nó.","Với mẫu x một đến x n và thống kê T, bước một: coi mỗi vị trí trong mẫu có khả năng được chọn như nhau, một phần n.","Bước hai: rút n lần có hoàn lại từ các vị trí ấy, ta được một mẫu bootstrap cỡ n.","Bước ba: tính lại thống kê trên mẫu bootstrap, gọi là T sao.","Bước bốn: lặp B lần, các giá trị T sao một đến T sao B tạo thành phân phối bootstrap.","Lưu ý quan trọng: mẫu bootstrap không phải mẫu mới từ tổng thể, nó chỉ sắp xếp lại thông tin trong n quan sát đã có."],
+ f:(t,A)=>{hd('Mẫu → tổng thể thay thế');const V=[1,1,0,1,0,0,1,0],r=mkRng(11),R=[0,1,2,3].map(()=>V.map(()=>Math.floor(r()*8)));
+  const a=P(t,A,1,1);ink(rct(110,140,520,80),a,col.b,3.5);RR(110,140,520,80,0,col.b,.08*a);V.forEach((v,i)=>w_tok(150+i*62,180,22,v,col.b,P(t,A,2,.8,i*.1),i+1));T('mẫu gốc',370,250,20,col.b,'center',a);
+  R.forEach((rw,k)=>{const q=P(t,A,3,1,k*.4);rw.forEach((ix,i)=>w_tok(150+i*62,330+k*58,17,V[ix],col.o,q,ix+1));const s=rw.reduce((u,ix)=>u+V[ix],0);if(P(t,A,4,1,k*.3)>0)T('T* = '+fmt(s/8,2),700,330+k*58,24,col.g,'left',P(t,A,4,1,k*.3))});
+  const h=P(t,A,5,2);if(h>0){const c=[1,3,6,9,7,4,2];w_bars(c,900,36,520,28,col.g,h);ink([[890,520],[1160,520]],h,col.axis,2.5);T('T*',1030,545,18,col.dim,'center',h)}
+  if(P(t,A,6,1)>0)T('không phải mẫu mới',380,95,0.1,col.r,'center',0);const w=P(t,A,6,1.2);if(w>0)T('chỉ sắp xếp lại n quan sát',700,150,24,col.r,'left',w);
+ }},
+{t:'Quy trình lấy mẫu lại',s:["Hình quy trình có ba ô nối với nhau, và ta đọc từ trái sang phải.","Ô thứ nhất: mẫu gốc cố định, gồm n quan sát; thứ này không đổi trong suốt quá trình.","Ô thứ hai: rút n vị trí có hoàn lại, tạo ra một mẫu bootstrap.","Ô thứ ba: tính thống kê T sao trên mẫu bootstrap đó, rồi quay lại ô thứ hai và lặp B lần.","Trong vòng lặp, chỉ bước giữa, tức bước rút lại, là thay đổi; mẫu gốc và cỡ n luôn giữ nguyên.","Mỗi vòng cho đúng một giá trị T sao, và B vòng cho ta B giá trị."],
+ f:(t,A)=>{hd('Hình 10.1: ba bước, lặp B lần');const X0=[250,640,1030],L=['Mẫu gốc cố định','Rút n vị trí','Tính T*'],L2=['n quan sát','có hoàn lại','lặp B lần'],C=[col.b,col.o,col.g];
+  X0.forEach((x,i)=>{const p=P(t,A,i+1,1.2);if(p>0){ink(rct(x-160,200,320,150),p,C[i],3.5);RR(x-160,200,320,150,0,C[i],.10*p);T(L[i],x,255,30,col.fg,'center',cl(p*1.5-.3));T(L2[i],x,305,22,C[i],'center',cl(p*1.5-.4))}});
+  ar(412,275,478,275,col.dim,3.5,P(t,A,2,.8));ar(802,275,868,275,col.dim,3.5,P(t,A,3,.8));
+  const l=P(t,A,3,1.6,.6);ink([[1030,360],[1030,430],[640,430],[640,360]],l,col.y,4);if(l>.9)ink([[628,376],[640,358],[652,376]],1,col.y,4);T('lặp B lần',835,460,24,col.y,'center',l);
+  const e=P(t,A,4,1.2);if(e>0){ink(rct(470,190,340,170),e,col.y,5);T('chỉ bước này thay đổi',640,150,26,col.y,'center',e)}
+  const r=P(t,A,5,1.2);if(r>0)T('mỗi vòng → một T*',640,520,28,col.g,'center',r)
+ }},
+{t:'Vì sao phải lấy có hoàn lại',s:["Một câu hỏi tự nhiên: vì sao bootstrap phải rút có hoàn lại?","Giả sử ta rút không hoàn lại đủ n vị trí từ mẫu có n vị trí; khi đó ta chỉ được đúng mẫu cũ với thứ tự khác.","Trung bình, tỉ lệ và trung vị đều không phụ thuộc thứ tự, nên T sao luôn bằng T: phân phối bootstrap chỉ có một giá trị và sai số chuẩn bằng không.","Rút có hoàn lại thì một quan sát có thể xuất hiện nhiều lần, quan sát khác có thể vắng mặt.","Xác suất một quan sát cụ thể vắng mặt trong một mẫu bootstrap là một trừ một phần n, mũ n, gần bằng e mũ âm một, khoảng không phẩy ba bảy, khi n lớn.","Nhờ vậy mỗi mẫu bootstrap khác nhau và T sao dao động, đúng như ta cần."],
+ f:(t,A)=>{hd('Có hoàn lại: một số lặp, một số vắng');const V=[1,0,0,1,0],r=mkRng(8);
+  const a=P(t,A,1,1.2);T('không hoàn lại',330,150,28,col.r,'center',a);[0,1].forEach(k=>V.forEach((v,i)=>{const o=[2,4,0,1,3][i];w_tok(150+i*62,215+k*70,22,k?V[o]:v,col.dim,a,k?o+1:i+1)}));if(a>0){T('luôn T* = T = 0,4',330,380,26,col.r,'center',P(t,A,2,1));T('SE = 0',330,425,30,col.r,'center',P(t,A,2,1,.5))}
+  const b=P(t,A,3,1.2);T('có hoàn lại',930,150,28,col.g,'center',b);const R=[[1,1,3,4,5],[2,2,3,3,5],[5,1,5,4,4]];R.forEach((rw,k)=>rw.forEach((ix,i)=>w_tok(780+i*62,215+k*70,22,V[ix-1],col.g,P(t,A,3,1,k*.3+i*.05),ix)));
+  const c=P(t,A,4,1.4);if(c>0){T('(1 − 1/n)ⁿ → e⁻¹ ≈ 0,37',930,455,30,col.y,'center',c);ink(cir(780+2*62,215+0*70,32,20),c,col.y,3.5)}
+ }},
+{t:'Bootstrap bằng tay: năm chim cánh cụt',s:["Ta thử bootstrap bằng tay với một mẫu rất nhỏ gồm năm chim cánh cụt.","Đặt X bằng một nếu chim mang vòng nhận dạng màu xanh, bằng không nếu không; giá trị theo vị trí một đến năm là một, không, không, một, không.","Câu một: tỉ lệ mẫu p mũ bằng hai phần năm, tức không phẩy bốn.","Câu hai: rút lại các vị trí một, một, ba, bốn, năm, ta được các giá trị một, một, không, một, không, nên p mũ sao bằng ba phần năm, tức không phẩy sáu.","Rút lại các vị trí hai, hai, ba, ba, năm, ta được toàn số không, nên p mũ sao bằng không.","Câu ba: hai mẫu này có phải được lấy mới từ tổng thể không? Không, cả hai chỉ được tạo từ năm quan sát ban đầu.","Mẫu thứ hai cho p mũ sao bằng không chỉ vì nó rút lặp các con không có vòng."],
+ f:(t,A)=>{hd('Mẫu gốc (1, 0, 0, 1, 0)');const V=[1,0,0,1,0];V.forEach((v,i)=>w_tok(250+i*90,160,34,v,col.b,P(t,A,1,.8,i*.15),i+1));
+  const a=P(t,A,2,1);T('p̂ = 2/5 = 0,4',900,160,34,col.b,'left',a);
+  [[1,1,3,4,5],[2,2,3,3,5]].forEach((rw,k)=>{const y=300+k*130,q=P(t,A,3+k,1.2);rw.forEach((ix,i)=>{w_tok(250+i*90,y,30,V[ix-1],col.o,q,ix);if(q>0.5)ar(250+i*90,y-36,250+(ix-1)*90,200,col.dim,1.8,P(t,A,3+k,1,.5),.35)});const val=rw.map(ix=>V[ix-1]),m=val.reduce((u,v)=>u+v,0)/5;T('p̂* = '+val.reduce((u,v)=>u+v,0)+'/5 = '+fmt(m,1),900,y,32,col.o,'left',P(t,A,3+k,1,.8))});
+  const c=P(t,A,5,1.2);if(c>0)T('không phải mẫu mới',640,520,28,col.r,'center',c)
+ }},
+{t:'Phân phối bootstrap của một tỉ lệ',s:["Với dữ liệu không một, ta không cần mô phỏng mà vẫn biết phân phối bootstrap.","Mẫu gốc có tỉ lệ p mũ; mỗi lần rút có hoàn lại chọn một vị trí ngẫu nhiên, nên ra giá trị một với xác suất đúng bằng p mũ.","Vậy mỗi lần rút là một biến Bernoulli với tham số p mũ, và K sao, tổng của n lần rút độc lập, có phân phối nhị thức n và p mũ.","Tỉ lệ bootstrap p mũ sao bằng K sao chia n có kỳ vọng p mũ, phương sai p mũ nhân một trừ p mũ chia n.","Sai số chuẩn bootstrap vì thế bằng căn của p mũ nhân một trừ p mũ chia n.","Đọc thành lời: phân phối bootstrap có tâm ở tỉ lệ đã quan sát, và độ rộng giống công thức của Tuần chín khi thay p bằng p mũ.","Đây là phân phối có điều kiện trên mẫu, không phải phân phối thật của tổng thể."],
+ f:(t,A)=>{hd('Công thức: bootstrap của tỉ lệ');
+  fmc(640,175,1000,100,col.b,'K* | x ~ Binomial(n, p̂)','mỗi lần rút: Bernoulli(p̂)',P(t,A,2,1.4),44);
+  fmc(640,310,1000,100,col.o,'E*(p̂*) = p̂        Var*(p̂*) = p̂(1 − p̂)/n','p̂* = K*/n',P(t,A,3,1.4),36);
+  fmc(640,445,1000,100,col.g,'SE*(p̂*) = √( p̂(1 − p̂) / n )','tâm ở tỉ lệ ĐÃ QUAN SÁT',P(t,A,4,1.4),44);
+ }},
+{t:'Bốn cảm biến nhiệt',s:["Một bài luyện tập cơ bản: bốn cảm biến nhiệt đo theo cùng quy trình.","Đặt X bằng một nếu cảm biến sai lệch không quá không phẩy năm độ C so với nhiệt kế tham chiếu; mẫu quan sát là một, một, không, không.","Tỉ lệ mẫu p mũ bằng hai phần bốn, tức không phẩy năm, nên K sao có phân phối nhị thức với n bằng bốn và p bằng không phẩy năm.","Mỗi trong hai mũ bốn bằng mười sáu dãy rút có xác suất một phần mười sáu.","Xác suất K sao bằng không là một phần mười sáu, tức không phẩy không sáu hai lăm; xác suất K sao lớn hơn hoặc bằng ba là bốn cộng một chia mười sáu, bằng năm phần mười sáu, tức không phẩy ba một hai lăm.","Sai số chuẩn bootstrap bằng căn của không phẩy năm nhân không phẩy năm chia bốn, bằng không phẩy hai lăm.","Mọi xác suất ở đây tính theo cơ chế lấy mẫu lại, với mẫu cố định; chúng không phải xác suất về cả lô cảm biến."],
+ f:(t,A)=>{hd('Bin(4; 0,5): K* = số giá trị 1');[1,1,0,0].forEach((v,i)=>w_tok(180+i*80,150,28,v,col.b,P(t,A,1,.8,i*.15)));
+  const pm=w_pbs(4,.5),by=500,bw=110,x0=420;w_bars(pm,x0,bw,by,900,col.b,P(t,A,2,1.4),i=>i>=3?col.o:(i==0?col.r:null),6);ink([[x0-10,by],[x0+bw*5+10,by]],P(t,A,2,1),col.axis,2.5);
+  pm.forEach((v,i)=>{const p=P(t,A,2,1,.5+i*.1);T(String(i),x0+bw*(i+.5),by+28,22,col.dim,'center',p);T(w_C(4,i)+'/16',x0+bw*(i+.5),by-v*900-18,22,col.fg,'center',p)});
+  const a=P(t,A,4,1.2);T('P*(K*=0) = 1/16 = 0,0625',920,200,24,col.r,'left',a);T('P*(K*≥3) = 5/16 = 0,3125',920,250,24,col.o,'left',P(t,A,4,1,.8));
+  T('SE* = 0,25',920,330,30,col.g,'left',P(t,A,5,1.2));T('chỉ về cơ chế rút lại',920,380,20,col.dim,'left',P(t,A,6,1));
+ }},
+{t:'Kiểm tra 1: vì sao có hoàn lại',d:4,qz:{q:'Bootstrap lấy mẫu lại từ một mẫu gồm n quan sát. Nếu rút KHÔNG hoàn lại đủ n vị trí thì điều gì xảy ra với tỉ lệ bootstrap p̂*?',o:['Phân phối bootstrap rộng hơn, SE lớn hơn','Mọi p̂* đều bằng p̂, nên SE bootstrap bằng 0','p̂* có tâm lệch khỏi p̂','Không có gì đổi vì thứ tự không quan trọng'],a:1,e:'Rút không hoàn lại đủ n vị trí chỉ cho lại đúng mẫu cũ với thứ tự khác. Tỉ lệ không phụ thuộc thứ tự nên p̂* luôn bằng p̂, phân phối bootstrap chỉ có một giá trị và SE bằng 0. Rút có hoàn lại mới làm một quan sát lặp, một quan sát vắng, nhờ đó p̂* dao động.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Dữ liệu của cả buổi: 100 linh kiện',s:["Cả buổi hôm nay dùng chung một bộ dữ liệu, nên hãy nắm thật chắc nó.","Một nhóm kỹ thuật lấy ngẫu nhiên một trăm linh kiện khác nhau từ một lô đủ lớn, và giả sử các phép đo độc lập.","Linh kiện đạt nếu tiêu thụ không quá hai phẩy không Wh trong một chu trình chuẩn.","Đặt X i bằng một nếu linh kiện thứ i đạt, bằng không nếu không.","Quan sát: sáu mươi hai đạt, ba mươi tám không đạt, nên p mũ bằng không phẩy sáu hai.","Tham số p là tỉ lệ đạt trong tổng thể linh kiện mục tiêu, và đơn vị ở đây là một linh kiện.","Đây là số liệu giả định của slide."],
+ f:(t,A)=>{hd('Dữ liệu: 62 đạt, 38 không đạt');for(let i=0;i<100;i++){const x=200+(i%20)*34,y=170+Math.floor(i/20)*34;w_tok(x,y,12,i<62?1:0,col.g,P(t,A,3,.5,i*.01))}
+  const a=P(t,A,4,1.2);T('p̂ = 62/100 = 0,62',640,400,40,col.y,'center',a);const b=P(t,A,5,1.2);T('p = tỉ lệ đạt của TỔNG THỂ (chưa biết)',640,460,26,col.o,'center',b);T('đơn vị = một linh kiện',640,510,22,col.dim,'center',P(t,A,5,1,.8));
+  const c=P(t,A,2,1.2);if(c>0)T('đạt: ≤ 2,0 Wh / chu trình',640,120,24,col.g,'center',c)
+ }},
+{t:'Sai số chuẩn bootstrap',s:["Giả sử ta đã có B giá trị T sao một đến T sao B, với trung bình T sao ngang.","Sai số chuẩn bootstrap là độ lệch chuẩn của chính các giá trị ấy.","Công thức: căn của một phần B trừ một, nhân tổng bình phương của T sao b trừ T sao ngang.","Đọc thành lời: tính độ lệch chuẩn của B con số T sao, đúng như tính độ lệch chuẩn của một cột dữ liệu.","Đừng nhầm với độ lệch chuẩn của một trăm quan sát không một ban đầu.","Với tỉ lệ, công thức ở mục một cho sai số chuẩn bằng căn của không phẩy sáu hai nhân không phẩy ba tám chia một trăm, khoảng không phẩy không bốn tám năm bốn.","Mô phỏng chỉ để kiểm tra công thức, và để dùng cho những thống kê không có công thức."],
+ f:(t,A)=>{hd('Công thức: SE bootstrap');fmc(640,170,1040,130,col.b,'SE_boot(T) = √( 1/(B−1) · Σ (T*ᵦ − T̄*)² )','độ lệch chuẩn của B giá trị T*',P(t,A,2,1.4),40);
+  const a=P(t,A,4,1.2);if(a>0){T('≠ SD của 100 quan sát 0/1',640,290,26,col.r,'center',a)}
+  const b=P(t,A,5,1.4);fmc(640,400,1040,110,col.g,'√(0,62 × 0,38 / 100) ≈ 0,04854','công thức cho tỉ lệ (mục 1)',b,40);
+  const c=P(t,A,6,1.2);if(c>0)T('mô phỏng: để kiểm tra, và cho thống kê không có công thức',640,500,24,col.dim,'center',c)
+ }},
+{t:'Chạy bootstrap 20.000 lần',s:["Bây giờ ta chạy bootstrap với B bằng hai mươi nghìn lần.","Mỗi lần, ta rút một trăm linh kiện có hoàn lại từ sáu mươi hai số một và ba mươi tám số không, rồi tính tỉ lệ đạt trong mẫu bootstrap.","Hình dưới là histogram các tỉ lệ bootstrap; ở đây ta vẽ minh họa với bốn nghìn lần mô phỏng.","Tỉ lệ chỉ nhận các giá trị k trên một trăm, nên histogram có răng cưa.","Đường đứt đoạn là p mũ bằng không phẩy sáu hai, và phân phối có tâm đúng ở đó.","Sai số chuẩn mô phỏng khoảng không phẩy không bốn tám sáu, khớp công thức không phẩy không bốn tám năm bốn."],
+ f:(t,A)=>{hd('Hình 10.2: bootstrap, tâm ở 0,62');const c=w_boot.c,lo=40,hi=84,bw=22,x0=140,by=470,m=k=>x0+(k-lo+.5)*bw;ink([[x0,by],[x0+(hi-lo)*bw,by]],P(t,A,2,1),col.axis,2.5);
+  for(let k=lo;k<=hi;k+=4)T(fmt(k/100,2),m(k),by+28,16,col.dim,'center',P(t,A,2,1));
+  const p=P(t,A,2,3);const part=c.map(v=>v*sm(cl(p*1.1)));w_bars(c.slice(lo,hi+1),x0,bw,by,.9*1,col.b,P(t,A,2,2.5),null,2);
+  const d=P(t,A,4,1.2);dash(m(62),160,m(62),by,col.o,d);T('p̂ = 0,62',m(62),140,24,col.o,'center',d);
+  const e=P(t,A,5,1.2);if(e>0){T('SE ≈ 0,0486',950,230,32,col.g,'left',e);T('công thức: 0,04854',950,280,24,col.dim,'left',e)}
+  const a=P(t,A,1,1.2);if(a>0)T('B = 20.000 lần',950,170,28,col.y,'left',a)
+ }},
+{t:'Khoảng tin cậy theo phân vị',s:["Từ phân phối bootstrap, ta lập khoảng tin cậy theo phân vị.","Khoảng chín mươi lăm phần trăm lấy chín mươi lăm phần trăm phần giữa của phân phối bootstrap.","Công thức: khoảng bằng từ q sao không phẩy không hai lăm đến q sao không phẩy chín bảy lăm.","Nói cách khác, bỏ hai phẩy năm phần trăm giá trị T sao nhỏ nhất và hai phẩy năm phần trăm lớn nhất; hai giá trị ở chỗ cắt là hai đầu mút.","Với một trăm linh kiện, ta được khoảng từ không phẩy năm hai đến không phẩy bảy mốt, gần đối xứng quanh không phẩy sáu hai.","Sau khi tính, khoảng là cố định; mức chín mươi lăm phần trăm nói về quy trình, như ở Tuần chín.","Khoảng phân vị chỉ bao phủ đúng khoảng chín mươi lăm phần trăm khi phân phối bootstrap giống phân phối mẫu thật, nên với mẫu rất nhỏ nó có thể lệch."],
+ f:(t,A)=>{hd('Khoảng phân vị 95%');const c=w_boot.c,lo=40,hi=84,bw=22,x0=140,by=470,m=k=>x0+(k-lo+.5)*bw;
+  const q1=w_qk(c,.025),q2=w_qk(c,.975);w_bars(c.slice(lo,hi+1),x0,bw,by,.8,col.b,1,i=>(i+lo<q1||i+lo>q2)?col.r:col.g,2);ink([[x0,by],[x0+(hi-lo)*bw,by]],1,col.axis,2.5);
+  for(let k=lo;k<=hi;k+=4)T(fmt(k/100,2),m(k),by+28,16,col.dim,'center',1);
+  const a=P(t,A,3,1.2);if(a>0){T('2,5%',m(q1-3),by-110,26,col.r,'center',a);T('2,5%',m(q2+3),by-110,26,col.r,'center',a);ar(m(q1-3),by-90,m(q1-3),by-40,col.r,3,a);ar(m(q2+3),by-90,m(q2+3),by-40,col.r,3,a)}
+  fmc(820,130,620,76,col.y,'CI = [ q*₀,₀₂₅ ; q*₀,₉₇₅ ]','',P(t,A,2,1.4),34);
+  const b=P(t,A,4,1.4);if(b>0){ink([[m(52),by+60],[m(71),by+60]],b,col.g,5);T('[0,52 ; 0,71]',m(61.5),by+90,30,col.g,'center',b)}
+ }},
+{t:'Diễn giải khoảng bootstrap',s:["Làm sao đọc đúng khoảng không phẩy năm hai đến không phẩy bảy mốt?","Theo quy trình lấy mẫu và mô hình bootstrap đã giả định, đó là khoảng ước lượng cho tỉ lệ đạt p của tổng thể, mức tin cậy danh nghĩa chín mươi lăm phần trăm.","Ta không nói chín mươi lăm phần trăm linh kiện có giá trị từ không phẩy năm hai đến không phẩy bảy mốt, vì mỗi linh kiện chỉ là không hoặc một.","Ta cũng không mở rộng cho mọi lô nếu mẫu bị chọn lệch hoặc các phép đo phụ thuộc nhau.","Nói ngắn gọn: khoảng nói về tỉ lệ của cả tổng thể, không nói về từng linh kiện.","Và nó đáng tin chỉ chừng nào mẫu còn đại diện và các quan sát còn độc lập."],
+ f:(t,A)=>{hd('Đọc đúng, đọc sai');const a=P(t,A,1,1.4);if(a>0){chk(160,200,26,a);ink(rct(220,150,860,100),a,col.g,3.5);T('khoảng ước lượng cho p của TỔNG THỂ',650,200,30,col.fg,'center',a)}
+  const b=P(t,A,2,1.4);if(b>0){cross(160,340,24,b,col.r);ink(rct(220,290,860,100),b,col.r,3.5);T('"95% linh kiện có giá trị từ 0,52 đến 0,71"',650,340,28,col.fg,'center',b)}
+  const c=P(t,A,3,1.4);if(c>0){cross(160,480,24,c,col.r);ink(rct(220,430,860,100),c,col.r,3.5);T('"đúng cho mọi lô" (khi mẫu lệch / phụ thuộc)',650,480,28,col.fg,'center',c)}
+ }},
+{t:'B và n là hai thứ khác nhau',s:["Có một nhầm lẫn rất phổ biến giữa B và n, nên ta làm rõ ngay.","B là số lần lấy mẫu lại; tăng B chỉ làm kết quả mô phỏng ổn định hơn.","n là cỡ mẫu thật; chỉ tăng n, tức thu thêm dữ liệu, mới làm sai số chuẩn nhỏ đi.","Hãy đặt B bằng năm trăm rồi chạy lại: sai số chuẩn và hai đầu mút xê dịch ở chữ số thứ ba.","Đặt lại B bằng hai mươi nghìn: chúng ổn định, nhưng độ rộng khoảng vẫn quanh không phẩy mười chín.","Độ rộng ấy do n bằng một trăm quyết định; muốn khoảng hẹp hơn, ta phải thu thêm linh kiện chứ không phải chạy thêm vòng lặp."],
+ f:(t,A)=>{hd('B: ổn định · n: độ rộng');const by=470,x0=130;
+  const wid=(n)=>3.92*Math.sqrt(.62*.38/n);
+  const a=P(t,A,1,1.2);T('B ↑',270,150,36,col.b,'center',a);const r=mkRng(5);
+  [500,5000,20000].forEach((B,i)=>{const q=P(t,A,3+(i>0?1:0),1.2,i>1?.3:0);const jit=(i==0?.012:i==1?.004:.001);const cx=270,y=240+i*80;if(q>0){ink([[cx-140,y],[cx+140,y]],q,col.axis,2);const lo=cx-wid(100)/2*1100+(r()-.5)*jit*1100,hi=cx+wid(100)/2*1100+(r()-.5)*jit*1100;ink([[lo,y],[hi,y]],q,col.b,6);T('B = '+B.toLocaleString('vi-VN'),cx-150,y-20,18,col.dim,'left',q)}});
+  const b=P(t,A,2,1.2);T('n ↑',900,150,36,col.o,'center',b);
+  [100,400,1600].forEach((n,i)=>{const q=P(t,A,2,1.4,i*.5);const y=240+i*80,cx=900;if(q>0){ink([[cx-200,y],[cx+200,y]],q,col.axis,2);ink([[cx-wid(n)/2*1100,y],[cx+wid(n)/2*1100,y]],q,col.o,6);T('n = '+n,cx-210,y-20,18,col.dim,'left',q)}});
+  const c=P(t,A,5,1.2);if(c>0)T('muốn khoảng hẹp: tăng n, không phải B',640,520,28,col.y,'center',c)
+ }},
+{t:'Bootstrap hệ số góc hồi quy',s:["Bootstrap mạnh nhất ở những thống kê không có công thức sẵn, như hệ số góc hồi quy.","Một nhóm kỹ thuật đo bốn thiết bị khác nhau: thời gian vận hành x là một, hai, ba, bốn giờ; độ lệch nhiệt độ y là hai, ba, năm, bốn độ C.","Câu một: hệ số góc bình phương tối thiểu bằng tổng của x i trừ x ngang nhân y i trừ y ngang, chia tổng bình phương của x i trừ x ngang.","Với x ngang bằng hai phẩy năm và y ngang bằng ba phẩy năm, tử số bằng bốn và mẫu số bằng năm, nên hệ số góc bằng không phẩy tám độ C mỗi giờ.","Câu hai: lấy mẫu lại cả cặp x y theo các vị trí một, một, ba, bốn, ta được các cặp một hai, một hai, ba năm, bốn bốn.","Tính lại: x ngang sao bằng hai phẩy hai lăm, y ngang sao bằng ba phẩy hai lăm, tử số năm phẩy bảy lăm, mẫu số sáu phẩy bảy lăm.","Hệ số góc bootstrap bằng hai mươi ba phần hai mươi bảy, khoảng không phẩy tám năm hai."],
+ f:(t,A)=>{hd('Hệ số góc: gốc và mẫu lại');const X0=130,Y0=480,sx=100,sy=62,mX=(x,o)=>o+x*sx,mY=y=>Y0-y*sy;
+  const panel=(o,pts,mean,sl,c,p,ls)=>{ink([[o,Y0],[o+5*sx,Y0]],p,col.axis,2.5);ink([[o,Y0],[o,Y0-6*sy]],p,col.axis,2.5);pts.forEach(([x,y],i)=>{const k=pts.slice(0,i).filter(q=>q[0]==x&&q[1]==y).length;D(mX(x,o),mY(y),11*P(t,A,1,.6,i*.15)+k*0,c,.95);if(k)ink(cir(mX(x,o),mY(y),17+k*6,24),P(t,A,4,.6),col.y,3)});
+   const q=P(t,A,ls,1.4);ink([[mX(.5,o),mY(mean[1]+sl*(.5-mean[0]))],[mX(4.7,o),mY(mean[1]+sl*(4.7-mean[0]))]],q,c,4)};
+  panel(X0,w_xy,[2.5,3.5],.8,col.b,1,3);
+  panel(X0+600,[[1,2],[1,2],[3,5],[4,4]],[2.25,3.25],23/27,col.o,1,6);
+  T('b₁ = 4/5 = 0,8',X0+250,150,32,col.b,'center',P(t,A,3,1));const b=P(t,A,6,1.2);T('b₁* = 23/27 ≈ 0,852',X0+850,150,32,col.o,'center',b);
+  const c=P(t,A,2,1.2);if(c>0)T('Σ(x−x̄)(y−ȳ) / Σ(x−x̄)²',X0+250,200,22,col.dim,'center',c);const d=P(t,A,5,1.2);if(d>0)T('5,75 / 6,75',X0+850,200,22,col.dim,'center',d)
+ }},
+{t:'Vì sao phải rút cả cặp',s:["Có một chi tiết dễ sai khi bootstrap hệ số góc: ta phải rút cả cặp x y, không rút riêng từng cột.","Hệ số góc đo quan hệ giữa x và y của cùng một thiết bị.","Nếu rút cột x và cột y riêng, ta ghép nhầm x của thiết bị này với y của thiết bị khác, và làm mất chính quan hệ cần đo.","Có một lưu ý khác: với chỉ bốn thiết bị, có mẫu bootstrap rút cùng một giá trị x cả bốn lần, chẳng hạn các vị trí hai, hai, hai, hai.","Khi đó mẫu số bằng không và hệ số góc không xác định.","Vì vậy kết quả bootstrap với mẫu nhỏ như thế này không đáng tin."],
+ f:(t,A)=>{hd('Rút cả cặp, không rút riêng cột');const a=P(t,A,1,1.2);
+  T('đúng: rút cặp',320,140,28,col.g,'center',a);w_xy.forEach(([x,y],i)=>{const cx=130+i*100;if(a>0){ink(rct(cx-40,190,80,110),a,col.g,3);T('x='+x,cx,220,22,col.b,'center',a);T('y='+y,cx,265,22,col.o,'center',a)}});
+  const b=P(t,A,2,1.4);T('sai: rút riêng',950,140,28,col.r,'center',b);if(b>0){[1,1,3,4].forEach((x,i)=>{const cx=770+i*100;T('x='+x,cx,215,22,col.b,'center',b);T('y='+[5,4,2,3][i],cx,265,22,col.o,'center',b);ink([[cx,230],[cx,252]],b,col.r,3)});ink(rct(730,190,380,110),b,col.r,3);T('ghép nhầm thiết bị',920,330,22,col.r,'center',b)}
+  const c=P(t,A,3,1.2);if(c>0){T('vị trí (2, 2, 2, 2)',320,410,26,col.y,'center',c);ink([[180,500],[460,500]],c,col.axis,2.5);D(320,470,14*c,col.b,.9);T('×4',360,470,26,col.b,'left',c)}
+  const d=P(t,A,4,1.2);if(d>0){T('Σ(x − x̄)² = 0  →  b₁ không xác định',900,450,26,col.r,'center',d)}
+ }},
+{t:'Bootstrap không sửa được gì',s:["Bootstrap rất hữu ích, nhưng ta cần biết rõ nó không sửa được điều gì.","Thứ nhất, mẫu bị chọn lệch: bootstrap không thể tạo ra nhóm chưa từng được quan sát.","Thứ hai, dữ liệu phụ thuộc, theo thiết bị, theo cụm hay theo thời gian: rút từng dòng độc lập phá vỡ cấu trúc phụ thuộc, nên sai số chuẩn bị đánh giá thấp, và ta phải rút theo cụm hoặc theo khối.","Thứ ba, mẫu rất nhỏ: phân phối thực nghiệm quá nghèo nên khoảng phân vị có thể sai nặng.","Thứ tư, mẫu toàn một giá trị: mọi mẫu bootstrap giống hệt nhau và sai số chuẩn bằng không dù tổng thể có thể rất đa dạng.","Tăng B chỉ giảm sai số do mô phỏng hữu hạn, không chạm tới bốn vấn đề trên."],
+ f:(t,A)=>{hd('Bốn thứ bootstrap không sửa');const L=[['mẫu chọn lệch','không tạo ra nhóm chưa thấy'],['dữ liệu phụ thuộc','SE bị đánh giá thấp'],['mẫu rất nhỏ','phân phối quá nghèo'],['toàn một giá trị','SE = 0']],C=[col.r,col.o,col.y,col.p];
+  L.forEach(([a,b],i)=>{const cx=330+(i%2)*540,cy=190+Math.floor(i/2)*170,p=P(t,A,i+1,1.4);if(p>0){ink(rct(cx-230,cy-65,460,130),p,C[i],3.5);RR(cx-230,cy-65,460,130,0,C[i],.08*p);T(a,cx,cy-20,32,col.fg,'center',cl(p*1.5-.3));T(b,cx,cy+25,22,C[i],'center',cl(p*1.5-.5));cross(cx+190,cy-35,12,cl(p*1.3-.3),C[i])}});
+  const e=P(t,A,5,1.2);if(e>0)T('tăng B không chữa được cả bốn',640,500,30,col.y,'center',e)
+ }},
+{t:'Kiểm tra 2: hệ số góc bootstrap',d:4,qz:{q:'Khi bootstrap hệ số góc của 4 thiết bị (x, y), ta nên rút lại như thế nào?',o:['Rút x có hoàn lại, rút y có hoàn lại, mỗi cột riêng','Rút cặp (x, y) không hoàn lại','Rút cả cặp (x, y) có hoàn lại, theo cùng các vị trí','Chỉ rút y, giữ x cố định rồi tính lại'],a:2,e:'Hệ số góc đo quan hệ giữa x và y của cùng một thiết bị, nên phải rút cả cặp theo cùng các vị trí, có hoàn lại. Rút riêng từng cột ghép x của thiết bị này với y của thiết bị khác và làm mất đúng quan hệ cần đo; rút không hoàn lại thì luôn ra lại mẫu cũ.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Một bộ dữ liệu, hai câu hỏi',s:["Bây giờ ta đặt hai câu hỏi lên cùng một bộ dữ liệu: sáu mươi hai trên một trăm linh kiện đạt.","Câu hỏi của bootstrap là: p khoảng bao nhiêu, và bất định đến đâu?","Mốc tham chiếu của nó là mẫu đã quan sát, p mũ bằng không phẩy sáu hai.","Câu hỏi của kiểm định là: nếu p bằng không phẩy năm thì sáu mươi hai trên một trăm có bất thường không?","Mốc tham chiếu của nó là mô hình giả định, p không bằng không phẩy năm.","Bootstrap dựng phân phối bằng lấy mẫu lại có hoàn lại từ mẫu, còn kiểm định dựng từ mô hình giả thuyết không hoặc từ các phép gán hợp lệ.","Kết quả của bootstrap là sai số chuẩn và khoảng tin cậy, còn kết quả của kiểm định là giá trị p."],
+ f:(t,A)=>{hd('Bootstrap hay kiểm định?');const cx=[330,950],C=[col.b,col.o],H=['bootstrap','kiểm định'];
+  cx.forEach((x,i)=>{ink(rct(x-270,130,540,370),P(t,A,1+i*2,1.2),C[i],3.5);RR(x-270,130,540,370,0,C[i],.07*P(t,A,1+i*2,1.2));T(H[i],x,170,34,C[i],'center',P(t,A,1+i*2,1))});
+  const rows=[['p ≈ ? bất định đến đâu?','p = 0,5 ⇒ 62/100 bất thường?'],['mốc: p̂ = 0,62 (đã quan sát)','mốc: p₀ = 0,50 (giả định)'],['lấy mẫu lại từ mẫu','từ mô hình H₀ / phép gán'],['SE, khoảng tin cậy','giá trị p']],S=[[1,3],[2,4],[5,5],[6,6]];
+  rows.forEach((r,k)=>[0,1].forEach(i=>{const p=P(t,A,S[k][i],1.2);T(r[i],cx[i],235+k*65,k==3?30:24,k==3?C[i]:col.fg,'center',p)}));
+ }},
+{t:'Bước 1 và 2: câu hỏi, giả thuyết',s:["Kiểm định trả lời câu hỏi qua sáu bước, và ta đi lần lượt từng bước.","Bước một: câu hỏi, đơn vị và dữ liệu.","Câu hỏi: tỉ lệ đạt chuẩn của linh kiện trong tổng thể mục tiêu có lớn hơn năm mươi phần trăm không? Đơn vị là một linh kiện, n bằng một trăm, k quan sát bằng sáu mươi hai.","Bước hai: giả thuyết không H không là một phát biểu về tham số, cụ thể đến mức dựng được phân phối của thống kê; ở đây H không là p bằng không phẩy năm.","Giả thuyết đối H A là điều ta muốn tìm bằng chứng, theo hướng của câu hỏi; ở đây H A là p lớn hơn không phẩy năm.","Phải viết H không và hướng của H A trước khi xem dữ liệu."],
+ f:(t,A)=>{hd('Bước 1 và 2');
+  const a=P(t,A,2,1.4);if(a>0){ink(rct(150,130,980,100),a,col.b,3.5);T('đơn vị: 1 linh kiện · n = 100 · k_obs = 62',640,170,30,col.fg,'center',a);T('p > 50% ?',640,210,0.1,col.b,'center',0)}
+  fmc(390,330,480,110,col.o,'H₀ : p = 0,50','giả thuyết không',P(t,A,3,1.4),46);
+  fmc(890,330,480,110,col.g,'H_A : p > 0,50','giả thuyết đối (hướng chọn trước)',P(t,A,4,1.4),46);
+  const c=P(t,A,5,1.2);if(c>0){T('viết TRƯỚC khi xem dữ liệu',640,470,32,col.y,'center',c);ink([[300,495],[980,495]],c,col.y,4)}
+ }},
+{t:'Bước 3 và 4: thống kê, phân phối dưới H không',s:["Bước ba: thống kê kiểm định T là một hàm của dữ liệu, đo mức dữ liệu không hợp với giả thuyết không.","Ở đây dùng số linh kiện đạt, K bằng tổng X i, giá trị quan sát t obs bằng sáu mươi hai; dùng p mũ bằng K chia một trăm cũng được vì hai cái tăng giảm cùng nhau.","Theo H A, p lớn hơn không phẩy năm, K càng lớn càng là bằng chứng chống giả thuyết không.","Bước bốn, câu hỏi then chốt: nếu giả thuyết không đúng, K dao động thế nào?","Nếu một trăm linh kiện là các phép thử Bernoulli độc lập với xác suất không phẩy năm, thì K có phân phối nhị thức một trăm và không phẩy năm, kỳ vọng năm mươi, độ lệch chuẩn năm.","Đây là phân phối chính xác, tính thẳng được, không cần mô phỏng.","Dưới giả thuyết không, các giá trị quanh năm mươi là phổ biến; sáu mươi hai cách tâm mười hai, tức hai phẩy bốn độ lệch chuẩn, nằm ở đuôi phải."],
+ f:(t,A)=>{hd('Phân phối của K dưới H₀');const lo=30,hi=70,bw=24,x0=140,by=470,m=k=>x0+(k-lo+.5)*bw;ink([[x0,by],[x0+(hi-lo+1)*bw,by]],P(t,A,3,1),col.axis,2.5);for(let k=30;k<=70;k+=5)T(String(k),m(k),by+28,17,col.dim,'center',P(t,A,3,1));
+  w_bars(w_pH0.slice(lo,hi+1),x0,bw,by,2900,col.b,P(t,A,4,2),null,2);
+  const a=P(t,A,1,1.2);T('K = Σ Xᵢ,  t_obs = 62',840,215,26,col.o,'center',a);
+  const b=P(t,A,4,1.2);if(b>0)fmc(840,140,560,76,col.y,'K | H₀ ~ Binomial(100 ; 0,5)','',b,28);
+  const c=P(t,A,6,1.2);if(c>0){dash(m(62),260,m(62),by,col.o,c);T('k_obs = 62',m(62)+10,245,22,col.o,'left',c);dash(m(50),260,m(50),by,col.g,c*.8);T('E = 50 · SD = 5',m(50)-5,400,0.1,col.g,'center',0);ar(m(50),300,m(62),300,col.r,3,c);T('2,4 SD',m(56),280,22,col.r,'center',c)}
+  const d=P(t,A,2,1.2);if(d>0)T('K lớn ⇒ bằng chứng chống H₀',960,380,22,col.dim,'center',d)
+ }},
+{t:'Bước 5: giá trị p',s:["Bước năm là trung tâm của kiểm định: giá trị p.","Giá trị p là xác suất, tính với giả định giả thuyết không và mô hình đều đúng, thu được thống kê ít nhất cực đoan như giá trị đã quan sát, theo hướng của H A.","Ở đây giá trị p bằng xác suất K lớn hơn hoặc bằng sáu mươi hai dưới giả thuyết không, tức tổng các xác suất nhị thức từ k bằng sáu mươi hai đến một trăm, khoảng không phẩy không một không năm.","Điều thứ nhất cần nhớ: ta cộng cả đuôi K lớn hơn hoặc bằng sáu mươi hai, không chỉ xác suất của riêng K bằng sáu mươi hai.","Điều thứ hai: cực đoan do H A quyết định; với H A là p lớn hơn không phẩy năm thì đó là đuôi phải.","Điều thứ ba: giá trị p tính trong thế giới giả thuyết không, nó không phải xác suất giả thuyết không đúng."],
+ f:(t,A)=>{hd('Công thức: giá trị p');const lo=36,hi=70,bw=26,x0=150,by=480,m=k=>x0+(k-lo+.5)*bw;ink([[x0,by],[x0+(hi-lo+1)*bw,by]],1,col.axis,2.5);for(let k=40;k<=70;k+=5)T(String(k),m(k),by+28,17,col.dim,'center',1);
+  const s=P(t,A,2,1.4);w_bars(w_pH0.slice(lo,hi+1),x0,bw,by,2900,col.b,1,i=>(i+lo>=62&&s>0)?col.r:null,2);
+  fmc(640,150,1000,90,col.y,'p = P_H₀(K ≥ 62) = Σₖ₌₆₂¹⁰⁰ C(100,k)(0,5)¹⁰⁰ ≈ 0,0105','',P(t,A,2,1.4),34);
+  const a=P(t,A,3,1.2);if(a>0){ink(cir(m(62),by-22,30,22),a,col.o,3.5);T('cả đuôi, không chỉ k = 62',m(62)+30,330,22,col.o,'left',a);ar(m(62)+60,345,m(65),by-30,col.o,2.5,a)}
+  const b=P(t,A,4,1.2);if(b>0)T('đuôi phải (H_A: p > 0,5)',m(66),280,22,col.r,'center',b);
+  const c=P(t,A,5,1.2);if(c>0){T('≠ xác suất H₀ đúng',960,420,28,col.r,'center',c)}
+ }},
+{t:'Bước 6: quyết định',s:["Bước sáu: quyết định và diễn giải.","Ta chọn trước mức ý nghĩa an-pha, ở đây là không phẩy không năm.","Nếu giá trị p nhỏ hơn hoặc bằng an-pha, ta bác bỏ giả thuyết không.","Ở đây không phẩy không một không năm nhỏ hơn không phẩy không năm, nên bác bỏ giả thuyết không p bằng không phẩy năm.","Kết luận có phạm vi: dữ liệu cho bằng chứng thống kê theo hướng tỉ lệ đạt chuẩn trong tổng thể mục tiêu lớn hơn năm mươi phần trăm, nếu giả định lấy mẫu và mô hình Bernoulli độc lập phù hợp.","Ta không được nói giả thuyết không đúng với xác suất một phẩy không năm phần trăm.","Mức ý nghĩa và các loại sai lầm sẽ được học kỹ ở Tuần mười một."],
+ f:(t,A)=>{hd('Quyết định với α = 0,05');const m=v=>200+v*3200,y=300;ink([[200,y],[1100,y]],P(t,A,1,1),col.axis,3);[0,.05,.1,.15,.2,.25].forEach(v=>{ink([[m(v),y],[m(v),y+10]],1,col.axis,2);T(fmt(v,2),m(v),y+30,16,col.dim,'center',P(t,A,1,1))});
+  const a=P(t,A,1,1.2);dash(m(.05),190,m(.05),y,col.y,a);T('α = 0,05',m(.05),170,26,col.y,'center',a);RR(200,y-40,m(.05)-200,40,0,col.r,.18*P(t,A,2,1));T('bác bỏ H₀',m(.025)+0,y-60,20,col.r,'center',P(t,A,2,1));
+  const b=P(t,A,3,1.2);ar(m(.0105),y+85,m(.0105),y+16,col.o,3,b);T('p = 0,0105',m(.0105)+60,y+105,28,col.o,'center',b);
+  const c=P(t,A,3,1,1);if(c>0)T('p ≤ α  ⇒  bác bỏ H₀',640,420,36,col.g,'center',c);
+  const d=P(t,A,5,1.4);if(d>0){cross(210,500,20,d,col.r);T('"H₀ đúng với xác suất 1,05%"',260,500,26,col.r,'left',d)}
+ }},
+{t:'Hai cách tính: chính xác và mô phỏng',s:["Ta tính giá trị p bằng hai cách rồi so sánh.","Cách chính xác dùng đuôi nhị thức: xác suất K lớn hơn hoặc bằng sáu mươi hai, bằng không phẩy không một không bốn tám chín bốn.","Cách mô phỏng sinh năm mươi nghìn giá trị K từ nhị thức một trăm và không phẩy năm, tức năm mươi nghìn thí nghiệm trong thế giới giả thuyết không, rồi đếm tỉ lệ lần K lớn hơn hoặc bằng sáu mươi hai.","Mô phỏng cho khoảng không phẩy không một không một, còn chính xác cho không phẩy không một không bốn chín.","Chênh lệch khoảng không phẩy không không không bốn, đúng cỡ sai số chuẩn Monte Carlo không phẩy không không không bốn sáu.","Hai cách nhất quán; khi tính chính xác được, ta dùng kết quả chính xác."],
+ f:(t,A)=>{hd('Chính xác ↔ mô phỏng');const a=P(t,A,1,1.4);fmc(350,190,560,130,col.b,'0,01049','tính chính xác (nhị thức)',a,60);
+  const b=P(t,A,2,2.4);const up=Math.floor(50000*b),est=up?w_mcc[up]/up:0;
+  fmc(930,190,560,130,col.o,up?fmt(est,4):'—','mô phỏng minh họa: '+up.toLocaleString('vi-VN')+' lần',P(t,A,2,1.4),60);
+  const c=P(t,A,3,1.2);if(c>0){T('slide: 0,0101   ↔   0,01049',640,380,34,col.fg,'center',c)}
+  const d=P(t,A,4,1.2);if(d>0){T('chênh ≈ 0,0004 ≈ SE Monte Carlo 0,00046',640,450,30,col.g,'center',d)}
+  const e=P(t,A,5,1.2);if(e>0)T('tính chính xác được → dùng chính xác',640,515,28,col.y,'center',e)
+ }},
+{t:'Xấp xỉ chuẩn cho kiểm định tỉ lệ',s:["Có một cách tính nhanh hơn: xấp xỉ chuẩn cho kiểm định tỉ lệ.","Dưới giả thuyết không p bằng p không, p mũ có tâm p không và sai số chuẩn tính theo p không, bằng căn của p không nhân một trừ p không chia n.","Thống kê Z bằng p mũ trừ p không, chia cho sai số chuẩn dưới giả thuyết không.","Ta dùng Z xấp xỉ chuẩn tắc khi các quan sát độc lập và số thành công, thất bại kỳ vọng dưới giả thuyết không đủ lớn: n p không và n nhân một trừ p không đều lớn hơn hoặc bằng mười.","Với một trăm linh kiện, Z bằng không phẩy mười hai chia không phẩy không năm, bằng hai phẩy bốn, và xác suất Z lớn hơn hoặc bằng hai phẩy bốn khoảng không phẩy không không tám hai.","Con số này khác không phẩy không một không bốn chín vì ta thay một phân phối rời rạc bằng một đường cong liên tục; đó là sai số xấp xỉ, không phải hai kết luận mâu thuẫn."],
+ f:(t,A)=>{hd('Công thức: xấp xỉ chuẩn');fmc(640,150,1040,100,col.b,'Z = (p̂ − p₀) / √( p₀(1 − p₀) / n )','SE tính theo p₀',P(t,A,2,1.4),44);
+  const a=P(t,A,3,1.2);if(a>0)T('np₀ ≥ 10   và   n(1−p₀) ≥ 10',640,260,30,col.o,'center',a);
+  const m=z=>640+z*85,by=480,b=P(t,A,4,1.4);ink([[250,by],[1030,by]],b,col.axis,2.5);const pts=curve(z=>gs(z,0,1),-3.2,3.2,80,m,y=>by-y*330);ink(pts,b,col.b,3.5);
+  const tail=curve(z=>gs(z,0,1),2.4,3.2,20,m,y=>by-y*330);w_poly([[m(2.4),by],...tail,[m(3.2),by]],col.r,.4*b);dash(m(2.4),by-90,m(2.4),by,col.o,b);T('Z = 2,40',m(2.4),by-105,24,col.o,'center',b);T('0,0082',m(2.9),by-60,22,col.r,'center',b);
+  const c=P(t,A,5,1.2);if(c>0)T('≠ 0,01049: rời rạc → liên tục',640,525,24,col.y,'center',c)
+ }},
+{t:'Một phía hay hai phía',s:["Giả thuyết đối quyết định thế nào là cực đoan, nên ta xem hai lựa chọn.","Với H A một phía, p lớn hơn không phẩy năm, ta chỉ tính đuôi phải, giá trị p bằng không phẩy không một không bốn chín.","Với H A hai phía, p khác không phẩy năm, cả hai chiều lệch đều là bằng chứng chống giả thuyết không.","Sáu mươi hai cách tâm năm mươi một khoảng mười hai, nên đuôi trái tương ứng là K nhỏ hơn hoặc bằng ba mươi tám.","Vì phân phối nhị thức này đối xứng quanh năm mươi, giá trị p hai phía bằng hai lần giá trị p một phía, khoảng không phẩy không hai không chín tám.","Hai phía thận trọng hơn vì nó chấp nhận cả hai hướng lệch.","Nếu phân phối không đối xứng thì không nhân đôi đơn giản như vậy, mà phải cộng các xác suất không lớn hơn xác suất của giá trị quan sát."],
+ f:(t,A)=>{hd('Hình 10.4: một đuôi, hai đuôi');const lo=30,hi=70,bw=24,x0=150,by=470,m=k=>x0+(k-lo+.5)*bw;ink([[x0,by],[x0+(hi-lo+1)*bw,by]],1,col.axis,2.5);for(let k=30;k<=70;k+=5)T(String(k),m(k),by+28,17,col.dim,'center',1);
+  const r=P(t,A,1,1.2),l=P(t,A,3,1.2);w_bars(w_pH0.slice(lo,hi+1),x0,bw,by,2500,col.b,1,i=>((i+lo>=62&&r>0)?col.r:(i+lo<=38&&l>0)?col.o:null),2);
+  const a=P(t,A,1,1.2);if(a>0)T('một phía: 0,01049',900,200,30,col.r,'left',a);const c=P(t,A,4,1.2);if(c>0)T('hai phía: 2 × 0,01049',900,260,30,col.o,'left',c);T('≈ 0,02098',900,305,30,col.o,'left',P(t,A,4,1,.6));
+  const d=P(t,A,3,1.2);if(d>0){ar(m(50),160,m(62),160,col.r,3,d);ar(m(50),160,m(38),160,col.o,3,d);T('12',m(56),140,22,col.r,'center',d);T('12',m(44),140,22,col.o,'center',d)}
+ }},
+{t:'Chọn hướng trước khi xem dữ liệu',s:["Một quy tắc đạo đức nghiên cứu: chọn hướng của giả thuyết đối trước khi xem dữ liệu.","Nếu ta thấy p mũ lớn hơn không phẩy năm rồi mới chọn H A là p lớn hơn không phẩy năm, ta chỉ tính một đuôi mà chính dữ liệu đã chọn.","Cách làm đó làm giá trị p nhỏ đi một nửa và giả vờ rằng ta đã dự đoán trước.","Ta chỉ dùng một phía khi chỉ có một hướng có ý nghĩa thực tiễn và hướng ấy được xác định từ trước.","Ngược lại, nếu cả hai hướng đều quan trọng, hay ta chưa chắc, hai phía là mặc định an toàn.","Hãy ghi rõ lựa chọn này trong kế hoạch phân tích, trước khi chạm vào số liệu."],
+ f:(t,A)=>{hd('Hướng chọn trước, không chọn sau');const a=P(t,A,1,1.4);if(a>0){T('thấy p̂ > 0,5',250,200,30,col.fg,'center',a);ar(380,200,520,200,col.dim,3,a);T('chọn H_A: p > 0,5',700,200,30,col.r,'center',a);cross(960,200,22,P(t,A,2,1.2),col.r)}
+  const b=P(t,A,2,1.2);if(b>0)T('p nhỏ đi một nửa',640,290,32,col.r,'center',b);
+  const c=P(t,A,3,1.4);if(c>0){chk(250,390,22,c);T('một hướng có ý nghĩa + xác định TRƯỚC → một phía',320,390,26,col.g,'left',c)}
+  const d=P(t,A,4,1.4);if(d>0){chk(250,470,22,d);T('chưa chắc / hai hướng đều quan trọng → hai phía',320,470,26,col.o,'left',d)}
+ }},
+{t:'Hai phân phối khác nhau trong cùng bài',s:["Có một nhầm lẫn lớn mà ta cần làm rõ: hai phân phối trong cùng một bài toán có hai vai trò khác nhau.","Phân phối thứ nhất, ở bên trái, là phân phối dưới giả thuyết không, tâm ở không phẩy năm; ta dùng nó để tính giá trị p.","Phân phối thứ hai, ở bên phải, là phân phối bootstrap tâm ở p mũ bằng không phẩy sáu hai; ta dùng nó để ước lượng sai số chuẩn và khoảng tin cậy.","Hai phân phối có độ rộng gần giống nhau nhưng tâm khác nhau, và tâm khác nhau chính là toàn bộ câu chuyện.","Vì vậy ta không lấy phân phối bootstrap để tính giá trị p cho giả thuyết p bằng không phẩy năm, vì tâm của nó đã lệch sang p mũ.","Một phân phối cho ta độ lệch khỏi mốc giả định, một phân phối cho ta độ bất định quanh ước lượng."],
+ f:(t,A)=>{hd('Hình 10.5: hai tâm');const m=v=>130+(v-.3)*1500,by=470;ink([[130,by],[1130,by]],P(t,A,1,1),col.axis,2.5);[.3,.4,.5,.6,.7,.8,.9].forEach(v=>T(fmt(v,1),m(v),by+28,17,col.dim,'center',P(t,A,1,1)));
+  const a=P(t,A,1,1.6),b=P(t,A,2,1.6);const f0=curve(x=>gs(x,.5,.05),.3,.9,100,m,y=>by-y*28),f1=curve(x=>gs(x,.62,.0485),.3,.9,100,m,y=>by-y*28);
+  w_poly([[m(.3),by],...f0,[m(.9),by]],col.o,.2*a);ink(f0,a,col.o,3.5);w_poly([[m(.3),by],...f1,[m(.9),by]],col.b,.2*b);ink(f1,b,col.b,3.5);
+  T('p₀ = 0,50',m(.5),by-290,26,col.o,'center',a);T('p̂ = 0,62',m(.62)+30,by-290,26,col.b,'left',b);T('→ giá trị p',m(.5)-120,by-255,22,col.o,'center',P(t,A,1,1,.5));T('→ SE, khoảng tin cậy',m(.62)+190,by-255,22,col.b,'center',P(t,A,2,1,.5));
+  const c=P(t,A,4,1.2);if(c>0){ar(m(.5),150,m(.62),150,col.y,4,c);T('tâm khác nhau',m(.56),125,24,col.y,'center',c)}
+  const d=P(t,A,4,1.2,1);if(d>0){cross(m(.62),110,0,0,col.r)}
+ }},
+{t:'Mẫu nhỏ: 16 trên 20',s:["Bài luyện tập tiếp theo cho thấy giá trị p chính xác khác xấp xỉ chuẩn thế nào khi n nhỏ.","Mười sáu trong hai mươi linh kiện đạt, và ta kiểm định p bằng không phẩy năm với H A là p lớn hơn không phẩy năm.","Dưới giả thuyết không, K có phân phối nhị thức hai mươi và không phẩy năm.","Giá trị p chính xác là xác suất K lớn hơn hoặc bằng mười sáu, bằng sáu nghìn một trăm chín mươi sáu chia một triệu bốn mươi tám nghìn năm trăm bảy mươi sáu, khoảng không phẩy không không năm chín không chín.","Với xấp xỉ chuẩn, Z bằng không phẩy ba chia căn của không phẩy không mười hai lăm, khoảng hai phẩy tám hai tám, và giá trị p xấp xỉ không phẩy không không hai ba lăm.","Điều kiện n p không lớn hơn hoặc bằng mười chỉ vừa đủ ở n bằng hai mươi, nên xấp xỉ thấp hơn kết quả chính xác khoảng sáu mươi phần trăm.","Khi n nhỏ hoặc gần biên, hãy ưu tiên tính chính xác."],
+ f:(t,A)=>{hd('n = 20, k = 16');const pm=w_pbs(20,.5),bw=34,x0=100,by=470,a=P(t,A,2,1.6);w_bars(pm,x0,bw,by,1300,col.b,a,i=>i>=16?col.r:null,4);ink([[x0,by],[x0+21*bw,by]],a,col.axis,2.5);pm.forEach((v,i)=>T(String(i),x0+bw*(i+.5),by+26,17,col.dim,'center',a));
+  const b=P(t,A,3,1.2);if(b>0){fmc(960,190,440,100,col.r,'≈ 0,005909','p chính xác = 6196 / 1048576',b,40)}
+  const c=P(t,A,4,1.2);if(c>0)fmc(960,330,440,100,col.o,'≈ 0,00235','xấp xỉ chuẩn: Z ≈ 2,828',c,40);
+  const d=P(t,A,5,1.2);if(d>0)T('thấp hơn ≈ 60%',960,430,28,col.y,'center',d)
+ }},
+{t:'Sáu bước kiểm định, một lượt',s:["Ta tổng hợp sáu bước thành một dòng chảy mà bạn có thể dùng cho mọi bài kiểm định.","Bước một: câu hỏi, đơn vị và dữ liệu.","Bước hai: giả thuyết không và giả thuyết đối, viết trước khi xem dữ liệu.","Bước ba: chọn thống kê kiểm định.","Bước bốn: dựng phân phối của thống kê dưới giả thuyết không, bằng công thức chính xác, xấp xỉ hay mô phỏng.","Bước năm: tính giá trị p, xác suất ít nhất cực đoan như đã quan sát theo hướng của giả thuyết đối.","Bước sáu: so với an-pha chọn trước, rồi kết luận có phạm vi và nêu giới hạn."],
+ f:(t,A)=>{hd('Sáu bước');const L=['câu hỏi · đơn vị','H₀ và H_A','thống kê T','phân phối dưới H₀','giá trị p','quyết định'],C=[col.b,col.o,col.g,col.p,col.y,col.r];
+  L.forEach((n,i)=>{const cx=240+(i%3)*400,cy=200+Math.floor(i/3)*190,p=P(t,A,i+1,1.2);if(p>0){ink(rct(cx-170,cy-65,340,130),p,C[i],3.5);RR(cx-170,cy-65,340,130,0,C[i],.08*p);ink(cir(cx-125,cy,26,24),p,col.y,3);T(String(i+1),cx-125,cy,28,col.y,'center',p);T(n,cx+25,cy,26,col.fg,'center',cl(p*1.5-.3));if(i%3<2)ar(cx+175,cy,cx+225,cy,col.dim,3,p)}});
+ }},
+{t:'Bốn điều giá trị p không nói',s:["Giá trị p hay bị hiểu sai, nên ta liệt kê bốn điều nó không cho biết.","Một, giá trị p không phải xác suất giả thuyết không đúng; nó tính trong thế giới giả thuyết không đã đúng.","Hai, giá trị p không phải xác suất kết quả chỉ do may rủi; nó phụ thuộc cả mô hình, như độc lập và quy trình lấy mẫu.","Ba, giá trị p không đo độ lớn hiệu ứng hay mức quan trọng thực tế; mẫu lớn có thể cho p rất nhỏ với chênh lệch bé tí.","Bốn, giá trị p không xác nhận mô hình; nếu mẫu bị chọn lệch hay các quan sát phụ thuộc, p vẫn tính ra nhưng không còn ý nghĩa như đã nói.","Giá trị p nhỏ chỉ nói rằng dữ liệu khó hợp với mô hình giả thuyết không.","Giá trị p lớn không chứng minh giả thuyết không đúng, mà chỉ nói dữ liệu chưa đủ để loại nó."],
+ f:(t,A)=>{hd('p không nói gì?');const L=['P(H₀ đúng)','P(chỉ do may rủi)','độ lớn · mức quan trọng','mô hình đúng'],C=[col.r,col.o,col.y,col.p];
+  L.forEach((n,i)=>{const p=P(t,A,i+1,1.4),y=170+i*85;if(p>0){cross(190,y,18,p,col.r);ink(rct(250,y-34,780,68),p,C[i],3.5);T(n,640,y,30,col.fg,'center',cl(p*1.5-.3))}});
+  const a=P(t,A,5,1.2);if(a>0)T('p nhỏ: dữ liệu khó hợp với H₀',640,515,28,col.g,'center',a);
+ }},
+{t:'Kiểm tra 3: giá trị p',d:4,qz:{q:'Một kiểm định cho giá trị p = 0,0105. Phát biểu nào là đúng?',o:['Xác suất giả thuyết không đúng là 1,05%','Có 98,95% khả năng giả thuyết đối đúng','Hiệu ứng thực tế nhỏ hơn 1,05%','Nếu H₀ và mô hình đúng, xác suất thu được thống kê ít nhất cực đoan như đã quan sát (theo hướng của H_A) là 0,0105'],a:3,e:'Giá trị p là xác suất tính trong thế giới giả thuyết không (và mô hình đã nêu) đều đúng: thu được thống kê ít nhất cực đoan như giá trị đã quan sát, theo hướng của H_A. Nó không phải xác suất H₀ đúng, không cho khả năng H_A đúng, và không đo độ lớn hiệu ứng.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Hai nhóm và thống kê chênh lệch',s:["Sang mục bốn, ta xét bài toán so sánh hai nhóm.","Khi mỗi đơn vị thuộc nhóm A hoặc nhóm B và có kết quả đạt hoặc không đạt, thống kê tự nhiên là hiệu của hai tỉ lệ: T bằng p mũ A trừ p mũ B.","Giá trị quan sát t obs bằng p mũ A quan sát trừ p mũ B quan sát.","Với một tỉ lệ, ta dùng K hoặc p mũ; với một trung bình, ta dùng x ngang.","Với hai tỉ lệ, ta dùng hiệu hai tỉ lệ; với hai trung bình, ta dùng hiệu hai trung bình.","Mỗi câu hỏi có một thống kê tự nhiên, và việc đầu tiên luôn là chọn đúng nó."],
+ f:(t,A)=>{hd('Công thức: thống kê hai nhóm');const R=[['một tỉ lệ','K  hoặc  p̂',col.b,3],['một trung bình','X̄',col.g,3],['hai tỉ lệ','T = p̂_A − p̂_B',col.o,1],['hai trung bình','T = X̄_A − X̄_B',col.y,4]];
+  R.forEach(([a,b,c,s],i)=>{const p=P(t,A,i<2?3:(i==2?1:4),1.4);if(p>0){ink(rct(150,150+i*95,980,76),p,c,3.5);RR(150,150+i*95,980,76,0,c,.08*p);T(a,320,188+i*95,26,col.dim,'center',cl(p*1.5-.3));T(b,800,188+i*95,40,col.fg,'center',cl(p*1.5-.4))}});
+  const e=P(t,A,2,1.2);if(e>0)T('t_obs = p̂_A,obs − p̂_B,obs',640,535,26,col.o,'center',e)
+ }},
+{t:'Hai cách dựng phân phối dưới giả thuyết không',s:["Có hai cách dựng phân phối của thống kê dưới giả thuyết không.","Cách một dựa trên mô hình xác suất, như bài một trăm linh kiện: H không cho một mô hình cụ thể, K có phân phối nhị thức, rồi ta tính hoặc mô phỏng từ mô hình ấy.","Cách hai dựa trên thiết kế gán nhóm: nếu các đơn vị đã được gán ngẫu nhiên vào A hoặc B, ta dùng chính phép gán ấy làm nguồn ngẫu nhiên.","Giả thuyết dùng ở cách hai là giả thuyết không chặt chẽ: đổi A thành B không làm thay đổi kết quả của bất kỳ đơn vị nào.","Khi đó kết quả của mọi đơn vị đã biết, bất kể ở nhóm nào, và thứ duy nhất ngẫu nhiên là ai được gán vào A.","Giả thuyết này mạnh hơn nói tỉ lệ A bằng tỉ lệ B: nó nói về từng đơn vị chứ không chỉ về tỉ lệ trung bình."],
+ f:(t,A)=>{hd('Mô hình ↔ thiết kế gán');const a=P(t,A,1,1.2);T('từ MÔ HÌNH',330,150,30,col.b,'center',a);const b=P(t,A,2,1.4);if(b>0){const pm=w_pbs(12,.5);w_bars(pm,200,26,420,900,col.b,b,null,3);T('K ~ Bin(n, p₀)',330,470,24,col.b,'center',b)}
+  const c=P(t,A,3,1.2);T('từ THIẾT KẾ GÁN',950,150,30,col.o,'center',c);
+  const mv=sm(cl(P(t,A,4,2.2)));const pos=(i,g)=>{const base=[0,1,2,3,4,5][i];return [800+ (base%3)*100, 250+(g?160:0)+0*base+Math.floor(base/3)*0]};
+  for(let i=0;i<6;i++){const v=[1,0,1,1,0,0][i],g0=i<3?0:1,g1=[0,1,1,0,1,0][i];const G1=[0,1,1,0,1,0],s1=G1.slice(0,i).filter(q=>q==G1[i]).length,s0=i%3;const gy=g0+(g1-g0)*mv;const x=800+(s0+(s1-s0)*mv)*100,y=270+gy*130;w_tok(x,y,26,v,col.g,c)}
+  if(c>0){T('A',720,270,28,col.o,'center',c);T('B',720,400,28,col.o,'center',c)}
+  const d=P(t,A,4,1.2);if(d>0){T('đổi nhóm: kết quả từng đơn vị KHÔNG đổi',950,480,24,col.y,'center',d)}
+ }},
+{t:'Công thức: giá trị p gán lại nhóm',s:["Ta ghi lại công thức của cách hai.","Giả thuyết không chặt chẽ nói rằng kết quả của đơn vị i như nhau dù nó ở nhóm nào.","Với mỗi phép gán hợp lệ, giữ kết quả cố định, đổi nhóm theo phép gán và tính lại T, ta được T sao.","Giá trị p bằng số phép gán cho T sao ít nhất cực đoan như t obs, chia tổng số phép gán đồng khả năng.","Đọc thành lời: giá trị p là tỉ lệ các cách gán, cùng khả năng, mà riêng chúng đã tạo ra chênh lệch lớn như quan sát.","Khi liệt kê hết được thì không cần mô phỏng."],
+ f:(t,A)=>{hd('Kiểm định gán lại');fmc(640,170,1040,100,col.b,'yᵢ(A) = yᵢ(B)  với mọi đơn vị i','giả thuyết không chặt chẽ',P(t,A,1,1.4),42);
+  fmc(640,310,1040,100,col.o,'T*(π) = T tính lại theo phép gán π','giữ kết quả, đổi nhóm',P(t,A,2,1.4),40);
+  fmc(640,450,1040,110,col.g,'p = #{π : T*(π) ≥ t_obs} / #{π}','tỉ lệ các phép gán cực đoan như quan sát',P(t,A,3,1.4),42)}},
+{t:'Hai dây chuyền sản xuất',s:["Hãy thực hành bước đầu với hai dây chuyền A và B sản xuất cùng loại bo mạch.","Lấy ngẫu nhiên sáu mươi sản phẩm từ mỗi dây chuyền; sản phẩm lỗi nếu không qua phép thử nguồn điện.","A có mười tám sản phẩm lỗi, B có mười hai; số liệu này là giả định của slide.","Tỉ lệ lỗi của A là không phẩy ba, của B là không phẩy hai, nên t obs bằng không phẩy một.","Giả thuyết không: p A bằng p B; giả thuyết đối: p A lớn hơn p B.","Nếu dùng hiệu số sản phẩm lỗi, ta được sáu, bằng sáu mươi nhân không phẩy một, nên hai thước đo cho cùng giá trị p.","Ta chưa tính giá trị p, vì đây là hai mẫu độc lập chứ không phải một phép gán ngẫu nhiên; cách dựng phân phối cho trường hợp này thuộc Tuần mười một."],
+ f:(t,A)=>{hd('Hai dây chuyền (giả định)');[['A',18,col.o,200],['B',12,col.b,300]].forEach(([n,k,c,y])=>{const p=P(t,A,2,1.4);T(n,150,y,34,c,'center',P(t,A,1,1));for(let i=0;i<60;i++)w_tok(210+(i%30)*28,y-14+Math.floor(i/30)*30,10,i<k?1:0,c,P(t,A,2,.6,i*.01))});
+  const a=P(t,A,3,1.2);T('p̂_A = 0,30',420,400,28,col.o,'center',a);T('p̂_B = 0,20',700,400,28,col.b,'center',a);T('t_obs = 0,10',990,400,32,col.y,'center',P(t,A,3,1,.7));
+  const b=P(t,A,4,1.2);T('H₀: p_A = p_B      H_A: p_A > p_B',640,470,30,col.fg,'center',b);
+  const c=P(t,A,5,1.2);T('18 − 12 = 6 = 60 × 0,10',640,520,24,col.dim,'center',c)}},
+{t:'Mười hai cảm biến nhiệt',s:["Bây giờ là bài toán gán lại đầu tiên, và ta làm thật kỹ.","Một nhóm so sánh hai thuật toán hiệu chỉnh trên mười hai cảm biến nhiệt cùng lô: A là thuật toán mới, B là thuật toán đang dùng.","Mỗi cảm biến chỉ nhận một thuật toán, và trước khi đo, ta chọn ngẫu nhiên đều sáu cảm biến dùng A, sáu cảm biến còn lại dùng B.","Cảm biến đạt nếu cả mười phép đo đều có sai số không quá không phẩy năm độ C so với nhiệt kế tham chiếu.","Kết quả: A đạt năm trên sáu, B đạt hai trên sáu.","Nếu đổi thuật toán không làm đổi kết quả của cảm biến nào, thì riêng phép gán ngẫu nhiên có dễ tạo ra chênh lệch như vậy không?","Số cách gán đồng khả năng là tổ hợp mười hai chập sáu, bằng chín trăm hai mươi bốn, không phải hai mũ mười hai, vì cỡ mỗi nhóm được cố định là sáu."],
+ f:(t,A)=>{hd('12 cảm biến, gán ngẫu nhiên 6–6');const Aok=[1,1,1,1,1,0],Bok=[1,1,0,0,0,0];
+  T('A',140,230,36,col.o,'center',P(t,A,1,1));T('B',140,380,36,col.b,'center',P(t,A,1,1));
+  Aok.forEach((v,i)=>w_tok(260+i*100,230,34,v,col.o,P(t,A,2,.8,i*.1),i+1));Bok.forEach((v,i)=>w_tok(260+i*100,380,34,v,col.b,P(t,A,2,.8,.6+i*.1),i+7));
+  const a=P(t,A,4,1.2);T('đạt = 10/10 phép đo ≤ 0,5 °C',640,120,24,col.g,'center',a);
+  const b=P(t,A,5,1.2);T('5/6',900,230,40,col.o,'left',b);T('2/6',900,380,40,col.b,'left',b);
+  const c=P(t,A,6,1.4);if(c>0){fmc(640,490,760,90,col.y,'C(12,6) = 924   (≠ 2¹²)','',c,40)}
+ }},
+{t:'Công thức: phân phối siêu bội',s:["Từ giả thuyết chặt chẽ, ta viết phân phối của thống kê.","Có bảy cảm biến đạt và năm không đạt, và các con số này cố định bất kể gán nhóm nào.","Gọi K là số cảm biến đạt được gán vào A, thì B nhận bảy trừ K cảm biến đạt.","Khi đó T của k bằng k chia sáu trừ bảy trừ k chia sáu, tức hai k trừ bảy, chia sáu.","Quan sát k bằng năm, nên t obs bằng ba phần sáu, tức không phẩy năm.","Số cách chọn đúng k cảm biến đạt vào A là tổ hợp bảy chập k nhân tổ hợp năm chập sáu trừ k.","Đây chính là phân phối siêu bội với N bằng mười hai, D bằng bảy, n bằng sáu."],
+ f:(t,A)=>{hd('Công thức: T(k) và N(k)');fmc(640,160,1040,100,col.b,'T(k) = k/6 − (7−k)/6 = (2k − 7)/6','B nhận 7 − k cảm biến đạt',P(t,A,3,1.4),42);
+  fmc(640,290,720,90,col.o,'t_obs = T(5) = 3/6 = 0,5','',P(t,A,4,1.4),44);
+  fmc(640,420,1040,100,col.g,'N(k) = C(7,k) · C(5,6−k)','K ~ Hypergeom(N = 12, D = 7, n = 6)',P(t,A,5,1.4),44);
+  const a=P(t,A,1,1.2);if(a>0)T('7 đạt + 5 không đạt: cố định',640,525,24,col.dim,'center',a)}},
+{t:'Giá trị p từ 924 cách gán',s:["Ta lập bảng phân phối của K.","K nhận các giá trị từ một đến sáu; k bằng không không xảy ra vì B chỉ có sáu chỗ cho bảy cảm biến đạt.","Số cách lần lượt là bảy, một trăm lẻ năm, ba trăm năm mươi, ba trăm năm mươi, một trăm lẻ năm và bảy, cộng lại đúng chín trăm hai mươi bốn.","Giá trị T tương ứng đi từ âm năm phần sáu đến năm phần sáu, đối xứng quanh không.","Vùng ít nhất thuận lợi cho A như quan sát là T lớn hơn hoặc bằng không phẩy năm, tức K lớn hơn hoặc bằng năm.","Giá trị p bằng một trăm lẻ năm cộng bảy, chia chín trăm hai mươi bốn, tức một trăm mười hai trên chín trăm hai mươi bốn, bằng bốn phần ba mươi ba, khoảng không phẩy một hai một hai.","Hình này dựng từ phép đếm chính xác, không phải mô phỏng."],
+ f:(t,A)=>{hd('Hình 10.6: phân phối từ 924 phép gán');const N=[7,105,350,350,105,7],Tt=['−5/6','−1/2','−1/6','1/6','1/2','5/6'],bw=120,x0=200,by=440,a=P(t,A,2,1.4);
+  w_bars(N.map(v=>v/924),x0,bw,by,520,col.b,a,i=>i>=4?col.r:null,8);ink([[x0-10,by],[x0+6*bw+10,by]],a,col.axis,2.5);
+  N.forEach((v,i)=>{const p=P(t,A,3,1,i*.1);T(String(v),x0+bw*(i+.5),by-v/924*520*sm(cl(a))-16,24,col.fg,'center',p);T('k = '+(i+1),x0+bw*(i+.5),by+28,18,col.dim,'center',p);T(Tt[i],x0+bw*(i+.5),by+54,20,col.o,'center',P(t,A,4,1,i*.1))});
+  const b=P(t,A,6,1.4);if(b>0)fmc(640,150,900,80,col.y,'p = (105 + 7)/924 = 4/33 ≈ 0,1212','',b,36)}},
+{t:'Kết luận: không bác bỏ',s:["Ta so giá trị p với mức ý nghĩa không phẩy không năm.","Không phẩy một hai một hai lớn hơn không phẩy không năm, nên ta không bác bỏ giả thuyết không.","Chưa đủ bằng chứng ở mức này để nói A cải thiện tỉ lệ đạt.","Điều này không chứng minh A và B như nhau: với chỉ sáu cảm biến mỗi nhóm, ngay cả một cải thiện thật cũng khó phát hiện.","Một chi tiết nữa: mỗi cảm biến được đo mười lần, nhưng đơn vị được gán thuật toán là cảm biến.","Vì vậy cỡ mẫu là mười hai, không phải một trăm hai mươi."],
+ f:(t,A)=>{hd('p = 0,1212 > α = 0,05');const m=v=>200+v*5000,y=230;ink([[200,y],[1100,y]],P(t,A,1,1),col.axis,3);[0,.05,.1,.15,.18].forEach(v=>{T(fmt(v,2),m(v),y+30,16,col.dim,'center',P(t,A,1,1))});
+  const a=P(t,A,1,1.2);dash(m(.05),y-70,m(.05),y,col.y,a);T('α',m(.05),y-90,26,col.y,'center',a);ar(m(.1212),y-85,m(.1212),y-12,col.o,3.5,P(t,A,1,1,.5));T('p = 0,1212',m(.1212),y-105,26,col.o,'center',P(t,A,1,1,.5));
+  const b=P(t,A,2,1.2);if(b>0)T('không bác bỏ H₀',640,330,40,col.g,'center',b);
+  const c=P(t,A,4,1.2);if(c>0){T('≠ A và B như nhau',640,390,28,col.r,'center',c)}
+  const d=P(t,A,5,1.4);if(d>0){for(let i=0;i<12;i++)w_tok(260+i*50,480,16,1,col.g,P(t,A,5,.6,i*.05));T('12 đơn vị, không phải 120',900,480,24,col.y,'left',P(t,A,6,1.2))}}},
+{t:'Tự thực hiện một lần gán lại',s:["Ta tự làm một lần gán lại nhãn để nắm cơ chế.","Đánh số mười hai cảm biến: cảm biến một đến năm ở A và đạt, cảm biến sáu ở A và không đạt, hai cảm biến bảy và tám ở B và đạt, các cảm biến chín đến mười hai ở B và không đạt.","Các cảm biến đạt là một, hai, ba, bốn, năm, bảy, tám, và giữ cố định.","Cách gán thứ nhất: A gồm một, hai, ba, sáu, chín, mười, có ba cảm biến đạt, nên B có bốn đạt, và T bằng ba phần sáu trừ bốn phần sáu, tức âm một phần sáu.","Cách gán thứ hai: A gồm một, hai, ba, bốn, bảy, tám, có sáu cảm biến đạt, B có một đạt, và T bằng sáu phần sáu trừ một phần sáu, tức năm phần sáu.","Cả hai hợp lệ vì mỗi cách chọn đúng sáu cảm biến khác nhau vào A, không lặp và không bỏ sót.","Đây là điểm khác bootstrap: ở bootstrap một cảm biến có thể bị chọn hai lần; ở đây mỗi cảm biến nhận đúng một nhãn."],
+ f:(t,A)=>{hd('Hai phép gán hợp lệ');const ok=n=>w_DUR.includes(n);const asg=[[1,2,3,6,9,10],[1,2,3,4,7,8]];
+  asg.forEach((as,k)=>{const y=190+k*190,q=P(t,A,3+k,1.2);for(let i=1;i<=12;i++){const x=150+(i-1)*82;w_tok(x,y,28,ok(i)?1:0,col.g,P(t,A,2,.6,i*.03),i);if(q>0&&as.includes(i))ink(cir(x,y,36,24),q,col.o,4)}
+   T(k?'T = 6/6 − 1/6 = 5/6':'T = 3/6 − 4/6 = −1/6',640,y+75,30,k?col.r:col.o,'center',q)});
+  const c=P(t,A,6,1.2);if(c>0)T('luôn đúng 6 nhãn A, 6 nhãn B',640,500,26,col.y,'center',c)}},
+{t:'Hai trung bình: sáu thiết bị',s:["Cùng cơ chế gán nhóm, nhưng ta đổi loại biến kết quả, từ đạt hoặc không đạt sang thời gian xử lý.","Bảng so sánh: với mười hai cảm biến, kết quả đo là không hoặc một, thống kê là hiệu hai tỉ lệ, cơ chế gán là sáu sáu, có chín trăm hai mươi bốn phép gán.","Với sáu thiết bị, kết quả là thời gian xử lý tính bằng mili giây, thống kê là hiệu hai trung bình, cơ chế gán là ba ba, và có hai mươi phép gán.","Đổi loại biến kết quả không đổi cơ chế gán nhóm; chỉ đổi thống kê và cách tính.","Sáu thiết bị được gán ngẫu nhiên ba ba; thời gian của A là tám, chín, mười và của B là mười một, mười hai, mười ba.","Câu hỏi định trước: A có giảm thời gian không?"],
+ f:(t,A)=>{hd('Cùng cơ chế, đổi thống kê');const x0=330,cw=360,y0=170,rh=70,H=['12 cảm biến','6 thiết bị'],R=['kết quả','thống kê','cơ chế gán','số phép gán'],V=[['đạt / không (0/1)','thời gian (ms)'],['p̂_A − p̂_B','X̄_A − X̄_B'],['ngẫu nhiên 6–6','ngẫu nhiên 3–3'],['C(12,6) = 924','C(6,3) = 20']];
+  const p=P(t,A,1,1.4);H.forEach((h,j)=>T(h,x0+j*cw+cw/2,y0-26,26,[col.b,col.o][j],'center',p));R.forEach((r,i)=>T(r,x0-14,y0+i*rh+rh/2,22,col.y,'right',p));
+  ink(rct(x0,y0,cw*2,rh*4),p,col.axis,2.5);ink([[x0+cw,y0],[x0+cw,y0+rh*4]],p,col.axis,1.8);for(let i=1;i<4;i++)ink([[x0,y0+i*rh],[x0+cw*2,y0+i*rh]],p,col.axis,1.6);
+  V.forEach((r,i)=>r.forEach((v,j)=>T(v,x0+j*cw+cw/2,y0+i*rh+rh/2,24,col.fg,'center',P(t,A,j?2:1,1.2,i*.15))));
+  const a=P(t,A,4,1.2);if(a>0)T('đổi kết quả ≠ đổi cơ chế gán',640,490,30,col.y,'center',a);const b=P(t,A,5,1.2);if(b>0){[8,9,10].forEach((v,i)=>T(String(v),800+i*60,540,28,col.o,'center',b));[11,12,13].forEach((v,i)=>T(String(v),950+i*60,540,28,col.b,'center',b))}}},
+{t:'Sáu thiết bị: giá trị p',s:["Dưới giả thuyết chặt chẽ, đổi cấu hình không làm đổi thời gian của từng thiết bị; ta dùng T bằng x ngang A trừ x ngang B.","Thống kê quan sát bằng chín trừ mười hai, tức âm ba mili giây, và có hai mươi phép gán đồng khả năng.","Tổng sáu thời gian là sáu mươi ba; gọi S A là tổng ba thời gian ở A thì T bằng hai S A trừ sáu mươi ba, chia ba.","T nhỏ hơn hoặc bằng âm ba khi và chỉ khi S A nhỏ hơn hoặc bằng hai mươi bảy; tổng nhỏ nhất của ba số là tám cộng chín cộng mười, bằng hai mươi bảy, và chỉ một bộ đạt được.","Giá trị p một phía là một phần hai mươi, bằng không phẩy không năm.","Hai phía theo giá trị tuyệt đối của T lớn hơn hoặc bằng ba có thêm bộ mười một, mười hai, mười ba, nên hai trên hai mươi, bằng không phẩy một.","Với quy tắc bác bỏ khi p nhỏ hơn hoặc bằng không phẩy không năm, một phía vừa đúng ngưỡng còn hai phía thì không; đó là lý do hướng của H A phải chọn trước, và với sáu thiết bị p nhỏ nhất có thể đạt là một phần hai mươi."],
+ f:(t,A)=>{hd('20 phép gán, t_obs = −3 ms');fmc(640,150,980,90,col.b,'T = (2·S_A − 63) / 3','S_A: tổng 3 thời gian ở A',P(t,A,2,1.4),40);
+  const a=P(t,A,3,1.2);if(a>0){[8,9,10].forEach((v,i)=>w_tok(300+i*70,330,28,1,col.o,a,v));T('S_A = 27 → T = −3',300,392,26,col.o,'left',a);[11,12,13].forEach((v,i)=>w_tok(300+i*70,450,28,1,col.b,a,v))}
+  const b=P(t,A,4,1.2);if(b>0)T('chỉ 1 bộ đạt S_A ≤ 27',820,330,26,col.o,'left',b);
+  const c=P(t,A,5,1.2);if(c>0)fmc(930,420,380,80,col.g,'một phía: 1/20 = 0,05','',c,28);const d=P(t,A,6,1.2);if(d>0)fmc(930,510,380,70,col.r,'hai phía: 2/20 = 0,10','',d,28)}},
+{t:'Kristen Gilbert: bối cảnh và dữ liệu',s:["Mục năm đưa ta tới một tình huống thực: kiểm định mô hình liên hệ có điều kiện, với dữ liệu từ vụ Kristen Gilbert.","Tại một trung tâm y tế ở Northampton, bang Massachusetts, nhân viên nhận thấy tỉ lệ ca trực có bệnh nhân tử vong khác nhau giữa các ca có và không có điều dưỡng Kristen Gilbert.","Đây là nghiên cứu quan sát: không ai gán ngẫu nhiên nhân viên vào ca trực; theo STAT hai mươi, mối liên hệ này đã không được tòa án dùng khi phán quyết.","Bảng có hai trăm năm mươi bảy ca có Gilbert, trong đó bốn mươi ca có tử vong; và một nghìn ba trăm tám mươi bốn ca không có Gilbert, trong đó ba mươi bốn ca có tử vong.","Tổng cộng một nghìn sáu trăm bốn mươi mốt ca, trong đó bảy mươi bốn ca có tử vong.","Đơn vị là một ca trực, không phải một bệnh nhân; và tệp dữ liệu được tái dựng từ bảng này, không phải hồ sơ gốc."],
+ f:(t,A)=>{hd('Gilbert: bảng 2 × 2 (ca trực)');const x0=330,y0=215,cw=210,rh=80,H=['có tử vong','không','tổng'],R=['có Gilbert','không Gilbert','tổng'],V=[[40,217,257],[34,1350,1384],[74,1567,1641]];
+  const p=P(t,A,3,1.4);H.forEach((h,j)=>T(h,x0+j*cw+cw/2,y0-26,22,col.dim,'center',p));R.forEach((r,i)=>T(r,x0-14,y0+i*rh+rh/2,24,col.y,'right',p));
+  ink(rct(x0,y0,cw*3,rh*3),p,col.axis,2.5);for(let i=1;i<3;i++)ink([[x0,y0+i*rh],[x0+cw*3,y0+i*rh]],p,col.axis,1.6);for(let j=1;j<3;j++)ink([[x0+j*cw,y0],[x0+j*cw,y0+rh*3]],p,col.axis,1.6);
+  V.forEach((r,i)=>r.forEach((v,j)=>cell(v.toLocaleString('vi-VN'),x0+j*cw+cw/2,y0+i*rh+rh/2,30,col.fg,P(t,A,3,1,.3+i*.1+j*.05))));
+  const a=P(t,A,5,1.2);if(a>0){RR(x0+4,y0+rh*2+4,cw-8,rh-8,6,col.o,.2*a);ink(rct(x0+4,y0+rh*2+4,cw-8,rh-8),a,col.o,4)}
+  const b=P(t,A,2,1.2);if(b>0)T('nghiên cứu QUAN SÁT: không gán ngẫu nhiên',640,115,26,col.r,'center',b);const c=P(t,A,6,1.2);if(c>0)T('đơn vị = một ca trực · dữ liệu tái dựng từ bảng',640,520,24,col.dim,'center',c)}},
+{t:'Gilbert: giả thuyết và phân phối dưới H không',s:["Câu hỏi: tỉ lệ ca có tử vong có khác nhau giữa ca có và không có Gilbert không?","Giả thuyết không: p G bằng p K; giả thuyết đối: p G khác p K; thống kê T bằng p mũ G trừ p mũ K.","Giá trị quan sát bằng bốn mươi trên hai trăm năm mươi bảy trừ ba mươi bốn trên một nghìn ba trăm tám mươi bốn, khoảng không phẩy một năm năm sáu trừ không phẩy không hai bốn sáu, tức không phẩy một ba một một.","Vì không có phép gán ngẫu nhiên, ta phải giả định rằng dưới giả thuyết không, nhãn có tử vong có thể hoán đổi giữa các ca.","Giữ cố định bảy mươi bốn ca có tử vong và hai cỡ nhóm; khi đó K, số ca tử vong rơi vào nhóm Gilbert, có phân phối siêu bội với N bằng một nghìn sáu trăm bốn mươi mốt, D bằng bảy mươi bốn, n bằng hai trăm năm mươi bảy.","Đây là cùng lập luận với mười hai cảm biến, chỉ khác là hoán đổi nhãn bây giờ là giả định, không do thiết kế bảo đảm."],
+ f:(t,A)=>{hd('Công thức: Gilbert');fmc(640,165,1040,90,col.b,'H₀: p_G = p_K     H_A: p_G ≠ p_K','T = p̂_G − p̂_K',P(t,A,2,1.4),40);
+  fmc(640,290,1040,90,col.o,'t_obs = 40/257 − 34/1384 ≈ 0,1311','',P(t,A,3,1.4),40);
+  fmc(640,420,1040,110,col.g,'K ~ Hypergeom(N = 1641, D = 74, n = 257)','T(K) = K/257 − (74 − K)/1384',P(t,A,5,1.4),38);
+  const a=P(t,A,4,1.2);if(a>0)T('giả định: nhãn "có tử vong" hoán đổi được giữa các ca',640,515,24,col.y,'center',a)}},
+{t:'Gilbert: giá trị p và 0 trên 500',s:["Ta tính giá trị p chính xác bằng cách cộng xác suất siêu bội của mọi k có giá trị tuyệt đối T lớn hơn hoặc bằng giá trị quan sát.","Kết quả khoảng bốn phẩy ba nhân mười mũ âm mười lăm, một con số cực nhỏ.","Mô phỏng năm trăm lần hoán vị cho các chênh lệch tụ quanh không, trong khoảng chừng cộng trừ không phẩy không năm; hình dưới là mô phỏng minh họa.","Đường đứt đoạn tại không phẩy một ba một nằm rất xa bên phải mọi cột; không lần nào trong năm trăm lần cực đoan như quan sát.","Nhưng không trên năm trăm không có nghĩa giá trị p bằng không: độ phân giải của năm trăm lần chỉ cỡ một phần năm trăm.","Khi báo cáo từ mô phỏng, người ta thường dùng b cộng một chia B cộng một, ở đây một phần năm trăm lẻ một, khoảng không phẩy không không hai, và đó chỉ là cận trên thận trọng.","Cũng đừng nhân đôi giá trị p một phía: phân phối của T ở đây không đối xứng vì hai nhóm có cỡ rất khác nhau."],
+ f:(t,A)=>{hd('Gilbert: mô phỏng 500 lần hoán vị (minh họa)');const r=mkRng(77),vals=[];for(let i=0;i<500;i++){let k=0;for(let j=0;j<74;j++)if(r()<257/1641)k++;vals.push(k/257-(74-k)/1384)}
+  const lo=-.07,hi=.15,nb=33,bw=(hi-lo)/nb,cnt=new Array(nb).fill(0);vals.forEach(v=>{const b=Math.floor((v-lo)/bw);if(b>=0&&b<nb)cnt[b]++});const m=v=>140+(v-lo)/(hi-lo)*900,by=450;
+  ink([[140,by],[1040,by]],P(t,A,3,1),col.axis,2.5);[-.05,0,.05,.1,.15].forEach(v=>T(fmt(v,2),m(v),by+26,16,col.dim,'center',P(t,A,3,1)));
+  w_bars(cnt.map(v=>v/Math.max(...cnt)),140,900/nb,by,250,col.b,P(t,A,3,1.8),null,2);
+  const a=P(t,A,4,1.2);dash(m(.1311),180,m(.1311),by,col.r,a);T('t_obs = 0,131',m(.1311),160,24,col.r,'center',a);
+  const b=P(t,A,2,1.2);if(b>0)T('p chính xác ≈ 4,3 × 10⁻¹⁵',650,240,26,col.y,'left',b);
+  const c=P(t,A,5,1.2);if(c>0)T('0/500 ≠ p = 0',650,290,26,col.o,'left',c);const d=P(t,A,6,1.2);if(d>0)T('(b + 1)/(B + 1) = 1/501 ≈ 0,002  (cận trên)',640,525,24,col.dim,'center',d)}},
+{t:'Gilbert: kết luận có phạm vi',s:["Ta kết luận về mối liên hệ này một cách thận trọng.","Về thống kê, có điều kiện: nếu giả định hoán đổi nhãn giữa các ca là phù hợp, dữ liệu cho bằng chứng rất mạnh chống giả thuyết không rằng không có liên hệ giữa nhân viên và tử vong.","Về giới hạn: mức bệnh của bệnh nhân, ca ngày hay ca đêm, cách xếp lịch đều có thể khác nhau giữa các ca của Gilbert và các ca khác, và đều có thể ảnh hưởng tỉ lệ tử vong.","Điều ta không được kết luận là sự có mặt của Gilbert gây ra tử vong, hay xác định trách nhiệm pháp lý.","Bằng chứng thống kê mạnh vẫn chỉ là bằng chứng về mối liên hệ.","Đây là bài học trung tâm của cả tuần: tính đúng chưa đủ để kết luận đúng."],
+ f:(t,A)=>{hd('Bằng chứng mạnh, nhưng chỉ về liên hệ');const a=P(t,A,1,1.4);if(a>0){chk(160,190,24,a);ink(rct(220,150,860,80),a,col.g,3.5);T('liên hệ rất mạnh — NẾU nhãn hoán đổi được',650,190,28,col.fg,'center',a)}
+  const b=P(t,A,2,1.4);if(b>0){T('còn có thể khác nhau giữa các ca:',320,285,22,col.dim,'center',b);['mức bệnh','ca ngày / đêm','cách xếp lịch'].forEach((x,i)=>{ink(rct(220+i*290,310,260,60),cl(b*1.4-i*.2),col.o,3);T(x,350+i*290,340,22,col.fg,'center',cl(b*1.5-i*.2))})}
+  const c=P(t,A,3,1.4);if(c>0){cross(160,460,24,c,col.r);ink(rct(220,420,860,80),c,col.r,3.5);T('KHÔNG kết luận: Gilbert GÂY ra tử vong',650,460,28,col.fg,'center',c)}}},
+{t:'Thử thách A: sai lệch do chọn mẫu',s:["Mục sáu kiểm tra hai kỹ năng cùng lúc: tính đúng, và biết phép tính ấy cho phép kết luận đến đâu.","Bài thử thách đầu: một khóa học có mười hai nghìn người đăng ký, và bốn nghìn phiếu trả lời từ những người khác nhau đã hoàn thành; mọi phiếu đều ghi hoàn thành; các số này là giả định của slide.","Tỉ lệ quan sát bằng bốn nghìn trên bốn nghìn, tức một; mọi mẫu bootstrap toàn số một nên sai số chuẩn bootstrap bằng không.","Chỉ biết chắc bốn nghìn trong mười hai nghìn người đã hoàn thành, nên tỉ lệ của cả khóa nằm trong khoảng từ một phần ba đến một.","Nếu hệ thống cho biết đúng sáu nghìn người hoàn thành thì tỉ lệ thật là không phẩy năm, và sai lệch của khảo sát là không phẩy năm.","Sai số chuẩn bằng không nhưng sai lệch tới không phẩy năm: sai số chuẩn chỉ đo biến thiên do lấy mẫu, nó hoàn toàn không thấy chệch chọn mẫu.","Cách tốt hơn là lấy mẫu từ danh sách tất cả mười hai nghìn người đăng ký, kể cả người chưa hoàn thành."],
+ f:(t,A)=>{hd('Chỉ hỏi người đã hoàn thành');const x0=190,W=900,y=250;const a=P(t,A,2,1.4);ink(rct(x0,y-40,W,80),a,col.axis,3);RR(x0,y-40,W/3*a,80,0,col.g,.35);T('4.000 phiếu: tất cả "hoàn thành"',x0+W/6,y,20,col.fg,'center',a);T('8.000 người chưa biết',x0+W*2/3,y,22,col.dim,'center',a);
+  const b=P(t,A,3,1.2);if(b>0){T('p̂ = 1,  SE_boot = 0',x0+W/2,110,30,col.o,'center',b)}
+  const c=P(t,A,4,1.2);if(c>0){ink([[x0+W/3,y+75],[x0+W,y+75]],c,col.y,5);T('p ∈ [1/3 ; 1]',x0+W*2/3,y+105,26,col.y,'center',c)}
+  const d=P(t,A,5,1.2);if(d>0){dash(x0+W/2,y-60,x0+W/2,y+40,col.r,d);T('p = 0,5',x0+W/2,y-75,24,col.r,'center',d);ar(x0+W/6+60,y+140,x0+W/2,y+140,col.r,4,d);T('sai lệch 0,5',x0+W*0.33+40,y+170,26,col.r,'center',d)}
+  const e=P(t,A,6,1.2);if(e>0)T('SE không thấy chệch chọn mẫu',640,500,30,col.y,'center',e)}},
+{t:'Thử thách B: chọn phương án so sánh',s:["Bài thử thách thứ hai: một trung tâm thử hai cấu hình A và B trên tám bộ điều khiển cùng loại.","Chọn ngẫu nhiên đều bốn bộ chạy A và bốn bộ chạy B; thời gian hoàn thành của A là tám, chín, mười, mười một mili giây, và của B là mười hai, mười ba, mười bốn, mười lăm.","Câu hỏi định trước: A có làm giảm thời gian không? Thống kê là x ngang A trừ x ngang B, giá trị quan sát bằng chín phẩy năm trừ mười ba phẩy năm, tức âm bốn mili giây.","Có tổ hợp tám chập bốn bằng bảy mươi cách gán đồng khả năng, và T nhỏ hơn hoặc bằng âm bốn khi tổng ở A nhỏ hơn hoặc bằng ba mươi tám.","Tổng nhỏ nhất của bốn số là tám cộng chín cộng mười cộng mười một, bằng ba mươi tám, nên chỉ một bộ đạt, và giá trị p bằng một phần bảy mươi, khoảng không phẩy không một bốn ba.","Nếu không gán ngẫu nhiên mà chọn bốn máy cũ vào A, bốn máy mới vào B, thì con số một phần bảy mươi không còn cơ sở.","Tuổi máy lẫn với tác động của cấu hình, và việc gán lại nhãn không còn mô phỏng cơ chế thật nào."],
+ f:(t,A)=>{hd('8 bộ điều khiển, gán ngẫu nhiên 4–4');[8,9,10,11].forEach((v,i)=>w_tok(300+i*90,200,32,1,col.o,P(t,A,2,.8,i*.1),v));[12,13,14,15].forEach((v,i)=>w_tok(300+i*90,310,32,1,col.b,P(t,A,2,.8,.4+i*.1),v));T('A',200,200,34,col.o,'center',P(t,A,2,1));T('B',200,310,34,col.b,'center',P(t,A,2,1));
+  const a=P(t,A,3,1.2);if(a>0)T('t_obs = 9,5 − 13,5 = −4 ms',860,255,28,col.y,'left',a);
+  const b=P(t,A,4,1.2);if(b>0)T('C(8,4) = 70   ·   S_A ≤ 38',860,330,24,col.dim,'left',b);const c=P(t,A,5,1.2);if(c>0)fmc(640,430,760,80,col.g,'p = 1/70 ≈ 0,0143','',c,40);
+  const d=P(t,A,6,1.2);if(d>0){cross(190,520,18,d,col.r);T('4 máy cũ → A, 4 máy mới → B: 1/70 không còn cơ sở',230,520,24,col.r,'left',d)}}},
+{t:'Chứng minh hay bác bỏ',s:["Bài tiếp theo hỏi: có phải lặp bootstrap đủ nhiều lần sẽ khắc phục mọi sai lệch do chọn mẫu ban đầu?","Một nhóm chỉ khảo sát những sinh viên đã hoàn thành khóa học, thu một nghìn câu trả lời, tất cả ghi đã hoàn thành.","Họ tạo một triệu mẫu bootstrap và báo cáo khoảng tin cậy chín mươi lăm phần trăm là từ một đến một.","Ta bác bỏ bằng một phản ví dụ: tổng thể mười nghìn sinh viên, chỉ ba nghìn người hoàn thành, và danh sách khảo sát chỉ chứa người hoàn thành.","Tỉ lệ thật là ba nghìn trên mười nghìn, tức không phẩy ba; tỉ lệ trong mẫu là một.","Mọi mẫu bootstrap toàn số một, nên khoảng là từ một đến một dù lặp một triệu hay một tỉ lần, và khoảng ấy không chứa không phẩy ba.","Số lần lặp chỉ quyết định độ chính xác của mô phỏng; nó không thể khôi phục những người đã bị loại khỏi khung lấy mẫu."],
+ f:(t,A)=>{hd('Bác bỏ bằng phản ví dụ');const x0=190,W=900,y=230;const a=P(t,A,3,1.4);ink(rct(x0,y-40,W,80),a,col.axis,3);RR(x0,y-40,W*.3*a,80,0,col.g,.35);T('3.000 hoàn thành',x0+W*.15,y,20,col.fg,'center',a);T('7.000 chưa',x0+W*.65,y,22,col.dim,'center',a);
+  const b=P(t,A,4,1.2);if(b>0){T('p = 0,30',x0+W*.3,y-65,28,col.g,'center',b);T('p̂ = 1,  khoảng [1 ; 1]',640,380,34,col.o,'center',P(t,A,5,1,.5))}
+  const c=P(t,A,5,1.2);const m=v=>x0+v*W;if(c>0){ink([[x0,330],[x0+W,330]],c,col.axis,2.5);dash(m(.3),300,m(.3),330,col.g,c);D(m(1),330,10*c,col.o,1);T('0,3',m(.3),350,20,col.g,'center',c);T('1',m(1),350,20,col.o,'center',c)}
+  const d=P(t,A,6,1.2);if(d>0){T('1.000.000 mẫu bootstrap: vẫn [1 ; 1]',640,470,30,col.y,'center',d);T('không chứa 0,30',640,515,26,col.r,'center',d)}}},
+{t:'Nhận diện sai lầm diễn giải',s:["Bài này luyện nhận diện sai lầm khi diễn giải giá trị p.","Hai kiểm định độc lập có giá trị p không phẩy không ba và không phẩy tám; một nghiên cứu thứ ba kiểm tra tỉ lệ xử lý đúng tín hiệu với p không bằng không phẩy năm, trong một triệu tín hiệu có năm trăm lẻ hai nghìn tín hiệu đúng.","Nếu giả thuyết không của kiểm định thứ nhất đúng, trong một nghìn lần mô phỏng độc lập dự kiến ba mươi kết quả ít nhất cực đoan như quan sát.","Với giá trị p không phẩy tám, dự kiến tám trăm; ta không suy ra được giả thuyết không đúng với xác suất tám mươi phần trăm.","Nghiên cứu thứ ba có p mũ bằng không phẩy năm không hai, lệch khỏi p không bằng không phẩy không không hai, tức không phẩy hai điểm phần trăm.","Giá trị p rất nhỏ chỉ vì n rất lớn: sai số chuẩn dưới giả thuyết không là không phẩy không không không năm, nên không phẩy không không hai đã là bốn sai số chuẩn.","Cả ba con số là tần suất vùng đuôi khi giả định giả thuyết không đúng; giá trị p không trả lời được câu hỏi chuyên môn là bao nhiêu thì đáng kể."],
+ f:(t,A)=>{hd('Ba con số, ba cách đọc');const R=[['p = 0,03','1000 × 0,03 = 30 lần cực đoan',col.o,2],['p = 0,80','1000 × 0,80 = 800 · không phải P(H₀) = 80%',col.b,3],['502.000 / 1.000.000','p̂ = 0,502 · lệch 0,2 điểm % · = 4 SE₀',col.g,4]];
+  R.forEach(([a,b,c,s],i)=>{const p=P(t,A,s,1.4),y=190+i*130;if(p>0){ink(rct(150,y-46,980,92),p,c,3.5);RR(150,y-46,980,92,0,c,.08*p);T(a,350,y,30,c,'center',cl(p*1.5-.3));T(b,800,y,24,col.fg,'center',cl(p*1.5-.4))}});
+  const e=P(t,A,6,1.2);if(e>0)T('p nhỏ vì n lớn — không phải vì hiệu ứng quan trọng',640,535,26,col.y,'center',e)}},
+{t:'Bootstrap hay phân phối dưới H không',s:["Bài diễn giải này đặt hai phân phối cạnh nhau, từ mẫu một trăm linh kiện với K bằng sáu mươi hai.","Phân phối A là các tỉ lệ bootstrap, tâm ở không phẩy sáu hai, phần giữa chín mươi lăm phần trăm là từ không phẩy năm hai đến không phẩy bảy mốt; bề rộng không phẩy mười chín.","Phân phối B sinh theo giả thuyết không p bằng không phẩy năm, với xác suất K lớn hơn hoặc bằng sáu mươi hai bằng không phẩy không một không bốn chín; độ lệch quan sát so với tâm B là không phẩy mười hai.","Nếu lặp mười nghìn mẫu cỡ một trăm từ giả thuyết không, dự kiến khoảng một trăm lẻ năm mẫu có K lớn hơn hoặc bằng sáu mươi hai.","A ước lượng độ biến thiên của p mũ dựa trên mẫu đã thấy, dùng để lập khoảng tin cậy cho p.","B mô tả K dao động thế nào nếu p bằng không phẩy năm, dùng để tính độ hiếm của sáu mươi hai trên một trăm, tức giá trị p.","Cả hai phụ thuộc vào mô hình và thiết kế lấy mẫu; không cái nào sửa được chệch chọn mẫu hay tự chứng minh quan hệ nhân quả."],
+ f:(t,A)=>{hd('A ước lượng · B đo độ hiếm');const m=v=>130+(v-.3)*1500,by=450;ink([[130,by],[1130,by]],1,col.axis,2.5);[.3,.4,.5,.6,.7,.8,.9].forEach(v=>T(fmt(v,1),m(v),by+26,16,col.dim,'center',1));
+  const a=P(t,A,2,1.4),b=P(t,A,3,1.4);const f0=curve(x=>gs(x,.5,.05),.3,.9,100,m,y=>by-y*22),f1=curve(x=>gs(x,.62,.0485),.3,.9,100,m,y=>by-y*22);
+  w_poly([[m(.3),by],...f0,[m(.9),by]],col.o,.18*b);ink(f0,b,col.o,3.5);w_poly([[m(.3),by],...f1,[m(.9),by]],col.b,.18*a);ink(f1,a,col.b,3.5);
+  if(a>0){ink([[m(.52),by+55],[m(.71),by+55]],a,col.b,6);T('0,19',m(.615),by+85,24,col.b,'center',a);T('A: bootstrap',m(.8),230,24,col.b,'center',a)}
+  if(b>0){ar(m(.5),170,m(.62),170,col.o,3,b);T('0,12',m(.56),145,22,col.o,'center',b);T('B: dưới H₀',m(.4),230,24,col.o,'center',b)}
+  const c=P(t,A,4,1.2);if(c>0)T('10.000 × 0,01049 ≈ 105',640,95,26,col.y,'center',c)}},
+{t:'Khi nào được gán lại nhóm',s:["Ta tóm lại khi nào được gán lại nhãn nhóm.","Thí nghiệm có gán ngẫu nhiên, như mười hai cảm biến: được, vì phép gán lại mô phỏng đúng cơ chế đã sinh ra dữ liệu; ta giữ kết quả từng cảm biến và thay tập sáu cảm biến nhận A.","Dữ liệu quan sát, như Gilbert, không ai gán nhóm: chỉ được khi chấp nhận thêm giả định rằng nhãn có thể hoán đổi, và giả định này cần lập luận riêng; ta giữ bảy mươi bốn ca tử vong và hai cỡ nhóm.","Dữ liệu cặp, đo trước và sau trên cùng đơn vị: không trộn nhãn tùy ý trên mọi dòng; phải giữ cặp và chỉ hoán đổi trước, sau bên trong mỗi cặp.","Phép hoán vị phải khớp với thiết kế nghiên cứu và với giả thuyết không.","Không phải cách gán lại nhãn nào cũng có giá trị thống kê."],
+ f:(t,A)=>{hd('Gán lại: khi nào được?');const R=[['thí nghiệm gán ngẫu nhiên','ĐƯỢC',col.g,2],['dữ liệu quan sát','chỉ khi chấp nhận giả định hoán đổi',col.y,3],['đo trước–sau cùng đơn vị','giữ cặp, không trộn tùy ý',col.o,4]];
+  R.forEach(([a,b,c,s],i)=>{const p=P(t,A,s,1.4),y=190+i*115;if(p>0){ink(rct(150,y-42,980,84),p,c,3.5);RR(150,y-42,980,84,0,c,.08*p);T(a,400,y,28,col.fg,'center',cl(p*1.5-.3));T(b,880,y,26,c,'center',cl(p*1.5-.4));if(i==0)chk(1090,y,16,p,col.g)}});
+  const e=P(t,A,5,1.2);if(e>0)T('hoán vị phải khớp thiết kế và H₀',640,520,30,col.y,'center',e)}},
+{t:'Kiểm tra 4: giá trị p nhỏ nhất',d:4,qz:{q:'Một thí nghiệm gán ngẫu nhiên 5–5 trên 10 đơn vị. Giá trị p một phía nhỏ nhất có thể đạt từ kiểm định gán lại là bao nhiêu?',o:['1/252 ≈ 0,004','1/10 = 0,1','1/1024 ≈ 0,001','1/32 ≈ 0,031'],a:0,e:'Số cách chọn 5 trong 10 đơn vị vào nhóm A là C(10,5) = 252, đồng khả năng. Kết quả cực đoan nhất chỉ có đúng một cách gán, nên p nhỏ nhất là 1/252 ≈ 0,004. Không phải 2^10 = 1024, vì cỡ nhóm được cố định 5–5; cỡ mẫu nhỏ giới hạn mức bằng chứng có thể đạt được.'},
+ s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Công thức trọng tâm của tuần',s:["Trước khi tổng kết, ta gom lại các công thức trọng tâm của tuần mười.","Bootstrap: sai số chuẩn bootstrap là độ lệch chuẩn của B giá trị thống kê tính trên B mẫu rút có hoàn lại, mỗi mẫu cùng cỡ n với mẫu gốc.","Khoảng tin cậy phân vị chín mươi lăm phần trăm lấy hai điểm phân vị hai phẩy năm và chín mươi bảy phẩy năm của phân phối bootstrap.","Kiểm định: giá trị p là xác suất, tính khi giả thuyết không đúng, để thống kê ít nhất cực đoan như giá trị đã quan sát, theo hướng của giả thuyết đối.","Với tỉ lệ và cỡ mẫu lớn, thống kê Z bằng p mũ trừ p không, chia căn của p không nhân một trừ p không, chia n; với K bằng sáu mươi hai, Z bằng hai phẩy bốn.","Kiểm định gán lại: N của k là số cách gán cho thống kê bằng k, và giá trị p bằng tổng các N ở vùng cực đoan chia tổng số cách gán, chẳng hạn một trăm mười hai trên chín trăm hai mươi bốn."],
+ f:(t,A)=>{hd('Công thức trọng tâm');const R=[['SE_boot = sd( T*₁ , … , T*_B )',col.b,1],['CI₉₅ = [ q₂,₅ % ; q₉₇,₅ % ]',col.b,2],['p = P( T ≥ t_obs | H₀ )',col.o,3],['Z = (p̂ − p₀) / √( p₀(1−p₀)/n )',col.o,4],['p = Σ N(k) / C(n, m)',col.g,5]];
+  R.forEach(([a,c,i],j)=>{const p=P(t,A,i,1.2);if(p>0)fmc(640,150+j*88,820,74,c,a,'',p,32)})}},
+{t:'Tổng kết ý chính',s:["Ta tóm tắt tuần mười bằng ba ý chính.","Thứ nhất, bootstrap dùng mẫu như một thế giới thu nhỏ: rút lại có hoàn lại để thấy p mũ dao động bao nhiêu, từ đó có sai số chuẩn và khoảng tin cậy; với hồi quy ta rút cả cặp.","Thứ hai, kiểm định theo sáu bước: nêu giả thuyết, chọn thống kê, tìm phân phối dưới giả thuyết không, tính giá trị p, kết luận theo mức ý nghĩa, rồi diễn giải trong ngữ cảnh.","Thứ ba, khi có gán ngẫu nhiên, gán lại nhãn nhóm cho ta phân phối dưới giả thuyết không mà không cần công thức xấp xỉ.","Giá trị p chỉ trả lời câu hỏi về dữ liệu nếu giả thuyết không đúng; nó không phải xác suất giả thuyết đúng, không đo độ lớn hiệu ứng.","Và không có kỹ thuật nào, kể cả lặp một triệu lần, sửa được chệch chọn mẫu."],
+ f:(t,A)=>{hd('Ba ý chính');const R=[['1','Bootstrap: p̂ dao động bao nhiêu?',col.b,2],['2','Kiểm định: dữ liệu hiếm đến đâu nếu H₀ đúng?',col.o,3],['3','Gán lại nhãn: H₀ không cần công thức',col.g,4]];
+  R.forEach(([n,a,c,i],j)=>{const p=P(t,A,i,1.3),y=190+j*120;if(p>0){ink(rct(150,y-45,980,90),p,c,3.5);RR(150,y-45,980,90,0,c,.08*p);T(n,200,y,42,c,'center',p);T(a,260,y,30,col.fg,'left',cl(p*1.5-.4))}});
+  const e=P(t,A,5,1.2);if(e>0)T('p ≠ P(H₀ đúng)  ·  lặp nhiều ≠ hết chệch',640,540,28,col.y,'center',e)}},
+{t:'Lỗi hay gặp',s:["Một số lỗi hay gặp nhất trong tuần này.","Không bác bỏ giả thuyết không không có nghĩa giả thuyết không đúng; chỉ là dữ liệu chưa đủ bằng chứng.","Giá trị p không phải xác suất giả thuyết không đúng, và p lớn không chứng minh hiệu ứng bằng không.","Không phẩy trên năm trăm không có nghĩa p bằng không; ta chỉ nói p nhỏ hơn một phần năm trăm, hoặc dùng công thức cộng một ở tử và mẫu.","Bootstrap rút có hoàn lại, còn gán lại nhãn là hoán vị không hoàn lại; đừng lẫn hai thao tác này.","Chọn một phía hay hai phía phải làm trước khi nhìn dữ liệu, và khoảng bootstrap không sửa được mẫu chệch."],
+ f:(t,A)=>{hd('Lỗi hay gặp');const R=[['không bác bỏ H₀  ≠  H₀ đúng',1],['p  ≠  P(H₀ đúng)',2],['0 / 500  ≠  p = 0',3],['bootstrap: có hoàn lại · hoán vị: không hoàn lại',4],['chọn 1 phía / 2 phía trước khi nhìn dữ liệu',5]];
+  R.forEach(([a,i],j)=>{const p=P(t,A,i,1.1),y=150+j*86;if(p>0){cross(170,y,16,p,col.r);T(a,215,y,30,col.fg,'left',p)}})}},
+{t:'Tự kiểm tra: kiểm định hai phía',d:4,qz:{q:'Mẫu 100 linh kiện, K = 40 linh kiện đạt, kiểm định H₀: p = 0,5 hai phía. Giá trị p xấp xỉ bao nhiêu?',o:['≈ 0,028','≈ 0,114','≈ 0,057','≈ 0,5'],a:2,e:'Phía dưới: P(K ≤ 40) ≈ 0,0284. Phân phối nhị thức dưới H₀ đối xứng quanh 50, nên hai phía nhân đôi: 2 × 0,0284 ≈ 0,057. Với mức ý nghĩa 0,05 ta chưa bác bỏ H₀, nhưng điều đó không chứng minh H₀ đúng.'},
+ s:['Câu cuối của tuần: hãy tự tính nhanh rồi chọn đáp án nhé.'],f:t=>{hd('Tự kiểm tra');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Chuẩn bị cho Tuần 11',s:["Tuần mười một sẽ dùng khung kiểm định này cho nhiều tình huống thực tế hơn.","Ta sẽ so sánh hai trung bình bằng thống kê z hoặc t, gồm t gộp, Welch và t cặp, rồi so sánh hai tỉ lệ.","Sau đó là kiểm định phương sai, kiểm định chi bình phương, sai lầm loại một, sai lầm loại hai và lực của kiểm định.","Trước khi sang tuần mới, hãy ôn lại giả thuyết không và giả thuyết đối, thống kê kiểm định, phân phối dưới giả thuyết không, và giá trị p.","Và nhớ câu then chốt: không bác bỏ giả thuyết không không có nghĩa giả thuyết không đúng.","Hẹn gặp lại các bạn ở tuần mười một."],
+ f:(t,A)=>{hd('Tuần 11: sắp tới');const R=['hai trung bình: z, t gộp, Welch, t cặp','hai tỉ lệ · phương sai · χ²','sai lầm loại I, II · lực kiểm định'];R.forEach((a,j)=>{const p=P(t,A,1+j,1.2),y=190+j*100;if(p>0){ink(rct(200,y-38,880,76),p,col.y,3);T(a,640,y,30,col.fg,'center',cl(p*1.5-.4))}});
+  const e=P(t,A,4,1.2);if(e>0)T('không bác bỏ H₀ ≠ H₀ đúng',640,520,30,col.o,'center',e)}},
+
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d||0,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/(s.d||s.D));let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]});s.A=s.s.map(x=>x[0]/s.k)});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),mn=$('#mn'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+bm.innerHTML=ic('M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z');
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  const m=document.createElement('div');m.textContent=s.t;m.onclick=()=>{g=ST[i];mn.classList.remove('o');rd()};mn.appendChild(m);
+});
+const sgs=[...pg.children],mns=[...mn.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='';
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k,s.A);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  mns.forEach((e,j)=>e.classList.toggle('c',j===i));
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='';
+  if(cc)for(const [a,b] of s.s)if(t>=a)tx=b;
+  if(tx!==lastSub){lastSub=tx;sub.textContent=tx;sub.classList.toggle('e',!tx)}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+bm.onclick=()=>mn.classList.toggle('o');
+C.onclick=()=>{if(mn.classList.contains('o'))mn.classList.remove('o');else tg()};
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='m'||e.key==='M')bm.click();
+});
+</script>
+</body>
+</html>

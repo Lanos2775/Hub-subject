@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pha tạp Silic — Nguyên lý 3D (Demo 14.5s)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0b1017;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #eef4fb;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  /* Stage wrapper keeps clean 16:9 cinema frame inside viewport */
+  #wrap {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #070a0f;
+  }
+  #st {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #1d2b3b 0%, #121a24 58%, #0b1017 100%);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+  }
+  #gl {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; display: block;
+    cursor: pointer;
+  }
+  /* Subtle cinema vignette */
+  #vig {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 46%, transparent 56%, rgba(6, 9, 14, 0.56) 100%);
+  }
+
+  /* Overlay layer inside video stage (NO corner logos/tags/icons!) */
+  #ov {
+    position: absolute; inset: 0; pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* SVG layer for thin crisp 3D-tracked leader lines */
+  #pins-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .pin-card {
+    position: absolute;
+    transform: translate(0, -50%);
+    background: rgba(14, 21, 31, 0.86);
+    border: 1px solid rgba(148, 185, 224, 0.28);
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    padding: 6px 11px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .pin-card.amber { border-left-color: #f59e0b; }
+  .pin-card .pk {
+    font-size: clamp(10px, 1.05vw, 13px);
+    font-weight: 700; letter-spacing: 0.02em; color: #f8fbff;
+    line-height: 1.2;
+  }
+  .pin-card .pv {
+    font-size: clamp(9px, 0.88vw, 11px);
+    font-weight: 500; color: #9ec5e8; margin-top: 2px;
+  }
+  .pin-card.amber .pv { color: #fcd34d; }
+
+  /* Center-lower Title Card (Beat 1 hero reveal cleanly above subtitles) */
+  #title-card {
+    position: absolute; left: 50%; bottom: 29%;
+    transform: translate(-50%, 10px) scale(0.96);
+    text-align: center; opacity: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  #title-card h1 {
+    font-size: clamp(24px, 3.8vw, 50px);
+    font-weight: 900; letter-spacing: 0.06em;
+    color: #ffffff;
+    text-shadow: 0 4px 22px rgba(0, 0, 0, 0.78), 0 0 28px rgba(56, 189, 248, 0.28);
+  }
+  #title-card .badge {
+    display: inline-block;
+    padding: 5px 14px; border-radius: 999px;
+    background: linear-gradient(135deg, #2b6cb0, #0ea5e9);
+    color: #ffffff;
+    font-size: clamp(11px, 1.2vw, 15px);
+    font-weight: 700; letter-spacing: 0.02em;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+  }
+
+  /* Glass KPI / Comparison Card (template.mp4 left-bar card style) */
+  #kpi {
+    position: absolute; left: 5.5%; top: 50%;
+    transform: translateY(-50%);
+    width: clamp(210px, 23vw, 305px);
+    background: rgba(12, 18, 27, 0.84);
+    border: 1px solid rgba(148, 185, 224, 0.22);
+    border-left: 3.5px solid #f5d547;
+    border-radius: 8px;
+    padding: 12px 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+  }
+  #kpi .k-hd {
+    font-size: clamp(9px, 0.86vw, 11px);
+    font-weight: 700; letter-spacing: 0.09em;
+    color: #93b4d4; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .k-row { margin-bottom: 9px; }
+  .k-row:last-child { margin-bottom: 0; }
+  .k-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: clamp(11px, 1.05vw, 13.5px); font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .k-name { color: #dbeafe; }
+  .k-val { font-variant-numeric: tabular-nums; color: #94a3b8; }
+  .k-val.hot { color: #f5d547; font-weight: 800; }
+  .k-track {
+    height: 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09); overflow: hidden;
+  }
+  .k-fill {
+    height: 100%; border-radius: 999px; width: 0%;
+    transition: none;
+  }
+  .k-fill.dim { background: linear-gradient(90deg, #475569, #64748b); }
+  .k-fill.hot {
+    background: linear-gradient(90deg, #0ea5e9, #38bdf8, #f5d547);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  }
+  #k-mult {
+    margin-top: 8px; padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(10px, 0.95vw, 12px); color: #94a3b8;
+    opacity: 0;
+  }
+  #k-mult b {
+    color: #f5d547; font-size: clamp(12px, 1.15vw, 15px);
+    letter-spacing: 0.02em;
+  }
+
+  /* Bottom-center subtitles with bright yellow emphasis */
+  #sub {
+    position: absolute; left: 50%; bottom: 10.5%;
+    transform: translateX(-50%);
+    max-width: 86%; text-align: center;
+    font-size: clamp(16px, 2.05vw, 28px);
+    font-weight: 800; line-height: 1.32;
+    color: #ffffff;
+    text-shadow:
+      -1.5px -1.5px 0 #070b10, 1.5px -1.5px 0 #070b10,
+      -1.5px  1.5px 0 #070b10, 1.5px  1.5px 0 #070b10,
+       0 3px 12px rgba(0, 0, 0, 0.92);
+    padding: 4px 12px;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+  #sub.e { opacity: 0; }
+  #sub .hl { color: #f5d547; }
+
+  /* Center Play Prompt (only visible before playback / when ended) */
+  #hero-play {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 74px; height: 74px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    background: rgba(12, 19, 29, 0.72);
+    backdrop-filter: blur(8px);
+    color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
+    transition: transform 0.18s ease, opacity 0.2s ease, background 0.18s ease;
+    z-index: 8;
+  }
+  #hero-play:hover { transform: translate(-50%, -50%) scale(1.07); background: rgba(14, 165, 233, 0.75); }
+  #hero-play.h { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.9); }
+
+  /* Clean auto-hiding player controls bar */
+  #ui {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 22px 16px 8px;
+    background: linear-gradient(to top, rgba(6, 10, 15, 0.88), rgba(6, 10, 15, 0));
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 10;
+  }
+  #ui.h { opacity: 0; pointer-events: none; transform: translateY(6px); }
+
+  #bar {
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 8px; font-size: 13px; margin-bottom: 8px;
+  }
+  #pg {
+    position: relative; height: 5px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    cursor: pointer; margin-bottom: 0;
+    display: flex; gap: 3px; align-items: center;
+  }
+  .seg {
+    position: relative; height: 100%; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14); overflow: hidden;
+  }
+  .seg > i {
+    display: block; height: 100%; width: 0%;
+    background: #ffffff;
+    border-radius: 999px;
+  }
+  .grp { display: flex; align-items: center; gap: 8px; }
+  button.ic {
+    height: 30px; min-width: 30px; padding: 0 7px;
+    border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff; cursor: pointer; font-weight: 600; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  button.ic:hover { background: rgba(255, 255, 255, 0.18); }
+  #tm {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px; color: #dbeafe;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="st">
+    <canvas id="gl"></canvas>
+    <div id="vig"></div>
+
+    <div id="ov">
+      <svg id="pins-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+        <g id="pin1-g" opacity="0">
+          <circle id="pin1-dot" cx="0" cy="0" r="5" fill="#0c1118" stroke="#38bdf8" stroke-width="2.5"/>
+          <polyline id="pin1-line" points="0,0 0,0 0,0" fill="none" stroke="rgba(125,211,252,0.85)" stroke-width="1.8"/>
+        </g>
+        <g id="pin2-g" opacity="0">
+          <circle id="pin2-dot" cx="0" cy="0" r="5.5" fill="#0c1118" stroke="#f59e0b" stroke-width="2.5"/>
+          <polyline id="pin2-line" points="0,0 0,0 0,0" fill="none" stroke="rgba(251,191,36,0.9)" stroke-width="1.8"/>
+        </g>
+      </svg>
+
+      <div id="pin1-card" class="pin-card">
+        <div class="pk">Liên kết cộng hóa trị</div>
+        <div class="pv">Khóa chặt 4 electron vỏ ngoài</div>
+      </div>
+
+      <div id="pin2-card" class="pin-card amber">
+        <div class="pk">Nguyên tử Phốt pho (P⁺)</div>
+        <div class="pv">Dư 1 electron tự do (e⁻)</div>
+      </div>
+
+      <div id="title-card">
+        <h1>TINH THỂ SILIC</h1>
+        <span class="badge">Nguyên lý pha tạp dẫn điện?</span>
+      </div>
+
+      <div id="kpi">
+        <div class="k-hd">Mật độ hạt tải tự do (300K)</div>
+        <div class="k-row">
+          <div class="k-top">
+            <span class="k-name">Si tinh khiết</span>
+            <span class="k-val" id="k-v1">~10¹⁰ cm⁻³</span>
+          </div>
+          <div class="k-track"><div class="k-fill dim" id="k-b1"></div></div>
+        </div>
+        <div class="k-row" id="k-row2" style="display:none">
+          <div class="k-top">
+            <span class="k-name">Pha tạp Phốt pho</span>
+            <span class="k-val hot" id="k-v2">10¹⁰ cm⁻³</span>
+          </div>
+          <div class="k-track"><div class="k-fill hot" id="k-b2"></div></div>
+        </div>
+        <div id="k-mult">
+          <span>Độ dẫn tăng</span>
+          <b id="k-mx">×1</b>
+        </div>
+      </div>
+
+      <div id="sub" class="e"></div>
+    </div>
+
+    <button id="hero-play" aria-label="Phát video" title="Phát / Tạm dừng (Space)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+
+    <div id="ui">
+      <div id="bar">
+        <div class="grp">
+          <button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button>
+          <span id="tm">0:00 / 0:14</span>
+        </div>
+      </div>
+      <div id="pg" title="Kéo để tua"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Timeline & Synced Cues (14.5s prototype) ---------- */
+  const TOT = 14.5;
+  const CUES = [
+    {
+      start: 0.00, end: 3.45, dur: 3.41, src: './audio/demo/cue1.mp3',
+      parts: [
+        [0.00, 'Một nguyên tử lạ trên <span class="hl">mười triệu</span>...'],
+        [1.55, '...mà đổi cả tinh thể silic thành <span class="hl">chất dẫn điện</span>?']
+      ]
+    },
+    {
+      start: 3.45, end: 7.40, dur: 3.91, src: './audio/demo/cue2.mp3',
+      parts: [
+        [3.45, 'Silic tinh khiết khóa chặt <span class="hl">bốn electron</span>...'],
+        [5.35, '...nên gần như <span class="hl">chẳng còn hạt tự do</span> nào.']
+      ]
+    },
+    {
+      start: 7.40, end: 11.15, dur: 3.74, src: './audio/demo/cue3.mp3',
+      parts: [
+        [7.40, 'Thả vào một nguyên tử <span class="hl">Phốt pho</span>...'],
+        [9.05, '...electron thứ năm <span class="hl">bị thừa ra</span>...']
+      ]
+    },
+    {
+      start: 11.15, end: 14.50, dur: 3.34, src: './audio/demo/cue4.mp3',
+      parts: [
+        [11.15, '...<span class="hl">bứt khỏi liên kết</span>...'],
+        [12.30, '...đẩy độ dẫn tăng vọt <span class="hl">hàng triệu lần</span>!']
+      ]
+    }
+  ];
+
+  /* ---------- Math Helpers ---------- */
+  const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => { t = cl(t); return t * t * (3 - 2 * t); };
+  const easeOut = t => { t = cl(t); return 1 - Math.pow(1 - t, 3); };
+  const easeInOut = t => { t = cl(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  const invLerp = (a, b, v) => cl((v - a) / (b - a));
+
+  /* ---------- Three.js Scene Setup ---------- */
+  const st = document.getElementById('st');
+  const canvas = document.getElementById('gl');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x111923);
+  scene.fog = new THREE.FogExp2(0x111923, 0.032);
+
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 80);
+
+  function onResize() {
+    const r = st.getBoundingClientRect();
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', onResize);
+  onResize();
+
+  /* ---------- Studio Lighting ---------- */
+  const hemi = new THREE.HemisphereLight(0xd8ecff, 0x0b121c, 0.9);
+  scene.add(hemi);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  keyLight.position.set(6, 11, 8);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 30;
+  keyLight.shadow.camera.left = -7;
+  keyLight.shadow.camera.right = 7;
+  keyLight.shadow.camera.top = 7;
+  keyLight.shadow.camera.bottom = -7;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.72);
+  rimLight.position.set(-7, 4, -6);
+  scene.add(rimLight);
+
+  const coreLight = new THREE.PointLight(0x38bdf8, 0, 12, 1.8);
+  coreLight.position.set(0, 0, 0);
+  scene.add(coreLight);
+
+  /* ---------- CAD Studio Floor Grid ---------- */
+  const floorGroup = new THREE.Group();
+  floorGroup.position.y = -3.45;
+  scene.add(floorGroup);
+
+  const minorGrid = new THREE.GridHelper(34, 68, 0x263b52, 0x1b2b3d);
+  minorGrid.material.transparent = true;
+  minorGrid.material.opacity = 0.55;
+  floorGroup.add(minorGrid);
+
+  const majorGrid = new THREE.GridHelper(34, 17, 0x3b5c80, 0x2a435e);
+  majorGrid.position.y = 0.003;
+  majorGrid.material.transparent = true;
+  majorGrid.material.opacity = 0.48;
+  floorGroup.add(majorGrid);
+
+  // Floor stage disc + subtle halo ring
+  const stageMat = new THREE.MeshStandardMaterial({
+    color: 0x0b121b, roughness: 0.94, metalness: 0.06,
+    transparent: true, opacity: 0.58
+  });
+  const stageDisc = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.9, 0.08, 64), stageMat);
+  stageDisc.position.y = -0.04;
+  stageDisc.receiveShadow = true;
+  floorGroup.add(stageDisc);
+
+  const stageRing = new THREE.Mesh(
+    new THREE.RingGeometry(4.54, 4.62, 64),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+  );
+  stageRing.rotation.x = -Math.PI / 2;
+  stageRing.position.y = 0.012;
+  floorGroup.add(stageRing);
+
+  /* ---------- 3D Diamond-Cubic Silicon Crystal Lattice ---------- */
+  const world = new THREE.Group();
+  world.position.y = -0.15;
+  scene.add(world);
+
+  const D = 1.48; // tetrahedral bond arm scale
+  const TETRA = [
+    new THREE.Vector3( 1,  1,  1).normalize().multiplyScalar(D),
+    new THREE.Vector3( 1, -1, -1).normalize().multiplyScalar(D),
+    new THREE.Vector3(-1,  1, -1).normalize().multiplyScalar(D),
+    new THREE.Vector3(-1, -1,  1).normalize().multiplyScalar(D)
+  ];
+
+  // Helper to orient cylinder between two points
+  const UP = new THREE.Vector3(0, 1, 0);
+  function makeBond(p1, p2, radius, mat) {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 14), mat);
+    mesh.position.addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+    return mesh;
+  }
+
+  // Outer Shell Atoms + Bonds (fade during Beat 2 Cutaway!)
+  const outerGroup = new THREE.Group();
+  world.add(outerGroup);
+
+  const outerAtomMat = new THREE.MeshStandardMaterial({
+    color: 0x4b6a88, metalness: 0.55, roughness: 0.28,
+    transparent: true, opacity: 0.94
+  });
+  const outerBondMat = new THREE.MeshStandardMaterial({
+    color: 0x6c8dab, metalness: 0.35, roughness: 0.35,
+    transparent: true, opacity: 0.72
+  });
+
+  // Generate 2nd-shell diamond lattice vertices from each tetrahedral tip
+  const outerSphereGeo = new THREE.SphereGeometry(0.24, 24, 20);
+  const posKey = v => `${Math.round(v.x * 10)},${Math.round(v.y * 10)},${Math.round(v.z * 10)}`;
+  const occupied = new Set([posKey(new THREE.Vector3(0, 0, 0))]);
+  TETRA.forEach(t => occupied.add(posKey(t)));
+
+  const outerNodes = [];
+  TETRA.forEach((tip, ti) => {
+    // Inverted tetra vectors for adjacent sublattice site
+    TETRA.forEach((off, oi) => {
+      const p2 = tip.clone().sub(off);
+      const k = posKey(p2);
+      if (!occupied.has(k)) {
+        occupied.add(k);
+        const m = new THREE.Mesh(outerSphereGeo, outerAtomMat);
+        m.position.copy(p2);
+        m.castShadow = true;
+        outerGroup.add(m);
+        outerNodes.push(p2);
+        const b = makeBond(tip, p2, 0.048, outerBondMat);
+        outerGroup.add(b);
+
+        // Add subtle 3rd layer corners on outer envelope
+        if (oi !== ti) {
+          const p3 = p2.clone().add(TETRA[(ti + oi) % 4]);
+          const k3 = posKey(p3);
+          if (!occupied.has(k3) && p3.length() < 3.8) {
+            occupied.add(k3);
+            const m3 = new THREE.Mesh(outerSphereGeo, outerAtomMat);
+            m3.scale.setScalar(0.84);
+            m3.position.copy(p3);
+            outerGroup.add(m3);
+            outerGroup.add(makeBond(p2, p3, 0.036, outerBondMat));
+          }
+        }
+      }
+    });
+  });
+
+  /* ---------- Central Core Unit (Always sharp in focus) ---------- */
+  const coreGroup = new THREE.Group();
+  world.add(coreGroup);
+
+  const centralMat = new THREE.MeshStandardMaterial({
+    color: 0x5c84ab, metalness: 0.55, roughness: 0.22,
+    emissive: 0x0a2540, emissiveIntensity: 0.4
+  });
+  const centralAtom = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 24), centralMat);
+  centralAtom.castShadow = true;
+  coreGroup.add(centralAtom);
+
+  // Subtle translucent glass shell around central cluster
+  const coreShell = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 28, 20),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x93c5fd, transparent: true, opacity: 0.16,
+      roughness: 0.12, metalness: 0.1
+    })
+  );
+  coreGroup.add(coreShell);
+
+  // 4 Tetrahedral Si Neighbor Atoms + Covalent Bond Sleeves
+  const neighborMat = new THREE.MeshStandardMaterial({
+    color: 0x6289af, metalness: 0.55, roughness: 0.24,
+    emissive: 0x0a1e33, emissiveIntensity: 0.35
+  });
+  const innerBondMat = new THREE.MeshStandardMaterial({
+    color: 0x9ecae8, metalness: 0.25, roughness: 0.2,
+    transparent: true, opacity: 0.65
+  });
+  const sleeveMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.18
+  });
+
+  const sharedElectrons = [];
+  const eMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+  const eGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+  const eGeo = new THREE.SphereGeometry(0.068, 16, 12);
+  const eGlowGeo = new THREE.SphereGeometry(0.115, 16, 12);
+
+  TETRA.forEach((tip, idx) => {
+    const atom = new THREE.Mesh(new THREE.SphereGeometry(0.29, 28, 20), neighborMat);
+    atom.position.copy(tip);
+    atom.castShadow = true;
+    coreGroup.add(atom);
+
+    coreGroup.add(makeBond(new THREE.Vector3(0, 0, 0), tip, 0.055, innerBondMat));
+    coreGroup.add(makeBond(new THREE.Vector3(0, 0, 0), tip, 0.11, sleeveMat));
+
+    // Create 2 shared valence electrons orbiting along each covalent bond
+    const axis = tip.clone().normalize();
+    const perp1 = new THREE.Vector3(1, 0, 0);
+    if (Math.abs(axis.dot(perp1)) > 0.9) perp1.set(0, 1, 0);
+    perp1.crossVectors(axis, perp1).normalize();
+    const perp2 = new THREE.Vector3().crossVectors(axis, perp1).normalize();
+
+    for (let k = 0; k < 2; k++) {
+      const orb = new THREE.Group();
+      orb.add(new THREE.Mesh(eGeo, eMat));
+      orb.add(new THREE.Mesh(eGlowGeo, eGlowMat));
+      coreGroup.add(orb);
+      sharedElectrons.push({ mesh: orb, tip, axis, perp1, perp2, phase: idx * 1.4 + k * Math.PI, dir: k ? 1 : -1 });
+    }
+  });
+
+  /* ---------- Phosphorus Implant Beam & 5th Excess Electron ---------- */
+  const beamGroup = new THREE.Group();
+  world.add(beamGroup);
+
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b, transparent: true, opacity: 0, side: THREE.DoubleSide
+  });
+  const beamCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.36, 7.5, 24, 1, true), beamMat);
+  beamCyl.position.y = 3.75;
+  beamGroup.add(beamCyl);
+
+  const shockMat = new THREE.MeshBasicMaterial({
+    color: 0xfbbf24, transparent: true, opacity: 0, side: THREE.DoubleSide
+  });
+  const shockRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.45, 48), shockMat);
+  shockRing.rotation.x = Math.PI / 2.2;
+  world.add(shockRing);
+
+  // Falling Phosphorus Atom preview before swap
+  const dopantDropMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9,
+    metalness: 0.3, roughness: 0.2, transparent: true, opacity: 0
+  });
+  const dopantDrop = new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 24), dopantDropMat);
+  world.add(dopantDrop);
+
+  // 5th Excess Electron + Radiant Halo + Conduction Ribbon Trail
+  const e5Group = new THREE.Group();
+  world.add(e5Group);
+  const e5Core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.105, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  const e5Halo = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+  );
+  e5Group.add(e5Core, e5Halo);
+  e5Group.visible = false;
+
+  // Pre-build 3D Conduction Path Curve through crystal into outward surge
+  const ESCAPE_CURVE = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.45, 0.55, 0.45),
+    new THREE.Vector3(1.15, 0.20, 0.85),
+    new THREE.Vector3(1.85, -0.35, -0.40),
+    new THREE.Vector3(2.45, 0.42, -1.35),
+    new THREE.Vector3(3.35, 0.12, -0.25),
+    new THREE.Vector3(4.30, 0.55, 0.90),
+    new THREE.Vector3(5.60, 0.20, 0.15)
+  ]);
+  const ribbonMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0
+  });
+  const ribbonGeo = new THREE.TubeGeometry(ESCAPE_CURVE, 80, 0.042, 10, false);
+  const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+  world.add(ribbonMesh);
+
+  // Secondary conduction spark streaks across lattice in Beat 4
+  const sparkGroup = new THREE.Group();
+  world.add(sparkGroup);
+  const sparks = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const yOff = ((i % 5) - 2) * 0.52;
+    const zOff = Math.sin(i * 2.1) * 1.65;
+    const sp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.032, 0.032),
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xf5d547 : 0x38bdf8, transparent: true, opacity: 0 })
+    );
+    sp.position.set(0, yOff, zOff);
+    sparkGroup.add(sp);
+    sparks.push({ mesh: sp, speed: 3.2 + (i % 4) * 0.9, offset: (i * 0.37) % 1, yOff, zOff });
+  }
+
+  /* ---------- UI Elements ---------- */
+  const titleCard = document.getElementById('title-card');
+  const kpiCard = document.getElementById('kpi');
+  const kRow2 = document.getElementById('k-row2');
+  const kB1 = document.getElementById('k-b1');
+  const kB2 = document.getElementById('k-b2');
+  const kV2 = document.getElementById('k-v2');
+  const kMult = document.getElementById('k-mult');
+  const kMx = document.getElementById('k-mx');
+  const subEl = document.getElementById('sub');
+
+  const pin1G = document.getElementById('pin1-g');
+  const pin1Dot = document.getElementById('pin1-dot');
+  const pin1Line = document.getElementById('pin1-line');
+  const pin1Card = document.getElementById('pin1-card');
+
+  const pin2G = document.getElementById('pin2-g');
+  const pin2Dot = document.getElementById('pin2-dot');
+  const pin2Line = document.getElementById('pin2-line');
+  const pin2Card = document.getElementById('pin2-card');
+
+  /* Project 3D world point to 2D stage coords (1280x720 SVG space + percentage CSS) */
+  const tmpVec = new THREE.Vector3();
+  function projectPin(worldPos, dx, dy, gEl, dotEl, lineEl, cardEl, visAlpha) {
+    if (visAlpha <= 0.02) {
+      gEl.setAttribute('opacity', '0');
+      cardEl.style.opacity = '0';
+      return;
+    }
+    tmpVec.copy(worldPos);
+    world.localToWorld(tmpVec);
+    tmpVec.project(camera);
+
+    const sx = (tmpVec.x * 0.5 + 0.5) * 1280;
+    const sy = (-tmpVec.y * 0.5 + 0.5) * 720;
+    const mx = sx + dx * 0.45;
+    const my = sy + dy;
+    const ex = sx + dx;
+    const ey = sy + dy;
+
+    gEl.setAttribute('opacity', visAlpha.toFixed(3));
+    dotEl.setAttribute('cx', sx.toFixed(1));
+    dotEl.setAttribute('cy', sy.toFixed(1));
+    lineEl.setAttribute('points', `${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+
+    cardEl.style.left = (ex / 1280 * 100).toFixed(2) + '%';
+    cardEl.style.top = (ey / 720 * 100).toFixed(2) + '%';
+    cardEl.style.opacity = visAlpha.toFixed(3);
+  }
+
+  /* ---------- Web Audio SFX Layer (Subtle, cleanly ducked) ---------- */
+  let actx = null;
+  function playTone(freq1, freq2, dur, type = 'sine', vol = 0.045) {
+    if (!au) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const osc = actx.createOscillator();
+      const g = actx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq1, actx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq2, actx.currentTime + dur);
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.linearRampToValueAtTime(vol, actx.currentTime + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      osc.connect(g); g.connect(actx.destination);
+      osc.start(); osc.stop(actx.currentTime + dur + 0.02);
+    } catch (_) {}
+  }
+
+  let sfxFlags = [0, 0, 0, 0];
+  function triggerSfx(t) {
+    if (!pl || !au) return;
+    if (t >= 3.45 && !sfxFlags[1]) { sfxFlags[1] = 1; playTone(160, 320, 0.45, 'triangle', 0.035); }
+    if (t >= 7.55 && !sfxFlags[2]) { sfxFlags[2] = 1; playTone(520, 980, 0.32, 'sine', 0.055); }
+    if (t >= 11.15 && !sfxFlags[3]) { sfxFlags[3] = 1; playTone(260, 880, 0.55, 'sawtooth', 0.028); }
+  }
+
+  /* ---------- Voiceover Audio Engine ---------- */
+  const vo = new Audio();
+  const voPre = new Audio();
+  vo.preload = 'auto';
+  voPre.preload = 'auto';
+  let voKey = -1, preKey = -1;
+
+  function syncVoice(t, forceSeek) {
+    if (!au || !pl) {
+      if (!vo.paused) vo.pause();
+      return;
+    }
+    let idx = -1, off = 0;
+    for (let i = 0; i < CUES.length; i++) {
+      if (t >= CUES[i].start && t < CUES[i].end - 0.02) {
+        idx = i; off = t - CUES[i].start; break;
+      }
+    }
+    if (idx < 0 || off >= CUES[idx].dur) {
+      if (!vo.paused) vo.pause();
+      return;
+    }
+    if (voKey !== idx) {
+      voKey = idx;
+      vo.src = CUES[idx].src;
+      vo.playbackRate = sp;
+      try { vo.currentTime = off; } catch (_) {}
+      vo.play().catch(() => {});
+      if (idx + 1 < CUES.length && preKey !== idx + 1) {
+        preKey = idx + 1;
+        voPre.src = CUES[idx + 1].src;
+      }
+    } else {
+      if (vo.playbackRate !== sp) vo.playbackRate = sp;
+      if (forceSeek && Math.abs(vo.currentTime - off) > 0.25) {
+        try { vo.currentTime = off; } catch (_) {}
+      }
+      if (vo.paused && !vo.ended && off < CUES[idx].dur - 0.1) {
+        vo.play().catch(() => {});
+      }
+    }
+  }
+
+  /* ---------- Scene Render & Keyframed Animation (Pure function of t) ---------- */
+  const CAM_POS = new THREE.Vector3();
+  const CAM_TGT = new THREE.Vector3();
+  const SI_COLOR = new THREE.Color(0x5c84ab);
+  const P_COLOR = new THREE.Color(0xd97706);
+  const SI_EMIS = new THREE.Color(0x0a2540);
+  const P_EMIS = new THREE.Color(0xb45309);
+
+  let lastSub = '';
+  const e5Anchor = new THREE.Vector3();
+  const bondPinPos = TETRA[0].clone().multiplyScalar(0.55);
+
+  function renderAt(t, forceSeek = false) {
+    t = cl(t, 0, TOT);
+
+    /* 1. Camera Choreography & FOV */
+    let fov = 42;
+    let roll = 0;
+    if (t < 3.45) {
+      // Beat 1: Tight low macro -> Ascending hero 3/4 orbit
+      const u = easeInOut(t / 3.45);
+      CAM_POS.set(lerp(-3.2, 5.4, u), lerp(-1.1, 2.5, u), lerp(2.8, 7.2, u));
+      CAM_TGT.set(lerp(0.3, 0, u), lerp(-0.2, -0.1, u), 0);
+      fov = lerp(45, 41, u);
+    } else if (t < 7.40) {
+      // Beat 2: Cutaway push-in onto central tetrahedral unit
+      const u = easeInOut((t - 3.45) / 3.95);
+      CAM_POS.set(lerp(5.4, 2.4, u), lerp(2.5, 1.35, u), lerp(7.2, 4.15, u));
+      CAM_TGT.set(0, 0, 0);
+      fov = lerp(41, 38, u);
+    } else if (t < 11.15) {
+      // Beat 3: Phosphorus implant dramatic track + tighten FOV
+      const u = easeInOut((t - 7.40) / 3.75);
+      CAM_POS.set(lerp(2.4, -2.1, u), lerp(1.35, 1.65, u), lerp(4.15, 3.65, u));
+      CAM_TGT.set(lerp(0, 0.25, u), lerp(0, 0.22, u), lerp(0, 0.15, u));
+      fov = lerp(38, 35, u);
+      roll = Math.sin(u * Math.PI) * 0.045;
+    } else {
+      // Beat 4: Conduction surge fast pull-back & asymmetric hero framing (crystal right of KPI card)
+      const u = easeOut((t - 11.15) / 3.35);
+      CAM_POS.set(lerp(-2.1, 0.85, u), lerp(1.65, 3.1, u), lerp(3.65, 8.9, u));
+      CAM_TGT.set(lerp(0.25, -1.05, u), lerp(0.22, -0.08, u), lerp(0.15, 0, u));
+      fov = lerp(35, 46, u);
+    }
+
+    camera.position.copy(CAM_POS);
+    camera.lookAt(CAM_TGT);
+    if (roll !== 0) camera.rotateZ(roll);
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+
+    /* 2. World Gentle Rotation */
+    world.rotation.y = t * 0.24 - 0.55;
+    world.rotation.x = Math.sin(t * 0.45) * 0.04;
+
+    /* 3. Beat 2 Cutaway Outer Shell Dissolve */
+    const cutIn = invLerp(3.35, 4.35, t);
+    const cutOut = invLerp(11.15, 12.25, t);
+    const outerOp = lerp(0.92, 0.11, cutIn * (1 - cutOut * 0.65));
+    outerAtomMat.opacity = outerOp;
+    outerBondMat.opacity = outerOp * 0.78;
+    outerGroup.visible = outerOp > 0.03;
+
+    /* 4. Shared Valence Electrons Orbiting Covalent Bonds */
+    sharedElectrons.forEach(e => {
+      const along = 0.28 + 0.44 * (0.5 + 0.5 * Math.sin(t * 2.8 + e.phase));
+      const ang = t * 5.2 * e.dir + e.phase;
+      const r = 0.095;
+      e.mesh.position.copy(e.axis).multiplyScalar(D * along)
+        .addScaledVector(e.perp1, Math.cos(ang) * r)
+        .addScaledVector(e.perp2, Math.sin(ang) * r);
+    });
+
+    /* 5. Phosphorus Implant Beam & Swap (t = 7.05 -> 7.85) */
+    const dropU = invLerp(6.95, 7.65, t);
+    const swapU = invLerp(7.55, 7.85, t);
+    const beamU = Math.sin(invLerp(6.95, 8.25, t) * Math.PI);
+
+    beamMat.opacity = beamU * 0.42;
+    beamCyl.scale.x = beamCyl.scale.z = 0.65 + beamU * 0.45;
+
+    if (dropU > 0 && swapU < 1) {
+      dopantDrop.visible = true;
+      dopantDrop.position.set(0, lerp(3.4, 0, easeOut(dropU)), 0);
+      dopantDropMat.opacity = 1 - swapU;
+    } else {
+      dopantDrop.visible = false;
+    }
+
+    centralMat.color.copy(SI_COLOR).lerp(P_COLOR, swapU);
+    centralMat.emissive.copy(SI_EMIS).lerp(P_EMIS, swapU);
+    centralMat.emissiveIntensity = 0.4 + swapU * (0.95 + 0.25 * Math.sin(t * 7));
+    centralAtom.scale.setScalar(1 + Math.sin(invLerp(7.55, 8.0, t) * Math.PI) * 0.24);
+
+    // Impact Shockwave Ring
+    const shockU = invLerp(7.55, 8.45, t);
+    if (shockU > 0 && shockU < 1) {
+      shockRing.visible = true;
+      shockRing.scale.setScalar(1 + shockU * 5.2);
+      shockMat.opacity = (1 - shockU) * 0.9;
+    } else {
+      shockRing.visible = false;
+    }
+
+    /* 6. 5th Excess Electron Orbit -> Snap -> Escape Avalanche */
+    if (t >= 7.62) {
+      e5Group.visible = true;
+      if (t < 10.65) {
+        const ang = (t - 7.62) * 4.4;
+        const r = lerp(0.55, 0.88, ease((t - 7.62) / 3.0));
+        e5Anchor.set(Math.cos(ang) * r, 0.35 + Math.sin(ang * 1.7) * 0.28, Math.sin(ang) * r);
+      } else if (t < 11.15) {
+        // Tremble right before snapping free
+        const trem = (t - 10.65) / 0.5;
+        const base = ESCAPE_CURVE.getPoint(0);
+        e5Anchor.set(
+          base.x + Math.sin(t * 48) * 0.08 * trem,
+          base.y + Math.cos(t * 42) * 0.08 * trem,
+          base.z
+        );
+      } else {
+        const pathU = cl((t - 11.15) / 2.95);
+        ESCAPE_CURVE.getPoint(easeOut(pathU), e5Anchor);
+      }
+      e5Group.position.copy(e5Anchor);
+      const pulse = 1 + Math.sin(t * 14) * 0.16;
+      e5Halo.scale.setScalar(pulse);
+    } else {
+      e5Group.visible = false;
+    }
+
+    // Light ribbon & lattice conduction sparks in Beat 4
+    const surgeU = invLerp(11.15, 11.85, t);
+    const fadeTail = 1 - invLerp(13.8, 14.5, t) * 0.35;
+    ribbonMat.opacity = surgeU * 0.72 * fadeTail;
+    sparks.forEach(s => {
+      if (surgeU <= 0.01) { s.mesh.material.opacity = 0; return; }
+      const xPos = (((t - 11.15) * s.speed + s.offset * 7.5) % 8.4) - 4.2;
+      s.mesh.position.set(xPos, s.yOff, s.zOff);
+      const edgeFade = 1 - Math.abs(xPos) / 4.2;
+      s.mesh.material.opacity = surgeU * edgeFade * 0.82;
+    });
+
+    // Dynamic center light & stage ring color shift
+    coreLight.color.setHex(t >= 7.55 && t < 11.15 ? 0xf59e0b : 0x38bdf8);
+    coreLight.intensity = t < 3.45 ? 0.6 : t < 7.55 ? 1.4 : t < 11.15 ? 2.6 : 3.1;
+    stageRing.material.color.setHex(t >= 7.55 && t < 11.15 ? 0xf59e0b : 0x38bdf8);
+
+    /* 7. Render 3D Frame */
+    renderer.render(scene, camera);
+
+    /* 8. Overlay Cards & 3D-Tracked Callout Pins */
+    // Title Card (Beat 1: 0.45s -> 3.35s)
+    const tcIn = easeOut(invLerp(0.45, 0.95, t));
+    const tcOut = 1 - ease(invLerp(2.85, 3.35, t));
+    const tcOp = tcIn * tcOut;
+    titleCard.style.opacity = tcOp.toFixed(3);
+    titleCard.style.transform = `translate(-50%, ${(1 - tcIn) * 14}px) scale(${0.96 + tcIn * 0.04})`;
+
+    // Pin 1: Covalent bond lock (Beat 2: 4.1s -> 7.15s)
+    const p1Op = easeOut(invLerp(4.05, 4.45, t)) * (1 - ease(invLerp(6.85, 7.20, t)));
+    projectPin(bondPinPos, 95, -82, pin1G, pin1Dot, pin1Line, pin1Card, p1Op);
+
+    // Pin 2: Phosphorus donor + excess electron (Beat 3: 8.1s -> 10.95s)
+    const p2Op = easeOut(invLerp(8.05, 8.45, t)) * (1 - ease(invLerp(10.65, 11.00, t)));
+    projectPin(e5Anchor, 96, -74, pin2G, pin2Dot, pin2Line, pin2Card, p2Op);
+
+    // KPI Card (appears Beat 2 4.1s->7.2s, vanishes during P drop, blasts back Beat 4 11.3s->14.5s)
+    const kpi2 = easeOut(invLerp(4.10, 4.50, t)) * (1 - ease(invLerp(6.90, 7.25, t)));
+    const kpi4 = easeOut(invLerp(11.30, 11.70, t));
+    const kpiOp = Math.max(kpi2, kpi4);
+    kpiCard.style.opacity = kpiOp.toFixed(3);
+    kpiCard.style.transform = `translateY(-50%) translateX(${(1 - kpiOp) * -14}px)`;
+    kB1.style.width = (kpiOp > 0.02 ? 12 : 0) + '%';
+
+    if (t >= 11.15) {
+      kRow2.style.display = 'block';
+      const fillU = easeOut(invLerp(11.35, 13.40, t));
+      const exp = Math.round(lerp(10, 17, fillU));
+      const sup = String(exp).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+      kV2.textContent = `10${sup} cm⁻³`;
+      kB2.style.width = (fillU * 96).toFixed(1) + '%';
+      kMult.style.opacity = invLerp(12.2, 12.7, t).toFixed(3);
+      const mul = Math.pow(10, Math.min(7, Math.round(fillU * 6.5)));
+      kMx.textContent = '×' + mul.toLocaleString('vi-VN');
+    } else {
+      kRow2.style.display = 'none';
+      kMult.style.opacity = '0';
+    }
+
+    /* 9. Subtitles Sync */
+    let tx = '';
+    if (cc) {
+      for (const c of CUES) {
+        if (t >= c.start && t < c.end) {
+          for (const [ts, html] of c.parts) if (t >= ts) tx = html;
+        }
+      }
+    }
+    if (tx !== lastSub) {
+      lastSub = tx;
+      subEl.innerHTML = tx;
+      subEl.classList.toggle('e', !tx);
+    }
+
+    /* 10. Timeline UI & Audio Sync */
+    segs.forEach((seg, i) => {
+      const c = CUES[i];
+      const w = t <= c.start ? 0 : t >= c.end ? 100 : ((t - c.start) / (c.end - c.start)) * 100;
+      seg.firstChild.style.width = w.toFixed(2) + '%';
+    });
+    tm.textContent = `${ft(t)} / ${ft(TOT)}`;
+    triggerSfx(t);
+    syncVoice(t, forceSeek);
+  }
+
+  /* ---------- Player Transport & Controls ---------- */
+  const IP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const IA = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+
+  const pg = document.getElementById('pg');
+  const ui = document.getElementById('ui');
+  const bp = document.getElementById('bp');
+  const tm = document.getElementById('tm');
+  const heroPlay = document.getElementById('hero-play');
+
+  const segs = CUES.map(c => {
+    const s = document.createElement('div');
+    s.className = 'seg';
+    s.style.flex = String(c.end - c.start);
+    s.appendChild(document.createElement('i'));
+    pg.appendChild(s);
+    return s;
+  });
+
+  let g = 0, pl = 0, lt = 0, dr = 0, ht = null;
+  const au = 1, cc = 1, sp = 1;
+
+  const ft = s => {
+    s = Math.max(0, Math.floor(s));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  const showUI = () => {
+    ui.classList.remove('h');
+    clearTimeout(ht);
+    if (pl) ht = setTimeout(() => ui.classList.add('h'), 2600);
+  };
+  const updateButtons = () => {
+    bp.innerHTML = pl ? IA : IP;
+    heroPlay.classList.toggle('h', !!pl);
+    if (!pl) {
+      ui.classList.remove('h');
+      if (!vo.paused) vo.pause();
+    } else {
+      showUI();
+    }
+  };
+
+  function togglePlay() {
+    if (g >= TOT - 0.02) { g = 0; sfxFlags = [0, 0, 0, 0]; voKey = -1; }
+    pl ^= 1;
+    updateButtons();
+    if (pl) renderAt(g, true);
+  }
+
+  function loop(now) {
+    if (lt && pl) {
+      g += Math.min(0.08, (now - lt) / 1000) * sp;
+      if (g >= TOT) {
+        g = TOT;
+        pl = 0;
+        updateButtons();
+      }
+    }
+    lt = now;
+    renderAt(g, false);
+    requestAnimationFrame(loop);
+  }
+
+  bp.onclick = togglePlay;
+  heroPlay.onclick = togglePlay;
+  canvas.onclick = togglePlay;
+
+  const seekTo = e => {
+    const r = pg.getBoundingClientRect();
+    g = cl((e.clientX - r.left) / r.width) * TOT;
+    sfxFlags = CUES.map(c => (g >= c.start ? 1 : 0));
+    renderAt(g, true);
+  };
+  pg.onpointerdown = e => { dr = 1; pg.setPointerCapture(e.pointerId); seekTo(e); };
+  pg.onpointermove = e => { if (dr) seekTo(e); };
+  pg.onpointerup = () => { dr = 0; };
+
+  st.addEventListener('pointermove', showUI);
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); g = cl(g - 1.5, 0, TOT); sfxFlags = CUES.map(c => (g >= c.start ? 1 : 0)); renderAt(g, true); showUI(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); g = cl(g + 1.5, 0, TOT); sfxFlags = CUES.map(c => (g >= c.start ? 1 : 0)); renderAt(g, true); showUI(); }
+  });
+  window.addEventListener('pagehide', () => vo.pause());
+
+  /* Expose hook for automated frame verification (?t=... or debug API) */
+  window.__demo = {
+    seek(t) { g = cl(t, 0, TOT); pl = 0; updateButtons(); renderAt(g, true); },
+    play() { if (!pl) togglePlay(); },
+    pause() { if (pl) togglePlay(); },
+    total: TOT
+  };
+
+  updateButtons();
+  const qT = new URLSearchParams(location.search).get('t');
+  if (qT !== null && !Number.isNaN(Number(qT))) {
+    g = cl(Number(qT), 0, TOT);
+    renderAt(g, false);
+  } else {
+    renderAt(0.0, false);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
