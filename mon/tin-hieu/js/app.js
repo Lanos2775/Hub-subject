@@ -34,7 +34,7 @@ const lazy = (files, get) => {
 };
 const loadQuiz = lazy(['quiz/quiz.css', 'quiz/quiz-data.js', 'quiz/quiz.js'], () => window.QZ);
 const loadFormulas = lazy(['formulas/formulas.css', 'formulas/formulas-data.js', 'formulas/formulas.js'], () => window.FORMULAS);
-const loadLab = lazy(['lab.css', 'lab.js'], () => window.LAB);
+const loadLab = lazy(['lab/lab.css', 'lab/lab.js'], () => window.LAB);
 const onFail = e => console.error(e);
 
 const quizOpen = () => !!(window.QZ && QZ.isOpen());
