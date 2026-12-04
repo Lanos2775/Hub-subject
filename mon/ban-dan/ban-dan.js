@@ -899,7 +899,7 @@ function renderLS(curId) {
   const BAN_DAN_VIDEOS = {
     '8': { src: 'video/buoi-08-hat-tai-du.html', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
     '9': { src: 'video/buoi-09-tiep-giap-pn.html', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
-    '9.5': { src: 'video/buoi-095-diot-pn.html', title: 'Điốt tiếp giáp p-n' },
+    '9.5': { src: 'video/bai9-5-video/buoi-9-5-video.html', title: 'Điốt tiếp giáp p-n' },
     '10': { src: 'video/bai10-video/buoi-10-video.html', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' }
   };
 
