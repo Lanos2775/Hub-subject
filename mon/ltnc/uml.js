@@ -158,10 +158,7 @@ function umlBoard(el,o){
     px=px??cv.clientWidth/2;py=py??cv.clientHeight/2;
     view.x=px-(px-view.x)*(ns/view.s);view.y=py-(py-view.y)*(ns/view.s);view.s=ns;apply()};
   /* ----- hint + edge inspector ----- */
-  const setHint=msg=>{if(!hint)return;
-    const text=msg||(selA&&selB?`Nguồn <b>${esc(nameOf(selA))}</b> → đích <b>${esc(nameOf(selB))}</b>. Bấm một loại quan hệ ở thanh trên.`:
-      selA?`Đã chọn nguồn <b>${esc(nameOf(selA))}</b>. Bấm lớp thứ hai làm đích.`:'');
-    hint.hidden=!text;hint.innerHTML=text};
+  const setHint=msg=>{if(!hint)return;hint.hidden=!msg;hint.innerHTML=msg||''};
   const syncTb=()=>{if(!edit)return;
     const curType=selEdge!==null&&d.edges[selEdge]?d.edges[selEdge].type:null;
     el.querySelectorAll('[data-rel]').forEach(b=>b.classList.toggle('on',b.dataset.rel===curType))};
