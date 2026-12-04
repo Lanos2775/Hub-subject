@@ -1,5 +1,6 @@
 /* ---------- State & render ---------- */
 let view='theory',cur=null,tab=T.some(t=>t[0]===S._tab)?S._tab:T[0][0];
+const SOL_OPEN={};
 const L=i=>String.fromCharCode(65+i),menu=h=>$('#menu-content').innerHTML=h,tbr=h=>$('#tb-right').innerHTML=h;
 const autoResize=t=>{if(!t)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 $('#menu-btn').onclick=e=>{e.stopPropagation();$('#menu-pop').hidden=!$('#menu-pop').hidden};
@@ -33,18 +34,18 @@ el.innerHTML=`<div class="rh"><span class="mut">Chọn đáp án</span>${re}</di
 el.querySelector('[data-re]').onclick=()=>{delete B[i];save();right(e,i);stat(e)};
 el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{B[i]={a:+b.dataset.j};save();right(e,i);stat(e)});return}
 const subs=q.subs||[{q:'',sol:q.sol}];B[i]=B[i]&&typeof B[i]==='object'&&!('a' in B[i])?B[i]:{};
-el.innerHTML=subs.map((sb,k)=>{const st=B[i][k]||{},isUml=!!(sb.umlSol||/biểu đồ lớp/i.test(sb.q));
-return `<div class="sub-q" data-k="${k}"><div class="sub-h">${sb.q?`<p>${sb.q}</p>`:'<span class="mut">Bài làm của bạn</span>'}<button class="ic" data-rek="${k}" title="Làm lại ý này">${I.redo}</button></div>${isUml?`<div class="uml-board" data-uml="${k}"></div>`:`<textarea placeholder="Viết câu trả lời cho ý này...">${esc(st.a||'')}</textarea>`}<div class="act"><button class="btn" data-eyek="${k}">${I.eye} ${st.s?'Ẩn lời giải':'Xem lời giải'}</button><div class="rate" title="Tự đánh giá mức độ làm đúng"><button data-r="bad" class="${st.r==='bad'?'on':''}">Chưa đạt</button><button data-r="mid" class="${st.r==='mid'?'on':''}">Gần đúng</button><button data-r="ok" class="${st.r==='ok'?'on':''}">Đúng</button></div></div>${st.s?`<div class="sol">${sb.umlSol?'<div class="uml-board ro" data-uml-sol="'+k+'"></div>':''}${sb.sol||''}</div>`:''}</div>`}).join('');
-el.querySelectorAll('.sub-q').forEach(box=>{const k=+box.dataset.k,t=box.querySelector('textarea'),ub=box.querySelector('[data-uml]'),us=box.querySelector('[data-uml-sol]');
+el.innerHTML=subs.map((sb,k)=>{const st=B[i][k]||{},solKey=`${e.id}:${i}:${k}`,open=!!SOL_OPEN[solKey],isUml=!!(sb.umlSol||/biểu đồ lớp/i.test(sb.q));
+return `<div class="sub-q" data-k="${k}"><div class="sub-h">${sb.q?`<p>${sb.q}</p>`:'<span class="mut">Bài làm của bạn</span>'}<button class="ic" data-rek="${k}" title="Làm lại ý này">${I.redo}</button></div>${isUml?`<div class="uml-board" data-uml="${k}"></div>`:`<textarea placeholder="Viết câu trả lời cho ý này...">${esc(st.a||'')}</textarea>`}<div class="act"><button class="btn" data-eyek="${k}">${I.eye} ${open?'Ẩn lời giải':'Xem lời giải'}</button><div class="rate" title="Tự đánh giá mức độ làm đúng"><button data-r="bad" class="${st.r==='bad'?'on':''}">Chưa đạt</button><button data-r="mid" class="${st.r==='mid'?'on':''}">Gần đúng</button><button data-r="ok" class="${st.r==='ok'?'on':''}">Đúng</button></div></div>${open?`<div class="sol">${sb.umlSol?'<div class="uml-board ro" data-uml-sol="'+k+'"></div>':''}${sb.sol||''}</div>`:''}</div>`}).join('');
+el.querySelectorAll('.sub-q').forEach(box=>{const k=+box.dataset.k,t=box.querySelector('textarea'),ub=box.querySelector('[data-uml]'),us=box.querySelector('[data-uml-sol]'),solKey=`${e.id}:${i}:${k}`;
 if(t){autoResize(t);t.oninput=()=>{autoResize(t);B[i][k]=Object.assign(B[i][k]||{},{a:t.value});save();stat(e)}}
 if(ub)initUmlBoard(ub,B[i],k,()=>{save();stat(e)});
 if(us)renderUmlBoard(us,subs[k].umlSol);
-box.querySelector('[data-rek]').onclick=()=>{delete B[i][k];save();right(e,i);stat(e)};
-box.querySelector('[data-eyek]').onclick=()=>{const o=B[i][k]=B[i][k]||{a:''};o.s=!o.s;save();right(e,i);stat(e)};
+box.querySelector('[data-rek]').onclick=()=>{delete B[i][k];delete SOL_OPEN[solKey];save();right(e,i);stat(e)};
+box.querySelector('[data-eyek]').onclick=()=>{SOL_OPEN[solKey]=!SOL_OPEN[solKey];right(e,i)};
 box.querySelectorAll('.rate button').forEach(rb=>rb.onclick=()=>{const o=B[i][k]=B[i][k]||{a:''};o.r=o.r===rb.dataset.r?'':rb.dataset.r;save();right(e,i);stat(e)})})}
 /* Điểm + điều hướng câu hỏi trong menu */
 function stat(e){const B=S[e.id]||{},isUmlOnly=e.kind==='uml';let m=0,ok=0,t=0,esDone=0,esTotal=0;
-const nv=e.qs.map((q,i)=>{const s=B[i];let c='',n;if(q.t==='mc'){n=++m;if(s){c=s.a===q.a?'ok':'bad';if(c==='ok')ok++}}else{n=(isUmlOnly?'U':'TL')+(++t);const subs=q.subs||[1];esTotal+=subs.length;if(s){const done=subs.filter((_,k)=>s[k]&&(s[k].a||s[k].s||(s[k].diag&&s[k].diag.nodes&&s[k].diag.nodes.length>0))).length;esDone+=done;if(done>0)c='dn'}}return `<a class="${c}" href="#q${i}">${n}</a>`}).join('');
+const nv=e.qs.map((q,i)=>{const s=B[i];let c='',n;if(q.t==='mc'){n=++m;if(s){c=s.a===q.a?'ok':'bad';if(c==='ok')ok++}}else{n=(isUmlOnly?'U':'TL')+(++t);const subs=q.subs||[1];esTotal+=subs.length;if(s){const done=subs.filter((_,k)=>s[k]&&(s[k].a||(s[k].diag&&s[k].diag.nodes&&s[k].diag.nodes.length>0))).length;esDone+=done;if(done>0)c='dn'}}return `<a class="${c}" href="#q${i}">${n}</a>`}).join('');
 const sc=$('#sc');if(sc)sc.textContent=m?`${ok}/${m}`:`${esDone}/${esTotal} ${isUmlOnly?'câu':'ý'}`;
 menu(`<div class="sm">Điều hướng câu hỏi</div><div class="nv">${nv}</div><div class="sm" style="margin-top:8px">Chuyển đề khác</div>`+EX.map(x=>`<button data-id="${x.id}" class="${x.id===e.id?'on':''}">${x.name}</button>`).join(''));
 $('#menu-content').querySelectorAll('.nv a').forEach(a=>a.onclick=()=>{$('#menu-pop').hidden=true});
@@ -68,8 +69,8 @@ $('#app').innerHTML=`${mc.length?`<h2 class="ph">Phần I · Trắc nghiệm (${
 e.qs.forEach((q,i)=>right(e,i));stat(e);
 const ug=$('#uml-guide-btn');if(ug)ug.onclick=openUmlGuide;
 $('#bk').onclick=list;
-$('#rall').onclick=()=>{if(confirm('Làm lại cả bài?')){S[e.id]={};save();exam()}};
-$('#del').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu bài làm đã lưu của tất cả đề?')){const keep=S._notes;const clearNotes=confirm('Bạn có muốn xóa cả các ghi chú viết tay trên code không?\n(OK = Xóa cả ghi chú | Cancel = Giữ lại ghi chú)');S=clearNotes?{}:{_notes:keep};save();exam()}}}
+$('#rall').onclick=()=>{if(confirm('Làm lại cả bài?')){S[e.id]={};Object.keys(SOL_OPEN).forEach(k=>{if(k.startsWith(e.id+':'))delete SOL_OPEN[k]});save();exam()}};
+$('#del').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu bài làm đã lưu của tất cả đề?')){const keep=S._notes;const clearNotes=confirm('Bạn có muốn xóa cả các ghi chú viết tay trên code không?\n(OK = Xóa cả ghi chú | Cancel = Giữ lại ghi chú)');S=clearNotes?{}:{_notes:keep};Object.keys(SOL_OPEN).forEach(k=>delete SOL_OPEN[k]);save();exam()}}}
 function go(v){view=v;$('#menu-pop').hidden=true;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));v==='theory'?theory():list();scrollTo(0,0)}
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>go(b.dataset.v));go('exam');
 

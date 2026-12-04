@@ -6,8 +6,19 @@
    comp/aggr: from = tổng thể (whole),       to = bộ phận (part)
    assoc/dep: from → to
    ===================================================================== */
-const N=(id,kind,name,x,y,fields=[],methods=[],alt)=>({id,kind,name,x,y,fields,methods,alt});
-const E=(from,to,type,m1,m2,lb)=>({from,to,type,m1,m2,lb});
+const N=(id,kind,name,x,y,fields=[],methods=[],alt)=>{
+  const meta=alt&&!Array.isArray(alt)?alt:null;
+  return {id,kind,name,x,y,fields,methods,alt:meta?undefined:alt,ex:meta?.ex,fex:meta?.fex,mex:meta?.mex};
+};
+const E=(from,to,type,m1,m2,lb,ex,kw)=>({from,to,type,m1,m2,lb,ex,kw});
+const REL_KW={
+  inh:'“là một / gồm A và B / kế thừa / mỗi loại tự cài đặt...”',
+  imp:'“có khả năng / hỗ trợ / tuân theo hợp đồng / chiến lược tùy chọn...”',
+  comp:'“sở hữu / gắn chặt vòng đời / xóa hoặc hủy A thì B mất theo”',
+  aggr:'“chứa nhưng tồn tại độc lập / A đóng hoặc giải thể nhưng B vẫn còn”',
+  assoc:'“gắn với / thuộc về / có tối đa / lưu liên kết lâu dài”',
+  dep:'“nhận vào tham số / lấy thông tin từ / xuất ra / kiểm tra tạm thời”'
+};
 const UK={cls:'class',abs:'abstract class',int:'interface',enm:'enum'};
 const UTAG={cls:'',abs:'«abstract»',int:'«interface»',enm:'«enumeration»'};
 const UREL={
@@ -163,12 +174,12 @@ function umlBoard(el,o){
   const relBtns=Object.keys(UREL).map(k=>`<button data-rel="${k}" title="${UREL[k].tip}"><span class="rs" style="color:${UREL[k].c}">${UREL[k].sym}</span> ${UREL[k].n}</button>`).join('');
   el.classList.toggle('ro',!edit);
   el.innerHTML=(edit?`<div class="uml-tb"><button data-act="add">+ class</button><button data-act="add-abs">+ abstract</button><button data-act="add-int">+ interface</button><span class="sep"></span>${relBtns}<span class="sep"></span><button data-act="box" title="Khoanh vùng chọn nhiều thẻ (hoặc giữ Shift + kéo nền)">Chọn nhiều</button><button data-act="copy" title="Sao chép thẻ đã chọn (Ctrl+C)">Sao chép</button><button data-act="paste" title="Dán thẻ (Ctrl+V)">Dán</button><button data-act="dup" title="Nhân đôi thẻ đã chọn (Ctrl+D)">Nhân đôi</button><span class="sep"></span><button data-act="del-e" title="Xóa quan hệ đang chọn">Xóa quan hệ</button><button data-act="clr">Xóa hết</button></div>`:'')+
-  `<div class="uml-canvas"><div class="uml-world"><svg class="uml-lines" xmlns="${svgNS}"></svg></div>${edit?'<div class="uml-float"><div class="uml-hint" hidden></div><div class="uml-ins" hidden></div></div>':''}<div class="uml-zoom"><button data-z="-" title="Thu nhỏ">−</button><button data-z="0" title="Vừa khung">⤢</button><button data-z="+" title="Phóng to">+</button></div></div>`;
+  `<div class="uml-canvas"><div class="uml-world"><svg class="uml-lines" xmlns="${svgNS}"></svg></div>${edit?'<div class="uml-float"><div class="uml-hint" hidden></div><div class="uml-ins" hidden></div></div>':'<div class="uml-float"><div class="uml-sol-info" hidden></div></div><div class="uml-ro-tip">Bấm thẻ hoặc đường nối để xem giải thích</div>'}<div class="uml-zoom"><button data-z="-" title="Thu nhỏ">−</button><button data-z="0" title="Vừa khung">⤢</button><button data-z="+" title="Phóng to">+</button></div></div>`;
   const cv=el.querySelector('.uml-canvas'),world=el.querySelector('.uml-world'),svg=el.querySelector('.uml-lines');
-  const hint=el.querySelector('.uml-hint'),ins=el.querySelector('.uml-ins');
+  const hint=el.querySelector('.uml-hint'),ins=el.querySelector('.uml-ins'),floatEl=el.querySelector('.uml-float'),solInfo=el.querySelector('.uml-sol-info');
   const nameOf=id=>{const n=d.nodes.find(x=>x.id===id);return n?n.name:'?'};
   const persist=()=>{if(edit){if(o.onSave)o.onSave();else save()}};
-  const apply=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`};
+  const apply=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`;if(!edit&&solInfo&&!solInfo.hidden)placeSolInfo()};
   const flash=(msg,isErr=false)=>{if(!hint)return;clearTimeout(flashT);hint.classList.toggle('flash',isErr);hint.hidden=false;hint.innerHTML=msg;flashT=setTimeout(()=>{hint.classList.remove('flash');setHint()},1500)};
   const nodeSize=n=>{
     if(editingId===n.id){
@@ -220,6 +231,105 @@ function umlBoard(el,o){
       return;
     }
     ins.hidden=true;ins.innerHTML='';
+  };
+  const visWord=s=>{const m=s.trim().match(/^([+\-#~])/);return !m?'mặc định':m[1]==='+'?'public':m[1]==='-'?'private':m[1]==='#'?'protected':'package'};
+  const multDesc=m=>m==='1'?'đúng 1':m==='0..1'?'tối đa 1 (0 hoặc 1)':m==='1..*'?'ít nhất 1 (1 hoặc nhiều)':(m==='*'||m==='0..*')?'0 hoặc nhiều':esc(m);
+  const autoFieldEx=(s,n)=>{
+    const clean=s.replace(/\{[^}]*\}/g,'').trim().replace(/^[+\-#~]\s*/,'');
+    const [nm,tp]=clean.split(':').map(x=>x.trim());
+    return `Thuộc tính <code>${esc(nm||clean)}</code>${tp?` (kiểu <code>${esc(tp)}</code>)`:''}, mức truy cập <i>${visWord(s)}</i> để lưu trạng thái của <code>${esc(n.name)}</code>.`;
+  };
+  const autoMethodEx=(s,n)=>{
+    const isAbs=/\{abstract\}|\babstract\b/.test(s),isSt=/\{static\}|\bstatic\b/.test(s);
+    const clean=s.replace(/\{[^}]*\}/g,'').trim().replace(/^[+\-#~]\s*/,'');
+    const nm=clean.split('(')[0].trim();
+    const note=isAbs?'Phương thức trừu tượng — bắt buộc các lớp con ghi đè theo nghiệp vụ riêng.':isSt?'Phương thức tĩnh thuộc về lớp, gọi không cần tạo đối tượng.':'Thao tác xử lý hành vi của lớp.';
+    return `<code>${esc(nm||clean)}()</code> (<i>${visWord(s)}</i>): ${note}`;
+  };
+  const autoEdgeEx=(e,a,b)=>{
+    if(e.type==='inh')return `<code>${esc(a.name)}</code> là một dạng cụ thể của <code>${esc(b.name)}</code> (quan hệ IS-A), kế thừa thuộc tính/phương thức chung và cài đặt lại hành vi riêng.`;
+    if(e.type==='imp')return `<code>${esc(a.name)}</code> cam kết cài đặt toàn bộ hợp đồng hành vi do interface <code>${esc(b.name)}</code> định nghĩa.`;
+    if(e.type==='comp')return `<code>${esc(a.name)}</code> sở hữu chặt vòng đời của <code>${esc(b.name)}</code> (Composition): khi <code>${esc(a.name)}</code> bị hủy/xóa thì <code>${esc(b.name)}</code> bên trong không còn tồn tại độc lập.`;
+    if(e.type==='aggr')return `<code>${esc(a.name)}</code> quản lý/tập hợp <code>${esc(b.name)}</code> (Aggregation): khi <code>${esc(a.name)}</code> đóng hoặc hủy thì <code>${esc(b.name)}</code> vẫn tồn tại độc lập.`;
+    if(e.type==='dep')return `<code>${esc(a.name)}</code> chỉ sử dụng tạm thời <code>${esc(b.name)}</code> (Dependency — qua tham số hoặc kết quả trả về) mà không giữ làm thuộc tính lâu dài.`;
+    return `<code>${esc(a.name)}</code> giữ tham chiếu tới <code>${esc(b.name)}</code> (Association) để cộng tác trực tiếp.`;
+  };
+  const targetRect=()=>{
+    let wx0=1e9,wy0=1e9,wx1=-1e9,wy1=-1e9;
+    if(selEdge!==null&&d.edges[selEdge]){
+      const r=umlRoutes(d,nodeSize)[selEdge];
+      if(!r)return null;
+      const nums=r.d.match(/-?\d+(?:\.\d+)?/g);
+      if(!nums||nums.length<2)return null;
+      for(let i=0;i<nums.length-1;i+=2){
+        const x=+nums[i],y=+nums[i+1];
+        wx0=Math.min(wx0,x);wy0=Math.min(wy0,y);wx1=Math.max(wx1,x);wy1=Math.max(wy1,y);
+      }
+      return{x0:view.x+wx0*view.s-14,y0:view.y+wy0*view.s-14,x1:view.x+wx1*view.s+14,y1:view.y+wy1*view.s+14};
+    }
+    if(foc!==null){
+      const n=d.nodes.find(x=>x.id===foc);if(!n)return null;
+      const b=nodeSize(n);
+      return{x0:view.x+n.x*view.s-8,y0:view.y+n.y*view.s-8,x1:view.x+(n.x+b.w)*view.s+8,y1:view.y+(n.y+b.h)*view.s+8};
+    }
+    return null;
+  };
+  const placeSolInfo=()=>{
+    if(edit||!floatEl||!solInfo||solInfo.hidden)return;
+    const tr=targetRect();
+    if(!tr){floatEl.className='uml-float pos-tr';return}
+    const cw=cv.clientWidth||700,ch=cv.clientHeight||440;
+    const pw=Math.min(solInfo.offsetWidth||420,cw-20),ph=Math.min(solInfo.offsetHeight||220,ch-54);
+    const tx=(tr.x0+tr.x1)/2,ty=(tr.y0+tr.y1)/2;
+    const cands=[
+      {k:'tr',x0:Math.max(10,cw-10-pw),y0:10,pen:0},
+      {k:'tl',x0:10,y0:10,pen:1},
+      {k:'br',x0:Math.max(10,cw-10-pw),y0:Math.max(10,ch-44-ph),pen:40},
+      {k:'bl',x0:10,y0:Math.max(10,ch-44-ph),pen:42}
+    ];
+    let best=cands[0],bestScore=1e18;
+    cands.forEach(c=>{
+      const x1=c.x0+pw,y1=c.y0+ph;
+      const ov=Math.max(0,Math.min(x1,tr.x1)-Math.max(c.x0,tr.x0))*Math.max(0,Math.min(y1,tr.y1)-Math.max(c.y0,tr.y0));
+      const dist=Math.hypot((c.x0+x1)/2-tx,(c.y0+y1)/2-ty);
+      const score=ov*1000+c.pen-dist*0.05;
+      if(score<bestScore){bestScore=score;best=c}
+    });
+    floatEl.className='uml-float pos-'+best.k;
+  };
+  const renderSolInfo=()=>{
+    if(edit||!solInfo)return;
+    if(selEdge!==null&&d.edges[selEdge]){
+      const e=d.edges[selEdge],a=d.nodes.find(x=>x.id===e.from),b=d.nodes.find(x=>x.id===e.to);
+      if(!a||!b){solInfo.hidden=true;solInfo.innerHTML='';return}
+      const kwText=e.kw||REL_KW[e.type];
+      const mult=(e.m1||e.m2)?`<div class="si-meta"><span>Bội số: <code>${esc(e.m1||'—')}</code> (${esc(a.name)}) ↔ <code>${esc(e.m2||'—')}</code> (${esc(b.name)})</span>${e.lb?`<span>Nhãn: <i>${esc(e.lb)}</i></span>`:''}</div><p class="si-mult">• Cách đọc: 1 <code>${esc(a.name)}</code> gắn với <b>${multDesc(e.m2||'1')}</b> <code>${esc(b.name)}</code>; 1 <code>${esc(b.name)}</code> gắn với <b>${multDesc(e.m1||'1')}</b> <code>${esc(a.name)}</code>.</p>`:(e.lb?`<div class="si-meta"><span>Nhãn: <i>${esc(e.lb)}</i></span></div>`:'');
+      solInfo.hidden=false;
+      solInfo.innerHTML=`<div class="si-hd"><div class="si-title"><b>${esc(a.name)} ${UREL[e.type].sym} ${esc(b.name)}</b><span class="si-badge">${UREL[e.type].n}</span></div><button type="button" class="si-x" title="Đóng">×</button></div>
+<div class="si-body"><div class="si-kw"><span class="si-kw-lb">Keyword từ đề:</span> <span class="si-kw-txt">${kwText}</span> <span class="si-kw-ar">→ <b>${UREL[e.type].n} (${UREL[e.type].sym})</b></span></div><p>${e.ex||autoEdgeEx(e,a,b)}</p>${mult}</div>`;
+      solInfo.querySelector('.si-x').onclick=()=>{selEdge=null;renderEdges();renderSolInfo()};
+      placeSolInfo();
+      return;
+    }
+    if(foc!==null){
+      const n=d.nodes.find(x=>x.id===foc);
+      if(!n){solInfo.hidden=true;solInfo.innerHTML='';return}
+      const fHtml=n.fields.length
+        ?`<ul>${n.fields.map((f,i)=>`<li><code>${esc(f)}</code><span>${(n.fex&&n.fex[i])||autoFieldEx(f,n)}</span></li>`).join('')}</ul>`
+        :`<p class="si-empty">${n.kind==='int'?'Interface không lưu trạng thái đối tượng (chỉ khai báo hợp đồng phương thức).':'Không khai báo thêm thuộc tính riêng (kế thừa từ lớp cha hoặc chỉ thực hiện hành vi).'}</p>`;
+      const mHtml=n.methods.length
+        ?`<ul>${n.methods.map((m,i)=>`<li><code>${esc(m)}</code><span>${(n.mex&&n.mex[i])||autoMethodEx(m,n)}</span></li>`).join('')}</ul>`
+        :`<p class="si-empty">Lớp dữ liệu/thực thể lưu trạng thái; các getter/setter cơ bản có thể ngầm hiểu.</p>`;
+      solInfo.hidden=false;
+      solInfo.innerHTML=`<div class="si-hd"><div class="si-title"><span class="si-badge">${UK[n.kind]}</span><b>${esc(n.name)}</b></div><button type="button" class="si-x" title="Đóng">×</button></div>
+<div class="si-body">${n.ex?`<p class="si-role">${n.ex}</p>`:''}
+<div class="si-sec"><h4>Thuộc tính</h4>${fHtml}</div>
+<div class="si-sec"><h4>Phương thức</h4>${mHtml}</div></div>`;
+      solInfo.querySelector('.si-x').onclick=()=>{foc=null;selSet.clear();sync();renderSolInfo()};
+      placeSolInfo();
+      return;
+    }
+    solInfo.hidden=true;solInfo.innerHTML='';
   };
   const delNode=id=>{if(editingId===id)editingId=null;
     d.nodes=d.nodes.filter(x=>x.id!==id);d.edges=d.edges.filter(x=>x.from!==id&&x.to!==id);
@@ -418,11 +528,20 @@ function umlBoard(el,o){
       if(eg.type==='comp')ln.setAttribute('marker-start','url(#m-comp)');
       if(eg.type==='aggr')ln.setAttribute('marker-start','url(#m-aggr)');
       g.appendChild(ln);
-      if(edit){const h=document.createElementNS(svgNS,'path');h.setAttribute('class','hit');h.setAttribute('d',r.d);h.setAttribute('fill','none');
-        h.setAttribute('stroke','transparent');h.setAttribute('stroke-width','16');
-        g.onpointerdown=ev=>ev.stopPropagation();
-        g.onclick=ev=>{ev.stopPropagation();if(editingId!==null)stopEdit();selEdge=selEdge===idx?null:idx;selA=selB=null;foc=null;sync();renderEdges();renderIns();syncTb();setHint()};
-        g.appendChild(h)}
+      const h=document.createElementNS(svgNS,'path');h.setAttribute('class','hit');h.setAttribute('d',r.d);h.setAttribute('fill','none');
+      h.setAttribute('stroke','transparent');h.setAttribute('stroke-width','20');
+      g.onpointerdown=ev=>{
+        ev.stopPropagation();
+        const px=ev.clientX,py=ev.clientY;
+        const up=u=>{
+          removeEventListener('pointerup',up);
+          if(Math.hypot(u.clientX-px,u.clientY-py)>8)return;
+          if(edit){if(editingId!==null)stopEdit();selEdge=selEdge===idx?null:idx;selA=selB=null;foc=null;selSet.clear();sync();renderEdges();renderIns();syncTb();setHint()}
+          else{selEdge=selEdge===idx?null:idx;foc=null;selSet.clear();sync();renderEdges();renderSolInfo()}
+        };
+        addEventListener('pointerup',up);
+      };
+      g.appendChild(h);
       svg.appendChild(g);
       [['m1',r.p1],['m2',r.p2],['lb',r.mid]].forEach(([k,p])=>{if(!eg[k])return;
         const t=document.createElementNS(svgNS,'text');t.setAttribute('class','uml-mult'+(k==='lb'?' lb':''));
@@ -440,21 +559,26 @@ function umlBoard(el,o){
       nd.onpointerdown=ev=>{
         if(ev.target.closest('input,select,button')||editingId===n.id){ev.stopPropagation();return}
         ev.stopPropagation();
-        if(editingId!==null&&editingId!==n.id)stopEdit();
-        const multi=ev.ctrlKey||ev.metaKey||ev.shiftKey;
-        const moveGroup=(!multi&&selSet.has(n.id)&&selSet.size>1)
+        if(edit&&editingId!==null&&editingId!==n.id)stopEdit();
+        const multi=edit&&(ev.ctrlKey||ev.metaKey||ev.shiftKey);
+        const moveGroup=(edit&&!multi&&selSet.has(n.id)&&selSet.size>1)
           ?[...selSet].map(id=>({node:d.nodes.find(x=>x.id===id),el:world.querySelector(`.uml-node[data-id="${id}"]`)})).filter(x=>x.node&&x.el)
           :[{node:n,el:nd}];
         const starts=moveGroup.map(it=>({node:it.node,el:it.el,ox:it.node.x,oy:it.node.y}));
         let moved=false;const px=ev.clientX,py=ev.clientY;
-        const mv=m=>{const dx=(m.clientX-px)/view.s,dy=(m.clientY-py)/view.s;
-          if(!moved&&Math.abs(dx)+Math.abs(dy)<3/view.s)return;
-          if(!moved){moved=true;if(!multi&&!selSet.has(n.id)){selSet=new Set([n.id]);foc=n.id;sync();syncTb()}}
+        const mv=m=>{
+          const dist=Math.hypot(m.clientX-px,m.clientY-py);
+          if(!moved&&dist<6)return;
+          const dx=(m.clientX-px)/view.s,dy=(m.clientY-py)/view.s;
+          if(!moved){moved=true;if(edit&&!multi&&!selSet.has(n.id)){selSet=new Set([n.id]);foc=n.id;sync();syncTb()}}
           starts.forEach(s=>{s.node.x=Math.round(s.ox+dx);s.node.y=Math.round(s.oy+dy);s.el.style.left=s.node.x+'px';s.el.style.top=s.node.y+'px'});
           renderEdges()};
         const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
-          if(moved){persist();return}
-          if(!edit)return;
+          if(moved){persist();if(!edit)placeSolInfo();return}
+          if(!edit){
+            selEdge=null;foc=foc===n.id?null:n.id;selSet=foc?new Set([foc]):new Set();
+            sync();renderEdges();renderSolInfo();return;
+          }
           if(multi){
             selEdge=null;selA=selB=null;
             if(selSet.has(n.id))selSet.delete(n.id);else selSet.add(n.id);
@@ -499,7 +623,8 @@ function umlBoard(el,o){
     let moved=false,lx=ev.clientX,ly=ev.clientY;
     const mv=m=>{const dx=m.clientX-lx,dy=m.clientY-ly;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;lx=m.clientX;ly=m.clientY;view.x+=dx;view.y+=dy;apply()};
     const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
-      if(!moved&&edit){selA=selB=selEdge=null;foc=null;selSet.clear();sync();renderEdges();renderIns();syncTb();setHint()}};
+      if(!moved&&edit){selA=selB=selEdge=null;foc=null;selSet.clear();sync();renderEdges();renderIns();syncTb();setHint()}
+      else if(!moved&&!edit){selEdge=null;foc=null;selSet.clear();sync();renderEdges();renderSolInfo()}};
     addEventListener('pointermove',mv);addEventListener('pointerup',up)};
   cv.addEventListener('wheel',ev=>{if(!ev.ctrlKey&&!ev.metaKey)return;ev.preventDefault();
     const r=cv.getBoundingClientRect();zoomAt(ev.deltaY<0?1.1:1/1.1,ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
@@ -582,6 +707,7 @@ function umlGuideHtml(){
     {
       k:'inh',title:'1. Kế thừa (Inheritance / extends)',
       dir:'Lớp con → Lớp cha (tam giác rỗng hướng về lớp cha)',
+      kw:'“là một”, “gồm A và B”, “chia thành…”, “mỗi loại tự tính/cài đặt riêng”',
       effect:'Thể hiện quan hệ <b>“là một” (IS-A)</b>. Lớp con thừa hưởng toàn bộ thuộc tính/phương thức <code>protected</code>, <code>public</code> và ghi đè (<code>@Override</code>) hành vi trừu tượng của lớp cha.',
       when:'Dùng khi các đối tượng có chung bản chất và thuộc tính/hành vi cốt lõi (vd: <code>Guest</code>, <code>Receptionist</code> đều là <code>User</code>; <code>Motorbike</code>, <code>Truck</code> đều là <code>Vehicle</code>). Lưu ý Java chỉ đơn kế thừa lớp.',
       code:`abstract class Room {
@@ -597,6 +723,7 @@ class SuiteRoom extends Room {
     {
       k:'imp',title:'2. Hiện thực Interface (Realization / implements)',
       dir:'Lớp cài đặt → Interface (nét đứt, tam giác rỗng hướng về interface)',
+      kw:'“có khả năng…”, “hỗ trợ…”, “tuân theo hợp đồng…”, “chính sách/quy tắc thay đổi theo cấu hình”',
       effect:'Thể hiện quan hệ <b>“có khả năng / cam kết hợp đồng” (CAN-DO)</b>. Lớp bắt buộc cài đặt mọi phương thức trừu tượng của interface với mức truy cập <code>public</code>.',
       when:'Dùng cho khả năng dùng chung giữa các lớp không cùng cây kế thừa (<code>Downloadable</code>, <code>Trackable</code>, <code>Rechargeable</code>) hoặc tách chiến lược/chính sách thay thế được (<code>PricingPolicy</code>, <code>FeePolicy</code>). Một lớp có thể implements nhiều interface.',
       code:`interface Trackable {
@@ -609,6 +736,7 @@ class Truck extends Vehicle implements Trackable {
     {
       k:'comp',title:'3. Thành phần chặt (Composition)',
       dir:'Tổng thể (đầu ◆ đặc) → Bộ phận',
+      kw:'“sở hữu”, “gắn chặt vòng đời”, “phụ thuộc hoàn toàn”, “đóng/xóa/hủy A thì B mất/bị xóa theo”',
       effect:'Quan hệ <b>“chứa &amp; sở hữu trọn vòng đời” (HAS-A chặt)</b>. Bộ phận thuộc riêng về một tổng thể; nếu tổng thể bị xóa/đóng thì mọi bộ phận bên trong cũng bị hủy theo.',
       when:'Dùng khi đề bài nói: “thuộc hoàn toàn”, “gắn chặt vòng đời”, “hủy A thì B bị xóa theo” (vd: <code>Cinema ◆─ Room</code>, <code>Booking ◆─ Ticket</code>, <code>Order ◆─ OrderLine</code>). Đầu tổng thể thường có bội số <code>1</code>.',
       code:`class Booking {
@@ -621,6 +749,7 @@ class Truck extends Vehicle implements Trackable {
     {
       k:'aggr',title:'4. Tập hợp lỏng (Aggregation)',
       dir:'Tổng thể (đầu ◇ rỗng) → Bộ phận',
+      kw:'“quản lý / chứa…”, “A đóng/giải thể nhưng B vẫn tồn tại độc lập”, “dùng lại được ở nhiều nơi”',
       effect:'Quan hệ <b>“chứa nhưng tồn tại độc lập” (HAS-A lỏng)</b>. Tổng thể quản lý tập hợp tham chiếu tới bộ phận, nhưng bộ phận được tạo từ bên ngoài và vẫn sống tiếp nếu tổng thể bị hủy.',
       when:'Dùng khi đề bài nói: “nếu A đóng/hủy thì B vẫn tồn tại để dùng ở nơi khác” hoặc chia sẻ dùng chung (vd: <code>Cinema ◇─ Movie</code>, <code>Bundle ◇─ CatalogItem</code>).',
       code:`class Cinema {
@@ -633,6 +762,7 @@ class Truck extends Vehicle implements Trackable {
     {
       k:'assoc',title:'5. Liên kết (Association)',
       dir:'Lớp giữ tham chiếu → Lớp được tham chiếu',
+      kw:'“gắn với…”, “thuộc về…”, “lập/đặt…”, “tối đa 1 / ít nhất 1”, “lưu tham chiếu lâu dài”',
       effect:'Thể hiện <b>kết nối lâu dài</b> thông qua thuộc tính (field) giữa các lớp để gọi phương thức qua lại, kèm <b>bội số (multiplicity)</b> và nhãn vai trò.',
       when:'Dùng khi lớp A lưu đối tượng B làm field (vd: <code>Booking</code> lưu <code>Guest</code>, <code>ParkingTicket</code> lưu <code>Vehicle</code> và <code>ParkingSpot</code>, <code>Order</code> gắn <code>DiscountPolicy</code>).',
       code:`class Booking {
@@ -644,6 +774,7 @@ class Truck extends Vehicle implements Trackable {
     {
       k:'dep',title:'6. Phụ thuộc (Dependency)',
       dir:'Lớp sử dụng ⇢ Lớp được dùng (nét đứt, mũi tên mở)',
+      kw:'“nhận vào… để kiểm tra/tính/chạy”, “lấy thông tin từ… để xuất file”, “tạo và trả về…”',
       effect:'Quan hệ <b>“dùng tạm thời” (USE-A)</b>, yếu nhất trong 6 quan hệ. Lớp A không giữ field kiểu B mà chỉ nhận B qua tham số phương thức, biến cục bộ hoặc kiểu trả về.',
       when:'Dùng cho lớp kiểm tra, bộ xuất báo cáo, bộ điều phối/service xử lý dữ liệu từ lớp khác (vd: <code>PromoValidator ⇢ Booking</code>, <code>ReportGenerator ⇢ Cinema</code>, <code>GateController ⇢ ParkingTicket</code>).',
       code:`class PromoValidator {
@@ -667,6 +798,7 @@ class Truck extends Vehicle implements Trackable {
           <h3>${r.title}</h3>
           <div class="ug-vis">${umlGuideSvg(r.k)}<span>${r.dir}</span></div>
         </div>
+        <p><b>Keyword trong đề:</b> <span class="si-kw-txt">${r.kw}</span></p>
         <p><b>Tác dụng:</b> ${r.effect}</p>
         <p><b>Cách dùng:</b> ${r.when}</p>
         ${umlGuideCode(r.code)}
