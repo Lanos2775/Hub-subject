@@ -619,6 +619,9 @@ textarea:focus {
 .uml-tb button,.uml-ins button,.uml-zoom button{background:var(--card);border:1px solid var(--g);color:var(--mut);font:inherit;font-size:12px;padding:4px 9px;border-radius:5px;cursor:pointer}
 .uml-tb button:hover,.uml-tb button.on,.uml-ins button:hover,.uml-zoom button:hover{color:var(--main);border-color:var(--main)}
 .uml-tb button.on{background:var(--tint)}
+.uml-tb button:disabled{opacity:.42;cursor:default;pointer-events:none}
+.uml-canvas.box-mode{cursor:crosshair}
+.uml-marquee{position:absolute;border:1.5px dashed var(--main);background:rgba(226,183,20,.12);pointer-events:none;z-index:11}
 .uml-tb .sep{width:1px;height:20px;background:var(--g);margin:0 2px}
 .uml-tb .rs{font-family:var(--mono)}
 .uml-float{position:absolute;top:10px;left:10px;right:10px;z-index:12;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
@@ -688,7 +691,113 @@ details.tk div{margin-top:8px;color:var(--ink)}
 .mcg-code h3{margin:0 0 6px;color:var(--main);font-size:15px}
 .mcg-qs .q{grid-template-columns:1fr;margin-top:0}
 .opt{text-align:left}
-@media (max-width:860px){.mcg{grid-template-columns:1fr}.mcg-code{position:static;max-height:none}.ins-cols{grid-template-columns:1fr}}
+
+/* UML Guide Dialog */
+dialog.uml-dlg {
+  border: 1px solid var(--g);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0;
+  width: min(880px, calc(100vw - 28px));
+  max-height: min(86vh, 900px);
+  margin: auto;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+dialog.uml-dlg[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.uml-dlg:modal { overscroll-behavior: contain; }
+dialog.uml-dlg::backdrop {
+  background: rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.dlg-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--tint);
+  border-bottom: 1px solid var(--g);
+}
+.dlg-hd h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--main);
+}
+.dlg-body {
+  padding: 16px 20px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ug-sec + .ug-sec { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--g); }
+.ug-sec h2 { margin: 0 0 12px; font-size: 16px; color: var(--main); }
+.ug-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.ug-card {
+  background: var(--bg);
+  border: 1px solid var(--g);
+  border-radius: var(--r);
+  padding: 12px 14px;
+}
+.ug-card-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ug-card-hd h3 { margin: 0; font-size: 14.5px; color: var(--ink); }
+.ug-vis {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--mut);
+  background: var(--code);
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.ug-svg { display: block; flex-shrink: 0; }
+.ug-card p { margin: 5px 0; font-size: 13.5px; line-height: 1.6; }
+.ug-pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #282a36;
+  color: #f8f8f2;
+  border: 1px solid #44475a;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ug-pre .drac-kw { color: #ff79c6; }
+.ug-pre .drac-ty { color: #8be9fd; }
+.ug-pre .drac-str { color: #f1fa8c; }
+.ug-pre .drac-num { color: #bd93f9; }
+.ug-pre .drac-cmt { color: #6272a4; font-style: italic; }
+.ug-pre .drac-ann { color: #50fa7b; }
+.ug-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ug-cols table { margin: 0; font-size: 13px; }
+.ug-note { margin: 10px 0 0; font-size: 13.5px; }
+.ug-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.ug-steps ul { margin: 4px 0 0; padding-left: 18px; }
+.ug-example {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--tint);
+  border-left: 3px solid var(--ok);
+  border-radius: 0 var(--r) var(--r) 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+@media (max-width:860px){.mcg{grid-template-columns:1fr}.mcg-code{position:static;max-height:none}.ins-cols,.ug-cols{grid-template-columns:1fr}}
 
 @media (max-width: 860px) {
   main { padding: 16px 14px 56px; }

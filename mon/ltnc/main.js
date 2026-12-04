@@ -61,10 +61,12 @@ function mcHtml(e,mc){
   }
   return out}
 function exam(){const e=EX.find(x=>x.id===cur),mc=[],es=[],isUmlOnly=e.kind==='uml';e.qs.forEach((q,i)=>(q.t==='mc'?mc:es).push(i));
-tbr(`<span class="tb-title">${e.name}</span><span class="score-pill" id="sc"></span><button class="ic" id="bk" title="Danh sách đề">${I.back}</button><button class="ic" id="rall" title="Làm lại cả bài">${I.redo}</button><button class="ic d" id="del" title="Xóa toàn bộ dữ liệu đã lưu">${I.trash}</button>`);
+const hasUml=isUmlOnly||e.qs.some(q=>q.subs&&q.subs.some(s=>s.umlSol||/biểu đồ lớp/i.test(s.q)));
+tbr(`${isUmlOnly?'':`<span class="tb-title">${e.name}</span><span class="score-pill" id="sc"></span>`}${hasUml?`<button class="ic" id="uml-guide-btn" title="Hướng dẫn đường nối &amp; cách làm đề UML">${I.help}</button>`:''}<button class="ic" id="bk" title="Danh sách đề">${I.back}</button><button class="ic" id="rall" title="Làm lại cả bài">${I.redo}</button><button class="ic d" id="del" title="Xóa toàn bộ dữ liệu đã lưu">${I.trash}</button>`);
 $('#app').innerHTML=`${mc.length?`<h2 class="ph">Phần I · Trắc nghiệm (${mc.length} câu)</h2>${mcHtml(e,mc)}`:''}
 <h2 class="ph">${isUmlOnly?`Vẽ sơ đồ UML (${es.length} câu)`:`${mc.length?'Phần II · ':''}Tự luận (${es.length} bài)`}</h2>${es.map((i,k)=>row(e,i,(isUmlOnly?'Câu ':'Bài ')+(k+1))).join('')}`;
 e.qs.forEach((q,i)=>right(e,i));stat(e);
+const ug=$('#uml-guide-btn');if(ug)ug.onclick=openUmlGuide;
 $('#bk').onclick=list;
 $('#rall').onclick=()=>{if(confirm('Làm lại cả bài?')){S[e.id]={};save();exam()}};
 $('#del').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu bài làm đã lưu của tất cả đề?')){const keep=S._notes;const clearNotes=confirm('Bạn có muốn xóa cả các ghi chú viết tay trên code không?\n(OK = Xóa cả ghi chú | Cancel = Giữ lại ghi chú)');S=clearNotes?{}:{_notes:keep};save();exam()}}}
