@@ -297,35 +297,101 @@ function umlBoard(el,o){
     });
     floatEl.className='uml-float pos-'+best.k;
   };
+  const getCodeWrap=()=>{const q=el.closest('.q.has-code');return q?q.querySelector('.Lf .code-wrap'):null};
+  const clearCodeHit=()=>{const cw=getCodeWrap();if(cw)cw.querySelectorAll('.code-line.kw-hit').forEach(l=>l.classList.remove('kw-hit'))};
+  const linePureText=ln=>{
+    let s='';
+    ln.childNodes.forEach(ch=>{if(ch.nodeType===3)s+=ch.textContent;else if(!ch.classList?.contains('code-note'))s+=ch.textContent});
+    return s;
+  };
+  const decodePat=raw=>{
+    const tmp=document.createElement('span');tmp.innerHTML=raw||'';
+    return (tmp.textContent||'').replace(/\s+/g,' ').trim();
+  };
+  const highlightCodeInQ=(raw,scopeName)=>{
+    const cw=getCodeWrap();if(!cw)return false;
+    clearCodeHit();
+    const pat=decodePat(raw);if(!pat)return false;
+    const lines=[...cw.querySelectorAll('.code-line')];
+    const normLines=lines.map(l=>linePureText(l).replace(/\s+/g,' ').trim());
+    let hits=[];
+    const parts=pat.split('...').map(x=>x.trim()).filter(Boolean);
+    const matchLine=(txt)=>parts.length>1?parts.every(p=>txt.includes(p)):txt.includes(pat);
+    if(scopeName){
+      const scIdx=normLines.findIndex(t=>new RegExp('\\b(class|interface)\\s+'+scopeName+'\\b').test(t));
+      if(scIdx>=0){
+        let depth=0,started=false;
+        for(let i=scIdx;i<normLines.length;i++){
+          const t=normLines[i];
+          if(matchLine(t))hits.push(lines[i]);
+          for(const ch of t){if(ch==='{'){depth++;started=true}else if(ch==='}')depth--}
+          if(started&&depth<=0)break;
+        }
+      }
+    }
+    if(!hits.length)normLines.forEach((t,i)=>{if(matchLine(t))hits.push(lines[i])});
+    if(!hits.length&&parts.length){
+      normLines.forEach((t,i)=>{if(parts.some(p=>p.length>=4&&t.includes(p)))hits.push(lines[i])});
+    }
+    if(!hits.length)return false;
+    hits.forEach(l=>l.classList.add('kw-hit'));
+    hits[0].scrollIntoView({block:'center',behavior:'smooth'});
+    return true;
+  };
+  const memberPat=(sig,isM)=>{
+    const clean=sig.replace(/\{[^}]*\}/g,'').trim().replace(/^[+\-#~]\s*/,'');
+    if(isM){const m=clean.match(/([A-Za-z_]\w*)\s*\(/);return m?m[1]+'(':clean}
+    const nm=clean.split(':')[0].trim();
+    return nm?nm:clean;
+  };
   const renderSolInfo=()=>{
     if(edit||!solInfo)return;
+    clearCodeHit();
     if(selEdge!==null&&d.edges[selEdge]){
       const e=d.edges[selEdge],a=d.nodes.find(x=>x.id===e.from),b=d.nodes.find(x=>x.id===e.to);
       if(!a||!b){solInfo.hidden=true;solInfo.innerHTML='';return}
       const kwText=e.kw||REL_KW[e.type];
+      const hasCode=!!getCodeWrap();
       const mult=(e.m1||e.m2)?`<div class="si-meta"><span>Bội số: <code>${esc(e.m1||'—')}</code> (${esc(a.name)}) ↔ <code>${esc(e.m2||'—')}</code> (${esc(b.name)})</span>${e.lb?`<span>Nhãn: <i>${esc(e.lb)}</i></span>`:''}</div><p class="si-mult">• Cách đọc: 1 <code>${esc(a.name)}</code> gắn với <b>${multDesc(e.m2||'1')}</b> <code>${esc(b.name)}</code>; 1 <code>${esc(b.name)}</code> gắn với <b>${multDesc(e.m1||'1')}</b> <code>${esc(a.name)}</code>.</p>`:(e.lb?`<div class="si-meta"><span>Nhãn: <i>${esc(e.lb)}</i></span></div>`:'');
       solInfo.hidden=false;
       solInfo.innerHTML=`<div class="si-hd"><div class="si-title"><b>${esc(a.name)} ${UREL[e.type].sym} ${esc(b.name)}</b><span class="si-badge">${UREL[e.type].n}</span></div><button type="button" class="si-x" title="Đóng">×</button></div>
-<div class="si-body"><div class="si-kw"><span class="si-kw-lb">Keyword từ đề:</span> <span class="si-kw-txt">${kwText}</span> <span class="si-kw-ar">→ <b>${UREL[e.type].n} (${UREL[e.type].sym})</b></span></div><p>${e.ex||autoEdgeEx(e,a,b)}</p>${mult}</div>`;
-      solInfo.querySelector('.si-x').onclick=()=>{selEdge=null;renderEdges();renderSolInfo()};
+<div class="si-body"><div class="si-kw${hasCode?' can-jump':''}" ${hasCode?'role="button" tabindex="0" title="Bấm để đánh dấu đoạn mã tương ứng bên trái"':''}><span class="si-kw-lb">Keyword từ đề:</span> <span class="si-kw-txt">${kwText}</span> <span class="si-kw-ar">→ <b>${UREL[e.type].n} (${UREL[e.type].sym})</b></span>${hasCode?'<span class="si-jump">Xem trong code ↗</span>':''}</div><p>${e.ex||autoEdgeEx(e,a,b)}</p>${mult}</div>`;
+      if(hasCode){
+        const kwEl=solInfo.querySelector('.si-kw');
+        const jump=()=>{const ok=highlightCodeInQ(kwText,a.name);kwEl.classList.toggle('active',ok)};
+        kwEl.onclick=jump;
+        kwEl.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jump()}};
+      }
+      solInfo.querySelector('.si-x').onclick=()=>{selEdge=null;clearCodeHit();renderEdges();renderSolInfo()};
       placeSolInfo();
       return;
     }
     if(foc!==null){
       const n=d.nodes.find(x=>x.id===foc);
       if(!n){solInfo.hidden=true;solInfo.innerHTML='';return}
+      const hasCode=!!getCodeWrap();
       const fHtml=n.fields.length
-        ?`<ul>${n.fields.map((f,i)=>`<li><code>${esc(f)}</code><span>${(n.fex&&n.fex[i])||autoFieldEx(f,n)}</span></li>`).join('')}</ul>`
+        ?`<ul>${n.fields.map((f,i)=>`<li><code class="${hasCode?'si-code-jump':''}" data-jump="${esc(memberPat(f,false))}">${esc(f)}</code><span>${(n.fex&&n.fex[i])||autoFieldEx(f,n)}</span></li>`).join('')}</ul>`
         :`<p class="si-empty">${n.kind==='int'?'Interface không lưu trạng thái đối tượng (chỉ khai báo hợp đồng phương thức).':'Không khai báo thêm thuộc tính riêng (kế thừa từ lớp cha hoặc chỉ thực hiện hành vi).'}</p>`;
       const mHtml=n.methods.length
-        ?`<ul>${n.methods.map((m,i)=>`<li><code>${esc(m)}</code><span>${(n.mex&&n.mex[i])||autoMethodEx(m,n)}</span></li>`).join('')}</ul>`
+        ?`<ul>${n.methods.map((m,i)=>`<li><code class="${hasCode?'si-code-jump':''}" data-jump="${esc(memberPat(m,true))}">${esc(m)}</code><span>${(n.mex&&n.mex[i])||autoMethodEx(m,n)}</span></li>`).join('')}</ul>`
         :`<p class="si-empty">Lớp dữ liệu/thực thể lưu trạng thái; các getter/setter cơ bản có thể ngầm hiểu.</p>`;
       solInfo.hidden=false;
-      solInfo.innerHTML=`<div class="si-hd"><div class="si-title"><span class="si-badge">${UK[n.kind]}</span><b>${esc(n.name)}</b></div><button type="button" class="si-x" title="Đóng">×</button></div>
+      solInfo.innerHTML=`<div class="si-hd"><div class="si-title"><span class="si-badge">${UK[n.kind]}</span><b class="${hasCode?'si-code-jump':''}" data-jump="${esc(n.name)}">${esc(n.name)}</b></div><button type="button" class="si-x" title="Đóng">×</button></div>
 <div class="si-body">${n.ex?`<p class="si-role">${n.ex}</p>`:''}
 <div class="si-sec"><h4>Thuộc tính</h4>${fHtml}</div>
 <div class="si-sec"><h4>Phương thức</h4>${mHtml}</div></div>`;
-      solInfo.querySelector('.si-x').onclick=()=>{foc=null;selSet.clear();sync();renderSolInfo()};
+      if(hasCode){
+        solInfo.querySelectorAll('[data-jump]').forEach(elJ=>{
+          elJ.title='Bấm để đánh dấu trong đoạn mã bên trái';
+          elJ.onclick=()=>{
+            const pat=elJ.dataset.jump;
+            const isClass=elJ.tagName==='B';
+            highlightCodeInQ(isClass?`${n.kind==='int'?'interface':'class'} ${pat}`:pat,isClass?null:n.name);
+          };
+        });
+      }
+      solInfo.querySelector('.si-x').onclick=()=>{foc=null;selSet.clear();clearCodeHit();sync();renderSolInfo()};
       placeSolInfo();
       return;
     }

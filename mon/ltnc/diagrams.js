@@ -239,3 +239,77 @@ const UML_U6=GRID([
  E(5,6,'comp','1','1..*','', 'Đơn đặt vé sở hữu các vé ghế; hủy đơn thì vé bị xóa theo.', '“nếu đơn đặt vé bị hủy thì toàn bộ vé thuộc đơn đó cũng bị xóa theo”'),
  E(7,5,'dep','','','', 'PromoValidator nhận Booking làm tham số để kiểm tra và trả tiền giảm.', '“nhận vào đơn đặt vé (Booking) để kiểm tra … rồi trả về số tiền được giảm”')
 ]);
+
+/* ---- 5 bài đọc code Java chuyển sang UML (Trung bình -> Khó) ---- */
+const UML_C1=GRID([
+ [C(1,'cls','Cart',['- items: List'],['+ add(p: Product, qty: int): void','+ total(): double'],M('Giỏ hàng sở hữu chặt các dòng CartItem được tạo bên trong nó.',['Danh sách các CartItem thuộc riêng giỏ hàng.'],['Tạo mới CartItem và thêm vào items (nên là Composition).','Cộng dồn subtotal() của toàn bộ CartItem.'])),{sp:40},C(7,'cls','CheckoutService',['- method: PaymentMethod'],['+ checkout(cart: Cart): Receipt'],M('Dịch vụ thanh toán cộng tác với PaymentMethod, nhận Cart và xuất Receipt.',['Phương thức thanh toán đang cấu hình (Strategy).'],['Tính tổng giỏ, gọi method.pay(...) và trả về Receipt mới.'])),{sp:40},C(4,'int','PaymentMethod',[],['+ pay(amount: double): boolean'],M('Interface chiến lược thanh toán (Strategy).',[],['Thực hiện thanh toán với số tiền cần trả.']))],
+ [C(2,'cls','CartItem',['- product: Product','- qty: int'],['+ subtotal(): double'],M('Dòng hàng gắn số lượng với một Product.',['Tham chiếu tới sản phẩm được chọn.','Số lượng sản phẩm.'],['Tính product.getPrice() * qty.'])),C(8,'cls','Receipt',['- id: String','- paidAmount: double'],[],M('Biên lai được tạo và trả về sau khi thanh toán thành công.',['Mã biên lai.','Số tiền đã thanh toán.'])),C(5,'cls','CardPay',['- cardNo: String'],['+ pay(amount: double): boolean'],M('Thanh toán qua thẻ.',['Số thẻ thanh toán.'],['Cài đặt PaymentMethod.'])),C(6,'cls','EWalletPay',['- phone: String'],['+ pay(amount: double): boolean'],M('Thanh toán qua ví điện tử.',['Số điện thoại ví điện tử.'],['Cài đặt PaymentMethod.']))],
+ [C(3,'cls','Product',['- sku: String','- price: double'],['+ getPrice(): double'],M('Sản phẩm độc lập trong danh mục cửa hàng.',['Mã SKU định danh sản phẩm (final).','Đơn giá sản phẩm.'],['Trả về price.']))]
+],[
+ E(1,2,'comp','1','0..*','', 'Cart tự khởi tạo new CartItem(p, qty) và quản lý trọn vòng đời bên trong.', '<code>items.add(new CartItem(p, qty))</code>'),
+ E(2,3,'assoc','*','1','', 'CartItem giữ field private final Product product; Product tồn tại độc lập bên ngoài.', '<code>private final Product product;</code>'),
+ E(7,4,'assoc','*','1','', 'CheckoutService giữ field private PaymentMethod method (Strategy).', '<code>private PaymentMethod method;</code>'),
+ E(7,1,'dep','','','', 'CheckoutService chỉ nhận Cart làm tham số trong checkout(Cart cart), không giữ field Cart.', '<code>public Receipt checkout(Cart cart)</code>'),
+ E(7,8,'dep','','','', 'CheckoutService tạo và trả về đối tượng Receipt khi thanh toán thành công.', '<code>return new Receipt("R1", t);</code>'),
+ E(5,4,'imp','','','', 'CardPay cài đặt giao diện PaymentMethod.', '<code>class CardPay implements PaymentMethod</code>'),
+ E(6,4,'imp','','','', 'EWalletPay cài đặt giao diện PaymentMethod.', '<code>class EWalletPay implements PaymentMethod</code>')
+]);
+
+const UML_C2=GRID([
+ [{sp:140},C(1,'int','Notifier',[],['+ send(msg: String): void'],M('Giao diện Component chung cho cả lớp gốc và các lớp Decorator.',[],['Gửi thông điệp thông báo.'])),{sp:60},C(6,'cls','AlertManager',['- channel: Notifier'],['+ alertAll(msgs: List): void'],M('Lớp khách dùng Notifier qua interface (DIP) để phát cảnh báo.',['Kênh gửi (có thể đã bọc nhiều lớp Decorator).'],['Duyệt danh sách thông điệp và gọi channel.send(m).']))],
+ [C(2,'cls','EmailNotifier',['- address: String'],['+ send(msg: String): void'],M('ConcreteComponent gửi email trực tiếp.',['Địa chỉ email đích (final).'],['Gửi thông báo qua email.'])),{sp:40},C(3,'abs','NotifierDecorator',['# wrappee: Notifier'],['+ send(msg: String): void'],M('Lớp Decorator trừu tượng vừa cài Notifier vừa bọc một Notifier khác.',['Tham chiếu protected final tới đối tượng Notifier được bọc.'],['Ủy quyền mặc định gọi wrappee.send(msg).']))],
+ [{sp:140},C(4,'cls','EncryptDecorator',[],['+ send(msg: String): void','+ encrypt(s: String): String {static}'],M('Decorator mã hóa nội dung trước khi chuyển tiếp.',[],['Mã hóa msg rồi gọi super.send(...).','Hàm tiện ích static mã hóa chuỗi.'])),C(5,'cls','RetryDecorator',['- maxRetries: int'],['+ send(msg: String): void'],M('Decorator thử lại nhiều lần khi gửi lỗi.',['Số lần thử lại tối đa.'],['Thử gọi super.send(msg) tối đa maxRetries lần.']))]
+],[
+ E(2,1,'imp','','','', 'EmailNotifier cài đặt giao diện gốc Notifier.', '<code>class EmailNotifier implements Notifier</code>'),
+ E(3,1,'imp','','','', 'NotifierDecorator cài đặt cùng giao diện Notifier để thay thế trong suốt (Decorator).', '<code>abstract class NotifierDecorator implements Notifier</code>'),
+ E(3,1,'aggr','0..*','1','', 'NotifierDecorator nhận và bọc một Notifier từ bên ngoài qua constructor.', '<code>protected final Notifier wrappee;</code>'),
+ E(4,3,'inh','','','', 'EncryptDecorator mở rộng lớp trừu tượng NotifierDecorator.', '<code>class EncryptDecorator extends NotifierDecorator</code>'),
+ E(5,3,'inh','','','', 'RetryDecorator mở rộng lớp trừu tượng NotifierDecorator.', '<code>class RetryDecorator extends NotifierDecorator</code>'),
+ E(6,1,'assoc','*','1','', 'AlertManager giữ tham chiếu tới một Notifier bất kỳ (bọc hay không bọc).', '<code>private final Notifier channel;</code>')
+]);
+
+const UML_C3=GRID([
+ [C(1,'abs','PriceFeed',['- observers: List'],['+ attach(o: PriceObserver): void','# notifyAll(ev: MarketEvent): void'],M('Subject trừu tượng quản lý danh sách PriceObserver trong mẫu Observer.',['Danh sách PriceObserver đã đăng ký.'],['Đăng ký thêm observer theo dõi biến động giá.','Duyệt observers và gọi onPrice(ev).'])),{sp:40},C(3,'int','PriceObserver',[],['+ onPrice(ev: MarketEvent): void'],M('Giao diện Observer nhận sự kiện biến động giá.',[],['Xử lý khi nhận MarketEvent mới.'])),{sp:40},C(6,'cls','MarketEvent',['- symbol: String','- price: double','- timestamp: long'],[],M('Đối tượng sự kiện bất biến mang dữ liệu giá tại một thời điểm.',['Mã cổ phiếu (final).','Giá khớp mới (final).','Mốc thời gian phát sinh (final).']))],
+ [C(2,'cls','StockTicker',['- symbol: String','- currentPrice: double'],['+ updatePrice(p: double): void'],M('ConcreteSubject phát MarketEvent mỗi khi giá thay đổi.',['Mã cổ phiếu đang theo dõi.','Giá hiện tại.'],['Cập nhật currentPrice và tạo MarketEvent gọi notifyAll(...).'])),{sp:30},C(4,'cls','ThresholdAlert',['- limit: double'],['+ onPrice(ev: MarketEvent): void'],M('Observer cảnh báo ngay khi giá vượt ngưỡng; không lưu lại MarketEvent.',['Ngưỡng giá cảnh báo (final).'],['Kiểm tra ev.getPrice() >= limit để in cảnh báo.'])),C(5,'cls','LogArchive',['- history: List'],['+ onPrice(ev: MarketEvent): void'],M('Observer lưu lại toàn bộ lịch sử MarketEvent để tra cứu.',['Danh sách lưu trữ các MarketEvent đã nhận.'],['Lưu ev vào history.']))]
+],[
+ E(2,1,'inh','','','', 'StockTicker kế thừa PriceFeed.', '<code>class StockTicker extends PriceFeed</code>'),
+ E(1,3,'aggr','0..*','0..*','', 'PriceFeed tập hợp nhiều PriceObserver đăng ký từ bên ngoài.', '<code>private final List&lt;PriceObserver&gt; observers</code>'),
+ E(1,6,'dep','','','', 'PriceFeed chỉ nhận MarketEvent làm tham số trong notifyAll(ev).', '<code>protected void notifyAll(MarketEvent ev)</code>'),
+ E(2,6,'dep','','','', 'StockTicker khởi tạo tạm MarketEvent trong updatePrice(p) để phát đi.', '<code>notifyAll(new MarketEvent(symbol, p, System.currentTimeMillis()));</code>'),
+ E(3,6,'dep','','','', 'Hợp đồng PriceObserver chỉ nhận MarketEvent qua tham số onPrice(ev).', '<code>void onPrice(MarketEvent ev);</code>'),
+ E(4,3,'imp','','','', 'ThresholdAlert cài đặt PriceObserver.', '<code>class ThresholdAlert implements PriceObserver</code>'),
+ E(5,3,'imp','','','', 'LogArchive cài đặt PriceObserver.', '<code>class LogArchive implements PriceObserver</code>'),
+ E(5,6,'assoc','0..*','0..*','', 'Khác ThresholdAlert, LogArchive lưu hẳn List<MarketEvent> làm field history.', '<code>private final List&lt;MarketEvent&gt; history</code>')
+]);
+
+const UML_C4=GRID([
+ [C(7,'abs','TaskPlanner',[],['# buildRoot(): TaskNode {abstract}','+ estimate(): double'],M('Creator trừu tượng trong mẫu Factory Method; estimate() gọi buildRoot().',[],['Factory method để lớp con tạo cây TaskNode cụ thể.','Tạo root bằng buildRoot() rồi gọi root.finalCost().'])),{sp:40},C(1,'abs','TaskNode',['# title: String','# policy: CostPolicy'],['+ cost(): double {abstract}','+ finalCost(): double'],M('Component trừu tượng trong Composite kết hợp Template Method finalCost().',['Tên đầu việc (protected final).','Chiến lược điều chỉnh chi phí gắn cho nút.'],['Trả chi phí gốc (abstract).','Template Method (final): gọi policy.apply(cost()).'])),{sp:40},C(4,'int','CostPolicy',[],['+ apply(base: double): double'],M('Interface Strategy điều chỉnh chi phí.',[],['Tính chi phí sau khi áp dụng quy tắc lên base.']))],
+ [C(8,'cls','FixedPlanner',[],['# buildRoot(): TaskNode'],M('ConcreteCreator cài đặt buildRoot() để dựng cấu trúc công việc mẫu.',[],['Khởi tạo TaskGroup / SingleTask trả về kiểu TaskNode.'])),{sp:30},C(2,'cls','SingleTask',['- baseCost: double'],['+ cost(): double'],M('Nút lá (Leaf) trong Composite.',['Chi phí cơ bản của đầu việc đơn.'],['Trả về baseCost.'])),C(3,'cls','TaskGroup',['- children: List'],['+ add(t: TaskNode): void','+ cost(): double'],M('Nút nhóm (Composite) chứa nhiều TaskNode con.',['Danh sách các TaskNode con.'],['Thêm một TaskNode vào nhóm.','Cộng dồn cost() của các nút con.'])),C(5,'cls','FlatPolicy',[],['+ apply(base: double): double'],M('Chính sách giữ nguyên chi phí gốc.',[],['Trả về base.'])),C(6,'cls','RushPolicy',['- multiplier: double'],['+ apply(base: double): double'],M('Chính sách nhân hệ số làm gấp.',['Hệ số nhân phụ phí.'],['Trả về base * multiplier.']))]
+],[
+ E(8,7,'inh','','','', 'FixedPlanner kế thừa TaskPlanner (Factory Method).', '<code>class FixedPlanner extends TaskPlanner</code>'),
+ E(7,1,'dep','','','', 'TaskPlanner dùng TaskNode qua kết quả trả về của buildRoot() và estimate().', '<code>protected abstract TaskNode buildRoot();</code>'),
+ E(8,3,'dep','','','', 'FixedPlanner trực tiếp tạo new TaskGroup(...) bên trong buildRoot().', '<code>TaskGroup g = new TaskGroup("All", new FlatPolicy());</code>'),
+ E(2,1,'inh','','','', 'SingleTask kế thừa TaskNode (Leaf).', '<code>class SingleTask extends TaskNode</code>'),
+ E(3,1,'inh','','','', 'TaskGroup kế thừa TaskNode (Composite).', '<code>class TaskGroup extends TaskNode</code>'),
+ E(3,1,'aggr','0..*','0..*','', 'TaskGroup chứa nhiều TaskNode con truyền vào qua add(TaskNode t).', '<code>private final List&lt;TaskNode&gt; children</code>'),
+ E(1,4,'assoc','*','1','', 'Mỗi TaskNode giữ tham chiếu tới một CostPolicy.', '<code>protected CostPolicy policy;</code>'),
+ E(5,4,'imp','','','', 'FlatPolicy cài đặt CostPolicy.', '<code>class FlatPolicy implements CostPolicy</code>'),
+ E(6,4,'imp','','','', 'RushPolicy cài đặt CostPolicy.', '<code>class RushPolicy implements CostPolicy</code>')
+]);
+
+const UML_C5=GRID([
+ [C(7,'cls','UserContext',['- username: String','- admin: boolean'],['+ isAdmin(): boolean'],M('Ngữ cảnh người dùng hiện tại để kiểm tra quyền truy cập.',['Tên đăng nhập (final).','Cờ quyền quản trị (final).'],['Trả về admin.'])),{sp:40},C(6,'cls','SecureDocProxy',['- target: DocStorage','- user: UserContext'],['+ load(id: String): Document','+ save(d: Document): void'],M('Proxy kiểm soát quyền trước khi chuyển tiếp sang DocStorage thật.',['Đối tượng DocStorage thật được ủy quyền.','Thông tin người dùng để kiểm tra quyền admin.'],['Chuyển tiếp đọc tài liệu từ target.','Kiểm tra user.isAdmin(), ném SecurityException nếu không có quyền rồi mới gọi target.save(d).'])),{sp:40},C(8,'cls','DocController',['- storage: DocStorage'],['+ backup(id: String): void'],M('Controller tầng trên chỉ phụ thuộc giao diện DocStorage (DIP).',['Kho lưu trữ trừu tượng (có thể là Proxy hoặc Adapter).'],['Đọc tài liệu theo id rồi ghi bản sao lưu.']))],
+ [{sp:140},C(2,'int','DocStorage',[],['+ load(id: String): Document','+ save(d: Document): void'],M('Giao diện kho lưu trữ tài liệu thống nhất.',[],['Tải tài liệu theo mã id.','Lưu tài liệu.'])),{sp:100},C(1,'cls','Document',['- id: String','- content: String'],[],M('Thực thể tài liệu được đọc/ghi qua các kho lưu trữ.',['Mã tài liệu (final).','Nội dung tài liệu.']))],
+ [C(3,'cls','FileDocStorage',['- rootDir: String','- cache: Map'],['+ load(id: String): Document','+ save(d: Document): void'],M('Cài đặt DocStorage lưu đĩa và giữ bộ nhớ đệm Document.',['Thư mục gốc lưu tệp.','Map bộ nhớ đệm lưu các Document đã đọc/ghi.'],['Đọc từ cache hoặc tệp.','Ghi vào cache và tệp.'])),{sp:20},C(5,'cls','CloudStorageAdapter',['- api: LegacyCloudApi'],['+ load(id: String): Document','+ save(d: Document): void'],M('Adapter chuyển đổi giao diện DocStorage sang LegacyCloudApi.',['Đối tượng API đám mây cũ cần chuyển đổi.'],['Chuyển đổi byte[] từ fetchBytes() sang Document.','Chuyển Document sang byte[] và gọi pushBytes().'])),{sp:20},C(4,'cls','LegacyCloudApi',[],['+ fetchBytes(key: String): byte[]','+ pushBytes(key: String, data: byte[]): void'],M('Thư viện API đám mây có sẵn với chữ ký khác DocStorage (Adaptee).',[],['Lấy dữ liệu nhị phân theo khóa.','Đẩy mảng byte lên đám mây.']))]
+],[
+ E(6,2,'imp','','','', 'SecureDocProxy cài đặt cùng giao diện DocStorage với đối tượng thật.', '<code>class SecureDocProxy implements DocStorage</code>'),
+ E(6,2,'aggr','0..*','1','', 'SecureDocProxy giữ tham chiếu tới một DocStorage thật được truyền qua constructor.', '<code>private final DocStorage target;</code>'),
+ E(6,7,'assoc','*','1','', 'SecureDocProxy giữ tham chiếu tới UserContext để kiểm tra quyền.', '<code>private final UserContext user;</code>'),
+ E(8,2,'assoc','*','1','', 'DocController phụ thuộc vào interface DocStorage qua field (DIP).', '<code>private final DocStorage storage;</code>'),
+ E(8,1,'dep','','','', 'DocController thao tác tạm thời trên Document trả về từ storage.load(id).', '<code>Document d = storage.load(id);</code>'),
+ E(2,1,'dep','','','', 'DocStorage khai báo Document ở kiểu trả về và tham số.', '<code>Document load(String id);</code>'),
+ E(3,1,'assoc','0..1','0..*','', 'FileDocStorage lưu trữ lâu dài tập Document trong field Map cache.', '<code>private final Map&lt;String, Document&gt; cache</code>'),
+ E(3,2,'imp','','','', 'FileDocStorage cài đặt DocStorage.', '<code>class FileDocStorage implements DocStorage</code>'),
+ E(5,2,'imp','','','', 'CloudStorageAdapter cài đặt DocStorage.', '<code>class CloudStorageAdapter implements DocStorage</code>'),
+ E(5,4,'assoc','*','1','', 'CloudStorageAdapter bọc LegacyCloudApi làm field để chuyển đổi lời gọi (Adapter).', '<code>private final LegacyCloudApi api;</code>')
+]);

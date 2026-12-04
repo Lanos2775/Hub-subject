@@ -280,6 +280,12 @@ pre {
 .code-line {
   display: block;
   position: relative;
+  transition: background 0.18s;
+}
+.code-line.kw-hit {
+  background: rgba(226, 183, 20, 0.22);
+  box-shadow: inset 3px 0 0 var(--main);
+  border-radius: 2px;
 }
 .code-wrap.note-on .code-line:hover {
   background: rgba(255, 255, 255, 0.04);
@@ -660,6 +666,11 @@ textarea:focus {
 .si-body{padding:9px 12px;overflow-y:auto;overscroll-behavior:contain;line-height:1.55}
 .si-body p{margin:0 0 6px}
 .si-kw{background:var(--tint);border-left:3px solid var(--main);border-radius:0 5px 5px 0;padding:6px 9px;margin:0 0 8px;font-size:12px;line-height:1.5}
+.si-kw.can-jump{cursor:pointer;transition:background .15s,border-color .15s}
+.si-kw.can-jump:hover,.si-kw.can-jump.active{background:rgba(226,183,20,.16)}
+.si-jump{display:inline-block;margin-left:8px;font-size:11px;color:var(--main);text-decoration:underline;text-underline-offset:2px}
+.si-code-jump{cursor:pointer;border-bottom:1px dotted var(--main)}
+.si-code-jump:hover{color:var(--main)}
 .si-kw-lb{color:var(--main);font-weight:600}
 .si-kw-txt{color:var(--ink)}
 .si-kw-ar{color:var(--ok);white-space:nowrap}

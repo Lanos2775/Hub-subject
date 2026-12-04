@@ -543,8 +543,8 @@ sender.send("MAIL", "a@example.com", "Ready");`)}`},
 ],T2_SENDER)
 ]});
 
-/* =========================== LOẠI ĐỀ CHỈ VẼ SƠ ĐỒ UML (11 CÂU) =========================== */
-EX.push({id:'uml5',kind:'uml',name:'Đề chỉ vẽ sơ đồ UML (11 câu)',desc:'11 bài tập phân tích thiết kế hướng đối tượng và vẽ biểu đồ lớp UML từ mức trung bình đến nâng cao. Có sơ đồ lời giải tương tác.',qs:[
+/* =========================== LOẠI ĐỀ CHỈ VẼ SƠ ĐỒ UML (16 CÂU) =========================== */
+EX.push({id:'uml5',kind:'uml',name:'Đề chỉ vẽ sơ đồ UML (16 câu)',desc:'11 bài đọc đề phân tích + 5 bài đọc mã Java chuyển sang biểu đồ lớp UML (trung bình–khó). Có sơ đồ lời giải tương tác.',qs:[
 ES('<b>Câu 1 · Hệ thống tính lương &amp; phòng ban.</b> Công ty quản lý nhân sự (<code>Employee</code>) gồm nhân viên toàn thời gian (<code>FullTimeEmployee</code>, có lương cứng và thưởng) và cộng tác viên theo giờ (<code>PartTimeEmployee</code>, tính theo số giờ và đơn giá). Mỗi nhân viên thuộc một phòng ban (<code>Department</code>); nếu phòng ban giải thể thì nhân viên vẫn được giữ hồ sơ để điều chuyển. Mọi khoản chi trả đều tuân theo hợp đồng <code>Payable</code> (phương thức <code>calcPay()</code>), áp dụng cho cả nhân viên lẫn gói phụ cấp dự án (<code>ProjectAllowance</code>). Cuối tháng, dịch vụ tính lương (<code>PayrollService</code>) nhận danh sách <code>Payable</code> cùng nhân viên và áp dụng chính sách thuế (<code>TaxPolicy</code>) để xuất phiếu lương (<code>Payslip</code>).',[
 {q:'Vẽ biểu đồ lớp UML cho hệ thống trên (bấm vào thẻ hoặc đường nối trong lời giải để xem giải thích chi tiết).',umlSol:UML_E1,sol:'<ul><li><b>Keyword → Aggregation (◇):</b> <i>“phòng ban giải thể thì nhân viên vẫn được giữ hồ sơ”</i> → <code>Department ◇── Employee</code> (0..1 – *).</li><li><b>Keyword → extends (▷) &amp; implements (⇢▷):</b> <i>“nhân sự gồm nhân viên toàn thời gian, cộng tác viên”</i> → <code>extends Employee</code>; <i>“tuân theo hợp đồng Payable, áp dụng cho cả phụ cấp”</i> → <code>Employee</code> và <code>ProjectAllowance</code> cùng <code>implements Payable</code>.</li><li><b>Keyword → Dependency (⇢):</b> <i>“nhận danh sách Payable… để xuất Payslip”</i> → <code>PayrollService ⇢ Payable, Payslip</code>.</li></ul>'}
 ]),
@@ -577,5 +577,214 @@ ES('<b>Câu 10 · Hệ thống bãi đỗ xe thông minh.</b> Bãi đỗ xe (<co
 ]),
 ES('<b>Câu 11 · Hệ thống quản lý Rạp chiếu phim.</b> Một cụm rạp (<code>Cinema</code>) quản lý các phòng chiếu (<code>Room</code>) và danh sách các bộ phim (<code>Movie</code>) đang chiếu. Nếu cụm rạp đó đóng cửa, các phòng chiếu vật lý bên trong nó cũng không còn tồn tại nữa, nhưng các bộ phim thì vẫn còn đó để chiếu ở cụm rạp khác. Khi khách đặt chỗ, mỗi đơn đặt vé (<code>Booking</code>) gồm nhiều vé ghế (<code>Ticket</code>); nếu đơn đặt vé bị hủy thì toàn bộ vé thuộc đơn đó cũng bị xóa theo. Trước khi thanh toán, bộ kiểm tra khuyến mãi (<code>PromoValidator</code>) sẽ nhận vào đơn đặt vé (<code>Booking</code>) để kiểm tra mã giảm giá hợp lệ rồi trả về số tiền được giảm. Cuối ngày, bộ xuất báo cáo (<code>ReportGenerator</code>) lấy thông tin từ cụm rạp (<code>Cinema</code>) để xuất file doanh thu.',[
 {q:'Vẽ biểu đồ lớp UML cho hệ thống trên (xác định đúng các lớp và phân biệt rõ Composition, Aggregation, Dependency cùng bội số).',umlSol:UML_U6,sol:'<ul><li><b>Keyword → Composition (◆):</b> <i>“đóng cửa thì phòng không còn tồn tại”</i> → <code>Cinema ◆── Room</code>; <i>“đơn bị hủy thì vé bị xóa theo”</i> → <code>Booking ◆── Ticket</code>.</li><li><b>Keyword → Aggregation (◇):</b> <i>“nhưng các bộ phim thì vẫn còn đó để chiếu ở cụm rạp khác”</i> → <code>Cinema ◇── Movie</code> (0..* – 0..*).</li><li><b>Keyword → Dependency (⇢):</b> <i>“nhận vào Booking để kiểm tra…”</i> → <code>PromoValidator ⇢ Booking</code>; <i>“lấy thông tin từ Cinema để xuất…”</i> → <code>ReportGenerator ⇢ Cinema</code>.</li></ul>'}
-])
+]),
+ES('<b>Câu 12 · Từ mã Java vẽ biểu đồ lớp (Giỏ hàng &amp; Thanh toán).</b>',[
+{q:'Đọc đoạn mã Java bên trái và vẽ biểu đồ lớp UML tương ứng (đủ loại lớp, thuộc tính/phương thức, quan hệ và bội số).',umlSol:UML_C1,sol:'<ul><li><b>Manh mối mã → Composition (◆):</b> <code>Cart.add(Product, int)</code> tự tạo <code>new CartItem(p, qty)</code> bên trong → <code>Cart ◆── CartItem</code> (1 – 0..*).</li><li><b>Manh mối mã → Association (→):</b> <code>CartItem</code> giữ field <code>product</code>; <code>CheckoutService</code> giữ field <code>method: PaymentMethod</code> (Strategy).</li><li><b>Manh mối mã → Dependency (⇢):</b> <code>checkout(Cart cart)</code> nhận <code>Cart</code> làm tham số và trả về <code>new Receipt(...)</code> nên phụ thuộc cả hai.</li></ul>'}
+],`interface PaymentMethod {
+  boolean pay(double amount);
+}
+class CardPay implements PaymentMethod {
+  private String cardNo;
+  public boolean pay(double amount) { return true; }
+}
+class EWalletPay implements PaymentMethod {
+  private String phone;
+  public boolean pay(double amount) { return true; }
+}
+class Product {
+  private final String sku;
+  private double price;
+  public double getPrice() { return price; }
+}
+class CartItem {
+  private final Product product;
+  private int qty;
+  CartItem(Product product, int qty) { this.product = product; this.qty = qty; }
+  public double subtotal() { return product.getPrice() * qty; }
+}
+class Cart {
+  private final List<CartItem> items = new ArrayList<>();
+  public void add(Product p, int qty) { items.add(new CartItem(p, qty)); }
+  public double total() { return items.stream().mapToDouble(CartItem::subtotal).sum(); }
+}
+class Receipt {
+  private final String id;
+  private final double paidAmount;
+  Receipt(String id, double paidAmount) { this.id = id; this.paidAmount = paidAmount; }
+}
+class CheckoutService {
+  private PaymentMethod method;
+  CheckoutService(PaymentMethod method) { this.method = method; }
+  public Receipt checkout(Cart cart) {
+    double t = cart.total();
+    method.pay(t);
+    return new Receipt("R1", t);
+  }
+}`),
+ES('<b>Câu 13 · Từ mã Java vẽ biểu đồ lớp (Thông báo &amp; Decorator).</b>',[
+{q:'Đọc đoạn mã Java bên trái và vẽ biểu đồ lớp UML tương ứng (chú ý mẫu Decorator và phương thức static).',umlSol:UML_C2,sol:'<ul><li><b>Manh mối mã → Decorator:</b> <code>NotifierDecorator implements Notifier</code> đồng thời giữ field <code>protected final Notifier wrappee</code> truyền từ ngoài vào → vừa <code>implements</code> vừa <code>Aggregation ◇──</code> tới <code>Notifier</code>.</li><li><b>Manh mối mã → static:</b> <code>EncryptDecorator.encrypt(String s)</code> là <code>static</code> → đánh dấu <code>{static}</code> (gạch chân trên sơ đồ).</li><li><b>Manh mối mã → Association:</b> <code>AlertManager</code> giữ field <code>channel: Notifier</code>.</li></ul>'}
+],`interface Notifier {
+  void send(String msg);
+}
+class EmailNotifier implements Notifier {
+  private final String address;
+  EmailNotifier(String address) { this.address = address; }
+  @Override public void send(String msg) { System.out.println(address + ": " + msg); }
+}
+abstract class NotifierDecorator implements Notifier {
+  protected final Notifier wrappee;
+  NotifierDecorator(Notifier wrappee) { this.wrappee = wrappee; }
+  @Override public void send(String msg) { wrappee.send(msg); }
+}
+class EncryptDecorator extends NotifierDecorator {
+  EncryptDecorator(Notifier w) { super(w); }
+  public static String encrypt(String s) { return "[ENC]" + s; }
+  @Override public void send(String msg) { super.send(encrypt(msg)); }
+}
+class RetryDecorator extends NotifierDecorator {
+  private int maxRetries;
+  RetryDecorator(Notifier w, int maxRetries) { super(w); this.maxRetries = maxRetries; }
+  @Override public void send(String msg) { /* retry loop */ super.send(msg); }
+}
+class AlertManager {
+  private final Notifier channel;
+  AlertManager(Notifier channel) { this.channel = channel; }
+  public void alertAll(List<String> msgs) {
+    for (String m : msgs) channel.send(m);
+  }
+}`),
+ES('<b>Câu 14 · Từ mã Java vẽ biểu đồ lớp (Bảng giá &amp; Observer).</b>',[
+{q:'Đọc đoạn mã Java bên trái và vẽ biểu đồ lớp UML tương ứng (phân biệt lớp chỉ dùng MarketEvent làm tham số với lớp lưu MarketEvent làm thuộc tính).',umlSol:UML_C3,sol:'<ul><li><b>Manh mối mã → Observer:</b> <code>PriceFeed</code> giữ <code>List&lt;PriceObserver&gt;</code> (<code>Aggregation ◇──</code>) và gọi <code>onPrice(ev)</code> trên từng observer.</li><li><b>Manh mối mã → Dependency vs Association:</b> <code>ThresholdAlert</code> chỉ nhận <code>MarketEvent ev</code> qua tham số <code>onPrice(ev)</code> → <b>Dependency (⇢)</b>; ngược lại <code>LogArchive</code> lưu hẳn field <code>List&lt;MarketEvent&gt; history</code> → <b>Association (→)</b>.</li></ul>'}
+],`class MarketEvent {
+  private final String symbol;
+  private final double price;
+  private final long timestamp;
+  MarketEvent(String s, double p, long t) { symbol = s; price = p; timestamp = t; }
+}
+interface PriceObserver {
+  void onPrice(MarketEvent ev);
+}
+abstract class PriceFeed {
+  private final List<PriceObserver> observers = new ArrayList<>();
+  public void attach(PriceObserver o) { observers.add(o); }
+  protected void notifyAll(MarketEvent ev) {
+    for (PriceObserver o : observers) o.onPrice(ev);
+  }
+}
+class StockTicker extends PriceFeed {
+  private final String symbol;
+  private double currentPrice;
+  StockTicker(String symbol) { this.symbol = symbol; }
+  public void updatePrice(double p) {
+    this.currentPrice = p;
+    notifyAll(new MarketEvent(symbol, p, System.currentTimeMillis()));
+  }
+}
+class ThresholdAlert implements PriceObserver {
+  private final double limit;
+  ThresholdAlert(double limit) { this.limit = limit; }
+  @Override public void onPrice(MarketEvent ev) { /* warn if >= limit */ }
+}
+class LogArchive implements PriceObserver {
+  private final List<MarketEvent> history = new ArrayList<>();
+  @Override public void onPrice(MarketEvent ev) { history.add(ev); }
+}`),
+ES('<b>Câu 15 · Từ mã Java vẽ biểu đồ lớp (Cây tác vụ · Composite + Strategy + Factory Method).</b>',[
+{q:'Đọc đoạn mã Java bên trái và vẽ biểu đồ lớp UML tương ứng (nhận diện đủ 3 mẫu thiết kế trong mã).',umlSol:UML_C4,sol:'<ul><li><b>Manh mối mã → Composite:</b> <code>SingleTask</code> và <code>TaskGroup</code> cùng <code>extends TaskNode</code>; <code>TaskGroup</code> giữ <code>List&lt;TaskNode&gt; children</code> truyền qua <code>add(TaskNode)</code> (<code>Aggregation ◇──</code>).</li><li><b>Manh mối mã → Strategy + Template Method:</b> <code>TaskNode</code> giữ field <code>policy: CostPolicy</code> và khóa <code>final double finalCost()</code> gọi <code>policy.apply(cost())</code>.</li><li><b>Manh mối mã → Factory Method:</b> <code>TaskPlanner.estimate()</code> gọi <code>abstract TaskNode buildRoot()</code>; <code>FixedPlanner</code> khởi tạo <code>TaskGroup</code> (<code>Dependency ⇢</code>).</li></ul>'}
+],`interface CostPolicy {
+  double apply(double base);
+}
+class FlatPolicy implements CostPolicy {
+  public double apply(double base) { return base; }
+}
+class RushPolicy implements CostPolicy {
+  private double multiplier;
+  RushPolicy(double m) { multiplier = m; }
+  public double apply(double base) { return base * multiplier; }
+}
+abstract class TaskNode {
+  protected final String title;
+  protected CostPolicy policy;
+  TaskNode(String t, CostPolicy p) { title = t; policy = p; }
+  public abstract double cost();
+  public final double finalCost() { return policy.apply(cost()); }
+}
+class SingleTask extends TaskNode {
+  private double baseCost;
+  SingleTask(String t, CostPolicy p, double c) { super(t, p); baseCost = c; }
+  @Override public double cost() { return baseCost; }
+}
+class TaskGroup extends TaskNode {
+  private final List<TaskNode> children = new ArrayList<>();
+  TaskGroup(String t, CostPolicy p) { super(t, p); }
+  public void add(TaskNode t) { children.add(t); }
+  @Override public double cost() {
+    double s = 0;
+    for (TaskNode c : children) s += c.cost();
+    return s;
+  }
+}
+abstract class TaskPlanner {
+  protected abstract TaskNode buildRoot();
+  public double estimate() { return buildRoot().finalCost(); }
+}
+class FixedPlanner extends TaskPlanner {
+  @Override protected TaskNode buildRoot() {
+    TaskGroup g = new TaskGroup("All", new FlatPolicy());
+    g.add(new SingleTask("Step1", new RushPolicy(1.5), 100));
+    return g;
+  }
+}`),
+ES('<b>Câu 16 · Từ mã Java vẽ biểu đồ lớp (Lưu trữ tài liệu · Adapter + Proxy).</b>',[
+{q:'Đọc đoạn mã Java bên trái và vẽ biểu đồ lớp UML tương ứng (phân biệt Proxy, Adapter và cách lưu Document ở các lớp).',umlSol:UML_C5,sol:'<ul><li><b>Manh mối mã → Adapter:</b> <code>CloudStorageAdapter implements DocStorage</code> và giữ field <code>private final LegacyCloudApi api</code> để chuyển đổi sang API cũ.</li><li><b>Manh mối mã → Proxy:</b> <code>SecureDocProxy implements DocStorage</code> và bọc <code>target: DocStorage</code> cùng <code>user: UserContext</code> để kiểm tra quyền trước khi ủy quyền.</li><li><b>Manh mối mã → Association vs Dependency:</b> <code>FileDocStorage</code> lưu <code>Map&lt;String, Document&gt; cache</code> (<code>Association →</code>); <code>DocStorage</code> và <code>DocController</code> chỉ dùng <code>Document</code> qua tham số/biến cục bộ (<code>Dependency ⇢</code>).</li></ul>'}
+],`class Document {
+  private final String id;
+  private String content;
+  Document(String id, String content) { this.id = id; this.content = content; }
+}
+class UserContext {
+  private final String username;
+  private final boolean admin;
+  UserContext(String u, boolean a) { username = u; admin = a; }
+  public boolean isAdmin() { return admin; }
+}
+interface DocStorage {
+  Document load(String id);
+  void save(Document d);
+}
+class FileDocStorage implements DocStorage {
+  private final String rootDir;
+  private final Map<String, Document> cache = new HashMap<>();
+  FileDocStorage(String rootDir) { this.rootDir = rootDir; }
+  public Document load(String id) { return cache.get(id); }
+  public void save(Document d) { /* write file */ }
+}
+class LegacyCloudApi {
+  public byte[] fetchBytes(String key) { return new byte[0]; }
+  public void pushBytes(String key, byte[] data) { }
+}
+class CloudStorageAdapter implements DocStorage {
+  private final LegacyCloudApi api;
+  CloudStorageAdapter(LegacyCloudApi api) { this.api = api; }
+  public Document load(String id) { return new Document(id, new String(api.fetchBytes(id))); }
+  public void save(Document d) { api.pushBytes("k", new byte[0]); }
+}
+class SecureDocProxy implements DocStorage {
+  private final DocStorage target;
+  private final UserContext user;
+  SecureDocProxy(DocStorage target, UserContext user) { this.target = target; this.user = user; }
+  public Document load(String id) { return target.load(id); }
+  public void save(Document d) {
+    if (!user.isAdmin()) throw new SecurityException("Denied");
+    target.save(d);
+  }
+}
+class DocController {
+  private final DocStorage storage;
+  DocController(DocStorage storage) { this.storage = storage; }
+  public void backup(String id) {
+    Document d = storage.load(id);
+    storage.save(d);
+  }
+}`)
 ]});
