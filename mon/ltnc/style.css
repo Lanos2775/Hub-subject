@@ -621,10 +621,12 @@ textarea:focus {
 .uml-tb button.on{background:var(--tint)}
 .uml-tb .sep{width:1px;height:20px;background:var(--g);margin:0 2px}
 .uml-tb .rs{font-family:var(--mono)}
-.uml-hint{padding:6px 12px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--g)}
+.uml-float{position:absolute;top:10px;left:10px;right:10px;z-index:12;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.uml-hint,.uml-ins{pointer-events:auto;max-width:100%;background:rgba(46,48,52,.96);backdrop-filter:blur(6px);border:1px solid var(--g);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.uml-hint{padding:7px 12px;font-size:12px;color:var(--mut)}
 .uml-hint[hidden],.uml-ins[hidden]{display:none}
-.uml-hint.flash{color:var(--err)}
-.uml-ins{padding:10px 12px;background:var(--card);border-bottom:1px solid var(--g);font-size:12.5px}
+.uml-hint.flash{color:var(--err);border-color:var(--err)}
+.uml-ins{padding:9px 12px;font-size:12.5px}
 .ins-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .uml-ins label{display:flex;flex-direction:column;gap:3px;color:var(--mut);font-size:11.5px}
 .uml-ins input,.uml-ins select{background:var(--code);color:var(--ink);border:1px solid var(--g);border-radius:5px;font:inherit;font-family:var(--mono);font-size:12.5px;padding:4px 7px;outline:none}
@@ -634,8 +636,8 @@ textarea:focus {
 .uml-board.ro .uml-canvas{height:420px;min-height:0}
 .uml-world{position:absolute;left:0;top:0;transform-origin:0 0}
 .uml-lines{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
-.uml-lines path.vis,.uml-lines path.hit{pointer-events:stroke;cursor:pointer}
-.uml-lines path.vis:hover{stroke:var(--err)!important}
+.uml-board:not(.ro) .uml-lines path.vis,.uml-board:not(.ro) .uml-lines path.hit{pointer-events:stroke;cursor:pointer}
+.uml-board:not(.ro) .uml-edge:hover path.vis{stroke:var(--err)!important}
 .uml-lines path.vis.sel{stroke:#ff79c6!important;stroke-width:3}
 .uml-mult{font-family:var(--mono);font-size:11px;fill:var(--mut);pointer-events:none}
 .uml-mult.lb{fill:var(--c5);font-style:italic}

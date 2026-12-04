@@ -128,9 +128,8 @@ function umlBoard(el,o){
   const view={x:20,y:20,s:1};
   const relBtns=Object.keys(UREL).map(k=>`<button data-rel="${k}" title="${UREL[k].tip}"><span class="rs" style="color:${UREL[k].c}">${UREL[k].sym}</span> ${UREL[k].n}</button>`).join('');
   el.classList.toggle('ro',!edit);
-  el.innerHTML=(edit?`<div class="uml-tb"><button data-act="add">+ class</button><button data-act="add-abs">+ abstract</button><button data-act="add-int">+ interface</button><span class="sep"></span>${relBtns}<span class="sep"></span><button data-act="del-e" title="Xóa quan hệ đang chọn">Xóa quan hệ</button><button data-act="clr">Xóa hết</button></div>
-<div class="uml-hint" hidden></div><div class="uml-ins" hidden></div>`:'')+
-  `<div class="uml-canvas"><div class="uml-world"><svg class="uml-lines" xmlns="${svgNS}"></svg></div><div class="uml-zoom"><button data-z="-" title="Thu nhỏ">−</button><button data-z="0" title="Vừa khung">⤢</button><button data-z="+" title="Phóng to">+</button></div></div>`;
+  el.innerHTML=(edit?`<div class="uml-tb"><button data-act="add">+ class</button><button data-act="add-abs">+ abstract</button><button data-act="add-int">+ interface</button><span class="sep"></span>${relBtns}<span class="sep"></span><button data-act="del-e" title="Xóa quan hệ đang chọn">Xóa quan hệ</button><button data-act="clr">Xóa hết</button></div>`:'')+
+  `<div class="uml-canvas"><div class="uml-world"><svg class="uml-lines" xmlns="${svgNS}"></svg></div>${edit?'<div class="uml-float"><div class="uml-hint" hidden></div><div class="uml-ins" hidden></div></div>':''}<div class="uml-zoom"><button data-z="-" title="Thu nhỏ">−</button><button data-z="0" title="Vừa khung">⤢</button><button data-z="+" title="Phóng to">+</button></div></div>`;
   const cv=el.querySelector('.uml-canvas'),world=el.querySelector('.uml-world'),svg=el.querySelector('.uml-lines');
   const hint=el.querySelector('.uml-hint'),ins=el.querySelector('.uml-ins');
   const nameOf=id=>{const n=d.nodes.find(x=>x.id===id);return n?n.name:'?'};
@@ -171,10 +170,11 @@ function umlBoard(el,o){
 <label>Bội số đầu (${esc(nameOf(e.from))})<input data-e="m1" list="uml-mult" size="5" value="${esc(e.m1||'')}"></label>
 <label>Bội số cuối (${esc(nameOf(e.to))})<input data-e="m2" list="uml-mult" size="5" value="${esc(e.m2||'')}"></label>
 <label>Nhãn<input data-e="lb" size="14" value="${esc(e.lb||'')}" placeholder="vd: phụ trách"></label>
-<button data-swap type="button">⇄ Đảo chiều</button><button data-deledge type="button" class="danger">Xóa quan hệ</button></div>`;
+<button data-swap type="button">⇄ Đảo chiều</button><button data-deledge type="button" class="danger">Xóa quan hệ</button><button data-closeins type="button" title="Đóng">×</button></div>`;
       ins.querySelectorAll('[data-e]').forEach(i=>i.oninput=i.onchange=()=>{e[i.dataset.e]=i.value;persist();renderEdges();syncTb()});
       ins.querySelector('[data-swap]').onclick=()=>{[e.from,e.to]=[e.to,e.from];[e.m1,e.m2]=[e.m2,e.m1];persist();renderEdges();renderIns()};
       ins.querySelector('[data-deledge]').onclick=()=>{d.edges.splice(selEdge,1);selEdge=null;persist();renderEdges();renderIns();syncTb();setHint()};
+      ins.querySelector('[data-closeins]').onclick=()=>{selEdge=null;renderEdges();renderIns();syncTb()};
       return;
     }
     ins.hidden=true;ins.innerHTML='';
@@ -310,6 +310,7 @@ function umlBoard(el,o){
     const routes=umlRoutes(d,nodeSize);
     d.edges.forEach((eg,idx)=>{
       const r=routes[idx];if(!r)return;const rel=UREL[eg.type];
+      const g=document.createElementNS(svgNS,'g');g.setAttribute('class','uml-edge');
       const ln=document.createElementNS(svgNS,'path');
       ln.setAttribute('class','vis'+(selEdge===idx?' sel':''));ln.setAttribute('d',r.d);ln.setAttribute('fill','none');
       ln.setAttribute('stroke',rel.c);ln.setAttribute('stroke-width','1.8');
@@ -318,11 +319,13 @@ function umlBoard(el,o){
       if(eg.type==='assoc'||eg.type==='dep')ln.setAttribute('marker-end','url(#m-assoc)');
       if(eg.type==='comp')ln.setAttribute('marker-start','url(#m-comp)');
       if(eg.type==='aggr')ln.setAttribute('marker-start','url(#m-aggr)');
-      svg.appendChild(ln);
+      g.appendChild(ln);
       if(edit){const h=document.createElementNS(svgNS,'path');h.setAttribute('class','hit');h.setAttribute('d',r.d);h.setAttribute('fill','none');
         h.setAttribute('stroke','transparent');h.setAttribute('stroke-width','16');
-        h.onclick=ev=>{ev.stopPropagation();if(editingId!==null)stopEdit();selEdge=selEdge===idx?null:idx;selA=selB=null;foc=null;sync();renderEdges();renderIns();syncTb();setHint()};
-        svg.appendChild(h)}
+        g.onpointerdown=ev=>ev.stopPropagation();
+        g.onclick=ev=>{ev.stopPropagation();if(editingId!==null)stopEdit();selEdge=selEdge===idx?null:idx;selA=selB=null;foc=null;sync();renderEdges();renderIns();syncTb();setHint()};
+        g.appendChild(h)}
+      svg.appendChild(g);
       [['m1',r.p1],['m2',r.p2],['lb',r.mid]].forEach(([k,p])=>{if(!eg[k])return;
         const t=document.createElementNS(svgNS,'text');t.setAttribute('class','uml-mult'+(k==='lb'?' lb':''));
         t.setAttribute('x',p[0]);t.setAttribute('y',p[1]);
@@ -357,7 +360,7 @@ function umlBoard(el,o){
   }
   /* kéo nền = di chuyển khung nhìn */
   cv.onpointerdown=ev=>{
-    if(ev.target.closest('.uml-zoom')||ev.target.closest('.uml-node'))return;
+    if(ev.target.closest('.uml-zoom,.uml-node,.uml-float'))return;
     if(editingId!==null)stopEdit();
     let moved=false,lx=ev.clientX,ly=ev.clientY;
     const mv=m=>{const dx=m.clientX-lx,dy=m.clientY-ly;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;lx=m.clientX;ly=m.clientY;view.x+=dx;view.y+=dy;apply()};
