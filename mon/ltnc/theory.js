@@ -28,7 +28,7 @@ const T=[
 <li><b>Testing &amp; Refactoring:</b> phân lớp tương đương, giá trị biên, kiểm thử tổ hợp; code smell phổ biến.</li>
 <li><b>Tự học:</b> JavaFX/MVC, serialization/JSON/SQLite, lập trình mạng; Maven, logging, CI/CD.</li></ul>
 <div class="tip"><b>Cách làm câu đọc mã:</b> kiểm tra kiểu và quyền truy cập trước. Nếu biên dịch được thì chạy từng dòng trên giấy. Khi có ngoại lệ, ghi dòng phát sinh và những gì đã in. Chạy đến cuối thì ghi đúng thứ tự các dòng output.</div>
-<div class="tip"><b>Cách dùng web này:</b> mục <i>Đề thi</i> có đề mẫu, đề chính thức DCK25-26 và 2 đề tự tạo, đều có đáp án và giải thích. Câu vẽ biểu đồ lớp có bảng vẽ riêng: bấm lớp để điền tên, thuộc tính, phương thức rồi bấm <i>Chấm điểm</i>.</div>`,'Tổng quan'],
+<div class="tip"><b>Cách dùng web này:</b> mục <i>Đề thi</i> có đề mẫu, đề chính thức DCK25-26, 2 đề tự tạo và đề chỉ vẽ sơ đồ UML, đều có lời giải tham khảo. Câu vẽ biểu đồ lớp có bảng vẽ riêng: bấm đúp vào thẻ lớp để chỉnh sửa trực tiếp tên, thuộc tính và phương thức.</div>`,'Tổng quan'],
 
 /* ================= 1. CƠ BẢN OOP ================= */
 ['enc','Đóng gói: vì sao số dư để private?',`

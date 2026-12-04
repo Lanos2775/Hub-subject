@@ -24,7 +24,10 @@ function umlNorm(n){
     const m=(n.label||'').match(/^«(abstract|interface)»\s+(.+)$/);
     n.kind=m?(m[1]==='abstract'?'abs':'int'):'cls';n.name=m?m[2]:(n.label||'Class');delete n.label;
   }
-  n.kind=n.kind||'cls';n.fields=n.fields||[];n.methods=n.methods||[];return n;
+  n.kind=n.kind||'cls';
+  n.fields=(n.fields||[]).filter(s=>typeof s==='string'&&s.trim()!=='');
+  n.methods=(n.methods||[]).filter(s=>typeof s==='string'&&s.trim()!=='');
+  return n;
 }
 const umlClone=d=>JSON.parse(JSON.stringify(d));
 function umlBox(n){
@@ -35,8 +38,8 @@ function umlBox(n){
   return {w,h:hh+fh+mh,hh,fh,mh};
 }
 /* ---------- định tuyến đường nối vuông góc ---------- */
-function umlRoutes(d){
-  const B={};d.nodes.forEach(n=>{const b=umlBox(n);B[n.id]={n,b,x:n.x,y:n.y,w:b.w,h:b.h,cx:n.x+b.w/2,cy:n.y+b.h/2}});
+function umlRoutes(d,sizeOf){
+  const B={};d.nodes.forEach(n=>{const b=(sizeOf&&sizeOf(n))||umlBox(n);B[n.id]={n,b,x:n.x,y:n.y,w:b.w,h:b.h,cx:n.x+b.w/2,cy:n.y+b.h/2}});
   const info=d.edges.map(e=>{
     const A=B[e.from],C=B[e.to];if(!A||!C||A===C)return null;
     const gx=Math.max(A.x,C.x)-Math.min(A.x+A.w,C.x+C.w),gy=Math.max(A.y,C.y)-Math.min(A.y+A.h,C.y+C.h);
@@ -51,8 +54,8 @@ function umlRoutes(d){
     (slots[o.A.n.id+o.sA]=slots[o.A.n.id+o.sA]||[]).push({i,end:'A',o:o.C});
     (slots[o.C.n.id+o.sC]=slots[o.C.n.id+o.sC]||[]).push({i,end:'C',o:o.A});});
   const frac={};
-  Object.values(slots).forEach(list=>{
-    const horiz=/[tb]$/.test(Object.keys(slots).find(k=>slots[k]===list));
+  Object.entries(slots).forEach(([key,list])=>{
+    const horiz=/[tb]$/.test(key);
     list.sort((p,q)=>horiz?p.o.cx-q.o.cx:p.o.cy-q.o.cy);
     list.forEach((s,k)=>{frac[s.i+s.end]=(k+1)/(list.length+1)});});
   const hit=(x1,y1,x2,y2,skip)=>Object.values(B).some(r=>{
@@ -69,7 +72,7 @@ function umlRoutes(d){
       for(const f of [.5,.3,.7,.15,.85]){const t=sy+(ey-sy)*f;
         if(!hit(x1,sy,x1,t,skip)&&!hit(x1,t,x2,t,skip)&&!hit(x2,t,x2,ey,skip)){my=t;break}}
       return {d:`M${x1},${sy} L${x1},${my} L${x2},${my} L${x2},${ey}`,
-        p1:[x1+6,sA==='b'?sy+14:sy-6],p2:[x2+6,sC==='t'?ey-6:ey+14],mid:[(x1+x2)/2+4,my-4]};
+        p1:[x1+6,sA==='b'?sy+14:sy-6,'start'],p2:[x2+6,sC==='t'?ey-6:ey+14,'start'],mid:[(x1+x2)/2+4,my-4,'start']};
     }
     const y1=A.y+A.h*frac[i+'A'],y2=C.y+C.h*frac[i+'C'];
     const sx=sA==='r'?A.x+A.w:A.x,ex=sC==='l'?C.x:C.x+C.w;
@@ -77,7 +80,9 @@ function umlRoutes(d){
     for(const f of [.5,.3,.7,.15,.85]){const t=sx+(ex-sx)*f;
       if(!hit(sx,y1,t,y1,skip)&&!hit(t,y1,t,y2,skip)&&!hit(t,y2,ex,y2,skip)){mx=t;break}}
     return {d:`M${sx},${y1} L${mx},${y1} L${mx},${y2} L${ex},${y2}`,
-      p1:[sA==='r'?sx+5:sx-30,y1-6],p2:[sC==='l'?ex-30:ex+5,y2-6],mid:[mx+4,(y1+y2)/2-4]};
+      p1:[sA==='r'?sx+6:sx-6,y1-6,sA==='r'?'start':'end'],
+      p2:[sC==='l'?ex-6:ex+6,y2-6,sC==='l'?'end':'start'],
+      mid:[mx+4,(y1+y2)/2-4,'start']};
   });
 }
 /* ---------- marker dùng chung ---------- */
@@ -94,83 +99,50 @@ function umlDefs(){
 </defs></svg><datalist id="uml-mult"><option value="1"><option value="0..1"><option value="*"><option value="0..*"><option value="1..*"></datalist>`;
   document.body.appendChild(h);
 }
-/* ---------- chấm điểm ---------- */
-function umlId(s,isM){
-  s=s.replace(/\{[^}]*\}/g,' ').trim().replace(/^[+\-#~]\s*/,'').replace(/\b(static|abstract|final)\b/g,' ').trim();
-  if(isM){const m=s.match(/([A-Za-z_]\w*)\s*\(/);return(m?m[1]:s.split(/\W+/)[0]||'').toLowerCase()}
-  if(s.includes(':'))return s.split(':')[0].trim().toLowerCase();
-  const t=s.split(/\s+/);return(t[t.length-1]||'').replace(/\W/g,'').toLowerCase();
-}
-function gradeUml(diag,sol){
-  const nm=s=>s.toLowerCase().replace(/\s+/g,'');
-  const uN=diag.nodes.map(umlNorm),sN=sol.nodes.map(umlNorm);
-  const find=sn=>uN.find(u=>[sn.name,...(sn.alt||[])].map(nm).includes(nm(u.name)));
-  const rep=[];let cPts=0,mHit=0,mTot=0;
-  const map={};
-  sN.forEach(sn=>{
-    const u=find(sn);
-    if(!u){rep.push(`✗ Thiếu lớp <b>${esc(sn.name)}</b>`);
-      mTot+=sn.fields.length+sn.methods.length;return}
-    map[sn.id]=u;
-    if(u.kind===sn.kind)cPts+=1;else{cPts+=.6;rep.push(`△ <b>${esc(sn.name)}</b> nên là <i>${UK[sn.kind]}</i>`)}
-    const miss=[];
-    [['fields',false],['methods',true]].forEach(([k,isM])=>{
-      const have=new Set(u[k].map(x=>umlId(x,isM)));
-      sn[k].forEach(x=>{mTot++;const id=umlId(x,isM);if(have.has(id))mHit++;else miss.push(id)})});
-    if(miss.length)rep.push(`△ <b>${esc(sn.name)}</b> còn thiếu: ${miss.map(esc).join(', ')}`);
-  });
-  let ePts=0;const fam=t=>(t==='comp'||t==='aggr'||t==='assoc')?'rel':t;
-  const dirT=t=>t==='inh'||t==='imp';
-  sol.edges.forEach(se=>{
-    const a=map[se.from],b=map[se.to];
-    const sa=sN.find(x=>x.id===se.from).name,sb=sN.find(x=>x.id===se.to).name;
-    const lab=`${esc(sa)} ${UREL[se.type].sym} ${esc(sb)} (${UREL[se.type].n})`;
-    if(!a||!b){rep.push(`✗ Thiếu quan hệ ${lab}`);return}
-    let best=0;
-    diag.edges.forEach(ue=>{
-      const same=ue.from===a.id&&ue.to===b.id,rev=ue.from===b.id&&ue.to===a.id;
-      if(!same&&!(rev&&!dirT(se.type)&&!dirT(ue.type)))return;
-      if(ue.type===se.type)best=Math.max(best,same||!dirT(se.type)?1:.5);
-      else if(fam(ue.type)===fam(se.type)&&fam(se.type)==='rel')best=Math.max(best,.6);
-      else best=Math.max(best,.3);
-    });
-    ePts+=best;
-    if(best===0)rep.push(`✗ Thiếu quan hệ ${lab}`);else if(best<1)rep.push(`△ Quan hệ ${lab} chưa đúng loại/chiều`);
-  });
-  const parts=[[sN.length,cPts/Math.max(1,sN.length),.3],[sol.edges.length,ePts/Math.max(1,sol.edges.length),.3],[mTot,mHit/Math.max(1,mTot),.4]];
-  let w=0,s=0;parts.forEach(([n,r,wt])=>{if(n){w+=wt;s+=wt*r}});
-  const pct=w?Math.round(s/w*100):100;
-  if(!rep.length)rep.push('✓ Đủ lớp, đủ thành viên, đủ quan hệ so với đáp án.');
-  return {pct,rep};
-}
 /* ---------- bảng vẽ ---------- */
-const ucls=s=>/\bstatic\b/.test(s)?' st':'';
 function umlLine(s,isM){
   const t=s.replace(/\{[^}]*\}/g,'').replace(/\s+$/,'');
+  if(!t.trim())return '';
   const ab=isM&&/\babstract\b|\{abstract\}/.test(s),st=/\bstatic\b|\{static\}/.test(s);
   const v=t.match(/^\s*([+\-#~])\s?/);
   return `<div class="ul${ab?' ab':''}${st?' st':''}">${v?`<i class="v${v[1]==='+'?' pu':v[1]==='-'?' pr':''}">${v[1]}</i>`+esc(t.slice(v[0].length)):esc(t)}</div>`;
 }
 function umlNodeHtml(n,edit){
   const b=umlBox(n);
-  return `${edit?'<button class="nx" title="Xóa lớp">×</button>':''}<div class="un-h${n.kind==='abs'?' ab':''}" style="height:${b.hh}px">${n.kind!=='cls'?`<span class="un-st">${UTAG[n.kind]}</span>`:''}<span class="un-nm">${esc(n.name)}</span></div><div class="un-f" style="height:${b.fh}px">${n.fields.map(s=>umlLine(s,false)).join('')}</div><div class="un-m" style="height:${b.mh}px">${n.methods.map(s=>umlLine(s,true)).join('')}</div>`;
+  return `${edit?'<button class="nx" type="button" title="Xóa lớp">×</button>':''}<div class="un-h${n.kind==='abs'?' ab':''}" style="height:${b.hh}px">${n.kind!=='cls'?`<span class="un-st">${UTAG[n.kind]}</span>`:''}<span class="un-nm">${esc(n.name)}</span></div><div class="un-f" style="height:${b.fh}px">${n.fields.map(s=>umlLine(s,false)).join('')}</div><div class="un-m" style="height:${b.mh}px">${n.methods.map(s=>umlLine(s,true)).join('')}</div>`;
+}
+function umlNodeEditHtml(n){
+  const row=(k,s,i)=>`<div class="un-row" data-k="${k}" data-i="${i}"><input class="un-inp" type="text" data-k="${k}" data-i="${i}" value="${esc(s)}" placeholder="${k==='fields'?'- field: Type':'+ method(): void'}" spellcheck="false"><button class="un-del" type="button" data-del="${k}" data-i="${i}" title="${k==='fields'?'Xóa trường':'Xóa hàm'}">×</button></div>`;
+  return `<div class="un-h${n.kind==='abs'?' ab':''} un-h-ed">
+<div class="un-top"><select class="un-kind" title="Loại lớp">${Object.keys(UK).map(k=>`<option value="${k}" ${k===n.kind?'selected':''}>${UK[k]}</option>`).join('')}</select><div class="un-acts"><button class="un-done" type="button" title="Xong (Esc)">✓</button><button class="nx" type="button" title="Xóa lớp">×</button></div></div>
+<input class="un-inp un-inp-nm" type="text" value="${esc(n.name)}" placeholder="Tên lớp" spellcheck="false">
+</div>
+<div class="un-f un-sec">${n.fields.map((s,i)=>row('fields',s,i)).join('')}<button class="un-add" type="button" data-add="fields">+ trường</button></div>
+<div class="un-m un-sec">${n.methods.map((s,i)=>row('methods',s,i)).join('')}<button class="un-add" type="button" data-add="methods">+ hàm</button></div>`;
 }
 function umlBoard(el,o){
   umlDefs();
   const d=o.d,edit=o.edit,svgNS='http://www.w3.org/2000/svg';
   d.nodes.forEach(umlNorm);
-  let selA=null,selB=null,selEdge=null,foc=null,lastTa=null,nid=d.nodes.reduce((m,n)=>Math.max(m,n.id),0)+1;
+  let selA=null,selB=null,selEdge=null,foc=null,editingId=null,nid=d.nodes.reduce((m,n)=>Math.max(m,n.id),0)+1;
   const view={x:20,y:20,s:1};
   const relBtns=Object.keys(UREL).map(k=>`<button data-rel="${k}" title="${UREL[k].tip}"><span class="rs" style="color:${UREL[k].c}">${UREL[k].sym}</span> ${UREL[k].n}</button>`).join('');
   el.classList.toggle('ro',!edit);
-  el.innerHTML=(edit?`<div class="uml-tb"><button data-act="add">+ class</button><button data-act="add-abs">+ abstract</button><button data-act="add-int">+ interface</button><span class="sep"></span>${relBtns}<span class="sep"></span><button data-act="del-e" title="Xóa quan hệ đang chọn">Xóa quan hệ</button><button data-act="clr">Xóa hết</button>${o.sol?`<button data-act="grade" class="go">Chấm điểm</button><span class="uml-score">${o.st.score!==undefined?'Điểm: '+o.st.score+'%':''}</span>`:''}</div>
-<div class="uml-hint"></div><div class="uml-ins"></div>${o.st&&o.st.rep?`<div class="uml-rep">${o.st.rep.map(r=>`<div>${r}</div>`).join('')}</div>`:''}`:'')+
+  el.innerHTML=(edit?`<div class="uml-tb"><button data-act="add">+ class</button><button data-act="add-abs">+ abstract</button><button data-act="add-int">+ interface</button><span class="sep"></span>${relBtns}<span class="sep"></span><button data-act="del-e" title="Xóa quan hệ đang chọn">Xóa quan hệ</button><button data-act="clr">Xóa hết</button></div>
+<div class="uml-hint" hidden></div><div class="uml-ins" hidden></div>`:'')+
   `<div class="uml-canvas"><div class="uml-world"><svg class="uml-lines" xmlns="${svgNS}"></svg></div><div class="uml-zoom"><button data-z="-" title="Thu nhỏ">−</button><button data-z="0" title="Vừa khung">⤢</button><button data-z="+" title="Phóng to">+</button></div></div>`;
   const cv=el.querySelector('.uml-canvas'),world=el.querySelector('.uml-world'),svg=el.querySelector('.uml-lines');
   const hint=el.querySelector('.uml-hint'),ins=el.querySelector('.uml-ins');
   const nameOf=id=>{const n=d.nodes.find(x=>x.id===id);return n?n.name:'?'};
-  const persist=()=>{if(edit)save()};
+  const persist=()=>{if(edit){if(o.onSave)o.onSave();else save()}};
   const apply=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`};
+  const nodeSize=n=>{
+    if(editingId===n.id){
+      const nd=world.querySelector(`.uml-node[data-id="${n.id}"]`);
+      if(nd&&nd.offsetWidth&&nd.offsetHeight)return{w:nd.offsetWidth,h:nd.offsetHeight};
+    }
+    return umlBox(n);
+  };
   const bbox=()=>{if(!d.nodes.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     d.nodes.forEach(n=>{const b=umlBox(n);x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+b.w);y1=Math.max(y1,n.y+b.h)});return{x0,y0,w:x1-x0,h:y1-y0}};
   const fit=()=>{
@@ -185,52 +157,160 @@ function umlBoard(el,o){
   const zoomAt=(f,px,py)=>{const ns=Math.max(.35,Math.min(1.8,view.s*f));
     px=px??cv.clientWidth/2;py=py??cv.clientHeight/2;
     view.x=px-(px-view.x)*(ns/view.s);view.y=py-(py-view.y)*(ns/view.s);view.s=ns;apply()};
-  /* ----- hint + inspector ----- */
-  const setHint=()=>{if(!hint)return;
-    hint.innerHTML=selEdge!==null?'Đang chọn một quan hệ: chỉnh loại, bội số, nhãn ở khung bên dưới.':
-      selA&&selB?`Nguồn <b>${esc(nameOf(selA))}</b> → đích <b>${esc(nameOf(selB))}</b>. Bấm một loại quan hệ ở thanh trên.`:
-      selA?`Đã chọn nguồn <b>${esc(nameOf(selA))}</b>. Bấm lớp thứ hai làm đích.`:
-      'Bấm một lớp để điền tên, thuộc tính, phương thức. Bấm hai lớp (nguồn rồi đích) rồi chọn loại quan hệ. Kéo nền để di chuyển, Ctrl + cuộn để thu phóng.'};
+  /* ----- hint + edge inspector ----- */
+  const setHint=msg=>{if(!hint)return;
+    const text=msg||(selA&&selB?`Nguồn <b>${esc(nameOf(selA))}</b> → đích <b>${esc(nameOf(selB))}</b>. Bấm một loại quan hệ ở thanh trên.`:
+      selA?`Đã chọn nguồn <b>${esc(nameOf(selA))}</b>. Bấm lớp thứ hai làm đích.`:'');
+    hint.hidden=!text;hint.innerHTML=text};
+  const syncTb=()=>{if(!edit)return;
+    const curType=selEdge!==null&&d.edges[selEdge]?d.edges[selEdge].type:null;
+    el.querySelectorAll('[data-rel]').forEach(b=>b.classList.toggle('on',b.dataset.rel===curType))};
   const renderIns=()=>{
     if(!ins)return;
     if(selEdge!==null&&d.edges[selEdge]){
-      const e=d.edges[selEdge];
+      const e=d.edges[selEdge];ins.hidden=false;
       ins.innerHTML=`<div class="ins-row"><b>${esc(nameOf(e.from))} ${UREL[e.type].sym} ${esc(nameOf(e.to))}</b>
 <label>Loại<select data-e="type">${Object.keys(UREL).map(k=>`<option value="${k}" ${k===e.type?'selected':''}>${UREL[k].n}</option>`).join('')}</select></label>
 <label>Bội số đầu (${esc(nameOf(e.from))})<input data-e="m1" list="uml-mult" size="5" value="${esc(e.m1||'')}"></label>
 <label>Bội số cuối (${esc(nameOf(e.to))})<input data-e="m2" list="uml-mult" size="5" value="${esc(e.m2||'')}"></label>
 <label>Nhãn<input data-e="lb" size="14" value="${esc(e.lb||'')}" placeholder="vd: phụ trách"></label>
-<button data-swap>⇄ Đảo chiều</button><button data-deledge class="danger">Xóa quan hệ</button></div>`;
-      ins.querySelectorAll('[data-e]').forEach(i=>i.oninput=i.onchange=()=>{e[i.dataset.e]=i.value;persist();draw(true)});
-      ins.querySelector('[data-swap]').onclick=()=>{[e.from,e.to]=[e.to,e.from];[e.m1,e.m2]=[e.m2,e.m1];persist();draw();renderIns()};
-      ins.querySelector('[data-deledge]').onclick=()=>{d.edges.splice(selEdge,1);selEdge=null;persist();draw();renderIns();setHint()};
+<button data-swap type="button">⇄ Đảo chiều</button><button data-deledge type="button" class="danger">Xóa quan hệ</button></div>`;
+      ins.querySelectorAll('[data-e]').forEach(i=>i.oninput=i.onchange=()=>{e[i.dataset.e]=i.value;persist();renderEdges();syncTb()});
+      ins.querySelector('[data-swap]').onclick=()=>{[e.from,e.to]=[e.to,e.from];[e.m1,e.m2]=[e.m2,e.m1];persist();renderEdges();renderIns()};
+      ins.querySelector('[data-deledge]').onclick=()=>{d.edges.splice(selEdge,1);selEdge=null;persist();renderEdges();renderIns();syncTb();setHint()};
       return;
     }
-    const n=d.nodes.find(x=>x.id===foc);
-    if(!n){ins.innerHTML='<div class="ins-empty">Chưa chọn lớp nào. Bấm vào một lớp hoặc thêm lớp mới ở thanh trên.</div>';return}
-    ins.innerHTML=`<div class="ins-row"><label>Tên lớp<input data-f="name" value="${esc(n.name)}" size="20"></label>
-<label>Loại<select data-f="kind">${Object.keys(UK).map(k=>`<option value="${k}" ${k===n.kind?'selected':''}>${UK[k]}</option>`).join('')}</select></label>
-<button data-delnode class="danger">Xóa lớp</button></div>
-<div class="ins-cols"><label>Thuộc tính (mỗi dòng một trường)<textarea data-f="fields" rows="${Math.max(3,n.fields.length+1)}" spellcheck="false" placeholder="- id: String&#10;# balance: double&#10;- limit: int">${esc(n.fields.join('\n'))}</textarea></label>
-<label>Phương thức (mỗi dòng một hàm)<textarea data-f="methods" rows="${Math.max(3,n.methods.length+1)}" spellcheck="false" placeholder="+ withdraw(amount: double): void&#10;+ type(): String {abstract}&#10;+ rules(): String {static}">${esc(n.methods.join('\n'))}</textarea></label></div>
-<div class="ins-chips"><span>Chèn nhanh:</span>${['+ ','- ','# ','~ ','{abstract}','{static}'].map(t=>`<button data-ins="${t}">${t.trim()||t}</button>`).join('')}<span class="mut">+ public · - private · # protected · ~ package · {abstract} in nghiêng · {static} gạch chân</span></div>`;
-    const set=(f,v)=>{if(f==='name')n.name=v.trim()||'Class';else if(f==='kind')n.kind=v;else n[f]=v.split('\n').map(s=>s.replace(/\s+$/,'')).filter(s=>s.trim()!=='');persist();draw(true);setHint()};
-    ins.querySelectorAll('[data-f]').forEach(i=>{i.oninput=()=>set(i.dataset.f,i.value);if(i.tagName==='TEXTAREA')i.onfocus=()=>{lastTa=i}});
-    ins.querySelector('[data-f="kind"]').onchange=ev=>{set('kind',ev.target.value)};
-    ins.querySelector('[data-delnode]').onclick=()=>delNode(n.id);
-    ins.querySelectorAll('[data-ins]').forEach(b=>{b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{
-      const ta=lastTa&&ins.contains(lastTa)?lastTa:ins.querySelector('[data-f="fields"]');ta.focus();
-      ta.setRangeText(b.dataset.ins,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}});
+    ins.hidden=true;ins.innerHTML='';
   };
-  const delNode=id=>{d.nodes=d.nodes.filter(x=>x.id!==id);d.edges=d.edges.filter(x=>x.from!==id&&x.to!==id);
-    if(selA===id)selA=null;if(selB===id)selB=null;if(foc===id)foc=null;persist();draw();renderIns();setHint()};
+  const delNode=id=>{if(editingId===id)editingId=null;
+    d.nodes=d.nodes.filter(x=>x.id!==id);d.edges=d.edges.filter(x=>x.from!==id&&x.to!==id);
+    if(selA===id)selA=null;if(selB===id)selB=null;if(foc===id)foc=null;
+    persist();draw();renderIns();syncTb();setHint()};
+  /* ----- chỉnh sửa trực tiếp trên thẻ ----- */
+  const cleanNode=n=>{
+    n.name=(n.name||'').trim()||'Class';
+    n.fields=n.fields.map(s=>s.replace(/\s+$/,'')).filter(s=>s.trim()!=='');
+    n.methods=n.methods.map(s=>s.replace(/\s+$/,'')).filter(s=>s.trim()!=='');
+  };
+  const focusEditor=(nd,target)=>{
+    if(!target)return;
+    let inp=null;
+    if(target.part==='name')inp=nd.querySelector('.un-inp-nm');
+    else if(target.part==='fields'||target.part==='methods'){
+      const list=nd.querySelectorAll(`input[data-k="${target.part}"]`);
+      inp=list[target.idx]??list[list.length-1];
+    }
+    if(!inp)return;
+    inp.focus();
+    if(target.selectAll)inp.select();
+    else{const len=inp.value.length;inp.setSelectionRange(len,len)}
+  };
+  const syncNodeDom=(nd,n)=>{
+    const isEd=edit&&editingId===n.id,b=umlBox(n);
+    nd.className=`uml-node ${n.kind}${isEd?' editing':''}${foc===n.id?' sel':''}${selA===n.id?' src':''}${selB===n.id?' dst':''}`;
+    nd.style.cssText=isEd
+      ?`left:${n.x}px;top:${n.y}px;min-width:${Math.max(220,b.w)}px;height:auto`
+      :`left:${n.x}px;top:${n.y}px;width:${b.w}px;height:${b.h}px`;
+    nd.innerHTML=isEd?umlNodeEditHtml(n):umlNodeHtml(n,edit);
+    if(edit){
+      if(isEd){
+        bindEditor(nd,n);
+        nd.ondblclick=ev=>ev.stopPropagation();
+      }else{
+        nd.ondblclick=ev=>{
+          ev.stopPropagation();
+          if(ev.target.closest('.nx'))return;
+          let target={part:'name',selectAll:n.name==='NewClass'||n.name==='AbstractName'||n.name==='InterfaceName'};
+          const ul=ev.target.closest('.ul');
+          if(ev.target.closest('.un-f')){
+            if(ul){const idx=[...nd.querySelectorAll('.un-f .ul')].indexOf(ul);target={part:'fields',idx:Math.max(0,idx)}}
+            else target={part:'fields',appendIfNeeded:true};
+          }else if(ev.target.closest('.un-m')){
+            if(ul){const idx=[...nd.querySelectorAll('.un-m .ul')].indexOf(ul);target={part:'methods',idx:Math.max(0,idx)}}
+            else target={part:'methods',appendIfNeeded:true};
+          }
+          startEdit(n.id,target);
+        };
+        nd.querySelector('.nx').onclick=ev=>{ev.stopPropagation();delNode(n.id)};
+      }
+    }
+  };
+  const stopEdit=()=>{
+    if(editingId===null)return;
+    const prevId=editingId,n=d.nodes.find(x=>x.id===prevId),nd=world.querySelector(`.uml-node[data-id="${prevId}"]`);
+    editingId=null;
+    if(n)cleanNode(n);
+    if(nd&&n)syncNodeDom(nd,n);
+    persist();renderEdges();setHint();
+  };
+  const bindEditor=(nd,n)=>{
+    const rebind=target=>{
+      nd.innerHTML=umlNodeEditHtml(n);
+      bindEditor(nd,n);
+      renderEdges();
+      if(target)focusEditor(nd,target);
+    };
+    nd.querySelector('.un-kind').onchange=ev=>{
+      n.kind=ev.target.value;
+      nd.className=`uml-node ${n.kind} editing${foc===n.id?' sel':''}`;
+      nd.querySelector('.un-h').classList.toggle('ab',n.kind==='abs');
+      persist();
+    };
+    const nm=nd.querySelector('.un-inp-nm');
+    nm.oninput=()=>{n.name=nm.value;persist();renderEdges()};
+    nm.onkeydown=ev=>{
+      if(ev.key==='Enter'){if(ev.isComposing||ev.keyCode===229)return;ev.preventDefault();stopEdit()}
+      else if(ev.key==='Escape'){ev.preventDefault();stopEdit()}
+    };
+    nd.querySelectorAll('.un-inp[data-k]').forEach(inp=>{
+      const k=inp.dataset.k,idx=+inp.dataset.i;
+      inp.oninput=()=>{n[k][idx]=inp.value;persist();renderEdges()};
+      inp.onkeydown=ev=>{
+        if(ev.key==='Enter'){
+          if(ev.isComposing||ev.keyCode===229)return;
+          ev.preventDefault();
+          if(inp.value.trim()===''){n[k].splice(idx,1);stopEdit();return}
+          n[k].splice(idx+1,0,'');persist();rebind({part:k,idx:idx+1});
+        }else if(ev.key==='Escape'){ev.preventDefault();stopEdit()}
+        else if(ev.key==='Backspace'&&inp.value===''&&n[k].length>0){
+          ev.preventDefault();n[k].splice(idx,1);persist();
+          rebind(n[k].length?{part:k,idx:Math.max(0,idx-1)}:{part:'name'});
+        }
+      };
+    });
+    nd.querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{
+      ev.stopPropagation();
+      const k=b.dataset.del,idx=+b.dataset.i;
+      n[k].splice(idx,1);persist();
+      rebind(n[k].length?{part:k,idx:Math.min(idx,n[k].length-1)}:{part:'name'});
+    });
+    nd.querySelectorAll('[data-add]').forEach(b=>b.onclick=ev=>{
+      ev.stopPropagation();
+      const k=b.dataset.add;
+      n[k].push('');persist();
+      rebind({part:k,idx:n[k].length-1});
+    });
+    nd.querySelector('.un-done').onclick=ev=>{ev.stopPropagation();stopEdit()};
+    nd.querySelector('.nx').onclick=ev=>{ev.stopPropagation();delNode(n.id)};
+  };
+  const startEdit=(id,target)=>{
+    if(!edit)return;
+    if(editingId!==null&&editingId!==id)stopEdit();
+    const n=d.nodes.find(x=>x.id===id);if(!n)return;
+    selA=selB=selEdge=null;foc=id;editingId=id;
+    renderIns();syncTb();setHint();
+    if(target&&(target.part==='fields'||target.part==='methods')&&target.appendIfNeeded){
+      n[target.part].push('');target.idx=n[target.part].length-1;
+    }
+    const nd=world.querySelector(`.uml-node[data-id="${id}"]`);
+    if(nd){sync();syncNodeDom(nd,n);renderEdges();focusEditor(nd,target||{part:'name'})}
+  };
   /* ----- vẽ ----- */
   const sync=()=>{world.querySelectorAll('.uml-node').forEach(nd=>{const id=+nd.dataset.id;
       nd.classList.toggle('sel',foc===id);nd.classList.toggle('src',selA===id);nd.classList.toggle('dst',selB===id)})};
-  function draw(keep){
-    world.querySelectorAll('.uml-node').forEach(n=>n.remove());
+  function renderEdges(){
     svg.innerHTML='';
-    const routes=umlRoutes(d);
+    const routes=umlRoutes(d,nodeSize);
     d.edges.forEach((eg,idx)=>{
       const r=routes[idx];if(!r)return;const rel=UREL[eg.type];
       const ln=document.createElementNS(svgNS,'path');
@@ -244,93 +324,87 @@ function umlBoard(el,o){
       svg.appendChild(ln);
       if(edit){const h=document.createElementNS(svgNS,'path');h.setAttribute('class','hit');h.setAttribute('d',r.d);h.setAttribute('fill','none');
         h.setAttribute('stroke','transparent');h.setAttribute('stroke-width','16');
-        h.onclick=ev=>{ev.stopPropagation();selEdge=selEdge===idx?null:idx;selA=selB=null;foc=null;draw(true);renderIns();setHint()};svg.appendChild(h)}
+        h.onclick=ev=>{ev.stopPropagation();if(editingId!==null)stopEdit();selEdge=selEdge===idx?null:idx;selA=selB=null;foc=null;sync();renderEdges();renderIns();syncTb();setHint()};
+        svg.appendChild(h)}
       [['m1',r.p1],['m2',r.p2],['lb',r.mid]].forEach(([k,p])=>{if(!eg[k])return;
-        const t=document.createElementNS(svgNS,'text');t.setAttribute('class','uml-mult'+(k==='lb'?' lb':''));t.setAttribute('x',p[0]);t.setAttribute('y',p[1]);t.textContent=eg[k];svg.appendChild(t)});
+        const t=document.createElementNS(svgNS,'text');t.setAttribute('class','uml-mult'+(k==='lb'?' lb':''));
+        t.setAttribute('x',p[0]);t.setAttribute('y',p[1]);
+        if(p[2]&&p[2]!=='start')t.setAttribute('text-anchor',p[2]);
+        t.textContent=eg[k];svg.appendChild(t)});
     });
+  }
+  function draw(){
+    world.querySelectorAll('.uml-node').forEach(n=>n.remove());
     d.nodes.forEach(n=>{
-      const b=umlBox(n),nd=document.createElement('div');
-      nd.className='uml-node '+n.kind;nd.dataset.id=n.id;
-      nd.style.cssText=`left:${n.x}px;top:${n.y}px;width:${b.w}px;height:${b.h}px`;
-      nd.innerHTML=umlNodeHtml(n,edit);
+      const nd=document.createElement('div');
+      nd.dataset.id=n.id;
+      syncNodeDom(nd,n);
       nd.onpointerdown=ev=>{
-        if(ev.target.classList.contains('nx'))return;ev.stopPropagation();
+        if(ev.target.closest('input,select,button')||editingId===n.id){ev.stopPropagation();return}
+        ev.stopPropagation();
+        if(editingId!==null&&editingId!==n.id)stopEdit();
         let moved=false;const px=ev.clientX,py=ev.clientY,ox=n.x,oy=n.y;
         const mv=m=>{const dx=(m.clientX-px)/view.s,dy=(m.clientY-py)/view.s;
           if(!moved&&Math.abs(dx)+Math.abs(dy)<3/view.s)return;moved=true;
-          n.x=Math.round(ox+dx);n.y=Math.round(oy+dy);nd.style.left=n.x+'px';nd.style.top=n.y+'px';redrawEdges()};
+          n.x=Math.round(ox+dx);n.y=Math.round(oy+dy);nd.style.left=n.x+'px';nd.style.top=n.y+'px';renderEdges()};
         const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
           if(moved){persist();return}
           if(!edit)return;
           selEdge=null;foc=n.id;
           if(!selA)selA=n.id;else if(selA===n.id)selA=null;else if(!selB)selB=n.id;else{selA=n.id;selB=null}
-          sync();draw(true);renderIns();setHint()};
+          sync();renderEdges();renderIns();syncTb();setHint()};
         addEventListener('pointermove',mv);addEventListener('pointerup',up)};
-      if(edit){
-        nd.ondblclick=ev=>{ev.stopPropagation();const i=ins.querySelector('[data-f="name"]');if(i){i.focus();i.select()}};
-        nd.querySelector('.nx').onclick=ev=>{ev.stopPropagation();delNode(n.id)};
-        if(foc===n.id)nd.classList.add('sel');if(selA===n.id)nd.classList.add('src');if(selB===n.id)nd.classList.add('dst');
-      }
       world.appendChild(nd);
     });
-  }
-  /* kéo thẻ: chỉ vẽ lại đường nối, không dựng lại thẻ */
-  function redrawEdges(){
-    const routes=umlRoutes(d);let k=0;
-    svg.querySelectorAll('path.vis,path.hit,text').forEach(x=>x.remove());
-    d.edges.forEach((eg,idx)=>{const r=routes[idx];if(!r)return;const rel=UREL[eg.type];
-      const ln=document.createElementNS(svgNS,'path');ln.setAttribute('class','vis'+(selEdge===idx?' sel':''));ln.setAttribute('d',r.d);ln.setAttribute('fill','none');
-      ln.setAttribute('stroke',rel.c);ln.setAttribute('stroke-width','1.8');
-      if(eg.type==='imp'||eg.type==='dep')ln.setAttribute('stroke-dasharray','6 4');
-      if(eg.type==='inh'||eg.type==='imp')ln.setAttribute('marker-end','url(#m-'+(eg.type==='inh'?'inh':'imp')+')');
-      if(eg.type==='assoc'||eg.type==='dep')ln.setAttribute('marker-end','url(#m-assoc)');
-      if(eg.type==='comp')ln.setAttribute('marker-start','url(#m-comp)');
-      if(eg.type==='aggr')ln.setAttribute('marker-start','url(#m-aggr)');
-      svg.appendChild(ln);
-      [['m1',r.p1],['m2',r.p2],['lb',r.mid]].forEach(([kk,p])=>{if(!eg[kk])return;
-        const t=document.createElementNS(svgNS,'text');t.setAttribute('class','uml-mult'+(kk==='lb'?' lb':''));t.setAttribute('x',p[0]);t.setAttribute('y',p[1]);t.textContent=eg[kk];svg.appendChild(t)})});
+    renderEdges();
   }
   /* kéo nền = di chuyển khung nhìn */
   cv.onpointerdown=ev=>{
     if(ev.target.closest('.uml-zoom')||ev.target.closest('.uml-node'))return;
+    if(editingId!==null)stopEdit();
     let moved=false,lx=ev.clientX,ly=ev.clientY;
     const mv=m=>{const dx=m.clientX-lx,dy=m.clientY-ly;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;lx=m.clientX;ly=m.clientY;view.x+=dx;view.y+=dy;apply()};
     const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
-      if(!moved&&edit){selA=selB=selEdge=null;foc=null;draw(true);renderIns();setHint()}};
+      if(!moved&&edit){selA=selB=selEdge=null;foc=null;sync();renderEdges();renderIns();syncTb();setHint()}};
     addEventListener('pointermove',mv);addEventListener('pointerup',up)};
   cv.addEventListener('wheel',ev=>{if(!ev.ctrlKey&&!ev.metaKey)return;ev.preventDefault();
     const r=cv.getBoundingClientRect();zoomAt(ev.deltaY<0?1.1:1/1.1,ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
   el.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const z=b.dataset.z;z==='0'?fit():zoomAt(z==='+'?1.2:1/1.2)});
   if(edit){
+    const onDocDown=ev=>{
+      if(!document.body.contains(el)){document.removeEventListener('pointerdown',onDocDown);return}
+      if(editingId!==null&&!ev.target.closest('.uml-node.editing'))stopEdit();
+    };
+    document.addEventListener('pointerdown',onDocDown);
     const add=kind=>{
-      const cw=cv.clientWidth,ch=cv.clientHeight,k=d.nodes.length%6;
+      const cw=cv.clientWidth||700,ch=cv.clientHeight||520,k=d.nodes.length%6;
       const n=N(nid++,kind,kind==='cls'?'NewClass':kind==='abs'?'AbstractName':'InterfaceName',
         Math.round((cw/2-view.x)/view.s-70+k*26),Math.round((ch/2-view.y)/view.s-60+k*22),[],[]);
-      d.nodes.push(n);foc=n.id;selEdge=null;persist();draw();renderIns();setHint();
-      const i=ins.querySelector('[data-f="name"]');if(i){i.focus();i.select()}};
+      d.nodes.push(n);persist();draw();
+      startEdit(n.id,{part:'name',selectAll:true});
+    };
     el.querySelector('[data-act="add"]').onclick=()=>add('cls');
     el.querySelector('[data-act="add-abs"]').onclick=()=>add('abs');
     el.querySelector('[data-act="add-int"]').onclick=()=>add('int');
-    el.querySelector('[data-act="clr"]').onclick=()=>{if(!d.nodes.length||confirm('Xóa toàn bộ sơ đồ?')){d.nodes=[];d.edges=[];selA=selB=selEdge=null;foc=null;persist();draw();renderIns();setHint()}};
-    el.querySelector('[data-act="del-e"]').onclick=()=>{if(selEdge!==null){d.edges.splice(selEdge,1);selEdge=null;persist();draw();renderIns();setHint()}};
+    el.querySelector('[data-act="clr"]').onclick=()=>{if(!d.nodes.length||confirm('Xóa toàn bộ sơ đồ?')){d.nodes=[];d.edges=[];selA=selB=selEdge=null;foc=null;editingId=null;persist();draw();renderIns();syncTb();setHint()}};
+    el.querySelector('[data-act="del-e"]').onclick=()=>{if(selEdge!==null){d.edges.splice(selEdge,1);selEdge=null;persist();renderEdges();renderIns();syncTb();setHint()}};
     el.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{
       const tp=b.dataset.rel;
-      if(selEdge!==null&&d.edges[selEdge]){d.edges[selEdge].type=tp;persist();draw();renderIns();return}
+      if(selEdge!==null&&d.edges[selEdge]){d.edges[selEdge].type=tp;persist();renderEdges();renderIns();syncTb();return}
       if(selA&&selB){
         const ex=d.edges.find(x=>x.from===selA&&x.to===selB);
         if(ex)ex.type=tp;else d.edges.push({from:selA,to:selB,type:tp});
-        selEdge=d.edges.findIndex(x=>x.from===selA&&x.to===selB);selA=selB=null;foc=null;persist();draw();renderIns();setHint();return}
-      hint.classList.add('flash');setTimeout(()=>hint.classList.remove('flash'),600)});
-    const gb=el.querySelector('[data-act="grade"]');
-    if(gb)gb.onclick=()=>{const r=gradeUml(d,o.sol);o.st.score=r.pct;o.st.rep=r.rep;o.onSave()};
-    renderIns();setHint();
+        selEdge=d.edges.findIndex(x=>x.from===selA&&x.to===selB);selA=selB=null;foc=null;persist();sync();renderEdges();renderIns();syncTb();setHint();return}
+      setHint('Hãy bấm chọn 2 lớp (nguồn rồi đích) hoặc chọn một đường quan hệ.');
+      hint.classList.add('flash');setTimeout(()=>{hint.classList.remove('flash');setHint()},1600)});
+    renderIns();syncTb();setHint();
   }
   draw();
   requestAnimationFrame(()=>{(edit&&!d.nodes.length)?apply():fit()});
 }
 function renderUmlBoard(el,diag){umlBoard(el,{d:umlClone(diag),edit:false})}
-function initUmlBoard(el,Bi,k,sol,onSave){
+function initUmlBoard(el,Bi,k,onSave){
   const st=Bi[k]=Bi[k]||{};
   if(!st.diag)st.diag={nodes:[],edges:[]};
-  umlBoard(el,{d:st.diag,edit:true,sol,st,onSave});
+  umlBoard(el,{d:st.diag,edit:true,st,onSave});
 }
