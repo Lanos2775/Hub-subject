@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Kiểm thử & Tái cấu trúc Java – Claude Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #1B1A18;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2A2825 0%, #161513 100%);
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: block;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    /* Clean Control Bar harmonized with Claude Warm Charcoal & Terracotta */
+    #b {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: rgba(31, 30, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: #FAF9F5;
+      font: 500 13px "JetBrains Mono", monospace;
+      transition: opacity .3s;
+      z-index: 30;
+    }
+    #b.h { opacity: 0; pointer-events: none; }
+    body.h { cursor: none; }
+    button {
+      background: none;
+      border: 0;
+      color: #FAF9F5;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+    button svg { width: 20px; height: 20px; }
+    #r {
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: #46433E;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #f {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #D97757;
+      width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="v" width="1920" height="1080"></canvas>
+  </div>
+  <div id="b"><button id="p"></button><span id="tm"></span><div id="r"><i id="f"></i></div><button id="z"></button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('v');
+  const x = cv.getContext('2d');
+
+  // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
+  const W = 960, H = 540;
+  const GROUND_Y = 456;
+  const STAGE_Y_OFF = 2;
+  const STAGE_W = 1140;
+  const TRANS_DUR = 1.85;
+
+  // Shared deterministic per-frame card gravity, Claude position & active pull/draw actions
+  let CURRENT_RENDER_STAGE = 0;
+  let FRAME_IMPACTS = [];
+  let FRAME_ACTIONS = [];
+  let CURRENT_CLAUDE = { sx: 180, sy: GROUND_Y, stage: 0 };
+
+  // Claude / Anthropic Editorial Color Tokens
+  const C = {
+    g: '#2E6F52', // Solid Forest Sage
+    y: '#B87A14', // Solid Warm Ochre
+    r: '#BF433C', // Solid Editorial Crimson
+    b: '#2E5E8A', // Solid Deep Slate Blue
+    o: '#D97757', // Signature Claude Terracotta
+    v: '#654D91', // Solid Editorial Plum
+    p: '#232220', // Solid Deep Warm Charcoal
+    n: '#6A6359', // Solid Warm Stone
+    w: '#2B2926', // Crisp Ink for arrows
+    d: '#1B1A18'  // Deep Espresso Ink
+  };
+
+  // 100% Solid Opaque Editorial Card Themes (zero translucency, crisp paper + bold ink borders)
+  const CARD_THEMES = {
+    [C.g]: { bg: '#FFFEFA', border: '#2E6F52', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.b]: { bg: '#FFFEFA', border: '#2E5E8A', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.y]: { bg: '#FFFDF7', border: '#B87A14', shadow: '#D8D1C2', text: '#1B1A18' },
+    [C.r]: { bg: '#FFFEFA', border: '#BF433C', shadow: '#D5CDC4', text: '#1B1A18' },
+    [C.o]: { bg: '#FFFEFA', border: '#D97757', shadow: '#D8CFC4', text: '#1B1A18' },
+    [C.v]: { bg: '#FFFEFA', border: '#654D91', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.p]: { bg: '#232220', border: '#141312', shadow: '#C8C1B4', text: '#FAF9F5' },
+    [C.n]: { bg: '#F5F2EB', border: '#6A6359', shadow: '#D3CCC0', text: '#1B1A18' }
+  };
+
+  const FN = '"Be Vietnam Pro",system-ui,sans-serif';
+  const SERIF = '"Lora",Georgia,serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  // =========================================================================
+  // 1. SOFT EDITORIAL AUDIO ENGINE (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let lastTriggerKey = '';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playSfx(type) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'pipe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === 'shock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2. CARD GRAVITY PHYSICS
+  // =========================================================================
+  function getCardImpact(X, Y, w, h) {
+    let dx = 0, dy = 0, rot = 0;
+    for (let k = 0; k < FRAME_IMPACTS.length; k++) {
+      const imp = FRAME_IMPACTS[k];
+      if (imp.stage !== CURRENT_RENDER_STAGE) continue;
+      const iy = imp.y - STAGE_Y_OFF;
+      const s = imp.strength;
+      if (imp.stance === 'top' || imp.stance === 'sit') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - Y) <= 20) {
+          dy += s * 8.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.045;
+        }
+      } else if (imp.stance === 'hang') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - (Y + h)) <= 20) {
+          dy += s * 7.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.04;
+        }
+      } else if (imp.stance === 'wallL') {
+        if (Math.abs(imp.x - X) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx += s * 5.5;
+          dy += s * 2.2;
+          rot += s * 0.03;
+        }
+      } else if (imp.stance === 'wallR') {
+        if (Math.abs(imp.x - (X + w)) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx -= s * 5.5;
+          dy += s * 2.2;
+          rot -= s * 0.03;
+        }
+      }
+    }
+    return { dx, dy, rot };
+  }
+
+  // =========================================================================
+  // 3. CLAUDE EDITORIAL DRAWING PRIMITIVES (SOLID CARDS & POCKET PULL / HAND DRAW)
+  // =========================================================================
+  function T(s, X, Y, z = 20, col = C.d, al = 'center') {
+    const size = Math.round(z * 0.92);
+    x.font = `700 ${size}px ${FN}`;
+    x.textAlign = al;
+    x.textBaseline = 'middle';
+    x.fillStyle = col;
+    const L = String(s).split('\n');
+    L.forEach((l, i) => {
+      const yy = Y + (i - (L.length - 1) / 2) * size * 1.3;
+      x.fillText(l, X, yy);
+    });
+  }
+
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+    if (a <= 0) return;
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: '#2B2926', shadow: '#D3CFC4', text: C.d };
+    const textCol = tc || theme.text;
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    // Doraemon 4D-pocket pull: card smoothly emerges from Claude's body to its target slot
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.16 + 0.84 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    // Solid flat paper drop-shadow
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    // 100% Solid opaque clean card surface (no side bar, no top tint)
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    // Crisp solid ink border
+    x.lineWidth = 1.8;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center');
+    x.restore();
+  }
+
+  function A(x1, y1, x2, y2, a = 1, col = C.w, dash = 0, hol = 0) {
+    if (a <= 0) return;
+    const rawA = clamp(a);
+    const prog = easeInOutCubic(rawA);
+    x.save();
+    x.strokeStyle = col;
+    x.fillStyle = col;
+    x.lineWidth = 2.4;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    const X = x1 + (x2 - x1) * prog;
+    const Y = y1 + (y2 - y1) * prog;
+    const g = Math.atan2(y2 - y1, x2 - x1);
+
+    x.setLineDash(dash ? [7, 6] : []);
+    x.beginPath();
+    x.moveTo(x1, y1);
+    x.lineTo(X, Y);
+    x.stroke();
+    x.setLineDash([]);
+
+    const headLen = 12;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.lineTo(X - headLen * Math.cos(g - 0.44), Y - headLen * Math.sin(g - 0.44));
+    x.lineTo(X - headLen * Math.cos(g + 0.44), Y - headLen * Math.sin(g + 0.44));
+    x.closePath();
+    if (hol) {
+      x.fillStyle = '#FAF9F5';
+      x.fill();
+    } else {
+      x.fill();
+    }
+    x.stroke();
+
+    if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+      FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
+    }
+    x.restore();
+  }
+
+  const KW = new Set(
+    'class public private static final abstract new return if else for switch case default try catch throw throws super this void int double long boolean String var const extends implements interface instanceof'.split(' ')
+  );
+
+  function K(X, Y, w, L, a = 1, col = C.o, z = 15) {
+    if (a <= 0) return;
+    const aa = clamp(a);
+    const h = L.length * z * 1.48 + 32;
+    const imp = getCardImpact(X, Y, w, h);
+
+    const entU = clamp(aa / 0.36);
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (entU < 0.99) {
+      const easeMove = easeInOutCubic(entU);
+      scale = 0.18 + 0.82 * easeOutCubic(entU);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(entU * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: entU });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = '#C8C1B4';
+    x.beginPath();
+    x.roundRect(4, 4.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#232220';
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.fill();
+
+    x.save();
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.clip();
+    x.fillStyle = '#2F2D2A';
+    x.fillRect(0, 0, w, 24);
+    x.fillStyle = '#403D39';
+    x.fillRect(0, 24, w, 1.5);
+    x.restore();
+
+    x.fillStyle = col;
+    x.fillRect(10, 8.5, 7, 7);
+    x.font = `600 10.5px ${MONO}`;
+    x.fillStyle = '#B8B1A6';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText('Java', 23, 12.5);
+
+    x.strokeStyle = '#141312';
+    x.lineWidth = 1.8;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.stroke();
+
+    x.font = `400 ${z}px ${MONO}`;
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    const visCount = Math.ceil(L.length * aa);
+    L.slice(0, visCount).forEach((l, i) => {
+      const yy = 37 + i * z * 1.48;
+      if (l.trim().startsWith('//')) {
+        x.fillStyle = '#8C867B';
+        x.fillText(l, 14, yy);
+        return;
+      }
+      let cx = 14;
+      l.split(/(@\w+|\w+)/).forEach(tk => {
+        x.fillStyle = tk.startsWith('@')
+          ? '#E9C46A'
+          : KW.has(tk)
+          ? '#E88D6E'
+          : /^[A-Z]/.test(tk)
+          ? '#7FC8F8'
+          : /^\d/.test(tk)
+          ? '#E9C46A'
+          : '#F2EFE9';
+        x.fillText(tk, cx, yy);
+        cx += x.measureText(tk).width;
+      });
+    });
+    x.restore();
+  }
+
+  // Helper: clean number-line diagram for EP & BVA scenes
+  function drawNumberLine(yLine, marks, highlights, a = 1) {
+    if (a <= 0) return;
+    const prog = easeInOutCubic(clamp(a));
+    const x0 = 60, x1 = 880;
+    x.save();
+    x.strokeStyle = C.d;
+    x.lineWidth = 2.6;
+    x.beginPath();
+    x.moveTo(x0, yLine);
+    x.lineTo(lerp(x0, x1, prog), yLine);
+    x.stroke();
+    if (prog > 0.9) {
+      x.beginPath();
+      x.moveTo(x1, yLine);
+      x.lineTo(x1 - 10, yLine - 5);
+      x.lineTo(x1 - 10, yLine + 5);
+      x.closePath();
+      x.fillStyle = C.d;
+      x.fill();
+    }
+    marks.forEach(m => {
+      if (prog < 0.35) return;
+      x.strokeStyle = C.b;
+      x.lineWidth = 2.5;
+      x.beginPath();
+      x.moveTo(m.x, yLine - 16);
+      x.lineTo(m.x, yLine + 16);
+      x.stroke();
+      T(m.label, m.x, yLine + 32, 16, C.d);
+    });
+    highlights.forEach(h => {
+      if (h.a <= 0) return;
+      const ha = easeOutCubic(clamp(h.a));
+      x.strokeStyle = h.col || C.g;
+      x.lineWidth = 2.2;
+      x.beginPath();
+      x.moveTo(h.x, yLine);
+      x.lineTo(h.x, yLine + (h.len || 66) * ha);
+      x.stroke();
+      if (ha > 0.5) {
+        T(h.label, h.x, yLine + (h.len || 66) + 15, h.sz || 15, h.col || C.g);
+      }
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 4. 15 SCENES COVERING 8.1 KIỂM THỬ + 8.2 TÁI CẤU TRÚC MÃ NGUỒN
+  // =========================================================================
+  const S = [];
+  function sc(t, c, d) {
+    S.push({ idx: S.length, t, c, d });
+  }
+
+  // --- PART 1: KIỂM THỬ PHẦN MỀM (8.1) ---
+
+  // Scene 0: Intro Kiểm thử & 4 Cấp độ
+  sc('1. Kiểm thử phần mềm & 4 cấp độ', [
+    ["Lại là đại ca Claude đây! Mấy con gà tưởng code biên dịch không đỏ lòm là xong đời hả? Ngồi ngay ngắn lại tao thông não hai chuyên đề sống còn: Kiểm thử và Tái cấu trúc!", 'brag', { x: 160, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Kiểm thử là chạy soi phần mềm có bài bản để tóm bug, check xem có khớp đề bài không, và đỡ mang nhục lúc lên production bị khách chửi thẳng mặt.", 'cold', { x: 260, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'doublejump' }],
+    ["Có 4 cấp độ leo rank từ nhỏ tới to: Unit soi từng hàm lẻ, Integration ghép mấy đứa lại xem có cắn nhau không, System test cả lò, còn Acceptance là để khách hàng sờ tận tay.", 'talk', { x: 480, y: 318 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Môn này tập trung nã vào Unit Testing: test đơn vị nhỏ nhất cỡ một class hay một hàm, cô lập nó ra, mấy thằng phụ thuộc bên ngoài thì giả lập bằng mock hoặc stub.", 'mock', { x: 760, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["Nhớ cho kỹ cấu trúc một Test Case: Đầu vào (Input), Điều kiện chạy (trạng thái ban đầu), và Kết quả kỳ vọng hay còn gọi là Test Oracle. Thiếu một cái là viết cho vui đấy!", 'disdain', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 430, 74, C.p, 'Software Testing\nBắt bug · Đúng yêu cầu · Giảm rủi ro', a(1), 18);
+    B(520, 92, 380, 74, C.o, 'Unit Testing = nhỏ nhất\nCô lập bằng Mock / Stub', a(3), 18);
+    [
+      ['1. Unit', 'Từng hàm / class\nđộc lập', C.g],
+      ['2. Integration', 'Ghép các unit\ntương tác nhau', C.b],
+      ['3. System', 'Cả hệ thống\nhoàn chỉnh', C.v],
+      ['4. Acceptance', 'Khách hàng /\nnghiệp vụ duyệt', C.y]
+    ].forEach((q, k) => {
+      B(40 + k * 222, 206, 204, 112, q[2], '', a(2));
+      if (a(2) > 0.55) {
+        T(q[0], 142 + k * 222, 236, 21, C.d);
+        T(q[1], 142 + k * 222, 282, 15, C.d);
+      }
+      if (k < 3) A(244 + k * 222, 262, 262 + k * 222, 262, a(2), C.w);
+    });
+    ['Input (Đầu vào)', 'Execution Condition', 'Expected Result (Oracle)'].forEach((s, k) =>
+      B(40 + k * 296, 352, 276, 44, C.p, s, a(4) * 3 - k, 17)
+    );
+  });
+
+  // Scene 1: Black-box vs White-box & Equivalence Partitioning
+  sc('2. Phân hoạch tương đương (EP)', [
+    ["Thiết kế test case có hai trường phái: Hộp đen (Black-box) chỉ nhìn đặc tả không thèm ngó code, còn Hộp trắng (White-box) moi ruột code ra soi từng nhánh if-else.", 'talk', { x: 240, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Đầu tiên là Hộp đen quốc dân: Phân hoạch tương đương (EP). Băm miền đầu vào thành từng nhóm cho hành vi giống hệt nhau, rồi mỗi nhóm bốc đúng MỘT đại diện ra test cho đỡ tốn cơm.", 'brag', { x: 250, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ví dụ kinh điển quy đổi điểm [0, 10]: dưới 4 là ăn F học lại, 4 tới 5.4 ăn D, 5.5 tới 6.9 ăn C, 7 tới 8.4 ăn B, còn 8.5 tới 10 mới được gáy chữ A.", 'mock', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Cả khoảng [0, 3.9] đều trượt vỡ mồm như nhau, nên mày chỉ cần bốc số 2 đại diện cho lớp F. Đừng rảnh hơi test cả 0.1, 0.2, 0.3 làm màu!", 'disdain', { x: 245, y: 262 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["Bẫy gà mờ hay chết: quên hai miền bất hợp lệ dưới 0 và trên 10! Đủ bộ EP phải có đủ 7 đại diện: -1, 2, 5, 6, 8, 9 và 11. Thiếu -1 với 11 là giám khảo gạch thẳng tay!", 'shock', { x: 820, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 410, 68, C.g, 'Black-box: dựa đặc tả\nEP · BVA · Random · Error Guessing', a(0), 16);
+    B(490, 92, 410, 68, C.b, 'White-box: soi ruột code\nControl flow · Data flow', a(0), 16);
+    B(40, 178, 860, 44, C.y, 'F: [0..3.9]  |  D: [4..5.4]  |  C: [5.5..6.9]  |  B: [7..8.4]  |  A: [8.5..10]', a(2), 16);
+    const marks = [
+      { x: 150, label: '0' },
+      { x: 340, label: '4' },
+      { x: 460, label: '5.5' },
+      { x: 580, label: '7' },
+      { x: 700, label: '8.5' },
+      { x: 810, label: '10' }
+    ];
+    const reps = [
+      { x: 100, label: '-1', col: C.r, a: a(4), len: 68 },
+      { x: 245, label: '2 (F)', col: C.g, a: a(3), len: 68 },
+      { x: 400, label: '5 (D)', col: C.g, a: a(4), len: 68 },
+      { x: 520, label: '6 (C)', col: C.g, a: a(4), len: 68 },
+      { x: 640, label: '8 (B)', col: C.g, a: a(4), len: 68 },
+      { x: 755, label: '9 (A)', col: C.g, a: a(4), len: 68 },
+      { x: 855, label: '11', col: C.r, a: a(4), len: 68 }
+    ];
+    drawNumberLine(280, marks, reps, a(2));
+  });
+
+  // Scene 2: Boundary Value Analysis (BVA)
+  sc('3. Phân tích giá trị biên (BVA)', [
+    ["Xong EP thì qua Phân tích giá trị biên (BVA). Dân code như mày chúa hay gõ nhầm dấu < thành <=, nên bug toàn chui ra rìa biên mà núp chứ hiếm khi nằm giữa.", 'disdain', { x: 190, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Công thức học thuộc lòng: với miền [min, max], mày phải táng đủ 7 phát: min-, min, min+, một giá trị chuẩn giữa (nom), rồi max-, max, max+.", 'brag', { x: 480, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Áp vào biên miền điểm [0, 10] bước nhảy 0.1: đầu dưới test -0.1, 0, 0.1; giữa bốc nom = 5; đầu trên quất 9.9, 10, 10.1. Chặt chẽ như lưới trời!", 'talk', { x: 150, y: 210 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chưa hết đâu con giời! Còn biên nội bộ giữa các lớp điểm kế nhau nữa. Ví dụ ranh giới sống còn trượt hay qua ở mốc 4: phải test sát sạt 3.9, 4 và 4.1!", 'mock', { x: 430, y: 392 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Tương tự mấy mốc 5.5, 7, 8.5 cũng cào sát biên y hệt. Đi thi bài MathUtils gặp Integer.MIN_VALUE với MAX_VALUE thì nhớ cẩn thận vụ tràn số, đừng ngáo!", 'cold', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 860, 56, C.p, 'Quy tắc BVA [min, max]:   min-  ·  min  ·  min+  ·  nom  ·  max-  ·  max  ·  max+', a(1), 19);
+    const marks = [
+      { x: 150, label: '0' },
+      { x: 350, label: '4' },
+      { x: 480, label: '5.5' },
+      { x: 600, label: '7' },
+      { x: 710, label: '8.5' },
+      { x: 810, label: '10' }
+    ];
+    const bvaPts = [
+      { x: 126, label: '-0.1', col: C.r, a: a(2), len: 56, sz: 13 },
+      { x: 150, label: '0', col: C.g, a: a(2), len: 74, sz: 14 },
+      { x: 174, label: '0.1', col: C.g, a: a(2), len: 56, sz: 13 },
+      { x: 415, label: 'nom=5', col: C.b, a: a(2), len: 64, sz: 14 },
+      { x: 786, label: '9.9', col: C.g, a: a(2), len: 56, sz: 13 },
+      { x: 810, label: '10', col: C.g, a: a(2), len: 74, sz: 14 },
+      { x: 834, label: '10.1', col: C.r, a: a(2), len: 56, sz: 13 },
+      { x: 326, label: '3.9', col: C.o, a: a(3), len: 56, sz: 13 },
+      { x: 350, label: '4', col: C.o, a: a(3), len: 74, sz: 14 },
+      { x: 374, label: '4.1', col: C.o, a: a(3), len: 56, sz: 13 }
+    ];
+    drawNumberLine(218, marks, bvaPts, a(2));
+    B(40, 336, 400, 56, C.o, 'Biên nội bộ (Internal):\n3.9 · 4 · 4.1   |   5.4 · 5.5 · 5.6 ...', a(3), 16);
+    B(480, 336, 420, 56, C.y, 'Bẫy đi thi: biên kiểu int\nInteger.MIN_VALUE & MAX_VALUE', a(4), 16);
+  });
+
+  // Scene 3: T-way Combinatorial Testing
+  sc('4. Kiểm thử tổ hợp T-way', [
+    ["Một hàm nhận tới 3, 4 tham số, mỗi tham số lại cả mớ giá trị. Nếu mày vét cạn (n-way) thử hết mọi tổ hợp thì test tới mùa quýt sang năm chưa xong!", 'disdain', { x: 170, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Bởi vậy mới sinh ra T-way Combinatorial Testing: đảm bảo mọi tổ hợp của t tham số bất kỳ đều xuất hiện ít nhất 1 lần. Vừa đủ phủ lỗi, vừa đỡ tốn công.", 'talk', { x: 480, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ví dụ hàm processOrder có 3 tham số: userType (Guest/Member), payment (Cash/Card), delivery (Standard/Express). Vét cạn n-way tốn 2x2x2 = 8 test case.", 'talk', { x: 260, y: 230 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chơi 1-way thì siêu lười: mỗi giá trị ló mặt ít nhất 1 lần là xong, chỉ cần đúng 2 test case TC1 và TC2. Nhanh thật nhưng dễ lọt lỗi khi hai tham số kỵ rơ nhau.", 'mock', { x: 440, y: 280 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Đỉnh nhất hay ra thi là 2-way (Pairwise): mọi cặp đôi của 2 tham số bất kỳ đều gặp nhau ít nhất 1 lần! Từ 8 ca rút gọn còn đúng 4 ca mà vẫn bắt gần hết bug. Khôn hơn hẳn mày!", 'brag', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 90, 860, 52, C.p, 'processOrder( userType:{Guest,Member},  payment:{Cash,Card},  delivery:{Std,Exp} )', a(1), 16);
+    B(40, 162, 260, 56, C.n, 'n-way (vét cạn)\n2 × 2 × 2 = 8 TC', a(2), 16);
+    B(330, 162, 260, 56, C.b, '1-way (mỗi giá trị ≥1)\nchỉ cần 2 TC', a(3), 16);
+    B(620, 162, 280, 56, C.g, '2-way / Pairwise (mọi cặp ≥1)\nchỉ cần 4 TC', a(4), 16);
+
+    B(40, 236, 400, 150, C.b, '1-way (2 TC)\nTC1: Guest   | Cash | Standard\nTC2: Member | Card | Express', a(3), 16);
+    B(470, 236, 430, 150, C.g, '2-way Pairwise (4 TC)\nTC1: Guest   | Cash | Standard\nTC2: Guest   | Card | Express\nTC3: Member | Cash | Express\nTC4: Member | Card | Standard', a(4), 15);
+  });
+
+  // Scene 4: Test Automation & Test Scaffolding
+  sc('5. Tự động hóa & Giàn giáo (Scaffolding)', [
+    ["Viết xong test case rồi thì chạy kiểu gì? Đừng bảo tao mày định bấm chạy tay từng cái rồi căng mắt ra dò nhé! Con người vừa chậm, vừa đắt, vừa hay hoa mắt bấm nhầm.", 'disdain', { x: 150, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Việc chạy lặp đi lặp lại cứ quăng cho máy tự động hóa (Test Automation). Để cái đầu người rảnh rỗi mà suy nghĩ thiết kế test case cho thông minh.", 'cold', { x: 480, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Muốn chạy tự động thì phải dựng Test Scaffolding (giàn giáo kiểm thử) — đồ phụ trợ tạm thời, không đóng gói bán cho khách, giúp test từng mảnh kể cả khi cả hệ thống chưa viết xong.", 'talk', { x: 750, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Thuộc lòng 4 mảnh ghép sơ đồ này kẻo đi thi đứng hình: Harness giả lập môi trường (OS, mạng). Driver khởi tạo rồi gọi hàm cần test. Stubs/Mocks đóng thế cho mấy module phụ thuộc.", 'brag', { x: 140, y: 205 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["Cuối cùng Output Comparison lấy kết quả thực tế đọ với Oracle (kết quả kỳ vọng) để phán Pass hay Fail. Rõ ràng sòng phẳng, không cãi được!", 'smug', { x: 790, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(370, 90, 220, 56, C.v, 'Test Harness\n(giả lập môi trường)', a(3), 16);
+    B(60, 205, 210, 66, C.b, 'Driver\n(khởi tạo & gọi test)', a(3), 16);
+    B(370, 205, 220, 66, C.p, 'Program Unit\n(hàm / class cần test)', a(2), 17);
+    B(690, 205, 210, 66, C.o, 'Stubs / Mocks\n(giả lập phụ thuộc)', a(3), 16);
+    B(370, 315, 220, 56, C.g, 'Output Comparison\n→ Result (Pass/Fail)', a(4), 16);
+    B(690, 315, 210, 56, C.y, 'Test Oracle\n(kết quả kỳ vọng)', a(4), 16);
+
+    A(420, 146, 210, 205, a(3));
+    A(480, 146, 480, 205, a(3));
+    A(540, 146, 750, 205, a(3));
+    A(270, 238, 370, 238, a(3));
+    A(590, 238, 690, 238, a(3), C.o, 1);
+    A(480, 271, 480, 315, a(4));
+    A(690, 343, 590, 343, a(4), C.y);
+  });
+
+  // Scene 5: JUnit & Lifecycle Annotations
+  sc('6. JUnit & Vòng đời Test Annotations', [
+    ["Trong Java, ông vua chạy test tự động là JUnit. Chỉ cần gắn nhãn @Test lên đầu hàm, bấm nút Run một phát là nó tự chạy sạch sẽ, xanh thì cười, đỏ thì khóc.", 'brag', { x: 240, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Một test case chạy được chuẩn bài có 5 phần: Khởi tạo (Init), Đầu vào, Các bước gọi hàm, So sánh với Oracle, và Dọn dẹp (Tear down).", 'talk', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Khỏi phải copy-paste code khởi tạo vào từng hàm test cho bẩn mắt. JUnit cho sẵn 4 annotation vòng đời: @BeforeAll chạy ĐÚNG 1 LẦN trước tất cả, thường dùng tạo biến static dùng chung.", 'talk', { x: 890, y: 195 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["@BeforeEach chạy trước MỖI hàm @Test để reset trạng thái sạch tinh. Xong mỗi hàm thì @AfterEach vào dọn rác, còn cuối cùng hết phim thì @AfterAll khóa sổ đúng 1 lần.", 'cold', { x: 700, y: 392 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Đừng nhầm All với Each nhé con gà! All chạy một lần duy nhất cho cả class, Each chạy lặp đi lặp lại kẹp đầu kẹp đuôi từng hàm test một.", 'mock', { x: 240, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 440, [
+      'public class CalculatorTest {',
+      '  static Calculator calc;',
+      '  @BeforeAll',
+      '  static void initAll() {',
+      '    calc = new Calculator();',
+      '  }',
+      '  @Test',
+      '  void testAdd() {',
+      '    assertEquals(5, calc.add(2, 3));',
+      '  }',
+      '}'
+    ], p(0), C.g, 14.5);
+    B(520, 90, 370, 52, C.p, '@Test → đánh dấu hàm kiểm thử', a(0), 17);
+    B(520, 158, 370, 52, C.g, '@BeforeAll — chạy 1 lần trước TẤT CẢ', a(2), 16);
+    B(520, 222, 370, 52, C.b, '@BeforeEach — chạy trước MỖI @Test', a(3), 16);
+    B(520, 286, 370, 52, C.o, '@AfterEach — dọn dẹp sau MỖI @Test', a(3), 16);
+    B(520, 350, 370, 52, C.v, '@AfterAll — dọn 1 lần sau TẤT CẢ', a(3), 16);
+  });
+
+  // Scene 6: Assertions, Exceptions, Performance & Best Practices
+  sc('7. Assertions, Ngoại lệ & Best Practices', [
+    ["Assertion là 'ngôn ngữ' của kiểm thử. Bỏ ngay cái thói quê mùa dùng System.out.println rồi tự ngồi nhìn màn hình console đi! Máy nó không biết đọc log hộ mày đâu.", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Nhớ dàn vũ khí cơ bản: so giá trị có assertEquals, assertArrayEquals; so đúng sai có assertTrue/False; soi null có assertNull/NotNull; còn so cùng địa chỉ ô nhớ là assertSame.", 'talk', { x: 230, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Muốn test xem chia cho 0 có ném ngoại lệ không? Dùng assertThrows, nhét class Exception kỳ vọng và lambda gọi hàm vào. Không ném đúng loại là đỏ lòm ngay!", 'brag', { x: 690, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Test hiệu năng thì xài assertTimeout(Duration.ofMillis(5), ...) để bắt hàm chạy quá rùa bò phải chịu trận. Code chậm như sên là tạch!", 'mock', { x: 890, y: 265 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Best practice cuối: gặp hàm bất định như đo thời gian chạy (calculateTime), đừng so bằng cứng với một số cụ thể! Hãy assert tính chất như thời gian > 0 và nằm trong khoảng cho phép.", 'cold', { x: 520, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 90, 400, 126, C.b, 'Common Assertions\nassertEquals / assertArrayEquals\nassertTrue / assertFalse\nassertNull / assertNotNull\nassertSame / assertNotSame', a(1), 15);
+    K(470, 90, 420, [
+      '@Test void testDivideByZero() {',
+      '  assertThrows(',
+      '    IllegalArgumentException.class,',
+      '    () -> calc.divide(5, 0));',
+      '}'
+    ], p(2), C.r, 14.5);
+    K(470, 232, 420, [
+      '@Test void testFastEnough() {',
+      '  assertTimeout(Duration.ofMillis(5),',
+      '    () -> assertEquals(30, calc.add(10, 20)));',
+      '}'
+    ], p(3), C.g, 14);
+    B(40, 236, 400, 74, C.r, 'Cấm dùng System.out.println\nđể test bằng mắt thường!', a(0), 17);
+    B(40, 326, 400, 74, C.y, 'Code bất định (đo thời gian):\nTest tính chất (time > 0, trong khoảng)', a(4), 15);
+  });
+
+  // --- PART 2: TÁI CẤU TRÚC MÃ NGUỒN (8.2) ---
+
+  // Scene 7: Refactoring & Case Study Game Xe Tăng
+  sc('8. Tái cấu trúc mã nguồn (Refactoring)', [
+    ["Chuyển hệ sang bài 8.2: Tái cấu trúc mã nguồn (Refactoring). Nghe vụ án game xe tăng của anh John nè: hai lớp con Soldier với Tank đều tự viết hàm getHealth() y chang nhau.", 'talk', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["John báo sếp xin dọn code, sếp phán câu xanh rờn: 'Đang dí deadline, để vài tháng nữa!' Thế là anh em dev lén refactor mất 2 ngày, cắt phăng gần nửa đống code rác.", 'mock', { x: 450, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Sếp biết chuyện nhảy dựng lên chửi: 'Code cũ đang chạy ngon, 2 ngày qua tụi bay không đẻ được tính năng nào!' Và cái kết 6 tháng sau: dự án CHẾT LÂM SÀNG (FAILED) vì code quá rối không sửa nổi!", 'shock', { x: 790, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bài học xương máu: Code Smell không phải là bug (code vẫn chạy), nhưng nó là mùi thối kiến trúc làm tụt tốc độ dev và chực chờ nổ tung hệ thống.", 'cold', { x: 250, y: 310 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Định nghĩa chuẩn sách giáo khoa: Refactoring là sửa cấu trúc BÊN TRONG cho dễ đọc, rẻ tiền khi sửa đổi, nhưng TUYỆT ĐỐI KHÔNG làm đổi hành vi bên ngoài. Chạy xong test phải xanh y cũ!", 'brag', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 260, 108, C.r, 'Case Study: Tank Game\nSoldier.getHealth()\nTank.getHealth()\n(trùng lặp code smell)', a(0), 15);
+    B(340, 92, 260, 108, C.o, 'Sếp dí deadline:\n"Đang chạy được,\nđừng dọn code!"', a(1), 16);
+    B(640, 92, 260, 108, C.p, '6 tháng sau:\nDỰ ÁN FAILED!\n(quá rối để debug)', a(2), 17);
+    A(300, 146, 340, 146, a(1));
+    A(600, 146, 640, 146, a(2), C.r);
+
+    B(40, 232, 410, 78, C.y, 'Code Smell ≠ Bug\nDấu hiệu thiết kế yếu → dễ đẻ bug', a(3), 17);
+    B(490, 232, 410, 78, C.g, 'Refactoring: Project → Project\'\nSạch bên trong · Giữ nguyên hành vi ngoài', a(4), 16);
+    B(40, 336, 860, 52, C.b, '4 nhóm mùi hay gặp:   Condition & Parameter  ·  Method  ·  Field  ·  Class / Interface', a(4), 16);
+  });
+
+  // Scene 8: Condition & Parameter Refactoring
+  sc('9. Tái cấu trúc Điều kiện & Tham số', [
+    ["Nhóm mùi đầu tiên: Điều kiện và Tham số. Nhìn cái dòng if ngoằn ngoèo kiểm tra ngày mùa hè rồi nhân chia cộng trừ kia kìa, đọc xong muốn tiền đình luôn!", 'disdain', { x: 240, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Chiêu 1 — Decompose Conditional: tách cái điều kiện và từng nhánh tính tiền ra thành hàm có tên tử tế: NotSummer, WinterCharge, SummerCharge. Đọc mượt như đọc tiếng Anh!", 'brag', { x: 690, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chiêu 2 — Explaining Variable: biểu thức logic dài cả cây số như check MAC, IE, resize thì nhét từng vế vào biến trung gian isMac, isIEBrowser. Tự code tự giải thích, khỏi viết comment dài dòng.", 'talk', { x: 890, y: 265 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Chiêu 3 — Long Parameter List: hàm SaveHomeAddress mà mày nhét tận 5-6 tham số String rời rạc, gọi nhầm thứ tự là ăn cám! Gom hết vào một object AddressDetails cho gọn đời.", 'mock', { x: 240, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 410, [
+      '// Trước (đau mắt)',
+      'if (date.before(S_START) || date.after(S_END))',
+      '  charge = qty * wRate + wService;',
+      'else charge = qty * sRate;'
+    ], p(0), C.r, 14);
+    K(480, 90, 410, [
+      '// Sau: Decompose Conditional',
+      'if (notSummer(date))',
+      '  charge = winterCharge(qty);',
+      'else charge = summerCharge(qty);'
+    ], p(1), C.g, 14);
+    A(450, 140, 480, 140, a(1), C.g);
+
+    K(40, 224, 410, [
+      '// Long Parameter List → Object',
+      '// Xấu: save(name, addr, country, email)',
+      'void saveHomeAddress(AddressDetails d)'
+    ], p(3), C.b, 14);
+    K(480, 224, 410, [
+      '// Explaining Variable',
+      'var isMac = platform.contains("MAC");',
+      'var isIE = browser.contains("IE");',
+      'if (isMac && isIE && isResized) ...'
+    ], p(2), C.o, 14);
+    B(40, 344, 850, 44, C.p, 'Mục tiêu: Giảm gánh nặng đọc hiểu — Biểu thức khó đọc thì đặt tên cho nó!', a(3), 16);
+  });
+
+  // Scene 9: Method Refactoring (1) - Extract, Inline, Rename
+  sc('10. Tái cấu trúc Hàm (1): Extract · Inline · Rename', [
+    ["Sang nhóm Hàm (Method). Mày viết một hàm dài trăm dòng, vừa in banner vừa in tên vừa in địa chỉ. Để người sau đọc mà khóc thét thì dùng ngay Extract Method!", 'talk', { x: 240, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Extract Method: cắt cụm code làm chung một việc nhét ra hàm con PrintClientDetails, chỗ cũ chỉ cần gọi tên nó. Ngắn gọn, sạch sẽ, tái sử dụng ngon ơ.", 'brag', { x: 240, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Nhưng đừng bày đặt tách hàm vô tội vạ nhé! Gặp quả hàm moreThanFiveLateDeliveries mà ruột chỉ có đúng 1 dòng 'return late > 5', rõ hơn cả tên hàm, thì xài chiêu ngược lại: Inline Method!", 'mock', { x: 690, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Inline Method: lôi thẳng ruột hàm đắp vào chỗ gọi rồi xóa quách cái hàm thừa đó đi. Đỡ phải nhảy qua nhảy lại đọc code cho chóng mặt.", 'cold', { x: 890, y: 255 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Cuối cùng là Rename Method: đặt tên hàm như LowerLimitExceed() đọc xong đếch hiểu nó đang làm hay đang hỏi! Đổi thành IsLowerLimitExceeded() cho ra dáng người có ăn học.", 'disdain', { x: 690, y: 392 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }]
+  ], (a, p, i) => {
+    K(40, 90, 410, [
+      '// Extract Method',
+      'void printClient(Client c) {',
+      '  printBanner();',
+      '  printClientDetails(c); // tách riêng',
+      '}'
+    ], p(1), C.g, 14.5);
+    K(480, 90, 410, [
+      '// Inline Method (xóa hàm thừa)',
+      'int getRating() {',
+      '  // thay cho moreThanFiveLate()',
+      '  return lateDeliveries > 5 ? 2 : 1;',
+      '}'
+    ], p(2), C.o, 14.5);
+    B(40, 240, 410, 68, C.g, 'Extract Method\nHàm quá dài → tách khúc logic ra hàm con', a(1), 16);
+    B(480, 240, 410, 68, C.o, 'Inline Method\nRuột hàm rõ hơn tên → gộp thẳng, xóa hàm', a(3), 16);
+    B(40, 330, 850, 62, C.b, 'Rename Method:   LowerLimitExceed()   ──▶   IsLowerLimitExceeded()', a(4), 18);
+  });
+
+  // Scene 10: Method Refactoring (2) - Pull Up & Method Object
+  sc('11. Tái cấu trúc Hàm (2): Pull Up & Method Object', [
+    ["Quay lại vụ án xe tăng với máy in! Cả ASCIIPrinter lẫn PSPrinter đều có hàm accept giống hệt nhau. Để copy-paste hai nơi thế kia là vi phạm DRY nặng rồi!", 'disdain', { x: 220, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Chữa bằng Pull Up Method: chỉnh cho hai hàm giống y đúc nhau rồi lôi cổ nó lên đặt ở lớp cha Printserver (hay lớp cha Unit cho Soldier và Tank). Xong, hết trùng lặp!", 'brag', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Còn ca khó đỡ hơn: một hàm tính toán dài ngoằng như BankFee() hay Order.price(), chứa đầy biến cục bộ rối rắm tới mức Extract Method cũng bó tay vì truyền tham số mệt nghỉ.", 'think', { x: 690, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Lôi tuyệt chiêu Replace Method with Method Object ra! Biến cả cái hàm đó thành MỘT CLASS RIÊNG như BankFeeCalculator, biến cục bộ thành field của class đó, rồi tha hồ chia nhỏ hàm bên trong.", 'brag', { x: 890, y: 265 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Trong hàm cũ chỉ còn đúng một dòng: return new BankFeeCalculator(this).compute(). Nhược điểm duy nhất là đẻ thêm class mới, nên chỉ dùng khi hàm cũ quá béo thôi nhé!", 'cold', { x: 680, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(140, 92, 210, 56, C.g, 'Printserver\n+ accept()', a(1), 17);
+    B(40, 206, 180, 52, C.b, 'ASCIIPrinter', a(0), 17);
+    B(260, 206, 180, 52, C.b, 'PSPrinter', a(0), 17);
+    A(130, 206, 220, 148, a(1), C.w, 0, 1);
+    A(350, 206, 270, 148, a(1), C.w, 0, 1);
+    B(40, 286, 400, 62, C.y, 'Pull Up Method\nHàm giống nhau ở con → kéo lên cha', a(1), 16);
+
+    K(480, 92, 410, [
+      '// Replace Method with Method Object',
+      'class Transaction {',
+      '  double bankFee() {',
+      '    return new BankFeeCalculator(this)',
+      '               .compute();',
+      '  }',
+      '}'
+    ], p(3), C.o, 14);
+    B(480, 264, 410, 84, C.p, 'BankFeeCalculator\n- amount, price, tax (biến cục bộ → field)\n+ compute() (tha hồ chia nhỏ)', a(3), 15);
+  });
+
+  // Scene 11: Field Refactoring
+  sc('12. Tái cấu trúc Thuộc tính (Field)', [
+    ["Qua nhóm Thuộc tính (Field) có 4 chiêu cực hay ra trắc nghiệm lẫn tự luận. Chiêu 1 — Move Field: thuộc tính ở nhà Class1 mà toàn bị Class2 sang xài ké nhiều hơn thì dọn hộ khẩu nó sang Class2 luôn!", 'talk', { x: 180, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Chiêu 2 — Replace Magic Number with Constant: mày gõ mass * 9.81 * height, người đọc tưởng số lô đề! Thay con số vô tri 9.81 bằng hằng số GRAVITATIONAL_CONSTANT cho có văn hóa.", 'mock', { x: 690, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chiêu 3 — Encapsulate Field: để field public cho thiên hạ thò tay sửa lung tung là tối kỵ! Khóa private lại rồi bọc getter/setter vào kiểm soát đàng hoàng.", 'cold', { x: 240, y: 392 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Chiêu 4 — Push Down Field (ngược với Pull Up): lớp cha Unit có thuộc tính fuel (xăng), mà Soldier là lính chạy bộ có uống xăng đâu! Chỉ Tank dùng thì đẩy fuel xuống riêng lớp Tank.", 'brag', { x: 690, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 400, 94, C.b, '1. Move Field\nClass1.aField  ──▶  Class2.aField\n(dời sang nơi dùng nó nhiều hơn)', a(0), 16);
+    K(480, 92, 410, [
+      '// 2. Replace Magic Number',
+      'static final double GRAVITY = 9.81;',
+      'return mass * GRAVITY * height;'
+    ], p(1), C.y, 14.5);
+    K(40, 212, 400, [
+      '// 3. Encapsulate Field',
+      'private String name;',
+      'public String getName() { return name; }',
+      'public void setName(String n) { name = n; }'
+    ], p(2), C.g, 13.5);
+    B(480, 212, 410, 128, C.o, '4. Push Down Field\nUnit (bỏ fuel)  ──▶  Tank (+ fuel)\nEmployee (bỏ rate) ──▶ Salesman (+ rate)\n(chỉ vài lớp con dùng → đẩy xuống con)', a(3), 15);
+    B(40, 356, 850, 36, C.p, 'Mẹo nhớ cặp trái dấu:  Chung nhiều con → Pull Up  |  Chỉ vài con dùng → Push Down', a(3), 15);
+  });
+
+  // Scene 12: Class/Interface Refactoring (1) - Extract Class & Polymorphism
+  sc('13. Tái cấu trúc Lớp: Extract Class & Đa hình', [
+    ["Nhóm cuối đỉnh cao nhất: Class và Interface! Chiêu 1 — Extract Class: lớp Person vừa giữ tên, vừa ôm cả officeAreaCode với officeNumber, vi phạm rành rành nguyên lý Single Responsibility.", 'disdain', { x: 240, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Tách phần số điện thoại ra lớp riêng PhoneNumber, rồi để Person giữ một biến officePhone trỏ tới nó. Mỗi class một việc, gọn gàng không ôm đồm!", 'talk', { x: 220, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Chiêu 2 — Replace Conditional with Polymorphism: thấy quả switch(type) chọn loài chim European, African, NorwegianBlue hay switch chức vụ nhân viên để tính lương là bốc mùi nồng nặc!", 'shock', { x: 690, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Đập tan cái switch đó đi! Tạo lớp cha trừu tượng Bird có hàm abstract getSpeed(), mỗi loài chim làm một lớp con tự override tốc độ của nó. Bên client chỉ gọi bird.getSpeed() một phát ăn ngay!", 'brag', { x: 890, y: 265 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Chiêu này cũng chính là cách chữa nguyên lý Open/Closed trong SOLID bài trước tao dạy. Thấy kiến thức nó móc nối với nhau mượt chưa, gáy lên!", 'brag', { x: 690, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 180, 96, C.g, 'Person\n- name\n+ officePhone()', a(1), 16);
+    B(265, 92, 180, 96, C.b, 'PhoneNumber\n- areaCode\n- number', a(1), 16);
+    A(220, 140, 265, 140, a(1), C.w);
+    B(40, 212, 405, 62, C.y, 'Extract Class\n1 class làm việc của 2 → tách class mới', a(1), 16);
+
+    K(480, 92, 410, [
+      '// Trước: switch(type) dài lê thê',
+      'switch (type) {',
+      '  case EUROPEAN: ...',
+      '  case AFRICAN: ...',
+      '}'
+    ], p(2), C.r, 14);
+    K(480, 224, 410, [
+      '// Sau: Replace with Polymorphism',
+      'abstract class Bird { abstract double getSpeed(); }',
+      'class European extends Bird { ... }',
+      '// Client: speed = bird.getSpeed();'
+    ], p(3), C.g, 13.5);
+    B(40, 298, 405, 84, C.p, 'Mẹo nhận mặt:\nswitch / if theo loại đối tượng\n──▶ Đổi sang Đa hình (Polymorphism)', a(4), 16);
+  });
+
+  // Scene 13: Extract Superclass, Interface, Subclass & Tools
+  sc('14. Extract Superclass · Interface · Subclass', [
+    ["Ba anh em nhà Extract dễ lú nhất phòng thi, ngồi căng tai nghe tao phân biệt từng thằng một!", 'cold', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Extract Superclass: hai lớp Order và AccountTransaction (hay PrintServer và FileServer) đều có chung field và hàm giống hệt nhau → dựng lớp cha chung Transaction rồi gom hết đồ chung lên trên.", 'talk', { x: 170, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Extract Interface: nhiều client chỉ xài chung MỘT PHẦN giao diện của class (ví dụ chỉ cần getRate và hasSpecialSkill của Employee) → tách phần đó thành interface Billable.", 'talk', { x: 480, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Extract Subclass: một lớp JobItem có vài tính năng chỉ dùng trong trường hợp đặc biệt (như getEmployee cho công việc thuê nhân công) → tách ra lớp con LaborItem để xử lý riêng.", 'talk', { x: 790, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["Thực tế đi làm thì IntelliJ IDEA hỗ trợ bấm phím tắt Refactor tự động hết (Extract Constant, Extract Field, Rename...). Nhưng đi thi trên giấy thì không có IntelliJ cứu mày đâu, học thuộc đi!", 'mock', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 95, 265, 210, C.g, 'Extract Superclass\n\nOrder & AccountTrans\ncó chung Change,\nTradeDate\n↓\nTạo cha Transaction', a(1), 15);
+    B(345, 95, 265, 210, C.b, 'Extract Interface\n\nClient chỉ cần\ngetRate(), hasSkill()\ncủa Employee\n↓\nTách «interface» Billable', a(2), 15);
+    B(650, 95, 265, 210, C.o, 'Extract Subclass\n\nJobItem có vài hàm\nchỉ dùng đôi lúc\n↓\nTách con LaborItem', a(3), 15);
+    B(40, 330, 875, 56, C.p, 'Công cụ IntelliJ IDEA:  Extract Constant · Extract Field · Extract Method · Rename (thi giấy thì tự làm!)', a(4), 16);
+  });
+
+  // Scene 14: Summary & Exam Survival Guide
+  sc('Tổng kết: Kiểm thử & Tái cấu trúc', [
+    ["Chốt sổ hai chuyên đề ăn điểm dễ như ăn kẹo! Bài 8.1 Kiểm thử: nhớ 4 cấp độ, phân hoạch EP (nhớ miền lỗi), cào biên BVA (min-, min, min+, nom, max-, max, max+) và tổ hợp 2-way Pairwise.", 'brag', { x: 250, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Chạy tự động thì nhớ giàn giáo Scaffolding (Harness, Driver, Stub/Mock, Oracle) cùng bộ JUnit: @Test, @BeforeAll/Each, @AfterAll/Each, assertEquals, assertThrows và assertTimeout.", 'talk', { x: 700, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bài 8.2 Refactoring: nguyên tắc vàng là sạch ruột nhưng KHÔNG ĐỔI hành vi ngoài! Thấy smell nào rút đúng chiêu đó: Extract/Inline, Pull Up/Push Down, Magic Number, Encapsulate, Polymorphism.", 'talk', { x: 480, y: 310 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Nhét hết đống này vào não rồi đi thi hốt trọn điểm A đi con gà! Thi xong nhớ gáy cho vang cả giảng đường, còn lúc nào code bốc mùi thì cứ gọi đại ca Claude ra dọn!", 'brag', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 95, 420, 118, C.g, '8.1 Kiểm thử (Testing)\n4 cấp độ · EP · BVA · 2-way Pairwise\nScaffolding: Harness, Driver, Stub, Oracle', a(0), 16);
+    B(490, 95, 420, 118, C.b, 'JUnit Automation\n@Test · @BeforeAll/Each · @AfterAll/Each\nassertEquals · assertThrows · assertTimeout', a(1), 15);
+    B(40, 236, 870, 74, C.o, '8.2 Refactoring (Không đổi hành vi ngoài!)\nDecompose · Extract/Inline · Pull Up/Push Down · Method Object · Encapsulate · Polymorphism', a(2), 16);
+    B(160, 336, 630, 52, C.p, 'Test xanh trước → Refactor sạch → Chạy lại Test vẫn xanh!', a(3), 18);
+  });
+
+  // Compute absolute timeline & cue target coordinates in World Space
+  const AUDIO_DURS = [9.77, 6.74, 9.55, 7.99, 9.7, 8.4, 9.22, 11.9, 9.1, 12.67, 8.95, 9.38, 11.38, 10.22, 10.58, 9.17, 8.9, 11.14, 9.62, 10.58, 9.65, 7.85, 8.59, 11.02, 8.62, 9.26, 8.23, 9.77, 8.64, 7.18, 10.27, 10.1, 9.46, 7.99, 9.7, 9.96, 9.22, 11.06, 7.1, 9.65, 8.21, 9.72, 10.78, 9.94, 9.72, 8.66, 9.72, 7.06, 8.35, 9.7, 9.38, 9.46, 9.67, 9.26, 10.94, 11.52, 8.83, 9.79, 10.61, 8.14, 9.34, 11.02, 7.92, 4.61, 8.54, 8.04, 8.3, 10.51, 13.73, 11.06, 11.88, 8.38, 1.87];
+  let tot = 0;
+  let globalCueIdx = 0;
+  S.forEach((s, si) => {
+    s.s = tot;
+    s.cs = [];
+    s.c.forEach((l, ci) => {
+      const aIdx = globalCueIdx++;
+      const aDur = AUDIO_DURS[aIdx];
+      const d = aDur ? Math.max(1.8, aDur + 0.16) : Math.max(3.2, l[0].length * 0.08 + 0.9);
+      const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
+      s.cs.push({
+        s: tot,
+        d,
+        audioFile: 'audio/kiem-thu/cue_' + String(aIdx).padStart(3, '0') + '.mp3',
+        mood: l[1] || 'talk',
+        localX: spec.x,
+        worldX: si * STAGE_W + spec.x,
+        targetY: spec.y,
+        stance: spec.st || 'ground',
+        move: spec.mv || 'naruto'
+      });
+      tot += d;
+    });
+    s.e = tot;
+  });
+
+  // =========================================================================
+  // 5. DETERMINISTIC CHOREOGRAPHY, PARKOUR & CARD GRAVITY ENGINE
+  // =========================================================================
+  function getChoreography(t) {
+    let si = 0;
+    for (let k = 0; k < S.length; k++) {
+      if (t >= S[k].s) si = k;
+    }
+    const sn = S[si];
+    let ci = 0;
+    for (let k = 0; k < sn.cs.length; k++) {
+      if (t >= sn.cs[k].s) ci = k;
+    }
+    const cc = sn.cs[ci];
+    const lt = Math.max(0, t - cc.s);
+
+    let prev = null;
+    if (ci > 0) {
+      const pc = sn.cs[ci - 1];
+      prev = { stage: si, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else if (si > 0) {
+      const ps = S[si - 1];
+      const pc = ps.cs[ps.cs.length - 1];
+      prev = { stage: si - 1, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else {
+      prev = { stage: 0, worldX: -50, localX: -50, targetY: GROUND_Y, stance: 'ground' };
+    }
+
+    const baseCamX = si * STAGE_W;
+    let camX = baseCamX;
+    let bugX = cc.worldX;
+    let bugY = cc.targetY;
+    let facing = cc.localX > W * 0.56 ? -1 : 1;
+    let pose = cc.mood;
+    let stance = cc.stance;
+    let squashX = 1, squashY = 1;
+    let spinRot = 0;
+    let landingU = -1;
+    let isMoving = false;
+    let grappleLine = null;
+    let doubleJumpRing = null;
+    let shakeY = 0;
+    let sfxEvent = '';
+    const impacts = [];
+
+    const isCrossStage = si > 0 && ci === 0;
+    const dxTotal = cc.worldX - prev.worldX;
+    const dyTotal = cc.targetY - prev.targetY;
+    const dist = Math.hypot(dxTotal, dyTotal);
+
+    const springSettle = dt => {
+      const osc = Math.exp(-dt * 7.2) * Math.cos(dt * 17) * 0.72;
+      return Math.max(0, 0.3 + osc);
+    };
+
+    const lockToCard = (st, strength) => {
+      if (st === 'hang') bugY += strength * 7.5;
+      else if (st === 'top' || st === 'sit') bugY += strength * 8.5;
+      else if (st === 'wallL') { bugX += strength * 5.5; bugY += strength * 2.2; }
+      else if (st === 'wallR') { bugX -= strength * 5.5; bugY += strength * 2.2; }
+    };
+
+    if (isCrossStage && lt < TRANS_DUR) {
+      isMoving = true;
+      const u = clamp(lt / TRANS_DUR);
+      camX = lerp((si - 1) * STAGE_W, baseCamX, easeInOutCubic(u));
+      facing = 1;
+
+      const divX = (si - 1) * STAGE_W + 1015;
+      if (u < 0.38) {
+        const su = u / 0.38;
+        bugX = lerp(prev.worldX, divX - 75, easeInOutCubic(su));
+        const arc = Math.sin(su * Math.PI) * (prev.targetY < GROUND_Y - 10 ? 32 : 8);
+        bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - arc;
+        pose = Math.abs(bugY - GROUND_Y) < 8 ? 'walk' : 'jump';
+        stance = Math.abs(bugY - GROUND_Y) < 8 ? 'ground' : 'air';
+        if (prev.stance !== 'ground' && lt < 0.45) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+      } else if (u < 0.80) {
+        const ju = (u - 0.38) / 0.42;
+        bugX = lerp(divX - 75, cc.worldX, easeInOutCubic(ju));
+        const peakY = Math.min(GROUND_Y - 120, cc.targetY - 60);
+        const linearY = lerp(GROUND_Y, cc.targetY, ju);
+        bugY = linearY - Math.sin(ju * Math.PI) * Math.max(46, linearY - peakY);
+        pose = 'jump';
+        stance = 'air';
+        squashX = 0.92;
+        squashY = 1.09;
+        sfxEvent = `pipe_${si}`;
+      } else {
+        const lu = (u - 0.80) / 0.20;
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        landingU = lu;
+        const sq = Math.sin(lu * Math.PI);
+        squashX = 1 + 0.14 * sq;
+        squashY = 1 - 0.12 * sq;
+        sfxEvent = `land_${si}_${ci}`;
+        if (cc.stance !== 'ground') {
+          const stStr = springSettle(lu * 0.32);
+          impacts.push({ stage: si, x: cc.localX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    } else {
+      const needMove = !isCrossStage && dist > 8;
+      const moveType = cc.move || 'naruto';
+      const moveDur = needMove
+        ? clamp(0.9 + dist / 460, 0.95, 1.55)
+        : 0;
+
+      if (needMove && lt < moveDur) {
+        isMoving = true;
+        const u = clamp(lt / moveDur);
+        facing = dxTotal >= 0 ? 1 : -1;
+
+        if (prev.stance !== 'ground' && lt < 0.4) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+
+        if (moveType === 'naruto' && Math.abs(dyTotal) < 16) {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          bugY = lerp(prev.targetY, cc.targetY, u);
+          pose = 'naruto';
+          stance = cc.stance;
+        } else if (moveType === 'slide' && cc.stance === 'ground') {
+          if (u < 0.42) {
+            const su = u / 0.42;
+            bugX = lerp(prev.worldX, lerp(prev.worldX, cc.worldX, 0.45), easeInOutCubic(su));
+            bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - Math.sin(su * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+          } else {
+            const su = (u - 0.42) / 0.58;
+            bugX = lerp(lerp(prev.worldX, cc.worldX, 0.45), cc.worldX, easeOutCubic(su));
+            bugY = GROUND_Y;
+            pose = 'slide';
+            stance = 'ground';
+            squashX = 1.14;
+            squashY = 0.84;
+          }
+        } else if (moveType === 'grapple') {
+          if (u < 0.24) {
+            const gu = u / 0.24;
+            bugX = prev.worldX;
+            bugY = prev.targetY;
+            pose = 'grapple';
+            stance = prev.stance;
+            grappleLine = {
+              x1: prev.worldX + facing * 12,
+              y1: prev.targetY - 18,
+              x2: lerp(prev.worldX + facing * 12, cc.worldX, easeOutCubic(gu)),
+              y2: lerp(prev.targetY - 18, cc.targetY - 8, easeOutCubic(gu))
+            };
+          } else {
+            const gu = (u - 0.24) / 0.76;
+            bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(gu));
+            bugY = lerp(prev.targetY, cc.targetY, easeInOutCubic(gu)) + Math.sin(gu * Math.PI) * 18;
+            pose = 'grapple';
+            stance = 'air';
+            if (gu < 0.92) {
+              grappleLine = {
+                x1: bugX + facing * 10,
+                y1: bugY - 18,
+                x2: cc.worldX,
+                y2: cc.targetY - 8
+              };
+            }
+          }
+        } else if (moveType === 'doublejump') {
+          const midX = lerp(prev.worldX, cc.worldX, 0.48);
+          const midY = Math.min(prev.targetY, cc.targetY) - 24;
+          if (u < 0.48) {
+            const ju = u / 0.48;
+            bugX = lerp(prev.worldX, midX, easeInOutCubic(ju));
+            bugY = lerp(prev.targetY, midY, ju) - Math.sin(ju * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+            sfxEvent = `jump_${si}_${ci}_1`;
+          } else {
+            const ju = (u - 0.48) / 0.52;
+            bugX = lerp(midX, cc.worldX, easeInOutCubic(ju));
+            bugY = lerp(midY, cc.targetY, ju) - Math.sin(ju * Math.PI) * 44;
+            pose = 'jump';
+            stance = 'air';
+            if (ju < 0.45) {
+              doubleJumpRing = { x: midX, y: midY + 4, u: ju / 0.45 };
+            }
+            sfxEvent = `jump_${si}_${ci}_2`;
+          }
+        } else if (moveType === 'flip') {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(54 + dist * 0.08, 54, 96);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          spinRot = facing * easeInOutCubic(u) * Math.PI * 2;
+          sfxEvent = `jump_${si}_${ci}`;
+        } else {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(44 + dist * 0.08, 44, 86);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          sfxEvent = `jump_${si}_${ci}`;
+        }
+      } else {
+        const postT = Math.max(0, lt - moveDur);
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        isMoving = false;
+
+        if (moveDur > 0 && !isCrossStage && postT < 0.28) {
+          landingU = postT / 0.28;
+          const sq = Math.sin(landingU * Math.PI);
+          squashX = 1 + 0.15 * sq;
+          squashY = 1 - 0.13 * sq;
+          sfxEvent = `land_${si}_${ci}`;
+        }
+
+        if (stance === 'wallL') {
+          facing = -1;
+        } else if (stance === 'wallR') {
+          facing = 1;
+        } else {
+          facing = cc.localX > W * 0.56 ? -1 : 1;
+          if (stance === 'ground' && cc.d > 4.6 && postT > 0.7 && postT < 2.6) {
+            const walkU = easeInOutCubic((postT - 0.7) / 1.9);
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34 * walkU, si * STAGE_W + 46, si * STAGE_W + W - 46);
+            facing = strollDir;
+            pose = 'walk';
+          } else if (stance === 'ground' && cc.d > 4.6 && postT >= 2.6) {
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34, si * STAGE_W + 46, si * STAGE_W + W - 46);
+          }
+        }
+
+        if (cc.mood === 'shock' && postT < 0.3) {
+          shakeY = Math.sin(postT * 55) * 3.5 * (1 - postT / 0.3);
+          if (postT > 0.04) sfxEvent = `shock_${si}_${ci}`;
+        }
+
+        if (cc.stance !== 'ground') {
+          const stStr = moveDur > 0 ? springSettle(postT) : 0.32;
+          const liveLocalX = bugX - si * STAGE_W;
+          impacts.push({ stage: si, x: liveLocalX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    }
+
+    return {
+      si,
+      sn,
+      ci,
+      cc,
+      camX,
+      bugX,
+      bugY,
+      facing,
+      pose,
+      stance,
+      squashX,
+      squashY,
+      spinRot,
+      landingU,
+      isMoving,
+      grappleLine,
+      doubleJumpRing,
+      shakeY,
+      sfxEvent,
+      impacts
+    };
+  }
+
+  // =========================================================================
+  // 6. CLAUDE EDITORIAL PRESENTATION CANVAS & SLIDE DIVIDERS
+  // =========================================================================
+  function drawChapterDivider(dx) {
+    if (dx < -90 || dx > W + 90) return;
+    x.save();
+    x.strokeStyle = 'rgba(217, 119, 87, 0.25)';
+    x.lineWidth = 1.5;
+    x.setLineDash([5, 6]);
+    x.beginPath();
+    x.moveTo(dx, 64);
+    x.lineTo(dx, GROUND_Y - 56);
+    x.stroke();
+    x.setLineDash([]);
+
+    const pw = 38, ph = 52;
+    const py = GROUND_Y - ph;
+    x.fillStyle = '#F4EDE4';
+    x.strokeStyle = '#DFD5C7';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.roundRect(dx - pw / 2, py, pw, ph, [4, 4, 0, 0]);
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
+
+  function drawWorldBG(camX, si) {
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FAF9F5');
+    g.addColorStop(0.72, '#F6F3EC');
+    g.addColorStop(1, '#EFECE4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    const aura = x.createRadialGradient(W * 0.84, 90, 10, W * 0.84, 90, 340);
+    aura.addColorStop(0, 'rgba(217, 119, 87, 0.08)');
+    aura.addColorStop(1, 'rgba(217, 119, 87, 0)');
+    x.fillStyle = aura;
+    x.fillRect(0, 0, W, GROUND_Y);
+
+    const step = 32;
+    const dotOffX = ((camX * 0.4) % step + step) % step;
+    x.fillStyle = 'rgba(130, 122, 110, 0.14)';
+    for (let gx = -dotOffX; gx < W + step; gx += step) {
+      for (let gy = 68; gy < GROUND_Y - 12; gy += step) {
+        x.beginPath();
+        x.arc(gx, gy, 1.15, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    for (let k = Math.max(0, si - 1); k <= Math.min(S.length - 1, si + 1); k++) {
+      if (k < S.length - 1) {
+        const divX = k * STAGE_W + 1015 - camX;
+        drawChapterDivider(divX);
+      }
+    }
+
+    const endX = (S.length - 1) * STAGE_W + 900 - camX;
+    if (endX > -60 && endX < W + 60) {
+      x.save();
+      x.strokeStyle = '#DFD6C9';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(endX, 170);
+      x.lineTo(endX, GROUND_Y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(endX - 6, 158, 12, 12);
+      x.restore();
+    }
+
+    x.fillStyle = '#D9D2C5';
+    x.fillRect(0, GROUND_Y, W, 1.8);
+
+    const tickOff = ((camX % 60) + 60) % 60;
+    x.fillStyle = 'rgba(130, 122, 110, 0.32)';
+    for (let tx = -tickOff; tx < W + 60; tx += 60) {
+      x.fillRect(tx, GROUND_Y + 2, 1.5, 6);
+    }
+  }
+
+  // =========================================================================
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — MULTI-STANCE, EXPRESSIONS & ACTIONS
+  // =========================================================================
+  function drawBug(ch, t) {
+    const sx = ch.bugX - ch.camX;
+    const sy = ch.bugY;
+    const pose = ch.pose;
+    const stance = ch.stance;
+    const u = 3.9;
+
+    const activePull = FRAME_ACTIONS.find(a => a.type === 'pull') || null;
+    const activeDraw = !activePull ? (FRAME_ACTIONS.find(a => a.type === 'draw') || null) : null;
+    const dir = activePull
+      ? (activePull.x >= sx ? 1 : -1)
+      : activeDraw
+      ? (activeDraw.x >= sx ? 1 : -1)
+      : ch.facing;
+
+    if (ch.grappleLine) {
+      const gx1 = ch.grappleLine.x1 - ch.camX;
+      const gy1 = ch.grappleLine.y1;
+      const gx2 = ch.grappleLine.x2 - ch.camX;
+      const gy2 = ch.grappleLine.y2;
+      x.save();
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(gx1, gy1);
+      x.lineTo(gx2, gy2);
+      x.stroke();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2.2;
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(gx2 - 4, gy2 - 4, 8, 8);
+      x.restore();
+    }
+
+    if (ch.doubleJumpRing) {
+      const rx = ch.doubleJumpRing.x - ch.camX;
+      const ry = ch.doubleJumpRing.y;
+      const ru = ch.doubleJumpRing.u;
+      x.save();
+      x.strokeStyle = `rgba(217, 119, 87, ${(0.55 * (1 - ru)).toFixed(2)})`;
+      x.lineWidth = 2.5 * (1 - ru * 0.5);
+      x.beginPath();
+      x.ellipse(rx, ry, 10 + ru * 24, 3 + ru * 7, 0, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+
+    if (activePull && activePull.u < 0.72) {
+      const pu = activePull.u / 0.72;
+      const px = sx + dir * 6;
+      const py = sy - 16;
+      x.save();
+      x.globalAlpha = (1 - pu) * 0.7;
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(px, py, 6 + pu * 12, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    } else if (activeDraw) {
+      const shX = sx + dir * 18;
+      const shY = sy - 18;
+      x.save();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 6.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(shX, shY);
+      x.lineTo(activeDraw.x, activeDraw.y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.strokeStyle = '#1B1A18';
+      x.lineWidth = 1.4;
+      x.strokeRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.restore();
+    }
+
+    if (stance === 'ground' || stance === 'top' || stance === 'sit' || stance === 'air') {
+      const shadowY = stance === 'air' ? Math.max(sy, ch.cc.targetY) : sy;
+      const airGap = Math.max(0, shadowY - sy);
+      const shScale = clamp(1 - airGap / 200, 0.25, 1);
+      x.fillStyle = `rgba(31, 30, 29, ${(0.16 * shScale).toFixed(2)})`;
+      x.beginPath();
+      x.ellipse(sx, shadowY + 1, 20 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (ch.landingU >= 0 && ch.landingU <= 1) {
+      const lu = ch.landingU;
+      x.fillStyle = `rgba(217, 119, 87, ${(0.28 * (1 - lu)).toFixed(2)})`;
+      x.beginPath();
+      x.arc(sx - 12 - lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.arc(sx + 12 + lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (pose === 'naruto' || pose === 'slide') {
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 2;
+      x.lineCap = 'round';
+      for (let s = 0; s < 3; s++) {
+        const su = ((t * 9 + s * 0.33) % 1);
+        const lx = sx - dir * (22 + su * 36);
+        const ly = sy - (pose === 'slide' ? 6 : 10) - s * 8;
+        x.globalAlpha = 0.7 * (1 - su);
+        x.beginPath();
+        x.moveTo(lx, ly);
+        x.lineTo(lx - dir * 18, ly);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      for (let d = 0; d < 3; d++) {
+        const du = ((t * 7 + d * 0.33) % 1);
+        const dx = sx - dir * (14 + du * 26);
+        const dy = sy - 2 - du * 8;
+        x.fillStyle = `rgba(180, 165, 148, ${(0.35 * (1 - du)).toFixed(2)})`;
+        x.beginPath();
+        x.arc(dx, dy, 3 + du * 3.5, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    let anchorOffX = 0, anchorOffY = 0;
+    if (stance === 'hang') {
+      anchorOffY = 9.0 * u;
+    } else if (stance === 'sit') {
+      anchorOffY = 2.4 * u;
+    } else if (stance === 'wallR') {
+      anchorOffX = 6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (stance === 'wallL') {
+      anchorOffX = -6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (pose === 'slide') {
+      anchorOffY = 1.0 * u;
+    }
+
+    x.save();
+    if (ch.spinRot !== 0) {
+      x.translate(sx + anchorOffX, sy + anchorOffY - 4.5 * u);
+      x.rotate(ch.spinRot);
+      x.translate(0, 4.5 * u);
+    } else {
+      x.translate(sx + anchorOffX, sy + anchorOffY);
+    }
+    const lean =
+      activePull ? dir * 0.1 :
+      pose === 'brag' ? -dir * 0.08 :
+      pose === 'naruto' ? dir * 0.18 :
+      pose === 'walk' ? dir * 0.05 :
+      pose === 'slide' ? -dir * 0.34 :
+      pose === 'grapple' ? dir * 0.15 :
+      pose === 'jump' ? dir * 0.08 : 0;
+    x.rotate(lean);
+    x.scale(dir * ch.squashX, ch.squashY);
+
+    const BODY_W = 10.0 * u;
+    const BODY_H = 5.8 * u;
+    const BODY_X = -5.0 * u;
+    const BODY_Y = -8.4 * u;
+    const LEG_W = 1.25 * u;
+    const LEG_XS = [-3.95 * u, -1.95 * u, 0.7 * u, 2.7 * u];
+
+    let legH = [2.6 * u, 2.6 * u, 2.6 * u, 2.6 * u];
+    if (pose === 'naruto') {
+      const s1 = Math.sin(t * 22);
+      legH = [(2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u, (2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u];
+    } else if (pose === 'walk') {
+      const s1 = Math.sin(t * 14);
+      legH = [(2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u, (2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u];
+    } else if (pose === 'jump' || pose === 'grapple') {
+      legH = [2.0 * u, 1.8 * u, 2.0 * u, 1.8 * u];
+    } else if (pose === 'slide') {
+      legH = [1.5 * u, 1.9 * u, 2.6 * u, 2.8 * u];
+    } else if (stance === 'hang') {
+      legH = [2.4 * u, 2.3 * u, 2.4 * u, 2.3 * u];
+    } else if (stance === 'sit') {
+      legH = [1.9 * u, 1.9 * u, 2.4 * u, 2.4 * u];
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      legH = [2.4 * u, 1.9 * u, 1.7 * u, 1.5 * u];
+    }
+
+    let armLY = BODY_Y + 2.0 * u;
+    let armRY = BODY_Y + 2.0 * u;
+    let armLAng = 0, armRAng = 0;
+    if (activePull) {
+      armLY = BODY_Y + 1.5 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.35;
+    } else if (activeDraw) {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 1.4 * u;
+    } else if (stance === 'hang' || pose === 'grapple') {
+      armLY = BODY_Y + 0.4 * u;
+      armRY = BODY_Y + 0.4 * u;
+      armLAng = 0.85;
+      armRAng = -0.85;
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 2.0 * u;
+    } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
+      armLY = BODY_Y + 0.8 * u;
+      armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'brag') {
+      armLY = BODY_Y + 2.6 * u;
+      armRY = BODY_Y + 0.6 * u;
+      armLAng = -0.35;
+      armRAng = -0.75;
+    } else if (pose === 'mock') {
+      armLY = BODY_Y + 2.3 * u;
+      armRY = BODY_Y + 1.3 * u;
+      armRAng = -0.25;
+    } else if (pose === 'disdain') {
+      armLY = BODY_Y + 2.7 * u;
+      armRY = BODY_Y + 2.7 * u;
+      armLAng = -0.12;
+      armRAng = 0.12;
+    } else if (pose === 'cold') {
+      armLY = BODY_Y + 2.9 * u;
+      armRY = BODY_Y + 2.9 * u;
+    } else if (pose === 'walk') {
+      armLY = BODY_Y + 2.1 * u;
+      armRY = BODY_Y + 2.1 * u;
+      armLAng = Math.sin(t * 10) * 0.16;
+      armRAng = -Math.sin(t * 10) * 0.16;
+    } else if (pose === 'naruto') {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 2.4 * u;
+      armLAng = 0.28;
+      armRAng = 0.22;
+    } else if (pose === 'sad') {
+      armLY = BODY_Y + 3.0 * u;
+      armRY = BODY_Y + 3.0 * u;
+    }
+
+    const CLAUDE_BODY = '#D97757';
+    const CLAUDE_LIMB = '#D47151';
+
+    x.fillStyle = CLAUDE_LIMB;
+    for (let k = 0; k < 4; k++) {
+      x.fillRect(LEG_XS[k], BODY_Y + BODY_H - 0.5, LEG_W, legH[k] + 0.5);
+    }
+
+    const drawArm = (ax, ay, ang, side) => {
+      x.save();
+      x.translate(ax, ay);
+      x.rotate(ang);
+      x.fillStyle = CLAUDE_BODY;
+      x.fillRect(side < 0 ? -1.9 * u : 0, 0, 1.9 * u, 1.8 * u);
+      x.restore();
+    };
+    drawArm(BODY_X + 0.1, armLY, armLAng, -1);
+    drawArm(BODY_X + BODY_W - 0.1, armRY, armRAng, 1);
+
+    x.fillStyle = CLAUDE_BODY;
+    x.fillRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+    x.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
+
+    if (pose === 'cold') {
+      x.fillStyle = 'rgba(24, 23, 22, 0.24)';
+      x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4 * u);
+    }
+
+    if (pose === 'brag') {
+      const cy = BODY_Y - 2.4 * u;
+      x.fillStyle = '#E9C46A';
+      x.strokeStyle = '#181716';
+      x.lineWidth = 1.4;
+      x.beginPath();
+      x.moveTo(-2.1 * u, cy + 1.7 * u);
+      x.lineTo(-2.1 * u, cy + 0.2 * u);
+      x.lineTo(-1.0 * u, cy + 0.9 * u);
+      x.lineTo(0, cy - 0.2 * u);
+      x.lineTo(1.0 * u, cy + 0.9 * u);
+      x.lineTo(2.1 * u, cy + 0.2 * u);
+      x.lineTo(2.1 * u, cy + 1.7 * u);
+      x.closePath();
+      x.fill();
+      x.stroke();
+    }
+
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'think' || pose === 'mock' || pose === 'brag' || stance === 'wallR' || stance === 'wallL')
+      ? 0.45 * u
+      : 0.2 * u;
+    const eyeY = BODY_Y + 1.35 * u;
+    const eyeS = 1.15 * u;
+    const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
+    const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
+
+    if (pose === 'smug') {
+      x.fillStyle = '#181716';
+      x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
+      x.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'brag') {
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.2;
+      x.lineCap = 'square';
+      eyeXs.forEach((ex, idx) => {
+        x.beginPath();
+        x.moveTo(ex - 0.15 * u, eyeY + eyeS * 0.65);
+        x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.08);
+        x.lineTo(ex + eyeS * 1.15, eyeY + eyeS * 0.65);
+        x.stroke();
+        x.fillStyle = '#181716';
+        x.fillRect(ex, eyeY - 0.55 * u + (idx === 0 ? 0.15 * u : 0), eyeS * 1.05, 0.28 * u);
+      });
+    } else if (pose === 'disdain') {
+      eyeXs.forEach(ex => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.45 * u, eyeS + 0.3 * u, 0.72 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
+        x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
+      });
+    } else if (pose === 'mock') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.1;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(ex0, eyeY + 0.2 * u);
+      x.lineTo(ex0 + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(ex0, eyeY + 0.95 * u);
+      x.stroke();
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 - 0.15 * u, eyeY - 0.55 * u, eyeS + 0.3 * u, 0.26 * u);
+      x.fillRect(ex1 + 0.15 * u, eyeY + 0.15 * u, eyeS * 0.95, eyeS * 0.9);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      eyeXs.forEach(ex => {
+        x.fillRect(ex - 0.2 * u, eyeY + 0.45 * u, eyeS + 0.4 * u, 0.42 * u);
+      });
+    } else {
+      eyeXs.forEach(ex => {
+        if (pose === 'cheer' || pose === 'laugh') {
+          x.strokeStyle = '#181716';
+          x.lineWidth = 2.2;
+          x.lineCap = 'square';
+          x.beginPath();
+          x.moveTo(ex, eyeY + eyeS * 0.75);
+          x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.15);
+          x.lineTo(ex + eyeS, eyeY + eyeS * 0.75);
+          x.stroke();
+        } else if (pose === 'shock') {
+          x.fillStyle = '#FFFFFF';
+          x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
+        } else if (pose === 'think') {
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.25 * u, eyeY - 0.15 * u, eyeS, eyeS * 0.85);
+        } else if (blink) {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
+        } else {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY, eyeS, eyeS);
+        }
+      });
+    }
+
+    if (pose === 'sad') {
+      x.fillStyle = '#6FA8DC';
+      x.fillRect(BODY_X + BODY_W - 1.0 * u, BODY_Y + 0.9 * u + ((t * 14) % 8), 0.55 * u, 0.85 * u);
+    }
+
+    const mouthY = BODY_Y + 3.7 * u;
+    const mouthX = eyeShiftX;
+    if (pose === 'talk') {
+      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'brag') {
+      const openH = (0.68 + Math.abs(Math.sin(t * 12)) * 0.36) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.15 * u, mouthY - 0.15 * u, 2.3 * u, openH);
+      x.fillStyle = '#FAF9F5';
+      x.fillRect(mouthX - 0.95 * u, mouthY - 0.05 * u, 1.9 * u, 0.32 * u);
+    } else if (pose === 'mock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+    } else if (pose === 'disdain') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
+    } else if (pose === 'laugh' || pose === 'cheer') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.85 * u, mouthY, 1.7 * u, 0.72 * u);
+    } else if (pose === 'shock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY, 0.9 * u, 0.9 * u);
+    } else if (pose === 'sad') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.35 * u, 1.5 * u, 0.3 * u);
+    }
+
+    x.restore();
+
+    if (
+      !ch.isMoving &&
+      (pose === 'sad' || pose === 'shock' || pose === 'think' || pose === 'laugh' ||
+       pose === 'brag' || pose === 'disdain' || pose === 'mock' || pose === 'cold')
+    ) {
+      const bubTxt =
+        pose === 'shock' ? '!' :
+        pose === 'think' ? '?' :
+        pose === 'laugh' ? 'ha!' :
+        pose === 'brag' ? 'EZ' :
+        pose === 'mock' ? 'hề' :
+        pose === 'disdain' ? 'pff' :
+        pose === 'cold' ? '—' : '...';
+      const bubCol =
+        pose === 'shock' ? C.r :
+        pose === 'think' ? C.b :
+        pose === 'laugh' ? C.o :
+        pose === 'brag' ? C.y :
+        pose === 'mock' ? C.o :
+        pose === 'cold' ? C.b : C.n;
+      const bx = sx + anchorOffX + dir * 26;
+      const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
+      x.save();
+      x.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      x.shadowBlur = 8;
+      x.shadowOffsetY = 2;
+      x.fillStyle = '#FFFFFF';
+      x.strokeStyle = bubCol;
+      x.lineWidth = 1.6;
+      x.beginPath();
+      x.roundRect(bx - 13, by - 11, 26, 22, 4);
+      x.fill();
+      x.stroke();
+      x.shadowColor = 'transparent';
+      T(bubTxt, bx, by + 0.5, bubTxt.length > 1 ? 11.5 : 15, bubCol, 'center');
+      x.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. BORDERLESS EDITORIAL SLIDE TITLE & FLOATING OVERLAY SUBTITLE
+  // =========================================================================
+  function drawHUD(sn) {
+    x.save();
+    x.font = `700 22px ${SERIF}`;
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(sn.t, 40, 28);
+    x.restore();
+  }
+
+  function drawSubtitle(s) {
+    x.save();
+    x.font = `500 16.5px ${FN}`;
+    const maxW = 820;
+    const L = [];
+    let cur = '';
+    s.split(' ').forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (x.measureText(next).width > maxW && cur) {
+        L.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    });
+    if (cur) L.push(cur);
+
+    const lineH = 22.5;
+    const padY = 9;
+    const h = L.length * lineH + padY * 2;
+    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const X = W / 2 - w / 2;
+    const Y = H - h - 16;
+
+    x.fillStyle = '#D5CEC1';
+    x.beginPath();
+    x.roundRect(X + 3, Y + 3.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#FFFEFA';
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 5);
+    x.fill();
+
+    x.strokeStyle = '#1B1A18';
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    L.forEach((l, k) => {
+      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 9. MAIN SCENE & WORLD RENDER PIPELINE
+  // =========================================================================
+  function renderScene(sceneObj, offsetX, currentT) {
+    CURRENT_RENDER_STAGE = sceneObj.idx;
+    let i = -1;
+    sceneObj.cs.forEach((c, k) => {
+      if (currentT >= c.s) i = k;
+    });
+    const cc = sceneObj.cs[Math.max(0, i)];
+    const lt = i < 0 ? 0 : Math.max(0, currentT - cc.s);
+
+    const a = (k, f = 0.95) => (i < k ? 0 : i > k ? 1 : clamp(lt / f));
+    const p = k => (i < k ? 0 : i > k ? 1 : clamp(lt / cc.d));
+
+    x.save();
+    x.translate(offsetX, STAGE_Y_OFF);
+    sceneObj.d(a, p, Math.max(0, i), currentT);
+    x.restore();
+  }
+
+  function draw(t) {
+    const ch = getChoreography(t);
+    FRAME_IMPACTS = ch.impacts;
+    FRAME_ACTIONS = [];
+    CURRENT_CLAUDE = { sx: ch.bugX - ch.camX, sy: ch.bugY, stage: ch.si };
+
+    if (pl && ch.sfxEvent && ch.sfxEvent !== lastTriggerKey) {
+      lastTriggerKey = ch.sfxEvent;
+      const type = ch.sfxEvent.split('_')[0];
+      playSfx(type);
+    }
+    syncVoiceover(t, ch);
+
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save();
+    x.translate(0, ch.shakeY);
+
+    drawWorldBG(ch.camX, ch.si);
+
+    for (let k = Math.max(0, ch.si - 1); k <= Math.min(S.length - 1, ch.si + 1); k++) {
+      const stageOffsetX = k * STAGE_W - ch.camX;
+      if (stageOffsetX > -W - 80 && stageOffsetX < W + 80) {
+        renderScene(S[k], stageOffsetX, t);
+      }
+    }
+
+    drawBug(ch, t);
+
+    x.restore();
+
+    drawHUD(ch.sn);
+    drawSubtitle(ch.sn.c[ch.ci][0]);
+  }
+
+  // =========================================================================
+  // 10. CLEAN PLAYER CONTROLS
+  // =========================================================================
+  let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const voAudio = new Audio();
+  voAudio.preload = 'auto';
+  let lastVoKey = '';
+
+  function syncVoiceover(curT, ch) {
+    if (!pl) {
+      if (!voAudio.paused) voAudio.pause();
+      return;
+    }
+    const key = ch.si + '_' + ch.ci;
+    const cc = ch.sn.cs[ch.ci];
+    if (!cc || !cc.audioFile) return;
+    if (key !== lastVoKey) {
+      lastVoKey = key;
+      const offset = Math.max(0, curT - cc.s);
+      if (offset < cc.d - 0.15) {
+        voAudio.src = cc.audioFile;
+        voAudio.currentTime = offset;
+        voAudio.play().catch(() => {});
+      }
+    }
+  }
+  const P = document.getElementById('p');
+  const Z = document.getElementById('z');
+  const F = document.getElementById('f');
+  const R2 = document.getElementById('r');
+  const TM = document.getElementById('tm');
+  const bar = document.getElementById('b');
+
+  const ic = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+  };
+
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function ui() {
+    const k = pl + '|' + !!document.fullscreenElement;
+    if (k !== ps) {
+      ps = k;
+      P.innerHTML = pl ? ic.pause : ic.play;
+      Z.innerHTML = document.fullscreenElement ? ic.min : ic.max;
+    }
+    TM.textContent = fmt(t) + ' / ' + fmt(tot);
+    F.style.width = (t / tot * 100) + '%';
+  }
+
+  P.onclick = () => {
+    ensureAudio();
+    if (!pl && t >= tot - 0.05) t = 0;
+    pl = !pl;
+    if (!pl) {
+      voAudio.pause();
+    } else {
+      lastVoKey = '';
+    }
+    last = performance.now();
+  };
+
+  function sk(e) {
+    const r = R2.getBoundingClientRect();
+    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
+    lastTriggerKey = '';
+    lastVoKey = '';
+    if (!voAudio.paused) voAudio.pause();
+  }
+
+  R2.onpointerdown = e => {
+    sk(e);
+    R2.setPointerCapture(e.pointerId);
+    R2.onpointermove = sk;
+  };
+  R2.onpointerup = () => { R2.onpointermove = null; };
+
+  Z.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+  };
+
+  ['pointermove', 'pointerdown', 'keydown'].forEach(ev =>
+    addEventListener(ev, () => { mv = performance.now(); })
+  );
+
+  function loop(n) {
+    if (!last) last = n;
+    if (pl) {
+      t += (n - last) / 1000;
+      if (t >= tot) {
+        t = tot - 0.01;
+        pl = false;
+      }
+    }
+    last = n;
+    const hd = pl && n - mv > 2200;
+    bar.classList.toggle('h', hd);
+    document.body.classList.toggle('h', hd);
+    draw(t);
+    ui();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

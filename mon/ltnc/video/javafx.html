@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>JavaFX, MVC, Serialization &amp; JDBC – Claude Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #1B1A18;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2A2825 0%, #161513 100%);
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: block;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    #b {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: rgba(31, 30, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: #FAF9F5;
+      font: 500 13px "JetBrains Mono", monospace;
+      transition: opacity .3s;
+      z-index: 30;
+    }
+    #b.h { opacity: 0; pointer-events: none; }
+    body.h { cursor: none; }
+    button {
+      background: none;
+      border: 0;
+      color: #FAF9F5;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+    button svg { width: 20px; height: 20px; }
+    #r {
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: #46433E;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #f {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #D97757;
+      width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="v" width="1920" height="1080"></canvas>
+  </div>
+  <div id="b"><button id="p"></button><span id="tm"></span><div id="r"><i id="f"></i></div><button id="z"></button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('v');
+  const x = cv.getContext('2d');
+
+  // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
+  const W = 960, H = 540;
+  const GROUND_Y = 456;
+  const STAGE_Y_OFF = 2;
+  const STAGE_W = 1140;
+  const TRANS_DUR = 1.85;
+
+  // Shared deterministic per-frame card gravity, Claude position & active pull/draw actions
+  let CURRENT_RENDER_STAGE = 0;
+  let FRAME_IMPACTS = [];
+  let FRAME_ACTIONS = [];
+  let CURRENT_CLAUDE = { sx: 180, sy: GROUND_Y, stage: 0 };
+
+  // Claude / Anthropic Editorial Color Tokens
+  const C = {
+    g: '#2E6F52', // Solid Forest Sage
+    y: '#B87A14', // Solid Warm Ochre
+    r: '#BF433C', // Solid Editorial Crimson
+    b: '#2E5E8A', // Solid Deep Slate Blue
+    o: '#D97757', // Signature Claude Terracotta
+    v: '#654D91', // Solid Editorial Plum
+    p: '#232220', // Solid Deep Warm Charcoal
+    n: '#6A6359', // Solid Warm Stone
+    w: '#2B2926', // Crisp Ink for arrows
+    d: '#1B1A18'  // Deep Espresso Ink
+  };
+
+  // 100% Solid Opaque Editorial Card Themes
+  const CARD_THEMES = {
+    [C.g]: { bg: '#FFFEFA', border: '#2E6F52', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.b]: { bg: '#FFFEFA', border: '#2E5E8A', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.y]: { bg: '#FFFDF7', border: '#B87A14', shadow: '#D8D1C2', text: '#1B1A18' },
+    [C.r]: { bg: '#FFFEFA', border: '#BF433C', shadow: '#D5CDC4', text: '#1B1A18' },
+    [C.o]: { bg: '#FFFEFA', border: '#D97757', shadow: '#D8CFC4', text: '#1B1A18' },
+    [C.v]: { bg: '#FFFEFA', border: '#654D91', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.p]: { bg: '#232220', border: '#141312', shadow: '#C8C1B4', text: '#FAF9F5' },
+    [C.n]: { bg: '#F5F2EB', border: '#6A6359', shadow: '#D3CCC0', text: '#1B1A18' }
+  };
+
+  const FN = '"Be Vietnam Pro",system-ui,sans-serif';
+  const SERIF = '"Lora",Georgia,serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  // =========================================================================
+  // 1. SOFT EDITORIAL AUDIO ENGINE (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let lastTriggerKey = '';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playSfx(type) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'pipe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === 'shock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2. CARD GRAVITY PHYSICS
+  // =========================================================================
+  function getCardImpact(X, Y, w, h) {
+    let dx = 0, dy = 0, rot = 0;
+    for (let k = 0; k < FRAME_IMPACTS.length; k++) {
+      const imp = FRAME_IMPACTS[k];
+      if (imp.stage !== CURRENT_RENDER_STAGE) continue;
+      const iy = imp.y - STAGE_Y_OFF;
+      const s = imp.strength;
+      if (imp.stance === 'top' || imp.stance === 'sit') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - Y) <= 20) {
+          dy += s * 8.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.045;
+        }
+      } else if (imp.stance === 'hang') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - (Y + h)) <= 20) {
+          dy += s * 7.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.04;
+        }
+      } else if (imp.stance === 'wallL') {
+        if (Math.abs(imp.x - X) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx += s * 5.5;
+          dy += s * 2.2;
+          rot += s * 0.03;
+        }
+      } else if (imp.stance === 'wallR') {
+        if (Math.abs(imp.x - (X + w)) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx -= s * 5.5;
+          dy += s * 2.2;
+          rot -= s * 0.03;
+        }
+      }
+    }
+    return { dx, dy, rot };
+  }
+
+  // =========================================================================
+  // 3. CLAUDE EDITORIAL DRAWING PRIMITIVES & VISUAL HELPERS
+  // =========================================================================
+  function T(s, X, Y, z = 20, col = C.d, al = 'center') {
+    const size = Math.round(z * 0.92);
+    x.font = `700 ${size}px ${FN}`;
+    x.textAlign = al;
+    x.textBaseline = 'middle';
+    x.fillStyle = col;
+    const L = String(s).split('\n');
+    L.forEach((l, i) => {
+      const yy = Y + (i - (L.length - 1) / 2) * size * 1.3;
+      x.fillText(l, X, yy);
+    });
+  }
+
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+    if (a <= 0) return;
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: '#2B2926', shadow: '#D3CFC4', text: C.d };
+    const textCol = tc || theme.text;
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.16 + 0.84 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    x.lineWidth = 1.8;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center');
+    x.restore();
+  }
+
+  function A(x1, y1, x2, y2, a = 1, col = C.w, dash = 0, hol = 0) {
+    if (a <= 0) return;
+    const rawA = clamp(a);
+    const prog = easeInOutCubic(rawA);
+    x.save();
+    x.strokeStyle = col;
+    x.fillStyle = col;
+    x.lineWidth = 2.4;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    const X = x1 + (x2 - x1) * prog;
+    const Y = y1 + (y2 - y1) * prog;
+    const g = Math.atan2(y2 - y1, x2 - x1);
+
+    x.setLineDash(dash ? [7, 6] : []);
+    x.beginPath();
+    x.moveTo(x1, y1);
+    x.lineTo(X, Y);
+    x.stroke();
+    x.setLineDash([]);
+
+    const headLen = 12;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.lineTo(X - headLen * Math.cos(g - 0.44), Y - headLen * Math.sin(g - 0.44));
+    x.lineTo(X - headLen * Math.cos(g + 0.44), Y - headLen * Math.sin(g + 0.44));
+    x.closePath();
+    if (hol) {
+      x.fillStyle = '#FAF9F5';
+      x.fill();
+    } else {
+      x.fill();
+    }
+    x.stroke();
+
+    if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+      FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
+    }
+    x.restore();
+  }
+
+  const KW = new Set(
+    'class public private static final transient synchronized new return if else for while try catch throws void int long byte String boolean true false null extends implements CREATE TABLE INSERT INTO VALUES SELECT FROM WHERE UPDATE SET PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE BLOB TEXT INTEGER'.split(' ')
+  );
+
+  function K(X, Y, w, L, a = 1, col = C.o, z = 13.5, label = 'Java') {
+    if (a <= 0) return;
+    const aa = clamp(a);
+    const h = L.length * z * 1.48 + 30;
+    const imp = getCardImpact(X, Y, w, h);
+
+    const entU = clamp(aa / 0.36);
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (entU < 0.99) {
+      const easeMove = easeInOutCubic(entU);
+      scale = 0.18 + 0.82 * easeOutCubic(entU);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(entU * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: entU });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = '#C8C1B4';
+    x.beginPath();
+    x.roundRect(4, 4.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#232220';
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.fill();
+
+    x.save();
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.clip();
+    x.fillStyle = '#2F2D2A';
+    x.fillRect(0, 0, w, 23);
+    x.fillStyle = '#403D39';
+    x.fillRect(0, 23, w, 1.5);
+    x.restore();
+
+    x.fillStyle = col;
+    x.fillRect(10, 8, 7, 7);
+    x.font = `600 10px ${MONO}`;
+    x.fillStyle = '#B8B1A6';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(label, 22, 11.5);
+
+    x.strokeStyle = '#141312';
+    x.lineWidth = 1.8;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.stroke();
+
+    x.font = `400 ${z}px ${MONO}`;
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    const visCount = Math.ceil(L.length * aa);
+    L.slice(0, visCount).forEach((l, i) => {
+      const yy = 36 + i * z * 1.48;
+      if (l.trim().startsWith('//') || l.trim().startsWith('<!--')) {
+        x.fillStyle = '#8C867B';
+        x.fillText(l, 13, yy);
+        return;
+      }
+      let cx = 13;
+      l.split(/(@\w+|<\/?[\w-]+>?|\w+)/).forEach(tk => {
+        if (!tk) return;
+        x.fillStyle = tk.startsWith('@')
+          ? '#E9C46A'
+          : tk.startsWith('<')
+          ? '#E88D6E'
+          : KW.has(tk)
+          ? '#E88D6E'
+          : /^[A-Z]/.test(tk)
+          ? '#7FC8F8'
+          : /^\d/.test(tk)
+          ? '#E9C46A'
+          : '#F2EFE9';
+        x.fillText(tk, cx, yy);
+        cx += x.measureText(tk).width;
+      });
+    });
+    x.restore();
+  }
+
+  // Animated data packet
+  function drawPacket(x1, y1, x2, y2, u, col, txt) {
+    const px = lerp(x1, x2, clamp(u));
+    const py = lerp(y1, y2, clamp(u));
+    x.save();
+    const w = Math.max(46, txt.length * 7.6 + 14);
+    x.fillStyle = col;
+    x.beginPath();
+    x.roundRect(px - w / 2, py - 10, w, 20, 4);
+    x.fill();
+    x.strokeStyle = C.d;
+    x.lineWidth = 1.4;
+    x.stroke();
+    T(txt, px, py + 0.5, 11, '#FFFEFA');
+    x.restore();
+  }
+
+  // Visual Cylinder Database Icon
+  function drawDB(cx, cy, w, h, col, label) {
+    x.save();
+    const rx = w / 2, ry = 10;
+    x.fillStyle = '#FFFEFA';
+    x.strokeStyle = col;
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(cx - rx, cy - h / 2 + ry);
+    x.lineTo(cx - rx, cy + h / 2 - ry);
+    x.ellipse(cx, cy + h / 2 - ry, rx, ry, 0, Math.PI, 0, true);
+    x.lineTo(cx + rx, cy - h / 2 + ry);
+    x.closePath();
+    x.fill();
+    x.stroke();
+    x.fillStyle = col;
+    x.beginPath();
+    x.ellipse(cx, cy - h / 2 + ry, rx, ry, 0, 0, Math.PI * 2);
+    x.fill();
+    x.stroke();
+    if (label) T(label, cx, cy + 8, 13, col);
+    x.restore();
+  }
+
+  // =========================================================================
+  // 4. 15 SCENES: JAVAFX · MVC · SERIALIZATION · SQLITE & JDBC (56 PAGES)
+  // =========================================================================
+  const S = [];
+  function sc(t, c, d) {
+    S.push({ idx: S.length, t, c, d });
+  }
+
+  // Scene 0: MVC – Chia để trị đống rác 9999 dòng
+  sc('1. MVC – Chia để trị đống rác 9999 dòng', [
+    ["Lại mò mặt vào cày tập cuối à con gà? Nay đại ca Claude thông não trọn gói 56 trang: MVC, JavaFX, Event, Serialization, SQLite và JDBC! Ngồi im kẻo rớt môn lại đổ tại đề dài!", 'scorn', { x: 140, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Mấy thằng code nghiệp dư hay nhồi cả giao diện, logic lẫn kết nối database vào MỘT file Application.java dài 9999 dòng! Sửa một dòng vỡ cả app, làm việc nhóm thì merge conflict đánh nhau vỡ đầu!", 'ew', { x: 185, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Giải pháp kinh điển: 'Chia để trị' với kiến trúc MVC! Model ôm dữ liệu & database; View lo vẽ giao diện cho người dùng ngắm; Controller đứng giữa hứng thao tác từ View rồi sai bảo Model!", 'cocky', { x: 640, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Soi kỹ đề vấn đáp: bên trong MVC còn ẩn 2 Mẫu thiết kế tủ — View tổ chức cây giao diện kiểu COMPOSITE, còn Model tự báo tin 'I've changed!' sang View kiểu OBSERVER! Nổ câu này ra là giảng viên nể mày liền!", 'roast', { x: 640, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    // Left: Monolithic 9999-line horror
+    B(40, 92, 290, 214, C.r, '', a(1));
+    if (a(1) > 0.4) {
+      T('✗ Application.java', 185, 114, 15.5, C.r);
+      B(60, 136, 250, 108, C.p, '9996  try {\n9997    url = "jdbc:..."\n9998    btn.setText(...)\n9999  } // Hỗn độn!', a(1), 12.5);
+      T('Khó bảo trì · Khó tái sử dụng\nKhó làm việc nhóm!', 185, 276, 13, C.r);
+    }
+
+    A(335, 198, 385, 198, a(2), C.g);
+
+    // Right: Animated MVC Triangle + DB
+    B(395, 92, 505, 214, C.g, '', a(2));
+    if (a(2) > 0.4) {
+      B(560, 106, 175, 48, C.o, 'CONTROLLER\nXử lý tương tác', a(2), 13.5);
+      B(412, 224, 165, 58, C.y, 'VIEW [Composite]\nHiển thị giao diện', a(2), 13);
+      B(718, 224, 165, 58, C.b, 'MODEL [Observer]\nDữ liệu & DB', a(2), 13);
+
+      A(495, 224, 595, 154, a(2), C.d);
+      A(695, 154, 795, 224, a(2), C.d);
+      A(718, 253, 577, 253, a(3), C.g, 1);
+
+      if (a(2) > 0.65) {
+        const cyc = (t * 0.48) % 1;
+        if (cyc < 0.33) drawPacket(495, 224, 595, 154, cyc / 0.33, C.y, 'Click');
+        else if (cyc < 0.66) drawPacket(695, 154, 795, 224, (cyc - 0.33) / 0.33, C.o, 'Update');
+        else drawPacket(718, 253, 577, 253, (cyc - 0.66) / 0.34, C.g, 'Notify!');
+      }
+    }
+
+    B(40, 326, 860, 52, C.p, 'Lợi ích MVC:  Tách biệt nghiệp vụ  ·  Dễ bảo trì & mở rộng  ·  Dev làm song song  ·  Tái sử dụng code!', a(3), 15);
+  });
+
+  // Scene 1: Ví dụ MVC thực chiến – Login App & @FXML
+  sc('2. MVC thực chiến: Login App & @FXML', [
+    ["Nhìn cấu trúc thư mục bài Login chuẩn MVC nè: thư mục models/ chứa User.java (dữ liệu thô); controllers/ chứa LoginController.java (bắt click); còn file giao diện login-view.fxml với CSS nhét gọn sang thư mục resources/!", 'talk', { x: 185, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Trong file login-view.fxml, thuộc tính fx:controller='...LoginController' trói chặt file giao diện với Controller; từng ô nhập có fx:id='txtUser' để code Java tóm cổ, còn nút Login gắn onAction='#handleLogin'!", 'judging', { x: 640, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Sang LoginController.java: gắn nhãn @FXML lên đúng tên biến txtUser, txtPass, lblMsg và hàm handleLogin(). Khi user bấm nút, Controller móc text ra đẩy cho Service xác thực rồi cập nhật lblMsg. Mạch lạc thế này mới gọi là code!", 'cocky', { x: 640, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left: Clean MVC Project Tree
+    K(40, 90, 345, [
+      'src/main/java/uet/dse/',
+      '├── MainApp.java',
+      '├── database/DatabaseConnection.java',
+      '├── models/User.java         // [M]',
+      '└── controllers/LoginController // [C]',
+      'src/main/resources/uet/dse/',
+      '├── views/login-view.fxml    // [V]',
+      '└── css/login-style.css'
+    ], p(0), C.b, 11.5, 'Cấu trúc MVC');
+
+    // Right Top: FXML View
+    K(405, 90, 495, [
+      '<VBox fx:controller="uet.dse.controllers.LoginController">',
+      '  <TextField fx:id="txtUser" promptText="Username"/>',
+      '  <PasswordField fx:id="txtPass"/>',
+      '  <Button text="Login" onAction="#handleLogin"/>',
+      '  <Label fx:id="lblMsg"/>',
+      '</VBox>'
+    ], p(1), C.y, 11.8, 'login-view.fxml [View]');
+
+    // Right Bottom: Java Controller
+    K(405, 240, 495, [
+      'public class LoginController {',
+      '  @FXML private TextField txtUser;',
+      '  @FXML private Label lblMsg;',
+      '  @FXML private void handleLogin() {',
+      '    if (service.auth(txtUser.getText())) lblMsg.setText("OK!");',
+      '  }',
+      '}'
+    ], p(2), C.g, 11.8, 'LoginController.java [Controller]');
+  });
+
+  // Scene 2: JavaFX [View] – Stage, Scene & Scene Graph
+  sc('3. JavaFX: Stage, Scene & Scene Graph', [
+    ["Vào phần [View] với JavaFX — thư viện làm giao diện đồ họa (GUI) hướng đối tượng của Java (đi kèm Oracle JDK tới bản 10, thay thế cho Swing hay SWT cổ lỗ sĩ).", 'talk', { x: 160, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Mọi ứng dụng JavaFX đều kế thừa lớp javafx.application.Application và override hàm start(Stage stage). Cấu trúc lồng nhau 3 lớp y hệt nhà hát: ngoài cùng là STAGE (cửa sổ app), bên trong đặt SCENE (bối cảnh màn hình)!", 'cocky', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ruột bên trong Scene là SCENE GRAPH — cấu trúc dữ liệu dạng CÂY phân cấp gồm Root node (gốc), Branch node (nhánh chứa layout), và Leaf node (lá là mấy nút Button, Label)!", 'judging', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Mọi thứ hiện trên màn hình đều kế thừa lớp cha javafx.scene.Node: từ hình học 2D/3D (Circle, Rectangle), controls tương tác (Button, TextField, Checkbox) tới đa phương tiện (Audio, Video, Image)!", 'cold', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left: Nested Stage -> Scene -> Scene Graph visual boxes
+    B(40, 90, 415, 290, C.r, '', a(1));
+    if (a(1) > 0.4) {
+      T('STAGE  (Cửa sổ ứng dụng)', 247, 110, 15, C.r);
+      B(66, 130, 363, 234, C.o, '', a(1));
+      T('SCENE  (Màn hình nội dung)', 247, 150, 14.5, C.o);
+      B(92, 170, 311, 178, C.b, '', a(2));
+      T('SCENE GRAPH (Cây Node)', 247, 190, 14, C.b);
+      // Mini Tree inside Scene Graph
+      B(188, 210, 118, 28, C.p, 'Root Node', a(2), 12);
+      B(118, 260, 108, 26, C.g, 'Branch', a(2), 11.5);
+      B(278, 260, 102, 26, C.y, 'Leaf', a(2), 11.5);
+      B(106, 308, 62, 24, C.y, 'Leaf', a(2), 11);
+      B(178, 308, 62, 24, C.y, 'Leaf', a(2), 11);
+      A(225, 238, 172, 260, a(2), C.b);
+      A(270, 238, 329, 260, a(2), C.b);
+      A(158, 286, 137, 308, a(2), C.g);
+      A(185, 286, 209, 308, a(2), C.g);
+    }
+
+    // Right: JavaFX Highlights & Node Types
+    B(485, 90, 415, 130, C.p, 'Tính năng ăn tiền của JavaFX:\n• FXML (giống HTML) + Scene Builder kéo thả\n• CSS styling (-fx-...) · Nhúng được Swing\n• Thư viện Built-in UI Controls phong phú', a(0), 14);
+    B(485, 240, 415, 140, C.g, 'Lớp cơ sở:  javafx.scene.Node\n\n• Hình học 2D/3D: Circle, Rectangle, Polygon\n• Controls: Button, CheckBox, TextArea, List\n• Đa phương tiện: Audio, Video, Image', a(3), 14);
+  });
+
+  // Scene 3: 5 StageStyle & 6 Layout Pane
+  sc('4. 5 StageStyle & 6 Layout Pane', [
+    ["Muốn độ giao diện cửa sổ Stage? JavaFX cho 5 kiểu StageStyle truyền vào stage.initStyle(): DECORATED (mặc định có viền & nút X), UNDECORATED (trần trụi không thanh tiêu đề), TRANSPARENT (nền trong suốt), UNIFIED và UTILITY (cửa sổ phụ gọn gàng)!", 'talk', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Còn sắp xếp các Node sao cho khỏi chồng chéo như bãi rác thì phải dùng các lớp LAYOUT kế thừa javafx.layout.Pane! Đầu bảng là BorderPane chia cửa sổ thành đúng 5 vùng: Top, Bottom, Left, Right và Center!", 'judging', { x: 245, y: 175 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["5 ông còn lại thuộc nằm lòng luôn: HBox/VBox xếp hàng ngang/dọc tự động; StackPane chồng nhiều lớp lên cùng 1 tọa độ; GridPane chia ô dạng lưới (row, col); FlowPane tự xuống dòng khi chật; và AnchorPane neo chặt vào mép!", 'cocky', { x: 700, y: 175 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Mẹo thực chiến: đừng có ngồi tính tọa độ X, Y bằng tay như thời đồ đá! Cứ lồng BorderPane với HBox, VBox, GridPane là kéo to thu nhỏ cửa sổ vẫn đẹp mướt!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Top: 5 StageStyles Strip
+    B(40, 88, 860, 62, C.p, '', a(0));
+    if (a(0) > 0.4) {
+      T('5 Kiểu StageStyle  →  stage.initStyle(StageStyle.XXX)', 470, 104, 13.5, '#E9C46A');
+      ['DECORATED', 'UNDECORATED', 'TRANSPARENT', 'UNIFIED', 'UTILITY'].forEach((st, k) => {
+        B(54 + k * 168, 118, 156, 24, k === 0 ? C.g : C.b, st, a(0), 11.5);
+      });
+    }
+
+    // Bottom Left: Visual BorderPane 5-Region Diagram
+    B(40, 170, 390, 210, C.b, '', a(1));
+    if (a(1) > 0.4) {
+      T('BorderPane (5 vùng chuẩn)', 235, 190, 14.5, C.b);
+      B(60, 208, 350, 32, C.o, 'Top', a(1), 13);
+      B(60, 244, 78, 88, C.g, 'Left', a(1), 13);
+      B(142, 244, 186, 88, C.p, 'Center', a(1), 14);
+      B(332, 244, 78, 88, C.g, 'Right', a(1), 13);
+      B(60, 336, 350, 32, C.o, 'Bottom', a(1), 13);
+    }
+
+    // Bottom Right: Remaining 5 Panes
+    const panes = [
+      ['HBox / VBox', 'Xếp con tự động ngang / dọc', C.g],
+      ['StackPane', 'Xếp chồng nhiều Node cùng chỗ', C.o],
+      ['GridPane', 'Bố cục dạng lưới (hàng, cột)', C.v],
+      ['FlowPane', 'Tự điều chỉnh / xuống dòng', C.b],
+      ['AnchorPane', 'Neo cố định vào các cạnh', C.y]
+    ];
+    panes.forEach((pn, k) => {
+      B(455, 170 + k * 43, 445, 36, pn[2], pn[0] + '  —  ' + pn[1], a(2), 13.5);
+    });
+  });
+
+  // Scene 4: Vòng đời JavaFX & HelloWorld
+  sc('5. Vòng đời JavaFX & HelloWorld', [
+    ["Câu tủ trắc nghiệm vòng đời JavaFX — mở mắt ra nhìn mũi tên bên trái! Khi main() gọi Application.launch(args): bước 1 tạo instance lớp kế thừa Application → bước 2 gọi init() → bước 3 gọi start(Stage) để dựng và show() cửa sổ!", 'talk', { x: 175, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ứng dụng sẽ chạy chờ người dùng cho tới khi: (1) Đóng hết cửa sổ, HOẶC (2) Gọi Platform.exit()! CHÚ Ý BẪY CHẾT NGƯỜI: CẤM DÙNG System.exit(0) vì nó giết ngang JVM khiến bước 5 — hàm stop() — KHÔNG ĐƯỢC CHẠY để dọn tài nguyên!", 'roast', { x: 175, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Nhìn code HelloWorld.java bên phải kìa: tạo Label → nhét vào Scene → gán Scene vào Stage bằng stage.setScene(scene) → cuối cùng BẮT BUỘC gọi stage.show()! Quên stage.show() là ngồi nhìn màn hình trống trơn tự hỏi sao app không lên!", 'mock', { x: 670, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }]
+  ], (a, p, i) => {
+    // Left: Vertical Lifecycle Pipeline
+    const steps = [
+      ['1. Application.launch()', C.p],
+      ['2. init()  (khởi tạo ngầm)', C.b],
+      ['3. start(Stage)  → show()', C.g],
+      ['4. Đóng cửa sổ / Platform.exit()', C.o],
+      ['5. stop()  (dọn dẹp kết thúc)', C.r]
+    ];
+    steps.forEach((st, k) => {
+      B(40, 92 + k * 60, 315, 44, st[1], st[0], a(0), 13.5);
+      if (k < 4) A(197, 136 + k * 60, 197, 152 + k * 60, a(0), C.w);
+    });
+
+    // Right: HelloWorld Code + Trap
+    K(385, 92, 515, [
+      'public class HelloWorld extends Application {',
+      '  @Override public void start(Stage stage) {',
+      '    Label lbl = new Label("Hello World!");',
+      '    Scene scene = new Scene(lbl, 400, 200);',
+      '    stage.setTitle("Welcome to JavaFX!");',
+      '    stage.setScene(scene);',
+      '    stage.show(); // Quên là tàng hình!',
+      '  }',
+      '  public static void main(String[] args) {',
+      '    Application.launch(args);',
+      '  }',
+      '}'
+    ], p(2), C.g, 12.2, 'HelloWorld.java');
+
+    B(385, 326, 515, 52, C.r, '⚠ BẪY THI: Thoát app dùng Platform.exit()\nKHÔNG dùng System.exit() (sẽ bỏ qua hàm stop()!)', a(1), 13.5);
+  });
+
+  // Scene 5: FXML, CSS & Scene Builder
+  sc('6. FXML, CSS & Scene Builder', [
+    ["Viết giao diện dài ngoằng bằng code Java mệt phờ râu đúng không? JavaFX cho FXML — ngôn ngữ dạng XML giống HTML để tách riêng phần giao diện, rồi nạp vào Java chỉ bằng 1 dòng: FXMLLoader.load(getClass().getResource('main.fxml'))!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Trang điểm giao diện bằng JavaFX CSS — gần giống hệt CSS web nhưng mọi thuộc tính có tiền tố '-fx-' (như -fx-fill, -fx-stroke, -fx-font-size)! Có 2 cách: nạp file ngoài bằng scene.getStylesheets().add(), hoặc chích nóng Inline CSS bằng label.setStyle()!", 'cocky', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Và vũ khí tối thượng cho hệ lười gõ XML: SCENE BUILDER! Công cụ kéo thả trực quan tích hợp thẳng vào IntelliJ IDEA gồm 3 khu: Library (kho nút/layout), Hierarchy (cây cấu trúc), và Inspector (chỉnh thuộc tính & gắn Controller)!", 'judging', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 92, 420, [
+      '// Nạp giao diện FXML vào Scene',
+      'Parent root = FXMLLoader.load(',
+      '  getClass().getResource("main.fxml"));',
+      'primaryStage.setScene(new Scene(root));',
+      'primaryStage.show();'
+    ], p(0), C.b, 12.8, 'FXMLLoader.java');
+
+    K(485, 92, 415, [
+      '/* File CSS ngoài (tiền tố -fx-) */',
+      '.my-rect {',
+      '  -fx-fill: yellow;',
+      '  -fx-stroke: green;',
+      '}',
+      '// Hoặc Inline CSS:',
+      'lbl.setStyle("-fx-font-size: 80;");'
+    ], p(1), C.o, 12.5, 'style.css');
+
+    // Bottom: Scene Builder 3-Panel Visual Mockup
+    B(40, 266, 860, 114, C.p, '', a(2));
+    if (a(2) > 0.4) {
+      T('Scene Builder (Kéo thả trực quan → Tự sinh file .fxml)', 470, 286, 14.5, '#E9C46A');
+      B(60, 304, 240, 62, C.b, '1. Library (Trái)\nContainers · Controls · Shapes', a(2), 13);
+      B(320, 304, 300, 62, C.g, '2. Canvas & Hierarchy (Giữa)\nXem trước + Cây Node & Controller', a(2), 13);
+      B(640, 304, 240, 62, C.o, '3. Inspector (Phải)\nProperties · Layout · Code (fx:id)', a(2), 13);
+    }
+  });
+
+  // Scene 6: Xử lý sự kiện [Controller] – Event Programming
+  sc('7. Xử lý sự kiện (Event Programming)', [
+    ["Sang phần [Controller]: Lập trình hướng sự kiện! Sự kiện chia 2 loại: Foreground Events (người dùng tương tác trực tiếp: click nút, gõ phím, cuộn trang) và Background Events (chạy ngầm: báo lỗi, bộ đếm thời gian).", 'talk', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Khi mày click chuột vào nút 'Click Me', một sự kiện gồm 3 mảnh: Source (chuột), Target (nút 'Click Me'), và Type (mouse click). Các loại phổ biến: MouseEvent, KeyEvent, Drag & Drop và WindowEvent!", 'judging', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Có 2 cách gắn code bắt sự kiện trong JavaFX: cách nhanh gọn dùng setter 'setOnMouseClicked(e -> ...)' (hoặc anonymous EventHandler); cách linh hoạt hơn dùng 'addEventHandler(MouseEvent.MOUSE_CLICKED, handler)' — cho phép gắn nhiều handler và gỡ bỏ bằng removeEventHandler()!", 'cocky', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 90, 415, 112, C.b, 'Phân loại Sự kiện:\n• Foreground: Click, gõ phím, chọn list, cuộn\n• Background: Lỗi hệ thống, Timer chạy ngầm\n• Loại: Mouse · Key · Drag&Drop · Window', a(0), 13.5);
+    B(485, 90, 415, 112, C.o, 'Giải phẫu 1 cú Click nút "Click Me":\n• Source: Chuột (thiết bị phát)\n• Target: Nút "Click Me" (đích nhận)\n• Type: MouseEvent.MOUSE_CLICKED', a(1), 13.5);
+
+    K(40, 220, 415, [
+      '// Cách 1: Setter tiện lợi (1 handler)',
+      'playBtn.setOnMouseClicked(e -> {',
+      '  System.out.println("Clicked!");',
+      '  pathTransition.play();',
+      '});'
+    ], p(2), C.g, 12.5, 'setOn[Event]');
+
+    K(485, 220, 415, [
+      '// Cách 2: add / removeEventHandler',
+      'circle.addEventHandler(',
+      '  MouseEvent.MOUSE_CLICKED, handler);',
+      '// Gỡ ra khi không cần nữa:',
+      'circle.removeEventHandler(..., handler);'
+    ], p(2), C.v, 12.5, 'EventHandler');
+  });
+
+  // Scene 7: Serialization [Model] – Ép Object thành luồng Byte
+  sc('8. Serialization – Ép Object thành Byte', [
+    ["Vào phần [Model] cực nặng ký: lưu trữ dữ liệu! Lưu vài biến rời int, String ra file text userInfo.txt thì thằng lớp 1 cũng làm được. Nhưng gặp đối tượng phức tạp lồng cả Address, List<String> bên trong thì ngồi tự cắt chuỗi tới Tết!", 'disdain', { x: 160, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Bởi vậy sinh ra SERIALIZATION (Tuần tự hóa): quá trình ép nguyên một Java Object thành chuỗi BYTE (Stream of Bytes) để ghi thẳng xuống File, Database hoặc bắn qua mạng! Chiều ngược lại bóc chuỗi byte dựng thành Object gọi là DESERIALIZATION!", 'cocky', { x: 470, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Nhìn dây chuyền chuyển đổi đang chạy kìa: Object sống trong RAM → ép thành Bytes → lưu vào File / DB / Memory → sau này đọc ngược lại thành Object y chang bản gốc, giảm hẳn sai sót khi tự chuyển sang text!", 'talk', { x: 470, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Ứng dụng cực rộng: lưu trạng thái game/ứng dụng, truyền dữ liệu qua mạng, chia sẻ dữ liệu giữa các app và gọi hàm từ xa RMI (Remote Method Invocation)!", 'cold', { x: 760, y: 296 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }]
+  ], (a, p, i, t) => {
+    // Top: Live Animated Serialization <-> Deserialization Pipeline!
+    B(40, 92, 860, 174, C.p, '', a(1));
+    if (a(1) > 0.4) {
+      T('SERIALIZATION (Ép Byte)  ──────▶           ◀──────  DESERIALIZATION (Dựng lại)', 470, 114, 13.5, '#E9C46A');
+      B(58, 148, 120, 62, C.g, 'Java\nOBJECT', a(1), 14.5);
+      B(240, 156, 134, 46, C.b, 'Stream of Bytes\n01011001...', a(1), 12);
+      B(430, 136, 100, 30, C.o, '📄 FILE', a(1), 12);
+      B(430, 172, 100, 30, C.v, '🗄 DB', a(1), 12);
+      B(430, 208, 100, 30, C.n, '💾 MEM', a(1), 12);
+      B(586, 156, 134, 46, C.b, 'Stream of Bytes\n01011001...', a(1), 12);
+      B(782, 148, 100, 62, C.g, 'Java\nOBJECT', a(1), 14.5);
+
+      A(178, 179, 240, 179, a(1), C.g);
+      A(374, 179, 430, 179, a(1), C.o);
+      A(530, 179, 586, 179, a(1), C.o);
+      A(720, 179, 782, 179, a(1), C.g);
+
+      if (a(2) > 0.4) {
+        drawPacket(180, 179, 428, 179, (t * 0.55) % 1, C.o, '0101');
+        drawPacket(532, 179, 780, 179, (t * 0.55) % 1, C.g, 'Obj');
+      }
+    }
+
+    B(40, 286, 415, 92, C.g, 'Lợi ích:\n• Đọc/ghi trực tiếp qua I/O Streams\n• Lưu được cấu trúc lồng nhau (List, Address)\n• Giảm sai sót so với tự parse file text', a(2), 13.5);
+    B(485, 286, 415, 92, C.b, 'Ứng dụng thực tế:\n• Lưu trạng thái đối tượng (Save game)\n• Truyền qua mạng · Chia sẻ giữa các app\n• RMI (Remote Method Invocation)', a(3), 13.5);
+  });
+
+  // Scene 8: serialVersionUID, transient & Code mẫu
+  sc('9. serialVersionUID, transient & Code mẫu', [
+    ["Muốn tuần tự hóa một class? Điều kiện 1: BẮT BUỘC 'implements Serializable' — và TẤT CẢ các thuộc tính bên trong cũng phải Serializable (kiểu nguyên thủy, String, ArrayList, HashMap đã hỗ trợ sẵn)!", 'judging', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Điều kiện 2 cực hay ra thi: khai báo 'private static final long serialVersionUID = 1L;' để khớp phiên bản giữa file dữ liệu và class lúc đọc lại! Nếu lệch phiên bản, Deserialization lập tức nổ InvalidClassException thẳng vào mặt mày!", 'roast', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Điều kiện 3 — Từ khóa 'transient': gắn trước thuộc tính tạm thời hoặc nhạy cảm (như 'private transient String log;' hay mật khẩu) để BỎ QUA không tuần tự hóa nó xuống file!", 'cocky', { x: 700, y: 270 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Nhìn code ghi/đọc bên trái kìa: dùng try-with-resources bọc ObjectOutputStream gọi writeObject(account); lúc đọc bọc ObjectInputStream gọi readObject() rồi nhớ ÉP KIỂU về (Account) nhé con gà!", 'scorn', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 445, [
+      'class Account implements Serializable {',
+      '  private static final long serialVersionUID = 1L;',
+      '  private int id;',
+      '  private String name;',
+      '  private transient String log; // KHÔNG lưu!',
+      '}',
+      '// Ghi: ObjectOutputStream.writeObject(acc);',
+      'try (var out = new ObjectOutputStream(',
+      '       new FileOutputStream("data.out"))) {',
+      '  out.writeObject(acc);',
+      '}',
+      '// Đọc: Account b = (Account) in.readObject();'
+    ], p(3), C.g, 11.8, 'AccountSerialization.java');
+
+    B(510, 90, 390, 86, C.r, 'serialVersionUID (khớp phiên bản)\nLệch bản ghi với class lúc đọc lại\n──▶ Nổ InvalidClassException!', a(1), 14);
+    B(510, 192, 390, 86, C.o, 'Từ khóa transient:\nprivate transient String log;\n→ Thuộc tính tạm, BỎ QUA khi serialize!', a(2), 14);
+    B(510, 294, 390, 82, C.b, 'Kiểu dữ liệu hợp lệ:\nNguyên thủy · String · ArrayList · HashMap\n(Mọi field không transient phải Serializable!)', a(0), 13.5);
+  });
+
+  // Scene 9: SQLite & 4 câu lệnh SQL cốt lõi
+  sc('10. SQLite & 4 câu lệnh SQL cốt lõi', [
+    ["Lưu bằng file rời mãi thì sao cho nhiều người truy cập đồng thời được? Phải xài Cơ sở dữ liệu (Database)! Giáo trình chọn SQLite — hệ quản trị CSDL quan hệ siêu gọn nhẹ, không cần cài server phức tạp, lưu trọn toàn bộ bảng vào ĐÚNG 1 FILE data.db!", 'talk', { x: 210, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["SQLite tổ chức dữ liệu thành các BẢNG (Table) gồm các cột (trường) và hàng (bản ghi). Nhìn bảng USER mẫu có 3 cột id, name, address — gọn hơn hẳn cái file text lôm côm của mày!", 'disdain', { x: 210, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Thuộc làu 4 câu lệnh SQL sống còn bên phải: CREATE TABLE (nhớ PRIMARY KEY AUTOINCREMENT, NOT NULL, UNIQUE), INSERT INTO ... VALUES để thêm, SELECT ... WHERE để truy vấn, và UPDATE ... SET ... WHERE để sửa!", 'judging', { x: 670, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Nhắc nhẹ kẻo đi làm phải bán thận đền công ty: chạy lệnh UPDATE hay DELETE mà quên mất mệnh đề WHERE là mày sửa sạch toàn bộ bảng dữ liệu khách hàng luôn đấy con gà!", 'roast', { x: 670, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    // Left: SQLite Highlights + Visual Table
+    B(40, 92, 355, 112, C.b, 'SQLite (CSDL Quan hệ gọn nhẹ)\n• Không cần cài server cấu hình rườm rà\n• Lưu trọn vẹn vào 1 file (data.db)\n• Tương thích tốt nhiều thiết bị', a(0), 13.5);
+
+    B(40, 220, 355, 158, C.p, '', a(1));
+    if (a(1) > 0.4) {
+      T('Bảng USER (Table)', 217, 240, 14, '#E9C46A');
+      T('id      |   name            |  address', 217, 268, 12.5, '#7FC8F8');
+      T('1       |   Nguyễn Văn A    |  Hanoi', 217, 298, 12.5, '#FAF9F5');
+      T('2       |   Trần Thị B      |  Hanoi', 217, 326, 12.5, '#FAF9F5');
+      T('3       |   Lê Văn C        |  Nam Dinh', 217, 354, 12.5, '#FAF9F5');
+    }
+
+    // Right: 4 Core SQL Commands
+    K(420, 92, 480, [
+      '-- 1. Tạo bảng',
+      'CREATE TABLE users (',
+      '  id INTEGER PRIMARY KEY AUTOINCREMENT,',
+      '  name VARCHAR(255) NOT NULL,',
+      '  email VARCHAR(255) UNIQUE',
+      ');',
+      '-- 2. Chèn dữ liệu',
+      'INSERT INTO users (name, email)',
+      '  VALUES ("John", "john@ex.com");',
+      '-- 3. Truy vấn & 4. Cập nhật',
+      'SELECT name, email FROM users WHERE id = 1;',
+      'UPDATE users SET email="new@ex" WHERE id=1;'
+    ], p(2), C.g, 11.8, 'SQLite SQL');
+  });
+
+  // Scene 10: Kiến trúc JDBC & PreparedStatement
+  sc('11. Kiến trúc JDBC & PreparedStatement', [
+    ["Để code Java nói chuyện được với SQLite, MySQL hay Oracle bằng MỘT kiểu code đồng nhất duy nhất, Java sinh ra JDBC (Java Database Connectivity)!", 'talk', { x: 185, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Nhìn kiến trúc 4 tầng bên trái kìa: Java App gọi vào JDBC API → đi qua JDBC Driver Manager → rẽ xuống từng JDBC Driver riêng của SQLite, SQL Server hay Oracle! Đổi database chỉ cần đổi Driver với chuỗi URL, khỏi đập code!", 'cocky', { x: 185, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Chuỗi kết nối SQLite chuẩn: 'jdbc:sqlite:data.db', rồi gọi DriverManager.getConnection(url). Nhưng điểm ăn tiền nhất phải nhớ: dùng PreparedStatement với dấu hỏi chấm '?' thay vì nối chuỗi SQL trực tiếp!", 'judging', { x: 650, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Tại sao bắt buộc dùng PreparedStatement (setInt, setString, executeUpdate)? Vì nó BIÊN DỊCH TRƯỚC giúp chạy nhanh tối ưu và BẢO MẬT tuyệt đối chống SQL Injection! Thằng nào nối chuỗi SQL bằng dấu '+' là tự mở cửa cho hacker nó xóa DB!", 'roast', { x: 650, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    // Left: 4-Tier JDBC Architecture Diagram
+    B(40, 92, 330, 44, C.y, 'Java Application', a(1), 15);
+    A(205, 136, 205, 156, a(1), C.w);
+    B(40, 156, 330, 44, C.g, 'JDBC API  (Giao diện chuẩn)', a(1), 14.5);
+    A(205, 200, 205, 220, a(1), C.w);
+    B(40, 220, 330, 44, C.b, 'JDBC Driver Manager', a(1), 14.5);
+    A(120, 264, 95, 300, a(1), C.o);
+    A(205, 264, 205, 300, a(1), C.o);
+    A(290, 264, 315, 300, a(1), C.o);
+    drawDB(95, 340, 86, 66, C.b, 'SQLite');
+    drawDB(205, 340, 86, 66, C.o, 'SQL Srv');
+    drawDB(315, 340, 86, 66, C.r, 'Oracle');
+
+    // Right: PreparedStatement Code
+    K(395, 92, 505, [
+      'String url = "jdbc:sqlite:data.db";',
+      'String sql = "INSERT INTO students "',
+      '           + "(id, name, address) VALUES (?,?,?)";',
+      'try (Connection conn =',
+      '       DriverManager.getConnection(url);',
+      '     PreparedStatement ps =',
+      '       conn.prepareStatement(sql)) {',
+      '  ps.setInt(1, id);',
+      '  ps.setString(2, name);',
+      '  ps.setString(3, address);',
+      '  ps.executeUpdate();',
+      '}'
+    ], p(2), C.g, 12, 'JDBCPreparedStatement.java');
+
+    B(395, 326, 505, 52, C.p, 'PreparedStatement (?)  →  Biên dịch trước (Nhanh) + Chống SQL Injection!', a(3), 14);
+  });
+
+  // Scene 11: Singleton cho DatabaseConnection
+  sc('12. Singleton cho DatabaseConnection', [
+    ["Ôn lại bài Mẫu thiết kế luôn nè! Cứ mỗi lần người dùng bấm nút lại mở một kết nối Database mới thì RAM nào chịu nổi? Áp dụng ngay mẫu SINGLETON cho lớp DatabaseConnection!", 'cocky', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Soi 3 chi tiết ăn điểm trong code bên trái: (1) Constructor để PRIVATE để cấm mở kết nối bừa bãi; (2) Trong constructor gọi Class.forName('org.sqlite.JDBC') rồi tạo Connection; (3) Cổng getInstance() gắn 'static synchronized' cho an toàn đa luồng!", 'judging', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Tinh tế nhất ở dòng kiểm tra: 'if (instance == null || instance.getConnection().isClosed())' — lỡ kết nối cũ bị đóng rồi thì tự động khởi tạo lại cái mới! Viết chuẩn thế này mới xứng đáng điểm A+!", 'scorn', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 520, [
+      'public class DatabaseConnection {',
+      '  private static DatabaseConnection instance;',
+      '  private Connection connection;',
+      '  private final String url = "jdbc:sqlite:data.db";',
+      '',
+      '  private DatabaseConnection() throws SQLException {',
+      '    this.connection = DriverManager.getConnection(url);',
+      '  }',
+      '  public static synchronized DatabaseConnection getInstance()',
+      '      throws SQLException {',
+      '    if (instance == null ||',
+      '        instance.getConnection().isClosed()) {',
+      '      instance = new DatabaseConnection();',
+      '    }',
+      '    return instance;',
+      '  }',
+      '}'
+    ], p(2), C.o, 11.4, 'DatabaseConnection.java');
+
+    B(585, 90, 315, 86, C.g, '1. private constructor\nKhóa chặt — chỉ tạo đúng 1\nkết nối DB tại một thời điểm!', a(1), 13.5);
+    B(585, 192, 315, 86, C.b, '2. synchronized getInstance()\nAn toàn đa luồng (Thread-safe)\nTiết kiệm tài nguyên hệ thống!', a(1), 13.5);
+    B(585, 294, 315, 84, C.y, '3. Kiểm tra isClosed()\nNếu kết nối cũ đã bị đóng\n→ Tự tạo lại kết nối mới!', a(2), 13.5);
+  });
+
+  // Scene 12: Lưu Object vào Database bằng cột BLOB
+  sc('13. Serialization + JDBC: Lưu vào cột BLOB', [
+    ["Thế nếu muốn lưu nguyên một đối tượng Java phức hợp vào thẳng bảng SQLite thì làm sao? Tạo một cột kiểu BLOB (Binary Large Object — đối tượng nhị phân lớn) như 'save_data BLOB NOT NULL'!", 'talk', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Nhìn dây chuyền 3 bước nhét Object vào DB kìa: (1) Mở ByteArrayOutputStream (baos) + bọc ObjectOutputStream → gọi writeObject(data); (2) Rút mảng byte[] bằng baos.toByteArray(); (3) Đẩy vào cột BLOB bằng pstmt.setBytes(2, bytes)!", 'cocky', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Tuy nhiên nhược điểm chí mạng của kiểu nhị phân Java này: mở database ra nhìn toàn ký tự rác không đọc được, lại cực dễ nổ InvalidClassException hễ mày sửa tên field trong class! Muốn đỡ khổ thì sang cảnh kế tiếp!", 'ew', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i, t) => {
+    // Top Visual Pipeline: Object -> ByteArrayOutputStream -> byte[] -> SQLite BLOB
+    B(40, 88, 160, 56, C.g, 'Java Object\n(Serializable)', a(0), 13.5);
+    B(255, 88, 225, 56, C.b, 'ByteArrayOutputStream\n+ ObjectOutputStream', a(1), 13);
+    B(535, 88, 145, 56, C.o, 'byte[]\ntoByteArray()', a(1), 13.5);
+    B(735, 88, 165, 56, C.p, 'SQLite BLOB\nsetBytes(2, b)', a(1), 13.5);
+    A(200, 116, 255, 116, a(1), C.g);
+    A(480, 116, 535, 116, a(1), C.b);
+    A(680, 116, 735, 116, a(1), C.o);
+    if (a(1) > 0.6) drawPacket(202, 116, 733, 116, (t * 0.5) % 1, C.o, 'BLOB');
+
+    K(40, 166, 530, [
+      '// CREATE TABLE data_saves (..., save_data BLOB NOT NULL);',
+      'ByteArrayOutputStream baos = new ByteArrayOutputStream();',
+      'ObjectOutputStream oos = new ObjectOutputStream(baos);',
+      'oos.writeObject(data);',
+      'byte[] bytes = baos.toByteArray();',
+      '',
+      'pstmt.setBytes(2, bytes); // Đẩy mảng byte vào cột BLOB!',
+      'pstmt.executeUpdate();'
+    ], p(1), C.b, 12.2, 'SaveBlob.java');
+
+    B(595, 166, 305, 194, C.r, 'Nhược điểm Native BLOB:\n\n• Lưu nhị phân → người không\nđọc trực tiếp được trong DB\n\n• Phụ thuộc chặt Java & dễ lỗi\nserialVersionUID khi đổi class!', a(2), 14);
+  });
+
+  // Scene 13: JSON Serialization với Gson
+  sc('14. JSON Serialization với Gson', [
+    ["Đây mới là chân ái của thế giới hiện đại: JSON Serialization! JSON (JavaScript Object Notation) lưu đối tượng dưới dạng TEXT thuần túy cực dễ đọc, KHÔNG bị ảnh hưởng bởi serialVersionUID, và chia sẻ ngon ơ giữa Java, Python, Web, Mobile!", 'cocky', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Cách dùng với thư viện Google Gson siêu đơn giản: bước 1 khai báo dependency 'com.google.code.gson' (2.10) vào file pom.xml của Maven; bước 2 định nghĩa class có constructor không tham số (nhớ từ khóa 'transient' vẫn được Gson tôn trọng bỏ qua nhé!).", 'talk', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bước 3 chỉ tốn đúng 2 dòng: gọi 'gson.toJson(obj)' để biến Object thành chuỗi JSON lưu thẳng vào cột TEXT trong DB; và gọi 'gson.fromJson(json, BagOfPrimitives.class)' để dựng ngược thành Object! Sạch, gọn, đẳng cấp!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 415, [
+      '<!-- Bước 1: Thêm Gson vào pom.xml -->',
+      '<dependency>',
+      '  <groupId>com.google.code.gson</groupId>',
+      '  <artifactId>gson</artifactId>',
+      '  <version>2.10</version>',
+      '</dependency>'
+    ], p(1), C.o, 12.5, 'pom.xml');
+
+    K(485, 90, 415, [
+      '// Bước 2 & 3: toJson() & fromJson()',
+      'class BagOfPrimitives {',
+      '  private int value1 = 1;',
+      '  private String value2 = "abc";',
+      '  private transient int value3 = 3; // bỏ!',
+      '}',
+      'Gson gson = new Gson();',
+      'String json = gson.toJson(obj);',
+      'BagOfPrimitives b =',
+      '  gson.fromJson(json, BagOfPrimitives.class);'
+    ], p(2), C.g, 11.8, 'GsonDemo.java');
+
+    B(40, 232, 415, 146, C.p, 'Vì sao JSON (Gson) ăn đứt Native Binary?\n\n• Lưu dạng TEXT thuần: {"value1":1,"value2":"abc"}\n• Miễn nhiễm lỗi serialVersionUID\n• Đa ngôn ngữ (Java ↔ JS ↔ Python ↔ Mobile)', a(0), 13.5);
+  });
+
+  // Scene 14: Tổng kết & 6 Bẫy thi MVC – JavaFX – Serialization – JDBC
+  sc('15. Tổng kết & 6 Bẫy thi MVC–FX–DB', [
+    ["Chốt hạ toàn bộ 56 trang trong một khung hình cho cái não cá vàng của mày! 1. MVC: tách Model–View–Controller (nhớ Composite + Observer), @FXML + fx:controller + fx:id.", 'judging', { x: 250, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["2. JavaFX: Stage → Scene → Scene Graph (Node), 5 StageStyle, 6 Layout Pane, vòng đời launch→init→start→stop (thoát bằng Platform.exit()), FXML + CSS (-fx-) + EventHandler.", 'talk', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["3. Serialization & JDBC: Serializable + serialVersionUID + transient; SQLite + JDBC 4 tầng + PreparedStatement (?) + Singleton DatabaseConnection + BLOB vs JSON (Gson).", 'cold', { x: 480, y: 298 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Nhồi kỹ 6 cái bẫy đỏ lòm bên dưới vào đầu rồi bước vào phòng thi gáy khét lẹt đi con gà! Có thế mà cũng không được A+ thì tự kiểm điểm nhân phẩm đi nhé!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 90, 420, 96, C.o, '1. Kiến trúc MVC\nModel (Observer) · View (Composite) · Controller\n@FXML · fx:id · fx:controller · onAction', a(0), 14);
+    B(490, 90, 420, 96, C.b, '2. JavaFX & Event\nStage → Scene → Scene Graph (Node)\n5 StageStyle · 6 Pane · CSS (-fx-) · EventHandler', a(1), 14);
+    B(40, 200, 420, 96, C.g, '3. Serialization (Binary & JSON)\nimplements Serializable · serialVersionUID · transient\nGson: toJson() / fromJson() (Text, đa ngôn ngữ)', a(2), 13.5);
+    B(490, 200, 420, 96, C.v, '4. SQLite & JDBC\nJDBC 4 tầng · PreparedStatement (?, chống Injection)\nSingleton DatabaseConnection · BLOB (setBytes)', a(2), 13.5);
+    B(40, 314, 870, 66, C.r, '6 BẪY HAY CHẾT:  (1) Dùng System.exit() thay Platform.exit()  ·  (2) Quên stage.show()\n(3) Lệch serialVersionUID → InvalidClassEx  ·  (4) Quên transient  ·  (5) Nối chuỗi SQL  ·  (6) Quên WHERE!', a(3), 13.5);
+  });
+
+  // Compute absolute timeline & cue target coordinates
+  let tot = 0;
+  S.forEach((s, si) => {
+    s.s = tot;
+    s.cs = [];
+    s.c.forEach((l, ci) => {
+      const d = Math.max(3.2, l[0].length * 0.08 + 0.9);
+      const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
+      s.cs.push({
+        s: tot,
+        d,
+        mood: l[1] || 'talk',
+        localX: spec.x,
+        worldX: si * STAGE_W + spec.x,
+        targetY: spec.y,
+        stance: spec.st || 'ground',
+        move: spec.mv || 'naruto'
+      });
+      tot += d;
+    });
+    s.e = tot;
+  });
+
+  // =========================================================================
+  // 5. DETERMINISTIC CHOREOGRAPHY, PARKOUR & CARD GRAVITY ENGINE
+  // =========================================================================
+  function getChoreography(t) {
+    let si = 0;
+    for (let k = 0; k < S.length; k++) {
+      if (t >= S[k].s) si = k;
+    }
+    const sn = S[si];
+    let ci = 0;
+    for (let k = 0; k < sn.cs.length; k++) {
+      if (t >= sn.cs[k].s) ci = k;
+    }
+    const cc = sn.cs[ci];
+    const lt = Math.max(0, t - cc.s);
+
+    let prev = null;
+    if (ci > 0) {
+      const pc = sn.cs[ci - 1];
+      prev = { stage: si, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else if (si > 0) {
+      const ps = S[si - 1];
+      const pc = ps.cs[ps.cs.length - 1];
+      prev = { stage: si - 1, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else {
+      prev = { stage: 0, worldX: -50, localX: -50, targetY: GROUND_Y, stance: 'ground' };
+    }
+
+    const baseCamX = si * STAGE_W;
+    let camX = baseCamX;
+    let bugX = cc.worldX;
+    let bugY = cc.targetY;
+    let facing = cc.localX > W * 0.56 ? -1 : 1;
+    let pose = cc.mood;
+    let stance = cc.stance;
+    let squashX = 1, squashY = 1;
+    let spinRot = 0;
+    let landingU = -1;
+    let isMoving = false;
+    let grappleLine = null;
+    let doubleJumpRing = null;
+    let shakeY = 0;
+    let sfxEvent = '';
+    const impacts = [];
+
+    const isCrossStage = si > 0 && ci === 0;
+    const dxTotal = cc.worldX - prev.worldX;
+    const dyTotal = cc.targetY - prev.targetY;
+    const dist = Math.hypot(dxTotal, dyTotal);
+
+    const springSettle = dt => {
+      const osc = Math.exp(-dt * 7.2) * Math.cos(dt * 17) * 0.72;
+      return Math.max(0, 0.3 + osc);
+    };
+
+    const lockToCard = (st, strength) => {
+      if (st === 'hang') bugY += strength * 7.5;
+      else if (st === 'top' || st === 'sit') bugY += strength * 8.5;
+      else if (st === 'wallL') { bugX += strength * 5.5; bugY += strength * 2.2; }
+      else if (st === 'wallR') { bugX -= strength * 5.5; bugY += strength * 2.2; }
+    };
+
+    if (isCrossStage && lt < TRANS_DUR) {
+      isMoving = true;
+      const u = clamp(lt / TRANS_DUR);
+      camX = lerp((si - 1) * STAGE_W, baseCamX, easeInOutCubic(u));
+      facing = 1;
+
+      const divX = (si - 1) * STAGE_W + 1015;
+      if (u < 0.38) {
+        const su = u / 0.38;
+        bugX = lerp(prev.worldX, divX - 75, easeInOutCubic(su));
+        const arc = Math.sin(su * Math.PI) * (prev.targetY < GROUND_Y - 10 ? 32 : 8);
+        bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - arc;
+        pose = Math.abs(bugY - GROUND_Y) < 8 ? 'walk' : 'jump';
+        stance = Math.abs(bugY - GROUND_Y) < 8 ? 'ground' : 'air';
+        if (prev.stance !== 'ground' && lt < 0.45) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+      } else if (u < 0.80) {
+        const ju = (u - 0.38) / 0.42;
+        bugX = lerp(divX - 75, cc.worldX, easeInOutCubic(ju));
+        const peakY = Math.min(GROUND_Y - 120, cc.targetY - 60);
+        const linearY = lerp(GROUND_Y, cc.targetY, ju);
+        bugY = linearY - Math.sin(ju * Math.PI) * Math.max(46, linearY - peakY);
+        pose = 'jump';
+        stance = 'air';
+        squashX = 0.92;
+        squashY = 1.09;
+        sfxEvent = `pipe_${si}`;
+      } else {
+        const lu = (u - 0.80) / 0.20;
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        landingU = lu;
+        const sq = Math.sin(lu * Math.PI);
+        squashX = 1 + 0.14 * sq;
+        squashY = 1 - 0.12 * sq;
+        sfxEvent = `land_${si}_${ci}`;
+        if (cc.stance !== 'ground') {
+          const stStr = springSettle(lu * 0.32);
+          impacts.push({ stage: si, x: cc.localX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    } else {
+      const needMove = !isCrossStage && dist > 8;
+      const moveType = cc.move || 'naruto';
+      const moveDur = needMove
+        ? clamp(0.9 + dist / 460, 0.95, 1.55)
+        : 0;
+
+      if (needMove && lt < moveDur) {
+        isMoving = true;
+        const u = clamp(lt / moveDur);
+        facing = dxTotal >= 0 ? 1 : -1;
+
+        if (prev.stance !== 'ground' && lt < 0.4) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+
+        if (moveType === 'naruto' && Math.abs(dyTotal) < 16) {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          bugY = lerp(prev.targetY, cc.targetY, u);
+          pose = 'naruto';
+          stance = cc.stance;
+        } else if (moveType === 'slide' && cc.stance === 'ground') {
+          if (u < 0.42) {
+            const su = u / 0.42;
+            bugX = lerp(prev.worldX, lerp(prev.worldX, cc.worldX, 0.45), easeInOutCubic(su));
+            bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - Math.sin(su * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+          } else {
+            const su = (u - 0.42) / 0.58;
+            bugX = lerp(lerp(prev.worldX, cc.worldX, 0.45), cc.worldX, easeOutCubic(su));
+            bugY = GROUND_Y;
+            pose = 'slide';
+            stance = 'ground';
+            squashX = 1.14;
+            squashY = 0.84;
+          }
+        } else if (moveType === 'grapple') {
+          if (u < 0.24) {
+            const gu = u / 0.24;
+            bugX = prev.worldX;
+            bugY = prev.targetY;
+            pose = 'grapple';
+            stance = prev.stance;
+            grappleLine = {
+              x1: prev.worldX + facing * 12,
+              y1: prev.targetY - 18,
+              x2: lerp(prev.worldX + facing * 12, cc.worldX, easeOutCubic(gu)),
+              y2: lerp(prev.targetY - 18, cc.targetY - 8, easeOutCubic(gu))
+            };
+          } else {
+            const gu = (u - 0.24) / 0.76;
+            bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(gu));
+            bugY = lerp(prev.targetY, cc.targetY, easeInOutCubic(gu)) + Math.sin(gu * Math.PI) * 18;
+            pose = 'grapple';
+            stance = 'air';
+            if (gu < 0.92) {
+              grappleLine = {
+                x1: bugX + facing * 10,
+                y1: bugY - 18,
+                x2: cc.worldX,
+                y2: cc.targetY - 8
+              };
+            }
+          }
+        } else if (moveType === 'doublejump') {
+          const midX = lerp(prev.worldX, cc.worldX, 0.48);
+          const midY = Math.min(prev.targetY, cc.targetY) - 24;
+          if (u < 0.48) {
+            const ju = u / 0.48;
+            bugX = lerp(prev.worldX, midX, easeInOutCubic(ju));
+            bugY = lerp(prev.targetY, midY, ju) - Math.sin(ju * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+            sfxEvent = `jump_${si}_${ci}_1`;
+          } else {
+            const ju = (u - 0.48) / 0.52;
+            bugX = lerp(midX, cc.worldX, easeInOutCubic(ju));
+            bugY = lerp(midY, cc.targetY, ju) - Math.sin(ju * Math.PI) * 44;
+            pose = 'jump';
+            stance = 'air';
+            if (ju < 0.45) {
+              doubleJumpRing = { x: midX, y: midY + 4, u: ju / 0.45 };
+            }
+            sfxEvent = `jump_${si}_${ci}_2`;
+          }
+        } else if (moveType === 'flip') {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(54 + dist * 0.08, 54, 96);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          spinRot = facing * easeInOutCubic(u) * Math.PI * 2;
+          sfxEvent = `jump_${si}_${ci}`;
+        } else {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(44 + dist * 0.08, 44, 86);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          sfxEvent = `jump_${si}_${ci}`;
+        }
+      } else {
+        const postT = Math.max(0, lt - moveDur);
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        isMoving = false;
+
+        if (moveDur > 0 && !isCrossStage && postT < 0.28) {
+          landingU = postT / 0.28;
+          const sq = Math.sin(landingU * Math.PI);
+          squashX = 1 + 0.15 * sq;
+          squashY = 1 - 0.13 * sq;
+          sfxEvent = `land_${si}_${ci}`;
+        }
+
+        if (stance === 'wallL') {
+          facing = -1;
+        } else if (stance === 'wallR') {
+          facing = 1;
+        } else {
+          facing = cc.localX > W * 0.56 ? -1 : 1;
+          if (stance === 'ground' && cc.d > 4.6 && postT > 0.7 && postT < 2.6) {
+            const walkU = easeInOutCubic((postT - 0.7) / 1.9);
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34 * walkU, si * STAGE_W + 46, si * STAGE_W + W - 46);
+            facing = strollDir;
+            pose = 'walk';
+          } else if (stance === 'ground' && cc.d > 4.6 && postT >= 2.6) {
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34, si * STAGE_W + 46, si * STAGE_W + W - 46);
+          }
+        }
+
+        if (cc.mood === 'shock' && postT < 0.3) {
+          shakeY = Math.sin(postT * 55) * 3.5 * (1 - postT / 0.3);
+          if (postT > 0.04) sfxEvent = `shock_${si}_${ci}`;
+        }
+
+        if (cc.stance !== 'ground') {
+          const stStr = moveDur > 0 ? springSettle(postT) : 0.32;
+          const liveLocalX = bugX - si * STAGE_W;
+          impacts.push({ stage: si, x: liveLocalX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    }
+
+    return {
+      si,
+      sn,
+      ci,
+      cc,
+      camX,
+      bugX,
+      bugY,
+      facing,
+      pose,
+      stance,
+      squashX,
+      squashY,
+      spinRot,
+      landingU,
+      isMoving,
+      grappleLine,
+      doubleJumpRing,
+      shakeY,
+      sfxEvent,
+      impacts
+    };
+  }
+
+  // =========================================================================
+  // 6. CLAUDE EDITORIAL PRESENTATION CANVAS & SLIDE DIVIDERS
+  // =========================================================================
+  function drawChapterDivider(dx) {
+    if (dx < -90 || dx > W + 90) return;
+    x.save();
+    x.strokeStyle = 'rgba(217, 119, 87, 0.25)';
+    x.lineWidth = 1.5;
+    x.setLineDash([5, 6]);
+    x.beginPath();
+    x.moveTo(dx, 64);
+    x.lineTo(dx, GROUND_Y - 56);
+    x.stroke();
+    x.setLineDash([]);
+
+    const pw = 38, ph = 52;
+    const py = GROUND_Y - ph;
+    x.fillStyle = '#F4EDE4';
+    x.strokeStyle = '#DFD5C7';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.roundRect(dx - pw / 2, py, pw, ph, [4, 4, 0, 0]);
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
+
+  function drawWorldBG(camX, si) {
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FAF9F5');
+    g.addColorStop(0.72, '#F6F3EC');
+    g.addColorStop(1, '#EFECE4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    const aura = x.createRadialGradient(W * 0.84, 90, 10, W * 0.84, 90, 340);
+    aura.addColorStop(0, 'rgba(217, 119, 87, 0.08)');
+    aura.addColorStop(1, 'rgba(217, 119, 87, 0)');
+    x.fillStyle = aura;
+    x.fillRect(0, 0, W, GROUND_Y);
+
+    const step = 32;
+    const dotOffX = ((camX * 0.4) % step + step) % step;
+    x.fillStyle = 'rgba(130, 122, 110, 0.14)';
+    for (let gx = -dotOffX; gx < W + step; gx += step) {
+      for (let gy = 68; gy < GROUND_Y - 12; gy += step) {
+        x.beginPath();
+        x.arc(gx, gy, 1.15, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    for (let k = Math.max(0, si - 1); k <= Math.min(S.length - 1, si + 1); k++) {
+      if (k < S.length - 1) {
+        const divX = k * STAGE_W + 1015 - camX;
+        drawChapterDivider(divX);
+      }
+    }
+
+    const endX = (S.length - 1) * STAGE_W + 900 - camX;
+    if (endX > -60 && endX < W + 60) {
+      x.save();
+      x.strokeStyle = '#DFD6C9';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(endX, 170);
+      x.lineTo(endX, GROUND_Y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(endX - 6, 158, 12, 12);
+      x.restore();
+    }
+
+    x.fillStyle = '#D9D2C5';
+    x.fillRect(0, GROUND_Y, W, 1.8);
+
+    const tickOff = ((camX % 60) + 60) % 60;
+    x.fillStyle = 'rgba(130, 122, 110, 0.32)';
+    for (let tx = -tickOff; tx < W + 60; tx += 60) {
+      x.fillRect(tx, GROUND_Y + 2, 1.5, 6);
+    }
+  }
+
+  // =========================================================================
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — MAX CONTEMPT / SASSY / ROAST SUITE
+  //    (scorn, disdain, ew, judging, mock, cold, cocky, roast — NO 'EZ')
+  // =========================================================================
+  function drawBug(ch, t) {
+    const sx = ch.bugX - ch.camX;
+    const sy = ch.bugY;
+    const pose = ch.pose;
+    const stance = ch.stance;
+    const u = 3.9;
+
+    const activePull = FRAME_ACTIONS.find(a => a.type === 'pull') || null;
+    const activeDraw = !activePull ? (FRAME_ACTIONS.find(a => a.type === 'draw') || null) : null;
+    const dir = activePull
+      ? (activePull.x >= sx ? 1 : -1)
+      : activeDraw
+      ? (activeDraw.x >= sx ? 1 : -1)
+      : ch.facing;
+
+    if (ch.grappleLine) {
+      const gx1 = ch.grappleLine.x1 - ch.camX;
+      const gy1 = ch.grappleLine.y1;
+      const gx2 = ch.grappleLine.x2 - ch.camX;
+      const gy2 = ch.grappleLine.y2;
+      x.save();
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(gx1, gy1);
+      x.lineTo(gx2, gy2);
+      x.stroke();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2.2;
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(gx2 - 4, gy2 - 4, 8, 8);
+      x.restore();
+    }
+
+    if (ch.doubleJumpRing) {
+      const rx = ch.doubleJumpRing.x - ch.camX;
+      const ry = ch.doubleJumpRing.y;
+      const ru = ch.doubleJumpRing.u;
+      x.save();
+      x.strokeStyle = `rgba(217, 119, 87, ${(0.55 * (1 - ru)).toFixed(2)})`;
+      x.lineWidth = 2.5 * (1 - ru * 0.5);
+      x.beginPath();
+      x.ellipse(rx, ry, 10 + ru * 24, 3 + ru * 7, 0, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+
+    if (activePull && activePull.u < 0.72) {
+      const pu = activePull.u / 0.72;
+      const px = sx + dir * 6;
+      const py = sy - 16;
+      x.save();
+      x.globalAlpha = (1 - pu) * 0.7;
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(px, py, 6 + pu * 12, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    } else if (activeDraw) {
+      const shX = sx + dir * 18;
+      const shY = sy - 18;
+      x.save();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 6.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(shX, shY);
+      x.lineTo(activeDraw.x, activeDraw.y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.strokeStyle = '#1B1A18';
+      x.lineWidth = 1.4;
+      x.strokeRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.restore();
+    }
+
+    if (stance === 'ground' || stance === 'top' || stance === 'sit' || stance === 'air') {
+      const shadowY = stance === 'air' ? Math.max(sy, ch.cc.targetY) : sy;
+      const airGap = Math.max(0, shadowY - sy);
+      const shScale = clamp(1 - airGap / 200, 0.25, 1);
+      x.fillStyle = `rgba(31, 30, 29, ${(0.16 * shScale).toFixed(2)})`;
+      x.beginPath();
+      x.ellipse(sx, shadowY + 1, 20 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (ch.landingU >= 0 && ch.landingU <= 1) {
+      const lu = ch.landingU;
+      x.fillStyle = `rgba(217, 119, 87, ${(0.28 * (1 - lu)).toFixed(2)})`;
+      x.beginPath();
+      x.arc(sx - 12 - lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.arc(sx + 12 + lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (pose === 'naruto' || pose === 'slide') {
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 2;
+      x.lineCap = 'round';
+      for (let s = 0; s < 3; s++) {
+        const su = ((t * 9 + s * 0.33) % 1);
+        const lx = sx - dir * (22 + su * 36);
+        const ly = sy - (pose === 'slide' ? 6 : 10) - s * 8;
+        x.globalAlpha = 0.7 * (1 - su);
+        x.beginPath();
+        x.moveTo(lx, ly);
+        x.lineTo(lx - dir * 18, ly);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      for (let d = 0; d < 3; d++) {
+        const du = ((t * 7 + d * 0.33) % 1);
+        const dx = sx - dir * (14 + du * 26);
+        const dy = sy - 2 - du * 8;
+        x.fillStyle = `rgba(180, 165, 148, ${(0.35 * (1 - du)).toFixed(2)})`;
+        x.beginPath();
+        x.arc(dx, dy, 3 + du * 3.5, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    let anchorOffX = 0, anchorOffY = 0;
+    if (stance === 'hang') {
+      anchorOffY = 9.0 * u;
+    } else if (stance === 'sit') {
+      anchorOffY = 2.4 * u;
+    } else if (stance === 'wallR') {
+      anchorOffX = 6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (stance === 'wallL') {
+      anchorOffX = -6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (pose === 'slide') {
+      anchorOffY = 1.0 * u;
+    }
+
+    x.save();
+    if (ch.spinRot !== 0) {
+      x.translate(sx + anchorOffX, sy + anchorOffY - 4.5 * u);
+      x.rotate(ch.spinRot);
+      x.translate(0, 4.5 * u);
+    } else {
+      x.translate(sx + anchorOffX, sy + anchorOffY);
+    }
+    const lean =
+      activePull ? dir * 0.1 :
+      pose === 'scorn' || pose === 'cocky' ? -dir * 0.12 :
+      pose === 'ew' ? -dir * 0.15 :
+      pose === 'roast' ? dir * 0.11 :
+      pose === 'judging' ? dir * 0.05 :
+      pose === 'naruto' ? dir * 0.18 :
+      pose === 'walk' ? dir * 0.05 :
+      pose === 'slide' ? -dir * 0.34 :
+      pose === 'grapple' ? dir * 0.15 :
+      pose === 'jump' ? dir * 0.08 : 0;
+    x.rotate(lean);
+    x.scale(dir * ch.squashX, ch.squashY);
+
+    const BODY_W = 10.0 * u;
+    const BODY_H = 5.8 * u;
+    const BODY_X = -5.0 * u;
+    const BODY_Y = -8.4 * u;
+    const LEG_W = 1.25 * u;
+    const LEG_XS = [-3.95 * u, -1.95 * u, 0.7 * u, 2.7 * u];
+
+    let legH = [2.6 * u, 2.6 * u, 2.6 * u, 2.6 * u];
+    if (pose === 'naruto') {
+      const s1 = Math.sin(t * 22);
+      legH = [(2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u, (2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u];
+    } else if (pose === 'walk') {
+      const s1 = Math.sin(t * 14);
+      legH = [(2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u, (2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u];
+    } else if (pose === 'jump' || pose === 'grapple') {
+      legH = [2.0 * u, 1.8 * u, 2.0 * u, 1.8 * u];
+    } else if (pose === 'slide') {
+      legH = [1.5 * u, 1.9 * u, 2.6 * u, 2.8 * u];
+    } else if (stance === 'hang') {
+      legH = [2.4 * u, 2.3 * u, 2.4 * u, 2.3 * u];
+    } else if (stance === 'sit') {
+      legH = [1.9 * u, 1.9 * u, 2.4 * u, 2.4 * u];
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      legH = [2.4 * u, 1.9 * u, 1.7 * u, 1.5 * u];
+    }
+
+    let armLY = BODY_Y + 2.0 * u;
+    let armRY = BODY_Y + 2.0 * u;
+    let armLAng = 0, armRAng = 0;
+    if (activePull) {
+      armLY = BODY_Y + 1.5 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.35;
+    } else if (activeDraw) {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 1.4 * u;
+    } else if (stance === 'hang' || pose === 'grapple') {
+      armLY = BODY_Y + 0.4 * u;
+      armRY = BODY_Y + 0.4 * u;
+      armLAng = 0.85;
+      armRAng = -0.85;
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 2.0 * u;
+    } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
+      armLY = BODY_Y + 0.8 * u;
+      armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'cocky' || pose === 'roast') {
+      armLY = BODY_Y + 2.6 * u;
+      armRY = BODY_Y + 0.7 * u;
+      armLAng = -0.35;
+      armRAng = -0.65;
+    } else if (pose === 'scorn') {
+      armLY = BODY_Y + 2.5 * u;
+      armRY = BODY_Y + 2.5 * u;
+      armLAng = -0.32;
+      armRAng = 0.32;
+    } else if (pose === 'ew') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.45;
+    } else if (pose === 'judging') {
+      armLY = BODY_Y + 2.8 * u;
+      armRY = BODY_Y + 1.6 * u;
+      armRAng = -0.15;
+    } else if (pose === 'mock') {
+      armLY = BODY_Y + 2.3 * u;
+      armRY = BODY_Y + 1.3 * u;
+      armRAng = -0.25;
+    } else if (pose === 'disdain') {
+      armLY = BODY_Y + 2.7 * u;
+      armRY = BODY_Y + 2.7 * u;
+      armLAng = -0.12;
+      armRAng = 0.12;
+    } else if (pose === 'cold') {
+      armLY = BODY_Y + 2.9 * u;
+      armRY = BODY_Y + 2.9 * u;
+    } else if (pose === 'walk') {
+      armLY = BODY_Y + 2.1 * u;
+      armRY = BODY_Y + 2.1 * u;
+      armLAng = Math.sin(t * 10) * 0.16;
+      armRAng = -Math.sin(t * 10) * 0.16;
+    } else if (pose === 'naruto') {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 2.4 * u;
+      armLAng = 0.28;
+      armRAng = 0.22;
+    }
+
+    const CLAUDE_BODY = '#D97757';
+    const CLAUDE_LIMB = '#D47151';
+
+    x.fillStyle = CLAUDE_LIMB;
+    for (let k = 0; k < 4; k++) {
+      x.fillRect(LEG_XS[k], BODY_Y + BODY_H - 0.5, LEG_W, legH[k] + 0.5);
+    }
+
+    const drawArm = (ax, ay, ang, side) => {
+      x.save();
+      x.translate(ax, ay);
+      x.rotate(ang);
+      x.fillStyle = CLAUDE_BODY;
+      x.fillRect(side < 0 ? -1.9 * u : 0, 0, 1.9 * u, 1.8 * u);
+      x.restore();
+    };
+    drawArm(BODY_X + 0.1, armLY, armLAng, -1);
+    drawArm(BODY_X + BODY_W - 0.1, armRY, armRAng, 1);
+
+    x.fillStyle = CLAUDE_BODY;
+    x.fillRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+    x.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
+
+    if (pose === 'cold' || pose === 'scorn' || pose === 'roast') {
+      x.fillStyle = 'rgba(24, 23, 22, 0.22)';
+      x.fillRect(BODY_X, BODY_Y, BODY_W, 1.3 * u);
+    }
+
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'mock' || pose === 'judging' || pose === 'scorn' || pose === 'cocky' || pose === 'roast' || stance === 'wallR' || stance === 'wallL')
+      ? 0.45 * u
+      : 0.2 * u;
+    const eyeY = BODY_Y + 1.35 * u;
+    const eyeS = 1.15 * u;
+    const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
+    const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
+
+    if (pose === 'cocky') {
+      x.fillStyle = '#181716';
+      x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
+      x.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'disdain') {
+      eyeXs.forEach(ex => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.45 * u, eyeS + 0.3 * u, 0.72 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
+        x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
+      });
+    } else if (pose === 'scorn' || pose === 'roast') {
+      eyeXs.forEach((ex, idx) => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.52 * u, eyeS + 0.35 * u, 0.68 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.3 * u, eyeY + 0.68 * u, 0.52 * u, 0.52 * u);
+        x.strokeStyle = '#181716';
+        x.lineWidth = 2.5;
+        x.lineCap = 'square';
+        x.beginPath();
+        x.moveTo(ex - 0.35 * u, eyeY + (idx === 0 ? 0.15 : 0.42) * u);
+        x.lineTo(ex + eyeS + 0.35 * u, eyeY + (idx === 0 ? 0.42 : 0.15) * u);
+        x.stroke();
+      });
+    } else if (pose === 'ew') {
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(eyeXs[0], eyeY + 0.15 * u);
+      x.lineTo(eyeXs[0] + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(eyeXs[0], eyeY + 1.0 * u);
+      x.stroke();
+      x.beginPath();
+      x.moveTo(eyeXs[1] + eyeS, eyeY + 0.15 * u);
+      x.lineTo(eyeXs[1] + eyeS * 0.1, eyeY + 0.58 * u);
+      x.lineTo(eyeXs[1] + eyeS, eyeY + 1.0 * u);
+      x.stroke();
+    } else if (pose === 'judging') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.fillStyle = '#181716';
+      x.fillRect(ex0 - 0.25 * u, eyeY + 0.42 * u, eyeS + 0.45 * u, 0.45 * u);
+      x.fillRect(ex1 - 0.2 * u, eyeY - 0.62 * u, eyeS + 0.4 * u, 0.3 * u);
+      x.fillStyle = '#FFFFFF';
+      x.fillRect(ex1 - 0.1 * u, eyeY + 0.08 * u, eyeS + 0.2 * u, eyeS * 0.95);
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 + 0.45 * u, eyeY + 0.28 * u, 0.58 * u, 0.62 * u);
+    } else if (pose === 'mock') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.1;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(ex0, eyeY + 0.2 * u);
+      x.lineTo(ex0 + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(ex0, eyeY + 0.95 * u);
+      x.stroke();
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 - 0.15 * u, eyeY - 0.55 * u, eyeS + 0.3 * u, 0.26 * u);
+      x.fillRect(ex1 + 0.15 * u, eyeY + 0.15 * u, eyeS * 0.95, eyeS * 0.9);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      eyeXs.forEach(ex => {
+        x.fillRect(ex - 0.2 * u, eyeY + 0.45 * u, eyeS + 0.4 * u, 0.42 * u);
+      });
+    } else {
+      eyeXs.forEach(ex => {
+        if (pose === 'shock') {
+          x.fillStyle = '#FFFFFF';
+          x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
+        } else if (blink) {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
+        } else {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY, eyeS, eyeS);
+        }
+      });
+    }
+
+    const mouthY = BODY_Y + 3.7 * u;
+    const mouthX = eyeShiftX;
+    if (pose === 'talk') {
+      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'cocky' || pose === 'roast') {
+      const openH = (0.58 + Math.abs(Math.sin(t * 12)) * 0.34) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.1 * u, mouthY - 0.1 * u, 2.2 * u, openH);
+      x.fillStyle = '#FAF9F5';
+      x.fillRect(mouthX - 0.9 * u, mouthY, 1.8 * u, 0.28 * u);
+    } else if (pose === 'scorn') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.9 * u, mouthY + 0.35 * u, 1.3 * u, 0.28 * u);
+      x.fillRect(mouthX + 0.3 * u, mouthY + 0.1 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'ew') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.0 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.12 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX + 0.1 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX + 0.65 * u, mouthY + 0.12 * u, 0.45 * u, 0.26 * u);
+    } else if (pose === 'judging') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.3 * u, mouthY + 0.32 * u, 1.15 * u, 0.25 * u);
+    } else if (pose === 'mock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+    } else if (pose === 'disdain') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
+    }
+
+    x.restore();
+
+    if (
+      !ch.isMoving &&
+      (pose === 'disdain' || pose === 'scorn' || pose === 'ew' || pose === 'judging' ||
+       pose === 'mock' || pose === 'cold' || pose === 'cocky' || pose === 'roast')
+    ) {
+      const bubTxt =
+        pose === 'disdain' ? 'pff' :
+        pose === 'scorn' ? 'phèn' :
+        pose === 'ew' ? 'gớm' :
+        pose === 'judging' ? 'non' :
+        pose === 'mock' ? 'hề' :
+        pose === 'cocky' ? 'trình?' :
+        pose === 'roast' ? 'gà!' : '—';
+      const bubCol =
+        pose === 'ew' || pose === 'roast' ? C.r :
+        pose === 'cold' ? C.b :
+        pose === 'mock' || pose === 'cocky' ? C.o :
+        pose === 'scorn' ? C.v :
+        pose === 'judging' ? C.y : C.n;
+      const bw = bubTxt.length > 4 ? 42 : bubTxt.length > 3 ? 34 : bubTxt.length > 1 ? 28 : 24;
+      const bx = sx + anchorOffX + dir * 30;
+      const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
+      x.save();
+      x.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      x.shadowBlur = 8;
+      x.shadowOffsetY = 2;
+      x.fillStyle = '#FFFFFF';
+      x.strokeStyle = bubCol;
+      x.lineWidth = 1.6;
+      x.beginPath();
+      x.roundRect(bx - bw / 2, by - 11, bw, 22, 4);
+      x.fill();
+      x.stroke();
+      x.shadowColor = 'transparent';
+      T(bubTxt, bx, by + 0.5, bubTxt.length > 1 ? 11 : 15, bubCol, 'center');
+      x.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. BORDERLESS EDITORIAL SLIDE TITLE & FLOATING OVERLAY SUBTITLE
+  // =========================================================================
+  function drawHUD(sn) {
+    x.save();
+    x.font = `700 22px ${SERIF}`;
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(sn.t, 40, 28);
+    x.restore();
+  }
+
+  function drawSubtitle(s) {
+    x.save();
+    x.font = `500 16.5px ${FN}`;
+    const maxW = 820;
+    const L = [];
+    let cur = '';
+    s.split(' ').forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (x.measureText(next).width > maxW && cur) {
+        L.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    });
+    if (cur) L.push(cur);
+
+    const lineH = 22.5;
+    const padY = 9;
+    const h = L.length * lineH + padY * 2;
+    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const X = W / 2 - w / 2;
+    const Y = H - h - 16;
+
+    x.fillStyle = '#D5CEC1';
+    x.beginPath();
+    x.roundRect(X + 3, Y + 3.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#FFFEFA';
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 5);
+    x.fill();
+
+    x.strokeStyle = '#1B1A18';
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    L.forEach((l, k) => {
+      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 9. MAIN SCENE & WORLD RENDER PIPELINE
+  // =========================================================================
+  function renderScene(sceneObj, offsetX, currentT) {
+    CURRENT_RENDER_STAGE = sceneObj.idx;
+    let i = -1;
+    sceneObj.cs.forEach((c, k) => {
+      if (currentT >= c.s) i = k;
+    });
+    const cc = sceneObj.cs[Math.max(0, i)];
+    const lt = i < 0 ? 0 : Math.max(0, currentT - cc.s);
+
+    const a = (k, f = 0.95) => (i < k ? 0 : i > k ? 1 : clamp(lt / f));
+    const p = k => (i < k ? 0 : i > k ? 1 : clamp(lt / cc.d));
+
+    x.save();
+    x.translate(offsetX, STAGE_Y_OFF);
+    sceneObj.d(a, p, Math.max(0, i), currentT);
+    x.restore();
+  }
+
+  function draw(t) {
+    const ch = getChoreography(t);
+    FRAME_IMPACTS = ch.impacts;
+    FRAME_ACTIONS = [];
+    CURRENT_CLAUDE = { sx: ch.bugX - ch.camX, sy: ch.bugY, stage: ch.si };
+
+    if (pl && ch.sfxEvent && ch.sfxEvent !== lastTriggerKey) {
+      lastTriggerKey = ch.sfxEvent;
+      const type = ch.sfxEvent.split('_')[0];
+      playSfx(type);
+    }
+
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save();
+    x.translate(0, ch.shakeY);
+
+    drawWorldBG(ch.camX, ch.si);
+
+    for (let k = Math.max(0, ch.si - 1); k <= Math.min(S.length - 1, ch.si + 1); k++) {
+      const stageOffsetX = k * STAGE_W - ch.camX;
+      if (stageOffsetX > -W - 80 && stageOffsetX < W + 80) {
+        renderScene(S[k], stageOffsetX, t);
+      }
+    }
+
+    drawBug(ch, t);
+
+    x.restore();
+
+    drawHUD(ch.sn);
+    drawSubtitle(ch.sn.c[ch.ci][0]);
+  }
+
+  // =========================================================================
+  // 10. CLEAN PLAYER CONTROLS
+  // =========================================================================
+  let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const P = document.getElementById('p');
+  const Z = document.getElementById('z');
+  const F = document.getElementById('f');
+  const R2 = document.getElementById('r');
+  const TM = document.getElementById('tm');
+  const bar = document.getElementById('b');
+
+  const ic = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+  };
+
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function ui() {
+    const k = pl + '|' + !!document.fullscreenElement;
+    if (k !== ps) {
+      ps = k;
+      P.innerHTML = pl ? ic.pause : ic.play;
+      Z.innerHTML = document.fullscreenElement ? ic.min : ic.max;
+    }
+    TM.textContent = fmt(t) + ' / ' + fmt(tot);
+    F.style.width = (t / tot * 100) + '%';
+  }
+
+  P.onclick = () => {
+    ensureAudio();
+    if (!pl && t >= tot - 0.05) t = 0;
+    pl = !pl;
+    last = performance.now();
+  };
+
+  function sk(e) {
+    const r = R2.getBoundingClientRect();
+    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
+    lastTriggerKey = '';
+  }
+
+  R2.onpointerdown = e => {
+    sk(e);
+    R2.setPointerCapture(e.pointerId);
+    R2.onpointermove = sk;
+  };
+  R2.onpointerup = () => { R2.onpointermove = null; };
+
+  Z.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+  };
+
+  ['pointermove', 'pointerdown', 'keydown'].forEach(ev =>
+    addEventListener(ev, () => { mv = performance.now(); })
+  );
+
+  function loop(n) {
+    if (!last) last = n;
+    if (pl) {
+      t += (n - last) / 1000;
+      if (t >= tot) {
+        t = tot - 0.01;
+        pl = false;
+      }
+    }
+    last = n;
+    const hd = pl && n - mv > 2200;
+    bar.classList.toggle('h', hd);
+    document.body.classList.toggle('h', hd);
+    draw(t);
+    ui();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Lập trình Mạng Java – Claude Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #1B1A18;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2A2825 0%, #161513 100%);
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: block;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    #b {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: rgba(31, 30, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: #FAF9F5;
+      font: 500 13px "JetBrains Mono", monospace;
+      transition: opacity .3s;
+      z-index: 30;
+    }
+    #b.h { opacity: 0; pointer-events: none; }
+    body.h { cursor: none; }
+    button {
+      background: none;
+      border: 0;
+      color: #FAF9F5;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+    button svg { width: 20px; height: 20px; }
+    #r {
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: #46433E;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #f {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #D97757;
+      width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="v" width="1920" height="1080"></canvas>
+  </div>
+  <div id="b"><button id="p"></button><span id="tm"></span><div id="r"><i id="f"></i></div><button id="z"></button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('v');
+  const x = cv.getContext('2d');
+
+  // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
+  const W = 960, H = 540;
+  const GROUND_Y = 456;
+  const STAGE_Y_OFF = 2;
+  const STAGE_W = 1140;
+  const TRANS_DUR = 1.85;
+
+  // Shared deterministic per-frame card gravity, Claude position & active pull/draw actions
+  let CURRENT_RENDER_STAGE = 0;
+  let FRAME_IMPACTS = [];
+  let FRAME_ACTIONS = [];
+  let CURRENT_CLAUDE = { sx: 180, sy: GROUND_Y, stage: 0 };
+
+  // Claude / Anthropic Editorial Color Tokens
+  const C = {
+    g: '#2E6F52', // Solid Forest Sage
+    y: '#B87A14', // Solid Warm Ochre
+    r: '#BF433C', // Solid Editorial Crimson
+    b: '#2E5E8A', // Solid Deep Slate Blue
+    o: '#D97757', // Signature Claude Terracotta
+    v: '#654D91', // Solid Editorial Plum
+    p: '#232220', // Solid Deep Warm Charcoal
+    n: '#6A6359', // Solid Warm Stone
+    w: '#2B2926', // Crisp Ink for arrows
+    d: '#1B1A18'  // Deep Espresso Ink
+  };
+
+  // 100% Solid Opaque Editorial Card Themes
+  const CARD_THEMES = {
+    [C.g]: { bg: '#FFFEFA', border: '#2E6F52', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.b]: { bg: '#FFFEFA', border: '#2E5E8A', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.y]: { bg: '#FFFDF7', border: '#B87A14', shadow: '#D8D1C2', text: '#1B1A18' },
+    [C.r]: { bg: '#FFFEFA', border: '#BF433C', shadow: '#D5CDC4', text: '#1B1A18' },
+    [C.o]: { bg: '#FFFEFA', border: '#D97757', shadow: '#D8CFC4', text: '#1B1A18' },
+    [C.v]: { bg: '#FFFEFA', border: '#654D91', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.p]: { bg: '#232220', border: '#141312', shadow: '#C8C1B4', text: '#FAF9F5' },
+    [C.n]: { bg: '#F5F2EB', border: '#6A6359', shadow: '#D3CCC0', text: '#1B1A18' }
+  };
+
+  const FN = '"Be Vietnam Pro",system-ui,sans-serif';
+  const SERIF = '"Lora",Georgia,serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  // =========================================================================
+  // 1. SOFT EDITORIAL AUDIO ENGINE (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let lastTriggerKey = '';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playSfx(type) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'pipe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === 'shock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2. CARD GRAVITY PHYSICS
+  // =========================================================================
+  function getCardImpact(X, Y, w, h) {
+    let dx = 0, dy = 0, rot = 0;
+    for (let k = 0; k < FRAME_IMPACTS.length; k++) {
+      const imp = FRAME_IMPACTS[k];
+      if (imp.stage !== CURRENT_RENDER_STAGE) continue;
+      const iy = imp.y - STAGE_Y_OFF;
+      const s = imp.strength;
+      if (imp.stance === 'top' || imp.stance === 'sit') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - Y) <= 20) {
+          dy += s * 8.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.045;
+        }
+      } else if (imp.stance === 'hang') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - (Y + h)) <= 20) {
+          dy += s * 7.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.04;
+        }
+      } else if (imp.stance === 'wallL') {
+        if (Math.abs(imp.x - X) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx += s * 5.5;
+          dy += s * 2.2;
+          rot += s * 0.03;
+        }
+      } else if (imp.stance === 'wallR') {
+        if (Math.abs(imp.x - (X + w)) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx -= s * 5.5;
+          dy += s * 2.2;
+          rot -= s * 0.03;
+        }
+      }
+    }
+    return { dx, dy, rot };
+  }
+
+  // =========================================================================
+  // 3. CLAUDE EDITORIAL DRAWING PRIMITIVES & NETWORK VISUAL HELPERS
+  // =========================================================================
+  function T(s, X, Y, z = 20, col = C.d, al = 'center') {
+    const size = Math.round(z * 0.92);
+    x.font = `700 ${size}px ${FN}`;
+    x.textAlign = al;
+    x.textBaseline = 'middle';
+    x.fillStyle = col;
+    const L = String(s).split('\n');
+    L.forEach((l, i) => {
+      const yy = Y + (i - (L.length - 1) / 2) * size * 1.3;
+      x.fillText(l, X, yy);
+    });
+  }
+
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+    if (a <= 0) return;
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: '#2B2926', shadow: '#D3CFC4', text: C.d };
+    const textCol = tc || theme.text;
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.16 + 0.84 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    x.lineWidth = 1.8;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center');
+    x.restore();
+  }
+
+  function A(x1, y1, x2, y2, a = 1, col = C.w, dash = 0, hol = 0) {
+    if (a <= 0) return;
+    const rawA = clamp(a);
+    const prog = easeInOutCubic(rawA);
+    x.save();
+    x.strokeStyle = col;
+    x.fillStyle = col;
+    x.lineWidth = 2.4;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    const X = x1 + (x2 - x1) * prog;
+    const Y = y1 + (y2 - y1) * prog;
+    const g = Math.atan2(y2 - y1, x2 - x1);
+
+    x.setLineDash(dash ? [7, 6] : []);
+    x.beginPath();
+    x.moveTo(x1, y1);
+    x.lineTo(X, Y);
+    x.stroke();
+    x.setLineDash([]);
+
+    const headLen = 12;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.lineTo(X - headLen * Math.cos(g - 0.44), Y - headLen * Math.sin(g - 0.44));
+    x.lineTo(X - headLen * Math.cos(g + 0.44), Y - headLen * Math.sin(g + 0.44));
+    x.closePath();
+    if (hol) {
+      x.fillStyle = '#FAF9F5';
+      x.fill();
+    } else {
+      x.fill();
+    }
+    x.stroke();
+
+    if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+      FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
+    }
+    x.restore();
+  }
+
+  const KW = new Set(
+    'class public private static final new return if else for while try catch finally throws void int String boolean true false null implements extends Override'.split(' ')
+  );
+
+  function K(X, Y, w, L, a = 1, col = C.o, z = 14, label = 'Java') {
+    if (a <= 0) return;
+    const aa = clamp(a);
+    const h = L.length * z * 1.48 + 30;
+    const imp = getCardImpact(X, Y, w, h);
+
+    const entU = clamp(aa / 0.36);
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (entU < 0.99) {
+      const easeMove = easeInOutCubic(entU);
+      scale = 0.18 + 0.82 * easeOutCubic(entU);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(entU * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: entU });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = '#C8C1B4';
+    x.beginPath();
+    x.roundRect(4, 4.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#232220';
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.fill();
+
+    x.save();
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.clip();
+    x.fillStyle = '#2F2D2A';
+    x.fillRect(0, 0, w, 23);
+    x.fillStyle = '#403D39';
+    x.fillRect(0, 23, w, 1.5);
+    x.restore();
+
+    x.fillStyle = col;
+    x.fillRect(10, 8, 7, 7);
+    x.font = `600 10px ${MONO}`;
+    x.fillStyle = '#B8B1A6';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(label, 22, 11.5);
+
+    x.strokeStyle = '#141312';
+    x.lineWidth = 1.8;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.stroke();
+
+    x.font = `400 ${z}px ${MONO}`;
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    const visCount = Math.ceil(L.length * aa);
+    L.slice(0, visCount).forEach((l, i) => {
+      const yy = 36 + i * z * 1.48;
+      if (l.trim().startsWith('//')) {
+        x.fillStyle = '#8C867B';
+        x.fillText(l, 13, yy);
+        return;
+      }
+      let cx = 13;
+      l.split(/(@\w+|\w+)/).forEach(tk => {
+        if (!tk) return;
+        x.fillStyle = tk.startsWith('@')
+          ? '#E9C46A'
+          : KW.has(tk)
+          ? '#E88D6E'
+          : /^[A-Z]/.test(tk)
+          ? '#7FC8F8'
+          : /^\d/.test(tk)
+          ? '#E9C46A'
+          : '#F2EFE9';
+        x.fillText(tk, cx, yy);
+        cx += x.measureText(tk).width;
+      });
+    });
+    x.restore();
+  }
+
+  // Animated packet traveling from (x1,y1) to (x2,y2)
+  function drawPacket(x1, y1, x2, y2, u, col, txt) {
+    const px = lerp(x1, x2, clamp(u));
+    const py = lerp(y1, y2, clamp(u));
+    x.save();
+    const w = Math.max(46, txt.length * 8 + 16);
+    x.fillStyle = col;
+    x.beginPath();
+    x.roundRect(px - w / 2, py - 11, w, 22, 4);
+    x.fill();
+    x.strokeStyle = C.d;
+    x.lineWidth = 1.5;
+    x.stroke();
+    T(txt, px, py + 0.5, 11.5, '#FFFEFA');
+    x.restore();
+  }
+
+  // Visual Server Rack Icon
+  function drawServerRack(cx, cy, col, label) {
+    x.save();
+    x.fillStyle = '#232220';
+    x.strokeStyle = col;
+    x.lineWidth = 2;
+    x.beginPath();
+    x.roundRect(cx - 32, cy - 36, 64, 72, 4);
+    x.fill();
+    x.stroke();
+    for (let r = 0; r < 3; r++) {
+      const ry = cy - 26 + r * 20;
+      x.fillStyle = '#3A3733';
+      x.fillRect(cx - 24, ry, 48, 12);
+      x.fillStyle = r === 0 ? '#6EE7B7' : col;
+      x.fillRect(cx - 20, ry + 4, 5, 4);
+      x.fillRect(cx - 12, ry + 4, 5, 4);
+    }
+    if (label) T(label, cx, cy + 50, 14, C.d);
+    x.restore();
+  }
+
+  // Visual Client Monitor Icon
+  function drawClientPC(cx, cy, col, label) {
+    x.save();
+    x.fillStyle = '#FFFEFA';
+    x.strokeStyle = col;
+    x.lineWidth = 2;
+    x.beginPath();
+    x.roundRect(cx - 28, cy - 24, 56, 36, 4);
+    x.fill();
+    x.stroke();
+    x.fillStyle = col;
+    x.fillRect(cx - 22, cy - 18, 44, 24);
+    x.fillStyle = '#232220';
+    x.fillRect(cx - 6, cy + 12, 12, 8);
+    x.fillRect(cx - 16, cy + 19, 32, 4);
+    if (label) T(label, cx, cy + 36, 13.5, C.d);
+    x.restore();
+  }
+
+  // =========================================================================
+  // 4. 16 SCENES: TỰ HỌC LẬP TRÌNH MẠNG (CHI TIẾT TẬN RĂNG) — MAX SASS & VISUALS
+  // =========================================================================
+  const S = [];
+  function sc(t, c, d) {
+    S.push({ idx: S.length, t, c, d });
+  }
+
+  // Scene 0: Tổng quan & Public IP vs Private IP
+  sc('1. Tổng quan & Public vs Private IP', [
+    ["Chê bài trước sơ sài hả con gà? Được, nay đại ca Claude mổ xẻ tận ruột 16 cảnh Lập trình Mạng cho mày hết đường gáy! Ngồi thẳng lưng lên!", 'scorn', { x: 140, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Hầu hết app thời nay là app mạng: Web, Mobile, Game online, IoT hay hệ thống nhiều dịch vụ nói chuyện với nhau. Bài toán đặt ra: làm App Chat nội bộ từ số 0 — muốn Client tìm ra Server thì bước đầu tiên phải có ĐỊA CHỈ IP (y như địa chỉ nhà)!", 'cocky', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Nhìn sơ đồ mạng kìa! Private IP (192.168.x.x) do Router cấp cho các máy trong cùng mạng LAN — chỉ có hiệu lực nội bộ, ra ngoài Internet là vô dụng!", 'judging', { x: 170, y: 158 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Còn Public IP (82.129.70.111) do nhà mạng ISP cấp — là địa chỉ định danh duy nhất trên toàn mạng Internet! Router đứng giữa làm cầu nối dịch gói tin từ LAN đi ra thế giới. Học cho kỹ kẻo đem Private IP đi gọi server ngoài rồi ngồi khóc!", 'roast', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    B(40, 86, 860, 44, C.p, 'Ứng dụng mạng:  Web · Mobile · Game Online · Microservices · IoT · App Chat', a(1), 15.5);
+
+    B(40, 152, 240, 140, C.b, '', a(2));
+    if (a(2) > 0.4) {
+      T('Mạng LAN (Private IP)', 160, 174, 14.5, C.b);
+      B(58, 194, 204, 28, C.n, 'PC: 192.168.1.169', a(2), 13);
+      B(58, 228, 204, 28, C.n, 'Phone: 192.168.1.148', a(2), 13);
+      T('Do Router cấp · Chỉ dùng nội bộ', 160, 274, 11.5, C.n);
+    }
+
+    A(280, 222, 345, 222, a(2), C.o);
+    B(345, 178, 178, 88, C.o, 'Router\nPublic IP:\n82.129.70.111', a(3), 13.5);
+    A(523, 222, 588, 222, a(3), C.g);
+    B(588, 186, 102, 72, C.p, 'ISP\nNhà mạng', a(3), 13.5);
+    A(690, 222, 750, 222, a(3), C.g);
+    B(750, 178, 150, 88, C.g, 'INTERNET\nToàn cầu', a(3), 14.5);
+
+    if (a(3) > 0.65) {
+      drawPacket(282, 222, 748, 222, (t * 0.48) % 1, C.o, 'IP');
+    }
+
+    B(40, 312, 415, 66, C.b, 'Private IP: Router cấp · Chỉ chạy trong LAN\nKhông định danh được ngoài Internet', a(2), 14);
+    B(485, 312, 415, 66, C.g, 'Public IP: ISP cấp · Định danh toàn Internet\nCó hiệu lực trên toàn mạng toàn cầu', a(3), 14);
+  });
+
+  // Scene 1: Giải phẫu IPv4, IPv6 & Localhost (127.0.0.1)
+  sc('2. Định dạng IPv4, IPv6 & Localhost', [
+    ["Nhiều thằng mở mồm ra nói IP mà đếch biết nó dài bao nhiêu bit! Nhìn bảng giải phẫu IPv4 ở trên: dài đúng 32-bit (4 bytes), chia làm 4 cụm 8-bit thập phân (0–255) ngăn bằng dấu chấm!", 'disdain', { x: 245, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ví dụ 104.25.221.55 đổi sang nhị phân là 4 cụm 8 bit ghép lại. Vì 2 mũ 32 chỉ được tầm 4.3 tỷ địa chỉ nên giờ cạn sạch IPv4 rồi!", 'talk', { x: 700, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bởi vậy người ta mới đẻ ra IPv6: dài tận 128-bit (16 bytes), viết thành 8 nhóm số hệ 16 (mỗi nhóm 16-bit) ngăn bằng dấu hai chấm như 2342:0415:...:23b4 — cấp cho mỗi hạt cát trên Trái Đất một cái IP vẫn dư!", 'cocky', { x: 245, y: 230 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Và khắc vào sọ địa chỉ đặc biệt hay gõ lúc code thực hành: 127.0.0.1 (tên gọi localhost) — là địa chỉ loopback trỏ ngược về CHÍNH CÁI MÁY CÙI BẮP của mày! Đừng có hỏi ngơ ngác 127.0.0.1 là máy thằng nào nhé!", 'roast', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Top: Detailed IPv4 Binary Breakdown
+    B(40, 88, 860, 128, C.p, '', a(0));
+    if (a(0) > 0.4) {
+      T('IPv4 — 32-bit (4 bytes) · Tối đa ~4.3 tỷ địa chỉ', 470, 108, 15, '#E9C46A');
+      const decs = ['104', '25', '221', '55'];
+      const bins = ['01101000', '00011001', '11011101', '00110111'];
+      decs.forEach((d, k) => {
+        const bx = 86 + k * 204;
+        B(bx, 126, 154, 34, C.b, d, a(0), 16);
+        if (k < 3) T('.', bx + 179, 146, 22, '#FAF9F5');
+        if (a(1) > 0.25) {
+          T('↓', bx + 77, 170, 13, '#E9C46A');
+          T(bins[k], bx + 77, 192, 13.5, '#7FC8F8');
+        }
+      });
+    }
+
+    // Bottom Left: IPv6 128-bit breakdown
+    B(40, 236, 480, 140, C.v, '', a(2));
+    if (a(2) > 0.4) {
+      T('IPv6 — 128-bit (16 bytes)', 280, 260, 16, C.v);
+      B(60, 282, 440, 36, C.p, '2342:0415:2CA1:0000:0000:0566:5671:23b4', a(2), 12.5);
+      T('8 nhóm × 16-bit Hex (ngăn bằng dấu ":")', 280, 336, 13.5, C.d);
+      T('Giải quyết triệt để vấn nạn cạn kiệt IPv4', 280, 358, 12.5, C.n);
+    }
+
+    // Bottom Right: Localhost 127.0.0.1 callout
+    B(545, 236, 355, 140, C.o, 'Địa chỉ đặc biệt khi code:\n\n127.0.0.1  =  localhost\n\nLoopback trỏ về chính máy mình\n(dùng test Client–Server cùng 1 máy)', a(3), 14.5);
+  });
+
+  // Scene 2: Port (0–65535) & Socket = IP + Port
+  sc('3. Port (Cổng) & Ổ cắm Socket', [
+    ["Biết địa chỉ nhà (IP) rồi, nhưng trên 1 máy tính chạy đồng thời cả trình duyệt, database, game lẫn app chat! Gửi gói tin tới biết đưa cho thằng nào? Phải có PORT (số hiệu cổng từ 0 đến 65535) để phân biệt từng ứng dụng!", 'talk', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Thuộc vài cổng kinh điển kẻo ra đường bị cười vào mặt: HTTP là 80, HTTPS là 443, MySQL Database là 3306. Còn tự code app chat thì cứ chọn cổng trống trên 1024 như 5000 hay 8080!", 'judging', { x: 240, y: 182 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Ghép 2 thứ lại ta có khái niệm trung tâm của cả bài: SOCKET = Địa chỉ IP + Port! Nó đóng vai trò như cái 'ổ cắm' để ứng dụng tầng trên cắm thẳng vào đường ống mạng TCP/IP bên dưới.", 'cocky', { x: 700, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Nhìn đường ống truyền dữ liệu bên dưới kìa: App bên Host A đút dữ liệu qua Socket → đi qua lớp TCP/IP → chạy qua dây mạng & Router → chui đúng vào Socket của Host B. Khớp ổ cắm mới thông nhau được!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    // Top: Well-known vs Custom Ports
+    B(40, 86, 860, 84, C.p, '', a(0));
+    if (a(0) > 0.4) {
+      T('Port (0 – 65535): Định danh ứng dụng trên cùng 1 địa chỉ IP', 470, 106, 15, '#E9C46A');
+      B(60, 126, 185, 30, C.b, 'HTTP / HTTPS: 80 / 443', a(1), 12.5);
+      B(265, 126, 185, 30, C.g, 'MySQL DB: 3306', a(1), 12.5);
+      B(470, 126, 185, 30, C.v, 'SSH: 22 · FTP: 21', a(1), 12.5);
+      B(675, 126, 205, 30, C.o, 'App tự viết: 5000 / 8080', a(1), 12.5);
+    }
+
+    // Middle Formula
+    B(170, 188, 600, 42, C.o, 'SOCKET  =  Địa chỉ IP  +  Port   (VD: 192.168.1.10 : 5000)', a(2), 16);
+
+    // Bottom: Socket Pipe Architecture (from Slide 22)
+    B(40, 248, 220, 130, C.b, '', a(3));
+    if (a(3) > 0.4) {
+      T('Host A', 150, 266, 13.5, C.b);
+      B(60, 280, 180, 26, C.p, 'Application', a(3), 12.5);
+      B(60, 312, 180, 24, C.o, '🔌 Socket (IP:Port)', a(3), 12);
+      B(60, 342, 180, 26, C.n, 'TCP / IP', a(3), 12);
+    }
+
+    B(395, 290, 150, 62, C.y, 'Router\n(Định tuyến IP)', a(3), 13.5);
+    A(260, 322, 395, 322, a(3), C.o);
+    A(545, 322, 680, 322, a(3), C.g);
+
+    B(680, 248, 220, 130, C.g, '', a(3));
+    if (a(3) > 0.4) {
+      T('Host B', 790, 266, 13.5, C.g);
+      B(700, 280, 180, 26, C.p, 'Application', a(3), 12.5);
+      B(700, 312, 180, 24, C.o, '🔌 Socket (IP:Port)', a(3), 12);
+      B(700, 342, 180, 26, C.n, 'TCP / IP', a(3), 12);
+    }
+
+    if (a(3) > 0.7) {
+      drawPacket(262, 322, 678, 322, (t * 0.52) % 1, C.p, 'Channel');
+    }
+  });
+
+  // Scene 3: So kèo TCP vs UDP & Chọn cho App Chat
+  sc('4. So kèo TCP vs UDP & Bài toán Chat', [
+    ["Giờ so kèo 2 giao thức tầng vận chuyển! Bên trái là TCP (Transmission Control Protocol): giao tiếp HƯỚNG KẾT NỐI — trước khi gửi phải bắt tay hẳn hoi, cam kết gói tin đến ĐÚNG NƠI, ĐÚNG THỨ TỰ, KHÔNG MẤT MÁT (mất là tự gửi lại)!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Cái giá phải trả của TCP: tốc độ không quá nhanh vì phải tốn công kiểm tra, xác nhận từng gói. Nhưng đổi lại độ tin cậy tuyệt đối 100%!", 'judging', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Bên phải là UDP (User Datagram Protocol): giao tiếp KHÔNG KẾT NỐI — cứ nhắm mắt bắn gói tin tới tấp không cần hỏi thăm! Nhanh vãi chưởng, độ trễ cực thấp, nhưng rớt gói hay đảo thứ tự thì kệ xác mày!", 'mock', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["HỎI NHANH KẺO NGÁO: Làm App Chat thì dùng TCP hay UDP? Ngu mới chọn UDP! Mày nhắn 'Anh KHÔNG yêu em' mà UDP làm rớt chữ KHÔNG thành 'Anh yêu em' thì chuẩn bị bế con đi con gà! Chat, Web, Email BẮT BUỘC dùng TCP; còn Livestream, Game online, gọi Voice mới xài UDP!", 'roast', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i, t) => {
+    // Left: TCP Reliable Ordered Delivery
+    B(40, 92, 415, 224, C.g, '', a(0));
+    if (a(0) > 0.45) {
+      T('TCP — Hướng kết nối (Tin cậy ✓)', 247, 114, 16, C.g);
+      const u = (t * 0.5) % 1;
+      A(74, 158, 420, 158, 1, C.g);
+      drawPacket(78, 158, 412, 158, u, C.g, '1');
+      drawPacket(78, 158, 412, 158, (u + 0.33) % 1, C.g, '2');
+      drawPacket(78, 158, 412, 158, (u + 0.66) % 1, C.g, '3');
+      T('• Bắt tay 3 bước trước khi gửi', 247, 198, 13.5, C.d);
+      T('• Đúng nơi · Đúng thứ tự · Không mất gói', 247, 222, 13.5, C.d);
+      T('• Nhược điểm: Tốc độ chậm hơn UDP', 247, 246, 13.5, C.n);
+      B(78, 268, 338, 34, C.p, 'Dùng cho: App Chat · Web · Email · File', a(3), 13.5);
+    }
+
+    // Right: UDP Fast Unreliable Delivery
+    B(485, 92, 415, 224, C.o, '', a(2));
+    if (a(2) > 0.45) {
+      T('UDP — Không kết nối (Siêu nhanh ⚡)', 692, 114, 16, C.o);
+      const u = (t * 1.1) % 1;
+      A(518, 158, 864, 158, 1, C.o, 1);
+      drawPacket(522, 158, 856, 158, u, C.o, '1');
+      const dropU = (u + 0.45) % 1;
+      drawPacket(522, 158, 720, dropU > 0.5 ? 202 : 158, dropU, C.r, '2 ✗');
+      T('• Bắn thẳng không cần bắt tay', 692, 198, 13.5, C.d);
+      T('• Cực nhanh, độ trễ thấp nhất', 692, 222, 13.5, C.d);
+      T('• Nhược điểm: Có thể mất / sai thứ tự gói', 692, 246, 13.5, C.r);
+      B(522, 268, 338, 34, C.y, 'Dùng cho: Video Stream · Game · Voice', a(2), 13.5);
+    }
+
+    B(40, 336, 860, 44, C.p, 'Chốt bài toán Chat:  Cần nguyên vẹn từng chữ & đúng thứ tự  ──▶  CHỌN TCP!', a(3), 15.5);
+  });
+
+  // Scene 4: Mô hình mạng TCP/IP 4 tầng (Chi tiết từng tầng)
+  sc('5. Mô hình mạng TCP/IP (4 tầng)', [
+    ["Dữ liệu đi qua Internet phải chui tuần tự qua 4 tầng của mô hình TCP/IP: bên gửi (Sender) đóng gói từ tầng trên xuống đáy, băng qua Internet, rồi bên nhận (Receiver) bóc ngược từ đáy lên đỉnh!", 'talk', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Tầng 1 — Application: sát mặt người dùng nhất, nơi trình duyệt, app mobile giao tiếp mạng (HTTP, REST, gửi yêu cầu & nhận trang web). Tầng 2 — Transport (Host-to-Host): dùng TCP hoặc UDP để đảm bảo truyền dữ liệu đúng cách!", 'judging', { x: 245, y: 150 + STAGE_Y_OFF, st: 'wallL', mv: 'grapple' }],
+    ["Tầng 3 — Internet: gắn địa chỉ IP và nhờ các Router tính toán đường đi tốt nhất xuyên qua mạng lưới để gói tin không bị lạc. Tầng 4 — Network Access (Link Layer): quản lý tín hiệu vật lý thật trên Switch, Card mạng (NIC) và dây cáp LAN!", 'cold', { x: 700, y: 315 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Thuộc lòng đúng thứ tự 4 tầng từ trên xuống: Application → Transport → Internet → Link! Vào phòng thi viết lộn tầng Link lên trên tầng Application là giảng viên cho học lại khỏi cần giải thích!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    const layers = [
+      ['1. Application', 'Trình duyệt, App, HTTP/REST', C.g],
+      ['2. Transport', 'TCP (tin cậy) / UDP (nhanh)', C.b],
+      ['3. Internet', 'Địa chỉ IP · Định tuyến Router', C.o],
+      ['4. Link (Access)', 'Tín hiệu vật lý · Switch · NIC · Cáp', C.p]
+    ];
+
+    T('SENDER (Đóng gói ↓)', 195, 92, 15, C.b);
+    T('RECEIVER (Mở gói ↑)', 745, 92, 15, C.g);
+    layers.forEach((ly, k) => {
+      const y = 112 + k * 56;
+      B(48, y, 294, 48, ly[2], ly[0] + ' — ' + ly[1], a(Math.min(2, Math.floor(k / 2) + 1)), 12.5);
+      B(598, y, 294, 48, ly[2], ly[0], a(Math.min(2, Math.floor(k / 2) + 1)), 14);
+    });
+
+    B(385, 336, 170, 44, C.y, 'Internet (www)', a(0), 15);
+    A(195, 336, 385, 358, a(0), C.b);
+    A(555, 358, 745, 336, a(0), C.g);
+
+    if (a(0) > 0.5) {
+      const cyc = (t * 0.42) % 1;
+      let px, py;
+      if (cyc < 0.35) {
+        px = 362;
+        py = lerp(136, 310, cyc / 0.35);
+      } else if (cyc < 0.65) {
+        px = lerp(362, 578, (cyc - 0.35) / 0.3);
+        py = 310;
+      } else {
+        px = 578;
+        py = lerp(310, 136, (cyc - 0.65) / 0.35);
+      }
+      drawPacket(px, py, px, py, 1, C.o, 'DATA');
+    }
+  });
+
+  // Scene 5: Bắt tay 3 bước TCP (3-Way Handshake)
+  sc('6. Bắt tay 3 bước TCP (3-Way Handshake)', [
+    ["Tại sao TCP đáng tin cậy? Vì trước khi truyền bất kỳ dữ liệu nào, Client và Server bắt buộc thực hiện 'Bắt tay 3 bước' (3-Way Handshake) để đồng bộ và chắc chắn cả hai chiều gửi–nhận đều thông suốt!", 'cocky', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Bước 1: Client gửi gói SYN (Synchronize) sang Server — dịch nôm na: 'Alo, tao muốn mở kết nối, mày nghe thấy không?'", 'mock', { x: 160, y: 120 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Bước 2: Server trả về gói SYN-ACK (Synchronize-Acknowledge) — xác nhận: 'Tao nghe rõ rồi (ACK), và tao cũng sẵn sàng đồng bộ với mày (SYN)!'", 'judging', { x: 780, y: 120 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bước 3: Client chốt kèo gửi lại gói ACK cuối cùng — 'Ok đã nhận tín hiệu, bắt đầu truyền dữ liệu!' Nhớ đúng 3 phát: SYN → SYN-ACK → ACK. Thi vấn đáp mà ú ớ câu này là ăn tát điểm F!", 'scorn', { x: 470, y: 350 + STAGE_Y_OFF, st: 'top', mv: 'flip' }]
+  ], (a, p, i, t) => {
+    drawClientPC(160, 145, C.b, 'CLIENT');
+    drawServerRack(780, 145, C.g, 'SERVER');
+
+    x.save();
+    x.strokeStyle = '#C8C1B4';
+    x.setLineDash([6, 5]);
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(160, 195);
+    x.lineTo(160, 355);
+    x.moveTo(780, 195);
+    x.lineTo(780, 355);
+    x.stroke();
+    x.restore();
+
+    A(165, 205, 775, 238, a(1), C.b);
+    if (a(1) > 0.4) T('1. SYN  (Client xin đồng bộ kết nối)', 470, 204, 14, C.b);
+
+    A(775, 254, 165, 287, a(2), C.o);
+    if (a(2) > 0.4) T('2. SYN-ACK  (Server xác nhận & đồng bộ lại)', 470, 254, 14, C.o);
+
+    A(165, 303, 775, 336, a(3), C.g);
+    if (a(3) > 0.4) T('3. ACK  (Client chốt đơn → Mở kênh truyền!)', 470, 304, 14, C.g);
+
+    if (a(3) > 0.5) {
+      const cyc = (t * 0.45) % 1;
+      if (cyc < 0.33) drawPacket(165, 205, 775, 238, cyc / 0.33, C.b, 'SYN');
+      else if (cyc < 0.66) drawPacket(775, 254, 165, 287, (cyc - 0.33) / 0.33, C.o, 'SYN-ACK');
+      else drawPacket(165, 303, 775, 336, (cyc - 0.66) / 0.34, C.g, 'ACK');
+    }
+
+    B(190, 352, 560, 36, C.p, 'Mục đích: Thiết lập sự đồng bộ & tin cậy 2 chiều trước khi truyền data!', a(3), 14.5);
+  });
+
+  // Scene 6: Vòng đời chi tiết Client – Server (Slide 24–26)
+  sc('7. Vòng đời Client – Server (Từng bước)', [
+    ["Nhìn kỹ sơ đồ đồng bộ 2 cột của mô hình Client – Server nè! Server là thằng cung cấp dịch vụ nên phải khởi động TRƯỚC và luôn ngồi chờ; Client là thằng dùng dịch vụ nên chủ động gọi tới!", 'talk', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Phía Server làm 4 bước chuẩn: (1) socket() tạo ổ cắm → (2) bind() gắn chặt vào 1 Port cố định → (3) listen() mở cửa lắng nghe → (4) accept() ĐỨNG CHỜ (block) cho tới khi có khách gõ cửa!", 'judging', { x: 700, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Phía Client: biết IP + Port của Server → tạo socket() → gọi connect() bắn yêu cầu kết nối sang! Đúng lúc đó accept() bên Server mới mở khóa và hai bên bước vào phiên trao đổi (Session): bên này write() thì bên kia read()!", 'cocky', { x: 245, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Xong việc Client gọi close() → gửi tín hiệu End Of File (EOF) sang cho Server biết để Server đọc ra null, thoát vòng lặp rồi cũng gọi close() giải phóng tài nguyên! Quy trình sạch như chùi!", 'cold', { x: 470, y: 344 + STAGE_Y_OFF, st: 'top', mv: 'flip' }]
+  ], (a, p, i, t) => {
+    // Left Column: CLIENT timeline
+    B(40, 92, 340, 290, C.b, '', a(2));
+    if (a(2) > 0.4) {
+      T('CLIENT (Chủ động kết nối)', 210, 112, 15, C.b);
+      B(70, 134, 280, 34, C.n, '1. socket()  (Xác định IP + Port)', a(2), 13);
+      B(70, 184, 280, 34, C.o, '2. connect()  (Gõ cửa Server)', a(2), 13);
+      B(70, 240, 280, 42, C.g, '3. write() ↔ read()\n(Phiên trao đổi dữ liệu)', a(2), 13);
+      B(70, 304, 280, 34, C.r, '4. close()  (Gửi EOF kết thúc)', a(3), 13);
+    }
+
+    // Right Column: SERVER timeline
+    B(560, 92, 340, 290, C.g, '', a(1));
+    if (a(1) > 0.4) {
+      T('SERVER (Mở cửa chờ sẵn)', 730, 112, 15, C.g);
+      B(590, 130, 280, 30, C.n, '1. socket() → bind(Port)', a(1), 13);
+      B(590, 168, 280, 30, C.n, '2. listen()  (Lắng nghe)', a(1), 13);
+      B(590, 206, 280, 32, C.o, '3. accept()  (BLOCK chờ khách!)', a(1), 13);
+      B(590, 248, 280, 42, C.g, '4. read() ↔ write()\n(Phục vụ yêu cầu)', a(2), 13);
+      B(590, 304, 280, 34, C.r, '5. Đọc EOF (null) → close()', a(3), 13);
+    }
+
+    // Horizontal Synchronization Arrows between Client & Server
+    A(350, 201, 590, 222, a(2), C.o);
+    if (a(2) > 0.5) T('Connection Request', 470, 198, 12, C.o);
+
+    A(350, 256, 590, 264, a(2), C.g);
+    A(590, 276, 350, 276, a(2), C.b);
+    if (a(2) > 0.5) T('Session Data ↔', 470, 250, 12, C.g);
+
+    A(350, 321, 590, 321, a(3), C.r, 1);
+    if (a(3) > 0.5) T('End Of File (EOF)', 470, 310, 12, C.r);
+  });
+
+  // Scene 7: Luồng dữ liệu (Streams) & Nghệ thuật bọc luồng Java Socket
+  sc('8. Luồng dữ liệu & Cách bọc Stream', [
+    ["Trước khi lao vào gõ code Java Socket, phải hiểu bản chất Luồng (Stream)! InputStream là dữ liệu TỪ MẠNG chảy vào app; OutputStream là dữ liệu TỪ APP chảy ra mạng.", 'talk', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Khổ nỗi 2 luồng gốc từ socket.getInputStream() và getOutputStream() chỉ đọc/ghi được BYTE thô (0101), ngồi tự ghép byte thành chữ tiếng Việt thì tới mùa quýt!", 'ew', { x: 245, y: 185 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bởi vậy phải bọc kiểu Decorator! Đầu đọc: lấy InputStream → bọc InputStreamReader (chuyển byte sang ký tự) → bọc tiếp BufferedReader để gọi hàm readLine() đọc trọn từng dòng tin nhắn cực sướng!", 'cocky', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Đầu gửi: bọc OutputStream bằng new PrintWriter(os, true) để bắn chữ bằng println()! CHÚ Ý CHẾT NGƯỜI: tham số 'true' là AUTO-FLUSH (đẩy dữ liệu đi ngay). Mày quên chữ true là tin nhắn nằm ỳ trong bộ đệm, bên kia chờ tới mục xương không thấy gì!", 'roast', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i, t) => {
+    // Top: Input vs Output Stream direction bar
+    B(40, 86, 415, 48, C.b, 'InputStream:  Mạng ──▶ Ứng dụng (Đọc vào)', a(0), 14.5);
+    B(485, 86, 415, 48, C.g, 'OutputStream:  Ứng dụng ──▶ Mạng (Gửi ra)', a(0), 14.5);
+
+    // Left: Reader Decorator Chain
+    B(40, 152, 415, 224, C.b, '', a(2));
+    if (a(2) > 0.4) {
+      T('Bọc luồng ĐỌC Text (Input)', 247, 174, 15.5, C.b);
+      B(64, 196, 367, 36, C.n, '1. socket.getInputStream()  [Byte thô]', a(2), 13);
+      A(247, 232, 247, 250, a(2), C.b);
+      B(64, 250, 367, 36, C.b, '2. InputStreamReader(is)  [Byte → Char]', a(2), 13);
+      A(247, 286, 247, 304, a(2), C.g);
+      B(64, 304, 367, 40, C.g, '3. BufferedReader(isr)  →  readLine() ✓', a(2), 13.5);
+    }
+
+    // Right: Writer Decorator Chain + Auto-Flush Trap
+    B(485, 152, 415, 224, C.o, '', a(3));
+    if (a(3) > 0.4) {
+      T('Bọc luồng GỬI Text (Output)', 692, 174, 15.5, C.o);
+      B(509, 196, 367, 36, C.n, '1. socket.getOutputStream()  [Byte thô]', a(3), 13);
+      A(692, 232, 692, 254, a(3), C.o);
+      B(509, 254, 367, 42, C.o, '2. PrintWriter(os, true)  →  println() ✓', a(3), 13.5);
+      B(509, 310, 367, 50, C.r, '⚠ QUÊN "true" (autoFlush)?\nTin kẹt cứng trong Buffer → Client treo!', a(3), 13);
+    }
+  });
+
+  // Scene 8: Code thực chiến – Echo Server (Từng dòng một)
+  sc('9. Code thực chiến: Echo Server', [
+    ["Vào bài tập kinh điển Echo App: Client gửi 'Hello', Server nhại lại 'Echo: Hello'! Nhìn toàn bộ code EchoServer.java bên trái — từng dòng đều có ý nghĩa sống còn!", 'talk', { x: 250, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Dòng 1: 'new ServerSocket(5000)' mở cửa tiệm ngồi hóng ở cổng 5000. Dòng 2: 'serverSocket.accept()' — NHỚ KỸ: hàm này BLOCK (đứng im chương trình) cho tới khi có khách kết nối tới mới trả về đối tượng Socket đại diện cho khách đó!", 'judging', { x: 700, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Tiếp theo bọc 2 luồng reader (BufferedReader) và writer (PrintWriter với autoFlush = true) từ chính clientSocket vừa đón được.", 'cold', { x: 700, y: 210 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Cuối cùng là vòng lặp while ((line = reader.readLine()) != null): cứ nhận được 1 dòng là bắn trả 'Echo: ' + line. Khi khách tắt app (EOF), readLine() trả về null → thoát vòng lặp và nhớ gọi close() đóng cả clientSocket lẫn serverSocket!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 88, 500, [
+      'ServerSocket sv = new ServerSocket(5000);',
+      'Socket cli = sv.accept(); // BLOCK chờ khách!',
+      '',
+      'BufferedReader in = new BufferedReader(',
+      '  new InputStreamReader(cli.getInputStream()));',
+      'PrintWriter out = new PrintWriter(',
+      '  cli.getOutputStream(), true); // autoFlush!',
+      '',
+      'String line;',
+      'while ((line = in.readLine()) != null) {',
+      '  System.out.println("Client: " + line);',
+      '  out.println("Echo: " + line);',
+      '}',
+      'cli.close(); sv.close();'
+    ], p(3), C.g, 12.2, 'EchoServer.java');
+
+    B(565, 88, 335, 84, C.o, '1. ServerSocket(5000)\nMở cổng lắng nghe\naccept() → BLOCK cho tới khi có khách', a(1), 13.5);
+    B(565, 188, 335, 84, C.b, '2. Bọc luồng từ cli Socket\nBufferedReader → readLine()\nPrintWriter(os, true) → auto-flush', a(2), 13.5);
+    B(565, 288, 335, 88, C.r, '3. Điều kiện dừng vòng lặp\nClient đóng app → readLine() == null\n→ Thoát while & gọi close()!', a(3), 13.5);
+  });
+
+  // Scene 9: Code thực chiến – Echo Client (3 luồng song song)
+  sc('10. Code thực chiến: Echo Client', [
+    ["Viết xong Server thì phải có Client sang gõ cửa! Dòng đầu tiên: 'new Socket(\"127.0.0.1\", 5000)' — cắm thẳng vào localhost cổng 5000 nơi EchoServer đang mở cửa chờ!", 'mock', { x: 250, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Điểm khác biệt của Client: nó phải quản lý tận 3 LUỒNG cùng lúc! userIn đọc chữ mày gõ từ bàn phím System.in; netOut bắn chữ đó lên mạng; và netIn hứng câu nhại lại từ Server!", 'judging', { x: 700, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Vòng lặp chính chạy tuần tự: đọc 1 dòng từ bàn phím → netOut.println() bắn lên Server → netIn.readLine() chờ Server trả lời rồi in ra màn hình! Nhớ chạy Server TRƯỚC rồi mới chạy Client, chạy ngược là ăn ngay ConnectException đỏ lòm!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    K(40, 88, 490, [
+      'Socket sk = new Socket("127.0.0.1", 5000);',
+      '',
+      '// 1. Đọc từ Server',
+      'BufferedReader netIn = new BufferedReader(',
+      '  new InputStreamReader(sk.getInputStream()));',
+      '// 2. Gửi lên Server (autoFlush = true)',
+      'PrintWriter netOut = new PrintWriter(',
+      '  sk.getOutputStream(), true);',
+      '// 3. Đọc từ bàn phím',
+      'BufferedReader userIn = new BufferedReader(',
+      '  new InputStreamReader(System.in));',
+      '',
+      'String msg;',
+      'while ((msg = userIn.readLine()) != null) {',
+      '  netOut.println(msg);',
+      '  System.out.println(netIn.readLine());',
+      '}'
+    ], p(2), C.b, 11.5, 'EchoClient.java');
+
+    // Visual 3-stream loop on right
+    B(555, 88, 345, 174, C.p, '', a(1));
+    if (a(1) > 0.45) {
+      T('Sơ đồ 3 luồng của Client', 727, 110, 15, '#E9C46A');
+      B(575, 134, 96, 40, C.y, '⌨ Phím\nuserIn', a(1), 12);
+      B(685, 134, 86, 40, C.b, 'Client\nApp', a(1), 12);
+      B(785, 134, 96, 40, C.g, 'Server\n:5000', a(1), 12);
+      A(671, 154, 685, 154, 1, C.y);
+      A(771, 146, 785, 146, 1, C.o);
+      A(785, 162, 771, 162, 1, C.g);
+      if (a(2) > 0.5) {
+        drawPacket(685, 204, 835, 204, (t * 0.6) % 1, C.o, '"Hello"');
+        drawPacket(835, 232, 685, 232, (t * 0.6) % 1, C.g, '"Echo"');
+      }
+    }
+
+    B(555, 280, 345, 96, C.r, '⚠ LỖI HAY GẶP:\nChạy Client trước khi bật Server\n──▶ java.net.ConnectException:\nConnection refused!', a(2), 13.5);
+  });
+
+  // Scene 10: Thảm họa Đơn luồng – Vì sao Client B đứng hình?
+  sc('11. Thảm họa Đơn luồng: Client B treo!', [
+    ["Test thử con EchoServer vừa viết với nhiều người xem sao! Bật Server → mở Client A chat 'Hello' → ăn ngay 'Echo: Hello', tưởng mình pro lắm!", 'mock', { x: 180, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Xong mở thêm Client B nhảy vào chat — ĐỨNG HÌNH! Gõ gãy bàn phím không thấy Server trả lời câu nào! Đừng có đập máy hay đổ tại Wi-Fi lag, code đơn luồng ngu thì chịu!", 'roast', { x: 180, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Soi thẳng vào code nguyên nhân bên phải kìa: Server chỉ có ĐÚNG 1 LUỒNG CHÍNH (Main Thread). Sau khi gọi accept() đón thằng A, nó chui tọt vào vòng lặp while(readLine()) và bị BLOCK kẹt cứng ở đó hầu hạ mình thằng A!", 'ew', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chừng nào thằng A chưa chịu thoát app, Main Thread KHÔNG BAO GIỜ quay lại gọi serverSocket.accept() lần 2 để đón thằng B! Một quán phở có đúng 1 thằng vừa bưng phở vừa đứng cửa đón khách thì sập tiệm là phải!", 'scorn', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    // Left: Visual Single-Thread Bottleneck
+    B(40, 92, 415, 286, C.r, '', a(0));
+    if (a(0) > 0.4) {
+      T('✗ SERVER ĐƠN LUỒNG (Single-Thread)', 247, 114, 15, C.r);
+      B(62, 142, 126, 48, C.g, 'Client A\nChat OK ✓', a(0), 13.5);
+      B(62, 234, 126, 48, C.r, 'Client B\nĐỨNG HÌNH! ❄', a(1), 13.5);
+      B(248, 142, 184, 138, C.p, 'Main Thread\n\nĐang kẹt cứng\ntrong while()\nhầu thằng A!', a(2), 13.5);
+      A(188, 166, 248, 178, a(0), C.g);
+      A(188, 258, 238, 258, a(1), C.r, 1);
+      T('✗ BỊ CHẶN', 214, 244, 11, C.r);
+      T('Phải chờ A thoát mới tới lượt B!', 247, 336, 14, C.r);
+    }
+
+    // Right: Culprit Code Highlight
+    K(485, 92, 415, [
+      '// ĐÂY LÀ ĐOẠN CODE GÂY TREO:',
+      'Socket cli = sv.accept(); // Chỉ gọi 1 lần!',
+      '',
+      '// Main Thread kẹt chết ở đây cho tới khi',
+      '// Client A ngắt kết nối!',
+      'while ((line = in.readLine()) != null) {',
+      '  out.println("Echo: " + line);',
+      '}'
+    ], p(2), C.r, 12.8, 'SingleThreadBug.java');
+
+    B(485, 286, 415, 92, C.y, 'Bài học: Không bao giờ nhét vòng lặp\nđọc/ghi của khách vào chung Main Thread\nvới vòng lặp accept() đón khách!', a(3), 14.5);
+  });
+
+  // Scene 11: Cứu tinh Đa luồng – ClientHandler implements Runnable
+  sc('12. Đa luồng: ClientHandler & Runnable', [
+    ["Thuốc giải chuẩn bài: ĐA LUỒNG (Multithreading)! Tách toàn bộ logic đọc/ghi phục vụ MỘT khách hàng sang một class riêng tên là ClientHandler implements Runnable, nhét vòng lặp while(readLine()) vào trong hàm run()!", 'cocky', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Còn Main Thread của Server giờ chỉ làm đúng 1 việc siêu nhàn — làm bảo vệ đứng cửa trong while(true): hễ sv.accept() đón được khách mới, lập tức thuê 1 nhân viên riêng (new Thread(new ClientHandler(cli)).start()) rồi quay lại cửa đón khách tiếp!", 'talk', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["BẪY VẤN ĐÁP CHẾT NGƯỜI: Phải gọi thread.start(), TUYỆT ĐỐI KHÔNG gọi thread.run()! Gọi .run() là nó chạy thẳng trên Main Thread, lại quay về kiếp đơn luồng đứng hình như thằng gà!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 420, [
+      '// Phục vụ ĐỘC LẬP 1 khách hàng',
+      'public class ClientHandler implements Runnable {',
+      '  private Socket cli;',
+      '  public ClientHandler(Socket s) { cli = s; }',
+      '  @Override public void run() {',
+      '    // Logic đọc/ghi của riêng khách này!',
+      '  }',
+      '}'
+    ], p(0), C.b, 12.2, 'ClientHandler.java');
+
+    K(485, 90, 415, [
+      '// Main Thread chỉ đứng cửa đón khách!',
+      'ServerSocket sv = new ServerSocket(5000);',
+      'while (true) {',
+      '  Socket cli = sv.accept();',
+      '  Thread t = new Thread(',
+      '               new ClientHandler(cli));',
+      '  t.start(); // BẮT BUỘC .start()!',
+      '}'
+    ], p(1), C.g, 12.2, 'MultiThreadServer.java');
+
+    B(40, 290, 420, 86, C.g, 'Main Thread → accept() liên tục\nThread 1 → A · Thread 2 → B · Thread 3 → C\n(Phục vụ song song không ai chờ ai!)', a(1), 14);
+    B(485, 290, 415, 86, C.r, '⚠ BẪY THI:  t.start()  ≠  t.run()\n• t.start(): Tạo luồng mới chạy song song ✓\n• t.run(): Chạy trên Main Thread → TREO! ✗', a(2), 14);
+  });
+
+  // Scene 12: 1 Triệu User nổ RAM & Thread Pool (ExecutorService)
+  sc('13. 1 Triệu User nổ RAM & Thread Pool', [
+    ["Khoan đã, đừng thấy biết new Thread() rồi vỗ ngực gáy sớm! Giảng viên vấn đáp chỉ cần hỏi xoáy 1 câu: 'Thế 1 TRIỆU người cùng kết nối tới Server một lúc thì sao?' — là mấy con gà câm như hến!", 'judging', { x: 245, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Mỗi Thread ngốn cả đống RAM (stack memory + chuyển ngữ cảnh CPU). Mày cứ hồn nhiên 'new Thread()' 1 triệu lần là server ăn ngay OutOfMemoryError, nổ RAM sập tiệm trong 1 nốt nhạc!", 'roast', { x: 700, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Giải pháp của dân đi làm: THREAD POOL! Nhìn dây chuyền bên dưới kìa: mọi kết nối đến được xếp hàng gọn gàng vào Thread Queue; trong Pool chỉ nuôi cố định N nhân viên (Thread 1, 2, 3) thay phiên nhau bốc Task ra làm xong lại quay về Pool tái sử dụng!", 'cocky', { x: 265, y: 170 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Code Java chuẩn dùng ExecutorService: tạo Executors.newFixedThreadPool(10), đón khách xong gọi pool.execute(new ClientHandler(cli)) thay vì new Thread(). Viết được 2 dòng này vào bài thi là giảng viên nể mày liền!", 'scorn', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    B(40, 88, 860, 50, C.r, '1.000.000 Client  →  new Thread() 1 triệu lần  →  💥 TRÀN RAM (OutOfMemoryError)!', a(1), 15.5);
+
+    // Bottom Left: Animated Thread Queue -> Thread Pool
+    B(40, 156, 440, 224, C.b, '', a(2));
+    if (a(2) > 0.45) {
+      T('Thread Queue  ──▶  Thread Pool', 260, 178, 15, C.b);
+      for (let k = 0; k < 4; k++) {
+        B(58 + k * 54, 206, 48, 42, k === 3 ? C.o : C.p, 'T' + (4 - k), a(2), 12.5);
+      }
+      A(274, 227, 304, 227, 1, C.g);
+      const busyIdx = Math.floor((t * 1.4) % 3);
+      for (let r = 0; r < 3; r++) {
+        const isBusy = r === busyIdx;
+        B(308, 198 + r * 36, 156, 30, isBusy ? C.o : C.g, `Th ${r + 1}: ${isBusy ? 'Run ⚡' : 'Idle'}`, a(2), 12);
+      }
+      T('Giới hạn số Thread · Tái sử dụng · Không tràn RAM!', 260, 344, 13, C.d);
+    }
+
+    // Bottom Right: Actual Java ExecutorService Code!
+    K(505, 156, 395, [
+      '// Java Thread Pool (chuẩn thực tế)',
+      'ExecutorService pool =',
+      '  Executors.newFixedThreadPool(10);',
+      '',
+      'while (true) {',
+      '  Socket cli = sv.accept();',
+      '  pool.execute(new ClientHandler(cli));',
+      '}'
+    ], p(3), C.g, 12.8, 'ThreadPoolServer.java');
+  });
+
+  // Scene 13: REST API – HTTP, 4 Phương thức CRUD & Status Code
+  sc('14. REST API: HTTP, CRUD & JSON', [
+    ["Sang món cuối: REST API (Representational State Transfer). Khác với Socket làm việc tận tầng Transport với luồng byte thô, REST chạy tuốt trên tầng Application dựa vào giao thức HTTP, trao đổi dữ liệu gọn đẹp bằng JSON!", 'talk', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Thuộc lòng 4 phương thức HTTP tương ứng CRUD: GET (Lấy dữ liệu), POST (Tạo mới), PUT (Cập nhật), DELETE (Xóa). Thằng nào thiết kế API dùng GET để xóa dữ liệu là tao tống cổ ra khỏi ngành!", 'ew', { x: 245, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["REST có tính chất Stateless (không lưu trạng thái kết nối): mỗi HTTP Request gửi lên phải tự mang đủ thông tin (URL, Method, JSON body), Server xử lý xong trả về HTTP Response kèm Mã trạng thái (Status Code) rồi giải tán!", 'judging', { x: 700, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Nhớ 4 mã trạng thái kinh điển để chém gió: 200 OK (thành công), 201 Created (tạo mới xong), 404 Not Found (không tìm thấy), và 500 Internal Server Error (code Server của mày nổ tung rồi)!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    // Top Flow: Client -> REST API -> Server
+    B(40, 86, 135, 68, C.b, 'CLIENT\nWeb / Mobile', a(0), 14);
+    B(390, 86, 175, 68, C.v, 'REST API\nHTTP · Stateless', a(0), 14.5);
+    B(765, 86, 135, 68, C.p, 'SERVER\nDatabase', a(0), 14.5);
+    A(175, 108, 390, 108, a(0), C.g);
+    A(390, 134, 175, 134, a(0), C.o);
+    A(565, 108, 765, 108, a(0), C.b);
+    A(765, 134, 565, 134, a(0), C.g);
+    if (a(0) > 0.5) {
+      drawPacket(177, 108, 388, 108, (t * 0.55) % 1, C.g, 'GET /users');
+      drawPacket(388, 134, 177, 134, (t * 0.55) % 1, C.o, '200 JSON');
+    }
+
+    // Middle: 4 HTTP Verbs
+    [
+      ['GET', 'Lấy dữ liệu\n/api/users', C.b],
+      ['POST', 'Tạo mới\n+ JSON Body', C.g],
+      ['PUT', 'Cập nhật\n/api/users/1', C.o],
+      ['DELETE', 'Xóa bản ghi\n/api/users/1', C.r]
+    ].forEach((m, k) => {
+      B(40 + k * 222, 174, 204, 84, m[2], m[0] + '\n' + m[1], a(1), 14.5);
+    });
+
+    // Bottom: Sample JSON + Status Codes
+    K(40, 276, 415, [
+      '// Dữ liệu JSON thay cho byte thô:',
+      '{ "id": 1, "name": "Claude", "score": 10 }'
+    ], p(2), C.o, 12.8, 'Response JSON');
+
+    B(485, 276, 415, 96, C.p, 'Mã trạng thái HTTP (Status Codes):\n• 200 OK · 201 Created (Thành công)\n• 400 Bad Request · 404 Not Found (Lỗi Client)\n• 500 Server Error (Lỗi code Server!)', a(3), 13.5);
+  });
+
+  // Scene 14: So kèo Socket vs REST API (Khi nào dùng cái nào?)
+  sc('15. So kèo: Khi nào Socket, khi nào REST?', [
+    ["Câu hỏi chốt hạ hay gặp nhất khi thiết kế hệ thống lẫn đi thi: Khi nào dùng SOCKET, khi nào dùng REST API? Không biết phân biệt mà lôi REST đi viết game bắn súng FPS thì lag tới sang năm!", 'roast', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Dùng SOCKET khi cần: thời gian thực (real-time), độ trễ siêu thấp, duy trì kết nối liên tục (Stateful) để Server chủ động đẩy tin ngược về Client ngay lập tức — chuẩn bài cho Game online, Chat trực tuyến, thiết bị IoT!", 'cocky', { x: 245, y: 165 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Dùng REST API khi cần: dễ code, chuẩn hóa, tương thích mọi nền tảng Web/Mobile, không cần giữ kết nối (Stateless) nên dễ mở rộng — chuẩn bài cho Web đọc tin tức, Mạng xã hội đăng bài, Hệ thống quản lý!", 'talk', { x: 700, y: 165 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Nhìn bảng đối chiếu 5 tiêu chí dưới màn hình: Tầng mạng, Trạng thái, Độ trễ, Định dạng và Ứng dụng. Thuộc làu bảng này là cân sạch mọi câu hỏi so sánh!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 86, 860, 44, C.p, 'SO KÈO KIẾN TRÚC:   TCP SOCKET   vs.   REST API (HTTP)', a(0), 16.5);
+
+    B(40, 148, 415, 232, C.o, '', a(1));
+    if (a(1) > 0.4) {
+      T('Lập trình SOCKET', 247, 172, 17, C.o);
+      T('• Tầng: Transport (TCP / UDP)', 247, 206, 14, C.d);
+      T('• Kết nối: Duy trì liên tục (Stateful)', 247, 234, 14, C.d);
+      T('• Độ trễ: Cực thấp, thời gian thực', 247, 262, 14, C.g);
+      T('• Dữ liệu: Luồng byte / text tự định nghĩa', 247, 290, 14, C.n);
+      B(68, 316, 358, 46, C.p, 'Game Online · Chat Real-time · IoT', a(1), 14.5);
+    }
+
+    B(485, 148, 415, 232, C.g, '', a(2));
+    if (a(2) > 0.4) {
+      T('REST API (HTTP)', 692, 172, 17, C.g);
+      T('• Tầng: Application (HTTP / HTTPS)', 692, 206, 14, C.d);
+      T('• Kết nối: Đóng ngay sau mỗi call (Stateless)', 692, 234, 14, C.d);
+      T('• Ưu điểm: Dễ triển khai, đa nền tảng', 692, 262, 14, C.g);
+      T('• Dữ liệu: Chuẩn JSON / XML / HTML', 692, 290, 14, C.n);
+      B(513, 316, 358, 46, C.p, 'Web · App Mạng xã hội · Hệ thống Quản lý', a(2), 14.5);
+    }
+  });
+
+  // Scene 15: Tổng kết & 5 Bẫy đi thi Lập trình Mạng
+  sc('16. Tổng kết & 5 Bẫy thi Lập trình Mạng', [
+    ["Chốt hạ toàn bộ 16 cảnh chi tiết tận răng cho cái đầu cá vàng của mày! 1. Nền tảng: Private vs Public IP, IPv4 (32b) vs IPv6 (128b), 127.0.0.1 = localhost, Port (0–65535), Socket = IP + Port, TCP/IP 4 tầng.", 'judging', { x: 250, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["2. Giao thức: TCP (tin cậy, bắt tay 3 bước SYN → SYN-ACK → ACK, dùng cho Chat) vs UDP (nhanh, chấp nhận rớt gói, dùng cho Game/Video).", 'talk', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["3. Java Socket & Đa luồng: Vòng đời bind→listen→accept→close, bọc BufferedReader + PrintWriter(os, true), tách ClientHandler implements Runnable, đông khách phải dùng Thread Pool (ExecutorService). 4. REST API (HTTP, GET/POST/PUT/DELETE, JSON, Stateless).", 'cold', { x: 480, y: 298 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Chi tiết tới mức này rồi mà vào phòng thi vẫn dính mấy cái bẫy trẻ con bên dưới thì tao từ mặt luôn nhé con gà! Học kỹ rồi đi hốt A+ đi!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 90, 420, 96, C.b, '1. IP, Port & TCP/IP\nPublic vs Private · IPv4 (32b) / IPv6 (128b)\nSocket = IP + Port · 4 tầng TCP/IP', a(0), 14);
+    B(490, 90, 420, 96, C.g, '2. TCP vs UDP & Handshake\nTCP: SYN → SYN-ACK → ACK (Chat)\nUDP: nhanh, không kết nối (Game/Stream)', a(1), 14);
+    B(40, 200, 420, 96, C.o, '3. Java Socket & Đa luồng\nBufferedReader + PrintWriter(os, true)\nRunnable + Thread Pool (ExecutorService)', a(2), 14);
+    B(490, 200, 420, 96, C.v, '4. REST API vs Socket\nREST: HTTP CRUD, JSON, Stateless\nSocket: Real-time, trễ thấp, Stateful', a(2), 14);
+    B(40, 314, 870, 66, C.r, '5 BẪY HAY CHẾT KHI THI:  (1) Quên autoFlush=true  ·  (2) Gọi .run() thay vì .start()\n(3) Quên accept() bị BLOCK  ·  (4) Bật Client trước Server  ·  (5) Quên Thread Pool khi đông khách!', a(3), 14);
+  });
+
+  // Compute absolute timeline & cue target coordinates
+  const AUDIO_DURS = [8.54, 13.7, 10.39, 11.16, 12.19, 10.9, 14.47, 12.6, 14.09, 14.28, 11.02, 9.46, 12.6, 8.35, 11.02, 17.74, 11.11, 14.11, 13.32, 9.7, 10.63, 7.8, 9.26, 12.24, 9.53, 12.19, 12.31, 10.3, 9.24, 9.0, 10.1, 14.95, 10.2, 13.1, 6.7, 12.67, 11.02, 10.46, 11.83, 7.9, 9.84, 11.35, 10.13, 11.18, 12.1, 10.75, 10.97, 10.46, 13.51, 11.59, 13.34, 12.6, 13.01, 11.54, 10.85, 12.02, 11.81, 8.95, 18.1, 10.18, 16.85, 7.46, 1.87];
+  let tot = 0;
+  let globalCueIdx = 0;
+  S.forEach((s, si) => {
+    s.s = tot;
+    s.cs = [];
+    s.c.forEach((l, ci) => {
+      const aIdx = globalCueIdx++;
+      const aDur = AUDIO_DURS[aIdx];
+      const d = aDur ? Math.max(1.8, aDur + 0.16) : Math.max(3.2, l[0].length * 0.08 + 0.9);
+      const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
+      s.cs.push({
+        s: tot,
+        d,
+        audioFile: 'audio/socket/cue_' + String(aIdx).padStart(3, '0') + '.mp3',
+        mood: l[1] || 'talk',
+        localX: spec.x,
+        worldX: si * STAGE_W + spec.x,
+        targetY: spec.y,
+        stance: spec.st || 'ground',
+        move: spec.mv || 'naruto'
+      });
+      tot += d;
+    });
+    s.e = tot;
+  });
+
+  // =========================================================================
+  // 5. DETERMINISTIC CHOREOGRAPHY, PARKOUR & CARD GRAVITY ENGINE
+  // =========================================================================
+  function getChoreography(t) {
+    let si = 0;
+    for (let k = 0; k < S.length; k++) {
+      if (t >= S[k].s) si = k;
+    }
+    const sn = S[si];
+    let ci = 0;
+    for (let k = 0; k < sn.cs.length; k++) {
+      if (t >= sn.cs[k].s) ci = k;
+    }
+    const cc = sn.cs[ci];
+    const lt = Math.max(0, t - cc.s);
+
+    let prev = null;
+    if (ci > 0) {
+      const pc = sn.cs[ci - 1];
+      prev = { stage: si, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else if (si > 0) {
+      const ps = S[si - 1];
+      const pc = ps.cs[ps.cs.length - 1];
+      prev = { stage: si - 1, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else {
+      prev = { stage: 0, worldX: -50, localX: -50, targetY: GROUND_Y, stance: 'ground' };
+    }
+
+    const baseCamX = si * STAGE_W;
+    let camX = baseCamX;
+    let bugX = cc.worldX;
+    let bugY = cc.targetY;
+    let facing = cc.localX > W * 0.56 ? -1 : 1;
+    let pose = cc.mood;
+    let stance = cc.stance;
+    let squashX = 1, squashY = 1;
+    let spinRot = 0;
+    let landingU = -1;
+    let isMoving = false;
+    let grappleLine = null;
+    let doubleJumpRing = null;
+    let shakeY = 0;
+    let sfxEvent = '';
+    const impacts = [];
+
+    const isCrossStage = si > 0 && ci === 0;
+    const dxTotal = cc.worldX - prev.worldX;
+    const dyTotal = cc.targetY - prev.targetY;
+    const dist = Math.hypot(dxTotal, dyTotal);
+
+    const springSettle = dt => {
+      const osc = Math.exp(-dt * 7.2) * Math.cos(dt * 17) * 0.72;
+      return Math.max(0, 0.3 + osc);
+    };
+
+    const lockToCard = (st, strength) => {
+      if (st === 'hang') bugY += strength * 7.5;
+      else if (st === 'top' || st === 'sit') bugY += strength * 8.5;
+      else if (st === 'wallL') { bugX += strength * 5.5; bugY += strength * 2.2; }
+      else if (st === 'wallR') { bugX -= strength * 5.5; bugY += strength * 2.2; }
+    };
+
+    if (isCrossStage && lt < TRANS_DUR) {
+      isMoving = true;
+      const u = clamp(lt / TRANS_DUR);
+      camX = lerp((si - 1) * STAGE_W, baseCamX, easeInOutCubic(u));
+      facing = 1;
+
+      const divX = (si - 1) * STAGE_W + 1015;
+      if (u < 0.38) {
+        const su = u / 0.38;
+        bugX = lerp(prev.worldX, divX - 75, easeInOutCubic(su));
+        const arc = Math.sin(su * Math.PI) * (prev.targetY < GROUND_Y - 10 ? 32 : 8);
+        bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - arc;
+        pose = Math.abs(bugY - GROUND_Y) < 8 ? 'walk' : 'jump';
+        stance = Math.abs(bugY - GROUND_Y) < 8 ? 'ground' : 'air';
+        if (prev.stance !== 'ground' && lt < 0.45) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+      } else if (u < 0.80) {
+        const ju = (u - 0.38) / 0.42;
+        bugX = lerp(divX - 75, cc.worldX, easeInOutCubic(ju));
+        const peakY = Math.min(GROUND_Y - 120, cc.targetY - 60);
+        const linearY = lerp(GROUND_Y, cc.targetY, ju);
+        bugY = linearY - Math.sin(ju * Math.PI) * Math.max(46, linearY - peakY);
+        pose = 'jump';
+        stance = 'air';
+        squashX = 0.92;
+        squashY = 1.09;
+        sfxEvent = `pipe_${si}`;
+      } else {
+        const lu = (u - 0.80) / 0.20;
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        landingU = lu;
+        const sq = Math.sin(lu * Math.PI);
+        squashX = 1 + 0.14 * sq;
+        squashY = 1 - 0.12 * sq;
+        sfxEvent = `land_${si}_${ci}`;
+        if (cc.stance !== 'ground') {
+          const stStr = springSettle(lu * 0.32);
+          impacts.push({ stage: si, x: cc.localX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    } else {
+      const needMove = !isCrossStage && dist > 8;
+      const moveType = cc.move || 'naruto';
+      const moveDur = needMove
+        ? clamp(0.9 + dist / 460, 0.95, 1.55)
+        : 0;
+
+      if (needMove && lt < moveDur) {
+        isMoving = true;
+        const u = clamp(lt / moveDur);
+        facing = dxTotal >= 0 ? 1 : -1;
+
+        if (prev.stance !== 'ground' && lt < 0.4) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+
+        if (moveType === 'naruto' && Math.abs(dyTotal) < 16) {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          bugY = lerp(prev.targetY, cc.targetY, u);
+          pose = 'naruto';
+          stance = cc.stance;
+        } else if (moveType === 'slide' && cc.stance === 'ground') {
+          if (u < 0.42) {
+            const su = u / 0.42;
+            bugX = lerp(prev.worldX, lerp(prev.worldX, cc.worldX, 0.45), easeInOutCubic(su));
+            bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - Math.sin(su * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+          } else {
+            const su = (u - 0.42) / 0.58;
+            bugX = lerp(lerp(prev.worldX, cc.worldX, 0.45), cc.worldX, easeOutCubic(su));
+            bugY = GROUND_Y;
+            pose = 'slide';
+            stance = 'ground';
+            squashX = 1.14;
+            squashY = 0.84;
+          }
+        } else if (moveType === 'grapple') {
+          if (u < 0.24) {
+            const gu = u / 0.24;
+            bugX = prev.worldX;
+            bugY = prev.targetY;
+            pose = 'grapple';
+            stance = prev.stance;
+            grappleLine = {
+              x1: prev.worldX + facing * 12,
+              y1: prev.targetY - 18,
+              x2: lerp(prev.worldX + facing * 12, cc.worldX, easeOutCubic(gu)),
+              y2: lerp(prev.targetY - 18, cc.targetY - 8, easeOutCubic(gu))
+            };
+          } else {
+            const gu = (u - 0.24) / 0.76;
+            bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(gu));
+            bugY = lerp(prev.targetY, cc.targetY, easeInOutCubic(gu)) + Math.sin(gu * Math.PI) * 18;
+            pose = 'grapple';
+            stance = 'air';
+            if (gu < 0.92) {
+              grappleLine = {
+                x1: bugX + facing * 10,
+                y1: bugY - 18,
+                x2: cc.worldX,
+                y2: cc.targetY - 8
+              };
+            }
+          }
+        } else if (moveType === 'doublejump') {
+          const midX = lerp(prev.worldX, cc.worldX, 0.48);
+          const midY = Math.min(prev.targetY, cc.targetY) - 24;
+          if (u < 0.48) {
+            const ju = u / 0.48;
+            bugX = lerp(prev.worldX, midX, easeInOutCubic(ju));
+            bugY = lerp(prev.targetY, midY, ju) - Math.sin(ju * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+            sfxEvent = `jump_${si}_${ci}_1`;
+          } else {
+            const ju = (u - 0.48) / 0.52;
+            bugX = lerp(midX, cc.worldX, easeInOutCubic(ju));
+            bugY = lerp(midY, cc.targetY, ju) - Math.sin(ju * Math.PI) * 44;
+            pose = 'jump';
+            stance = 'air';
+            if (ju < 0.45) {
+              doubleJumpRing = { x: midX, y: midY + 4, u: ju / 0.45 };
+            }
+            sfxEvent = `jump_${si}_${ci}_2`;
+          }
+        } else if (moveType === 'flip') {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(54 + dist * 0.08, 54, 96);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          spinRot = facing * easeInOutCubic(u) * Math.PI * 2;
+          sfxEvent = `jump_${si}_${ci}`;
+        } else {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(44 + dist * 0.08, 44, 86);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          sfxEvent = `jump_${si}_${ci}`;
+        }
+      } else {
+        const postT = Math.max(0, lt - moveDur);
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        isMoving = false;
+
+        if (moveDur > 0 && !isCrossStage && postT < 0.28) {
+          landingU = postT / 0.28;
+          const sq = Math.sin(landingU * Math.PI);
+          squashX = 1 + 0.15 * sq;
+          squashY = 1 - 0.13 * sq;
+          sfxEvent = `land_${si}_${ci}`;
+        }
+
+        if (stance === 'wallL') {
+          facing = -1;
+        } else if (stance === 'wallR') {
+          facing = 1;
+        } else {
+          facing = cc.localX > W * 0.56 ? -1 : 1;
+          if (stance === 'ground' && cc.d > 4.6 && postT > 0.7 && postT < 2.6) {
+            const walkU = easeInOutCubic((postT - 0.7) / 1.9);
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34 * walkU, si * STAGE_W + 46, si * STAGE_W + W - 46);
+            facing = strollDir;
+            pose = 'walk';
+          } else if (stance === 'ground' && cc.d > 4.6 && postT >= 2.6) {
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34, si * STAGE_W + 46, si * STAGE_W + W - 46);
+          }
+        }
+
+        if (cc.mood === 'shock' && postT < 0.3) {
+          shakeY = Math.sin(postT * 55) * 3.5 * (1 - postT / 0.3);
+          if (postT > 0.04) sfxEvent = `shock_${si}_${ci}`;
+        }
+
+        if (cc.stance !== 'ground') {
+          const stStr = moveDur > 0 ? springSettle(postT) : 0.32;
+          const liveLocalX = bugX - si * STAGE_W;
+          impacts.push({ stage: si, x: liveLocalX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    }
+
+    return {
+      si,
+      sn,
+      ci,
+      cc,
+      camX,
+      bugX,
+      bugY,
+      facing,
+      pose,
+      stance,
+      squashX,
+      squashY,
+      spinRot,
+      landingU,
+      isMoving,
+      grappleLine,
+      doubleJumpRing,
+      shakeY,
+      sfxEvent,
+      impacts
+    };
+  }
+
+  // =========================================================================
+  // 6. CLAUDE EDITORIAL PRESENTATION CANVAS & SLIDE DIVIDERS
+  // =========================================================================
+  function drawChapterDivider(dx) {
+    if (dx < -90 || dx > W + 90) return;
+    x.save();
+    x.strokeStyle = 'rgba(217, 119, 87, 0.25)';
+    x.lineWidth = 1.5;
+    x.setLineDash([5, 6]);
+    x.beginPath();
+    x.moveTo(dx, 64);
+    x.lineTo(dx, GROUND_Y - 56);
+    x.stroke();
+    x.setLineDash([]);
+
+    const pw = 38, ph = 52;
+    const py = GROUND_Y - ph;
+    x.fillStyle = '#F4EDE4';
+    x.strokeStyle = '#DFD5C7';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.roundRect(dx - pw / 2, py, pw, ph, [4, 4, 0, 0]);
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
+
+  function drawWorldBG(camX, si) {
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FAF9F5');
+    g.addColorStop(0.72, '#F6F3EC');
+    g.addColorStop(1, '#EFECE4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    const aura = x.createRadialGradient(W * 0.84, 90, 10, W * 0.84, 90, 340);
+    aura.addColorStop(0, 'rgba(217, 119, 87, 0.08)');
+    aura.addColorStop(1, 'rgba(217, 119, 87, 0)');
+    x.fillStyle = aura;
+    x.fillRect(0, 0, W, GROUND_Y);
+
+    const step = 32;
+    const dotOffX = ((camX * 0.4) % step + step) % step;
+    x.fillStyle = 'rgba(130, 122, 110, 0.14)';
+    for (let gx = -dotOffX; gx < W + step; gx += step) {
+      for (let gy = 68; gy < GROUND_Y - 12; gy += step) {
+        x.beginPath();
+        x.arc(gx, gy, 1.15, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    for (let k = Math.max(0, si - 1); k <= Math.min(S.length - 1, si + 1); k++) {
+      if (k < S.length - 1) {
+        const divX = k * STAGE_W + 1015 - camX;
+        drawChapterDivider(divX);
+      }
+    }
+
+    const endX = (S.length - 1) * STAGE_W + 900 - camX;
+    if (endX > -60 && endX < W + 60) {
+      x.save();
+      x.strokeStyle = '#DFD6C9';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(endX, 170);
+      x.lineTo(endX, GROUND_Y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(endX - 6, 158, 12, 12);
+      x.restore();
+    }
+
+    x.fillStyle = '#D9D2C5';
+    x.fillRect(0, GROUND_Y, W, 1.8);
+
+    const tickOff = ((camX % 60) + 60) % 60;
+    x.fillStyle = 'rgba(130, 122, 110, 0.32)';
+    for (let tx = -tickOff; tx < W + 60; tx += 60) {
+      x.fillRect(tx, GROUND_Y + 2, 1.5, 6);
+    }
+  }
+
+  // =========================================================================
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — MAX CONTEMPT / SASSY / ROAST SUITE
+  //    (scorn, disdain, ew, judging, mock, cold, cocky, roast — NO 'EZ')
+  // =========================================================================
+  function drawBug(ch, t) {
+    const sx = ch.bugX - ch.camX;
+    const sy = ch.bugY;
+    const pose = ch.pose;
+    const stance = ch.stance;
+    const u = 3.9;
+
+    const activePull = FRAME_ACTIONS.find(a => a.type === 'pull') || null;
+    const activeDraw = !activePull ? (FRAME_ACTIONS.find(a => a.type === 'draw') || null) : null;
+    const dir = activePull
+      ? (activePull.x >= sx ? 1 : -1)
+      : activeDraw
+      ? (activeDraw.x >= sx ? 1 : -1)
+      : ch.facing;
+
+    if (ch.grappleLine) {
+      const gx1 = ch.grappleLine.x1 - ch.camX;
+      const gy1 = ch.grappleLine.y1;
+      const gx2 = ch.grappleLine.x2 - ch.camX;
+      const gy2 = ch.grappleLine.y2;
+      x.save();
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(gx1, gy1);
+      x.lineTo(gx2, gy2);
+      x.stroke();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2.2;
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(gx2 - 4, gy2 - 4, 8, 8);
+      x.restore();
+    }
+
+    if (ch.doubleJumpRing) {
+      const rx = ch.doubleJumpRing.x - ch.camX;
+      const ry = ch.doubleJumpRing.y;
+      const ru = ch.doubleJumpRing.u;
+      x.save();
+      x.strokeStyle = `rgba(217, 119, 87, ${(0.55 * (1 - ru)).toFixed(2)})`;
+      x.lineWidth = 2.5 * (1 - ru * 0.5);
+      x.beginPath();
+      x.ellipse(rx, ry, 10 + ru * 24, 3 + ru * 7, 0, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+
+    if (activePull && activePull.u < 0.72) {
+      const pu = activePull.u / 0.72;
+      const px = sx + dir * 6;
+      const py = sy - 16;
+      x.save();
+      x.globalAlpha = (1 - pu) * 0.7;
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(px, py, 6 + pu * 12, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    } else if (activeDraw) {
+      const shX = sx + dir * 18;
+      const shY = sy - 18;
+      x.save();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 6.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(shX, shY);
+      x.lineTo(activeDraw.x, activeDraw.y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.strokeStyle = '#1B1A18';
+      x.lineWidth = 1.4;
+      x.strokeRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.restore();
+    }
+
+    if (stance === 'ground' || stance === 'top' || stance === 'sit' || stance === 'air') {
+      const shadowY = stance === 'air' ? Math.max(sy, ch.cc.targetY) : sy;
+      const airGap = Math.max(0, shadowY - sy);
+      const shScale = clamp(1 - airGap / 200, 0.25, 1);
+      x.fillStyle = `rgba(31, 30, 29, ${(0.16 * shScale).toFixed(2)})`;
+      x.beginPath();
+      x.ellipse(sx, shadowY + 1, 20 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (ch.landingU >= 0 && ch.landingU <= 1) {
+      const lu = ch.landingU;
+      x.fillStyle = `rgba(217, 119, 87, ${(0.28 * (1 - lu)).toFixed(2)})`;
+      x.beginPath();
+      x.arc(sx - 12 - lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.arc(sx + 12 + lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (pose === 'naruto' || pose === 'slide') {
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 2;
+      x.lineCap = 'round';
+      for (let s = 0; s < 3; s++) {
+        const su = ((t * 9 + s * 0.33) % 1);
+        const lx = sx - dir * (22 + su * 36);
+        const ly = sy - (pose === 'slide' ? 6 : 10) - s * 8;
+        x.globalAlpha = 0.7 * (1 - su);
+        x.beginPath();
+        x.moveTo(lx, ly);
+        x.lineTo(lx - dir * 18, ly);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      for (let d = 0; d < 3; d++) {
+        const du = ((t * 7 + d * 0.33) % 1);
+        const dx = sx - dir * (14 + du * 26);
+        const dy = sy - 2 - du * 8;
+        x.fillStyle = `rgba(180, 165, 148, ${(0.35 * (1 - du)).toFixed(2)})`;
+        x.beginPath();
+        x.arc(dx, dy, 3 + du * 3.5, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    let anchorOffX = 0, anchorOffY = 0;
+    if (stance === 'hang') {
+      anchorOffY = 9.0 * u;
+    } else if (stance === 'sit') {
+      anchorOffY = 2.4 * u;
+    } else if (stance === 'wallR') {
+      anchorOffX = 6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (stance === 'wallL') {
+      anchorOffX = -6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (pose === 'slide') {
+      anchorOffY = 1.0 * u;
+    }
+
+    x.save();
+    if (ch.spinRot !== 0) {
+      x.translate(sx + anchorOffX, sy + anchorOffY - 4.5 * u);
+      x.rotate(ch.spinRot);
+      x.translate(0, 4.5 * u);
+    } else {
+      x.translate(sx + anchorOffX, sy + anchorOffY);
+    }
+    const lean =
+      activePull ? dir * 0.1 :
+      pose === 'scorn' || pose === 'cocky' ? -dir * 0.12 :
+      pose === 'ew' ? -dir * 0.15 :
+      pose === 'roast' ? dir * 0.11 :
+      pose === 'judging' ? dir * 0.05 :
+      pose === 'naruto' ? dir * 0.18 :
+      pose === 'walk' ? dir * 0.05 :
+      pose === 'slide' ? -dir * 0.34 :
+      pose === 'grapple' ? dir * 0.15 :
+      pose === 'jump' ? dir * 0.08 : 0;
+    x.rotate(lean);
+    x.scale(dir * ch.squashX, ch.squashY);
+
+    const BODY_W = 10.0 * u;
+    const BODY_H = 5.8 * u;
+    const BODY_X = -5.0 * u;
+    const BODY_Y = -8.4 * u;
+    const LEG_W = 1.25 * u;
+    const LEG_XS = [-3.95 * u, -1.95 * u, 0.7 * u, 2.7 * u];
+
+    let legH = [2.6 * u, 2.6 * u, 2.6 * u, 2.6 * u];
+    if (pose === 'naruto') {
+      const s1 = Math.sin(t * 22);
+      legH = [(2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u, (2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u];
+    } else if (pose === 'walk') {
+      const s1 = Math.sin(t * 14);
+      legH = [(2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u, (2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u];
+    } else if (pose === 'jump' || pose === 'grapple') {
+      legH = [2.0 * u, 1.8 * u, 2.0 * u, 1.8 * u];
+    } else if (pose === 'slide') {
+      legH = [1.5 * u, 1.9 * u, 2.6 * u, 2.8 * u];
+    } else if (stance === 'hang') {
+      legH = [2.4 * u, 2.3 * u, 2.4 * u, 2.3 * u];
+    } else if (stance === 'sit') {
+      legH = [1.9 * u, 1.9 * u, 2.4 * u, 2.4 * u];
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      legH = [2.4 * u, 1.9 * u, 1.7 * u, 1.5 * u];
+    }
+
+    let armLY = BODY_Y + 2.0 * u;
+    let armRY = BODY_Y + 2.0 * u;
+    let armLAng = 0, armRAng = 0;
+    if (activePull) {
+      armLY = BODY_Y + 1.5 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.35;
+    } else if (activeDraw) {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 1.4 * u;
+    } else if (stance === 'hang' || pose === 'grapple') {
+      armLY = BODY_Y + 0.4 * u;
+      armRY = BODY_Y + 0.4 * u;
+      armLAng = 0.85;
+      armRAng = -0.85;
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 2.0 * u;
+    } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
+      armLY = BODY_Y + 0.8 * u;
+      armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'cocky' || pose === 'roast') {
+      armLY = BODY_Y + 2.6 * u;
+      armRY = BODY_Y + 0.7 * u;
+      armLAng = -0.35;
+      armRAng = -0.65;
+    } else if (pose === 'scorn') {
+      armLY = BODY_Y + 2.5 * u;
+      armRY = BODY_Y + 2.5 * u;
+      armLAng = -0.32;
+      armRAng = 0.32;
+    } else if (pose === 'ew') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.45;
+    } else if (pose === 'judging') {
+      armLY = BODY_Y + 2.8 * u;
+      armRY = BODY_Y + 1.6 * u;
+      armRAng = -0.15;
+    } else if (pose === 'mock') {
+      armLY = BODY_Y + 2.3 * u;
+      armRY = BODY_Y + 1.3 * u;
+      armRAng = -0.25;
+    } else if (pose === 'disdain') {
+      armLY = BODY_Y + 2.7 * u;
+      armRY = BODY_Y + 2.7 * u;
+      armLAng = -0.12;
+      armRAng = 0.12;
+    } else if (pose === 'cold') {
+      armLY = BODY_Y + 2.9 * u;
+      armRY = BODY_Y + 2.9 * u;
+    } else if (pose === 'walk') {
+      armLY = BODY_Y + 2.1 * u;
+      armRY = BODY_Y + 2.1 * u;
+      armLAng = Math.sin(t * 10) * 0.16;
+      armRAng = -Math.sin(t * 10) * 0.16;
+    } else if (pose === 'naruto') {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 2.4 * u;
+      armLAng = 0.28;
+      armRAng = 0.22;
+    }
+
+    const CLAUDE_BODY = '#D97757';
+    const CLAUDE_LIMB = '#D47151';
+
+    x.fillStyle = CLAUDE_LIMB;
+    for (let k = 0; k < 4; k++) {
+      x.fillRect(LEG_XS[k], BODY_Y + BODY_H - 0.5, LEG_W, legH[k] + 0.5);
+    }
+
+    const drawArm = (ax, ay, ang, side) => {
+      x.save();
+      x.translate(ax, ay);
+      x.rotate(ang);
+      x.fillStyle = CLAUDE_BODY;
+      x.fillRect(side < 0 ? -1.9 * u : 0, 0, 1.9 * u, 1.8 * u);
+      x.restore();
+    };
+    drawArm(BODY_X + 0.1, armLY, armLAng, -1);
+    drawArm(BODY_X + BODY_W - 0.1, armRY, armRAng, 1);
+
+    x.fillStyle = CLAUDE_BODY;
+    x.fillRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+    x.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
+
+    if (pose === 'cold' || pose === 'scorn' || pose === 'roast') {
+      x.fillStyle = 'rgba(24, 23, 22, 0.22)';
+      x.fillRect(BODY_X, BODY_Y, BODY_W, 1.3 * u);
+    }
+
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'mock' || pose === 'judging' || pose === 'scorn' || pose === 'cocky' || pose === 'roast' || stance === 'wallR' || stance === 'wallL')
+      ? 0.45 * u
+      : 0.2 * u;
+    const eyeY = BODY_Y + 1.35 * u;
+    const eyeS = 1.15 * u;
+    const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
+    const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
+
+    if (pose === 'cocky') {
+      // Cool boss shades tilted smugly
+      x.fillStyle = '#181716';
+      x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
+      x.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'disdain') {
+      eyeXs.forEach(ex => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.45 * u, eyeS + 0.3 * u, 0.72 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
+        x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
+      });
+    } else if (pose === 'scorn' || pose === 'roast') {
+      eyeXs.forEach((ex, idx) => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.52 * u, eyeS + 0.35 * u, 0.68 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.3 * u, eyeY + 0.68 * u, 0.52 * u, 0.52 * u);
+        x.strokeStyle = '#181716';
+        x.lineWidth = 2.5;
+        x.lineCap = 'square';
+        x.beginPath();
+        x.moveTo(ex - 0.35 * u, eyeY + (idx === 0 ? 0.15 : 0.42) * u);
+        x.lineTo(ex + eyeS + 0.35 * u, eyeY + (idx === 0 ? 0.42 : 0.15) * u);
+        x.stroke();
+      });
+    } else if (pose === 'ew') {
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(eyeXs[0], eyeY + 0.15 * u);
+      x.lineTo(eyeXs[0] + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(eyeXs[0], eyeY + 1.0 * u);
+      x.stroke();
+      x.beginPath();
+      x.moveTo(eyeXs[1] + eyeS, eyeY + 0.15 * u);
+      x.lineTo(eyeXs[1] + eyeS * 0.1, eyeY + 0.58 * u);
+      x.lineTo(eyeXs[1] + eyeS, eyeY + 1.0 * u);
+      x.stroke();
+    } else if (pose === 'judging') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.fillStyle = '#181716';
+      x.fillRect(ex0 - 0.25 * u, eyeY + 0.42 * u, eyeS + 0.45 * u, 0.45 * u);
+      x.fillRect(ex1 - 0.2 * u, eyeY - 0.62 * u, eyeS + 0.4 * u, 0.3 * u);
+      x.fillStyle = '#FFFFFF';
+      x.fillRect(ex1 - 0.1 * u, eyeY + 0.08 * u, eyeS + 0.2 * u, eyeS * 0.95);
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 + 0.45 * u, eyeY + 0.28 * u, 0.58 * u, 0.62 * u);
+    } else if (pose === 'mock') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.1;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(ex0, eyeY + 0.2 * u);
+      x.lineTo(ex0 + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(ex0, eyeY + 0.95 * u);
+      x.stroke();
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 - 0.15 * u, eyeY - 0.55 * u, eyeS + 0.3 * u, 0.26 * u);
+      x.fillRect(ex1 + 0.15 * u, eyeY + 0.15 * u, eyeS * 0.95, eyeS * 0.9);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      eyeXs.forEach(ex => {
+        x.fillRect(ex - 0.2 * u, eyeY + 0.45 * u, eyeS + 0.4 * u, 0.42 * u);
+      });
+    } else {
+      eyeXs.forEach(ex => {
+        if (pose === 'shock') {
+          x.fillStyle = '#FFFFFF';
+          x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
+        } else if (blink) {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
+        } else {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY, eyeS, eyeS);
+        }
+      });
+    }
+
+    const mouthY = BODY_Y + 3.7 * u;
+    const mouthX = eyeShiftX;
+    if (pose === 'talk') {
+      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'cocky' || pose === 'roast') {
+      const openH = (0.58 + Math.abs(Math.sin(t * 12)) * 0.34) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.1 * u, mouthY - 0.1 * u, 2.2 * u, openH);
+      x.fillStyle = '#FAF9F5';
+      x.fillRect(mouthX - 0.9 * u, mouthY, 1.8 * u, 0.28 * u);
+    } else if (pose === 'scorn') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.9 * u, mouthY + 0.35 * u, 1.3 * u, 0.28 * u);
+      x.fillRect(mouthX + 0.3 * u, mouthY + 0.1 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'ew') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.0 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.12 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX + 0.1 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX + 0.65 * u, mouthY + 0.12 * u, 0.45 * u, 0.26 * u);
+    } else if (pose === 'judging') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.3 * u, mouthY + 0.32 * u, 1.15 * u, 0.25 * u);
+    } else if (pose === 'mock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+    } else if (pose === 'disdain') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
+    }
+
+    x.restore();
+
+    if (
+      !ch.isMoving &&
+      (pose === 'disdain' || pose === 'scorn' || pose === 'ew' || pose === 'judging' ||
+       pose === 'mock' || pose === 'cold' || pose === 'cocky' || pose === 'roast')
+    ) {
+      const bubTxt =
+        pose === 'disdain' ? 'pff' :
+        pose === 'scorn' ? 'phèn' :
+        pose === 'ew' ? 'gớm' :
+        pose === 'judging' ? 'non' :
+        pose === 'mock' ? 'hề' :
+        pose === 'cocky' ? 'trình?' :
+        pose === 'roast' ? 'gà!' : '—';
+      const bubCol =
+        pose === 'ew' || pose === 'roast' ? C.r :
+        pose === 'cold' ? C.b :
+        pose === 'mock' || pose === 'cocky' ? C.o :
+        pose === 'scorn' ? C.v :
+        pose === 'judging' ? C.y : C.n;
+      const bw = bubTxt.length > 4 ? 42 : bubTxt.length > 3 ? 34 : bubTxt.length > 1 ? 28 : 24;
+      const bx = sx + anchorOffX + dir * 30;
+      const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
+      x.save();
+      x.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      x.shadowBlur = 8;
+      x.shadowOffsetY = 2;
+      x.fillStyle = '#FFFFFF';
+      x.strokeStyle = bubCol;
+      x.lineWidth = 1.6;
+      x.beginPath();
+      x.roundRect(bx - bw / 2, by - 11, bw, 22, 4);
+      x.fill();
+      x.stroke();
+      x.shadowColor = 'transparent';
+      T(bubTxt, bx, by + 0.5, bubTxt.length > 1 ? 11 : 15, bubCol, 'center');
+      x.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. BORDERLESS EDITORIAL SLIDE TITLE & FLOATING OVERLAY SUBTITLE
+  // =========================================================================
+  function drawHUD(sn) {
+    x.save();
+    x.font = `700 22px ${SERIF}`;
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(sn.t, 40, 28);
+    x.restore();
+  }
+
+  function drawSubtitle(s) {
+    x.save();
+    x.font = `500 16.5px ${FN}`;
+    const maxW = 820;
+    const L = [];
+    let cur = '';
+    s.split(' ').forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (x.measureText(next).width > maxW && cur) {
+        L.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    });
+    if (cur) L.push(cur);
+
+    const lineH = 22.5;
+    const padY = 9;
+    const h = L.length * lineH + padY * 2;
+    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const X = W / 2 - w / 2;
+    const Y = H - h - 16;
+
+    x.fillStyle = '#D5CEC1';
+    x.beginPath();
+    x.roundRect(X + 3, Y + 3.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#FFFEFA';
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 5);
+    x.fill();
+
+    x.strokeStyle = '#1B1A18';
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    L.forEach((l, k) => {
+      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 9. MAIN SCENE & WORLD RENDER PIPELINE
+  // =========================================================================
+  function renderScene(sceneObj, offsetX, currentT) {
+    CURRENT_RENDER_STAGE = sceneObj.idx;
+    let i = -1;
+    sceneObj.cs.forEach((c, k) => {
+      if (currentT >= c.s) i = k;
+    });
+    const cc = sceneObj.cs[Math.max(0, i)];
+    const lt = i < 0 ? 0 : Math.max(0, currentT - cc.s);
+
+    const a = (k, f = 0.95) => (i < k ? 0 : i > k ? 1 : clamp(lt / f));
+    const p = k => (i < k ? 0 : i > k ? 1 : clamp(lt / cc.d));
+
+    x.save();
+    x.translate(offsetX, STAGE_Y_OFF);
+    sceneObj.d(a, p, Math.max(0, i), currentT);
+    x.restore();
+  }
+
+  function draw(t) {
+    const ch = getChoreography(t);
+    FRAME_IMPACTS = ch.impacts;
+    FRAME_ACTIONS = [];
+    CURRENT_CLAUDE = { sx: ch.bugX - ch.camX, sy: ch.bugY, stage: ch.si };
+
+    if (pl && ch.sfxEvent && ch.sfxEvent !== lastTriggerKey) {
+      lastTriggerKey = ch.sfxEvent;
+      const type = ch.sfxEvent.split('_')[0];
+      playSfx(type);
+    }
+    syncVoiceover(t, ch);
+
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save();
+    x.translate(0, ch.shakeY);
+
+    drawWorldBG(ch.camX, ch.si);
+
+    for (let k = Math.max(0, ch.si - 1); k <= Math.min(S.length - 1, ch.si + 1); k++) {
+      const stageOffsetX = k * STAGE_W - ch.camX;
+      if (stageOffsetX > -W - 80 && stageOffsetX < W + 80) {
+        renderScene(S[k], stageOffsetX, t);
+      }
+    }
+
+    drawBug(ch, t);
+
+    x.restore();
+
+    drawHUD(ch.sn);
+    drawSubtitle(ch.sn.c[ch.ci][0]);
+  }
+
+  // =========================================================================
+  // 10. CLEAN PLAYER CONTROLS
+  // =========================================================================
+  let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const voAudio = new Audio();
+  voAudio.preload = 'auto';
+  let lastVoKey = '';
+
+  function syncVoiceover(curT, ch) {
+    if (!pl) {
+      if (!voAudio.paused) voAudio.pause();
+      return;
+    }
+    const key = ch.si + '_' + ch.ci;
+    const cc = ch.sn.cs[ch.ci];
+    if (!cc || !cc.audioFile) return;
+    if (key !== lastVoKey) {
+      lastVoKey = key;
+      const offset = Math.max(0, curT - cc.s);
+      if (offset < cc.d - 0.15) {
+        voAudio.src = cc.audioFile;
+        voAudio.currentTime = offset;
+        voAudio.play().catch(() => {});
+      }
+    }
+  }
+  const P = document.getElementById('p');
+  const Z = document.getElementById('z');
+  const F = document.getElementById('f');
+  const R2 = document.getElementById('r');
+  const TM = document.getElementById('tm');
+  const bar = document.getElementById('b');
+
+  const ic = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+  };
+
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function ui() {
+    const k = pl + '|' + !!document.fullscreenElement;
+    if (k !== ps) {
+      ps = k;
+      P.innerHTML = pl ? ic.pause : ic.play;
+      Z.innerHTML = document.fullscreenElement ? ic.min : ic.max;
+    }
+    TM.textContent = fmt(t) + ' / ' + fmt(tot);
+    F.style.width = (t / tot * 100) + '%';
+  }
+
+  P.onclick = () => {
+    ensureAudio();
+    if (!pl && t >= tot - 0.05) t = 0;
+    pl = !pl;
+    if (!pl) {
+      voAudio.pause();
+    } else {
+      lastVoKey = '';
+    }
+    last = performance.now();
+  };
+
+  function sk(e) {
+    const r = R2.getBoundingClientRect();
+    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
+    lastTriggerKey = '';
+    lastVoKey = '';
+    if (!voAudio.paused) voAudio.pause();
+  }
+
+  R2.onpointerdown = e => {
+    sk(e);
+    R2.setPointerCapture(e.pointerId);
+    R2.onpointermove = sk;
+  };
+  R2.onpointerup = () => { R2.onpointermove = null; };
+
+  Z.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+  };
+
+  ['pointermove', 'pointerdown', 'keydown'].forEach(ev =>
+    addEventListener(ev, () => { mv = performance.now(); })
+  );
+
+  function loop(n) {
+    if (!last) last = n;
+    if (pl) {
+      t += (n - last) / 1000;
+      if (t >= tot) {
+        t = tot - 0.01;
+        pl = false;
+      }
+    }
+    last = n;
+    const hd = pl && n - mv > 2200;
+    bar.classList.toggle('h', hd);
+    document.body.classList.toggle('h', hd);
+    draw(t);
+    ui();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

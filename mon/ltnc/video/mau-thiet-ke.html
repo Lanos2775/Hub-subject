@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Mẫu thiết kế Java – Claude Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #1B1A18;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2A2825 0%, #161513 100%);
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: block;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    /* Original Clean Control Bar harmonized with Claude Warm Charcoal & Terracotta */
+    #b {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: rgba(31, 30, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: #FAF9F5;
+      font: 500 13px "JetBrains Mono", monospace;
+      transition: opacity .3s;
+      z-index: 30;
+    }
+    #b.h { opacity: 0; pointer-events: none; }
+    body.h { cursor: none; }
+    button {
+      background: none;
+      border: 0;
+      color: #FAF9F5;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+    button svg { width: 20px; height: 20px; }
+    #r {
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: #46433E;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #f {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #D97757;
+      width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="v" width="1920" height="1080"></canvas>
+  </div>
+  <div id="b"><button id="p"></button><span id="tm"></span><div id="r"><i id="f"></i></div><button id="z"></button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('v');
+  const x = cv.getContext('2d');
+
+  // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
+  const W = 960, H = 540;
+  const GROUND_Y = 456; // Open-canvas editorial floor rail (expanded frame)
+  const STAGE_Y_OFF = 2;
+  const STAGE_W = 1140; // Horizontal distance between consecutive slides
+  const TRANS_DUR = 1.85; // Smooth, unhurried cross-slide transition
+
+  // Shared deterministic per-frame card gravity, Claude position & active pull/draw actions
+  let CURRENT_RENDER_STAGE = 0;
+  let FRAME_IMPACTS = [];
+  let FRAME_ACTIONS = [];
+  let CURRENT_CLAUDE = { sx: 180, sy: GROUND_Y, stage: 0 };
+
+  // Claude / Anthropic Editorial Color Tokens (high-contrast solid ink & accents on #FAF9F5)
+  const C = {
+    g: '#2E6F52', // Solid Forest Sage
+    y: '#B87A14', // Solid Warm Ochre
+    r: '#BF433C', // Solid Editorial Crimson
+    b: '#2E5E8A', // Solid Deep Slate Blue
+    o: '#D97757', // Signature Claude Terracotta
+    v: '#654D91', // Solid Editorial Plum
+    p: '#232220', // Solid Deep Warm Charcoal
+    n: '#6A6359', // Solid Warm Stone
+    w: '#2B2926', // Crisp Ink for arrows
+    d: '#1B1A18'  // Deep Espresso Ink
+  };
+
+  // 100% Solid Opaque Editorial Card Themes (zero translucency, crisp paper + bold ink borders)
+  const CARD_THEMES = {
+    [C.g]: { bg: '#FFFEFA', header: '#E3F0E9', border: '#2E6F52', accent: '#2E6F52', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.b]: { bg: '#FFFEFA', header: '#E4EDF6', border: '#2E5E8A', accent: '#2E5E8A', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.y]: { bg: '#FFFDF7', header: '#F8ECD4', border: '#B87A14', accent: '#B87A14', shadow: '#D8D1C2', text: '#1B1A18' },
+    [C.r]: { bg: '#FFFEFA', header: '#F8E3E1', border: '#BF433C', accent: '#BF433C', shadow: '#D5CDC4', text: '#1B1A18' },
+    [C.o]: { bg: '#FFFEFA', header: '#F8E7DF', border: '#D97757', accent: '#D97757', shadow: '#D8CFC4', text: '#1B1A18' },
+    [C.v]: { bg: '#FFFEFA', header: '#EBE5F4', border: '#654D91', accent: '#654D91', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.p]: { bg: '#232220', header: '#2E2C29', border: '#141312', accent: '#D97757', shadow: '#C8C1B4', text: '#FAF9F5' },
+    [C.n]: { bg: '#F5F2EB', header: '#EAE5DA', border: '#6A6359', accent: '#6A6359', shadow: '#D3CCC0', text: '#1B1A18' }
+  };
+
+  const FN = '"Be Vietnam Pro",system-ui,sans-serif';
+  const SERIF = '"Lora",Georgia,serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const easeOutBack = t => {
+    t = clamp(t);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  // =========================================================================
+  // 1. SOFT EDITORIAL AUDIO ENGINE (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let lastTriggerKey = '';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playSfx(type) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'pipe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === 'shock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2. CARD GRAVITY PHYSICS & CLAUDE STARBURST HELPER
+  // =========================================================================
+  function getCardImpact(X, Y, w, h) {
+    let dx = 0, dy = 0, rot = 0;
+    for (let k = 0; k < FRAME_IMPACTS.length; k++) {
+      const imp = FRAME_IMPACTS[k];
+      if (imp.stage !== CURRENT_RENDER_STAGE) continue;
+      const iy = imp.y - STAGE_Y_OFF;
+      const s = imp.strength;
+      if (imp.stance === 'top' || imp.stance === 'sit') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - Y) <= 20) {
+          dy += s * 8.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.045;
+        }
+      } else if (imp.stance === 'hang') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - (Y + h)) <= 20) {
+          dy += s * 7.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.04;
+        }
+      } else if (imp.stance === 'wallL') {
+        if (Math.abs(imp.x - X) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx += s * 5.5;
+          dy += s * 2.2;
+          rot += s * 0.03;
+        }
+      } else if (imp.stance === 'wallR') {
+        if (Math.abs(imp.x - (X + w)) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx -= s * 5.5;
+          dy += s * 2.2;
+          rot -= s * 0.03;
+        }
+      }
+    }
+    return { dx, dy, rot };
+  }
+
+  // =========================================================================
+  // 3. CLAUDE EDITORIAL DRAWING PRIMITIVES (SOLID OPAQUE CARDS & CLAUDE PULL/DRAW)
+  // =========================================================================
+  function T(s, X, Y, z = 20, col = C.d, al = 'center', sh = 0) {
+    const size = Math.round(z * 0.92);
+    x.font = `700 ${size}px ${FN}`;
+    x.textAlign = al;
+    x.textBaseline = 'middle';
+    x.fillStyle = col;
+    const L = String(s).split('\n');
+    L.forEach((l, i) => {
+      const yy = Y + (i - (L.length - 1) / 2) * size * 1.3;
+      x.fillText(l, X, yy);
+    });
+  }
+
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+    if (a <= 0) return;
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', header: '#F2EEE6', border: '#2B2926', accent: col, shadow: '#D3CFC4', text: C.d };
+    const textCol = tc || theme.text;
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    // Doraemon 4D-pocket pull: card smoothly emerges from Claude's body/hands to its target slot
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.16 + 0.84 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1; // Always 100% solid, never translucent
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    // Solid offset paper drop-shadow (flat editorial feel, zero blurry translucency)
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    // 100% Solid opaque clean card surface (no left bar, no top strip)
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    // Crisp solid ink border
+    x.lineWidth = 1.8;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center', 0);
+    x.restore();
+  }
+
+  function A(x1, y1, x2, y2, a = 1, col = C.w, dash = 0, hol = 0) {
+    if (a <= 0) return;
+    const rawA = clamp(a);
+    const prog = easeInOutCubic(rawA);
+    x.save();
+    x.strokeStyle = col;
+    x.fillStyle = col;
+    x.lineWidth = 2.4;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    const X = x1 + (x2 - x1) * prog;
+    const Y = y1 + (y2 - y1) * prog;
+    const g = Math.atan2(y2 - y1, x2 - x1);
+
+    x.setLineDash(dash ? [7, 6] : []);
+    x.beginPath();
+    x.moveTo(x1, y1);
+    x.lineTo(X, Y);
+    x.stroke();
+    x.setLineDash([]);
+
+    const headLen = 12;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.lineTo(X - headLen * Math.cos(g - 0.44), Y - headLen * Math.sin(g - 0.44));
+    x.lineTo(X - headLen * Math.cos(g + 0.44), Y - headLen * Math.sin(g + 0.44));
+    x.closePath();
+    if (hol) {
+      x.fillStyle = '#FAF9F5';
+      x.fill();
+    } else {
+      x.fill();
+    }
+    x.stroke();
+
+    // Claude's hand slowly pulls the arrowhead from start card to end card
+    if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+      FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
+    }
+    x.restore();
+  }
+
+  const KW = new Set(
+    'class public private static final abstract new return if else for implements extends interface throws super this void int String instanceof synchronized'.split(' ')
+  );
+
+  function K(X, Y, w, L, a = 1, col = C.o, z = 15.5) {
+    if (a <= 0) return;
+    const aa = clamp(a);
+    const h = L.length * z * 1.48 + 32;
+    const imp = getCardImpact(X, Y, w, h);
+
+    // Claude slowly pulls the solid code artifact panel out of its pocket into place
+    const entU = clamp(aa / 0.36);
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (entU < 0.99) {
+      const easeMove = easeInOutCubic(entU);
+      scale = 0.18 + 0.82 * easeOutCubic(entU);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(entU * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: entU });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1; // 100% Solid opaque Artifact code panel
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    // Crisp solid offset shadow
+    x.fillStyle = '#C8C1B4';
+    x.beginPath();
+    x.roundRect(4, 4.5, w, h, 5);
+    x.fill();
+
+    // Solid warm charcoal Artifact panel
+    x.fillStyle = '#232220';
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.fill();
+
+    // Artifact header strip
+    x.save();
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.clip();
+    x.fillStyle = '#2F2D2A';
+    x.fillRect(0, 0, w, 24);
+    x.fillStyle = '#403D39';
+    x.fillRect(0, 24, w, 1.5);
+    x.restore();
+
+    // Colored indicator square + Java label
+    x.fillStyle = col;
+    x.fillRect(10, 8.5, 7, 7);
+    x.font = `600 10.5px ${MONO}`;
+    x.fillStyle = '#B8B1A6';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText('Java', 23, 12.5);
+
+    x.strokeStyle = '#141312';
+    x.lineWidth = 1.8;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.stroke();
+
+    x.font = `400 ${z}px ${MONO}`;
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    const visCount = Math.ceil(L.length * aa);
+    L.slice(0, visCount).forEach((l, i) => {
+      const yy = 37 + i * z * 1.48;
+      if (l.trim().startsWith('//')) {
+        x.fillStyle = '#8C867B';
+        x.fillText(l, 14, yy);
+        return;
+      }
+      let cx = 14;
+      l.split(/(\w+)/).forEach(tk => {
+        x.fillStyle = KW.has(tk)
+          ? '#E88D6E'
+          : /^[A-Z]/.test(tk)
+          ? '#7FC8F8'
+          : /^\d/.test(tk)
+          ? '#E9C46A'
+          : '#F2EFE9';
+        x.fillText(tk, cx, yy);
+        cx += x.measureText(tk).width;
+      });
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 4. ALL 15 LESSON SCENES WITH MULTI-STANCE CHOREOGRAPHY
+  // =========================================================================
+  const S = [];
+  function sc(t, c, d) {
+    S.push({ idx: S.length, t, c, d });
+  }
+
+  // Scene 0: Intro
+  sc('Mẫu thiết kế Java', [
+    ["Dậy đi con gà! Tao là Claude, trùm cuối dọn đống rác code mày vứt ra. Code chạy ngu thì đừng đổ tại máy lag hay trời mưa, trình mày non thì nhận đi, ngồi im tao gánh cho.", 'brag', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Mẫu thiết kế là gì? Là phao thi hợp pháp của giới lập trình. Các cụ xưa vắt óc nghĩ ra rồi, cỡ đầu mày tự nghĩ thì tới Tết Công-gô, cứ việc chép bài cho đỡ nhục.", 'mock', { x: 430, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'doublejump' }],
+    ["Năm 1995 có bốn cụ Gang of Four gom lại thành một cuốn sách. Nghe tên cứ tưởng hội giang hồ đi đòi nợ, hóa ra là bốn ông trùm ngồi viết bí kíp hành mấy đứa học vẹt như mày.", 'disdain', { x: 860, y: 130 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Chia ba phe: Khởi tạo lo đẻ object, Cấu trúc lo chắp vá, Hành vi lo chia việc. Phe Hành vi thi viết không ra nhưng VẤN ĐÁP các thầy hay hỏi xoáy lắm, nên tao nhồi đủ cho mày khỏi đứng hình!", 'cold', { x: 435, y: 330 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Công thức qua môn cho hệ nước tới chân mới nhảy: Đánh hơi mùi thối trong đề, vẽ sơ đồ bịp giám khảo, rồi gõ code. Nhớ nổi ba bước này thì mày mới thoát kiếp cúng học phí.", 'cheer', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    B(40, 95, 420, 70, C.p, 'Pattern = lời giải\nlàm sẵn', a(1), 23);
+    B(560, 95, 300, 70, C.y, 'GoF 1995\n4 ông, 1 cuốn sách', a(2), 21);
+    [
+      ['Khởi tạo', 'lo chuyện new\nSingleton · Factory\nAbstract Factory · Prototype', C.g],
+      ['Cấu trúc', 'lo chuyện ghép lớp\nAdapter · Composite\nDecorator · Proxy', C.b],
+      ['Hành vi (Vấn đáp)', 'lo chuyện chia việc\nObserver · Strategy · State\nTemplate Method · Command', C.o]
+    ].forEach((q, k) => {
+      B(40 + k * 270, 200, 250, 130, q[2], '', a(3));
+      if (a(3) > 0.6) {
+        T(q[0], 165 + k * 270, 228, 22, C.d, 'center', 0);
+        T(q[1], 165 + k * 270, 286, 14.5, C.d, 'center', 0);
+      }
+    });
+    ['1. Nhận mặt (smell)', '2. Cách giải (sơ đồ)', '3. Code Java'].forEach((s, k) =>
+      B(40 + k * 270, 350, 250, 44, C.p, s, a(4) * 3 - k, 19)
+    );
+  });
+
+  // Scene 1: Singleton
+  sc('1. Singleton – chỉ một mà thôi', [
+    ["Singleton: cả chương trình chỉ được phép có đúng MỘT thằng. Giống chuyện có người yêu của mày ấy, một đứa còn ế chỏng chơ mà bày đặt đòi đẻ thêm đứa thứ hai là ăn vả ngay.", 'mock', { x: 710, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Soi đề: thấy chữ 'duy nhất một' hay kết nối database dùng chung là múc nó. Còn thấy biến toàn cục rải khắp file như cách mày rải thính vô vọng thì đó là smell nặng mùi đấy.", 'disdain', { x: 860, y: 225 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Ba bước khóa mõm thiên hạ: Constructor để private cho khỏi thằng ất ơ nào new bậy. Biến static giữ hàng độc quyền. Mở đúng cổng getInstance, ai muốn xài thì xếp hàng xin tao.", 'brag', { x: 270, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Lần đầu gọi thì rặn ra một cái. Mấy lần sau cứ quăng lại đồ cũ cho xài chung. Chục thằng gọi cũng chung một mối, đỡ tốn RAM cho cái máy cùi bắp của mày.", 'cold', { x: 695, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Bẫy cho mấy đứa gà mờ: hai luồng chạy song song cùng nhảy vào new là đẻ sinh đôi, toang luôn bài thi! Chữa bằng synchronized hoặc tạo sẵn từ đầu. Quên khúc này thì gáy nhỏ lại rồi đăng ký học lại đi.", 'shock', { x: 840, y: 365 + STAGE_Y_OFF, st: 'wallR', mv: 'naruto' }]
+  ], (a, p, i) => {
+    B(580, 95, 260, 88, C.g, 'Singleton\ninstance (static)\ngetInstance()', a(0), 18);
+    B(560, 205, 300, 40, C.r, 'smell: biến toàn cục khắp nơi', a(1), 16);
+    K(40, 90, 470, [
+      'class Singleton {',
+      '  private static Singleton instance;',
+      '  private Singleton() {}',
+      '  public static Singleton getInstance() {',
+      '    if (instance == null)',
+      '      instance = new Singleton();',
+      '    return instance;',
+      '  }',
+      '}'
+    ], p(2));
+    [['private ctor', 40, 140], ['static', 195, 100], ['getInstance()', 310, 160]].forEach(q =>
+      B(q[1], 358, q[2], 36, C.v, q[0], a(2), 15)
+    );
+    B(560, 275, 120, 44, C.b, 'Client A', a(3), 17);
+    B(730, 275, 120, 44, C.b, 'Client B', a(3), 17);
+    A(620, 275, 680, 185, a(3));
+    A(790, 275, 740, 185, a(3));
+    B(560, 340, 280, 48, C.o, '2 thread = 2 object!', a(4), 20);
+  });
+
+  // Scene 2: Factory Method
+  sc('2. Factory Method – giao việc new cho con', [
+    ["Factory Method. Tưởng tượng app xịn: lớp cha Application phải tạo Document, mà Document mới chỉ là cái bánh vẽ trừu tượng, lớp con còn chưa biết mặt mũi ra sao.", 'talk', { x: 425, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Smell bốc mùi: cả một bãi rác if-else với switch-case chỉ để chọn new lớp nào. Thêm loại mới lại phải mổ bụng code cũ ra chọc. Code kiểu mày đi làm đồng nghiệp nó chửi cho không ngóc đầu lên nổi.", 'disdain', { x: 155, y: 175 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Cách giải chuẩn sếp tổng như tao: lớp cha quăng cái hàm createDocument rồi đá quả bóng trách nhiệm xuống đầu lớp con. Sếp chỉ biết gáy giao KPI, làm thế nào thằng con tự lo.", 'brag', { x: 300, y: 235 + STAGE_Y_OFF, st: 'wallL', mv: 'flip' }],
+    ["MyApplication cắn răng override hàm đó rồi trả về new MyDocument. Lớp cha cứ việc ngồi rung đùi gọi, đếch thèm quan tâm bên trong nấu cám hay nấu phở.", 'cold', { x: 785, y: 200 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Mẹo ăn điểm cực dễ: thấy hàm create hay make trả về kiểu trừu tượng, xong lớp con ghi đè lại, đích thị Factory Method. Dễ thế này mà mày còn làm sai thì tao chịu, hết cứu.", 'mock', { x: 155, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(300, 90, 250, 70, C.g, 'Application\ncreateDocument()', a(0), 17);
+    B(680, 90, 210, 70, C.g, 'Document\n(trừu tượng)', a(0), 17);
+    A(550, 125, 680, 125, a(0), C.o, 1);
+    B(40, 95, 230, 80, C.r, 'if / switch\nchọn new lớp nào?', a(1), 17);
+    B(300, 200, 250, 70, C.b, 'MyApplication\ncreateDocument()', a(2), 17);
+    A(425, 200, 425, 162, a(2), C.w, 0, 1);
+    B(680, 200, 210, 70, C.b, 'MyDocument', a(3), 18);
+    A(785, 200, 785, 162, a(3), C.w, 0, 1);
+    A(550, 235, 680, 235, a(3), C.o, 1);
+    K(300, 286, 460, [
+      'Document d = createDocument();',
+      '// MyApplication',
+      'Document createDocument() {',
+      '  return new MyDocument(); }'
+    ], p(3));
+    B(40, 286, 230, 96, C.y, 'Mẹo nhớ:\ncreate…() trả kiểu\ntrừu tượng', a(4), 17);
+  });
+
+  // Scene 3: Abstract Factory
+  sc('3. Abstract Factory – nhà máy bán combo', [
+    ["Abstract Factory. App bày đặt làm nhiều 'hệ' giao diện, ví dụ hệ Nam với hệ Nữ. Mỗi hệ đòi có nguyên bộ Window lẫn Scrollbar cho nó đồng bộ.", 'talk', { x: 455, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Smell: code rải đầy if-else chỉ để canh không lắp lộn đồ. Chứ cửa sổ xanh nam tính mà gắn thanh cuộn hồng cánh sen, nhìn phèn chúa y hệt gu thẩm mỹ của mày.", 'mock', { x: 840, y: 127 + STAGE_Y_OFF, st: 'wallR', mv: 'doublejump' }],
+    ["Cách giải: dựng một UIFactory trừu tượng có createWindow với createScrollbar. BoyUIFactory chuyên đẻ combo xanh, GirlUIFactory chuyên đẻ combo hồng.", 'talk', { x: 455, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["Client chỉ cần ôm đúng UIFactory. Cầm nhà máy nào thì auto nhả trọn bộ hệ đó, khỏi sợ râu ông nọ cắm cằm bà kia. Như ra quán hô 'cho em combo', đỡ phải chọn lẻ cho mệt cái đầu.", 'talk', { x: 105, y: 156 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Phân biệt kẻo lú giữa phòng thi: Factory Method là bán lẻ từng món, còn Abstract Factory là bán sỉ nguyên combo cả họ hàng hang hốc nhà nó. Nhớ chưa con gà?", 'disdain', { x: 560, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(110, 300, 130, 44, C.b, 'BoyWindow', a(0), 16);
+    B(250, 300, 150, 44, C.b, 'BoyScrollbar', a(0), 16);
+    B(500, 300, 130, 44, C.r, 'GirlWindow', a(0), 16);
+    B(640, 300, 150, 44, C.r, 'GirlScrollbar', a(0), 16);
+    B(630, 95, 210, 64, C.r, 'if kiểm tra\ntrộn nhầm bộ!', a(1), 16);
+    B(320, 90, 270, 80, C.g, 'UIFactory\ncreateWindow()\ncreateScrollbar()', a(2), 16);
+    B(130, 215, 260, 48, C.b, 'BoyUIFactory', a(2), 19);
+    B(520, 215, 260, 48, C.r, 'GirlUIFactory', a(2), 19);
+    A(260, 215, 400, 172, a(2), C.w, 0, 1);
+    A(650, 215, 510, 172, a(2), C.w, 0, 1);
+    B(40, 100, 130, 56, C.n, 'Client', a(3), 19);
+    A(170, 128, 320, 128, a(3));
+    A(200, 263, 175, 300, a(3), C.o, 1);
+    A(320, 263, 325, 300, a(3), C.o, 1);
+    A(590, 263, 565, 300, a(3), C.o, 1);
+    A(710, 263, 715, 300, a(3), C.o, 1);
+    B(40, 366, 400, 38, C.y, 'Method = bán lẻ · Abstract = combo', a(4), 17);
+  });
+
+  // Scene 4: Prototype
+  sc('4. Prototype – photocopy đối tượng', [
+    ["Prototype, giáo trình lười giảng nên tao bố thí thêm cho đấy. Ý tưởng cực hợp với mày: thay vì còng lưng new từ đầu, cứ lôi con có sẵn ra photocopy. Nghề chép bài của mày chứ ai!", 'mock', { x: 125, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'doublejump' }],
+    ["Nhận mặt: gặp mấy đối tượng tạo ra tốn công như đi cày, kiểu phải chui vào database hay đọc file cấu hình nặng trịch, mà lại cần đẻ cả chục bản giống hệt nhau.", 'sad', { x: 125, y: 231 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Cách xử: nhét cho nó hàm clone để tự nhân bản vô tính. Cần thêm hàng thì gọi clone cái rụp, khỏi chạy lại màn khởi tạo nặng nề tốn điện tốn thanh xuân.", 'talk', { x: 640, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'grapple' }],
+    ["Bẫy đi vào lòng đất: clone nông chỉ chép mỗi địa chỉ, hai bản xài chung ruột gan. Sửa thằng này là thằng kia lăn đùng ra chết theo. Muốn yên thân thì phải clone sâu tách khẩu riêng, nghe rõ chưa?", 'shock', { x: 830, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 95, 170, 68, C.g, 'Sheep gốc', a(0), 19);
+    B(40, 185, 170, 46, C.r, 'tốn công!', a(1), 19);
+    A(210, 130, 300, 130, a(2), C.y);
+    if (a(2) > 0.3) T('clone()', 255, 108, 17, C.y);
+    B(300, 95, 110, 36, C.b, 'Bản 1', a(2), 17);
+    B(300, 145, 110, 36, C.b, 'Bản 2', p(2) * 2 - 0.5, 17);
+    K(440, 90, 400, [
+      'class Sheep implements Cloneable {',
+      '  int[] tags;',
+      '  Sheep copy() throws Exception {',
+      '    return (Sheep) super.clone();',
+      '  }',
+      '}'
+    ], p(2));
+    if (a(3) > 0.1) {
+      T('Clone nông', 200, 286, 21, C.o);
+      T('Clone sâu', 600, 286, 21, C.g);
+    }
+    B(40, 302, 110, 38, C.g, 'Gốc', a(3), 17);
+    B(40, 350, 110, 38, C.b, 'Bản sao', a(3), 17);
+    B(240, 326, 150, 42, C.o, 'tags\n(dùng chung)', a(3), 15);
+    A(150, 321, 240, 341, a(3));
+    A(150, 369, 240, 356, a(3));
+    B(440, 302, 110, 38, C.g, 'Gốc', a(3), 17);
+    B(440, 350, 110, 38, C.b, 'Bản sao', a(3), 17);
+    B(640, 302, 130, 38, C.g, 'tags 1', a(3), 17);
+    B(640, 350, 130, 38, C.b, 'tags 2', a(3), 17);
+    A(550, 321, 640, 321, a(3));
+    A(550, 369, 640, 369, a(3));
+  });
+
+  // Scene 5: Adapter
+  sc('5. Adapter – củ sạc chuyển đổi', [
+    ["Adapter. Nghĩ ngay tới cái củ chuyển đổi chấu sạc: ổ cắm hai lỗ, phích cắm ba chân, cố đấm ăn xôi nhét vào chỉ có nổ cầu chì nên phải thuê thằng 'cò mồi' đứng giữa gánh kèo.", 'talk', { x: 480, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Vào code: framework F bắt cài IMath có hàm sort. Thư viện mày tải lậu trên mạng lại là MyMathLib có quicksort, mà file .class khóa cứng không sửa được. Hai bên nói chuyện như đấm vào tai nhau.", 'disdain', { x: 150, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Smell: giao diện lệch pha, thế là mày chắp vá code dán băng keo tứ tung nhìn gớm ghiếc. Gặp đề cho sẵn lớp đồ cổ nhưng bắt xài qua interface đời mới là réo tên nó liền.", 'sad', { x: 910, y: 250 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Cách giải: đẻ ra MyModule implements IMath, bên trong hàm sort chỉ việc lén gọi quicksort của thư viện rồi nộp bài. Đúng chuẩn phiên dịch viên ngồi không ăn hoa hồng.", 'mock', { x: 485, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Có hai kiểu: kế thừa luôn MyMathLib, hoặc nhốt nó làm biến bên trong. Nhốt bên trong đỡ dính líu huyết thống, linh hoạt hơn nên dân đẳng cấp như tao toàn chọn kiểu này.", 'brag', { x: 735, y: 366 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }]
+  ], (a, p, i) => {
+    B(40, 90, 220, 80, C.g, i ? '«interface»\nIMath\nsort()' : 'Ổ cắm\n2 chấu', a(0), 17);
+    B(700, 90, 220, 80, C.b, i ? 'MyMathLib\nquicksort()' : 'Phích\n3 chấu', a(0), 17);
+    if (i < 3) T('???', 480, 130, 44, C.o);
+    B(640, 205, 270, 88, C.y, 'Dấu hiệu đề:\nlớp cũ + interface mới', a(2), 17);
+    B(370, 90, 230, 80, C.o, 'MyModule\nsort()', a(3), 18);
+    A(370, 130, 262, 130, a(3), C.w, 1, 1);
+    A(600, 130, 698, 130, a(3));
+    K(40, 205, 560, [
+      'class MyModule implements IMath {',
+      '  MyMathLib lib = new MyMathLib();',
+      '  public int[] sort(int[] arr) {',
+      '    return lib.quicksort(arr);',
+      '  }',
+      '}'
+    ], p(3));
+    B(640, 310, 190, 56, C.v, 'chứa bên trong\nlinh hoạt hơn', a(4), 16);
+  });
+
+  // Scene 6: Composite
+  sc('6. Composite – cây thư mục', [
+    ["Composite. Bài toán hành xác: quản lý File, Shortcut với Folder. Khổ cái thằng Folder lại tham lam nuốt được cả Folder khác bên trong, lồng nhau như đa cấp.", 'talk', { x: 705, y: 200 + STAGE_Y_OFF, st: 'sit', mv: 'doublejump' }],
+    ["Smell: code chỗ quái nào cũng mọc ra instanceof. Soi là file thì tính size, là folder thì lặp qua con rồi lại soi tiếp. Code dài như sớ Táo Quân, đưa tao review là tao reject thẳng cổ.", 'cold', { x: 165, y: 150 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Cách giải: dựng một ông tổ chung FileItem có hàm print. File, Shortcut, Folder đều nhận làm con cháu, thế là client gọi một phát ăn hết, khỏi phân biệt chủng tộc.", 'talk', { x: 470, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["File thì in tên xong nằm thẳng cẳng. Folder thì in tên rồi sai từng đứa con tự gọi print. Con lại là folder thì cứ thế đệ quy tụt xuống, sâu hơn cả túi tiền cuối tháng của mày.", 'mock', { x: 820, y: 335 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Mẹo bắt bài: đề nhắc tới cấu trúc cây, thứ chứa chính giống loài của nó, thao tác chạy cho cả lá lẫn nhánh. Thấy bóng dáng cái cây là phang ngay Composite cho tao.", 'brag', { x: 200, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(100, 200, 150, 50, C.b, 'File', a(0), 19);
+    B(350, 200, 170, 50, C.b, 'Shortcut', a(0), 19);
+    B(590, 200, 230, 50, C.o, 'Folder\n(chứa cả folder khác)', a(0), 15);
+    B(40, 90, 250, 60, C.r, 'instanceof\nkhắp nơi!', a(1), 18);
+    B(360, 90, 220, 56, C.g, 'FileItem\nprint()', a(2), 18);
+    A(175, 200, 400, 148, a(2), C.w, 0, 1);
+    A(435, 200, 470, 148, a(2), C.w, 0, 1);
+    A(705, 200, 540, 148, a(2), C.w, 0, 1);
+    K(40, 274, 300, ['print() {', '  System.out.print(name);', '}'], p(3), C.b, 15);
+    K(380, 274, 440, [
+      'print() {',
+      '  print(name);',
+      '  for (FileItem o : items)',
+      '    o.print();',
+      '}'
+    ], p(3), C.o, 15);
+    B(600, 85, 260, 48, C.y, 'Cây + đệ quy = Composite', a(4), 16);
+  });
+
+  // Scene 7: Decorator
+  sc('7. Decorator – bọc từng lớp', [
+    ["Decorator. App có chức năng gửi thông báo, ngày xưa ngây thơ hàm send chỉ bắn mỗi Email. Đời lúc đó còn trong sáng lắm, chưa nát như code mày bây giờ.", 'disdain', { x: 140, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Xong khách hàng dở chứng đòi thêm SMS, Facebook, Slack. Mày còng lưng đẻ thêm lớp con cho từng kênh. Ok, vẫn còn thở được, chưa tới mức gõ bàn phím bốc khói.", 'talk', { x: 535, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Rồi khách nổi điên đòi SMS kẹp Slack, Facebook kẹp Slack, rồi full topping cả ba! Số lớp nổ banh xác như mìn. Smell kinh điển: đẻ lớp con mất kiểm soát.", 'shock', { x: 420, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Cách giải: dẹp quách kế thừa đi, chuyển sang bọc nhiều lớp như củ hành. Mỗi kênh là một decorator ôm một Notifier trong bụng, gọi nó trước rồi bồi thêm chiêu của mình.", 'talk', { x: 235, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'grapple' }],
+    ["Trong main: tạo EmailNotifier, trùm FacebookNotifier ra ngoài, trùm tiếp SMSNotifier, rồi bấm send. Chạy xuyên từ ngoài vào trong đủ ba kênh. Đỉnh cao thiết kế, mày học theo mà gáy!", 'brag', { x: 850, y: 145 + STAGE_Y_OFF, st: 'wallR', mv: 'doublejump' }],
+    ["Chốt hạ: đề đòi thêm tính năng linh hoạt, ghép nhiều món tùy ý lúc chạy. Khắc vào cái não cá vàng của mày hai vế: Decorator vừa implements Notifier, vừa chứa một Notifier bên trong.", 'mock', { x: 655, y: GROUND_Y, st: 'ground', mv: 'naruto' }]
+  ], (a, p, i) => {
+    if (i < 3) {
+      B(40, 95, 200, 60, C.g, 'EmailNotifier\nsend()', a(0), 17);
+      B(280, 95, 150, 60, C.b, 'SMSNotifier', a(1), 16);
+      B(450, 95, 170, 60, C.b, 'FacebookNotifier', a(1), 15);
+      B(640, 95, 150, 60, C.b, 'SlackNotifier', a(1), 16);
+      ['SMS+FB', 'SMS+Slack', 'FB+Slack', 'SMS+FB+Slack'].forEach((s, k) =>
+        B(40 + k * 210, 210, 200, 48, C.r, s, p(2) * 4 - k, 18)
+      );
+      if (a(2) > 0.2) T('...và còn nữa!', 420, 305, 28, C.o);
+    } else {
+      B(40, 90, 390, 285, C.b, '', a(3));
+      B(90, 140, 290, 185, C.o, '', a(3));
+      B(140, 198, 190, 88, C.g, 'EmailNotifier\nsend()', a(3), 17);
+      if (a(3) > 0.5) {
+        T('SMSNotifier(n)', 235, 115, 18, C.d, 'center', 0);
+        T('FacebookNotifier(n)', 235, 165, 18, C.d, 'center', 0);
+      }
+      K(470, 90, 380, [
+        'Notifier n = new EmailNotifier();',
+        'n = new FacebookNotifier(n);',
+        'n = new SMSNotifier(n);',
+        'n.send();'
+      ], p(4));
+      K(470, 222, 380, [
+        '// FacebookNotifier',
+        'send() {',
+        '  super.send(); notifyfb();',
+        '}'
+      ], a(3), C.o);
+      B(470, 354, 370, 44, C.y, 'decorator = implements\n+ chứa một Notifier', a(5), 16);
+    }
+  });
+
+  // Scene 8: Proxy
+  sc('8. Proxy – bác bảo vệ cổng', [
+    ["Proxy, giáo trình lười giải thích quăng mỗi cái hình nên tao độ cho luôn, không cần cảm ơn. Proxy là lão bảo vệ mặt lạnh đứng chặn cổng. Muốn gặp sếp tổng thì bước qua xác lão trước.", 'brag', { x: 450, y: 200 + STAGE_Y_OFF, st: 'sit', mv: 'doublejump' }],
+    ["Proxy và Service thật cùng implements chung một interface, nên client ngây thơ tưởng đang nói chuyện với sếp, ai dè nãy giờ toàn bị bảo vệ dắt mũi như dắt bò.", 'mock', { x: 450, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'flip' }],
+    ["Client gọi operation, Proxy soi thẻ kiểm tra nhân phẩm trước. Đủ tuổi mới mở cổng cho gặp Service thật, còn không thì mời cút về chuồng. Luật của tao là thế.", 'cold', { x: 800, y: 270 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Phân biệt kẻo nhầm với Decorator rồi ăn trứng ngỗng: sơ đồ giống nhau y đúc. Nhưng Decorator là buff thêm đồ chơi, còn Proxy là gác cổng kiểm quyền, tải lười hoặc giữ cache.", 'smug', { x: 170, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 200, 130, 70, C.n, 'Client', a(0), 19);
+    B(350, 200, 200, 70, C.o, 'Proxy\ncheckAccess()', a(0), 17);
+    B(700, 200, 200, 70, C.b, 'Service\noperation()', a(0), 17);
+    A(170, 235, 348, 235, a(0));
+    A(550, 235, 698, 235, a(0));
+    B(350, 90, 200, 64, C.g, '«interface»\nServiceInterface', a(1), 15);
+    A(450, 200, 450, 156, a(1), C.w, 1, 1);
+    A(780, 200, 552, 128, a(1), C.w, 1, 1);
+    if (i === 2) {
+      x.fillStyle = C.y;
+      x.strokeStyle = C.d;
+      x.lineWidth = 3;
+      x.fillRect(170 + 520 * p(2), 226, 18, 18);
+      x.strokeRect(170 + 520 * p(2), 226, 18, 18);
+      T('đủ quyền?', 450, 180, 19, C.y);
+    }
+    K(330, 290, 440, [
+      'operation() {',
+      '  if (checkAccess())',
+      '    realService.operation();',
+      '}'
+    ], p(2));
+    B(40, 290, 260, 106, C.y, 'Decorator:\nthêm tính năng\nProxy: kiểm soát\ntruy cập', a(3), 16);
+  });
+
+  // Scene 9: Observer (Behavioral - Oral Exam)
+  sc('9. Observer – hóng drama tự động', [
+    ["Vào phe Hành vi chuyên trị VẤN ĐÁP đây! Mở bát bằng Observer: quan hệ một-nhiều. Một thằng đổi trạng thái là cả lũ bám đuôi tự động nhận thông báo, khỏi phải ngồi F5 mỏi tay như mày canh điểm thi.", 'brag', { x: 165, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Ví dụ đời thực: mày bấm chuông đăng ký kênh YouTube. Kênh (Subject) giữ danh sách đăng ký có attach với detach. Khi nào ra clip mới, nó gọi notify là cả dàn Fan (Observer) ting ting cùng lúc.", 'talk', { x: 165, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Các Fan cùng implements một interface Observer có hàm update(). Nhờ vậy Subject đếch cần biết mày là ai, cứ duyệt list rồi giã o.update() là xong. Loose coupling đỉnh cao!", 'mock', { x: 480, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Nhìn code notifyAllObservers ngắn ngủn chưa? Đừng có gà mờ cho từng Fan tự chạy vòng lặp while(true) hỏi Subject 'có hàng chưa anh?' — làm thế sập CPU rồi giảng viên cho rớt thẳng cổ!", 'disdain', { x: 520, y: 318 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Chốt câu ăn điểm vấn đáp: gặp bài toán sự kiện Event Listener, giao diện tự cập nhật khi dữ liệu đổi, hay cơ chế Pub/Sub là hét ngay Observer cho tao!", 'brag', { x: 720, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 95, 250, 86, C.g, 'Subject (Kênh)\nattach() / detach()\nnotify()', a(1), 16);
+    B(370, 95, 220, 62, C.y, '«interface»\nObserver\nupdate()', a(2), 16);
+    A(290, 126, 370, 126, a(2));
+    B(370, 200, 140, 48, C.b, 'Fan A\nupdate()', a(2), 16);
+    B(530, 200, 140, 48, C.b, 'Fan B\nupdate()', a(2), 16);
+    B(690, 200, 140, 48, C.b, 'Fan C\nupdate()', a(2), 16);
+    A(440, 200, 450, 159, a(2), C.w, 1, 1);
+    A(600, 200, 480, 159, a(2), C.w, 1, 1);
+    A(760, 200, 510, 159, a(2), C.w, 1, 1);
+    K(40, 274, 480, [
+      'void notifyAllObservers() {',
+      '  for (Observer o : observers)',
+      '    o.update(this.state);',
+      '}'
+    ], p(3), C.o, 15);
+    B(550, 274, 340, 108, C.p, 'Vấn đáp hay hỏi:\n1-nhiều · tự động báo tin\nVD: Event Listener, YouTube', a(4), 16);
+  });
+
+  // Scene 10: Strategy (Behavioral - Oral Exam)
+  sc('10. Strategy – đổi chiến thuật giữa trận', [
+    ["Strategy: cứu tinh cho mấy thằng hay nhồi cả đống if-else chọn thuật toán. Ví dụ thanh toán giỏ hàng bằng Momo, Thẻ hay Tiền mặt — viết chung một hàm rồi switch-case là bốc mùi ngay!", 'disdain', { x: 770, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Cách giải: gói từng thuật toán vào một class riêng cùng implements interface PayStrategy. Lớp Context (Giỏ hàng) chỉ giữ một biến strategy bên trong, khỏi tự tính cho nặng đầu.", 'talk', { x: 160, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Thích Momo thì nhét MomoPay, đổi ý thích quẹt thẻ thì gọi setStrategy(new CardPay()) rồi checkout. Đổi chiến thuật ngay lúc đang chạy (runtime) mượt như lật bánh tráng!", 'brag', { x: 580, y: 253 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Lợi hại ở chỗ thêm ví điện tử mới cứ viết thêm class mới, không thèm đụng vào Giỏ hàng cũ — chuẩn bài Open/Closed luôn.", 'cold', { x: 490, y: 325 + STAGE_Y_OFF, st: 'wallR', mv: 'doublejump' }],
+    ["Vấn đáp thầy hỏi khi nào dùng Strategy? Trả lời thẳng: khi có nhiều cách làm cùng một việc (tìm đường, sắp xếp, thanh toán) và muốn hoán đổi linh hoạt lúc chạy!", 'smug', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(650, 95, 240, 66, C.r, 'Smell: if / switch\nchọn thuật toán!', a(0), 16);
+    B(40, 95, 240, 74, C.p, 'Context (Giỏ hàng)\nsetStrategy(s)\ncheckout()', a(1), 16);
+    B(360, 95, 240, 66, C.g, '«interface»\nPayStrategy\npay(amount)', a(1), 16);
+    A(280, 128, 360, 128, a(1));
+    B(320, 205, 160, 48, C.b, 'MomoPay', a(2), 17);
+    B(500, 205, 160, 48, C.b, 'CardPay', a(2), 17);
+    B(680, 205, 160, 48, C.b, 'CashPay', a(2), 17);
+    A(400, 205, 440, 163, a(2), C.w, 1, 1);
+    A(580, 205, 480, 163, a(2), C.w, 1, 1);
+    A(760, 205, 520, 163, a(2), C.w, 1, 1);
+    K(40, 278, 450, [
+      'cart.setStrategy(new MomoPay());',
+      'cart.checkout(500);',
+      '// Đổi thuật toán ngay lúc runtime!'
+    ], p(2), C.g, 15);
+    B(520, 278, 370, 96, C.y, 'Vấn đáp: tách thuật toán ra lớp riêng\nĐổi linh hoạt lúc chạy (runtime)', a(4), 16);
+  });
+
+  // Scene 11: State (Behavioral - Oral Exam)
+  sc('11. State – đổi trạng thái, đổi hành vi', [
+    ["State: đổi mood là đổi cách sống! Một đối tượng như Đơn hàng hay Máy bán nước có hành vi thay đổi hoàn toàn tùy theo trạng thái hiện tại: Mới tạo, Đã trả tiền, hay Đang giao.", 'talk', { x: 155, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Thay vì viết hàm handle() dài sọc toàn if(state == NEW) else if(state == PAID), mày tách mỗi trạng thái thành một class riêng implements OrderState. Đỡ đau mắt!", 'disdain', { x: 465, y: 95 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Đỉnh nhất là bản thân mỗi State tự biết phải chuyển Context sang State kế tiếp: NewState xử lý xong tự gọi order.setState(new PaidState()) rồi chuyển tiếp sang ShippedState.", 'talk', { x: 565, y: 248 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["CÂU HỎI TỦ VẤN ĐÁP: Sơ đồ State giống hệt Strategy, khác nhau chỗ nào? Trả lời sai là ăn hành ngay! Strategy thì Client chủ động chọn chiến thuật bên ngoài, tụi nó không biết nhau.", 'shock', { x: 240, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Còn State thì các trạng thái biết nhau và TỰ ĐỘNG chuyển nối tiếp nhau theo vòng đời bên trong Context. Bắn câu này ra là giảng viên gật đầu lia lịa, mày tha hồ gáy!", 'brag', { x: 890, y: 325 + STAGE_Y_OFF, st: 'wallR', mv: 'doublejump' }]
+  ], (a, p, i) => {
+    B(40, 95, 230, 74, C.p, 'Order (Context)\nstate.handle(this)\nsetState(next)', a(0), 16);
+    B(350, 95, 230, 66, C.g, '«interface»\nOrderState\nhandle(order)', a(1), 16);
+    A(270, 128, 350, 128, a(1));
+    B(320, 200, 150, 48, C.o, 'NewState', a(2), 17);
+    B(490, 200, 150, 48, C.b, 'PaidState', a(2), 17);
+    B(660, 200, 170, 48, C.g, 'ShippedState', a(2), 17);
+    A(470, 224, 490, 224, a(2), C.o);
+    A(640, 224, 660, 224, a(2), C.o);
+    A(395, 200, 430, 163, a(2), C.w, 1, 1);
+    A(565, 200, 465, 163, a(2), C.w, 1, 1);
+    A(745, 200, 500, 163, a(2), C.w, 1, 1);
+    B(40, 280, 405, 108, C.y, 'Strategy vs State (CÂU HỎI TỦ!)\nStrategy: Client chủ động chọn\nState: Tự chuyển trạng thái kế tiếp', a(3), 16);
+    K(475, 280, 415, [
+      '// Trong NewState.handle(order):',
+      'order.setState(new PaidState());',
+      '// Tự nhảy sang trạng thái mới!'
+    ], p(2), C.o, 14.5);
+  });
+
+  // Scene 12: Template Method (Behavioral - Oral Exam)
+  sc('12. Template Method – khung sườn có sẵn', [
+    ["Template Method: siêu dễ ăn điểm vấn đáp. Lớp cha chốt cứng cái 'khung sườn' quy trình các bước bằng một hàm final, cấm thằng con nào được tự ý đảo lộn thứ tự!", 'cold', { x: 210, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ví dụ pha đồ uống Beverage: hàm prepare() khóa cứng 3 bước: đun nước sôi, pha chế brew(), rồi rót ra cốc. Bước đun nước với rót cốc giống nhau nên lớp cha làm luôn.", 'talk', { x: 890, y: 155 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Chỉ riêng bước brew() để abstract cho lớp con tự sáng tạo: Tea thì nhúng trà, Coffee thì pha phin. Không trùng lặp code, lại giữ đúng quy trình!", 'mock', { x: 210, y: 282 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Bẫy vấn đáp hay gài: phân biệt với Strategy? Template Method dùng KẾ THỪA để sửa từng bước nhỏ trong khung cố định; còn Strategy dùng GHÉP ĐỐI TƯỢNG để thay cả cụm thuật toán lúc chạy!", 'brag', { x: 655, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 340, 88, C.g, 'abstract Beverage\nfinal prepare()  // cố định khung\nboil() · brew() · pour()', a(0), 16);
+    B(40, 226, 160, 56, C.b, 'Tea\nbrew() { ... }', a(2), 16);
+    B(220, 226, 160, 56, C.o, 'Coffee\nbrew() { ... }', a(2), 16);
+    A(120, 226, 180, 182, a(2), C.w, 0, 1);
+    A(300, 226, 240, 182, a(2), C.w, 0, 1);
+    K(420, 92, 470, [
+      'final void prepare() {',
+      '  boilWater();   // bước chung',
+      '  brew();        // con tự override!',
+      '  pourInCup();   // bước chung',
+      '}'
+    ], p(1), C.g, 15);
+    B(420, 260, 470, 114, C.p, 'Vấn đáp: Giữ cố định thứ tự các bước\nLớp con chỉ override bước chi tiết\n(Kế thừa ≠ Strategy dùng ghép object)', a(3), 16);
+  });
+
+  // Scene 13: Command (Behavioral - Oral Exam)
+  sc('13. Command – gói lệnh thành object', [
+    ["Chốt phe Hành vi bằng Command: đóng gói cả một hành động yêu cầu thành một đối tượng độc lập. Nghe hơi rảnh đúng không? Nhưng đụng tới nút bấm với Ctrl+Z Undo là chỉ có nó gánh được!", 'talk', { x: 120, y: 100 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Sơ đồ 4 vai: Invoker (cái Remote) chỉ biết bấm command.execute(), đếch quan tâm bật đèn hay bật quạt. Interface Command định nghĩa execute() và undo().", 'talk', { x: 390, y: 100 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Lớp cụ thể LightOnCmd ôm thằng làm thuê thật là Light (Receiver). Gọi execute() thì bật đèn, gọi undo() thì tắt đèn. Tách sạch sẽ nút bấm khỏi thiết bị thật!", 'mock', { x: 850, y: 166 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Vấn đáp hỏi ưu điểm của Command là gì? Nhớ 3 từ khóa vàng: hỗ trợ Undo/Redo (lưu lịch sử lệnh vào Stack), xếp hàng đợi chạy sau (Queue), và tách rời thằng ra lệnh với thằng thực thi!", 'brag', { x: 725, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 100, 160, 66, C.n, 'Invoker\n(Remote)', a(1), 17);
+    B(280, 100, 220, 66, C.g, '«interface»\nCommand\nexecute() / undo()', a(1), 16);
+    B(580, 100, 170, 66, C.b, 'LightOnCmd\nexecute()', a(2), 16);
+    B(780, 100, 140, 66, C.o, 'Light\n(Receiver)', a(2), 16);
+    A(200, 133, 280, 133, a(1));
+    A(580, 133, 502, 133, a(2), C.w, 1, 1);
+    A(750, 133, 780, 133, a(2));
+    K(40, 206, 460, [
+      'class LightOnCmd implements Command {',
+      '  Light light;',
+      '  public void execute() { light.on(); }',
+      '  public void undo()    { light.off(); }',
+      '}'
+    ], p(2), C.o, 14.5);
+    B(530, 206, 390, 148, C.y, 'Vấn đáp: Biến hành động thành Object\n→ Lưu Stack làm Undo / Redo\n→ Xếp hàng đợi (Queue)\n→ Tách Invoker khỏi Receiver', a(3), 16);
+  });
+
+  // Scene 14: DRY, KISS, YAGNI
+  sc('14. DRY, KISS, YAGNI – ba câu thần chú', [
+    ["Sang phần nguyên lý sống còn. Ba câu thần chú này nghe thì dễ ợt, nhưng mấy thánh code ẩu như mày thì cứ thích đạp lên mà đi.", 'disdain', { x: 480, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["DRY, Don't Repeat Yourself: bỏ cái tật Ctrl C với Ctrl V đi con giời! Cùng một khúc code dán tận ba chỗ thì tách thành một hàm, không hai giờ sáng ngồi tìm bug lại khóc đòi mẹ.", 'mock', { x: 175, y: 95 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["KISS, Keep It Simple: làm ơn giữ mọi thứ đơn giản. Giải quyết bằng một vòng for là xong thì đừng bày vẽ cả hệ thống lớp ra vẻ nguy hiểm. Trình chưa tới mà thích làm màu.", 'disdain', { x: 480, y: 345 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["YAGNI, You Aren't Gonna Need It: mày không dùng tới đâu, bớt ảo tưởng sức mạnh đi. Đừng code trước tính năng vì 'biết đâu sau này cần'. Tao nói thẳng: sau này là không bao giờ.", 'cold', { x: 920, y: 220 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }]
+  ], (a, p, i) => {
+    [
+      ['DRY', "Don't Repeat Yourself", 'chép 3 chỗ\n↓\ntách thành 1 hàm', C.y],
+      ['KISS', 'Keep It Simple', 'for là đủ\nđừng dựng cả\nhệ thống lớp', C.g],
+      ['YAGNI', "You Aren't Gonna Need It", 'biết đâu sau này\nsẽ dùng?\n↓\nxóa đi', C.b]
+    ].forEach((q, k) => {
+      const X = 40 + k * 305;
+      B(X, 95, 270, 250, q[3], '', a(0));
+      if (a(0) > 0.6) {
+        T(q[0], X + 135, 148, 50, C.d, 'center', 0);
+        T(q[1], X + 135, 202, 17, C.d, 'center', 0);
+      }
+      if (a(k + 1) > 0.2) T(q[2], X + 135, 282, 21, C.d, 'center', 0);
+    });
+  });
+
+  // Scene 15: SOLID S & O
+  sc('15. SOLID (1): S và O', [
+    ["SOLID có năm chữ vàng, mỗi chữ là một cái tát thẳng mặt mấy đứa thích code bừa. Mở bát bằng chữ S: Single Responsibility.", 'cold', { x: 235, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Một lớp chỉ nên có đúng một lý do để bị sửa. Ông Person vừa giữ dữ liệu, vừa tự format JSON với XML là làm tạp vụ kiêm giám đốc, ôm đồm thế chỉ có sớm đột quỵ.", 'disdain', { x: 335, y: 216 + STAGE_Y_OFF, st: 'hang', mv: 'doublejump' }],
+    ["Chữa: đá phần format ra lớp riêng. Person chỉ việc giữ dữ liệu cho ngoan. Nhà ai nấy ở, việc ai nấy làm, bớt lo chuyện bao đồng đi.", 'cold', { x: 335, y: 250 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Chữ O: Open Closed. Mở cho mở rộng, đóng sập cửa cho sửa đổi. Thêm tính năng thì viết code mới đắp vào, đừng ngứa tay chọc ngoáy code cũ đang chạy yên ổn kẻo ăn đòn.", 'talk', { x: 680, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Ví dụ lớp Diagram vẽ hình: cứ nhét if instanceof để soi vuông hay tròn, mai khách đòi thêm tam giác là phải cạy Diagram ra sửa. Đụng vào là sập cả hệ thống ngay.", 'shock', { x: 890, y: 205 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Chữa bằng đa hình: Shape có hàm draw, hình nào tự biết đường vẽ thân nó. Diagram chỉ gọi shape.draw. Thêm trăm hình nữa Diagram vẫn rung đùi gáy bẩn.", 'brag', { x: 680, y: 288 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }]
+  ], (a, p, i) => {
+    if (a(0) > 0.2) T('S – Single Responsibility', 235, 100, 23, C.y);
+    B(40, 130, 170, 86, C.g, 'Person\nid, name, dob', a(1), 16);
+    if (i === 1) B(240, 130, 190, 86, C.r, 'format()\nJSON / XML', a(1), 17);
+    if (i >= 2) {
+      B(240, 250, 190, 70, C.b, 'PersonFormatter\nformat()', a(2), 16);
+      A(300, 250, 150, 218, a(2));
+    }
+    if (a(3) > 0.2) {
+      T('O – Open / Closed', 680, 100, 23, C.y);
+      T('mở để mở rộng · đóng để sửa', 680, 128, 16, C.w);
+    }
+    K(470, 150, 420, [
+      '// xấu',
+      'for (Shape s : shapes)',
+      '  if (s instanceof Rectangle) ...',
+      '  else ...'
+    ], p(4), C.r);
+    K(470, 288, 420, [
+      '// tốt',
+      'for (Shape s : shapes)',
+      '  s.draw();'
+    ], p(5), C.g);
+  });
+
+  // Scene 16: SOLID L & I
+  sc('16. SOLID (2): L và I', [
+    ["Chữ L: Liskov Substitution. Lớp con phải gánh được việc thay lớp cha mà chương trình vẫn chạy ngon. Con mà bóp team làm cha mất mặt như cách mày gánh team trong rank là vứt.", 'mock', { x: 230, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Ví dụ giáo trình: cha Connection chỉ ném IOException, thằng con DBConnection chơi ngông ném hẳn Exception to tổ bố. Client chỉ bắt IOException là sấp mặt ngay lập tức.", 'shock', { x: 60, y: 260 + STAGE_Y_OFF, st: 'wallL', mv: 'doublejump' }],
+    ["Chữ I: Interface Segregation. Đừng ép người ta cài những hàm họ đếch bao giờ xài. Khác gì bắt sư thầy cầm cuốn thực đơn toàn thịt nướng với bia hơi.", 'talk', { x: 580, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Interface Vehicle nhồi cả startEngine lẫn startAircon. Con xe đạp Bike cũng bị ép cài, mà xe đạp làm quái gì có máy lạnh với động cơ! Tách nhỏ interface ra cho bớt ngáo.", 'disdain', { x: 840, y: 155 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Mẹo thi tao phím cho nè: thấy lớp con để hàm rỗng tuếch hoặc quăng UnsupportedOperationException cho có lệ là auto dính chưởng vi phạm L hoặc I. Bắt sống luôn, dễ vãi!", 'brag', { x: 230, y: 340 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }]
+  ], (a, p, i) => {
+    if (a(0) > 0.2) T('L – Liskov', 235, 100, 23, C.y);
+    B(60, 125, 340, 60, C.g, 'Connection\nconnect() throws IOException', a(1), 16);
+    B(60, 230, 340, 60, C.r, 'DBConnection\nconnect() throws Exception', a(1), 16);
+    A(230, 230, 230, 187, a(1), C.w, 0, 1);
+    if (a(1) > 0.3) T('Exception to hơn → client vỡ', 230, 310, 17, C.y);
+    if (a(2) > 0.2) T('I – Interface Segregation', 660, 100, 23, C.y);
+    B(480, 125, 200, 158, C.g, '«interface»\nVehicle\naccelerate()\nbrake()\nchangeGear()\nstartEngine()\nstartAircon()', a(3), 14);
+    B(720, 125, 120, 60, C.r, 'Bike\nstartEngine?!', a(3), 14);
+    B(720, 205, 120, 48, C.b, 'Car\ncài đủ', a(3), 15);
+    A(720, 155, 682, 155, a(3), C.w, 1, 1);
+    A(720, 229, 682, 229, a(3), C.w, 1, 1);
+    B(480, 302, 360, 48, C.g, 'Tách: Drivable + Motorized', (p(3) - 0.55) * 4, 18);
+    B(60, 340, 340, 62, C.y, 'Hàm rỗng / ném Unsupported…\n→ nghi vi phạm L hoặc I', a(4), 15);
+  });
+
+  // Scene 17: SOLID D
+  sc('17. SOLID (3): D – đảo ngược phụ thuộc', [
+    ["Chữ D: Dependency Inversion, trùm cuối hay bị hỏi thi nhất. Cấp cao đừng bám đuôi cấp thấp, cả hai cùng bám vào abstraction. Nghe lùng bùng lỗ tai hả? Nhìn ví dụ tao giảng cho mà thông.", 'talk', { x: 485, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["MediaPlayer mang tiếng cấp cao mà bên trong lại tự tay new AudioPlayer với VideoPlayer. Dính chặt như sam, muốn đổi trình phát là phải mổ bụng MediaPlayer. Lụy thế chỉ có khổ.", 'sad', { x: 285, y: 290 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Thuốc giải: nhét interface chặn giữa. MediaPlayer giờ chỉ nói chuyện với AudioPlayerInterface và VideoPlayerInterface, đếch cần biết mặt mũi bọn làm thuê bên dưới.", 'cold', { x: 685, y: 195 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["AudioPlayer với VideoPlayer quay ngược lên implements hai interface đó. Mũi tên phụ thuộc bị bẻ ngược 180 độ, nên mới gọi là đảo ngược. Hiểu chưa hay vẫn ngơ?", 'mock', { x: 790, y: 316 + STAGE_Y_OFF, st: 'wallR', mv: 'doublejump' }],
+    ["Món này rất hay đi cặp với Factory để lấy đối tượng thay vì tự new trong lớp. Hai đứa này sinh ra để cặp kè với nhau, thiếu một đứa là mất chất.", 'smug', { x: 170, y: 171 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }]
+  ], (a, p, i) => {
+    B(370, 90, 230, 60, C.g, 'MediaPlayer\n(cấp cao)', a(0), 18);
+    B(180, 290, 210, 50, C.b, 'AudioPlayer', a(1), 18);
+    B(580, 290, 210, 50, C.b, 'VideoPlayer', a(1), 18);
+    if (i === 1) {
+      A(430, 152, 285, 288, a(1), C.r);
+      A(540, 152, 685, 288, a(1), C.r);
+      K(250, 355, 460, ['auPlayer = new AudioPlayer();'], p(1), C.r);
+    }
+    if (i >= 2) {
+      B(180, 195, 210, 48, C.y, 'AudioPlayerInterface', a(2), 15);
+      B(580, 195, 210, 48, C.y, 'VideoPlayerInterface', a(2), 15);
+      A(430, 152, 285, 193, a(2));
+      A(540, 152, 685, 193, a(2));
+      K(250, 355, 460, ['AudioPlayerInterface auPlayer;'], 1, C.g);
+      A(285, 290, 285, 245, a(3), C.w, 1, 1);
+      A(685, 290, 685, 245, a(3), C.w, 1, 1);
+    }
+    B(40, 95, 260, 76, C.p, 'Hay đi kèm Factory:\nđừng new trong lớp', a(4), 16);
+  });
+
+  // Scene 18: Exam Strategy
+  sc('18. Gặp đề thi & vấn đáp thì làm gì?', [
+    ["Tới phần cứu vớt cuộc đời mày đây: vào phòng thi gặp đề mẫu thiết kế thì làm gì? Hít sâu, bỏ cái mặt ngơ ngác nhìn trần nhà cầu cứu tổ tiên đi.", 'disdain', { x: 870, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Bước một: đừng cắm đầu đi tìm tên mẫu, đề nó giấu như giấu quỹ đen ấy. Hãy hóa thân thành chó nghiệp vụ, đánh hơi xem cái 'smell' đau đầu đề đang kể là gì.", 'think', { x: 870, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Bước hai: tra bảng thần thánh tao soạn sẵn này. Duy nhất một bản là Singleton. Lớp con tự quyết new gì là Factory Method. Đẻ nguyên combo đồng bộ là Abstract Factory.", 'brag', { x: 810, y: 145 + STAGE_Y_OFF, st: 'wallR', mv: 'doublejump' }],
+    ["Thích photocopy là Prototype. Lệch chuẩn có đồ cổ là Adapter. Cây đệ quy lồng nhau là Composite. Bọc thêm tính năng là Decorator. Chặn cổng soi quyền là Proxy.", 'talk', { x: 810, y: 280 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Lên bảng VẤN ĐÁP phe Hành vi: báo tin tự động là Observer, đổi thuật toán là Strategy, tự đổi trạng thái là State, khung quy trình là Template Method, còn gói lệnh Undo là Command!", 'brag', { x: 480, y: 368 + STAGE_Y_OFF, st: 'top', mv: 'grapple' }],
+    ["Cuối cùng: vẽ sơ đồ lớp trước, gõ khung code đúng vai trò, rồi chém một câu giải thích vì sao trị được smell. Đủ bài là mày cứ tự tin gáy khét lẹt!", 'brag', { x: 890, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    const Rw = [
+      ['Chỉ được 1 đối tượng duy nhất', 'Singleton', C.g],
+      ['Lớp con quyết định new gì', 'Factory Method', C.g],
+      ['Cả họ sản phẩm đi cùng nhau', 'Abstract Factory', C.g],
+      ['Muốn sao chép đối tượng', 'Prototype', C.g],
+      ['Giao diện không khớp, có lớp cũ', 'Adapter', C.b],
+      ['Cây: lá và nhánh, đệ quy', 'Composite', C.b],
+      ['Chồng tính năng, nổ subclass', 'Decorator', C.b],
+      ['Chặn / kiểm soát truy cập', 'Proxy', C.b]
+    ];
+    Rw.forEach((r, k) => {
+      const al = k < 3 ? p(2) * 3 - k : p(3) * 5 - (k - 3);
+      B(40, 88 + k * 32, 490, 28, C.p, r[0], al, 15.5);
+      B(550, 88 + k * 32, 260, 28, r[2], r[1], al, 16.5);
+    });
+    if (a(1) > 0.2) {
+      T('SMELL trong đề', 285, 70, 15.5, C.y);
+      T('MẪU cần dùng', 680, 70, 15.5, C.y);
+    }
+    B(40, 354, 770, 44, C.o, 'Vấn đáp Hành vi:  Observer (báo tin) · Strategy (thuật toán) · State (trạng thái) · Template (khung) · Command (Undo)', a(4), 13.5);
+  });
+
+  // Scene 19: Summary
+  sc('Tổng kết', [
+    ["Tóm cái váy lại, khắc cốt ghi tâm ba chữ: smell, mẫu, sơ đồ. Đau đâu bôi thuốc đó, đừng có đau bụng mà đi uống thuốc đau đầu là đi viện sớm.", 'talk', { x: 470, y: 84 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Khởi tạo có Singleton, Factory Method, Abstract Factory, Prototype. Cấu trúc có Adapter, Composite, Decorator, Proxy. Vấn đáp Hành vi nhớ Observer, Strategy, State, Template Method, Command. Thêm DRY, KISS, YAGNI và SOLID là trọn gói!", 'talk', { x: 870, y: 270 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Cày lại video vài vòng rồi tự vẽ sơ đồ không nhìn phao đi con gà. Thi viết lẫn vấn đáp đều hốt trọn điểm A xong nhớ gáy cho to lên nhé, bí quá thì cứ réo đại ca Claude!", 'brag', { x: 480, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    B(100, 84, 740, 56, C.p, 'Smell → Mẫu → Sơ đồ', a(0), 26);
+    ['Singleton', 'Factory Method', 'Abstract Factory', 'Prototype'].forEach((s, k) =>
+      B(100 + k * 188, 156, 176, 44, C.g, s, a(1), 15)
+    );
+    ['Adapter', 'Composite', 'Decorator', 'Proxy'].forEach((s, k) =>
+      B(100 + k * 188, 212, 176, 44, C.b, s, a(1), 16)
+    );
+    ['Observer', 'Strategy', 'State', 'Template', 'Command'].forEach((s, k) =>
+      B(100 + k * 150, 268, 140, 44, C.o, s, a(1), 15)
+    );
+    B(100, 326, 740, 46, C.y, 'DRY · KISS · YAGNI · SOLID', a(1), 22);
+  });
+
+  // Compute absolute timeline & cue target coordinates in World Space
+  const AUDIO_DURS = [9.89, 9.74, 9.72, 10.13, 9.34, 8.57, 8.95, 10.63, 8.98, 10.75, 9.31, 10.32, 9.29, 8.5, 9.6, 8.98, 8.74, 8.4, 11.02, 8.86, 10.34, 7.42, 8.18, 10.7, 9.36, 10.78, 9.1, 8.42, 9.0, 9.38, 11.06, 9.22, 10.15, 8.93, 8.93, 10.27, 9.96, 9.31, 11.18, 10.18, 10.34, 7.46, 9.5, 9.6, 11.26, 12.0, 10.54, 10.49, 8.23, 9.62, 9.48, 9.7, 6.6, 8.9, 9.24, 9.0, 8.54, 10.3, 8.18, 8.74, 9.82, 8.5, 9.43, 10.44, 9.65, 10.01, 10.54, 6.91, 9.96, 10.03, 10.8, 7.46, 10.2, 8.9, 10.06, 9.26, 10.08, 9.77, 10.06, 9.0, 9.91, 7.56, 12.12, 10.37, 9.58, 10.03, 7.58, 7.82, 8.88, 10.68, 11.62, 9.34, 8.38, 2.11, 2.11, 2.54, 2.71, 2.38, 2.16, 9.0, 17.95, 8.88, 1.87, 1.87, 1.87];
+  let tot = 0;
+  let globalCueIdx = 0;
+  S.forEach((s, si) => {
+    s.s = tot;
+    s.cs = [];
+    s.c.forEach((l, ci) => {
+      const aIdx = globalCueIdx++;
+      const aDur = AUDIO_DURS[aIdx];
+      const d = aDur ? Math.max(1.8, aDur + 0.16) : Math.max(2.6, l[0].length * 0.07 + 0.55);
+      const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
+      s.cs.push({
+        s: tot,
+        d,
+        audioFile: 'audio/mau-thiet-ke/cue_' + String(aIdx).padStart(2, '0') + '.mp3',
+        mood: l[1] || 'talk',
+        localX: spec.x,
+        worldX: si * STAGE_W + spec.x,
+        targetY: spec.y,
+        stance: spec.st || 'ground',
+        move: spec.mv || 'naruto'
+      });
+      tot += d;
+    });
+    s.e = tot;
+  });
+
+  // =========================================================================
+  // 5. DETERMINISTIC CHOREOGRAPHY, PARKOUR & CARD GRAVITY ENGINE
+  // =========================================================================
+  function getChoreography(t) {
+    let si = 0;
+    for (let k = 0; k < S.length; k++) {
+      if (t >= S[k].s) si = k;
+    }
+    const sn = S[si];
+    let ci = 0;
+    for (let k = 0; k < sn.cs.length; k++) {
+      if (t >= sn.cs[k].s) ci = k;
+    }
+    const cc = sn.cs[ci];
+    const lt = Math.max(0, t - cc.s);
+
+    // Determine previous cue anchor for seamless continuous movement
+    let prev = null;
+    if (ci > 0) {
+      const pc = sn.cs[ci - 1];
+      prev = { stage: si, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else if (si > 0) {
+      const ps = S[si - 1];
+      const pc = ps.cs[ps.cs.length - 1];
+      prev = { stage: si - 1, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else {
+      prev = { stage: 0, worldX: -50, localX: -50, targetY: GROUND_Y, stance: 'ground' };
+    }
+
+    const baseCamX = si * STAGE_W;
+    let camX = baseCamX;
+    let bugX = cc.worldX;
+    let bugY = cc.targetY;
+    let facing = cc.localX > W * 0.56 ? -1 : 1;
+    let pose = cc.mood;
+    let stance = cc.stance;
+    let squashX = 1, squashY = 1;
+    let spinRot = 0;
+    let landingU = -1;
+    let isMoving = false;
+    let grappleLine = null;
+    let doubleJumpRing = null;
+    let shakeY = 0;
+    let sfxEvent = '';
+    const impacts = [];
+
+    const isCrossStage = si > 0 && ci === 0;
+    const dxTotal = cc.worldX - prev.worldX;
+    const dyTotal = cc.targetY - prev.targetY;
+    const dist = Math.hypot(dxTotal, dyTotal);
+
+    // Helper: damped spring impact strength for card gravity
+    const springSettle = dt => {
+      const osc = Math.exp(-dt * 7.2) * Math.cos(dt * 17) * 0.72;
+      return Math.max(0, 0.3 + osc);
+    };
+
+    // Helper: apply card dip offset to Claude so mascot stays locked to card surface
+    const lockToCard = (st, strength) => {
+      if (st === 'hang') bugY += strength * 7.5;
+      else if (st === 'top' || st === 'sit') bugY += strength * 8.5;
+      else if (st === 'wallL') { bugX += strength * 5.5; bugY += strength * 2.2; }
+      else if (st === 'wallR') { bugX -= strength * 5.5; bugY += strength * 2.2; }
+    };
+
+    if (isCrossStage && lt < TRANS_DUR) {
+      // Smooth, unhurried horizontal slide pan + gentle leap over the chapter divider
+      isMoving = true;
+      const u = clamp(lt / TRANS_DUR);
+      camX = lerp((si - 1) * STAGE_W, baseCamX, easeInOutCubic(u));
+      facing = 1;
+
+      const divX = (si - 1) * STAGE_W + 1015;
+      if (u < 0.38) {
+        // Relaxed run / hop toward the chapter divider
+        const su = u / 0.38;
+        bugX = lerp(prev.worldX, divX - 75, easeInOutCubic(su));
+        const arc = Math.sin(su * Math.PI) * (prev.targetY < GROUND_Y - 10 ? 32 : 8);
+        bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - arc;
+        pose = Math.abs(bugY - GROUND_Y) < 8 ? 'walk' : 'jump';
+        stance = Math.abs(bugY - GROUND_Y) < 8 ? 'ground' : 'air';
+        if (prev.stance !== 'ground' && lt < 0.45) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+      } else if (u < 0.80) {
+        // Graceful arc leaping cleanly over the chapter milestone pillar
+        const ju = (u - 0.38) / 0.42;
+        bugX = lerp(divX - 75, cc.worldX, easeInOutCubic(ju));
+        const peakY = Math.min(GROUND_Y - 120, cc.targetY - 60);
+        const linearY = lerp(GROUND_Y, cc.targetY, ju);
+        bugY = linearY - Math.sin(ju * Math.PI) * Math.max(46, linearY - peakY);
+        pose = 'jump';
+        stance = 'air';
+        squashX = 0.92;
+        squashY = 1.09;
+        sfxEvent = `pipe_${si}`;
+      } else {
+        // Soft settle landing after leaping into the new slide
+        const lu = (u - 0.80) / 0.20;
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        landingU = lu;
+        const sq = Math.sin(lu * Math.PI);
+        squashX = 1 + 0.14 * sq;
+        squashY = 1 - 0.12 * sq;
+        sfxEvent = `land_${si}_${ci}`;
+        if (cc.stance !== 'ground') {
+          const stStr = springSettle(lu * 0.32);
+          impacts.push({ stage: si, x: cc.localX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    } else {
+      // Within-stage natural movement choreography (deliberate, never rushed)
+      const needMove = !isCrossStage && dist > 8;
+      const moveType = cc.move || 'naruto';
+      const moveDur = needMove
+        ? clamp(0.9 + dist / 460, 0.95, 1.55)
+        : 0;
+
+      if (needMove && lt < moveDur) {
+        isMoving = true;
+        const u = clamp(lt / moveDur);
+        facing = dxTotal >= 0 ? 1 : -1;
+
+        // Release recoil on the card Claude just pushed off from
+        if (prev.stance !== 'ground' && lt < 0.4) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+
+        if (moveType === 'naruto' && Math.abs(dyTotal) < 16) {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          bugY = lerp(prev.targetY, cc.targetY, u);
+          pose = 'naruto';
+          stance = cc.stance;
+        } else if (moveType === 'slide' && cc.stance === 'ground') {
+          if (u < 0.42) {
+            const su = u / 0.42;
+            bugX = lerp(prev.worldX, lerp(prev.worldX, cc.worldX, 0.45), easeInOutCubic(su));
+            bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - Math.sin(su * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+          } else {
+            const su = (u - 0.42) / 0.58;
+            bugX = lerp(lerp(prev.worldX, cc.worldX, 0.45), cc.worldX, easeOutCubic(su));
+            bugY = GROUND_Y;
+            pose = 'slide';
+            stance = 'ground';
+            squashX = 1.14;
+            squashY = 0.84;
+          }
+        } else if (moveType === 'grapple') {
+          if (u < 0.24) {
+            const gu = u / 0.24;
+            bugX = prev.worldX;
+            bugY = prev.targetY;
+            pose = 'grapple';
+            stance = prev.stance;
+            grappleLine = {
+              x1: prev.worldX + facing * 12,
+              y1: prev.targetY - 18,
+              x2: lerp(prev.worldX + facing * 12, cc.worldX, easeOutCubic(gu)),
+              y2: lerp(prev.targetY - 18, cc.targetY - 8, easeOutCubic(gu))
+            };
+          } else {
+            const gu = (u - 0.24) / 0.76;
+            bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(gu));
+            bugY = lerp(prev.targetY, cc.targetY, easeInOutCubic(gu)) + Math.sin(gu * Math.PI) * 18;
+            pose = 'grapple';
+            stance = 'air';
+            if (gu < 0.92) {
+              grappleLine = {
+                x1: bugX + facing * 10,
+                y1: bugY - 18,
+                x2: cc.worldX,
+                y2: cc.targetY - 8
+              };
+            }
+          }
+        } else if (moveType === 'doublejump') {
+          const midX = lerp(prev.worldX, cc.worldX, 0.48);
+          const midY = Math.min(prev.targetY, cc.targetY) - 24;
+          if (u < 0.48) {
+            const ju = u / 0.48;
+            bugX = lerp(prev.worldX, midX, easeInOutCubic(ju));
+            bugY = lerp(prev.targetY, midY, ju) - Math.sin(ju * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+            sfxEvent = `jump_${si}_${ci}_1`;
+          } else {
+            const ju = (u - 0.48) / 0.52;
+            bugX = lerp(midX, cc.worldX, easeInOutCubic(ju));
+            bugY = lerp(midY, cc.targetY, ju) - Math.sin(ju * Math.PI) * 44;
+            pose = 'jump';
+            stance = 'air';
+            if (ju < 0.45) {
+              doubleJumpRing = { x: midX, y: midY + 4, u: ju / 0.45 };
+            }
+            sfxEvent = `jump_${si}_${ci}_2`;
+          }
+        } else if (moveType === 'flip') {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(54 + dist * 0.08, 54, 96);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          spinRot = facing * easeInOutCubic(u) * Math.PI * 2;
+          sfxEvent = `jump_${si}_${ci}`;
+        } else {
+          // Classic smooth arc jump
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(44 + dist * 0.08, 44, 86);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          sfxEvent = `jump_${si}_${ci}`;
+        }
+      } else {
+        // Calm, natural presence while talking (no repetitive loops!)
+        const postT = Math.max(0, lt - moveDur);
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        isMoving = false;
+
+        // Gentle landing squash & dust puff right after arrival
+        if (moveDur > 0 && !isCrossStage && postT < 0.28) {
+          landingU = postT / 0.28;
+          const sq = Math.sin(landingU * Math.PI);
+          squashX = 1 + 0.15 * sq;
+          squashY = 1 - 0.13 * sq;
+          sfxEvent = `land_${si}_${ci}`;
+        }
+
+        // Set calm natural facing; on long ground lines, optionally take one slow one-way stroll then stop
+        if (stance === 'wallL') {
+          facing = -1;
+        } else if (stance === 'wallR') {
+          facing = 1;
+        } else {
+          facing = cc.localX > W * 0.56 ? -1 : 1;
+          if (stance === 'ground' && cc.d > 4.6 && postT > 0.7 && postT < 2.6) {
+            const walkU = easeInOutCubic((postT - 0.7) / 1.9);
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34 * walkU, si * STAGE_W + 46, si * STAGE_W + W - 46);
+            facing = strollDir;
+            pose = 'walk';
+          } else if (stance === 'ground' && cc.d > 4.6 && postT >= 2.6) {
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34, si * STAGE_W + 46, si * STAGE_W + W - 46);
+          }
+        }
+
+        // Subtle shock recoil
+        if (cc.mood === 'shock' && postT < 0.3) {
+          shakeY = Math.sin(postT * 55) * 3.5 * (1 - postT / 0.3);
+          if (postT > 0.04) sfxEvent = `shock_${si}_${ci}`;
+        }
+
+        // Card settles smoothly under Claude's weight
+        if (cc.stance !== 'ground') {
+          const stStr = moveDur > 0 ? springSettle(postT) : 0.32;
+          const liveLocalX = bugX - si * STAGE_W;
+          impacts.push({ stage: si, x: liveLocalX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    }
+
+    return {
+      si,
+      sn,
+      ci,
+      cc,
+      camX,
+      bugX,
+      bugY,
+      facing,
+      pose,
+      stance,
+      squashX,
+      squashY,
+      spinRot,
+      landingU,
+      isMoving,
+      grappleLine,
+      doubleJumpRing,
+      shakeY,
+      sfxEvent,
+      impacts
+    };
+  }
+
+  // =========================================================================
+  // 6. CLAUDE EDITORIAL PRESENTATION CANVAS & SLIDE DIVIDERS
+  // =========================================================================
+  function drawChapterDivider(dx, idx, t) {
+    if (dx < -90 || dx > W + 90) return;
+    x.save();
+    // Vertical architectural guide line between slides
+    x.strokeStyle = 'rgba(217, 119, 87, 0.25)';
+    x.lineWidth = 1.5;
+    x.setLineDash([5, 6]);
+    x.beginPath();
+    x.moveTo(dx, 64);
+    x.lineTo(dx, GROUND_Y - 56);
+    x.stroke();
+    x.setLineDash([]);
+
+    // Sleek minimal hurdle / milestone pillar Claude leaps over
+    const pw = 38, ph = 52;
+    const py = GROUND_Y - ph;
+    x.fillStyle = '#F4EDE4';
+    x.strokeStyle = '#DFD5C7';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.roundRect(dx - pw / 2, py, pw, ph, [4, 4, 0, 0]);
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
+
+  function drawWorldBG(camX, si, t) {
+    // Warm Anthropic Alabaster / Cream Paper Canvas
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FAF9F5');
+    g.addColorStop(0.72, '#F6F3EC');
+    g.addColorStop(1, '#EFECE4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    // Subtle warm terracotta ambient aura in the upper right
+    const aura = x.createRadialGradient(W * 0.84, 90, 10, W * 0.84, 90, 340);
+    aura.addColorStop(0, 'rgba(217, 119, 87, 0.08)');
+    aura.addColorStop(1, 'rgba(217, 119, 87, 0)');
+    x.fillStyle = aura;
+    x.fillRect(0, 0, W, GROUND_Y);
+
+    // Subtle parallax editorial dot-grid (clean whiteboard / notebook feel)
+    const step = 32;
+    const dotOffX = ((camX * 0.4) % step + step) % step;
+    x.fillStyle = 'rgba(130, 122, 110, 0.14)';
+    for (let gx = -dotOffX; gx < W + step; gx += step) {
+      for (let gy = 68; gy < GROUND_Y - 12; gy += step) {
+        x.beginPath();
+        x.arc(gx, gy, 1.15, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    // Chapter milestone dividers between consecutive slides
+    for (let k = Math.max(0, si - 1); k <= Math.min(S.length - 1, si + 1); k++) {
+      if (k < S.length - 1) {
+        const divX = k * STAGE_W + 1015 - camX;
+        drawChapterDivider(divX, k, t);
+      }
+    }
+
+    // Minimalist Finale Marker on the last slide
+    const endX = (S.length - 1) * STAGE_W + 900 - camX;
+    if (endX > -60 && endX < W + 60) {
+      x.save();
+      x.strokeStyle = '#DFD6C9';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(endX, 170);
+      x.lineTo(endX, GROUND_Y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(endX - 6, 158, 12, 12);
+      x.restore();
+    }
+
+    // Crisp open-canvas editorial floor rail (no separate bottom dock block!)
+    x.fillStyle = '#D9D2C5';
+    x.fillRect(0, GROUND_Y, W, 1.8);
+
+    // Subtle parallax ruler ticks along the floor rail
+    const tickOff = ((camX % 60) + 60) % 60;
+    x.fillStyle = 'rgba(130, 122, 110, 0.32)';
+    for (let tx = -tickOff; tx < W + 60; tx += 60) {
+      x.fillRect(tx, GROUND_Y + 2, 1.5, 6);
+    }
+  }
+
+  // =========================================================================
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — MULTI-STANCE, PULLING & DRAWING
+  // =========================================================================
+  function drawBug(ch, t) {
+    const sx = ch.bugX - ch.camX;
+    const sy = ch.bugY;
+    const pose = ch.pose;
+    const stance = ch.stance;
+    const u = 3.9; // Crisp geometric scale unit (~34px tall)
+
+    // Detect active Doraemon-pocket card pull or hand-pulled arrow interaction
+    const activePull = FRAME_ACTIONS.find(a => a.type === 'pull') || null;
+    const activeDraw = !activePull ? (FRAME_ACTIONS.find(a => a.type === 'draw') || null) : null;
+    const dir = activePull
+      ? (activePull.x >= sx ? 1 : -1)
+      : activeDraw
+      ? (activeDraw.x >= sx ? 1 : -1)
+      : ch.facing;
+
+    // 0. Sleek Claude Grapple Tether
+    if (ch.grappleLine) {
+      const gx1 = ch.grappleLine.x1 - ch.camX;
+      const gy1 = ch.grappleLine.y1;
+      const gx2 = ch.grappleLine.x2 - ch.camX;
+      const gy2 = ch.grappleLine.y2;
+      x.save();
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(gx1, gy1);
+      x.lineTo(gx2, gy2);
+      x.stroke();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2.2;
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(gx2 - 4, gy2 - 4, 8, 8);
+      x.restore();
+    }
+
+    // 0b. Mid-air Double-Jump Soft Air Ring
+    if (ch.doubleJumpRing) {
+      const rx = ch.doubleJumpRing.x - ch.camX;
+      const ry = ch.doubleJumpRing.y;
+      const ru = ch.doubleJumpRing.u;
+      x.save();
+      x.strokeStyle = `rgba(217, 119, 87, ${(0.55 * (1 - ru)).toFixed(2)})`;
+      x.lineWidth = 2.5 * (1 - ru * 0.5);
+      x.beginPath();
+      x.ellipse(rx, ry, 10 + ru * 24, 3 + ru * 7, 0, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+
+    // 0c. Doraemon-Pocket Ring Pop (card emerging) & Hand-Pulled Arrow Arm
+    if (activePull && activePull.u < 0.72) {
+      const pu = activePull.u / 0.72;
+      const px = sx + dir * 6;
+      const py = sy - 16;
+      x.save();
+      x.globalAlpha = (1 - pu) * 0.7;
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(px, py, 6 + pu * 12, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    } else if (activeDraw) {
+      // Claude's terracotta arm reaches smoothly from its shoulder to pull the arrowhead from start to end
+      const shX = sx + dir * 18;
+      const shY = sy - 18;
+      x.save();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 6.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(shX, shY);
+      x.lineTo(activeDraw.x, activeDraw.y);
+      x.stroke();
+      // Crisp geometric terracotta hand gripping the arrowhead tip
+      x.fillStyle = '#D97757';
+      x.fillRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.strokeStyle = '#1B1A18';
+      x.lineWidth = 1.4;
+      x.strokeRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.restore();
+    }
+
+    // 1. Soft Ambient Contact Shadow
+    if (stance === 'ground' || stance === 'top' || stance === 'sit' || stance === 'air') {
+      const shadowY = stance === 'air' ? Math.max(sy, ch.cc.targetY) : sy;
+      const airGap = Math.max(0, shadowY - sy);
+      const shScale = clamp(1 - airGap / 200, 0.25, 1);
+      x.fillStyle = `rgba(31, 30, 29, ${(0.16 * shScale).toFixed(2)})`;
+      x.beginPath();
+      x.ellipse(sx, shadowY + 1, 20 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+
+    // 2. Soft Landing Dust Puffs
+    if (ch.landingU >= 0 && ch.landingU <= 1) {
+      const lu = ch.landingU;
+      x.fillStyle = `rgba(217, 119, 87, ${(0.28 * (1 - lu)).toFixed(2)})`;
+      x.beginPath();
+      x.arc(sx - 12 - lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.arc(sx + 12 + lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.fill();
+    }
+
+    // 3. Smooth Motion Streaks for Sprint / Slide
+    if (pose === 'naruto' || pose === 'slide') {
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 2;
+      x.lineCap = 'round';
+      for (let s = 0; s < 3; s++) {
+        const su = ((t * 9 + s * 0.33) % 1);
+        const lx = sx - dir * (22 + su * 36);
+        const ly = sy - (pose === 'slide' ? 6 : 10) - s * 8;
+        x.globalAlpha = 0.7 * (1 - su);
+        x.beginPath();
+        x.moveTo(lx, ly);
+        x.lineTo(lx - dir * 18, ly);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      for (let d = 0; d < 3; d++) {
+        const du = ((t * 7 + d * 0.33) % 1);
+        const dx = sx - dir * (14 + du * 26);
+        const dy = sy - 2 - du * 8;
+        x.fillStyle = `rgba(180, 165, 148, ${(0.35 * (1 - du)).toFixed(2)})`;
+        x.beginPath();
+        x.arc(dx, dy, 3 + du * 3.5, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    // Anchor offset for each stance
+    let anchorOffX = 0, anchorOffY = 0;
+    if (stance === 'hang') {
+      anchorOffY = 9.0 * u;
+    } else if (stance === 'sit') {
+      anchorOffY = 2.4 * u;
+    } else if (stance === 'wallR') {
+      anchorOffX = 6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (stance === 'wallL') {
+      anchorOffX = -6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (pose === 'slide') {
+      anchorOffY = 1.0 * u;
+    }
+
+    // Transform to pivot with squash, stretch, spin, lean & facing
+    x.save();
+    if (ch.spinRot !== 0) {
+      x.translate(sx + anchorOffX, sy + anchorOffY - 4.5 * u);
+      x.rotate(ch.spinRot);
+      x.translate(0, 4.5 * u);
+    } else {
+      x.translate(sx + anchorOffX, sy + anchorOffY);
+    }
+    const lean =
+      activePull ? dir * 0.1 :
+      pose === 'brag' ? -dir * 0.08 :
+      pose === 'naruto' ? dir * 0.18 :
+      pose === 'walk' ? dir * 0.05 :
+      pose === 'slide' ? -dir * 0.34 :
+      pose === 'grapple' ? dir * 0.15 :
+      pose === 'jump' ? dir * 0.08 : 0;
+    x.rotate(lean);
+    x.scale(dir * ch.squashX, ch.squashY);
+
+    // === CRISP GEOMETRIC CLAUDE MASCOT ANATOMY ===
+    const BODY_W = 10.0 * u;
+    const BODY_H = 5.8 * u;
+    const BODY_X = -5.0 * u;
+    const BODY_Y = -8.4 * u;
+    const LEG_W = 1.25 * u;
+    const LEG_XS = [-3.95 * u, -1.95 * u, 0.7 * u, 2.7 * u];
+
+    // Smoothly animated leg lengths (sharp rectangular legs)
+    let legH = [2.6 * u, 2.6 * u, 2.6 * u, 2.6 * u];
+    if (pose === 'naruto') {
+      const s1 = Math.sin(t * 22);
+      legH = [
+        (2.1 + 0.85 * s1) * u,
+        (2.1 - 0.85 * s1) * u,
+        (2.1 + 0.85 * s1) * u,
+        (2.1 - 0.85 * s1) * u
+      ];
+    } else if (pose === 'walk') {
+      const s1 = Math.sin(t * 14);
+      legH = [
+        (2.25 + 0.55 * s1) * u,
+        (2.25 - 0.55 * s1) * u,
+        (2.25 + 0.55 * s1) * u,
+        (2.25 - 0.55 * s1) * u
+      ];
+    } else if (pose === 'climb') {
+      const s1 = Math.sin(t * 15);
+      legH = [
+        (2.2 + 0.55 * s1) * u,
+        (2.0 - 0.45 * s1) * u,
+        (1.9 + 0.5 * s1) * u,
+        (1.8 - 0.45 * s1) * u
+      ];
+    } else if (pose === 'jump' || pose === 'grapple') {
+      legH = [2.0 * u, 1.8 * u, 2.0 * u, 1.8 * u];
+    } else if (pose === 'slide') {
+      legH = [1.5 * u, 1.9 * u, 2.6 * u, 2.8 * u];
+    } else if (stance === 'hang') {
+      legH = [2.4 * u, 2.3 * u, 2.4 * u, 2.3 * u];
+    } else if (stance === 'sit') {
+      legH = [1.9 * u, 1.9 * u, 2.4 * u, 2.4 * u];
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      legH = [2.4 * u, 1.9 * u, 1.7 * u, 1.5 * u];
+    }
+
+    // Crisp horizontal/angled rectangular arm offsets (matching official Claude mascot states)
+    let armLY = BODY_Y + 2.0 * u;
+    let armRY = BODY_Y + 2.0 * u;
+    let armLAng = 0, armRAng = 0;
+    if (activePull) {
+      // Doraemon pocket pull: both arms open cleanly to pull & present the card out
+      armLY = BODY_Y + 1.5 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.35;
+    } else if (activeDraw) {
+      // Reaching arm draws the arrow smoothly
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 1.4 * u;
+      armRAng = 0;
+    } else if (stance === 'hang' || pose === 'grapple') {
+      armLY = BODY_Y + 0.4 * u;
+      armRY = BODY_Y + 0.4 * u;
+      armLAng = 0.85;
+      armRAng = -0.85;
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 2.0 * u;
+      armRAng = 0;
+    } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
+      // BOUNCE state: both arms raised cleanly
+      armLY = BODY_Y + 0.8 * u;
+      armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'brag') {
+      // Gáy bẩn: chest puffed out, one arm raised flexing, one arm cocky on hip
+      armLY = BODY_Y + 2.6 * u;
+      armRY = BODY_Y + 0.6 * u;
+      armLAng = -0.35;
+      armRAng = -0.75;
+    } else if (pose === 'mock') {
+      // Khịa: one arm tilted slyly forward
+      armLY = BODY_Y + 2.3 * u;
+      armRY = BODY_Y + 1.3 * u;
+      armRAng = -0.25;
+    } else if (pose === 'disdain') {
+      // Khinh: arms dropped slightly unbothered
+      armLY = BODY_Y + 2.7 * u;
+      armRY = BODY_Y + 2.7 * u;
+      armLAng = -0.12;
+      armRAng = 0.12;
+    } else if (pose === 'cold') {
+      // Lạnh lùng: rigid flat posture
+      armLY = BODY_Y + 2.9 * u;
+      armRY = BODY_Y + 2.9 * u;
+    } else if (pose === 'walk') {
+      armLY = BODY_Y + 2.1 * u;
+      armRY = BODY_Y + 2.1 * u;
+      armLAng = Math.sin(t * 10) * 0.16;
+      armRAng = -Math.sin(t * 10) * 0.16;
+    } else if (pose === 'talk' || pose === 'laugh') {
+      // Calm standing pose while talking (no frantic waving loop)
+      armLY = BODY_Y + 2.0 * u;
+      armRY = BODY_Y + 2.0 * u;
+    } else if (pose === 'naruto') {
+      // Sprint: arms swept back cleanly
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 2.4 * u;
+      armLAng = 0.28;
+      armRAng = 0.22;
+    } else if (pose === 'sad') {
+      armLY = BODY_Y + 3.0 * u;
+      armRY = BODY_Y + 3.0 * u;
+    }
+
+    // Iconic flat terracotta color (#D97757) with crisp geometric silhouette
+    const CLAUDE_BODY = '#D97757';
+    const CLAUDE_LIMB = '#D47151';
+
+    // Draw 4 crisp rectangular legs
+    x.fillStyle = CLAUDE_LIMB;
+    for (let k = 0; k < 4; k++) {
+      x.fillRect(LEG_XS[k], BODY_Y + BODY_H - 0.5, LEG_W, legH[k] + 0.5);
+    }
+
+    // Draw 2 crisp rectangular side arms
+    const drawArm = (ax, ay, ang, side) => {
+      x.save();
+      x.translate(ax, ay);
+      x.rotate(ang);
+      x.fillStyle = CLAUDE_BODY;
+      x.fillRect(side < 0 ? -1.9 * u : 0, 0, 1.9 * u, 1.8 * u);
+      x.restore();
+    };
+    drawArm(BODY_X + 0.1, armLY, armLAng, -1);
+    drawArm(BODY_X + BODY_W - 0.1, armRY, armRAng, 1);
+
+    // Draw main crisp rectangular Claude body
+    x.fillStyle = CLAUDE_BODY;
+    x.fillRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+    // Subtle crisp top highlight edge (1px editorial polish, stays completely sharp)
+    x.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
+
+    // Cold deadpan forehead shadow strip when 'cold'
+    if (pose === 'cold') {
+      x.fillStyle = 'rgba(24, 23, 22, 0.24)';
+      x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4 * u);
+    }
+
+    // Tiny crisp geometric crown floating above head when 'brag' (gáy bẩn)
+    if (pose === 'brag') {
+      const cy = BODY_Y - 2.4 * u;
+      x.fillStyle = '#E9C46A';
+      x.strokeStyle = '#181716';
+      x.lineWidth = 1.4;
+      x.beginPath();
+      x.moveTo(-2.1 * u, cy + 1.7 * u);
+      x.lineTo(-2.1 * u, cy + 0.2 * u);
+      x.lineTo(-1.0 * u, cy + 0.9 * u);
+      x.lineTo(0, cy - 0.2 * u);
+      x.lineTo(1.0 * u, cy + 0.9 * u);
+      x.lineTo(2.1 * u, cy + 0.2 * u);
+      x.lineTo(2.1 * u, cy + 1.7 * u);
+      x.closePath();
+      x.fill();
+      x.stroke();
+    }
+
+    // === CRISP SQUARE CLAUDE EYES ===
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'think' || pose === 'mock' || pose === 'brag' || stance === 'wallR' || stance === 'wallL')
+      ? 0.45 * u
+      : 0.2 * u;
+    const eyeY = BODY_Y + 1.35 * u;
+    const eyeS = 1.15 * u;
+    const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
+    const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
+
+    if (pose === 'smug') {
+      // Crisp geometric dark sunglasses bar
+      x.fillStyle = '#181716';
+      x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
+      x.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'brag') {
+      // Gáy bẩn: cocky squinting triumphant eyes + raised sharp brows
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.2;
+      x.lineCap = 'square';
+      eyeXs.forEach((ex, idx) => {
+        // Confident high-arched squint
+        x.beginPath();
+        x.moveTo(ex - 0.15 * u, eyeY + eyeS * 0.65);
+        x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.08);
+        x.lineTo(ex + eyeS * 1.15, eyeY + eyeS * 0.65);
+        x.stroke();
+        // Sharp cocky angled brow above
+        x.fillStyle = '#181716';
+        x.fillRect(ex, eyeY - 0.55 * u + (idx === 0 ? 0.15 * u : 0), eyeS * 1.05, 0.28 * u);
+      });
+    } else if (pose === 'disdain') {
+      // Khinh bỉ: heavy flat eyelids + cold side-eye pupils
+      eyeXs.forEach(ex => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.45 * u, eyeS + 0.3 * u, 0.72 * u);
+        x.fillStyle = '#181716';
+        // Side-eye pupil tucked to the far corner
+        x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
+        // Thick flat unimpressed upper eyelid bar
+        x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
+      });
+    } else if (pose === 'mock') {
+      // Khịa: asymmetric sly face — left eye cheeky squint, right eye mischievous side glance + raised brow
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.1;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(ex0, eyeY + 0.2 * u);
+      x.lineTo(ex0 + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(ex0, eyeY + 0.95 * u);
+      x.stroke();
+      // Right eye: crisp sly half-glance with high brow
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 - 0.15 * u, eyeY - 0.55 * u, eyeS + 0.3 * u, 0.26 * u);
+      x.fillRect(ex1 + 0.15 * u, eyeY + 0.15 * u, eyeS * 0.95, eyeS * 0.9);
+    } else if (pose === 'cold') {
+      // Lạnh lùng: razor-thin deadpan horizontal slit eyes
+      x.fillStyle = '#181716';
+      eyeXs.forEach(ex => {
+        x.fillRect(ex - 0.2 * u, eyeY + 0.45 * u, eyeS + 0.4 * u, 0.42 * u);
+      });
+    } else {
+      eyeXs.forEach(ex => {
+        if (pose === 'cheer' || pose === 'laugh') {
+          // Crisp geometric happy chevron eyes
+          x.strokeStyle = '#181716';
+          x.lineWidth = 2.2;
+          x.lineCap = 'square';
+          x.beginPath();
+          x.moveTo(ex, eyeY + eyeS * 0.75);
+          x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.15);
+          x.lineTo(ex + eyeS, eyeY + eyeS * 0.75);
+          x.stroke();
+        } else if (pose === 'shock') {
+          x.fillStyle = '#FFFFFF';
+          x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
+        } else if (pose === 'think') {
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.25 * u, eyeY - 0.15 * u, eyeS, eyeS * 0.85);
+        } else if (blink) {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
+        } else {
+          // Iconic pure square black eyes
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY, eyeS, eyeS);
+        }
+      });
+    }
+
+    // Subtle geometric sweat/tear drop when 'sad'
+    if (pose === 'sad') {
+      x.fillStyle = '#6FA8DC';
+      x.fillRect(BODY_X + BODY_W - 1.0 * u, BODY_Y + 0.9 * u + ((t * 14) % 8), 0.55 * u, 0.85 * u);
+    }
+
+    // Minimalist crisp geometric mouth (only shown during expressive poses)
+    const mouthY = BODY_Y + 3.7 * u;
+    const mouthX = eyeShiftX;
+    if (pose === 'talk') {
+      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'brag') {
+      // Wide cocky talking grin with bright white teeth bar
+      const openH = (0.68 + Math.abs(Math.sin(t * 12)) * 0.36) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.15 * u, mouthY - 0.15 * u, 2.3 * u, openH);
+      x.fillStyle = '#FAF9F5';
+      x.fillRect(mouthX - 0.95 * u, mouthY - 0.05 * u, 1.9 * u, 0.32 * u);
+    } else if (pose === 'mock') {
+      // Crooked stepped sly smirk
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+    } else if (pose === 'disdain') {
+      // Tiny off-center flat unimpressed line
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+    } else if (pose === 'cold') {
+      // Razor-flat deadpan line
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
+    } else if (pose === 'laugh' || pose === 'cheer') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.85 * u, mouthY, 1.7 * u, 0.72 * u);
+    } else if (pose === 'shock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY, 0.9 * u, 0.9 * u);
+    } else if (pose === 'sad') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.35 * u, 1.5 * u, 0.3 * u);
+    }
+
+    x.restore(); // end Claude transform
+
+    // 4. Clean Floating Editorial Emote Badge (when stationary)
+    if (
+      !ch.isMoving &&
+      (pose === 'sad' || pose === 'shock' || pose === 'think' || pose === 'laugh' ||
+       pose === 'brag' || pose === 'disdain' || pose === 'mock' || pose === 'cold')
+    ) {
+      const bubTxt =
+        pose === 'shock' ? '!' :
+        pose === 'think' ? '?' :
+        pose === 'laugh' ? 'ha!' :
+        pose === 'brag' ? 'EZ' :
+        pose === 'mock' ? 'hề' :
+        pose === 'disdain' ? 'pff' :
+        pose === 'cold' ? '—' : '...';
+      const bubCol =
+        pose === 'shock' ? C.r :
+        pose === 'think' ? C.b :
+        pose === 'laugh' ? C.o :
+        pose === 'brag' ? C.y :
+        pose === 'mock' ? C.o :
+        pose === 'cold' ? C.b : C.n;
+      const bx = sx + anchorOffX + dir * 26;
+      const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
+      x.save();
+      x.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      x.shadowBlur = 8;
+      x.shadowOffsetY = 2;
+      x.fillStyle = '#FFFFFF';
+      x.strokeStyle = bubCol;
+      x.lineWidth = 1.6;
+      x.beginPath();
+      x.roundRect(bx - 13, by - 11, 26, 22, 4);
+      x.fill();
+      x.stroke();
+      x.shadowColor = 'transparent';
+      T(bubTxt, bx, by + 0.5, bubTxt.length > 1 ? 11.5 : 15, bubCol, 'center', 0);
+      x.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. BORDERLESS EDITORIAL SLIDE TITLE & FLOATING OVERLAY SUBTITLE
+  // =========================================================================
+  function drawHUD(sn, si, t) {
+    // Clean borderless editorial title aligned with the left margin (no icon, no scene counter)
+    x.save();
+    x.font = `700 22px ${SERIF}`;
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(sn.t, 40, 28);
+    x.restore();
+  }
+
+  function drawSubtitle(s) {
+    // Floating subtitle card hovering cleanly over the lower canvas frame (no separate bottom strip)
+    x.save();
+    x.font = `500 16.5px ${FN}`;
+    const maxW = 820;
+    const L = [];
+    let cur = '';
+    s.split(' ').forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (x.measureText(next).width > maxW && cur) {
+        L.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    });
+    if (cur) L.push(cur);
+
+    const lineH = 22.5;
+    const padY = 9;
+    const h = L.length * lineH + padY * 2;
+    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const X = W / 2 - w / 2;
+    const Y = H - h - 16;
+
+    // Solid offset paper shadow
+    x.fillStyle = '#D5CEC1';
+    x.beginPath();
+    x.roundRect(X + 3, Y + 3.5, w, h, 5);
+    x.fill();
+
+    // 100% Solid opaque ivory floating subtitle box
+    x.fillStyle = '#FFFEFA';
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 5);
+    x.fill();
+
+    x.strokeStyle = '#1B1A18';
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    L.forEach((l, k) => {
+      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 9. MAIN SCENE & WORLD RENDER PIPELINE
+  // =========================================================================
+  function renderScene(sceneObj, offsetX, currentT) {
+    CURRENT_RENDER_STAGE = sceneObj.idx;
+    let i = -1;
+    sceneObj.cs.forEach((c, k) => {
+      if (currentT >= c.s) i = k;
+    });
+    const cc = sceneObj.cs[Math.max(0, i)];
+    const lt = i < 0 ? 0 : Math.max(0, currentT - cc.s);
+
+    const a = (k, f = 0.95) => (i < k ? 0 : i > k ? 1 : clamp(lt / f));
+    const p = k => (i < k ? 0 : i > k ? 1 : clamp(lt / cc.d));
+
+    x.save();
+    x.translate(offsetX, STAGE_Y_OFF);
+    sceneObj.d(a, p, Math.max(0, i), currentT);
+    x.restore();
+  }
+
+  function draw(t) {
+    const ch = getChoreography(t);
+    FRAME_IMPACTS = ch.impacts;
+    FRAME_ACTIONS = [];
+    CURRENT_CLAUDE = { sx: ch.bugX - ch.camX, sy: ch.bugY, stage: ch.si };
+
+    // Trigger soft UI SFX once per choreography event while playing
+    if (pl && ch.sfxEvent && ch.sfxEvent !== lastTriggerKey) {
+      lastTriggerKey = ch.sfxEvent;
+      const type = ch.sfxEvent.split('_')[0];
+      playSfx(type);
+    }
+    syncVoiceover(t, ch);
+
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save();
+    x.translate(0, ch.shakeY);
+
+    // 1. Scrolling Mario World Background
+    drawWorldBG(ch.camX, ch.si, t);
+
+    // 2. Render visible stages (current + previous during side-scroll transition)
+    for (let k = Math.max(0, ch.si - 1); k <= Math.min(S.length - 1, ch.si + 1); k++) {
+      const stageOffsetX = k * STAGE_W - ch.camX;
+      if (stageOffsetX > -W - 80 && stageOffsetX < W + 80) {
+        renderScene(S[k], stageOffsetX, t);
+      }
+    }
+
+    // 3. Game-Style Hero Bug (Naruto-running & perched directly on cards)
+    drawBug(ch, t);
+
+    x.restore();
+
+    // 4. Compact Top HUD & Lower Brick Subtitle Dock
+    drawHUD(ch.sn, ch.si, t);
+    drawSubtitle(ch.sn.c[ch.ci][0]);
+  }
+
+  // =========================================================================
+  // 10. ORIGINAL CLEAN PLAYER CONTROLS
+  // =========================================================================
+  let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const voAudio = new Audio();
+  voAudio.preload = 'auto';
+  let lastVoKey = '';
+
+  function syncVoiceover(curT, ch) {
+    if (!pl) {
+      if (!voAudio.paused) voAudio.pause();
+      return;
+    }
+    const key = ch.si + '_' + ch.ci;
+    const cc = ch.sn.cs[ch.ci];
+    if (!cc || !cc.audioFile) return;
+    if (key !== lastVoKey) {
+      lastVoKey = key;
+      const offset = Math.max(0, curT - cc.s);
+      if (offset < cc.d - 0.15) {
+        voAudio.src = cc.audioFile;
+        voAudio.currentTime = offset;
+        voAudio.play().catch(() => {});
+      }
+    }
+  }
+  const P = document.getElementById('p');
+  const Z = document.getElementById('z');
+  const F = document.getElementById('f');
+  const R2 = document.getElementById('r');
+  const TM = document.getElementById('tm');
+  const bar = document.getElementById('b');
+
+  const ic = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+  };
+
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function ui() {
+    const k = pl + '|' + !!document.fullscreenElement;
+    if (k !== ps) {
+      ps = k;
+      P.innerHTML = pl ? ic.pause : ic.play;
+      Z.innerHTML = document.fullscreenElement ? ic.min : ic.max;
+    }
+    TM.textContent = fmt(t) + ' / ' + fmt(tot);
+    F.style.width = (t / tot * 100) + '%';
+  }
+
+  P.onclick = () => {
+    ensureAudio();
+    if (!pl && t >= tot - 0.05) t = 0;
+    pl = !pl;
+    if (!pl) {
+      voAudio.pause();
+    } else {
+      lastVoKey = '';
+    }
+    last = performance.now();
+  };
+
+  function sk(e) {
+    const r = R2.getBoundingClientRect();
+    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
+    lastTriggerKey = '';
+    lastVoKey = '';
+    if (!voAudio.paused) voAudio.pause();
+  }
+
+  R2.onpointerdown = e => {
+    sk(e);
+    R2.setPointerCapture(e.pointerId);
+    R2.onpointermove = sk;
+  };
+  R2.onpointerup = () => { R2.onpointermove = null; };
+
+  Z.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+  };
+
+  ['pointermove', 'pointerdown', 'keydown'].forEach(ev =>
+    addEventListener(ev, () => { mv = performance.now(); })
+  );
+
+  function loop(n) {
+    if (!last) last = n;
+    if (pl) {
+      t += (n - last) / 1000;
+      if (t >= tot) {
+        t = tot - 0.01;
+        pl = false;
+      }
+    }
+    last = n;
+    const hd = pl && n - mv > 2200;
+    bar.classList.toggle('h', hd);
+    document.body.classList.toggle('h', hd);
+    draw(t);
+    ui();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Vẽ Sơ Đồ UML Thư Viện Số – Claude Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #1B1A18;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2A2825 0%, #161513 100%);
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: block;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    #b {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: rgba(31, 30, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: #FAF9F5;
+      font: 500 13px "JetBrains Mono", monospace;
+      transition: opacity .3s;
+      z-index: 30;
+    }
+    #b.h { opacity: 0; pointer-events: none; }
+    body.h { cursor: none; }
+    button {
+      background: none;
+      border: 0;
+      color: #FAF9F5;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+    button svg { width: 20px; height: 20px; }
+    #r {
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: #46433E;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #f {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #D97757;
+      width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="v" width="1920" height="1080"></canvas>
+  </div>
+  <div id="b"><button id="p"></button><span id="tm"></span><div id="r"><i id="f"></i></div><button id="z"></button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('v');
+  const x = cv.getContext('2d');
+
+  // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
+  const W = 960, H = 540;
+  const GROUND_Y = 456;
+  const STAGE_Y_OFF = 2;
+  const STAGE_W = 1140;
+  const TRANS_DUR = 1.85;
+
+  // Shared deterministic per-frame card gravity, Claude position & active pull/draw actions
+  let CURRENT_RENDER_STAGE = 0;
+  let FRAME_IMPACTS = [];
+  let FRAME_ACTIONS = [];
+  let CURRENT_CLAUDE = { sx: 180, sy: GROUND_Y, stage: 0 };
+
+  // Claude / Anthropic Editorial Color Tokens
+  const C = {
+    g: '#2E6F52', // Solid Forest Sage
+    y: '#B87A14', // Solid Warm Ochre
+    r: '#BF433C', // Solid Editorial Crimson
+    b: '#2E5E8A', // Solid Deep Slate Blue
+    o: '#D97757', // Signature Claude Terracotta
+    v: '#654D91', // Solid Editorial Plum
+    p: '#232220', // Solid Deep Warm Charcoal
+    n: '#6A6359', // Solid Warm Stone
+    w: '#2B2926', // Crisp Ink for arrows
+    d: '#1B1A18'  // Deep Espresso Ink
+  };
+
+  // 100% Solid Opaque Editorial Card Themes
+  const CARD_THEMES = {
+    [C.g]: { bg: '#FFFEFA', border: '#2E6F52', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.b]: { bg: '#FFFEFA', border: '#2E5E8A', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.y]: { bg: '#FFFDF7', border: '#B87A14', shadow: '#D8D1C2', text: '#1B1A18' },
+    [C.r]: { bg: '#FFFEFA', border: '#BF433C', shadow: '#D5CDC4', text: '#1B1A18' },
+    [C.o]: { bg: '#FFFEFA', border: '#D97757', shadow: '#D8CFC4', text: '#1B1A18' },
+    [C.v]: { bg: '#FFFEFA', border: '#654D91', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.p]: { bg: '#232220', border: '#141312', shadow: '#C8C1B4', text: '#FAF9F5' },
+    [C.n]: { bg: '#F5F2EB', border: '#6A6359', shadow: '#D3CCC0', text: '#1B1A18' }
+  };
+
+  const FN = '"Be Vietnam Pro",system-ui,sans-serif';
+  const SERIF = '"Lora",Georgia,serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  // =========================================================================
+  // 1. SOFT EDITORIAL AUDIO ENGINE (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let lastTriggerKey = '';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playSfx(type) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'pipe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === 'shock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2. CARD GRAVITY PHYSICS
+  // =========================================================================
+  function getCardImpact(X, Y, w, h) {
+    let dx = 0, dy = 0, rot = 0;
+    for (let k = 0; k < FRAME_IMPACTS.length; k++) {
+      const imp = FRAME_IMPACTS[k];
+      if (imp.stage !== CURRENT_RENDER_STAGE) continue;
+      const iy = imp.y - STAGE_Y_OFF;
+      const s = imp.strength;
+      if (imp.stance === 'top' || imp.stance === 'sit') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - Y) <= 20) {
+          dy += s * 8.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.045;
+        }
+      } else if (imp.stance === 'hang') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - (Y + h)) <= 20) {
+          dy += s * 7.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.04;
+        }
+      } else if (imp.stance === 'wallL') {
+        if (Math.abs(imp.x - X) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx += s * 5.5;
+          dy += s * 2.2;
+          rot += s * 0.03;
+        }
+      } else if (imp.stance === 'wallR') {
+        if (Math.abs(imp.x - (X + w)) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx -= s * 5.5;
+          dy += s * 2.2;
+          rot -= s * 0.03;
+        }
+      }
+    }
+    return { dx, dy, rot };
+  }
+
+  // =========================================================================
+  // 3. CLAUDE EDITORIAL & UML DRAWING PRIMITIVES
+  // =========================================================================
+  function T(s, X, Y, z = 20, col = C.d, al = 'center') {
+    const size = Math.round(z * 0.92);
+    x.font = `700 ${size}px ${FN}`;
+    x.textAlign = al;
+    x.textBaseline = 'middle';
+    x.fillStyle = col;
+    const L = String(s).split('\n');
+    L.forEach((l, i) => {
+      const yy = Y + (i - (L.length - 1) / 2) * size * 1.3;
+      x.fillText(l, X, yy);
+    });
+  }
+
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+    if (a <= 0) return;
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: '#2B2926', shadow: '#D3CFC4', text: C.d };
+    const textCol = tc || theme.text;
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.16 + 0.84 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    x.lineWidth = 1.8;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center');
+    x.restore();
+  }
+
+  // Dedicated 3-Compartment UML Class / Abstract / Interface Box
+  function UML(X, Y, w, name, attrs = [], methods = [], col = C.b, a = 1, opts = {}) {
+    if (a <= 0) return 0;
+    const stereo = opts.stereo || '';
+    const compact = !!opts.compact;
+    const nz = opts.nz || 15;
+    const fz = opts.fz || 12;
+    const lineH = fz * 1.42;
+
+    const headH = stereo ? (compact ? 40 : 44) : (compact ? 32 : 34);
+    const attrH = compact ? 0 : Math.max(22, attrs.length * lineH + 10);
+    const methH = compact ? 0 : Math.max(22, methods.length * lineH + 10);
+    const h = compact ? headH : headH + attrH + methH;
+
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: col, shadow: '#D3CFC4', text: C.d };
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.18 + 0.82 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 20;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    // Solid offset paper shadow
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3, 3.5, w, h, 4);
+    x.fill();
+
+    // Solid paper fill
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    // Crisp border
+    x.lineWidth = 1.9;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    // Header text (stereotype + italic if abstract)
+    const isAbs = stereo.toLowerCase().includes('abstract');
+    if (stereo) {
+      x.font = `600 10.5px ${MONO}`;
+      x.fillStyle = col === C.p ? '#E9C46A' : col;
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText(stereo, w / 2, 13);
+      x.font = `${isAbs ? 'italic ' : ''}700 ${nz}px ${FN}`;
+      x.fillStyle = theme.text;
+      x.fillText(name, w / 2, 29);
+    } else {
+      x.font = `700 ${nz}px ${FN}`;
+      x.fillStyle = theme.text;
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText(name, w / 2, headH / 2 + 0.5);
+    }
+
+    if (!compact) {
+      // Compartment dividers
+      x.strokeStyle = theme.border;
+      x.lineWidth = 1.3;
+      x.beginPath();
+      x.moveTo(0, headH);
+      x.lineTo(w, headH);
+      x.moveTo(0, headH + attrH);
+      x.lineTo(w, headH + attrH);
+      x.stroke();
+
+      // Attributes
+      x.font = `500 ${fz}px ${MONO}`;
+      x.fillStyle = col === C.p ? '#EAE5DA' : '#2B2926';
+      x.textAlign = 'left';
+      x.textBaseline = 'middle';
+      attrs.forEach((at, idx) => {
+        x.fillText(at, 9, headH + 8 + idx * lineH + fz * 0.4);
+      });
+
+      // Methods
+      methods.forEach((mt, idx) => {
+        x.fillText(mt, 9, headH + attrH + 8 + idx * lineH + fz * 0.4);
+      });
+    }
+
+    x.restore();
+    return h;
+  }
+
+  // Dedicated UML Relationship Connector Renderer
+  // kind: 'extends' | 'implements' | 'assoc' | 'nav' | 'dep' | 'agg' | 'comp'
+  function LINK(x1, y1, x2, y2, kind = 'assoc', a = 1, col = C.w, m1 = '', m2 = '') {
+    if (a <= 0) return;
+    const rawA = clamp(a);
+    const prog = easeInOutCubic(rawA);
+    const X = x1 + (x2 - x1) * prog;
+    const Y = y1 + (y2 - y1) * prog;
+    const g = Math.atan2(y2 - y1, x2 - x1);
+    const isDashed = kind === 'implements' || kind === 'dep';
+
+    x.save();
+    x.strokeStyle = col;
+    x.fillStyle = col;
+    x.lineWidth = 2.2;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+
+    // Offset line start slightly if diamond at start
+    const hasDiamond = kind === 'agg' || kind === 'comp';
+    const dLen = 14;
+    const sx = hasDiamond ? x1 + Math.cos(g) * dLen : x1;
+    const sy = hasDiamond ? y1 + Math.sin(g) * dLen : y1;
+
+    x.setLineDash(isDashed ? [6, 5] : []);
+    x.beginPath();
+    x.moveTo(sx, sy);
+    x.lineTo(X, Y);
+    x.stroke();
+    x.setLineDash([]);
+
+    // Diamond at START (Whole side) for Aggregation (hollow) & Composition (filled)
+    if (hasDiamond && prog > 0.08) {
+      const mx = x1 + Math.cos(g) * (dLen / 2);
+      const my = y1 + Math.sin(g) * (dLen / 2);
+      const ex = x1 + Math.cos(g) * dLen;
+      const ey = y1 + Math.sin(g) * dLen;
+      const px = -Math.sin(g) * 5.5;
+      const py = Math.cos(g) * 5.5;
+      x.beginPath();
+      x.moveTo(x1, y1);
+      x.lineTo(mx + px, my + py);
+      x.lineTo(ex, ey);
+      x.lineTo(mx - px, my - py);
+      x.closePath();
+      x.fillStyle = kind === 'agg' ? '#FAF9F5' : col;
+      x.fill();
+      x.stroke();
+    }
+
+    // Hollow triangle at END (Parent / Interface side) for extends & implements
+    if (kind === 'extends' || kind === 'implements') {
+      const hL = 13;
+      x.beginPath();
+      x.moveTo(X, Y);
+      x.lineTo(X - hL * Math.cos(g - 0.45), Y - hL * Math.sin(g - 0.45));
+      x.lineTo(X - hL * Math.cos(g + 0.45), Y - hL * Math.sin(g + 0.45));
+      x.closePath();
+      x.fillStyle = '#FAF9F5';
+      x.fill();
+      x.stroke();
+    } else if (kind === 'nav' || kind === 'dep') {
+      // Open V arrowhead for navigable association or dependency
+      const hL = 11;
+      x.beginPath();
+      x.moveTo(X - hL * Math.cos(g - 0.48), Y - hL * Math.sin(g - 0.48));
+      x.lineTo(X, Y);
+      x.lineTo(X - hL * Math.cos(g + 0.48), Y - hL * Math.sin(g + 0.48));
+      x.stroke();
+    }
+
+    // Multiplicity labels near start (m1) and end (m2)
+    if (prog > 0.72 && (m1 || m2)) {
+      const nx = -Math.sin(g);
+      const ny = Math.cos(g);
+      const off = 13;
+      x.font = `700 12px ${MONO}`;
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      if (m1) {
+        const lx = x1 + Math.cos(g) * (hasDiamond ? 24 : 18) + nx * off;
+        const ly = y1 + Math.sin(g) * (hasDiamond ? 24 : 18) + ny * off;
+        x.fillStyle = '#FAF9F5';
+        x.fillRect(lx - 15, ly - 8, 30, 16);
+        x.fillStyle = col;
+        x.fillText(m1, lx, ly);
+      }
+      if (m2) {
+        const lx = x2 - Math.cos(g) * 20 + nx * off;
+        const ly = y2 - Math.sin(g) * 20 + ny * off;
+        x.fillStyle = '#FAF9F5';
+        x.fillRect(lx - 15, ly - 8, 30, 16);
+        x.fillStyle = col;
+        x.fillText(m2, lx, ly);
+      }
+    }
+
+    // Claude's hand pulls the connector tip across
+    if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+      FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
+    }
+    x.restore();
+  }
+
+  // Highlight pill helper for dissecting exam prompt text
+  function Pill(X, Y, w, h, col, txt, a = 1) {
+    if (a <= 0) return;
+    x.save();
+    x.globalAlpha = clamp(a);
+    x.fillStyle = col;
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 4);
+    x.fill();
+    T(txt, X + w / 2, Y + h / 2 + 0.5, 13.5, '#FFFEFA');
+    x.restore();
+  }
+
+  const KW = new Set(
+    'class public private protected static final abstract new return if else for void int double String boolean extends implements interface List ArrayList'.split(' ')
+  );
+
+  // Solid Claude Artifact Code Snippet Box for UML-to-Java mapping
+  function K(X, Y, w, L, a = 1, col = C.o, z = 13.5, label = 'Java') {
+    if (a <= 0) return;
+    const aa = clamp(a);
+    const h = L.length * z * 1.48 + 30;
+    const imp = getCardImpact(X, Y, w, h);
+
+    const entU = clamp(aa / 0.36);
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (entU < 0.99) {
+      const easeMove = easeInOutCubic(entU);
+      scale = 0.18 + 0.82 * easeOutCubic(entU);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(entU * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: entU });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = '#C8C1B4';
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    x.fillStyle = '#232220';
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    x.save();
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.clip();
+    x.fillStyle = '#2F2D2A';
+    x.fillRect(0, 0, w, 22);
+    x.fillStyle = '#403D39';
+    x.fillRect(0, 22, w, 1.4);
+    x.restore();
+
+    x.fillStyle = col;
+    x.fillRect(9, 7.5, 6.5, 6.5);
+    x.font = `600 10px ${MONO}`;
+    x.fillStyle = '#B8B1A6';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(label, 21, 11.5);
+
+    x.strokeStyle = '#141312';
+    x.lineWidth = 1.6;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    x.font = `400 ${z}px ${MONO}`;
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    const visCount = Math.ceil(L.length * aa);
+    L.slice(0, visCount).forEach((l, i) => {
+      const yy = 35 + i * z * 1.48;
+      if (l.trim().startsWith('//')) {
+        x.fillStyle = '#8C867B';
+        x.fillText(l, 12, yy);
+        return;
+      }
+      let cx = 12;
+      l.split(/(\w+)/).forEach(tk => {
+        if (!tk) return;
+        x.fillStyle = KW.has(tk)
+          ? '#E88D6E'
+          : /^[A-Z]/.test(tk)
+          ? '#7FC8F8'
+          : /^\d/.test(tk)
+          ? '#E9C46A'
+          : '#F2EFE9';
+        x.fillText(tk, cx, yy);
+        cx += x.measureText(tk).width;
+      });
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 4. 11 SCENES: ZERO-TO-HERO UML CLASS DIAGRAM FOR DIGITAL LIBRARY EXAM
+  // =========================================================================
+  const S = [];
+  function sc(t, c, d) {
+    S.push({ idx: S.length, t, c, d });
+  }
+
+  // Scene 0: Nhập môn UML – Hộp 3 ngăn
+  sc('1. Nhập môn UML: Hộp 3 ngăn', [
+    ["Chưa học chữ UML nào mà sắp đi thi hả con gà? Ngồi im đấy tao độ từ con số 0 dựa thẳng vào đề Thư viện số của mày luôn! Học xong không vẽ được thì tao khinh!", 'scorn', { x: 140, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Biểu đồ lớp UML dễ ợt: mỗi Class chỉ là một cái HỘP 3 NGĂN! Ngăn trên ghi Tên lớp; ngăn giữa ghi Thuộc tính (dữ liệu); ngăn dưới ghi Phương thức (hành động).", 'talk', { x: 245, y: 100 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Nhớ 3 dấu tầm vực đặt đầu dòng: dấu trừ (-) là private (giấu kín, hay dùng cho thuộc tính), dấu cộng (+) là public (mở cho ngoài gọi, hay dùng cho hàm), dấu thăng (#) là protected (cho lớp con xài).", 'judging', { x: 690, y: 100 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Gặp Abstract Class thì viết chữ IN NGHIÊNG hoặc gắn nhãn «abstract» lên đầu; còn Interface thì gắn nhãn «interface»! Mới nhập môn thế thôi, quá dễ đúng không?", 'disdain', { x: 690, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    UML(70, 100, 290, 'EBook', [
+      '- id: String',
+      '- title: String',
+      '# fileSize: double'
+    ], [
+      '+ open(): void',
+      '+ download(): void'
+    ], C.b, a(1), { nz: 17, fz: 13 });
+
+    if (a(1) > 0.4) {
+      LINK(366, 118, 430, 118, 'nav', a(1), C.p);
+      LINK(366, 166, 430, 166, 'nav', a(1), C.b);
+      LINK(366, 224, 430, 224, 'nav', a(1), C.g);
+      B(436, 98, 220, 38, C.p, '1. Tên lớp (Class)', a(1), 14.5);
+      B(436, 148, 220, 38, C.b, '2. Thuộc tính (Field)', a(1), 14.5);
+      B(436, 206, 220, 38, C.g, '3. Hành động (Method)', a(1), 14.5);
+    }
+
+    B(680, 98, 220, 146, C.y, 'Tầm vực (Visibility)\n\n-  private (kín)\n+  public (mở)\n#  protected (con)', a(2), 14.5);
+
+    UML(70, 276, 380, 'Resource', ['- id: String', '- title: String'], ['+ open(): void'], C.v, a(3), { stereo: '«abstract»', compact: true, nz: 16 });
+    UML(490, 276, 410, 'Downloadable', [], ['+ download(): void'], C.g, a(3), { stereo: '«interface»', compact: true, nz: 16 });
+    if (a(3) > 0.5) {
+      T('Tên IN NGHIÊNG / «abstract»', 260, 336, 13.5, C.v);
+      T('Gắn nhãn «interface»', 695, 336, 13.5, C.g);
+    }
+  });
+
+  // Scene 1: Cách đọc đề mẫu – Tô 3 màu tách lớp
+  sc('2. Bóc tách đề mẫu: Tô 3 màu!', [
+    ["Cầm đề Thư viện số lên đừng có đọc lướt rồi hoảng! Mày lấy bút highlight chia đề ra đúng 3 loại từ khóa: Danh từ thực thể → Class, Khả năng làm được → Interface, Lịch sử tương tác → Lớp trung gian!", 'judging', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Màu XANH DƯƠNG (Danh từ thực thể): 'người dùng gồm độc giả và thủ thư' → đẻ ngay cha User cùng 2 con Reader, Librarian! 'Tài nguyên gồm sách điện tử, video, PDF' → cha Resource cùng 3 con EBook, Video, PdfDoc!", 'talk', { x: 180, y: 240 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Màu XANH LÁ (Khả năng / Ràng buộc rời): 'một số tải xuống được' → Downloadable; 'chỉ xem trực tuyến' → Streamable; 'giới hạn truy cập đồng thời' → ConcurrentLimited! Mấy tính năng rải rác kiểu này NHÉT HẾT VÀO INTERFACE!", 'scorn', { x: 480, y: 240 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Màu CAM (Lịch sử tương tác): 'người dùng mượn tài nguyên, hệ thống ghi nhận lịch sử mượn/trả' → đẻ ngay lớp trung gian LoanRecord chứa ngày mượn, ngày trả! Bóc 3 màu là xong 80% đề rồi đấy!", 'cold', { x: 780, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Exam prompt dissection board
+    B(40, 88, 860, 124, C.p, '', a(0));
+    if (a(0) > 0.4) {
+      T('Đề mẫu: Hệ thống quản lý Thư viện số', 470, 108, 14.5, '#E9C46A');
+      Pill(56, 126, 170, 28, C.b, 'Người dùng: Độc giả, Thủ thư', a(1));
+      Pill(238, 126, 224, 28, C.b, 'Tài nguyên: EBook, Video, PDF', a(1));
+      Pill(474, 126, 178, 28, C.g, 'Tải xuống / Xem online', a(2));
+      Pill(664, 126, 220, 28, C.g, 'Giới hạn truy cập đồng thời', a(2));
+      Pill(250, 166, 440, 28, C.o, 'Mượn tài nguyên + Ghi nhận lịch sử mượn / trả', a(3));
+    }
+
+    // 3 resulting columns
+    B(40, 240, 270, 138, C.b, '1. Thực thể (Class)\n\nUser → Reader, Librarian\nResource → EBook,\nVideo, PdfDoc', a(1), 14.5);
+    B(335, 240, 270, 138, C.g, '2. Khả năng (Interface)\n\n«interface» Downloadable\n«interface» Streamable\n«interface» ConcurrentLimited', a(2), 14);
+    B(630, 240, 270, 138, C.o, '3. Lịch sử & Quản lý\n\nLoanRecord (Phiếu mượn)\nDigitalLibrary (Hệ thống)', a(3), 14.5);
+  });
+
+  // Scene 2: Abstract Class vs Interface (Yêu cầu 2)
+  sc('3. Abstract Class vs Interface', [
+    ["Yêu cầu 2 hỏi: 'Sử dụng abstract class và interface hợp lý'! Đừng có tung đồng xu chọn bừa nhé, phân biệt bằng đúng 2 câu hỏi thần thánh: LÀ MỘT (IS-A) hay CÓ KHẢ NĂNG (CAN-DO)?", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Dùng ABSTRACT CLASS cho User và Resource! Tại sao? Vì Reader 'LÀ MỘT' User, EBook 'LÀ MỘT' Resource — tụi nó cùng dòng máu, có chung thuộc tính (id, title) và không ai tạo một 'Resource chung chung' ngoài đời cả!", 'talk', { x: 245, y: 94 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Dùng INTERFACE cho Downloadable, Streamable và ConcurrentLimited! Tại sao? Vì đề nói 'MỘT SỐ tài nguyên' mới tải được hoặc giới hạn lượt xem — nếu nhét hàm download() vào lớp cha Resource thì Video không tải được cũng bị ép cài (vi phạm SOLID chữ I)!", 'judging', { x: 700, y: 94 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Nhìn ma trận dấu tích kìa: EBook và PDF cài Downloadable; Video cài Streamable; thằng nào bị giới hạn người xem cùng lúc thì cài thêm ConcurrentLimited. Sạch đẹp như tranh!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 94, 415, 118, C.v, '«abstract» Class = LÀ MỘT (IS-A)\nChung bản chất & thuộc tính (id, name, title)\n→ User, Resource (không new trực tiếp)', a(1), 15);
+    B(485, 94, 415, 118, C.g, '«interface» = CÓ KHẢ NĂNG (CAN-DO)\nTính năng tùy chọn, gắn được cho nhiều loại\n→ Downloadable, Streamable, ConcurrentLimited', a(2), 14.5);
+
+    // Visual capability matrix
+    B(40, 232, 860, 148, C.p, '', a(3));
+    if (a(3) > 0.4) {
+      const cols = ['Tài nguyên', 'Downloadable', 'Streamable', 'ConcurrentLimited'];
+      cols.forEach((c, k) => T(c, 145 + k * 215, 256, 14.5, '#E9C46A'));
+      const rows = [
+        ['EBook', '✓', '✓', '(tùy chọn)'],
+        ['Video', '✗', '✓', '✓'],
+        ['PdfDoc', '✓', '✗', '(tùy chọn)']
+      ];
+      rows.forEach((r, ri) => {
+        const ry = 290 + ri * 30;
+        T(r[0], 145, ry, 14.5, '#FAF9F5');
+        for (let ci = 1; ci < 4; ci++) {
+          const val = r[ci];
+          const col = val === '✓' ? '#6EE7B7' : val === '✗' ? '#F87171' : '#B8B1A6';
+          T(val, 145 + ci * 215, ry, 15, col);
+        }
+      });
+    }
+  });
+
+  // Scene 3: Đường nối UML (1) – Kế thừa (extends) & Thực thi (implements)
+  sc('4. Đường nối (1): Kế thừa & Thực thi', [
+    ["Nhiều đứa vẽ UML mà đường nào cũng kẻ mũi tên nhọn giống hệt nhau! Nhìn mà gớm! Tao tách hẳn 3 cảnh dạy chi tiết 6 loại đường nối kèm code Java cho mày hết đường nhầm!", 'ew', { x: 160, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Cặp 1 — KẾ THỪA (extends): dùng NÉT LIỀN + TAM GIÁC RỖNG chĩa thẳng vào LỚP CHA! Khi nào dùng? Khi thấy quan hệ 'LÀ MỘT' (IS-A): Reader là User, EBook là Resource. Trong code chính là từ khóa 'extends'!", 'judging', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Cặp 2 — THỰC THI (implements): dùng NÉT ĐỨT + TAM GIÁC RỖNG chĩa vào INTERFACE! Khi nào dùng? Khi lớp cam kết có một khả năng (CAN-DO) như EBook có thể tải xuống. Trong code chính là từ khóa 'implements'!", 'talk', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Mẹo chống lú 100%: Hễ thấy TAM GIÁC RỖNG là luôn vẽ chĩa từ con lên CHA / INTERFACE! Nét liền = kế thừa class, Nét đứt = cài đặt interface. Vẽ ngược mũi tên chĩa xuống con là ăn trứng ngỗng ngay!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left Half: Inheritance (extends)
+    B(40, 92, 415, 290, C.b, '', a(1));
+    if (a(1) > 0.4) {
+      T('1. Kế thừa — Generalization (extends)', 247, 114, 15, C.b);
+      UML(155, 134, 184, 'User', [], [], C.v, a(1), { stereo: '«abstract»', compact: true, nz: 14 });
+      UML(155, 212, 184, 'Reader', [], [], C.b, a(1), { compact: true, nz: 14 });
+      LINK(247, 212, 247, 174, 'extends', a(1), C.b);
+      T('Nét LIỀN + Tam giác rỗng', 376, 193, 11.5, C.b);
+      K(60, 260, 375, [
+        '// Dùng khi: "Reader LÀ MỘT User"',
+        'class Reader extends User {',
+        '  // kế thừa id, name từ User',
+        '}'
+      ], p(1), C.b, 12.5, 'Java — extends');
+    }
+
+    // Right Half: Realization (implements)
+    B(485, 92, 415, 290, C.g, '', a(2));
+    if (a(2) > 0.4) {
+      T('2. Thực thi — Realization (implements)', 692, 114, 15, C.g);
+      UML(592, 134, 200, 'Downloadable', [], [], C.g, a(2), { stereo: '«interface»', compact: true, nz: 13.5 });
+      UML(592, 212, 200, 'EBook', [], [], C.b, a(2), { compact: true, nz: 14 });
+      LINK(692, 212, 692, 174, 'implements', a(2), C.g);
+      T('Nét ĐỨT + Tam giác rỗng', 822, 193, 11.5, C.g);
+      K(505, 260, 375, [
+        '// Dùng khi: "EBook CÓ THỂ tải"',
+        'class EBook implements Downloadable {',
+        '  public void download() { ... }',
+        '}'
+      ], p(2), C.g, 12.5, 'Java — implements');
+    }
+  });
+
+  // Scene 4: Đường nối UML (2) – Liên kết (Association) vs Phụ thuộc (Dependency)
+  sc('5. Đường nối (2): Liên kết vs Phụ thuộc', [
+    ["Hai đường này làm 90% sinh viên lú như con cú vì nhìn đều là 'A dùng B'! Nhưng soi vào CODE JAVA là phân biệt rạch ròi trong đúng 3 giây!", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["LIÊN KẾT (Association — đường NÉT LIỀN): dùng khi lớp A LƯU GIỮ lớp B làm THUỘC TÍNH (field) để nhớ mặt xài lâu dài! Ví dụ LoanRecord có 'private User user;' — lúc nào cũng nhớ ai là người mượn!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["PHỤ THUỘC (Dependency — đường NÉT ĐỨT mũi tên nhọn): dùng khi lớp A KHÔNG LƯU lớp B làm thuộc tính, chỉ mượn xài TẠM qua tham số hàm hoặc biến cục bộ rồi giải tán! Ví dụ Reader.preview(Resource r).", 'judging', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chốt gọn cho não dễ nhớ: Có khai báo BIẾN FIELD → kẻ NÉT LIỀN (Liên kết). Chỉ lướt qua THAM SỐ HÀM → kẻ NÉT ĐỨT mũi tên nhọn (Phụ thuộc). Khác nhau trời vực thế mà cứ vẽ bừa!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left Half: Association (Long-term Field)
+    B(40, 92, 415, 290, C.p, '', a(1));
+    if (a(1) > 0.4) {
+      T('3. Liên kết — Association (Giữ lâu dài)', 247, 114, 15, '#FAF9F5');
+      UML(62, 144, 130, 'LoanRecord', [], [], C.o, a(1), { compact: true, nz: 13.5 });
+      UML(305, 144, 125, 'User', [], [], C.b, a(1), { compact: true, nz: 13.5 });
+      LINK(192, 160, 305, 160, 'nav', a(1), '#FAF9F5', '0..*', '1');
+      T('Nét LIỀN · Lưu thành Field', 247, 198, 12.5, '#E9C46A');
+      K(60, 220, 375, [
+        'class LoanRecord {',
+        '  // Lưu làm THUỘC TÍNH (field)!',
+        '  private User user;',
+        '  private Resource resource;',
+        '}'
+      ], p(1), C.o, 12.5, 'Java — Association');
+    }
+
+    // Right Half: Dependency (Temporary Parameter)
+    B(485, 92, 415, 290, C.v, '', a(2));
+    if (a(2) > 0.4) {
+      T('4. Phụ thuộc — Dependency (Xài tạm)', 692, 114, 15, C.v);
+      UML(508, 144, 130, 'Reader', [], [], C.b, a(2), { compact: true, nz: 13.5 });
+      UML(752, 144, 128, 'Resource', [], [], C.g, a(2), { compact: true, nz: 13.5 });
+      LINK(638, 160, 752, 160, 'dep', a(2), C.v);
+      T('Nét ĐỨT + mũi tên · Chỉ qua Tham số', 692, 198, 12.5, C.v);
+      K(505, 220, 375, [
+        'class Reader {',
+        '  // KHÔNG lưu field, chỉ nhận tham số!',
+        '  void preview(Resource r) {',
+        '    r.open();',
+        '  }',
+        '}'
+      ], p(2), C.v, 12.5, 'Java — Dependency');
+    }
+  });
+
+  // Scene 5: Đường nối UML (3) – Kết tập (Aggregation ◇) vs Hợp thành (Composition ◆)
+  sc('6. Đường nối (3): Kết tập ◇ vs Hợp thành ◆', [
+    ["Cặp hình thoi hay bị ăn hành nhất phòng thi! Cả hai đều là quan hệ 'CHỨA / CÓ' (HAS-A) — và nhớ kỹ quy tắc: HÌNH THOI LUÔN ĐẶT SÁT PHÍA THẰNG CHỨA (Whole)!", 'judging', { x: 480, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["KẾT TẬP (Aggregation — Thoi RỖNG ◇): 'Tách ra vẫn sống!'. Ví dụ DigitalLibrary chứa danh sách Resource: xóa hệ thống thư viện này đi thì mấy file EBook, Video vẫn nằm ngoài ổ đĩa sống nhăn. Trong code: truyền từ BÊN NGOÀI vào qua hàm add()!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["HỢP THÀNH (Composition — Thoi ĐẶC ◆): 'Sống chung, CHẾT CHUNG!'. Ví dụ DigitalLibrary chứa LoanRecord: đóng cửa xóa sổ thư viện là toàn bộ lịch sử phiếu mượn bay màu theo. Trong code: tự tay 'new' trực tiếp BÊN TRONG lớp chứa!", 'scorn', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bí kíp chốt sổ: Thấy truyền object từ ngoài vào → Thoi RỖNG ◇ (độc lập). Thấy tự new bên trong (chết theo cha) → Thoi ĐẶC ◆ (lệ thuộc). Dễ như ăn kẹo thế này mà vẫn gắn nhầm đầu hình thoi thì tao chịu!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left Half: Aggregation (Hollow Diamond)
+    B(40, 92, 415, 290, C.o, '', a(1));
+    if (a(1) > 0.4) {
+      T('5. Kết tập — Aggregation (Thoi RỖNG ◇)', 247, 114, 14.5, C.o);
+      UML(60, 144, 136, 'DigitalLibrary', [], [], C.p, a(1), { compact: true, nz: 13 });
+      UML(305, 144, 128, 'Resource', [], [], C.g, a(1), { compact: true, nz: 13.5 });
+      LINK(196, 160, 305, 160, 'agg', a(1), C.o, '1', '0..*');
+      T('Xóa Library → Resource VẪN SỐNG', 247, 198, 12.5, C.o);
+      K(60, 220, 375, [
+        'class DigitalLibrary {',
+        '  List<Resource> items;',
+        '  // Nhận từ BÊN NGOÀI truyền vào!',
+        '  void add(Resource r) { items.add(r); }',
+        '}'
+      ], p(1), C.o, 12, 'Java — Aggregation');
+    }
+
+    // Right Half: Composition (Filled Diamond)
+    B(485, 92, 415, 290, C.r, '', a(2));
+    if (a(2) > 0.4) {
+      T('6. Hợp thành — Composition (Thoi ĐẶC ◆)', 692, 114, 14.5, C.r);
+      UML(505, 144, 136, 'DigitalLibrary', [], [], C.p, a(2), { compact: true, nz: 13 });
+      UML(748, 144, 132, 'LoanRecord', [], [], C.o, a(2), { compact: true, nz: 13.5 });
+      LINK(641, 160, 748, 160, 'comp', a(2), C.r, '1', '0..*');
+      T('Xóa Library → LoanRecord CHẾT THEO!', 692, 198, 12.5, C.r);
+      K(505, 220, 375, [
+        'class DigitalLibrary {',
+        '  List<LoanRecord> loans = new ArrayList<>();',
+        '  // Tự NEW trực tiếp bên trong!',
+        '  void borrow(User u, Resource r) {',
+        '    loans.add(new LoanRecord(u, r));',
+        '  }',
+        '}'
+      ], p(2), C.r, 11.5, 'Java — Composition');
+    }
+  });
+
+  // Scene 6: Cách đánh trọng số / Bản số (Multiplicity) không bị ngược
+  sc('7. Đánh trọng số (Bản số) – Khỏi ghi ngược!', [
+    ["Rất nhiều con gà đặt ngược bản số 1 với 0..* ở hai đầu dây! Nhìn công thức đọc câu bên trên kìa: muốn ghi số ở ĐẦU NÀO, thì đứng ở đầu đối diện mà hỏi 'MỘT thằng bên này dính với BAO NHIÊU thằng bên kia?'", 'judging', { x: 470, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Thử đọc từ trái sang phải: 'MỘT User có thể có từ 0 đến NHIỀU LoanRecord' → vậy ghi 0..* sát phía LoanRecord!", 'talk', { x: 245, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Giờ đọc ngược từ phải sang trái: 'MỘT LoanRecord chỉ thuộc về ĐÚNG 1 User' → vậy ghi số 1 sát phía User! Luôn ghi ở ĐẦU ĐỐI DIỆN!", 'scorn', { x: 700, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Thuộc 4 ký hiệu bản số hay dùng nhất: 1 (bắt buộc đúng một), 0..1 (có hoặc không), 0..* (từ 0 tới nhiều), và 1..* (ít nhất một). Dễ như đếm ngón tay!", 'disdain', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i, t) => {
+    B(40, 92, 860, 56, C.p, 'Quy tắc vàng:  Đứng bên A hỏi "1 A có mấy B?"  ──▶  Ghi con số đó sát ĐẦU B!', a(0), 16.5);
+
+    // Interactive Multiplicity Reading Diagram
+    UML(90, 200, 190, 'User', [], [], C.b, a(1), { compact: true, nz: 16 });
+    UML(660, 200, 210, 'LoanRecord', [], [], C.o, a(1), { compact: true, nz: 16 });
+    LINK(280, 216, 660, 216, 'assoc', a(1), C.d, a(2) > 0.3 ? '1' : '', a(1) > 0.3 ? '0..*' : '');
+
+    if (a(1) > 0.5) {
+      T('1 User có 0..* LoanRecord  ──▶', 470, 184, 14, C.o);
+    }
+    if (a(2) > 0.5) {
+      T('◀──  1 LoanRecord thuộc về 1 User', 470, 250, 14, C.b);
+    }
+
+    // 4 Common Multiplicity Badges
+    [
+      ['1', 'Đúng 1 (bắt buộc)', C.b],
+      ['0..1', 'Không có hoặc 1', C.n],
+      ['0..*', 'Từ 0 đến nhiều', C.o],
+      ['1..*', 'Ít nhất 1 trở lên', C.g]
+    ].forEach((m, k) => {
+      B(40 + k * 222, 296, 204, 78, m[2], m[0] + '\n' + m[1], a(3), 16);
+    });
+  });
+
+  // Scene 7: Sơ đồ UML Đề Thư viện số (Phần 1: Người dùng & Tài nguyên)
+  sc('8. Vẽ UML Đề mẫu (1): User & Resource', [
+    ["Giờ ráp hết đồ chơi vào vẽ Yêu cầu 3 cho đề Thư viện số! Mảnh 1 bên trái: lớp trừu tượng User có id, name, borrow(); hai lớp con Reader và Librarian kéo nét liền tam giác rỗng chĩa thẳng lên User!", 'talk', { x: 185, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Mảnh 2 bên phải: lớp trừu tượng Resource có id, title, open(); ba lớp con EBook, Video, PdfDoc cùng kéo nét liền tam giác rỗng chĩa lên Resource!", 'talk', { x: 585, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Gắn thêm 3 cái Interface nằm dọc cột ngoài cùng bên phải: EBook với PdfDoc kẻ NÉT ĐỨT tam giác rỗng tới Downloadable; Video kẻ nét đứt tới Streamable và ConcurrentLimited!", 'judging', { x: 890, y: 240 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
+    ["Nhìn sơ đồ tách bạch, sắc nét thế này giám khảo chấm bài cười tít mắt, chấm điểm tối đa khỏi cần suy nghĩ!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left Hierarchy: User
+    UML(90, 92, 190, 'User', ['- id, name'], ['+ borrow()'], C.v, a(0), { stereo: '«abstract»', nz: 14, fz: 11.5 });
+    UML(34, 240, 140, 'Reader', ['- maxLoans'], ['+ viewHistory()'], C.b, a(0), { nz: 13.5, fz: 11 });
+    UML(194, 240, 144, 'Librarian', ['- staffId'], ['+ addResource()'], C.b, a(0), { nz: 13.5, fz: 11 });
+    LINK(104, 240, 160, 190, 'extends', a(0), C.b);
+    LINK(266, 240, 210, 190, 'extends', a(0), C.b);
+
+    // Center Hierarchy: Resource
+    UML(455, 92, 200, 'Resource', ['- id, title'], ['+ open()'], C.v, a(1), { stereo: '«abstract»', nz: 14, fz: 11.5 });
+    UML(366, 246, 114, 'EBook', [], [], C.b, a(1), { compact: true, nz: 13.5 });
+    UML(498, 246, 114, 'Video', [], [], C.b, a(1), { compact: true, nz: 13.5 });
+    UML(630, 246, 114, 'PdfDoc', [], [], C.b, a(1), { compact: true, nz: 13.5 });
+    LINK(423, 246, 520, 190, 'extends', a(1), C.b);
+    LINK(555, 246, 555, 190, 'extends', a(1), C.b);
+    LINK(687, 246, 590, 190, 'extends', a(1), C.b);
+
+    // Right Column: Interfaces
+    UML(768, 92, 152, 'Downloadable', [], ['+ download()'], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12.5 });
+    UML(768, 192, 152, 'Streamable', [], ['+ stream()'], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12.5 });
+    UML(768, 292, 152, 'ConcurrentLimited', [], ['+ maxUsers()'], C.o, a(2), { stereo: '«interface»', compact: true, nz: 11.5 });
+
+    // Realization dashed hollow arrows
+    LINK(423, 278, 844, 132, 'implements', a(2), C.g);
+    LINK(687, 246, 768, 114, 'implements', a(2), C.g);
+    LINK(555, 246, 768, 212, 'implements', a(2), C.g);
+    LINK(555, 278, 768, 312, 'implements', a(2), C.o);
+  });
+
+  // Scene 8: Sơ đồ UML (Phần 2: Ghép Lịch sử Mượn/Trả & Tổng thể)
+  sc('9. Vẽ UML Đề mẫu (2): Lịch sử Mượn/Trả', [
+    ["Giờ xử lý câu: 'Người dùng mượn tài nguyên, hệ thống ghi nhận lịch sử mượn/trả'! Đứa nào vẽ một nét nối thẳng nhiều-nhiều (0..* — 0..*) giữa User và Resource là bị trừ điểm vì không biết nhét ngày mượn, ngày trả vào đâu!", 'ew', { x: 470, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Cách chuẩn bài: tách quan hệ nhiều-nhiều đó thành lớp trung gian LoanRecord (Phiếu mượn) chứa borrowDate, returnDate và status. Đánh bản số chuẩn: User (1) ─── (0..*) LoanRecord (0..*) ─── (1) Resource!", 'talk', { x: 470, y: 274 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Còn thằng trùm quản lý toàn hệ thống là DigitalLibrary: nó dùng thoi RỖNG ◇ (Aggregation) quản lý danh sách User và Resource (xóa hệ thống này đi thì sách với người vẫn tồn tại), và dùng thoi ĐẶC ◆ (Composition) giữ LoanRecord!", 'judging', { x: 140, y: 200 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Vào phòng thi mày chỉ cần vẽ gộp 2 mảnh vừa rồi lại trên giấy thi là trọn điểm tuyệt đối Yêu cầu 1, 2, 3 luôn!", 'scorn', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Top: DigitalLibrary (Whole)
+    UML(360, 88, 220, 'DigitalLibrary', ['- users, resources', '- loanHistory'], ['+ borrow(), return()'], C.p, a(2), { nz: 14.5, fz: 11.5 });
+
+    // Middle Row: User — LoanRecord — Resource
+    UML(40, 240, 175, 'User', ['- id, name'], ['+ borrow()'], C.v, a(0), { stereo: '«abstract»', nz: 14, fz: 11.5 });
+    UML(360, 232, 220, 'LoanRecord', ['- borrowDate', '- returnDate', '- status'], ['+ markReturned()'], C.o, a(1), { nz: 14, fz: 11.5 });
+    UML(720, 240, 180, 'Resource', ['- id, title'], ['+ open()'], C.v, a(0), { stereo: '«abstract»', nz: 14, fz: 11.5 });
+
+    // Associations with exact multiplicities
+    LINK(215, 290, 360, 290, 'assoc', a(1), C.d, '1', '0..*');
+    LINK(580, 290, 720, 290, 'assoc', a(1), C.d, '0..*', '1');
+
+    // Aggregation ◇ to User & Resource, Composition ◆ to LoanRecord
+    LINK(360, 142, 128, 240, 'agg', a(2), C.b, '1', '0..*');
+    LINK(580, 142, 810, 240, 'agg', a(2), C.b, '1', '0..*');
+    LINK(470, 192, 470, 232, 'comp', a(2), C.r, '1', '0..*');
+
+    if (a(2) > 0.5) {
+      T('◇ Tách vẫn sống', 200, 166, 12.5, C.b);
+      T('◇ Tách vẫn sống', 745, 166, 12.5, C.b);
+      T('◆ Chết theo', 525, 212, 12, C.r);
+    }
+  });
+
+  // Scene 9: Giải Yêu cầu 4 – Mở rộng Audiobook & Thuê theo thời hạn
+  sc('10. Mở rộng: Audiobook & Thuê có thời hạn', [
+    ["Tới Yêu cầu 4 ăn điểm phân loại: 'Bổ sung Audiobook và cơ chế thuê theo thời hạn, giải thích mở rộng sao cho hạn chế sửa code cũ'. Nghe quen không? Chính là nguyên lý Open/Closed (O trong SOLID)!", 'judging', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Mở rộng 1 — Thêm Audiobook: tạo lớp MỚI Audiobook kế thừa (extends) Resource, rồi tùy đề cho phép nghe online hay tải về thì implements Streamable và Downloadable! KHÔNG SỬA một dòng nào trong EBook, Video, PdfDoc hay Resource!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Mở rộng 2 — Thêm cơ chế thuê theo thời hạn: tuyệt đối KHÔNG đập LoanRecord cũ ra nhồi biến if(isRental)! Tạo thêm interface Rentable (getFee, getDuration) hoặc lớp con RentalRecord extends LoanRecord có dueDate và fee!", 'scorn', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chốt câu ăn điểm viết vào bài thi: 'Nhờ dùng lớp trừu tượng, interface và đa hình, ta chỉ cần THÊM LỚP MỚI mà không sửa mã nguồn cũ — tuân thủ nguyên lý Open/Closed!' Quá gọn!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left: Extending with Audiobook
+    B(40, 92, 415, 244, C.g, '', a(1));
+    if (a(1) > 0.4) {
+      T('1. Bổ sung Audiobook (Thêm mới)', 247, 114, 15, C.g);
+      UML(62, 136, 145, 'Resource', [], [], C.v, a(1), { stereo: '«abstract»', compact: true, nz: 13 });
+      UML(260, 136, 175, 'Streamable / Download', [], [], C.g, a(1), { stereo: '«interface»', compact: true, nz: 11.5 });
+      UML(145, 224, 195, 'Audiobook (MỚI)', ['- duration', '- narrator'], ['+ open()'], C.o, a(1), { nz: 13.5, fz: 11 });
+      LINK(200, 224, 135, 176, 'extends', a(1), C.b);
+      LINK(285, 224, 345, 176, 'implements', a(1), C.g);
+    }
+
+    // Right: Extending with Timed Rental
+    B(485, 92, 415, 244, C.o, '', a(2));
+    if (a(2) > 0.4) {
+      T('2. Thuê theo thời hạn (Thêm mới)', 692, 114, 15, C.o);
+      UML(508, 136, 165, 'LoanRecord', [], [], C.b, a(2), { compact: true, nz: 13.5 });
+      UML(710, 136, 170, 'Rentable (MỚI)', [], [], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12.5 });
+      UML(555, 224, 245, 'RentalRecord (MỚI)', ['- dueDate, rentalFee'], ['+ isExpired()'], C.o, a(2), { nz: 13.5, fz: 11 });
+      LINK(635, 224, 590, 168, 'extends', a(2), C.b);
+    }
+
+    B(40, 350, 860, 42, C.p, 'Từ khóa ăn điểm Yêu cầu 4:  Open / Closed Principle — Mở để mở rộng, Đóng để sửa đổi!', a(3), 15.5);
+  });
+
+  // Scene 10: Tổng kết – 4 bước cân mọi đề UML
+  sc('11. Tổng kết: 4 bước cân mọi đề UML', [
+    ["Chốt sổ cho đứa chưa học gì giờ thành cao thủ vẽ UML! Bước 1: Đọc đề gạch chân 3 màu — Danh từ thành Class, Khả năng rời thành Interface, Quan hệ có ngày giờ thành Lớp trung gian!", 'judging', { x: 140, y: 120 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Bước 2: Chọn đúng 6 loại đường nối — Tam giác rỗng chĩa lên cha (liền = extends, đứt = implements); Field = nét liền, Tham số = nét đứt mũi tên; Thoi đặt sát thằng chứa (rỗng = sống riêng, đặc = chết chung)!", 'talk', { x: 470, y: 120 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bước 3: Đánh bản số (1, 0..*) nhớ đặt ở ĐẦU ĐỐI DIỆN. Bước 4: Gặp câu mở rộng thì cứ đẻ thêm Class con / Interface mới rồi chém chữ Open/Closed!", 'cold', { x: 800, y: 120 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Đầy đủ tận răng cả sơ đồ lẫn code đối chiếu rồi đấy! Vào phòng thi vẽ cho sạch sẽ thẳng hàng, đừng để tao phải khinh nữa nhé con gà!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    [
+      ['Bước 1', 'Tô 3 màu đề\nClass · Interface\nLớp trung gian', C.b],
+      ['Bước 2', '6 đường nối\n▷ Cha · — Field\n◇ Sống · ◆ Chết', C.g],
+      ['Bước 3', 'Bản số chuẩn\n1 · 0..* · 1..*\nGhi đầu đối diện', C.o],
+      ['Bước 4', 'Câu mở rộng\nThêm lớp mới\nOpen / Closed', C.v]
+    ].forEach((s, k) => {
+      B(40 + k * 222, 120, 204, 160, s[2], s[0] + '\n\n' + s[1], a(Math.min(2, k)), 15.5);
+      if (k < 3) LINK(244 + k * 222, 200, 262 + k * 222, 200, 'nav', a(Math.min(2, k)), C.w);
+    });
+    B(140, 316, 680, 56, C.p, 'Vẽ hộp 3 ngăn rõ ràng · Đúng chiều mũi tên · Đúng đầu hình thoi & bản số!', a(3), 16.5);
+  });
+
+  // Compute absolute timeline & cue target coordinates
+  const AUDIO_DURS = [9.65, 9.72, 11.62, 8.81, 9.94, 12.5, 10.75, 10.39, 11.11, 13.06, 13.99, 9.17, 1.87, 9.86, 13.03, 13.56, 12.26, 7.85, 11.3, 11.21, 10.37, 9.41, 13.1, 12.36, 11.3, 9.91, 5.83, 7.46, 9.7, 11.52, 8.98, 8.28, 5.45, 11.88, 12.36, 11.26, 6.07, 12.12, 12.55, 12.38, 10.06, 10.27, 10.46, 9.98, 6.86, 1.87];
+  let tot = 0;
+  let globalCueIdx = 0;
+  S.forEach((s, si) => {
+    s.s = tot;
+    s.cs = [];
+    s.c.forEach((l, ci) => {
+      const aIdx = globalCueIdx++;
+      const aDur = AUDIO_DURS[aIdx];
+      const d = aDur ? Math.max(1.8, aDur + 0.16) : Math.max(3.2, l[0].length * 0.08 + 0.9);
+      const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
+      s.cs.push({
+        s: tot,
+        d,
+        audioFile: 'audio/uml/cue_' + String(aIdx).padStart(3, '0') + '.mp3',
+        mood: l[1] || 'talk',
+        localX: spec.x,
+        worldX: si * STAGE_W + spec.x,
+        targetY: spec.y,
+        stance: spec.st || 'ground',
+        move: spec.mv || 'naruto'
+      });
+      tot += d;
+    });
+    s.e = tot;
+  });
+
+  // =========================================================================
+  // 5. DETERMINISTIC CHOREOGRAPHY, PARKOUR & CARD GRAVITY ENGINE
+  // =========================================================================
+  function getChoreography(t) {
+    let si = 0;
+    for (let k = 0; k < S.length; k++) {
+      if (t >= S[k].s) si = k;
+    }
+    const sn = S[si];
+    let ci = 0;
+    for (let k = 0; k < sn.cs.length; k++) {
+      if (t >= sn.cs[k].s) ci = k;
+    }
+    const cc = sn.cs[ci];
+    const lt = Math.max(0, t - cc.s);
+
+    let prev = null;
+    if (ci > 0) {
+      const pc = sn.cs[ci - 1];
+      prev = { stage: si, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else if (si > 0) {
+      const ps = S[si - 1];
+      const pc = ps.cs[ps.cs.length - 1];
+      prev = { stage: si - 1, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else {
+      prev = { stage: 0, worldX: -50, localX: -50, targetY: GROUND_Y, stance: 'ground' };
+    }
+
+    const baseCamX = si * STAGE_W;
+    let camX = baseCamX;
+    let bugX = cc.worldX;
+    let bugY = cc.targetY;
+    let facing = cc.localX > W * 0.56 ? -1 : 1;
+    let pose = cc.mood;
+    let stance = cc.stance;
+    let squashX = 1, squashY = 1;
+    let spinRot = 0;
+    let landingU = -1;
+    let isMoving = false;
+    let grappleLine = null;
+    let doubleJumpRing = null;
+    let shakeY = 0;
+    let sfxEvent = '';
+    const impacts = [];
+
+    const isCrossStage = si > 0 && ci === 0;
+    const dxTotal = cc.worldX - prev.worldX;
+    const dyTotal = cc.targetY - prev.targetY;
+    const dist = Math.hypot(dxTotal, dyTotal);
+
+    const springSettle = dt => {
+      const osc = Math.exp(-dt * 7.2) * Math.cos(dt * 17) * 0.72;
+      return Math.max(0, 0.3 + osc);
+    };
+
+    const lockToCard = (st, strength) => {
+      if (st === 'hang') bugY += strength * 7.5;
+      else if (st === 'top' || st === 'sit') bugY += strength * 8.5;
+      else if (st === 'wallL') { bugX += strength * 5.5; bugY += strength * 2.2; }
+      else if (st === 'wallR') { bugX -= strength * 5.5; bugY += strength * 2.2; }
+    };
+
+    if (isCrossStage && lt < TRANS_DUR) {
+      isMoving = true;
+      const u = clamp(lt / TRANS_DUR);
+      camX = lerp((si - 1) * STAGE_W, baseCamX, easeInOutCubic(u));
+      facing = 1;
+
+      const divX = (si - 1) * STAGE_W + 1015;
+      if (u < 0.38) {
+        const su = u / 0.38;
+        bugX = lerp(prev.worldX, divX - 75, easeInOutCubic(su));
+        const arc = Math.sin(su * Math.PI) * (prev.targetY < GROUND_Y - 10 ? 32 : 8);
+        bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - arc;
+        pose = Math.abs(bugY - GROUND_Y) < 8 ? 'walk' : 'jump';
+        stance = Math.abs(bugY - GROUND_Y) < 8 ? 'ground' : 'air';
+        if (prev.stance !== 'ground' && lt < 0.45) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+      } else if (u < 0.80) {
+        const ju = (u - 0.38) / 0.42;
+        bugX = lerp(divX - 75, cc.worldX, easeInOutCubic(ju));
+        const peakY = Math.min(GROUND_Y - 120, cc.targetY - 60);
+        const linearY = lerp(GROUND_Y, cc.targetY, ju);
+        bugY = linearY - Math.sin(ju * Math.PI) * Math.max(46, linearY - peakY);
+        pose = 'jump';
+        stance = 'air';
+        squashX = 0.92;
+        squashY = 1.09;
+        sfxEvent = `pipe_${si}`;
+      } else {
+        const lu = (u - 0.80) / 0.20;
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        landingU = lu;
+        const sq = Math.sin(lu * Math.PI);
+        squashX = 1 + 0.14 * sq;
+        squashY = 1 - 0.12 * sq;
+        sfxEvent = `land_${si}_${ci}`;
+        if (cc.stance !== 'ground') {
+          const stStr = springSettle(lu * 0.32);
+          impacts.push({ stage: si, x: cc.localX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    } else {
+      const needMove = !isCrossStage && dist > 8;
+      const moveType = cc.move || 'naruto';
+      const moveDur = needMove
+        ? clamp(0.9 + dist / 460, 0.95, 1.55)
+        : 0;
+
+      if (needMove && lt < moveDur) {
+        isMoving = true;
+        const u = clamp(lt / moveDur);
+        facing = dxTotal >= 0 ? 1 : -1;
+
+        if (prev.stance !== 'ground' && lt < 0.4) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+
+        if (moveType === 'naruto' && Math.abs(dyTotal) < 16) {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          bugY = lerp(prev.targetY, cc.targetY, u);
+          pose = 'naruto';
+          stance = cc.stance;
+        } else if (moveType === 'slide' && cc.stance === 'ground') {
+          if (u < 0.42) {
+            const su = u / 0.42;
+            bugX = lerp(prev.worldX, lerp(prev.worldX, cc.worldX, 0.45), easeInOutCubic(su));
+            bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - Math.sin(su * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+          } else {
+            const su = (u - 0.42) / 0.58;
+            bugX = lerp(lerp(prev.worldX, cc.worldX, 0.45), cc.worldX, easeOutCubic(su));
+            bugY = GROUND_Y;
+            pose = 'slide';
+            stance = 'ground';
+            squashX = 1.14;
+            squashY = 0.84;
+          }
+        } else if (moveType === 'grapple') {
+          if (u < 0.24) {
+            const gu = u / 0.24;
+            bugX = prev.worldX;
+            bugY = prev.targetY;
+            pose = 'grapple';
+            stance = prev.stance;
+            grappleLine = {
+              x1: prev.worldX + facing * 12,
+              y1: prev.targetY - 18,
+              x2: lerp(prev.worldX + facing * 12, cc.worldX, easeOutCubic(gu)),
+              y2: lerp(prev.targetY - 18, cc.targetY - 8, easeOutCubic(gu))
+            };
+          } else {
+            const gu = (u - 0.24) / 0.76;
+            bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(gu));
+            bugY = lerp(prev.targetY, cc.targetY, easeInOutCubic(gu)) + Math.sin(gu * Math.PI) * 18;
+            pose = 'grapple';
+            stance = 'air';
+            if (gu < 0.92) {
+              grappleLine = {
+                x1: bugX + facing * 10,
+                y1: bugY - 18,
+                x2: cc.worldX,
+                y2: cc.targetY - 8
+              };
+            }
+          }
+        } else if (moveType === 'doublejump') {
+          const midX = lerp(prev.worldX, cc.worldX, 0.48);
+          const midY = Math.min(prev.targetY, cc.targetY) - 24;
+          if (u < 0.48) {
+            const ju = u / 0.48;
+            bugX = lerp(prev.worldX, midX, easeInOutCubic(ju));
+            bugY = lerp(prev.targetY, midY, ju) - Math.sin(ju * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+            sfxEvent = `jump_${si}_${ci}_1`;
+          } else {
+            const ju = (u - 0.48) / 0.52;
+            bugX = lerp(midX, cc.worldX, easeInOutCubic(ju));
+            bugY = lerp(midY, cc.targetY, ju) - Math.sin(ju * Math.PI) * 44;
+            pose = 'jump';
+            stance = 'air';
+            if (ju < 0.45) {
+              doubleJumpRing = { x: midX, y: midY + 4, u: ju / 0.45 };
+            }
+            sfxEvent = `jump_${si}_${ci}_2`;
+          }
+        } else if (moveType === 'flip') {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(54 + dist * 0.08, 54, 96);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          spinRot = facing * easeInOutCubic(u) * Math.PI * 2;
+          sfxEvent = `jump_${si}_${ci}`;
+        } else {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(44 + dist * 0.08, 44, 86);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          sfxEvent = `jump_${si}_${ci}`;
+        }
+      } else {
+        const postT = Math.max(0, lt - moveDur);
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        isMoving = false;
+
+        if (moveDur > 0 && !isCrossStage && postT < 0.28) {
+          landingU = postT / 0.28;
+          const sq = Math.sin(landingU * Math.PI);
+          squashX = 1 + 0.15 * sq;
+          squashY = 1 - 0.13 * sq;
+          sfxEvent = `land_${si}_${ci}`;
+        }
+
+        if (stance === 'wallL') {
+          facing = -1;
+        } else if (stance === 'wallR') {
+          facing = 1;
+        } else {
+          facing = cc.localX > W * 0.56 ? -1 : 1;
+          if (stance === 'ground' && cc.d > 4.6 && postT > 0.7 && postT < 2.6) {
+            const walkU = easeInOutCubic((postT - 0.7) / 1.9);
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34 * walkU, si * STAGE_W + 46, si * STAGE_W + W - 46);
+            facing = strollDir;
+            pose = 'walk';
+          } else if (stance === 'ground' && cc.d > 4.6 && postT >= 2.6) {
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34, si * STAGE_W + 46, si * STAGE_W + W - 46);
+          }
+        }
+
+        if (cc.mood === 'shock' && postT < 0.3) {
+          shakeY = Math.sin(postT * 55) * 3.5 * (1 - postT / 0.3);
+          if (postT > 0.04) sfxEvent = `shock_${si}_${ci}`;
+        }
+
+        if (cc.stance !== 'ground') {
+          const stStr = moveDur > 0 ? springSettle(postT) : 0.32;
+          const liveLocalX = bugX - si * STAGE_W;
+          impacts.push({ stage: si, x: liveLocalX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    }
+
+    return {
+      si,
+      sn,
+      ci,
+      cc,
+      camX,
+      bugX,
+      bugY,
+      facing,
+      pose,
+      stance,
+      squashX,
+      squashY,
+      spinRot,
+      landingU,
+      isMoving,
+      grappleLine,
+      doubleJumpRing,
+      shakeY,
+      sfxEvent,
+      impacts
+    };
+  }
+
+  // =========================================================================
+  // 6. CLAUDE EDITORIAL PRESENTATION CANVAS & SLIDE DIVIDERS
+  // =========================================================================
+  function drawChapterDivider(dx) {
+    if (dx < -90 || dx > W + 90) return;
+    x.save();
+    x.strokeStyle = 'rgba(217, 119, 87, 0.25)';
+    x.lineWidth = 1.5;
+    x.setLineDash([5, 6]);
+    x.beginPath();
+    x.moveTo(dx, 64);
+    x.lineTo(dx, GROUND_Y - 56);
+    x.stroke();
+    x.setLineDash([]);
+
+    const pw = 38, ph = 52;
+    const py = GROUND_Y - ph;
+    x.fillStyle = '#F4EDE4';
+    x.strokeStyle = '#DFD5C7';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.roundRect(dx - pw / 2, py, pw, ph, [4, 4, 0, 0]);
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
+
+  function drawWorldBG(camX, si) {
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FAF9F5');
+    g.addColorStop(0.72, '#F6F3EC');
+    g.addColorStop(1, '#EFECE4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    const aura = x.createRadialGradient(W * 0.84, 90, 10, W * 0.84, 90, 340);
+    aura.addColorStop(0, 'rgba(217, 119, 87, 0.08)');
+    aura.addColorStop(1, 'rgba(217, 119, 87, 0)');
+    x.fillStyle = aura;
+    x.fillRect(0, 0, W, GROUND_Y);
+
+    const step = 32;
+    const dotOffX = ((camX * 0.4) % step + step) % step;
+    x.fillStyle = 'rgba(130, 122, 110, 0.14)';
+    for (let gx = -dotOffX; gx < W + step; gx += step) {
+      for (let gy = 68; gy < GROUND_Y - 12; gy += step) {
+        x.beginPath();
+        x.arc(gx, gy, 1.15, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    for (let k = Math.max(0, si - 1); k <= Math.min(S.length - 1, si + 1); k++) {
+      if (k < S.length - 1) {
+        const divX = k * STAGE_W + 1015 - camX;
+        drawChapterDivider(divX);
+      }
+    }
+
+    const endX = (S.length - 1) * STAGE_W + 900 - camX;
+    if (endX > -60 && endX < W + 60) {
+      x.save();
+      x.strokeStyle = '#DFD6C9';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(endX, 170);
+      x.lineTo(endX, GROUND_Y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(endX - 6, 158, 12, 12);
+      x.restore();
+    }
+
+    x.fillStyle = '#D9D2C5';
+    x.fillRect(0, GROUND_Y, W, 1.8);
+
+    const tickOff = ((camX % 60) + 60) % 60;
+    x.fillStyle = 'rgba(130, 122, 110, 0.32)';
+    for (let tx = -tickOff; tx < W + 60; tx += 60) {
+      x.fillRect(tx, GROUND_Y + 2, 1.5, 6);
+    }
+  }
+
+  // =========================================================================
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — ENHANCED CONTEMPT / DISDAIN SUITE
+  // =========================================================================
+  function drawBug(ch, t) {
+    const sx = ch.bugX - ch.camX;
+    const sy = ch.bugY;
+    const pose = ch.pose;
+    const stance = ch.stance;
+    const u = 3.9;
+
+    const activePull = FRAME_ACTIONS.find(a => a.type === 'pull') || null;
+    const activeDraw = !activePull ? (FRAME_ACTIONS.find(a => a.type === 'draw') || null) : null;
+    const dir = activePull
+      ? (activePull.x >= sx ? 1 : -1)
+      : activeDraw
+      ? (activeDraw.x >= sx ? 1 : -1)
+      : ch.facing;
+
+    if (ch.grappleLine) {
+      const gx1 = ch.grappleLine.x1 - ch.camX;
+      const gy1 = ch.grappleLine.y1;
+      const gx2 = ch.grappleLine.x2 - ch.camX;
+      const gy2 = ch.grappleLine.y2;
+      x.save();
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(gx1, gy1);
+      x.lineTo(gx2, gy2);
+      x.stroke();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2.2;
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(gx2 - 4, gy2 - 4, 8, 8);
+      x.restore();
+    }
+
+    if (ch.doubleJumpRing) {
+      const rx = ch.doubleJumpRing.x - ch.camX;
+      const ry = ch.doubleJumpRing.y;
+      const ru = ch.doubleJumpRing.u;
+      x.save();
+      x.strokeStyle = `rgba(217, 119, 87, ${(0.55 * (1 - ru)).toFixed(2)})`;
+      x.lineWidth = 2.5 * (1 - ru * 0.5);
+      x.beginPath();
+      x.ellipse(rx, ry, 10 + ru * 24, 3 + ru * 7, 0, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+
+    if (activePull && activePull.u < 0.72) {
+      const pu = activePull.u / 0.72;
+      const px = sx + dir * 6;
+      const py = sy - 16;
+      x.save();
+      x.globalAlpha = (1 - pu) * 0.7;
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(px, py, 6 + pu * 12, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    } else if (activeDraw) {
+      const shX = sx + dir * 18;
+      const shY = sy - 18;
+      x.save();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 6.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(shX, shY);
+      x.lineTo(activeDraw.x, activeDraw.y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.strokeStyle = '#1B1A18';
+      x.lineWidth = 1.4;
+      x.strokeRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.restore();
+    }
+
+    if (stance === 'ground' || stance === 'top' || stance === 'sit' || stance === 'air') {
+      const shadowY = stance === 'air' ? Math.max(sy, ch.cc.targetY) : sy;
+      const airGap = Math.max(0, shadowY - sy);
+      const shScale = clamp(1 - airGap / 200, 0.25, 1);
+      x.fillStyle = `rgba(31, 30, 29, ${(0.16 * shScale).toFixed(2)})`;
+      x.beginPath();
+      x.ellipse(sx, shadowY + 1, 20 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (ch.landingU >= 0 && ch.landingU <= 1) {
+      const lu = ch.landingU;
+      x.fillStyle = `rgba(217, 119, 87, ${(0.28 * (1 - lu)).toFixed(2)})`;
+      x.beginPath();
+      x.arc(sx - 12 - lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.arc(sx + 12 + lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (pose === 'naruto' || pose === 'slide') {
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 2;
+      x.lineCap = 'round';
+      for (let s = 0; s < 3; s++) {
+        const su = ((t * 9 + s * 0.33) % 1);
+        const lx = sx - dir * (22 + su * 36);
+        const ly = sy - (pose === 'slide' ? 6 : 10) - s * 8;
+        x.globalAlpha = 0.7 * (1 - su);
+        x.beginPath();
+        x.moveTo(lx, ly);
+        x.lineTo(lx - dir * 18, ly);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      for (let d = 0; d < 3; d++) {
+        const du = ((t * 7 + d * 0.33) % 1);
+        const dx = sx - dir * (14 + du * 26);
+        const dy = sy - 2 - du * 8;
+        x.fillStyle = `rgba(180, 165, 148, ${(0.35 * (1 - du)).toFixed(2)})`;
+        x.beginPath();
+        x.arc(dx, dy, 3 + du * 3.5, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    let anchorOffX = 0, anchorOffY = 0;
+    if (stance === 'hang') {
+      anchorOffY = 9.0 * u;
+    } else if (stance === 'sit') {
+      anchorOffY = 2.4 * u;
+    } else if (stance === 'wallR') {
+      anchorOffX = 6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (stance === 'wallL') {
+      anchorOffX = -6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (pose === 'slide') {
+      anchorOffY = 1.0 * u;
+    }
+
+    x.save();
+    if (ch.spinRot !== 0) {
+      x.translate(sx + anchorOffX, sy + anchorOffY - 4.5 * u);
+      x.rotate(ch.spinRot);
+      x.translate(0, 4.5 * u);
+    } else {
+      x.translate(sx + anchorOffX, sy + anchorOffY);
+    }
+    const lean =
+      activePull ? dir * 0.1 :
+      pose === 'scorn' ? -dir * 0.11 :
+      pose === 'ew' ? -dir * 0.14 :
+      pose === 'judging' ? dir * 0.05 :
+      pose === 'naruto' ? dir * 0.18 :
+      pose === 'walk' ? dir * 0.05 :
+      pose === 'slide' ? -dir * 0.34 :
+      pose === 'grapple' ? dir * 0.15 :
+      pose === 'jump' ? dir * 0.08 : 0;
+    x.rotate(lean);
+    x.scale(dir * ch.squashX, ch.squashY);
+
+    const BODY_W = 10.0 * u;
+    const BODY_H = 5.8 * u;
+    const BODY_X = -5.0 * u;
+    const BODY_Y = -8.4 * u;
+    const LEG_W = 1.25 * u;
+    const LEG_XS = [-3.95 * u, -1.95 * u, 0.7 * u, 2.7 * u];
+
+    let legH = [2.6 * u, 2.6 * u, 2.6 * u, 2.6 * u];
+    if (pose === 'naruto') {
+      const s1 = Math.sin(t * 22);
+      legH = [(2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u, (2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u];
+    } else if (pose === 'walk') {
+      const s1 = Math.sin(t * 14);
+      legH = [(2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u, (2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u];
+    } else if (pose === 'jump' || pose === 'grapple') {
+      legH = [2.0 * u, 1.8 * u, 2.0 * u, 1.8 * u];
+    } else if (pose === 'slide') {
+      legH = [1.5 * u, 1.9 * u, 2.6 * u, 2.8 * u];
+    } else if (stance === 'hang') {
+      legH = [2.4 * u, 2.3 * u, 2.4 * u, 2.3 * u];
+    } else if (stance === 'sit') {
+      legH = [1.9 * u, 1.9 * u, 2.4 * u, 2.4 * u];
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      legH = [2.4 * u, 1.9 * u, 1.7 * u, 1.5 * u];
+    }
+
+    let armLY = BODY_Y + 2.0 * u;
+    let armRY = BODY_Y + 2.0 * u;
+    let armLAng = 0, armRAng = 0;
+    if (activePull) {
+      armLY = BODY_Y + 1.5 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.35;
+    } else if (activeDraw) {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 1.4 * u;
+    } else if (stance === 'hang' || pose === 'grapple') {
+      armLY = BODY_Y + 0.4 * u;
+      armRY = BODY_Y + 0.4 * u;
+      armLAng = 0.85;
+      armRAng = -0.85;
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 2.0 * u;
+    } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
+      armLY = BODY_Y + 0.8 * u;
+      armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'scorn') {
+      armLY = BODY_Y + 2.5 * u;
+      armRY = BODY_Y + 2.5 * u;
+      armLAng = -0.32;
+      armRAng = 0.32;
+    } else if (pose === 'ew') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.45;
+    } else if (pose === 'judging') {
+      armLY = BODY_Y + 2.8 * u;
+      armRY = BODY_Y + 1.6 * u;
+      armRAng = -0.15;
+    } else if (pose === 'mock') {
+      armLY = BODY_Y + 2.3 * u;
+      armRY = BODY_Y + 1.3 * u;
+      armRAng = -0.25;
+    } else if (pose === 'disdain') {
+      armLY = BODY_Y + 2.7 * u;
+      armRY = BODY_Y + 2.7 * u;
+      armLAng = -0.12;
+      armRAng = 0.12;
+    } else if (pose === 'cold') {
+      armLY = BODY_Y + 2.9 * u;
+      armRY = BODY_Y + 2.9 * u;
+    } else if (pose === 'walk') {
+      armLY = BODY_Y + 2.1 * u;
+      armRY = BODY_Y + 2.1 * u;
+      armLAng = Math.sin(t * 10) * 0.16;
+      armRAng = -Math.sin(t * 10) * 0.16;
+    } else if (pose === 'naruto') {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 2.4 * u;
+      armLAng = 0.28;
+      armRAng = 0.22;
+    } else if (pose === 'sad') {
+      armLY = BODY_Y + 3.0 * u;
+      armRY = BODY_Y + 3.0 * u;
+    }
+
+    const CLAUDE_BODY = '#D97757';
+    const CLAUDE_LIMB = '#D47151';
+
+    x.fillStyle = CLAUDE_LIMB;
+    for (let k = 0; k < 4; k++) {
+      x.fillRect(LEG_XS[k], BODY_Y + BODY_H - 0.5, LEG_W, legH[k] + 0.5);
+    }
+
+    const drawArm = (ax, ay, ang, side) => {
+      x.save();
+      x.translate(ax, ay);
+      x.rotate(ang);
+      x.fillStyle = CLAUDE_BODY;
+      x.fillRect(side < 0 ? -1.9 * u : 0, 0, 1.9 * u, 1.8 * u);
+      x.restore();
+    };
+    drawArm(BODY_X + 0.1, armLY, armLAng, -1);
+    drawArm(BODY_X + BODY_W - 0.1, armRY, armRAng, 1);
+
+    x.fillStyle = CLAUDE_BODY;
+    x.fillRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+    x.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
+
+    if (pose === 'cold' || pose === 'scorn') {
+      x.fillStyle = 'rgba(24, 23, 22, 0.22)';
+      x.fillRect(BODY_X, BODY_Y, BODY_W, 1.3 * u);
+    }
+
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'think' || pose === 'mock' || pose === 'judging' || pose === 'scorn' || stance === 'wallR' || stance === 'wallL')
+      ? 0.45 * u
+      : 0.2 * u;
+    const eyeY = BODY_Y + 1.35 * u;
+    const eyeS = 1.15 * u;
+    const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
+    const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
+
+    if (pose === 'smug') {
+      x.fillStyle = '#181716';
+      x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
+      x.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'disdain') {
+      eyeXs.forEach(ex => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.45 * u, eyeS + 0.3 * u, 0.72 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
+        x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
+      });
+    } else if (pose === 'scorn') {
+      eyeXs.forEach((ex, idx) => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.52 * u, eyeS + 0.35 * u, 0.68 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.3 * u, eyeY + 0.68 * u, 0.52 * u, 0.52 * u);
+        x.strokeStyle = '#181716';
+        x.lineWidth = 2.5;
+        x.lineCap = 'square';
+        x.beginPath();
+        x.moveTo(ex - 0.35 * u, eyeY + (idx === 0 ? 0.15 : 0.42) * u);
+        x.lineTo(ex + eyeS + 0.35 * u, eyeY + (idx === 0 ? 0.42 : 0.15) * u);
+        x.stroke();
+      });
+    } else if (pose === 'ew') {
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(eyeXs[0], eyeY + 0.15 * u);
+      x.lineTo(eyeXs[0] + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(eyeXs[0], eyeY + 1.0 * u);
+      x.stroke();
+      x.beginPath();
+      x.moveTo(eyeXs[1] + eyeS, eyeY + 0.15 * u);
+      x.lineTo(eyeXs[1] + eyeS * 0.1, eyeY + 0.58 * u);
+      x.lineTo(eyeXs[1] + eyeS, eyeY + 1.0 * u);
+      x.stroke();
+    } else if (pose === 'judging') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.fillStyle = '#181716';
+      x.fillRect(ex0 - 0.25 * u, eyeY + 0.42 * u, eyeS + 0.45 * u, 0.45 * u);
+      x.fillRect(ex1 - 0.2 * u, eyeY - 0.62 * u, eyeS + 0.4 * u, 0.3 * u);
+      x.fillStyle = '#FFFFFF';
+      x.fillRect(ex1 - 0.1 * u, eyeY + 0.08 * u, eyeS + 0.2 * u, eyeS * 0.95);
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 + 0.45 * u, eyeY + 0.28 * u, 0.58 * u, 0.62 * u);
+    } else if (pose === 'mock') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.1;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(ex0, eyeY + 0.2 * u);
+      x.lineTo(ex0 + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(ex0, eyeY + 0.95 * u);
+      x.stroke();
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 - 0.15 * u, eyeY - 0.55 * u, eyeS + 0.3 * u, 0.26 * u);
+      x.fillRect(ex1 + 0.15 * u, eyeY + 0.15 * u, eyeS * 0.95, eyeS * 0.9);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      eyeXs.forEach(ex => {
+        x.fillRect(ex - 0.2 * u, eyeY + 0.45 * u, eyeS + 0.4 * u, 0.42 * u);
+      });
+    } else {
+      eyeXs.forEach(ex => {
+        if (pose === 'cheer' || pose === 'laugh') {
+          x.strokeStyle = '#181716';
+          x.lineWidth = 2.2;
+          x.lineCap = 'square';
+          x.beginPath();
+          x.moveTo(ex, eyeY + eyeS * 0.75);
+          x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.15);
+          x.lineTo(ex + eyeS, eyeY + eyeS * 0.75);
+          x.stroke();
+        } else if (pose === 'shock') {
+          x.fillStyle = '#FFFFFF';
+          x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
+        } else if (pose === 'think') {
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.25 * u, eyeY - 0.15 * u, eyeS, eyeS * 0.85);
+        } else if (blink) {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
+        } else {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY, eyeS, eyeS);
+        }
+      });
+    }
+
+    if (pose === 'sad') {
+      x.fillStyle = '#6FA8DC';
+      x.fillRect(BODY_X + BODY_W - 1.0 * u, BODY_Y + 0.9 * u + ((t * 14) % 8), 0.55 * u, 0.85 * u);
+    }
+
+    const mouthY = BODY_Y + 3.7 * u;
+    const mouthX = eyeShiftX;
+    if (pose === 'talk') {
+      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'scorn') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.9 * u, mouthY + 0.35 * u, 1.3 * u, 0.28 * u);
+      x.fillRect(mouthX + 0.3 * u, mouthY + 0.1 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'ew') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.0 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.12 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX + 0.1 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
+      x.fillRect(mouthX + 0.65 * u, mouthY + 0.12 * u, 0.45 * u, 0.26 * u);
+    } else if (pose === 'judging') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.3 * u, mouthY + 0.32 * u, 1.15 * u, 0.25 * u);
+    } else if (pose === 'mock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+    } else if (pose === 'disdain') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
+    } else if (pose === 'laugh' || pose === 'cheer') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.85 * u, mouthY, 1.7 * u, 0.72 * u);
+    } else if (pose === 'shock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY, 0.9 * u, 0.9 * u);
+    } else if (pose === 'sad') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.35 * u, 1.5 * u, 0.3 * u);
+    }
+
+    x.restore();
+
+    if (
+      !ch.isMoving &&
+      (pose === 'sad' || pose === 'shock' || pose === 'think' || pose === 'laugh' ||
+       pose === 'disdain' || pose === 'scorn' || pose === 'ew' || pose === 'judging' ||
+       pose === 'mock' || pose === 'cold')
+    ) {
+      const bubTxt =
+        pose === 'shock' ? '!' :
+        pose === 'think' ? '?' :
+        pose === 'laugh' ? 'ha!' :
+        pose === 'disdain' ? 'pff' :
+        pose === 'scorn' ? 'phèn' :
+        pose === 'ew' ? 'gớm' :
+        pose === 'judging' ? 'non' :
+        pose === 'mock' ? 'hề' :
+        pose === 'cold' ? '—' : '...';
+      const bubCol =
+        pose === 'shock' || pose === 'ew' ? C.r :
+        pose === 'think' || pose === 'cold' ? C.b :
+        pose === 'laugh' || pose === 'mock' ? C.o :
+        pose === 'scorn' ? C.v :
+        pose === 'judging' ? C.y : C.n;
+      const bw = bubTxt.length > 3 ? 34 : bubTxt.length > 1 ? 28 : 24;
+      const bx = sx + anchorOffX + dir * 28;
+      const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
+      x.save();
+      x.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      x.shadowBlur = 8;
+      x.shadowOffsetY = 2;
+      x.fillStyle = '#FFFFFF';
+      x.strokeStyle = bubCol;
+      x.lineWidth = 1.6;
+      x.beginPath();
+      x.roundRect(bx - bw / 2, by - 11, bw, 22, 4);
+      x.fill();
+      x.stroke();
+      x.shadowColor = 'transparent';
+      T(bubTxt, bx, by + 0.5, bubTxt.length > 1 ? 11 : 15, bubCol, 'center');
+      x.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. BORDERLESS EDITORIAL SLIDE TITLE & FLOATING OVERLAY SUBTITLE
+  // =========================================================================
+  function drawHUD(sn) {
+    x.save();
+    x.font = `700 22px ${SERIF}`;
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(sn.t, 40, 28);
+    x.restore();
+  }
+
+  function drawSubtitle(s) {
+    x.save();
+    x.font = `500 16.5px ${FN}`;
+    const maxW = 820;
+    const L = [];
+    let cur = '';
+    s.split(' ').forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (x.measureText(next).width > maxW && cur) {
+        L.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    });
+    if (cur) L.push(cur);
+
+    const lineH = 22.5;
+    const padY = 9;
+    const h = L.length * lineH + padY * 2;
+    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const X = W / 2 - w / 2;
+    const Y = H - h - 16;
+
+    x.fillStyle = '#D5CEC1';
+    x.beginPath();
+    x.roundRect(X + 3, Y + 3.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#FFFEFA';
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 5);
+    x.fill();
+
+    x.strokeStyle = '#1B1A18';
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    L.forEach((l, k) => {
+      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 9. MAIN SCENE & WORLD RENDER PIPELINE
+  // =========================================================================
+  function renderScene(sceneObj, offsetX, currentT) {
+    CURRENT_RENDER_STAGE = sceneObj.idx;
+    let i = -1;
+    sceneObj.cs.forEach((c, k) => {
+      if (currentT >= c.s) i = k;
+    });
+    const cc = sceneObj.cs[Math.max(0, i)];
+    const lt = i < 0 ? 0 : Math.max(0, currentT - cc.s);
+
+    const a = (k, f = 0.95) => (i < k ? 0 : i > k ? 1 : clamp(lt / f));
+    const p = k => (i < k ? 0 : i > k ? 1 : clamp(lt / cc.d));
+
+    x.save();
+    x.translate(offsetX, STAGE_Y_OFF);
+    sceneObj.d(a, p, Math.max(0, i), currentT);
+    x.restore();
+  }
+
+  function draw(t) {
+    const ch = getChoreography(t);
+    FRAME_IMPACTS = ch.impacts;
+    FRAME_ACTIONS = [];
+    CURRENT_CLAUDE = { sx: ch.bugX - ch.camX, sy: ch.bugY, stage: ch.si };
+
+    if (pl && ch.sfxEvent && ch.sfxEvent !== lastTriggerKey) {
+      lastTriggerKey = ch.sfxEvent;
+      const type = ch.sfxEvent.split('_')[0];
+      playSfx(type);
+    }
+    syncVoiceover(t, ch);
+
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save();
+    x.translate(0, ch.shakeY);
+
+    drawWorldBG(ch.camX, ch.si);
+
+    for (let k = Math.max(0, ch.si - 1); k <= Math.min(S.length - 1, ch.si + 1); k++) {
+      const stageOffsetX = k * STAGE_W - ch.camX;
+      if (stageOffsetX > -W - 80 && stageOffsetX < W + 80) {
+        renderScene(S[k], stageOffsetX, t);
+      }
+    }
+
+    drawBug(ch, t);
+
+    x.restore();
+
+    drawHUD(ch.sn);
+    drawSubtitle(ch.sn.c[ch.ci][0]);
+  }
+
+  // =========================================================================
+  // 10. CLEAN PLAYER CONTROLS
+  // =========================================================================
+  let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const voAudio = new Audio();
+  voAudio.preload = 'auto';
+  let lastVoKey = '';
+
+  function syncVoiceover(curT, ch) {
+    if (!pl) {
+      if (!voAudio.paused) voAudio.pause();
+      return;
+    }
+    const key = ch.si + '_' + ch.ci;
+    const cc = ch.sn.cs[ch.ci];
+    if (!cc || !cc.audioFile) return;
+    if (key !== lastVoKey) {
+      lastVoKey = key;
+      const offset = Math.max(0, curT - cc.s);
+      if (offset < cc.d - 0.15) {
+        voAudio.src = cc.audioFile;
+        voAudio.currentTime = offset;
+        voAudio.play().catch(() => {});
+      }
+    }
+  }
+  const P = document.getElementById('p');
+  const Z = document.getElementById('z');
+  const F = document.getElementById('f');
+  const R2 = document.getElementById('r');
+  const TM = document.getElementById('tm');
+  const bar = document.getElementById('b');
+
+  const ic = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+  };
+
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function ui() {
+    const k = pl + '|' + !!document.fullscreenElement;
+    if (k !== ps) {
+      ps = k;
+      P.innerHTML = pl ? ic.pause : ic.play;
+      Z.innerHTML = document.fullscreenElement ? ic.min : ic.max;
+    }
+    TM.textContent = fmt(t) + ' / ' + fmt(tot);
+    F.style.width = (t / tot * 100) + '%';
+  }
+
+  P.onclick = () => {
+    ensureAudio();
+    if (!pl && t >= tot - 0.05) t = 0;
+    pl = !pl;
+    if (!pl) {
+      voAudio.pause();
+    } else {
+      lastVoKey = '';
+    }
+    last = performance.now();
+  };
+
+  function sk(e) {
+    const r = R2.getBoundingClientRect();
+    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
+    lastTriggerKey = '';
+    lastVoKey = '';
+    if (!voAudio.paused) voAudio.pause();
+  }
+
+  R2.onpointerdown = e => {
+    sk(e);
+    R2.setPointerCapture(e.pointerId);
+    R2.onpointermove = sk;
+  };
+  R2.onpointerup = () => { R2.onpointermove = null; };
+
+  Z.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+  };
+
+  ['pointermove', 'pointerdown', 'keydown'].forEach(ev =>
+    addEventListener(ev, () => { mv = performance.now(); })
+  );
+
+  function loop(n) {
+    if (!last) last = n;
+    if (pl) {
+      t += (n - last) / 1000;
+      if (t >= tot) {
+        t = tot - 0.01;
+        pl = false;
+      }
+    }
+    last = n;
+    const hd = pl && n - mv > 2200;
+    bar.classList.toggle('h', hd);
+    document.body.classList.toggle('h', hd);
+    draw(t);
+    ui();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

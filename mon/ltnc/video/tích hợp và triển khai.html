@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Tích hợp & Triển khai Java – Claude Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #1B1A18;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2A2825 0%, #161513 100%);
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: block;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    /* Clean Control Bar harmonized with Claude Warm Charcoal & Terracotta */
+    #b {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 20px;
+      background: rgba(31, 30, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: #FAF9F5;
+      font: 500 13px "JetBrains Mono", monospace;
+      transition: opacity .3s;
+      z-index: 30;
+    }
+    #b.h { opacity: 0; pointer-events: none; }
+    body.h { cursor: none; }
+    button {
+      background: none;
+      border: 0;
+      color: #FAF9F5;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+    button svg { width: 20px; height: 20px; }
+    #r {
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: #46433E;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #f {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #D97757;
+      width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="v" width="1920" height="1080"></canvas>
+  </div>
+  <div id="b"><button id="p"></button><span id="tm"></span><div id="r"><i id="f"></i></div><button id="z"></button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('v');
+  const x = cv.getContext('2d');
+
+  // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
+  const W = 960, H = 540;
+  const GROUND_Y = 456;
+  const STAGE_Y_OFF = 2;
+  const STAGE_W = 1140;
+  const TRANS_DUR = 1.85;
+
+  // Shared deterministic per-frame card gravity, Claude position & active pull/draw actions
+  let CURRENT_RENDER_STAGE = 0;
+  let FRAME_IMPACTS = [];
+  let FRAME_ACTIONS = [];
+  let CURRENT_CLAUDE = { sx: 180, sy: GROUND_Y, stage: 0 };
+
+  // Claude / Anthropic Editorial Color Tokens
+  const C = {
+    g: '#2E6F52', // Solid Forest Sage
+    y: '#B87A14', // Solid Warm Ochre
+    r: '#BF433C', // Solid Editorial Crimson
+    b: '#2E5E8A', // Solid Deep Slate Blue
+    o: '#D97757', // Signature Claude Terracotta
+    v: '#654D91', // Solid Editorial Plum
+    p: '#232220', // Solid Deep Warm Charcoal
+    n: '#6A6359', // Solid Warm Stone
+    w: '#2B2926', // Crisp Ink for arrows
+    d: '#1B1A18'  // Deep Espresso Ink
+  };
+
+  // 100% Solid Opaque Editorial Card Themes (zero translucency, crisp paper + bold ink borders)
+  const CARD_THEMES = {
+    [C.g]: { bg: '#FFFEFA', border: '#2E6F52', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.b]: { bg: '#FFFEFA', border: '#2E5E8A', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.y]: { bg: '#FFFDF7', border: '#B87A14', shadow: '#D8D1C2', text: '#1B1A18' },
+    [C.r]: { bg: '#FFFEFA', border: '#BF433C', shadow: '#D5CDC4', text: '#1B1A18' },
+    [C.o]: { bg: '#FFFEFA', border: '#D97757', shadow: '#D8CFC4', text: '#1B1A18' },
+    [C.v]: { bg: '#FFFEFA', border: '#654D91', shadow: '#D3CFC4', text: '#1B1A18' },
+    [C.p]: { bg: '#232220', border: '#141312', shadow: '#C8C1B4', text: '#FAF9F5' },
+    [C.n]: { bg: '#F5F2EB', border: '#6A6359', shadow: '#D3CCC0', text: '#1B1A18' }
+  };
+
+  const FN = '"Be Vietnam Pro",system-ui,sans-serif';
+  const SERIF = '"Lora",Georgia,serif';
+  const MONO = '"JetBrains Mono",Consolas,monospace';
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  // =========================================================================
+  // 1. SOFT EDITORIAL AUDIO ENGINE (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let lastTriggerKey = '';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playSfx(type) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'pipe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === 'shock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2. CARD GRAVITY PHYSICS
+  // =========================================================================
+  function getCardImpact(X, Y, w, h) {
+    let dx = 0, dy = 0, rot = 0;
+    for (let k = 0; k < FRAME_IMPACTS.length; k++) {
+      const imp = FRAME_IMPACTS[k];
+      if (imp.stage !== CURRENT_RENDER_STAGE) continue;
+      const iy = imp.y - STAGE_Y_OFF;
+      const s = imp.strength;
+      if (imp.stance === 'top' || imp.stance === 'sit') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - Y) <= 20) {
+          dy += s * 8.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.045;
+        }
+      } else if (imp.stance === 'hang') {
+        if (imp.x >= X - 16 && imp.x <= X + w + 16 && Math.abs(iy - (Y + h)) <= 20) {
+          dy += s * 7.5;
+          const lever = clamp((imp.x - (X + w / 2)) / (w / 2 || 1), -1, 1);
+          rot += lever * s * 0.04;
+        }
+      } else if (imp.stance === 'wallL') {
+        if (Math.abs(imp.x - X) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx += s * 5.5;
+          dy += s * 2.2;
+          rot += s * 0.03;
+        }
+      } else if (imp.stance === 'wallR') {
+        if (Math.abs(imp.x - (X + w)) <= 22 && iy >= Y - 14 && iy <= Y + h + 14) {
+          dx -= s * 5.5;
+          dy += s * 2.2;
+          rot -= s * 0.03;
+        }
+      }
+    }
+    return { dx, dy, rot };
+  }
+
+  // =========================================================================
+  // 3. CLAUDE EDITORIAL DRAWING PRIMITIVES (SOLID CARDS & POCKET PULL / HAND DRAW)
+  // =========================================================================
+  function T(s, X, Y, z = 20, col = C.d, al = 'center') {
+    const size = Math.round(z * 0.92);
+    x.font = `700 ${size}px ${FN}`;
+    x.textAlign = al;
+    x.textBaseline = 'middle';
+    x.fillStyle = col;
+    const L = String(s).split('\n');
+    L.forEach((l, i) => {
+      const yy = Y + (i - (L.length - 1) / 2) * size * 1.3;
+      x.fillText(l, X, yy);
+    });
+  }
+
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+    if (a <= 0) return;
+    const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: '#2B2926', shadow: '#D3CFC4', text: C.d };
+    const textCol = tc || theme.text;
+    const aa = clamp(a);
+    const imp = getCardImpact(X, Y, w, h);
+
+    // Doraemon 4D-pocket pull: card smoothly emerges from Claude's body to its target slot
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (aa < 0.99) {
+      const easeMove = easeInOutCubic(aa);
+      scale = 0.16 + 0.84 * easeOutCubic(aa);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(aa * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: aa });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    // Solid flat paper drop-shadow
+    x.fillStyle = theme.shadow;
+    x.beginPath();
+    x.roundRect(3.5, 4, w, h, 4);
+    x.fill();
+
+    // 100% Solid opaque clean card surface (no side bar, no top tint)
+    x.fillStyle = theme.bg;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.fill();
+
+    // Crisp solid ink border
+    x.lineWidth = 1.8;
+    x.strokeStyle = theme.border;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 4);
+    x.stroke();
+
+    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center');
+    x.restore();
+  }
+
+  function A(x1, y1, x2, y2, a = 1, col = C.w, dash = 0, hol = 0) {
+    if (a <= 0) return;
+    const rawA = clamp(a);
+    const prog = easeInOutCubic(rawA);
+    x.save();
+    x.strokeStyle = col;
+    x.fillStyle = col;
+    x.lineWidth = 2.4;
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    const X = x1 + (x2 - x1) * prog;
+    const Y = y1 + (y2 - y1) * prog;
+    const g = Math.atan2(y2 - y1, x2 - x1);
+
+    x.setLineDash(dash ? [7, 6] : []);
+    x.beginPath();
+    x.moveTo(x1, y1);
+    x.lineTo(X, Y);
+    x.stroke();
+    x.setLineDash([]);
+
+    const headLen = 12;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.lineTo(X - headLen * Math.cos(g - 0.44), Y - headLen * Math.sin(g - 0.44));
+    x.lineTo(X - headLen * Math.cos(g + 0.44), Y - headLen * Math.sin(g + 0.44));
+    x.closePath();
+    if (hol) {
+      x.fillStyle = '#FAF9F5';
+      x.fill();
+    } else {
+      x.fill();
+    }
+    x.stroke();
+
+    if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+      FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
+    }
+    x.restore();
+  }
+
+  // Keywords for Java, XML, YAML, and Maven CLI snippets
+  const KW = new Set(
+    'class public private static final new return if else void int String mvn name on jobs steps uses with run strategy matrix os cache path project groupId artifactId version scope plugin phase configuration appender root level true false'.split(' ')
+  );
+
+  function K(X, Y, w, L, a = 1, col = C.o, z = 14.5, label = 'Code') {
+    if (a <= 0) return;
+    const aa = clamp(a);
+    const h = L.length * z * 1.48 + 32;
+    const imp = getCardImpact(X, Y, w, h);
+
+    const entU = clamp(aa / 0.36);
+    let curCenterX = X + w / 2 + imp.dx;
+    let curCenterY = Y + h / 2 + imp.dy;
+    let scale = 1;
+    if (entU < 0.99) {
+      const easeMove = easeInOutCubic(entU);
+      scale = 0.18 + 0.82 * easeOutCubic(entU);
+      if (CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
+        const startX = CURRENT_CLAUDE.sx;
+        const startY = CURRENT_CLAUDE.sy - 16 - STAGE_Y_OFF;
+        curCenterX = lerp(startX, X + w / 2, easeMove);
+        curCenterY = lerp(startY, Y + h / 2, easeMove) - Math.sin(entU * Math.PI) * 14;
+        FRAME_ACTIONS.push({ type: 'pull', x: curCenterX, y: curCenterY + STAGE_Y_OFF, u: entU });
+      } else {
+        curCenterY += (1 - easeMove) * 24;
+      }
+    }
+
+    x.save();
+    x.globalAlpha = 1;
+    x.translate(curCenterX, curCenterY);
+    x.rotate(imp.rot);
+    x.scale(scale, scale);
+    x.translate(-w / 2, -h / 2);
+
+    x.fillStyle = '#C8C1B4';
+    x.beginPath();
+    x.roundRect(4, 4.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#232220';
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.fill();
+
+    x.save();
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.clip();
+    x.fillStyle = '#2F2D2A';
+    x.fillRect(0, 0, w, 24);
+    x.fillStyle = '#403D39';
+    x.fillRect(0, 24, w, 1.5);
+    x.restore();
+
+    x.fillStyle = col;
+    x.fillRect(10, 8.5, 7, 7);
+    x.font = `600 10.5px ${MONO}`;
+    x.fillStyle = '#B8B1A6';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(label, 23, 12.5);
+
+    x.strokeStyle = '#141312';
+    x.lineWidth = 1.8;
+    x.beginPath();
+    x.roundRect(0, 0, w, h, 5);
+    x.stroke();
+
+    x.font = `400 ${z}px ${MONO}`;
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    const visCount = Math.ceil(L.length * aa);
+    L.slice(0, visCount).forEach((l, i) => {
+      const yy = 37 + i * z * 1.48;
+      const trim = l.trim();
+      if (trim.startsWith('//') || trim.startsWith('#') || trim.startsWith('<!--')) {
+        x.fillStyle = '#8C867B';
+        x.fillText(l, 14, yy);
+        return;
+      }
+      let cx = 14;
+      l.split(/(<\/?[\w-]+>?|\w+)/).forEach(tk => {
+        if (!tk) return;
+        x.fillStyle = tk.startsWith('<')
+          ? '#E88D6E'
+          : KW.has(tk)
+          ? '#E88D6E'
+          : /^[A-Z]/.test(tk)
+          ? '#7FC8F8'
+          : /^\d/.test(tk)
+          ? '#E9C46A'
+          : '#F2EFE9';
+        x.fillText(tk, cx, yy);
+        cx += x.measureText(tk).width;
+      });
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 4. 13 SCENES COVERING 9. TÍCH HỢP VÀ TRIỂN KHAI (MAVEN, LOGGING, CHECKSTYLE, CI/CD)
+  // =========================================================================
+  const S = [];
+  function sc(t, c, d) {
+    S.push({ idx: S.length, t, c, d });
+  }
+
+  // Scene 0: Dự án trên lớp vs Doanh nghiệp & "It works on my computer"
+  sc('1. Dự án trên lớp vs Doanh nghiệp', [
+    ["Lại là đại ca Claude đây! Mấy con gà quen kiểu tải file .jar bỏ folder lib, debug bằng System.out.println rồi nén zip gửi qua Zalo hả? Ra doanh nghiệp làm kiểu đó nó đuổi việc ngay vòng gửi xe!", 'brag', { x: 160, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Câu cửa miệng bất hủ của sinh viên: 'Ơ em chạy trên máy em vẫn ngon mà thầy!' Nhưng lên máy thầy nổ 99+ lỗi đỏ lòm. Tester nó phũ thẳng mặt: 'Ừ nhưng tao đâu có ship cái laptop của mày cho khách!'", 'mock', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Tại sao lại toang? Khác JDK 8 với 17, khác Windows với Linux, đường dẫn hard-code C:\\Users\\Tuan\\..., quên chép file .jar, hoặc xung đột bản v1.0 với v2.0. Một ổ rác môi trường!", 'disdain', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Doanh nghiệp xịn chơi hệ Tự động hóa (Automation) trọn gói 4 trụ cột: Maven quản lý build, SLF4J/Logback ghi log, Checkstyle soi chất lượng code, và GitHub Actions lo CI/CD!", 'brag', { x: 480, y: 382 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }]
+  ], (a, p, i) => {
+    B(40, 92, 410, 140, C.r, 'Dự án trên lớp (hệ gà mờ)\n• Tải .jar thủ công vào folder lib\n• Bấm nút Run trong IDE\n• System.out.println("Test 123")\n• Gửi code qua USB / Zalo', a(0), 15);
+    B(490, 92, 410, 140, C.g, 'Doanh nghiệp (hệ chuyên nghiệp)\n• Khai báo pom.xml tự động tải\n• Chạy CLI (mvn package) độc lập IDE\n• Logging System (File, Level, DB)\n• CI/CD Pipeline, Docker', a(1), 15);
+    B(40, 248, 860, 48, C.y, '"It works on my computer!"  ←  Khác JDK · Hard-code path · Thiếu .jar · Xung đột version', a(2), 15.5);
+    [
+      ['1. Build Tool', 'Maven / Gradle', C.o],
+      ['2. Logging', 'SLF4J / Logback', C.b],
+      ['3. Code Quality', 'Checkstyle / Sonar', C.v],
+      ['4. CI / CD', 'GitHub Actions', C.p]
+    ].forEach((q, k) => {
+      B(40 + k * 222, 314, 204, 68, q[2], q[0] + '\n' + q[1], a(3), 15.5);
+    });
+  });
+
+  // Scene 1: Apache Maven & POM.xml
+  sc('2. Apache Maven & Cấu trúc POM.xml', [
+    ["Trụ cột đầu tiên: Apache Maven — công cụ quản lý dự án và tự động hóa build số một hệ Java. Nó vận hành dựa trên file đầu não tên là POM (Project Object Model).", 'talk', { x: 210, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Thuộc lòng cây thư mục chuẩn của Maven kẻo đi thi vẽ bậy: pom.xml nằm ở gốc; src/main/java chứa code chính; src/test/java chứa Unit Test; còn target/ là nơi nhả file .class và .jar sau khi build.", 'cold', { x: 220, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Trong file pom.xml có bộ 3 tọa độ GAV định danh duy nhất dự án trên toàn cầu: groupId là tên tổ chức (com.example), artifactId là tên dự án (my-app), và version là phiên bản (1.0-SNAPSHOT).", 'brag', { x: 690, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Khai báo luôn phiên bản Java trong thẻ <properties> như maven.compiler.source = 17. Chốt cứng từ đầu, khỏi thằng nào gáy 'máy tao chạy JDK 8 không build được' nữa!", 'mock', { x: 690, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 92, 380, [
+      'project-root/',
+      '├── pom.xml          // cấu hình chính',
+      '├── src/',
+      '│   ├── main/java/   // source code',
+      '│   ├── main/resources/',
+      '│   └── test/java/   // unit test',
+      '└── target/          // .class, .jar'
+    ], p(1), C.b, 14, 'Structure');
+    K(450, 92, 450, [
+      '<project>',
+      '  <modelVersion>4.0.0</modelVersion>',
+      '  <!-- GAV Coordinates -->',
+      '  <groupId>com.example</groupId>',
+      '  <artifactId>my-app</artifactId>',
+      '  <version>1.0-SNAPSHOT</version>',
+      '  <properties>',
+      '    <maven.compiler.source>17</...>',
+      '  </properties>',
+      '</project>'
+    ], p(2), C.o, 13.5, 'pom.xml');
+    B(40, 316, 380, 68, C.g, 'GAV = Chứng minh thư dự án\nGroupId · ArtifactId · Version', a(2), 16);
+  });
+
+  // Scene 2: Dependencies, Scope & Repositories
+  sc('3. Thư viện, Scope & Repositories', [
+    ["Cần thư viện nào? Khỏi lên Google tải .jar dính virus! Chỉ việc khai báo GAV trong thẻ <dependencies>, Maven tự động đi kiếm và tải về tận răng cho mày.", 'brag', { x: 240, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Maven tìm thư viện theo đúng 3 bước: Đầu tiên lục Local Repo trên máy (~/.m2/repository). Không có thì leo lên Central Repo online (repo.maven.apache.org). Dự án công ty thì có thêm Remote/Private Repo như Nexus hay Artifactory.", 'talk', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Khúc này cực hay ra trắc nghiệm, mở to mắt ra: 4 loại Scope! compile (mặc định) có mặt mọi lúc; test chỉ dùng lúc chạy test, không đóng gói vào .jar cuối; provided cần lúc biên dịch còn lúc chạy server lo; runtime ngược lại, chỉ cần lúc chạy như MySQL Driver.", 'cold', { x: 480, y: 318 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["QUIZ NHANH: Thư viện JUnit để scope là gì? Quá dễ — là TEST! Để compile là mày vác cả đống JUnit nhét vào file .jar giao cho khách đấy con gà!", 'mock', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 92, 410, [
+      '<dependency>',
+      '  <groupId>org.junit.jupiter</groupId>',
+      '  <artifactId>junit-jupiter-api</artifactId>',
+      '  <version>5.9.0</version>',
+      '  <scope>test</scope>',
+      '</dependency>'
+    ], p(0), C.g, 13.5, 'pom.xml');
+    B(490, 92, 410, 128, C.b, 'Thứ tự tìm Repository:\n1. Local (~/.m2/repository)\n2. Central (repo.maven.apache.org)\n3. Remote / Private (Nexus, Artifactory)', a(1), 15);
+    [
+      ['compile', 'Mặc định: build,\ntest, run đều có', C.g],
+      ['test', 'Chỉ test (JUnit)\nKhông vào .jar', C.o],
+      ['provided', 'Compile cần, Run\nserver lo (Tomcat)', C.v],
+      ['runtime', 'Chỉ cần lúc chạy\n(JDBC Driver)', C.b]
+    ].forEach((q, k) => {
+      B(40 + k * 220, 240, 204, 78, q[2], q[0] + '\n' + q[1], a(2), 14.5);
+    });
+    B(40, 336, 864, 48, C.p, 'QUIZ: JUnit để scope gì?  ──▶  B. test (không đóng gói vào file .jar sản phẩm!)', a(3), 16.5);
+  });
+
+  // Scene 3: Maven Build Lifecycle, Commands & Plugins
+  sc('4. Vòng đời Maven, Lệnh & Plugins', [
+    ["Vòng đời build chuẩn của Maven đi theo dây chuyền 6 phase: validate (soi cấu trúc) → compile (dịch code) → test (chạy Unit Test) → package (đóng gói JAR) → install (lưu Local Repo) → deploy (đẩy lên Remote).", 'talk', { x: 480, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Quy tắc vàng sống còn: chạy phase phía sau sẽ TỰ ĐỘNG chạy hết tất cả các phase đứng trước nó! Gõ mvn package là nó tự validate, compile, chạy test rồi mới chịu đóng gói.", 'brag', { x: 180, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Còn bản thân Maven chỉ là cái vỏ khung, mọi việc tay chân đều do Plugin gánh: compiler-plugin dịch Java, surefire-plugin chạy Unit Test, jar-plugin đóng gói, checkstyle-plugin soi chuẩn code.", 'cold', { x: 700, y: 204 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["QUIZ GÀI BẪY: Chạy mvn package mà Unit Test bị đỏ (Fail) thì sao? Nó DỪNG NGAY LẬP TỨC, không có file .jar nào được đẻ ra cả! Muốn build lại sạch tinh từ đầu thì nhớ gõ thêm mvn clean để xóa folder target.", 'shock', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    const phases = [
+      ['validate', C.n], ['compile', C.b], ['test', C.g],
+      ['package', C.v], ['install', C.o], ['deploy', C.r]
+    ];
+    phases.forEach((ph, k) => {
+      B(40 + k * 146, 92, 128, 54, ph[1], ph[0], a(0) * 6 - k, 16);
+      if (k < 5) A(168 + k * 146, 119, 186 + k * 146, 119, a(0) * 6 - k, C.w);
+    });
+    B(40, 162, 860, 32, C.y, '* Chạy phase sau tự động kích hoạt TẤT CẢ các phase trước nó!', a(1), 15);
+    B(40, 208, 410, 122, C.p, 'Các lệnh CLI hay dùng:\n• mvn clean (xóa target/)\n• mvn compile · mvn test\n• mvn package (ra .jar) · mvn install', a(1), 15);
+    B(490, 208, 410, 122, C.b, 'Maven Plugins (lính đánh thuê):\n• compiler-plugin (dịch code)\n• surefire-plugin (chạy test)\n• jar-plugin · checkstyle-plugin', a(2), 15);
+    B(40, 344, 860, 44, C.r, 'QUIZ: mvn package gặp Test Fail → DỪNG NGAY LẬP TỨC! Không tạo file .jar!', a(3), 16.5);
+  });
+
+  // Scene 4: Logging Strategy - SLF4J & Logback
+  sc('5. Logging chuẩn: SLF4J & Logback', [
+    ["Trụ cột thứ hai: Logging! Đừng có dở chứng đem System.out.println lên server production nhé! Nó luôn chạy không tắt được, chỉ in ra console tắt app là mất sạch, lại còn đơn luồng blocking I/O làm chậm cả hệ thống.", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Logging xịn giúp mày 4 việc lớn: Debugging (gỡ lỗi), Auditing (soi xem thằng nào vừa xóa database lúc 2 giờ sáng), Monitoring (canh sức khỏe server) và Forensics (khám nghiệm tử thi sau sự cố).", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Kiến trúc chuẩn bài trong Java: SLF4J chỉ là mặt nạ (Facade / Interface) để code gọi vào; còn Logback hoặc Log4j2 mới là thằng làm thực tế (Implementation) ghi ra file. Đổi thư viện ghi log không cần sửa code!", 'brag', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Thuộc lòng 5 cấp độ tăng dần: TRACE (soi từng li từng tí) → DEBUG (lúc dev) → INFO (vận hành bình thường) → WARN (cảnh báo ổ cứng sắp đầy) → ERROR (nổ Exception toang rồi!).", 'cold', { x: 480, y: 312 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Quy tắc lọc cực đơn giản: đặt mức nào thì chỉ in từ mức đó TRỞ LÊN. Đặt INFO thì TRACE với DEBUG tự động cút hết cho sạch file log!", 'mock', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 410, 120, C.r, 'System.out.println (CẤM DÙNG!)\n• Không tắt được · mất khi tắt app\n• Blocking I/O làm chậm app\n• Không Timestamp / Class / Thread', a(0), 15);
+    B(490, 92, 410, 54, C.b, 'Application Code (SLF4J API — Facade)', a(2), 15.5);
+    B(490, 168, 410, 44, C.g, 'Logback / Log4j2 (Implementation)', a(2), 15.5);
+    A(695, 146, 695, 168, a(2), C.w);
+    [
+      ['TRACE', C.n], ['DEBUG', C.b], ['INFO', C.g], ['WARN', C.y], ['ERROR', C.r]
+    ].forEach((lv, k) => {
+      B(40 + k * 176, 240, 156, 56, lv[1], lv[0], a(3) * 5 - k, 17);
+      if (k < 4) A(196 + k * 176, 268, 216 + k * 176, 268, a(3) * 5 - k, C.w);
+    });
+    B(40, 326, 864, 54, C.p, 'Mục đích: Debugging · Auditing · Monitoring · Forensics   |   Quy tắc: Level = X → ẩn hết mức < X', a(4), 15);
+  });
+
+  // Scene 5: Parameterized Logging & Logback Config
+  sc('6. Parameterized Logging & Logback XML', [
+    ["Khúc này chuyên gài bẫy hiệu năng nè! Mày viết logger.debug('Giá trị: ' + obj.toString()) bằng dấu cộng chuỗi — nhìn thì vô hại nhưng cực kỳ ngu!", 'disdain', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Vì dù mày đã tắt DEBUG ở mức INFO, Java nó vẫn hì hục nối chuỗi và gọi toString() xong rồi mới vứt sọt rác, tốn CPU vô ích! Cách chuẩn phải dùng dấu ngoặc nhọn {} — chỉ khi nào DEBUG bật thật nó mới nối!", 'brag', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Cấu hình file logback.xml: tạo Appender (như FileAppender ghi ra app.log), định dạng Encoder có giờ, thread, level, tên class, rồi chốt mức lọc trong thẻ <root level='info'>.", 'talk', { x: 695, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["QUIZ KIỂM TRA NÃO: Nếu cấu hình <root level='WARN'>, gọi cả 5 dòng trace, debug, info, warn, error thì dòng nào hiện? Chỉ có đúng WARN và ERROR thôi! Ba đứa dưới bị chặn sạch!", 'mock', { x: 695, y: 386 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }]
+  ], (a, p, i) => {
+    K(40, 92, 415, [
+      '// SAI: tốn CPU cộng chuỗi dù tắt!',
+      'logger.debug("Val: " + obj.toString());',
+      '',
+      '// ĐÚNG: Parameterized {}',
+      'logger.debug("Val: {} user: {}",',
+      '             obj, user.getName());'
+    ], p(1), C.g, 13.5, 'Java');
+    K(485, 92, 415, [
+      '<configuration>',
+      '  <appender name="FILE" class="...FileAppender">',
+      '    <file>app.log</file>',
+      '    <encoder><pattern>%d %-5level %msg%n</...>',
+      '  </appender>',
+      '  <root level="info">',
+      '    <appender-ref ref="FILE" />',
+      '  </root>',
+      '</configuration>'
+    ], p(2), C.o, 12.5, 'logback.xml');
+    B(40, 294, 415, 92, C.y, 'QUIZ: <root level="WARN">\ntrace · debug · info  ──▶  BỊ ẨN!\nwarn · error  ──▶  HIỂN THỊ!', a(3), 16);
+  });
+
+  // Scene 6: Static Code Analysis & Checkstyle
+  sc('7. Phân tích tĩnh & Checkstyle', [
+    ["Trụ cột thứ ba: Phân tích tĩnh (Static Code Analysis) — máy tự động soi sạch lỗi code mà KHÔNG CẦN CHẠY CHƯƠNG TRÌNH! Tóm sống lỗi tiềm ẩn như NullPointer, rò rỉ tài nguyên, code trùng lặp và chuẩn format.", 'brag', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Nổi nhất trong bài là Checkstyle: cảnh sát giao thông chuyên phạt lỗi Format và Coding Standard! Tên hàm sai CamelCase, thiếu Javadoc, dòng dài quá 120 ký tự hay import thừa là ăn biên bản ngay.", 'mock', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Có hai bộ luật hay dùng: Sun Checks (chuẩn gốc Java) và Google Checks (chuẩn của Google, dân tình xài nhiều hơn).", 'talk', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Gắn maven-checkstyle-plugin vào pom.xml ở phase validate với failOnViolation = true. Code xấu, đặt tên kiểu 'TinhTong' là chặn đứng không cho build luôn, hết đường làm ẩu!", 'cold', { x: 895, y: 270 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }]
+  ], (a, p, i) => {
+    B(40, 92, 415, 112, C.b, 'Phân tích tĩnh (KHÔNG cần chạy app)\n• Potential Bugs (Null, Resource Leak)\n• Coding Standards (Checkstyle)\n• Complexity & Duplication', a(0), 15);
+    B(485, 92, 415, 112, C.o, 'Checkstyle bắt lỗi gì?\n• Sai CamelCase · Thiếu Javadoc\n• Dòng quá dài (>100/120 ký tự)\n• Unused imports · Sun / Google Checks', a(1), 15);
+    K(40, 224, 460, [
+      '<plugin>',
+      '  <artifactId>maven-checkstyle-plugin</artifactId>',
+      '  <configuration>',
+      '    <configLocation>google_checks.xml</...>',
+      '    <failOnViolation>true</failOnViolation>',
+      '  </configuration>',
+      '  <executions><execution><phase>validate</phase>',
+      '</plugin>'
+    ], p(3), C.v, 12.5, 'pom.xml');
+    B(525, 224, 375, 152, C.r, 'Đọc log mvn checkstyle:check\n\n[ERROR] Method name "TinhTong"\nmust match CamelCase [MethodName]\n\n[ERROR] Line > 100 chars [LineLength]\n→ Sửa hết mới Build Success!', a(3), 14.5);
+  });
+
+  // Scene 7: Cyclomatic Complexity & Other Tools
+  sc('8. Cyclomatic Complexity & Bộ công cụ chất lượng', [
+    ["Khái niệm nghe sang mồm cực hay ra thi: Cyclomatic Complexity (Độ phức tạp vòng) — đo số đường đi độc lập trong hàm, tức là đếm xem mày nhét bao nhiêu cái if, else, for, switch lồng nhau.", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Hàm nào viết như mê cung khiến độ phức tạp vòng vượt quá 10 là Checkstyle hú còi báo động ngay! Cách chữa? Lôi bài 8.2 Refactoring ra tách hàm nhỏ lại, đừng cố nhồi vào một đống!", 'disdain', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Ngoài Checkstyle chỉ soi hình thức, giới chuyên nghiệp còn có 3 đại ca khác: SpotBugs chuyên tìm lỗi logic chí mạng như so sánh String bằng '==' hay quên đóng File Stream.", 'cold', { x: 180, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["PMD chuyên dọn code chết, code thừa; còn trùm cuối SonarQube gom tất cả chỉ số lại hiện lên một cái Dashboard tổng quản lý chất lượng cả dự án. Đi phỏng vấn nổ mấy tên này là HR mắt sáng rực!", 'brag', { x: 750, y: 374 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }]
+  ], (a, p, i) => {
+    B(40, 92, 420, 124, C.y, 'Cyclomatic Complexity (Độ phức tạp vòng)\nĐếm số đường đi độc lập (if, else, for, switch)\n\nComplexity > 10 → Khó test, khó bảo trì!', a(0), 15.5);
+    B(490, 92, 410, 124, C.g, 'Giải pháp khi Complexity cao:\nTách hàm nhỏ hơn (Extract Method /\nRefactoring) → dễ đọc, dễ Unit Test!', a(1), 15.5);
+    A(460, 154, 490, 154, a(1), C.g);
+    [
+      ['SpotBugs', 'Tìm lỗi logic:\nString ==, quên\nđóng File Stream', C.r],
+      ['PMD', 'Tìm code thừa,\ncode chết,\ntối ưu code', C.b],
+      ['SonarQube', 'Nền tảng tổng hợp\nDashboard quản lý\nchất lượng dự án', C.p]
+    ].forEach((q, k) => {
+      B(40 + k * 296, 246, 276, 128, q[2], q[0] + '\n\n' + q[1], a(2 + (k > 0 ? 1 : 0)), 15.5);
+    });
+  });
+
+  // Scene 8: CI/CD & GitHub Actions Architecture
+  sc('9. CI/CD & Kiến trúc GitHub Actions', [
+    ["Trụ cột cuối cùng đỉnh cao DevOps: CI/CD! CI (Continuous Integration — Tích hợp liên tục) là mỗi lần mày push code lên repo chung, máy tự động build và chạy test để phát hiện lỗi sớm (Fail Fast).", 'brag', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Còn CD (Continuous Delivery — Triển khai liên tục) là test xanh xong thì tự động đóng gói rồi đẩy thẳng lên môi trường Staging hay Production. Phát hành nhanh gọn, không cần ngồi bấm tay lúc nửa đêm!", 'talk', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Trên GitHub có sẵn GitHub Actions miễn phí cho sinh viên dùng. Nhớ đúng 5 mảnh ghép kiến trúc của nó kẻo đi thi nhầm lẫn loạn xạ:", 'cold', { x: 160, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Workflow là quy trình viết bằng file YAML; Event là cò kích hoạt (Push, Pull Request, Schedule); Job là nhóm bước chạy trên cùng một máy ảo Runner (Ubuntu/Windows); còn Step là từng lệnh lẻ như Checkout, cài Java, chạy Maven!", 'brag', { x: 480, y: 368 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }]
+  ], (a, p, i) => {
+    B(40, 92, 410, 108, C.g, 'CI — Continuous Integration\nPush code → Tự Build & Test\nMục tiêu: Phát hiện lỗi sớm (Fail Fast)', a(0), 15.5);
+    B(490, 92, 410, 108, C.o, 'CD — Continuous Delivery\nTự đóng gói & triển khai Staging / Prod\nMục tiêu: Phát hành nhanh chóng', a(1), 15.5);
+    A(450, 146, 490, 146, a(1), C.w);
+    [
+      ['Event', 'Push / PR /\nSchedule', C.y],
+      ['Workflow', 'File .yml\ntổng quy trình', C.p],
+      ['Runner', 'Máy ảo chạy\nUbuntu / Win', C.v],
+      ['Job', 'Tập các bước\ntrên 1 Runner', C.b],
+      ['Step', 'Checkout, JDK,\nmvn package', C.g]
+    ].forEach((q, k) => {
+      B(40 + k * 176, 240, 158, 128, q[2], q[0] + '\n\n' + q[1], a(3) * 5 - k, 15);
+      if (k < 4) A(198 + k * 176, 304, 216 + k * 176, 304, a(3) * 5 - k, C.w);
+    });
+  });
+
+  // Scene 9: GitHub Actions YAML, Caching & Badge
+  sc('10. File YAML, Caching & Workflow Badge', [
+    ["Nhìn file YAML đặt trong thư mục .github/workflows/ đây này! Dòng on: [push, pull_request] bảo GitHub cứ thấy ai đẩy code hay tạo PR là kích hoạt liền.", 'talk', { x: 250, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Trong job build: runs-on chọn ubuntu-latest, bước 1 dùng actions/checkout@v3 kéo code về, bước 2 dùng actions/setup-java@v3 cài JDK 17, bước 3 phang run: mvn package để test và đóng gói!", 'brag', { x: 520, y: 240 + STAGE_Y_OFF, st: 'wallR', mv: 'grapple' }],
+    ["Mẹo ăn điểm tối ưu: Maven mỗi lần chạy CI lại tải cả đống thư viện từ mạng cực lâu! Thêm đúng MỘT DÒNG cache: 'maven' trong setup-java là GitHub tự cache thư mục ~/.m2, build nhanh gấp mấy lần!", 'mock', { x: 720, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["Build xanh rồi thì gắn ngay cái Workflow Badge 'passing' màu xanh mướt lên đầu file README.md để khoe thiên hạ — nhìn uy tín hơn hẳn mấy cái repo không có test!", 'brag', { x: 720, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 90, 480, [
+      'name: Java CI',
+      'on: [push, pull_request]',
+      'jobs:',
+      '  build:',
+      '    runs-on: ubuntu-latest',
+      '    steps:',
+      '      - uses: actions/checkout@v3',
+      '      - uses: actions/setup-java@v3',
+      '        with:',
+      '          java-version: "17"',
+      '          distribution: "temurin"',
+      '          cache: "maven"   # tăng tốc!',
+      '      - run: mvn package'
+    ], p(1), C.o, 13, '.github/workflows/ci.yml');
+    B(550, 90, 350, 128, C.g, 'Caching Dependencies\nThêm:  cache: "maven"\n→ Lưu thư mục ~/.m2 lại\n→ Lần sau build cực nhanh!', a(2), 15.5);
+    B(550, 240, 350, 130, C.p, 'Workflow Badge (README.md)\n\n[ Java CI | passing ✓ ]\nTạo uy tín cho dự án!', a(3), 16);
+  });
+
+  // Scene 10: Matrix Build, Artifacts & Branch Protection
+  sc('11. Matrix, Artifacts & Branch Protection', [
+    ["Muốn chắc kèo code chạy mượt trên cả Linux, Windows lẫn macOS? Dùng Matrix Build! Khai báo strategy.matrix.os gồm 3 hệ điều hành, GitHub tự đẻ ra 3 Job chạy song song luôn. Đỉnh chưa!", 'brag', { x: 240, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Chú ý cái bẫy này: build xong là máy ảo Runner bị xóa sổ, file .jar cũng bay màu theo! Muốn giữ lại file .jar hay báo cáo test để tải về thì phải dùng bước actions/upload-artifact@v3.", 'cold', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chốt chặn sống còn nhất của DevOps: Branch Protection! Cài trên GitHub Settings để cấm tiệt mấy đứa gà push thẳng vào nhánh main — bắt buộc qua Pull Request và CI phải XANH mới cho Merge!", 'brag', { x: 240, y: 318 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["QUIZ ĐẠO ĐỨC NGHỀ NGHIỆP: Pull Request bị CI báo ĐỎ thì làm gì? Đứa nào chọn 'Merge đại' hay 'Xóa bài test bị lỗi' thì tự vả vào mặt đi! Phải xem Logs trên GitHub Actions, sửa ở local rồi push lại!", 'shock', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    K(40, 92, 415, [
+      '# Multi-OS Testing (Matrix Build)',
+      'runs-on: ${{ matrix.os }}',
+      'strategy:',
+      '  matrix:',
+      '    os: [ubuntu-latest,',
+      '         windows-latest, macos-latest]'
+    ], p(0), C.b, 13, 'Matrix YAML');
+    K(485, 92, 415, [
+      '# Giữ file .jar trước khi Runner hủy',
+      '- name: Upload JAR',
+      '  uses: actions/upload-artifact@v3',
+      '  with:',
+      '    name: my-app-jar',
+      '    path: target/*.jar'
+    ], p(1), C.o, 13, 'Artifacts YAML');
+    B(40, 248, 415, 70, C.p, 'Branch Protection (Chốt chặn main)\nCấm push thẳng · Bắt buộc PR + CI Pass!', a(2), 15.5);
+    B(485, 248, 415, 134, C.r, 'QUIZ: CI báo đỏ trên PR thì sao?\n✗ Merge đại · ✗ Xóa bài test lỗi\n✓ Xem Logs trên GitHub Actions,\nsửa lỗi ở máy local rồi Push lại!', a(3), 15);
+  });
+
+  // Scene 11: End-to-End Pipeline & JaCoCo Coverage
+  sc('12. Quy trình thực chiến & JaCoCo', [
+    ["Gom hết 4 trụ cột lại thành một dây chuyền thực chiến mượt như nhung từ con số 0: Bước 1 khởi tạo dự án chuẩn bằng mvn archetype:generate.", 'talk', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Bước 2 khai báo logback-classic (kèm SLF4J) và JUnit 5 (nhớ scope test!) trong pom.xml. Bước 3 code Java ghi log chuẩn bằng LoggerFactory.getLogger rồi viết Unit Test cho tử tế.", 'talk', { x: 250, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Bước 4 gắn Checkstyle Google Checks vào pom.xml, chạy mvn clean install ở máy mình, sửa sạch lỗi thiếu Javadoc với quá độ dài dòng cho tới khi Build Success.", 'cold', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Bước 5 đẩy lên GitHub kèm file .github/workflows/maven.yml. Muốn gáy level pro nữa thì gắn thêm plugin JaCoCo đo độ bao phủ test (Test Coverage), ép build fail luôn nếu coverage dưới 80%!", 'brag', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    [
+      ['1. Init Maven', 'mvn archetype\nquickstart', C.b],
+      ['2. POM.xml', 'Logback + JUnit\n(scope: test)', C.g],
+      ['3. Code & Test', 'SLF4J {} +\nUnit Tests', C.o],
+      ['4. Checkstyle', 'mvn clean install\nsửa sạch lỗi', C.v],
+      ['5. GitHub CI', 'Push + Actions\nBadge + JaCoCo', C.p]
+    ].forEach((q, k) => {
+      B(40 + k * 176, 92, 158, 108, q[2], q[0] + '\n\n' + q[1], a(Math.min(3, Math.floor(k / 1.5))) * 3, 14.5);
+      if (k < 4) A(198 + k * 176, 146, 216 + k * 176, 146, a(1), C.w);
+    });
+    K(40, 224, 460, [
+      'private static final Logger log =',
+      '    LoggerFactory.getLogger(App.class);',
+      'log.info("Result is: {}", add(5, 10));'
+    ], p(1), C.g, 14, 'App.java');
+    B(525, 224, 375, 146, C.y, 'Nâng cao (Level Pro):\n• Gắn Badge Passing lên README.md\n• Tích hợp plugin JaCoCo đo Coverage\n→ Fail build nếu Test Coverage < 80%!', a(3), 15);
+  });
+
+  // Scene 12: Summary
+  sc('Tổng kết: Tích hợp & Triển khai', [
+    ["Chốt hạ cả bài 9 trong bốn dòng cho cái đầu cá vàng của mày dễ nhét! 1. Maven: quản lý thư viện bằng GAV, 4 scope (nhớ JUnit = test), 3 repo và dây chuyền 6 phase build.", 'brag', { x: 250, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["2. Logging: bỏ System.out, dùng SLF4J làm mặt nạ + Logback ghi file, nhớ 5 cấp độ (TRACE tới ERROR) và ngoặc nhọn {} cho đỡ tốn CPU.", 'talk', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["3. Phân tích tĩnh: Checkstyle soi format, Cyclomatic Complexity > 10 thì tách hàm, thêm SpotBugs, PMD, SonarQube cho đủ bộ. 4. GitHub Actions: YAML, cache maven, Matrix, Artifacts và Branch Protection!", 'talk', { x: 480, y: 312 + STAGE_Y_OFF, st: 'hang', mv: 'flip' }],
+    ["Ôn kỹ 3 tập video của đại ca Claude xong thì bước vào phòng thi gáy cho tung nóc giảng đường đi con gà! Có bug hay fail CI thì cứ mở log lên mà sửa, đừng xóa test nhé!", 'brag', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 92, 420, 104, C.o, '1. Apache Maven\nPOM (GAV) · 4 Scope · 3 Repo\nvalidate → compile → test → package → install → deploy', a(0), 14.5);
+    B(490, 92, 420, 104, C.b, '2. SLF4J & Logback\nFacade + Impl · Parameterized {}\nTRACE < DEBUG < INFO < WARN < ERROR', a(1), 14.5);
+    B(40, 214, 420, 104, C.v, '3. Static Analysis & Checkstyle\nKhông cần chạy app · Google Checks\nCyclomatic Complexity > 10 · SpotBugs · Sonar', a(2), 14.5);
+    B(490, 214, 420, 104, C.g, '4. CI/CD — GitHub Actions\nYAML · cache: maven · Matrix OS\nUpload Artifacts · Branch Protection · JaCoCo', a(2), 14.5);
+    B(150, 336, 650, 48, C.p, 'Tự động hóa trọn gói — Vĩnh biệt "It works on my computer"!', a(3), 17.5);
+  });
+
+  // Compute absolute timeline & cue target coordinates in World Space
+  let tot = 0;
+  S.forEach((s, si) => {
+    s.s = tot;
+    s.cs = [];
+    s.c.forEach((l, ci) => {
+      const d = Math.max(2.6, l[0].length * 0.07 + 0.55);
+      const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
+      s.cs.push({
+        s: tot,
+        d,
+        mood: l[1] || 'talk',
+        localX: spec.x,
+        worldX: si * STAGE_W + spec.x,
+        targetY: spec.y,
+        stance: spec.st || 'ground',
+        move: spec.mv || 'naruto'
+      });
+      tot += d;
+    });
+    s.e = tot;
+  });
+
+  // =========================================================================
+  // 5. DETERMINISTIC CHOREOGRAPHY, PARKOUR & CARD GRAVITY ENGINE
+  // =========================================================================
+  function getChoreography(t) {
+    let si = 0;
+    for (let k = 0; k < S.length; k++) {
+      if (t >= S[k].s) si = k;
+    }
+    const sn = S[si];
+    let ci = 0;
+    for (let k = 0; k < sn.cs.length; k++) {
+      if (t >= sn.cs[k].s) ci = k;
+    }
+    const cc = sn.cs[ci];
+    const lt = Math.max(0, t - cc.s);
+
+    let prev = null;
+    if (ci > 0) {
+      const pc = sn.cs[ci - 1];
+      prev = { stage: si, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else if (si > 0) {
+      const ps = S[si - 1];
+      const pc = ps.cs[ps.cs.length - 1];
+      prev = { stage: si - 1, worldX: pc.worldX, localX: pc.localX, targetY: pc.targetY, stance: pc.stance };
+    } else {
+      prev = { stage: 0, worldX: -50, localX: -50, targetY: GROUND_Y, stance: 'ground' };
+    }
+
+    const baseCamX = si * STAGE_W;
+    let camX = baseCamX;
+    let bugX = cc.worldX;
+    let bugY = cc.targetY;
+    let facing = cc.localX > W * 0.56 ? -1 : 1;
+    let pose = cc.mood;
+    let stance = cc.stance;
+    let squashX = 1, squashY = 1;
+    let spinRot = 0;
+    let landingU = -1;
+    let isMoving = false;
+    let grappleLine = null;
+    let doubleJumpRing = null;
+    let shakeY = 0;
+    let sfxEvent = '';
+    const impacts = [];
+
+    const isCrossStage = si > 0 && ci === 0;
+    const dxTotal = cc.worldX - prev.worldX;
+    const dyTotal = cc.targetY - prev.targetY;
+    const dist = Math.hypot(dxTotal, dyTotal);
+
+    const springSettle = dt => {
+      const osc = Math.exp(-dt * 7.2) * Math.cos(dt * 17) * 0.72;
+      return Math.max(0, 0.3 + osc);
+    };
+
+    const lockToCard = (st, strength) => {
+      if (st === 'hang') bugY += strength * 7.5;
+      else if (st === 'top' || st === 'sit') bugY += strength * 8.5;
+      else if (st === 'wallL') { bugX += strength * 5.5; bugY += strength * 2.2; }
+      else if (st === 'wallR') { bugX -= strength * 5.5; bugY += strength * 2.2; }
+    };
+
+    if (isCrossStage && lt < TRANS_DUR) {
+      isMoving = true;
+      const u = clamp(lt / TRANS_DUR);
+      camX = lerp((si - 1) * STAGE_W, baseCamX, easeInOutCubic(u));
+      facing = 1;
+
+      const divX = (si - 1) * STAGE_W + 1015;
+      if (u < 0.38) {
+        const su = u / 0.38;
+        bugX = lerp(prev.worldX, divX - 75, easeInOutCubic(su));
+        const arc = Math.sin(su * Math.PI) * (prev.targetY < GROUND_Y - 10 ? 32 : 8);
+        bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - arc;
+        pose = Math.abs(bugY - GROUND_Y) < 8 ? 'walk' : 'jump';
+        stance = Math.abs(bugY - GROUND_Y) < 8 ? 'ground' : 'air';
+        if (prev.stance !== 'ground' && lt < 0.45) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+      } else if (u < 0.80) {
+        const ju = (u - 0.38) / 0.42;
+        bugX = lerp(divX - 75, cc.worldX, easeInOutCubic(ju));
+        const peakY = Math.min(GROUND_Y - 120, cc.targetY - 60);
+        const linearY = lerp(GROUND_Y, cc.targetY, ju);
+        bugY = linearY - Math.sin(ju * Math.PI) * Math.max(46, linearY - peakY);
+        pose = 'jump';
+        stance = 'air';
+        squashX = 0.92;
+        squashY = 1.09;
+        sfxEvent = `pipe_${si}`;
+      } else {
+        const lu = (u - 0.80) / 0.20;
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        landingU = lu;
+        const sq = Math.sin(lu * Math.PI);
+        squashX = 1 + 0.14 * sq;
+        squashY = 1 - 0.12 * sq;
+        sfxEvent = `land_${si}_${ci}`;
+        if (cc.stance !== 'ground') {
+          const stStr = springSettle(lu * 0.32);
+          impacts.push({ stage: si, x: cc.localX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    } else {
+      const needMove = !isCrossStage && dist > 8;
+      const moveType = cc.move || 'naruto';
+      const moveDur = needMove
+        ? clamp(0.9 + dist / 460, 0.95, 1.55)
+        : 0;
+
+      if (needMove && lt < moveDur) {
+        isMoving = true;
+        const u = clamp(lt / moveDur);
+        facing = dxTotal >= 0 ? 1 : -1;
+
+        if (prev.stance !== 'ground' && lt < 0.4) {
+          impacts.push({
+            stage: prev.stage,
+            x: prev.localX,
+            y: prev.targetY,
+            stance: prev.stance,
+            strength: Math.exp(-lt * 8.5) * Math.cos(lt * 18) * 0.45
+          });
+        }
+
+        if (moveType === 'naruto' && Math.abs(dyTotal) < 16) {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          bugY = lerp(prev.targetY, cc.targetY, u);
+          pose = 'naruto';
+          stance = cc.stance;
+        } else if (moveType === 'slide' && cc.stance === 'ground') {
+          if (u < 0.42) {
+            const su = u / 0.42;
+            bugX = lerp(prev.worldX, lerp(prev.worldX, cc.worldX, 0.45), easeInOutCubic(su));
+            bugY = lerp(prev.targetY, GROUND_Y, easeOutCubic(su)) - Math.sin(su * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+          } else {
+            const su = (u - 0.42) / 0.58;
+            bugX = lerp(lerp(prev.worldX, cc.worldX, 0.45), cc.worldX, easeOutCubic(su));
+            bugY = GROUND_Y;
+            pose = 'slide';
+            stance = 'ground';
+            squashX = 1.14;
+            squashY = 0.84;
+          }
+        } else if (moveType === 'grapple') {
+          if (u < 0.24) {
+            const gu = u / 0.24;
+            bugX = prev.worldX;
+            bugY = prev.targetY;
+            pose = 'grapple';
+            stance = prev.stance;
+            grappleLine = {
+              x1: prev.worldX + facing * 12,
+              y1: prev.targetY - 18,
+              x2: lerp(prev.worldX + facing * 12, cc.worldX, easeOutCubic(gu)),
+              y2: lerp(prev.targetY - 18, cc.targetY - 8, easeOutCubic(gu))
+            };
+          } else {
+            const gu = (u - 0.24) / 0.76;
+            bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(gu));
+            bugY = lerp(prev.targetY, cc.targetY, easeInOutCubic(gu)) + Math.sin(gu * Math.PI) * 18;
+            pose = 'grapple';
+            stance = 'air';
+            if (gu < 0.92) {
+              grappleLine = {
+                x1: bugX + facing * 10,
+                y1: bugY - 18,
+                x2: cc.worldX,
+                y2: cc.targetY - 8
+              };
+            }
+          }
+        } else if (moveType === 'doublejump') {
+          const midX = lerp(prev.worldX, cc.worldX, 0.48);
+          const midY = Math.min(prev.targetY, cc.targetY) - 24;
+          if (u < 0.48) {
+            const ju = u / 0.48;
+            bugX = lerp(prev.worldX, midX, easeInOutCubic(ju));
+            bugY = lerp(prev.targetY, midY, ju) - Math.sin(ju * Math.PI) * 32;
+            pose = 'jump';
+            stance = 'air';
+            sfxEvent = `jump_${si}_${ci}_1`;
+          } else {
+            const ju = (u - 0.48) / 0.52;
+            bugX = lerp(midX, cc.worldX, easeInOutCubic(ju));
+            bugY = lerp(midY, cc.targetY, ju) - Math.sin(ju * Math.PI) * 44;
+            pose = 'jump';
+            stance = 'air';
+            if (ju < 0.45) {
+              doubleJumpRing = { x: midX, y: midY + 4, u: ju / 0.45 };
+            }
+            sfxEvent = `jump_${si}_${ci}_2`;
+          }
+        } else if (moveType === 'flip') {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(54 + dist * 0.08, 54, 96);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          spinRot = facing * easeInOutCubic(u) * Math.PI * 2;
+          sfxEvent = `jump_${si}_${ci}`;
+        } else {
+          bugX = lerp(prev.worldX, cc.worldX, easeInOutCubic(u));
+          const peakH = clamp(44 + dist * 0.08, 44, 86);
+          bugY = lerp(prev.targetY, cc.targetY, u) - Math.sin(u * Math.PI) * peakH;
+          pose = 'jump';
+          stance = 'air';
+          sfxEvent = `jump_${si}_${ci}`;
+        }
+      } else {
+        const postT = Math.max(0, lt - moveDur);
+        bugX = cc.worldX;
+        bugY = cc.targetY;
+        stance = cc.stance;
+        pose = cc.mood;
+        isMoving = false;
+
+        if (moveDur > 0 && !isCrossStage && postT < 0.28) {
+          landingU = postT / 0.28;
+          const sq = Math.sin(landingU * Math.PI);
+          squashX = 1 + 0.15 * sq;
+          squashY = 1 - 0.13 * sq;
+          sfxEvent = `land_${si}_${ci}`;
+        }
+
+        if (stance === 'wallL') {
+          facing = -1;
+        } else if (stance === 'wallR') {
+          facing = 1;
+        } else {
+          facing = cc.localX > W * 0.56 ? -1 : 1;
+          if (stance === 'ground' && cc.d > 4.6 && postT > 0.7 && postT < 2.6) {
+            const walkU = easeInOutCubic((postT - 0.7) / 1.9);
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34 * walkU, si * STAGE_W + 46, si * STAGE_W + W - 46);
+            facing = strollDir;
+            pose = 'walk';
+          } else if (stance === 'ground' && cc.d > 4.6 && postT >= 2.6) {
+            const strollDir = cc.localX > W * 0.5 ? -1 : 1;
+            bugX = clamp(cc.worldX + strollDir * 34, si * STAGE_W + 46, si * STAGE_W + W - 46);
+          }
+        }
+
+        if (cc.mood === 'shock' && postT < 0.3) {
+          shakeY = Math.sin(postT * 55) * 3.5 * (1 - postT / 0.3);
+          if (postT > 0.04) sfxEvent = `shock_${si}_${ci}`;
+        }
+
+        if (cc.stance !== 'ground') {
+          const stStr = moveDur > 0 ? springSettle(postT) : 0.32;
+          const liveLocalX = bugX - si * STAGE_W;
+          impacts.push({ stage: si, x: liveLocalX, y: cc.targetY, stance: cc.stance, strength: stStr });
+          lockToCard(cc.stance, stStr);
+        }
+      }
+    }
+
+    return {
+      si,
+      sn,
+      ci,
+      cc,
+      camX,
+      bugX,
+      bugY,
+      facing,
+      pose,
+      stance,
+      squashX,
+      squashY,
+      spinRot,
+      landingU,
+      isMoving,
+      grappleLine,
+      doubleJumpRing,
+      shakeY,
+      sfxEvent,
+      impacts
+    };
+  }
+
+  // =========================================================================
+  // 6. CLAUDE EDITORIAL PRESENTATION CANVAS & SLIDE DIVIDERS
+  // =========================================================================
+  function drawChapterDivider(dx) {
+    if (dx < -90 || dx > W + 90) return;
+    x.save();
+    x.strokeStyle = 'rgba(217, 119, 87, 0.25)';
+    x.lineWidth = 1.5;
+    x.setLineDash([5, 6]);
+    x.beginPath();
+    x.moveTo(dx, 64);
+    x.lineTo(dx, GROUND_Y - 56);
+    x.stroke();
+    x.setLineDash([]);
+
+    const pw = 38, ph = 52;
+    const py = GROUND_Y - ph;
+    x.fillStyle = '#F4EDE4';
+    x.strokeStyle = '#DFD5C7';
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.roundRect(dx - pw / 2, py, pw, ph, [4, 4, 0, 0]);
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
+
+  function drawWorldBG(camX, si) {
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FAF9F5');
+    g.addColorStop(0.72, '#F6F3EC');
+    g.addColorStop(1, '#EFECE4');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    const aura = x.createRadialGradient(W * 0.84, 90, 10, W * 0.84, 90, 340);
+    aura.addColorStop(0, 'rgba(217, 119, 87, 0.08)');
+    aura.addColorStop(1, 'rgba(217, 119, 87, 0)');
+    x.fillStyle = aura;
+    x.fillRect(0, 0, W, GROUND_Y);
+
+    const step = 32;
+    const dotOffX = ((camX * 0.4) % step + step) % step;
+    x.fillStyle = 'rgba(130, 122, 110, 0.14)';
+    for (let gx = -dotOffX; gx < W + step; gx += step) {
+      for (let gy = 68; gy < GROUND_Y - 12; gy += step) {
+        x.beginPath();
+        x.arc(gx, gy, 1.15, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    for (let k = Math.max(0, si - 1); k <= Math.min(S.length - 1, si + 1); k++) {
+      if (k < S.length - 1) {
+        const divX = k * STAGE_W + 1015 - camX;
+        drawChapterDivider(divX);
+      }
+    }
+
+    const endX = (S.length - 1) * STAGE_W + 900 - camX;
+    if (endX > -60 && endX < W + 60) {
+      x.save();
+      x.strokeStyle = '#DFD6C9';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(endX, 170);
+      x.lineTo(endX, GROUND_Y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(endX - 6, 158, 12, 12);
+      x.restore();
+    }
+
+    x.fillStyle = '#D9D2C5';
+    x.fillRect(0, GROUND_Y, W, 1.8);
+
+    const tickOff = ((camX % 60) + 60) % 60;
+    x.fillStyle = 'rgba(130, 122, 110, 0.32)';
+    for (let tx = -tickOff; tx < W + 60; tx += 60) {
+      x.fillRect(tx, GROUND_Y + 2, 1.5, 6);
+    }
+  }
+
+  // =========================================================================
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — MULTI-STANCE, EXPRESSIONS & ACTIONS
+  // =========================================================================
+  function drawBug(ch, t) {
+    const sx = ch.bugX - ch.camX;
+    const sy = ch.bugY;
+    const pose = ch.pose;
+    const stance = ch.stance;
+    const u = 3.9;
+
+    const activePull = FRAME_ACTIONS.find(a => a.type === 'pull') || null;
+    const activeDraw = !activePull ? (FRAME_ACTIONS.find(a => a.type === 'draw') || null) : null;
+    const dir = activePull
+      ? (activePull.x >= sx ? 1 : -1)
+      : activeDraw
+      ? (activeDraw.x >= sx ? 1 : -1)
+      : ch.facing;
+
+    if (ch.grappleLine) {
+      const gx1 = ch.grappleLine.x1 - ch.camX;
+      const gy1 = ch.grappleLine.y1;
+      const gx2 = ch.grappleLine.x2 - ch.camX;
+      const gy2 = ch.grappleLine.y2;
+      x.save();
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(gx1, gy1);
+      x.lineTo(gx2, gy2);
+      x.stroke();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2.2;
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(gx2 - 4, gy2 - 4, 8, 8);
+      x.restore();
+    }
+
+    if (ch.doubleJumpRing) {
+      const rx = ch.doubleJumpRing.x - ch.camX;
+      const ry = ch.doubleJumpRing.y;
+      const ru = ch.doubleJumpRing.u;
+      x.save();
+      x.strokeStyle = `rgba(217, 119, 87, ${(0.55 * (1 - ru)).toFixed(2)})`;
+      x.lineWidth = 2.5 * (1 - ru * 0.5);
+      x.beginPath();
+      x.ellipse(rx, ry, 10 + ru * 24, 3 + ru * 7, 0, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+
+    if (activePull && activePull.u < 0.72) {
+      const pu = activePull.u / 0.72;
+      const px = sx + dir * 6;
+      const py = sy - 16;
+      x.save();
+      x.globalAlpha = (1 - pu) * 0.7;
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(px, py, 6 + pu * 12, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    } else if (activeDraw) {
+      const shX = sx + dir * 18;
+      const shY = sy - 18;
+      x.save();
+      x.strokeStyle = '#D97757';
+      x.lineWidth = 6.2;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(shX, shY);
+      x.lineTo(activeDraw.x, activeDraw.y);
+      x.stroke();
+      x.fillStyle = '#D97757';
+      x.fillRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.strokeStyle = '#1B1A18';
+      x.lineWidth = 1.4;
+      x.strokeRect(activeDraw.x - 4.5, activeDraw.y - 4.5, 9, 9);
+      x.restore();
+    }
+
+    if (stance === 'ground' || stance === 'top' || stance === 'sit' || stance === 'air') {
+      const shadowY = stance === 'air' ? Math.max(sy, ch.cc.targetY) : sy;
+      const airGap = Math.max(0, shadowY - sy);
+      const shScale = clamp(1 - airGap / 200, 0.25, 1);
+      x.fillStyle = `rgba(31, 30, 29, ${(0.16 * shScale).toFixed(2)})`;
+      x.beginPath();
+      x.ellipse(sx, shadowY + 1, 20 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (ch.landingU >= 0 && ch.landingU <= 1) {
+      const lu = ch.landingU;
+      x.fillStyle = `rgba(217, 119, 87, ${(0.28 * (1 - lu)).toFixed(2)})`;
+      x.beginPath();
+      x.arc(sx - 12 - lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.arc(sx + 12 + lu * 16, sy - 2, 3.8 * (1 - lu * 0.4), 0, Math.PI * 2);
+      x.fill();
+    }
+
+    if (pose === 'naruto' || pose === 'slide') {
+      x.strokeStyle = 'rgba(217, 119, 87, 0.35)';
+      x.lineWidth = 2;
+      x.lineCap = 'round';
+      for (let s = 0; s < 3; s++) {
+        const su = ((t * 9 + s * 0.33) % 1);
+        const lx = sx - dir * (22 + su * 36);
+        const ly = sy - (pose === 'slide' ? 6 : 10) - s * 8;
+        x.globalAlpha = 0.7 * (1 - su);
+        x.beginPath();
+        x.moveTo(lx, ly);
+        x.lineTo(lx - dir * 18, ly);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      for (let d = 0; d < 3; d++) {
+        const du = ((t * 7 + d * 0.33) % 1);
+        const dx = sx - dir * (14 + du * 26);
+        const dy = sy - 2 - du * 8;
+        x.fillStyle = `rgba(180, 165, 148, ${(0.35 * (1 - du)).toFixed(2)})`;
+        x.beginPath();
+        x.arc(dx, dy, 3 + du * 3.5, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+
+    let anchorOffX = 0, anchorOffY = 0;
+    if (stance === 'hang') {
+      anchorOffY = 9.0 * u;
+    } else if (stance === 'sit') {
+      anchorOffY = 2.4 * u;
+    } else if (stance === 'wallR') {
+      anchorOffX = 6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (stance === 'wallL') {
+      anchorOffX = -6.2 * u;
+      anchorOffY = 5.4 * u;
+    } else if (pose === 'slide') {
+      anchorOffY = 1.0 * u;
+    }
+
+    x.save();
+    if (ch.spinRot !== 0) {
+      x.translate(sx + anchorOffX, sy + anchorOffY - 4.5 * u);
+      x.rotate(ch.spinRot);
+      x.translate(0, 4.5 * u);
+    } else {
+      x.translate(sx + anchorOffX, sy + anchorOffY);
+    }
+    const lean =
+      activePull ? dir * 0.1 :
+      pose === 'brag' ? -dir * 0.08 :
+      pose === 'naruto' ? dir * 0.18 :
+      pose === 'walk' ? dir * 0.05 :
+      pose === 'slide' ? -dir * 0.34 :
+      pose === 'grapple' ? dir * 0.15 :
+      pose === 'jump' ? dir * 0.08 : 0;
+    x.rotate(lean);
+    x.scale(dir * ch.squashX, ch.squashY);
+
+    const BODY_W = 10.0 * u;
+    const BODY_H = 5.8 * u;
+    const BODY_X = -5.0 * u;
+    const BODY_Y = -8.4 * u;
+    const LEG_W = 1.25 * u;
+    const LEG_XS = [-3.95 * u, -1.95 * u, 0.7 * u, 2.7 * u];
+
+    let legH = [2.6 * u, 2.6 * u, 2.6 * u, 2.6 * u];
+    if (pose === 'naruto') {
+      const s1 = Math.sin(t * 22);
+      legH = [(2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u, (2.1 + 0.85 * s1) * u, (2.1 - 0.85 * s1) * u];
+    } else if (pose === 'walk') {
+      const s1 = Math.sin(t * 14);
+      legH = [(2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u, (2.25 + 0.55 * s1) * u, (2.25 - 0.55 * s1) * u];
+    } else if (pose === 'jump' || pose === 'grapple') {
+      legH = [2.0 * u, 1.8 * u, 2.0 * u, 1.8 * u];
+    } else if (pose === 'slide') {
+      legH = [1.5 * u, 1.9 * u, 2.6 * u, 2.8 * u];
+    } else if (stance === 'hang') {
+      legH = [2.4 * u, 2.3 * u, 2.4 * u, 2.3 * u];
+    } else if (stance === 'sit') {
+      legH = [1.9 * u, 1.9 * u, 2.4 * u, 2.4 * u];
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      legH = [2.4 * u, 1.9 * u, 1.7 * u, 1.5 * u];
+    }
+
+    let armLY = BODY_Y + 2.0 * u;
+    let armRY = BODY_Y + 2.0 * u;
+    let armLAng = 0, armRAng = 0;
+    if (activePull) {
+      armLY = BODY_Y + 1.5 * u;
+      armRY = BODY_Y + 1.1 * u;
+      armLAng = 0.25;
+      armRAng = -0.35;
+    } else if (activeDraw) {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 1.4 * u;
+    } else if (stance === 'hang' || pose === 'grapple') {
+      armLY = BODY_Y + 0.4 * u;
+      armRY = BODY_Y + 0.4 * u;
+      armLAng = 0.85;
+      armRAng = -0.85;
+    } else if (stance === 'wallR' || stance === 'wallL') {
+      armLY = BODY_Y + 1.4 * u;
+      armRY = BODY_Y + 2.0 * u;
+    } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
+      armLY = BODY_Y + 0.8 * u;
+      armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'brag') {
+      armLY = BODY_Y + 2.6 * u;
+      armRY = BODY_Y + 0.6 * u;
+      armLAng = -0.35;
+      armRAng = -0.75;
+    } else if (pose === 'mock') {
+      armLY = BODY_Y + 2.3 * u;
+      armRY = BODY_Y + 1.3 * u;
+      armRAng = -0.25;
+    } else if (pose === 'disdain') {
+      armLY = BODY_Y + 2.7 * u;
+      armRY = BODY_Y + 2.7 * u;
+      armLAng = -0.12;
+      armRAng = 0.12;
+    } else if (pose === 'cold') {
+      armLY = BODY_Y + 2.9 * u;
+      armRY = BODY_Y + 2.9 * u;
+    } else if (pose === 'walk') {
+      armLY = BODY_Y + 2.1 * u;
+      armRY = BODY_Y + 2.1 * u;
+      armLAng = Math.sin(t * 10) * 0.16;
+      armRAng = -Math.sin(t * 10) * 0.16;
+    } else if (pose === 'naruto') {
+      armLY = BODY_Y + 2.2 * u;
+      armRY = BODY_Y + 2.4 * u;
+      armLAng = 0.28;
+      armRAng = 0.22;
+    } else if (pose === 'sad') {
+      armLY = BODY_Y + 3.0 * u;
+      armRY = BODY_Y + 3.0 * u;
+    }
+
+    const CLAUDE_BODY = '#D97757';
+    const CLAUDE_LIMB = '#D47151';
+
+    x.fillStyle = CLAUDE_LIMB;
+    for (let k = 0; k < 4; k++) {
+      x.fillRect(LEG_XS[k], BODY_Y + BODY_H - 0.5, LEG_W, legH[k] + 0.5);
+    }
+
+    const drawArm = (ax, ay, ang, side) => {
+      x.save();
+      x.translate(ax, ay);
+      x.rotate(ang);
+      x.fillStyle = CLAUDE_BODY;
+      x.fillRect(side < 0 ? -1.9 * u : 0, 0, 1.9 * u, 1.8 * u);
+      x.restore();
+    };
+    drawArm(BODY_X + 0.1, armLY, armLAng, -1);
+    drawArm(BODY_X + BODY_W - 0.1, armRY, armRAng, 1);
+
+    x.fillStyle = CLAUDE_BODY;
+    x.fillRect(BODY_X, BODY_Y, BODY_W, BODY_H);
+
+    x.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
+
+    if (pose === 'cold') {
+      x.fillStyle = 'rgba(24, 23, 22, 0.24)';
+      x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4 * u);
+    }
+
+    if (pose === 'brag') {
+      const cy = BODY_Y - 2.4 * u;
+      x.fillStyle = '#E9C46A';
+      x.strokeStyle = '#181716';
+      x.lineWidth = 1.4;
+      x.beginPath();
+      x.moveTo(-2.1 * u, cy + 1.7 * u);
+      x.lineTo(-2.1 * u, cy + 0.2 * u);
+      x.lineTo(-1.0 * u, cy + 0.9 * u);
+      x.lineTo(0, cy - 0.2 * u);
+      x.lineTo(1.0 * u, cy + 0.9 * u);
+      x.lineTo(2.1 * u, cy + 0.2 * u);
+      x.lineTo(2.1 * u, cy + 1.7 * u);
+      x.closePath();
+      x.fill();
+      x.stroke();
+    }
+
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'think' || pose === 'mock' || pose === 'brag' || stance === 'wallR' || stance === 'wallL')
+      ? 0.45 * u
+      : 0.2 * u;
+    const eyeY = BODY_Y + 1.35 * u;
+    const eyeS = 1.15 * u;
+    const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
+    const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
+
+    if (pose === 'smug') {
+      x.fillStyle = '#181716';
+      x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
+      x.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
+    } else if (pose === 'brag') {
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.2;
+      x.lineCap = 'square';
+      eyeXs.forEach((ex, idx) => {
+        x.beginPath();
+        x.moveTo(ex - 0.15 * u, eyeY + eyeS * 0.65);
+        x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.08);
+        x.lineTo(ex + eyeS * 1.15, eyeY + eyeS * 0.65);
+        x.stroke();
+        x.fillStyle = '#181716';
+        x.fillRect(ex, eyeY - 0.55 * u + (idx === 0 ? 0.15 * u : 0), eyeS * 1.05, 0.28 * u);
+      });
+    } else if (pose === 'disdain') {
+      eyeXs.forEach(ex => {
+        x.fillStyle = '#FFFFFF';
+        x.fillRect(ex - 0.15 * u, eyeY + 0.45 * u, eyeS + 0.3 * u, 0.72 * u);
+        x.fillStyle = '#181716';
+        x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
+        x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
+      });
+    } else if (pose === 'mock') {
+      const ex0 = eyeXs[0], ex1 = eyeXs[1];
+      x.strokeStyle = '#181716';
+      x.lineWidth = 2.1;
+      x.lineCap = 'square';
+      x.beginPath();
+      x.moveTo(ex0, eyeY + 0.2 * u);
+      x.lineTo(ex0 + eyeS * 0.9, eyeY + 0.58 * u);
+      x.lineTo(ex0, eyeY + 0.95 * u);
+      x.stroke();
+      x.fillStyle = '#181716';
+      x.fillRect(ex1 - 0.15 * u, eyeY - 0.55 * u, eyeS + 0.3 * u, 0.26 * u);
+      x.fillRect(ex1 + 0.15 * u, eyeY + 0.15 * u, eyeS * 0.95, eyeS * 0.9);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      eyeXs.forEach(ex => {
+        x.fillRect(ex - 0.2 * u, eyeY + 0.45 * u, eyeS + 0.4 * u, 0.42 * u);
+      });
+    } else {
+      eyeXs.forEach(ex => {
+        if (pose === 'cheer' || pose === 'laugh') {
+          x.strokeStyle = '#181716';
+          x.lineWidth = 2.2;
+          x.lineCap = 'square';
+          x.beginPath();
+          x.moveTo(ex, eyeY + eyeS * 0.75);
+          x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.15);
+          x.lineTo(ex + eyeS, eyeY + eyeS * 0.75);
+          x.stroke();
+        } else if (pose === 'shock') {
+          x.fillStyle = '#FFFFFF';
+          x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
+        } else if (pose === 'think') {
+          x.fillStyle = '#181716';
+          x.fillRect(ex + 0.25 * u, eyeY - 0.15 * u, eyeS, eyeS * 0.85);
+        } else if (blink) {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
+        } else {
+          x.fillStyle = '#181716';
+          x.fillRect(ex, eyeY, eyeS, eyeS);
+        }
+      });
+    }
+
+    if (pose === 'sad') {
+      x.fillStyle = '#6FA8DC';
+      x.fillRect(BODY_X + BODY_W - 1.0 * u, BODY_Y + 0.9 * u + ((t * 14) % 8), 0.55 * u, 0.85 * u);
+    }
+
+    const mouthY = BODY_Y + 3.7 * u;
+    const mouthX = eyeShiftX;
+    if (pose === 'talk') {
+      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'brag') {
+      const openH = (0.68 + Math.abs(Math.sin(t * 12)) * 0.36) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.15 * u, mouthY - 0.15 * u, 2.3 * u, openH);
+      x.fillStyle = '#FAF9F5';
+      x.fillRect(mouthX - 0.95 * u, mouthY - 0.05 * u, 1.9 * u, 0.32 * u);
+    } else if (pose === 'mock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+    } else if (pose === 'disdain') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+    } else if (pose === 'cold') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
+    } else if (pose === 'laugh' || pose === 'cheer') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.85 * u, mouthY, 1.7 * u, 0.72 * u);
+    } else if (pose === 'shock') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.45 * u, mouthY, 0.9 * u, 0.9 * u);
+    } else if (pose === 'sad') {
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.35 * u, 1.5 * u, 0.3 * u);
+    }
+
+    x.restore();
+
+    if (
+      !ch.isMoving &&
+      (pose === 'sad' || pose === 'shock' || pose === 'think' || pose === 'laugh' ||
+       pose === 'brag' || pose === 'disdain' || pose === 'mock' || pose === 'cold')
+    ) {
+      const bubTxt =
+        pose === 'shock' ? '!' :
+        pose === 'think' ? '?' :
+        pose === 'laugh' ? 'ha!' :
+        pose === 'brag' ? 'EZ' :
+        pose === 'mock' ? 'hề' :
+        pose === 'disdain' ? 'pff' :
+        pose === 'cold' ? '—' : '...';
+      const bubCol =
+        pose === 'shock' ? C.r :
+        pose === 'think' ? C.b :
+        pose === 'laugh' ? C.o :
+        pose === 'brag' ? C.y :
+        pose === 'mock' ? C.o :
+        pose === 'cold' ? C.b : C.n;
+      const bx = sx + anchorOffX + dir * 26;
+      const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
+      x.save();
+      x.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      x.shadowBlur = 8;
+      x.shadowOffsetY = 2;
+      x.fillStyle = '#FFFFFF';
+      x.strokeStyle = bubCol;
+      x.lineWidth = 1.6;
+      x.beginPath();
+      x.roundRect(bx - 13, by - 11, 26, 22, 4);
+      x.fill();
+      x.stroke();
+      x.shadowColor = 'transparent';
+      T(bubTxt, bx, by + 0.5, bubTxt.length > 1 ? 11.5 : 15, bubCol, 'center');
+      x.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. BORDERLESS EDITORIAL SLIDE TITLE & FLOATING OVERLAY SUBTITLE
+  // =========================================================================
+  function drawHUD(sn) {
+    x.save();
+    x.font = `700 22px ${SERIF}`;
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillText(sn.t, 40, 28);
+    x.restore();
+  }
+
+  function drawSubtitle(s) {
+    x.save();
+    x.font = `500 16.5px ${FN}`;
+    const maxW = 820;
+    const L = [];
+    let cur = '';
+    s.split(' ').forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (x.measureText(next).width > maxW && cur) {
+        L.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    });
+    if (cur) L.push(cur);
+
+    const lineH = 22.5;
+    const padY = 9;
+    const h = L.length * lineH + padY * 2;
+    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const X = W / 2 - w / 2;
+    const Y = H - h - 16;
+
+    x.fillStyle = '#D5CEC1';
+    x.beginPath();
+    x.roundRect(X + 3, Y + 3.5, w, h, 5);
+    x.fill();
+
+    x.fillStyle = '#FFFEFA';
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 5);
+    x.fill();
+
+    x.strokeStyle = '#1B1A18';
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    x.fillStyle = '#1B1A18';
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    L.forEach((l, k) => {
+      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+    });
+    x.restore();
+  }
+
+  // =========================================================================
+  // 9. MAIN SCENE & WORLD RENDER PIPELINE
+  // =========================================================================
+  function renderScene(sceneObj, offsetX, currentT) {
+    CURRENT_RENDER_STAGE = sceneObj.idx;
+    let i = -1;
+    sceneObj.cs.forEach((c, k) => {
+      if (currentT >= c.s) i = k;
+    });
+    const cc = sceneObj.cs[Math.max(0, i)];
+    const lt = i < 0 ? 0 : Math.max(0, currentT - cc.s);
+
+    const a = (k, f = 0.95) => (i < k ? 0 : i > k ? 1 : clamp(lt / f));
+    const p = k => (i < k ? 0 : i > k ? 1 : clamp(lt / cc.d));
+
+    x.save();
+    x.translate(offsetX, STAGE_Y_OFF);
+    sceneObj.d(a, p, Math.max(0, i), currentT);
+    x.restore();
+  }
+
+  function draw(t) {
+    const ch = getChoreography(t);
+    FRAME_IMPACTS = ch.impacts;
+    FRAME_ACTIONS = [];
+    CURRENT_CLAUDE = { sx: ch.bugX - ch.camX, sy: ch.bugY, stage: ch.si };
+
+    if (pl && ch.sfxEvent && ch.sfxEvent !== lastTriggerKey) {
+      lastTriggerKey = ch.sfxEvent;
+      const type = ch.sfxEvent.split('_')[0];
+      playSfx(type);
+    }
+
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save();
+    x.translate(0, ch.shakeY);
+
+    drawWorldBG(ch.camX, ch.si);
+
+    for (let k = Math.max(0, ch.si - 1); k <= Math.min(S.length - 1, ch.si + 1); k++) {
+      const stageOffsetX = k * STAGE_W - ch.camX;
+      if (stageOffsetX > -W - 80 && stageOffsetX < W + 80) {
+        renderScene(S[k], stageOffsetX, t);
+      }
+    }
+
+    drawBug(ch, t);
+
+    x.restore();
+
+    drawHUD(ch.sn);
+    drawSubtitle(ch.sn.c[ch.ci][0]);
+  }
+
+  // =========================================================================
+  // 10. CLEAN PLAYER CONTROLS
+  // =========================================================================
+  let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const P = document.getElementById('p');
+  const Z = document.getElementById('z');
+  const F = document.getElementById('f');
+  const R2 = document.getElementById('r');
+  const TM = document.getElementById('tm');
+  const bar = document.getElementById('b');
+
+  const ic = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+  };
+
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function ui() {
+    const k = pl + '|' + !!document.fullscreenElement;
+    if (k !== ps) {
+      ps = k;
+      P.innerHTML = pl ? ic.pause : ic.play;
+      Z.innerHTML = document.fullscreenElement ? ic.min : ic.max;
+    }
+    TM.textContent = fmt(t) + ' / ' + fmt(tot);
+    F.style.width = (t / tot * 100) + '%';
+  }
+
+  P.onclick = () => {
+    ensureAudio();
+    if (!pl && t >= tot - 0.05) t = 0;
+    pl = !pl;
+    last = performance.now();
+  };
+
+  function sk(e) {
+    const r = R2.getBoundingClientRect();
+    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
+    lastTriggerKey = '';
+  }
+
+  R2.onpointerdown = e => {
+    sk(e);
+    R2.setPointerCapture(e.pointerId);
+    R2.onpointermove = sk;
+  };
+  R2.onpointerup = () => { R2.onpointermove = null; };
+
+  Z.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+  };
+
+  ['pointermove', 'pointerdown', 'keydown'].forEach(ev =>
+    addEventListener(ev, () => { mv = performance.now(); })
+  );
+
+  function loop(n) {
+    if (!last) last = n;
+    if (pl) {
+      t += (n - last) / 1000;
+      if (t >= tot) {
+        t = tot - 0.01;
+        pl = false;
+      }
+    }
+    last = n;
+    const hd = pl && n - mv > 2200;
+    bar.classList.toggle('h', hd);
+    document.body.classList.toggle('h', hd);
+    draw(t);
+    ui();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
