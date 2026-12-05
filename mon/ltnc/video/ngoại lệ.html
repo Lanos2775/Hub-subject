@@ -1162,16 +1162,21 @@
   });
 
   // Compute absolute timeline & cue target coordinates in World Space
+  const AUDIO_DURS = [10.97, 8.45, 10.54, 10.75, 9.65, 15.12, 10.27, 8.16, 12.38, 6.29, 11.98, 9.91, 7.75, 11.98, 6.82, 8.45, 10.49, 11.47, 10.13, 8.57, 13.2, 7.58, 8.5, 13.39, 10.78, 8.88, 13.56, 12.41, 12.46, 9.91, 6.98, 12.0, 5.52, 13.3, 10.73, 14.98, 9.41, 15.24, 8.76, 9.98, 16.2, 9.86, 9.62, 10.01, 10.25, 11.88, 1.87, 14.5, 13.01, 11.62, 10.97, 12.67, 13.2, 7.34, 1.87];
   let tot = 0;
+  let globalCueIdx = 0;
   S.forEach((s, si) => {
     s.s = tot;
     s.cs = [];
     s.c.forEach((l, ci) => {
-      const d = Math.max(3.2, l[0].length * 0.08 + 0.9);
+      const aIdx = globalCueIdx++;
+      const aDur = AUDIO_DURS[aIdx];
+      const d = aDur ? Math.max(1.8, aDur + 0.16) : Math.max(3.2, l[0].length * 0.08 + 0.9);
       const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
       s.cs.push({
         s: tot,
         d,
+        audioFile: 'audio/ngoai-le/cue_' + String(aIdx).padStart(3, '0') + '.mp3',
         mood: l[1] || 'talk',
         localX: spec.x,
         worldX: si * STAGE_W + spec.x,
@@ -2151,6 +2156,7 @@
       const type = ch.sfxEvent.split('_')[0];
       playSfx(type);
     }
+    syncVoiceover(t, ch);
 
     x.setTransform(2, 0, 0, 2, 0, 0);
     x.save();
@@ -2177,6 +2183,28 @@
   // 10. CLEAN PLAYER CONTROLS
   // =========================================================================
   let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
+  const voAudio = new Audio();
+  voAudio.preload = 'auto';
+  let lastVoKey = '';
+
+  function syncVoiceover(curT, ch) {
+    if (!pl) {
+      if (!voAudio.paused) voAudio.pause();
+      return;
+    }
+    const key = ch.si + '_' + ch.ci;
+    const cc = ch.sn.cs[ch.ci];
+    if (!cc || !cc.audioFile) return;
+    if (key !== lastVoKey) {
+      lastVoKey = key;
+      const offset = Math.max(0, curT - cc.s);
+      if (offset < cc.d - 0.15) {
+        voAudio.src = cc.audioFile;
+        voAudio.currentTime = offset;
+        voAudio.play().catch(() => {});
+      }
+    }
+  }
   const P = document.getElementById('p');
   const Z = document.getElementById('z');
   const F = document.getElementById('f');
@@ -2208,6 +2236,11 @@
     ensureAudio();
     if (!pl && t >= tot - 0.05) t = 0;
     pl = !pl;
+    if (!pl) {
+      voAudio.pause();
+    } else {
+      lastVoKey = '';
+    }
     last = performance.now();
   };
 
@@ -2215,6 +2248,8 @@
     const r = R2.getBoundingClientRect();
     t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tot;
     lastTriggerKey = '';
+    lastVoKey = '';
+    if (!voAudio.paused) voAudio.pause();
   }
 
   R2.onpointerdown = e => {
