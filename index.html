@@ -3,18 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>
-/* Màn hình mở đầu: bật cờ sớm để lớp phủ che hub ngay từ khung hình đầu tiên (logic ở mục "Màn hình mở đầu" trong app.js).
-   Chỉ chạy khi: chưa xem trong phiên này (hoặc có ?intro), không mở thẳng một môn bằng #hash, không bật "giảm chuyển động". */
-(function(){try{
-  var force=location.search.indexOf("intro")>-1,seen=sessionStorage.getItem("hub-intro")==="1",upd=sessionStorage.getItem("hub-updated")==="1";
-  var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!location.hash&&!rm&&(force||!seen||upd)){
-    document.documentElement.classList.add("intro-on");
-    window.__introSafety=setTimeout(function(){document.documentElement.classList.remove("intro-on")},9000);   // chốt an toàn nếu app.js lỗi
-  }
-}catch(e){}})();
-</script>
+<!-- Cổng loading: nhúng Loading_screen.html (file riêng) bằng iframe. Phải nằm trước style.css để che hub từ khung hình đầu. -->
+<script src="loading-gate.js"></script>
 <title>NaN</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
@@ -36,10 +26,6 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="7" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
-  <mask id="inMask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
-    <rect x="0" y="0" width="1" height="1" fill="white"/>
-    <polygon id="inMaskPoly" fill="black" points="0.5,0.5 0.5,0.5 0.5,0.5 0.5,0.5"/>
-  </mask>
 </svg>
 
 <!-- Logo góc trái -->
@@ -83,27 +69,6 @@
     </div>
   </nav>
 </section>
-
-<!-- Màn hình mở đầu (JS điều khiển, xem "Màn hình mở đầu" trong app.js) -->
-<div id="intro" aria-hidden="true">
-  <canvas id="inCanvas"></canvas>
-  <div class="in-orb" id="inOrb">
-    <div class="in-eyebrow" id="inEyebrow">0 / 0</div>
-    <div class="in-glyph" id="inGlyph">
-      <span class="in-g-p">&gt;</span><span class="in-g-w" id="inWord">NaN</span><span class="in-g-c">_</span>
-    </div>
-    <div class="in-quip" id="inQuip">Cổ điển, tôn trọng</div>
-    <div class="in-pct" id="inPct">000%</div>
-  </div>
-  <button id="inPortal" class="in-portal" type="button" hidden aria-label="Bước vào điểm kỳ dị"></button>
-  <div class="in-corner in-bl">
-    <span class="in-prompt"><b>$</b> <span id="inTicker">đang khởi tạo...</span><i class="in-cur"></i></span>
-  </div>
-  <div class="in-corner in-br">
-    <span class="in-meta" id="inHint">nhấn phím bất kỳ hoặc click để vào</span>
-  </div>
-</div>
-<canvas id="inEdge" aria-hidden="true" hidden></canvas>
 
 <!-- Thông báo có phiên bản mới (JS điều khiển, xem "Báo có phiên bản mới" trong app.js) -->
 <div id="upd" role="status" aria-live="polite" hidden>
