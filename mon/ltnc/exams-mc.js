@@ -6,7 +6,7 @@
    Quy ước chống mẹo: 4 đáp án cùng độ dài/giọng văn; mỗi đáp án sai là một quan niệm sai
    có thật; vị trí đáp án đúng được rải đều (QP chèn đáp án đúng đúng vị trí cho trước).
    ===================================================================== */
-const QP=(q,right,wrongs,pos,ex)=>{const o=wrongs.slice();o.splice(pos,0,right);return MC(q,o,pos,ex)};
+const QP=(q,right,wrongs,pos,ex)=>{const o=wrongs.slice();o.splice(pos,0,right);const m=MC(q,o,pos,ex);m._wr=wrongs.slice();return m};
 
 /* ---------- Đoạn code 1 · OOP, khởi tạo, nạp chồng ---------- */
 const MCG1='Đoạn code 1 · Unit / Archer: thứ tự khởi tạo, field, nạp chồng (Câu 1–8)';

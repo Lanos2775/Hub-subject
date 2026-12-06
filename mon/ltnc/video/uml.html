@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>Vẽ Sơ Đồ UML Thư Viện Số – Claude Presentation</title>
+  <title>Hướng dẫn Đường nối UML &amp; Giải đề Thư viện số – Claude</title>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -98,7 +98,7 @@
 
   // Logical coordinate system: 960 x 540 scaled 2x -> crisp 1920 x 1080
   const W = 960, H = 540;
-  const GROUND_Y = 456;
+  const GROUND_Y = 444;
   const STAGE_Y_OFF = 2;
   const STAGE_W = 1140;
   const TRANS_DUR = 1.85;
@@ -263,7 +263,7 @@
     });
   }
 
-  function B(X, Y, w, h, col, s, a = 1, z = 19, tc) {
+  function B(X, Y, w, h, col, s, a = 1, z = 19, tc, al = 'center') {
     if (a <= 0) return;
     const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: '#2B2926', shadow: '#D3CFC4', text: C.d };
     const textCol = tc || theme.text;
@@ -310,7 +310,7 @@
     x.roundRect(0, 0, w, h, 4);
     x.stroke();
 
-    if (s) T(s, w / 2, h / 2 + 1, z, textCol, 'center');
+    if (s) T(s, al === 'left' ? 14 : w / 2, h / 2 + 1, z, textCol, al);
     x.restore();
   }
 
@@ -319,13 +319,13 @@
     if (a <= 0) return 0;
     const stereo = opts.stereo || '';
     const compact = !!opts.compact;
-    const nz = opts.nz || 15;
-    const fz = opts.fz || 12;
-    const lineH = fz * 1.42;
+    const nz = opts.nz || 14;
+    const fz = opts.fz || 11.5;
+    const lineH = fz * 1.4;
 
-    const headH = stereo ? (compact ? 40 : 44) : (compact ? 32 : 34);
-    const attrH = compact ? 0 : Math.max(22, attrs.length * lineH + 10);
-    const methH = compact ? 0 : Math.max(22, methods.length * lineH + 10);
+    const headH = stereo ? (compact ? 36 : 40) : (compact ? 28 : 30);
+    const attrH = compact ? 0 : Math.max(20, attrs.length * lineH + 8);
+    const methH = compact ? 0 : Math.max(20, methods.length * lineH + 8);
     const h = compact ? headH : headH + attrH + methH;
 
     const theme = CARD_THEMES[col] || { bg: '#FFFEFA', border: col, shadow: '#D3CFC4', text: C.d };
@@ -356,36 +356,32 @@
     x.scale(scale, scale);
     x.translate(-w / 2, -h / 2);
 
-    // Solid offset paper shadow
     x.fillStyle = theme.shadow;
     x.beginPath();
     x.roundRect(3, 3.5, w, h, 4);
     x.fill();
 
-    // Solid paper fill
     x.fillStyle = theme.bg;
     x.beginPath();
     x.roundRect(0, 0, w, h, 4);
     x.fill();
 
-    // Crisp border
     x.lineWidth = 1.9;
     x.strokeStyle = theme.border;
     x.beginPath();
     x.roundRect(0, 0, w, h, 4);
     x.stroke();
 
-    // Header text (stereotype + italic if abstract)
     const isAbs = stereo.toLowerCase().includes('abstract');
     if (stereo) {
-      x.font = `600 10.5px ${MONO}`;
+      x.font = `600 10px ${MONO}`;
       x.fillStyle = col === C.p ? '#E9C46A' : col;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
-      x.fillText(stereo, w / 2, 13);
+      x.fillText(stereo, w / 2, 12);
       x.font = `${isAbs ? 'italic ' : ''}700 ${nz}px ${FN}`;
       x.fillStyle = theme.text;
-      x.fillText(name, w / 2, 29);
+      x.fillText(name, w / 2, 26);
     } else {
       x.font = `700 ${nz}px ${FN}`;
       x.fillStyle = theme.text;
@@ -395,7 +391,6 @@
     }
 
     if (!compact) {
-      // Compartment dividers
       x.strokeStyle = theme.border;
       x.lineWidth = 1.3;
       x.beginPath();
@@ -405,18 +400,15 @@
       x.lineTo(w, headH + attrH);
       x.stroke();
 
-      // Attributes
       x.font = `500 ${fz}px ${MONO}`;
       x.fillStyle = col === C.p ? '#EAE5DA' : '#2B2926';
       x.textAlign = 'left';
       x.textBaseline = 'middle';
       attrs.forEach((at, idx) => {
-        x.fillText(at, 9, headH + 8 + idx * lineH + fz * 0.4);
+        x.fillText(at, 8, headH + 7 + idx * lineH + fz * 0.4);
       });
-
-      // Methods
       methods.forEach((mt, idx) => {
-        x.fillText(mt, 9, headH + attrH + 8 + idx * lineH + fz * 0.4);
+        x.fillText(mt, 8, headH + attrH + 7 + idx * lineH + fz * 0.4);
       });
     }
 
@@ -424,7 +416,7 @@
     return h;
   }
 
-  // Dedicated UML Relationship Connector Renderer
+  // Dedicated UML Connector Renderer
   // kind: 'extends' | 'implements' | 'assoc' | 'nav' | 'dep' | 'agg' | 'comp'
   function LINK(x1, y1, x2, y2, kind = 'assoc', a = 1, col = C.w, m1 = '', m2 = '') {
     if (a <= 0) return;
@@ -442,7 +434,6 @@
     x.lineCap = 'round';
     x.lineJoin = 'round';
 
-    // Offset line start slightly if diamond at start
     const hasDiamond = kind === 'agg' || kind === 'comp';
     const dLen = 14;
     const sx = hasDiamond ? x1 + Math.cos(g) * dLen : x1;
@@ -455,7 +446,6 @@
     x.stroke();
     x.setLineDash([]);
 
-    // Diamond at START (Whole side) for Aggregation (hollow) & Composition (filled)
     if (hasDiamond && prog > 0.08) {
       const mx = x1 + Math.cos(g) * (dLen / 2);
       const my = y1 + Math.sin(g) * (dLen / 2);
@@ -474,7 +464,6 @@
       x.stroke();
     }
 
-    // Hollow triangle at END (Parent / Interface side) for extends & implements
     if (kind === 'extends' || kind === 'implements') {
       const hL = 13;
       x.beginPath();
@@ -486,7 +475,6 @@
       x.fill();
       x.stroke();
     } else if (kind === 'nav' || kind === 'dep') {
-      // Open V arrowhead for navigable association or dependency
       const hL = 11;
       x.beginPath();
       x.moveTo(X - hL * Math.cos(g - 0.48), Y - hL * Math.sin(g - 0.48));
@@ -495,19 +483,18 @@
       x.stroke();
     }
 
-    // Multiplicity labels near start (m1) and end (m2)
     if (prog > 0.72 && (m1 || m2)) {
       const nx = -Math.sin(g);
       const ny = Math.cos(g);
       const off = 13;
-      x.font = `700 12px ${MONO}`;
+      x.font = `700 11.5px ${MONO}`;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
       if (m1) {
         const lx = x1 + Math.cos(g) * (hasDiamond ? 24 : 18) + nx * off;
         const ly = y1 + Math.sin(g) * (hasDiamond ? 24 : 18) + ny * off;
         x.fillStyle = '#FAF9F5';
-        x.fillRect(lx - 15, ly - 8, 30, 16);
+        x.fillRect(lx - 14, ly - 7, 28, 14);
         x.fillStyle = col;
         x.fillText(m1, lx, ly);
       }
@@ -515,29 +502,15 @@
         const lx = x2 - Math.cos(g) * 20 + nx * off;
         const ly = y2 - Math.sin(g) * 20 + ny * off;
         x.fillStyle = '#FAF9F5';
-        x.fillRect(lx - 15, ly - 8, 30, 16);
+        x.fillRect(lx - 14, ly - 7, 28, 14);
         x.fillStyle = col;
         x.fillText(m2, lx, ly);
       }
     }
 
-    // Claude's hand pulls the connector tip across
     if (rawA > 0.01 && rawA < 0.99 && CURRENT_RENDER_STAGE === CURRENT_CLAUDE.stage) {
       FRAME_ACTIONS.push({ type: 'draw', x: X, y: Y + STAGE_Y_OFF, u: rawA });
     }
-    x.restore();
-  }
-
-  // Highlight pill helper for dissecting exam prompt text
-  function Pill(X, Y, w, h, col, txt, a = 1) {
-    if (a <= 0) return;
-    x.save();
-    x.globalAlpha = clamp(a);
-    x.fillStyle = col;
-    x.beginPath();
-    x.roundRect(X, Y, w, h, 4);
-    x.fill();
-    T(txt, X + w / 2, Y + h / 2 + 0.5, 13.5, '#FFFEFA');
     x.restore();
   }
 
@@ -545,11 +518,10 @@
     'class public private protected static final abstract new return if else for void int double String boolean extends implements interface List ArrayList'.split(' ')
   );
 
-  // Solid Claude Artifact Code Snippet Box for UML-to-Java mapping
-  function K(X, Y, w, L, a = 1, col = C.o, z = 13.5, label = 'Java') {
+  function K(X, Y, w, L, a = 1, col = C.o, z = 12.5, label = 'Java') {
     if (a <= 0) return;
     const aa = clamp(a);
-    const h = L.length * z * 1.48 + 30;
+    const h = L.length * z * 1.46 + 28;
     const imp = getCardImpact(X, Y, w, h);
 
     const entU = clamp(aa / 0.36);
@@ -592,18 +564,18 @@
     x.roundRect(0, 0, w, h, 4);
     x.clip();
     x.fillStyle = '#2F2D2A';
-    x.fillRect(0, 0, w, 22);
+    x.fillRect(0, 0, w, 21);
     x.fillStyle = '#403D39';
-    x.fillRect(0, 22, w, 1.4);
+    x.fillRect(0, 21, w, 1.4);
     x.restore();
 
     x.fillStyle = col;
-    x.fillRect(9, 7.5, 6.5, 6.5);
-    x.font = `600 10px ${MONO}`;
+    x.fillRect(9, 7, 6.5, 6.5);
+    x.font = `600 9.5px ${MONO}`;
     x.fillStyle = '#B8B1A6';
     x.textAlign = 'left';
     x.textBaseline = 'middle';
-    x.fillText(label, 21, 11.5);
+    x.fillText(label, 20, 11);
 
     x.strokeStyle = '#141312';
     x.lineWidth = 1.6;
@@ -616,7 +588,7 @@
     x.textBaseline = 'middle';
     const visCount = Math.ceil(L.length * aa);
     L.slice(0, visCount).forEach((l, i) => {
-      const yy = 35 + i * z * 1.48;
+      const yy = 33 + i * z * 1.46;
       if (l.trim().startsWith('//')) {
         x.fillStyle = '#8C867B';
         x.fillText(l, 12, yy);
@@ -639,382 +611,404 @@
     x.restore();
   }
 
+  // Highlight tag for exam keywords
+  function Tag(X, Y, w, h, col, txt, a = 1) {
+    if (a <= 0) return;
+    x.save();
+    x.globalAlpha = clamp(a);
+    x.fillStyle = col;
+    x.beginPath();
+    x.roundRect(X, Y, w, h, 3);
+    x.fill();
+    T(txt, X + w / 2, Y + h / 2 + 0.5, 12.5, '#FFFEFA');
+    x.restore();
+  }
+
   // =========================================================================
-  // 4. 11 SCENES: ZERO-TO-HERO UML CLASS DIAGRAM FOR DIGITAL LIBRARY EXAM
+  // 4. 11 SCENES: MASTER GUIDE TO UML CONNECTORS & KEYWORDS + FULL EXAM SOLUTION
   // =========================================================================
   const S = [];
   function sc(t, c, d) {
     S.push({ idx: S.length, t, c, d });
   }
 
-  // Scene 0: Nhập môn UML – Hộp 3 ngăn
-  sc('1. Nhập môn UML: Hộp 3 ngăn', [
-    ["Chưa học chữ UML nào mà sắp đi thi hả con gà? Ngồi im đấy tao độ từ con số 0 dựa thẳng vào đề Thư viện số của mày luôn! Học xong không vẽ được thì tao khinh!", 'scorn', { x: 140, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
-    ["Biểu đồ lớp UML dễ ợt: mỗi Class chỉ là một cái HỘP 3 NGĂN! Ngăn trên ghi Tên lớp; ngăn giữa ghi Thuộc tính (dữ liệu); ngăn dưới ghi Phương thức (hành động).", 'talk', { x: 245, y: 100 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Nhớ 3 dấu tầm vực đặt đầu dòng: dấu trừ (-) là private (giấu kín, hay dùng cho thuộc tính), dấu cộng (+) là public (mở cho ngoài gọi, hay dùng cho hàm), dấu thăng (#) là protected (cho lớp con xài).", 'judging', { x: 690, y: 100 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Gặp Abstract Class thì viết chữ IN NGHIÊNG hoặc gắn nhãn «abstract» lên đầu; còn Interface thì gắn nhãn «interface»! Mới nhập môn thế thôi, quá dễ đúng không?", 'disdain', { x: 690, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  // Scene 0: Toàn cảnh 6 đường nối UML
+  sc('1. Toàn cảnh 6 đường nối UML – Cấm vẽ bừa!', [
+    ["Lại là bố Claude đây! Mấy con gà vẽ sơ đồ lớp UML mà đường nào cũng gạch mũi tên nhọn giống hệt nhau, nhìn mà phát ói!", 'roast', { x: 140, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Nay tao nhồi thẳng vào sọ mày bí kíp 6 đường nối + keyword soi đề, rồi giải trọn đề Thư viện số cho mày chép bài hợp pháp!", 'cocky', { x: 340, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Nhìn 6 anh em trên bảng: Cặp 1 (Tam giác rỗng ▷) là Kế thừa & Thực thi; Cặp 2 (Đường trơn/mũi tên) là Liên kết & Phụ thuộc;", 'talk', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Còn Cặp 3 (Hình thoi ◇ / ◆) là Kết tập & Hợp thành! Mỗi cặp có một chức năng riêng, cấm đánh đồng!", 'judging', { x: 740, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Mỗi đường nối đều có KEYWORD ẩn sẵn trong đề! Đọc đúng keyword là rút thước vẽ chuẩn 100%, khỏi ngồi đoán mò cầu khấn tổ tiên!", 'scorn', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
   ], (a, p, i) => {
-    UML(70, 100, 290, 'EBook', [
-      '- id: String',
-      '- title: String',
-      '# fileSize: double'
-    ], [
-      '+ open(): void',
-      '+ download(): void'
-    ], C.b, a(1), { nz: 17, fz: 13 });
-
-    if (a(1) > 0.4) {
-      LINK(366, 118, 430, 118, 'nav', a(1), C.p);
-      LINK(366, 166, 430, 166, 'nav', a(1), C.b);
-      LINK(366, 224, 430, 224, 'nav', a(1), C.g);
-      B(436, 98, 220, 38, C.p, '1. Tên lớp (Class)', a(1), 14.5);
-      B(436, 148, 220, 38, C.b, '2. Thuộc tính (Field)', a(1), 14.5);
-      B(436, 206, 220, 38, C.g, '3. Hành động (Method)', a(1), 14.5);
-    }
-
-    B(680, 98, 220, 146, C.y, 'Tầm vực (Visibility)\n\n-  private (kín)\n+  public (mở)\n#  protected (con)', a(2), 14.5);
-
-    UML(70, 276, 380, 'Resource', ['- id: String', '- title: String'], ['+ open(): void'], C.v, a(3), { stereo: '«abstract»', compact: true, nz: 16 });
-    UML(490, 276, 410, 'Downloadable', [], ['+ download(): void'], C.g, a(3), { stereo: '«interface»', compact: true, nz: 16 });
-    if (a(3) > 0.5) {
-      T('Tên IN NGHIÊNG / «abstract»', 260, 336, 13.5, C.v);
-      T('Gắn nhãn «interface»', 695, 336, 13.5, C.g);
-    }
-  });
-
-  // Scene 1: Cách đọc đề mẫu – Tô 3 màu tách lớp
-  sc('2. Bóc tách đề mẫu: Tô 3 màu!', [
-    ["Cầm đề Thư viện số lên đừng có đọc lướt rồi hoảng! Mày lấy bút highlight chia đề ra đúng 3 loại từ khóa: Danh từ thực thể → Class, Khả năng làm được → Interface, Lịch sử tương tác → Lớp trung gian!", 'judging', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Màu XANH DƯƠNG (Danh từ thực thể): 'người dùng gồm độc giả và thủ thư' → đẻ ngay cha User cùng 2 con Reader, Librarian! 'Tài nguyên gồm sách điện tử, video, PDF' → cha Resource cùng 3 con EBook, Video, PdfDoc!", 'talk', { x: 180, y: 240 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Màu XANH LÁ (Khả năng / Ràng buộc rời): 'một số tải xuống được' → Downloadable; 'chỉ xem trực tuyến' → Streamable; 'giới hạn truy cập đồng thời' → ConcurrentLimited! Mấy tính năng rải rác kiểu này NHÉT HẾT VÀO INTERFACE!", 'scorn', { x: 480, y: 240 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
-    ["Màu CAM (Lịch sử tương tác): 'người dùng mượn tài nguyên, hệ thống ghi nhận lịch sử mượn/trả' → đẻ ngay lớp trung gian LoanRecord chứa ngày mượn, ngày trả! Bóc 3 màu là xong 80% đề rồi đấy!", 'cold', { x: 780, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i) => {
-    // Exam prompt dissection board
-    B(40, 88, 860, 124, C.p, '', a(0));
-    if (a(0) > 0.4) {
-      T('Đề mẫu: Hệ thống quản lý Thư viện số', 470, 108, 14.5, '#E9C46A');
-      Pill(56, 126, 170, 28, C.b, 'Người dùng: Độc giả, Thủ thư', a(1));
-      Pill(238, 126, 224, 28, C.b, 'Tài nguyên: EBook, Video, PDF', a(1));
-      Pill(474, 126, 178, 28, C.g, 'Tải xuống / Xem online', a(2));
-      Pill(664, 126, 220, 28, C.g, 'Giới hạn truy cập đồng thời', a(2));
-      Pill(250, 166, 440, 28, C.o, 'Mượn tài nguyên + Ghi nhận lịch sử mượn / trả', a(3));
-    }
-
-    // 3 resulting columns
-    B(40, 240, 270, 138, C.b, '1. Thực thể (Class)\n\nUser → Reader, Librarian\nResource → EBook,\nVideo, PdfDoc', a(1), 14.5);
-    B(335, 240, 270, 138, C.g, '2. Khả năng (Interface)\n\n«interface» Downloadable\n«interface» Streamable\n«interface» ConcurrentLimited', a(2), 14);
-    B(630, 240, 270, 138, C.o, '3. Lịch sử & Quản lý\n\nLoanRecord (Phiếu mượn)\nDigitalLibrary (Hệ thống)', a(3), 14.5);
-  });
-
-  // Scene 2: Abstract Class vs Interface (Yêu cầu 2)
-  sc('3. Abstract Class vs Interface', [
-    ["Yêu cầu 2 hỏi: 'Sử dụng abstract class và interface hợp lý'! Đừng có tung đồng xu chọn bừa nhé, phân biệt bằng đúng 2 câu hỏi thần thánh: LÀ MỘT (IS-A) hay CÓ KHẢ NĂNG (CAN-DO)?", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
-    ["Dùng ABSTRACT CLASS cho User và Resource! Tại sao? Vì Reader 'LÀ MỘT' User, EBook 'LÀ MỘT' Resource — tụi nó cùng dòng máu, có chung thuộc tính (id, title) và không ai tạo một 'Resource chung chung' ngoài đời cả!", 'talk', { x: 245, y: 94 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Dùng INTERFACE cho Downloadable, Streamable và ConcurrentLimited! Tại sao? Vì đề nói 'MỘT SỐ tài nguyên' mới tải được hoặc giới hạn lượt xem — nếu nhét hàm download() vào lớp cha Resource thì Video không tải được cũng bị ép cài (vi phạm SOLID chữ I)!", 'judging', { x: 700, y: 94 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Nhìn ma trận dấu tích kìa: EBook và PDF cài Downloadable; Video cài Streamable; thằng nào bị giới hạn người xem cùng lúc thì cài thêm ConcurrentLimited. Sạch đẹp như tranh!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i) => {
-    B(40, 94, 415, 118, C.v, '«abstract» Class = LÀ MỘT (IS-A)\nChung bản chất & thuộc tính (id, name, title)\n→ User, Resource (không new trực tiếp)', a(1), 15);
-    B(485, 94, 415, 118, C.g, '«interface» = CÓ KHẢ NĂNG (CAN-DO)\nTính năng tùy chọn, gắn được cho nhiều loại\n→ Downloadable, Streamable, ConcurrentLimited', a(2), 14.5);
-
-    // Visual capability matrix
-    B(40, 232, 860, 148, C.p, '', a(3));
-    if (a(3) > 0.4) {
-      const cols = ['Tài nguyên', 'Downloadable', 'Streamable', 'ConcurrentLimited'];
-      cols.forEach((c, k) => T(c, 145 + k * 215, 256, 14.5, '#E9C46A'));
-      const rows = [
-        ['EBook', '✓', '✓', '(tùy chọn)'],
-        ['Video', '✗', '✓', '✓'],
-        ['PdfDoc', '✓', '✗', '(tùy chọn)']
-      ];
-      rows.forEach((r, ri) => {
-        const ry = 290 + ri * 30;
-        T(r[0], 145, ry, 14.5, '#FAF9F5');
-        for (let ci = 1; ci < 4; ci++) {
-          const val = r[ci];
-          const col = val === '✓' ? '#6EE7B7' : val === '✗' ? '#F87171' : '#B8B1A6';
-          T(val, 145 + ci * 215, ry, 15, col);
-        }
-      });
-    }
-  });
-
-  // Scene 3: Đường nối UML (1) – Kế thừa (extends) & Thực thi (implements)
-  sc('4. Đường nối (1): Kế thừa & Thực thi', [
-    ["Nhiều đứa vẽ UML mà đường nào cũng kẻ mũi tên nhọn giống hệt nhau! Nhìn mà gớm! Tao tách hẳn 3 cảnh dạy chi tiết 6 loại đường nối kèm code Java cho mày hết đường nhầm!", 'ew', { x: 160, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
-    ["Cặp 1 — KẾ THỪA (extends): dùng NÉT LIỀN + TAM GIÁC RỖNG chĩa thẳng vào LỚP CHA! Khi nào dùng? Khi thấy quan hệ 'LÀ MỘT' (IS-A): Reader là User, EBook là Resource. Trong code chính là từ khóa 'extends'!", 'judging', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Cặp 2 — THỰC THI (implements): dùng NÉT ĐỨT + TAM GIÁC RỖNG chĩa vào INTERFACE! Khi nào dùng? Khi lớp cam kết có một khả năng (CAN-DO) như EBook có thể tải xuống. Trong code chính là từ khóa 'implements'!", 'talk', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Mẹo chống lú 100%: Hễ thấy TAM GIÁC RỖNG là luôn vẽ chĩa từ con lên CHA / INTERFACE! Nét liền = kế thừa class, Nét đứt = cài đặt interface. Vẽ ngược mũi tên chĩa xuống con là ăn trứng ngỗng ngay!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i) => {
-    // Left Half: Inheritance (extends)
-    B(40, 92, 415, 290, C.b, '', a(1));
-    if (a(1) > 0.4) {
-      T('1. Kế thừa — Generalization (extends)', 247, 114, 15, C.b);
-      UML(155, 134, 184, 'User', [], [], C.v, a(1), { stereo: '«abstract»', compact: true, nz: 14 });
-      UML(155, 212, 184, 'Reader', [], [], C.b, a(1), { compact: true, nz: 14 });
-      LINK(247, 212, 247, 174, 'extends', a(1), C.b);
-      T('Nét LIỀN + Tam giác rỗng', 376, 193, 11.5, C.b);
-      K(60, 260, 375, [
-        '// Dùng khi: "Reader LÀ MỘT User"',
-        'class Reader extends User {',
-        '  // kế thừa id, name từ User',
-        '}'
-      ], p(1), C.b, 12.5, 'Java — extends');
-    }
-
-    // Right Half: Realization (implements)
-    B(485, 92, 415, 290, C.g, '', a(2));
-    if (a(2) > 0.4) {
-      T('2. Thực thi — Realization (implements)', 692, 114, 15, C.g);
-      UML(592, 134, 200, 'Downloadable', [], [], C.g, a(2), { stereo: '«interface»', compact: true, nz: 13.5 });
-      UML(592, 212, 200, 'EBook', [], [], C.b, a(2), { compact: true, nz: 14 });
-      LINK(692, 212, 692, 174, 'implements', a(2), C.g);
-      T('Nét ĐỨT + Tam giác rỗng', 822, 193, 11.5, C.g);
-      K(505, 260, 375, [
-        '// Dùng khi: "EBook CÓ THỂ tải"',
-        'class EBook implements Downloadable {',
-        '  public void download() { ... }',
-        '}'
-      ], p(2), C.g, 12.5, 'Java — implements');
-    }
-  });
-
-  // Scene 4: Đường nối UML (2) – Liên kết (Association) vs Phụ thuộc (Dependency)
-  sc('5. Đường nối (2): Liên kết vs Phụ thuộc', [
-    ["Hai đường này làm 90% sinh viên lú như con cú vì nhìn đều là 'A dùng B'! Nhưng soi vào CODE JAVA là phân biệt rạch ròi trong đúng 3 giây!", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
-    ["LIÊN KẾT (Association — đường NÉT LIỀN): dùng khi lớp A LƯU GIỮ lớp B làm THUỘC TÍNH (field) để nhớ mặt xài lâu dài! Ví dụ LoanRecord có 'private User user;' — lúc nào cũng nhớ ai là người mượn!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["PHỤ THUỘC (Dependency — đường NÉT ĐỨT mũi tên nhọn): dùng khi lớp A KHÔNG LƯU lớp B làm thuộc tính, chỉ mượn xài TẠM qua tham số hàm hoặc biến cục bộ rồi giải tán! Ví dụ Reader.preview(Resource r).", 'judging', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Chốt gọn cho não dễ nhớ: Có khai báo BIẾN FIELD → kẻ NÉT LIỀN (Liên kết). Chỉ lướt qua THAM SỐ HÀM → kẻ NÉT ĐỨT mũi tên nhọn (Phụ thuộc). Khác nhau trời vực thế mà cứ vẽ bừa!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i) => {
-    // Left Half: Association (Long-term Field)
-    B(40, 92, 415, 290, C.p, '', a(1));
-    if (a(1) > 0.4) {
-      T('3. Liên kết — Association (Giữ lâu dài)', 247, 114, 15, '#FAF9F5');
-      UML(62, 144, 130, 'LoanRecord', [], [], C.o, a(1), { compact: true, nz: 13.5 });
-      UML(305, 144, 125, 'User', [], [], C.b, a(1), { compact: true, nz: 13.5 });
-      LINK(192, 160, 305, 160, 'nav', a(1), '#FAF9F5', '0..*', '1');
-      T('Nét LIỀN · Lưu thành Field', 247, 198, 12.5, '#E9C46A');
-      K(60, 220, 375, [
-        'class LoanRecord {',
-        '  // Lưu làm THUỘC TÍNH (field)!',
-        '  private User user;',
-        '  private Resource resource;',
-        '}'
-      ], p(1), C.o, 12.5, 'Java — Association');
-    }
-
-    // Right Half: Dependency (Temporary Parameter)
-    B(485, 92, 415, 290, C.v, '', a(2));
-    if (a(2) > 0.4) {
-      T('4. Phụ thuộc — Dependency (Xài tạm)', 692, 114, 15, C.v);
-      UML(508, 144, 130, 'Reader', [], [], C.b, a(2), { compact: true, nz: 13.5 });
-      UML(752, 144, 128, 'Resource', [], [], C.g, a(2), { compact: true, nz: 13.5 });
-      LINK(638, 160, 752, 160, 'dep', a(2), C.v);
-      T('Nét ĐỨT + mũi tên · Chỉ qua Tham số', 692, 198, 12.5, C.v);
-      K(505, 220, 375, [
-        'class Reader {',
-        '  // KHÔNG lưu field, chỉ nhận tham số!',
-        '  void preview(Resource r) {',
-        '    r.open();',
-        '  }',
-        '}'
-      ], p(2), C.v, 12.5, 'Java — Dependency');
-    }
-  });
-
-  // Scene 5: Đường nối UML (3) – Kết tập (Aggregation ◇) vs Hợp thành (Composition ◆)
-  sc('6. Đường nối (3): Kết tập ◇ vs Hợp thành ◆', [
-    ["Cặp hình thoi hay bị ăn hành nhất phòng thi! Cả hai đều là quan hệ 'CHỨA / CÓ' (HAS-A) — và nhớ kỹ quy tắc: HÌNH THOI LUÔN ĐẶT SÁT PHÍA THẰNG CHỨA (Whole)!", 'judging', { x: 480, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
-    ["KẾT TẬP (Aggregation — Thoi RỖNG ◇): 'Tách ra vẫn sống!'. Ví dụ DigitalLibrary chứa danh sách Resource: xóa hệ thống thư viện này đi thì mấy file EBook, Video vẫn nằm ngoài ổ đĩa sống nhăn. Trong code: truyền từ BÊN NGOÀI vào qua hàm add()!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["HỢP THÀNH (Composition — Thoi ĐẶC ◆): 'Sống chung, CHẾT CHUNG!'. Ví dụ DigitalLibrary chứa LoanRecord: đóng cửa xóa sổ thư viện là toàn bộ lịch sử phiếu mượn bay màu theo. Trong code: tự tay 'new' trực tiếp BÊN TRONG lớp chứa!", 'scorn', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Bí kíp chốt sổ: Thấy truyền object từ ngoài vào → Thoi RỖNG ◇ (độc lập). Thấy tự new bên trong (chết theo cha) → Thoi ĐẶC ◆ (lệ thuộc). Dễ như ăn kẹo thế này mà vẫn gắn nhầm đầu hình thoi thì tao chịu!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i) => {
-    // Left Half: Aggregation (Hollow Diamond)
-    B(40, 92, 415, 290, C.o, '', a(1));
-    if (a(1) > 0.4) {
-      T('5. Kết tập — Aggregation (Thoi RỖNG ◇)', 247, 114, 14.5, C.o);
-      UML(60, 144, 136, 'DigitalLibrary', [], [], C.p, a(1), { compact: true, nz: 13 });
-      UML(305, 144, 128, 'Resource', [], [], C.g, a(1), { compact: true, nz: 13.5 });
-      LINK(196, 160, 305, 160, 'agg', a(1), C.o, '1', '0..*');
-      T('Xóa Library → Resource VẪN SỐNG', 247, 198, 12.5, C.o);
-      K(60, 220, 375, [
-        'class DigitalLibrary {',
-        '  List<Resource> items;',
-        '  // Nhận từ BÊN NGOÀI truyền vào!',
-        '  void add(Resource r) { items.add(r); }',
-        '}'
-      ], p(1), C.o, 12, 'Java — Aggregation');
-    }
-
-    // Right Half: Composition (Filled Diamond)
-    B(485, 92, 415, 290, C.r, '', a(2));
-    if (a(2) > 0.4) {
-      T('6. Hợp thành — Composition (Thoi ĐẶC ◆)', 692, 114, 14.5, C.r);
-      UML(505, 144, 136, 'DigitalLibrary', [], [], C.p, a(2), { compact: true, nz: 13 });
-      UML(748, 144, 132, 'LoanRecord', [], [], C.o, a(2), { compact: true, nz: 13.5 });
-      LINK(641, 160, 748, 160, 'comp', a(2), C.r, '1', '0..*');
-      T('Xóa Library → LoanRecord CHẾT THEO!', 692, 198, 12.5, C.r);
-      K(505, 220, 375, [
-        'class DigitalLibrary {',
-        '  List<LoanRecord> loans = new ArrayList<>();',
-        '  // Tự NEW trực tiếp bên trong!',
-        '  void borrow(User u, Resource r) {',
-        '    loans.add(new LoanRecord(u, r));',
-        '  }',
-        '}'
-      ], p(2), C.r, 11.5, 'Java — Composition');
-    }
-  });
-
-  // Scene 6: Cách đánh trọng số / Bản số (Multiplicity) không bị ngược
-  sc('7. Đánh trọng số (Bản số) – Khỏi ghi ngược!', [
-    ["Rất nhiều con gà đặt ngược bản số 1 với 0..* ở hai đầu dây! Nhìn công thức đọc câu bên trên kìa: muốn ghi số ở ĐẦU NÀO, thì đứng ở đầu đối diện mà hỏi 'MỘT thằng bên này dính với BAO NHIÊU thằng bên kia?'", 'judging', { x: 470, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Thử đọc từ trái sang phải: 'MỘT User có thể có từ 0 đến NHIỀU LoanRecord' → vậy ghi 0..* sát phía LoanRecord!", 'talk', { x: 245, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Giờ đọc ngược từ phải sang trái: 'MỘT LoanRecord chỉ thuộc về ĐÚNG 1 User' → vậy ghi số 1 sát phía User! Luôn ghi ở ĐẦU ĐỐI DIỆN!", 'scorn', { x: 700, y: 205 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
-    ["Thuộc 4 ký hiệu bản số hay dùng nhất: 1 (bắt buộc đúng một), 0..1 (có hoặc không), 0..* (từ 0 tới nhiều), và 1..* (ít nhất một). Dễ như đếm ngón tay!", 'disdain', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i, t) => {
-    B(40, 92, 860, 56, C.p, 'Quy tắc vàng:  Đứng bên A hỏi "1 A có mấy B?"  ──▶  Ghi con số đó sát ĐẦU B!', a(0), 16.5);
-
-    // Interactive Multiplicity Reading Diagram
-    UML(90, 200, 190, 'User', [], [], C.b, a(1), { compact: true, nz: 16 });
-    UML(660, 200, 210, 'LoanRecord', [], [], C.o, a(1), { compact: true, nz: 16 });
-    LINK(280, 216, 660, 216, 'assoc', a(1), C.d, a(2) > 0.3 ? '1' : '', a(1) > 0.3 ? '0..*' : '');
-
-    if (a(1) > 0.5) {
-      T('1 User có 0..* LoanRecord  ──▶', 470, 184, 14, C.o);
-    }
-    if (a(2) > 0.5) {
-      T('◀──  1 LoanRecord thuộc về 1 User', 470, 250, 14, C.b);
-    }
-
-    // 4 Common Multiplicity Badges
-    [
-      ['1', 'Đúng 1 (bắt buộc)', C.b],
-      ['0..1', 'Không có hoặc 1', C.n],
-      ['0..*', 'Từ 0 đến nhiều', C.o],
-      ['1..*', 'Ít nhất 1 trở lên', C.g]
-    ].forEach((m, k) => {
-      B(40 + k * 222, 296, 204, 78, m[2], m[0] + '\n' + m[1], a(3), 16);
+    const items = [
+      ['1. Kế thừa (extends)', 'extends', C.b, '"là một", "gồm các loại"'],
+      ['2. Thực thi (implements)', 'implements', C.g, '"một số có thể", "có khả năng"'],
+      ['3. Liên kết (Association)', 'assoc', C.p, '"mượn", "thuộc về", "có"'],
+      ['4. Phụ thuộc (Dependency)', 'dep', C.v, '"sử dụng tạm", "xem trước"'],
+      ['5. Kết tập (Aggregation)', 'agg', C.o, '"quản lý" (tách vẫn sống)'],
+      ['6. Hợp thành (Composition)', 'comp', C.r, '"ghi nhận", "gồm" (chết chung)']
+    ];
+    items.forEach((it, k) => {
+      const colIdx = k % 2;
+      const rowIdx = Math.floor(k / 2);
+      const bx = 40 + colIdx * 445;
+      const by = 88 + rowIdx * 98;
+      B(bx, by, 415, 84, it[2], '', a(2));
+      if (a(2) > 0.45) {
+        T(it[0], bx + 207, by + 20, 14.5, it[2] === C.p ? '#FAF9F5' : it[2]);
+        LINK(bx + 70, by + 46, bx + 345, by + 46, it[1], a(2), it[2] === C.p ? '#FAF9F5' : it[2]);
+        T('Keyword: ' + it[3], bx + 207, by + 68, 12.5, it[2] === C.p ? '#E9C46A' : C.n);
+      }
     });
   });
 
-  // Scene 7: Sơ đồ UML Đề Thư viện số (Phần 1: Người dùng & Tài nguyên)
-  sc('8. Vẽ UML Đề mẫu (1): User & Resource', [
-    ["Giờ ráp hết đồ chơi vào vẽ Yêu cầu 3 cho đề Thư viện số! Mảnh 1 bên trái: lớp trừu tượng User có id, name, borrow(); hai lớp con Reader và Librarian kéo nét liền tam giác rỗng chĩa thẳng lên User!", 'talk', { x: 185, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Mảnh 2 bên phải: lớp trừu tượng Resource có id, title, open(); ba lớp con EBook, Video, PdfDoc cùng kéo nét liền tam giác rỗng chĩa lên Resource!", 'talk', { x: 585, y: 88 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Gắn thêm 3 cái Interface nằm dọc cột ngoài cùng bên phải: EBook với PdfDoc kẻ NÉT ĐỨT tam giác rỗng tới Downloadable; Video kẻ nét đứt tới Streamable và ConcurrentLimited!", 'judging', { x: 890, y: 240 + STAGE_Y_OFF, st: 'wallR', mv: 'flip' }],
-    ["Nhìn sơ đồ tách bạch, sắc nét thế này giám khảo chấm bài cười tít mắt, chấm điểm tối đa khỏi cần suy nghĩ!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  // Scene 1: Cặp 1 – Kế thừa (extends) & Thực thi (implements) + Keyword
+  sc('2. Cặp Tam giác rỗng: Kế thừa & Thực thi', [
+    ["Soi Cặp 1 — TAM GIÁC RỖNG (▷)! Nguyên tắc bất di bất dịch: đầu tam giác rỗng LUÔN CHĨA LÊN CHA / INTERFACE!", 'roast', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Đứa nào vẽ ngược đầu tam giác chĩa xuống con thì xứng đáng đi cày lại từ năm nhất, khỏi cãi!", 'disdain', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'naruto' }],
+    ["1. KẾ THỪA (Nét LIỀN ──▷): Keyword là 'gồm các loại...', 'bao gồm...', 'là một...'. VD: người dùng gồm độc giả & thủ thư → chĩa lên User!", 'judging', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["2. THỰC THI (Nét ĐỨT - - ▷): Keyword là 'MỘT SỐ có thể...', 'có khả năng...', 'chỉ được...', 'có giới hạn...'.", 'cocky', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Chú ý chữ 'MỘT SỐ' — tức là không phải thằng con nào cũng có, nên BẮT BUỘC tách ra Interface cho sạch!", 'cold', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'naruto' }],
+    ["Check bằng Code Java: Nét LIỀN = extends (chung dòng máu); Nét ĐỨT = implements (gắn năng lực rời). Rõ thế vẫn lú là do mày lười!", 'scorn', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
   ], (a, p, i) => {
-    // Left Hierarchy: User
-    UML(90, 92, 190, 'User', ['- id, name'], ['+ borrow()'], C.v, a(0), { stereo: '«abstract»', nz: 14, fz: 11.5 });
-    UML(34, 240, 140, 'Reader', ['- maxLoans'], ['+ viewHistory()'], C.b, a(0), { nz: 13.5, fz: 11 });
-    UML(194, 240, 144, 'Librarian', ['- staffId'], ['+ addResource()'], C.b, a(0), { nz: 13.5, fz: 11 });
-    LINK(104, 240, 160, 190, 'extends', a(0), C.b);
-    LINK(266, 240, 210, 190, 'extends', a(0), C.b);
+    // Left: Generalization
+    B(40, 90, 415, 290, C.b, '', a(2));
+    if (a(2) > 0.4) {
+      T('1. KẾ THỪA — Nét LIỀN + Tam giác rỗng', 247, 112, 14.5, C.b);
+      UML(155, 130, 184, 'Cha (Abstract)', [], [], C.v, a(2), { stereo: '«abstract»', compact: true, nz: 13 });
+      UML(155, 198, 184, 'Lớp Con', [], [], C.b, a(2), { compact: true, nz: 13 });
+      LINK(247, 198, 247, 166, 'extends', a(2), C.b);
+      B(58, 236, 378, 52, C.n, 'KEYWORD ĐỀ: "gồm có...", "bao gồm...",\n"là một...", "được phân loại thành..."', a(2), 13);
+      K(58, 296, 378, [
+        'class Reader extends User { } // IS-A'
+      ], p(5), C.b, 12, 'Java');
+    }
 
-    // Center Hierarchy: Resource
-    UML(455, 92, 200, 'Resource', ['- id, title'], ['+ open()'], C.v, a(1), { stereo: '«abstract»', nz: 14, fz: 11.5 });
-    UML(366, 246, 114, 'EBook', [], [], C.b, a(1), { compact: true, nz: 13.5 });
-    UML(498, 246, 114, 'Video', [], [], C.b, a(1), { compact: true, nz: 13.5 });
-    UML(630, 246, 114, 'PdfDoc', [], [], C.b, a(1), { compact: true, nz: 13.5 });
-    LINK(423, 246, 520, 190, 'extends', a(1), C.b);
-    LINK(555, 246, 555, 190, 'extends', a(1), C.b);
-    LINK(687, 246, 590, 190, 'extends', a(1), C.b);
-
-    // Right Column: Interfaces
-    UML(768, 92, 152, 'Downloadable', [], ['+ download()'], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12.5 });
-    UML(768, 192, 152, 'Streamable', [], ['+ stream()'], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12.5 });
-    UML(768, 292, 152, 'ConcurrentLimited', [], ['+ maxUsers()'], C.o, a(2), { stereo: '«interface»', compact: true, nz: 11.5 });
-
-    // Realization dashed hollow arrows
-    LINK(423, 278, 844, 132, 'implements', a(2), C.g);
-    LINK(687, 246, 768, 114, 'implements', a(2), C.g);
-    LINK(555, 246, 768, 212, 'implements', a(2), C.g);
-    LINK(555, 278, 768, 312, 'implements', a(2), C.o);
+    // Right: Realization
+    B(485, 90, 415, 290, C.g, '', a(3));
+    if (a(3) > 0.4) {
+      T('2. THỰC THI — Nét ĐỨT + Tam giác rỗng', 692, 112, 14.5, C.g);
+      UML(592, 130, 200, 'Khả năng', [], [], C.g, a(3), { stereo: '«interface»', compact: true, nz: 13 });
+      UML(592, 198, 200, 'Lớp Cài Đặt', [], [], C.b, a(3), { compact: true, nz: 13 });
+      LINK(692, 198, 692, 166, 'implements', a(3), C.g);
+      B(503, 236, 378, 52, C.n, 'KEYWORD ĐỀ: "MỘT SỐ có thể...",\n"có khả năng...", "chỉ được...", "có giới hạn..."', a(3), 13);
+      K(503, 296, 378, [
+        'class EBook implements Downloadable { }'
+      ], p(5), C.g, 12, 'Java');
+    }
   });
 
-  // Scene 8: Sơ đồ UML (Phần 2: Ghép Lịch sử Mượn/Trả & Tổng thể)
-  sc('9. Vẽ UML Đề mẫu (2): Lịch sử Mượn/Trả', [
-    ["Giờ xử lý câu: 'Người dùng mượn tài nguyên, hệ thống ghi nhận lịch sử mượn/trả'! Đứa nào vẽ một nét nối thẳng nhiều-nhiều (0..* — 0..*) giữa User và Resource là bị trừ điểm vì không biết nhét ngày mượn, ngày trả vào đâu!", 'ew', { x: 470, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Cách chuẩn bài: tách quan hệ nhiều-nhiều đó thành lớp trung gian LoanRecord (Phiếu mượn) chứa borrowDate, returnDate và status. Đánh bản số chuẩn: User (1) ─── (0..*) LoanRecord (0..*) ─── (1) Resource!", 'talk', { x: 470, y: 274 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
-    ["Còn thằng trùm quản lý toàn hệ thống là DigitalLibrary: nó dùng thoi RỖNG ◇ (Aggregation) quản lý danh sách User và Resource (xóa hệ thống này đi thì sách với người vẫn tồn tại), và dùng thoi ĐẶC ◆ (Composition) giữ LoanRecord!", 'judging', { x: 140, y: 200 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
-    ["Vào phòng thi mày chỉ cần vẽ gộp 2 mảnh vừa rồi lại trên giấy thi là trọn điểm tuyệt đối Yêu cầu 1, 2, 3 luôn!", 'scorn', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  // Scene 2: Cặp 2 – Liên kết (Association) & Phụ thuộc (Dependency) + Keyword
+  sc('3. Cặp Đường nối: Liên kết vs Phụ thuộc', [
+    ["Qua Cặp 2: LIÊN KẾT (nét liền ───) và PHỤ THUỘC (nét đứt mũi tên - - >). Hai thằng này chuyên lừa mấy đứa học vẹt vì nghe đều là 'A dùng B'!", 'disdain', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["3. LIÊN KẾT (Nét LIỀN): Keyword là động từ tương tác lâu dài có lưu dữ liệu: 'mượn', 'đặt hàng', 'sở hữu', 'thuộc về'.", 'talk', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Trong code: A LƯU B thành THUỘC TÍNH (field) để nhớ mặt dài lâu, ví dụ LoanRecord giữ 'private User user;'!", 'judging', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'naruto' }],
+    ["4. PHỤ THUỘC (Nét ĐỨT >): Keyword là hành động 'xài tạm qua đường' như 'sử dụng tạm', 'xem trước', 'in ra', 'tính toán dựa trên'.", 'mock', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Trong code: A KHÔNG lưu field B, chỉ nhận B làm THAM SỐ HÀM rồi xong việc là quên mặt luôn!", 'cold', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'naruto' }],
+    ["Mẹo test 1 giây: Có dòng 'private B b;' không? CÓ thì kẻ NÉT LIỀN (Liên kết); KHÔNG (chỉ qua tham số) thì kẻ NÉT ĐỨT (Phụ thuộc)!", 'cocky', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
   ], (a, p, i) => {
-    // Top: DigitalLibrary (Whole)
-    UML(360, 88, 220, 'DigitalLibrary', ['- users, resources', '- loanHistory'], ['+ borrow(), return()'], C.p, a(2), { nz: 14.5, fz: 11.5 });
+    // Left: Association
+    B(40, 90, 415, 290, C.p, '', a(1));
+    if (a(1) > 0.4) {
+      T('3. LIÊN KẾT — Association (Nét LIỀN)', 247, 112, 14.5, '#FAF9F5');
+      UML(62, 134, 125, 'LoanRecord', [], [], C.o, a(1), { compact: true, nz: 13 });
+      UML(310, 134, 125, 'User', [], [], C.b, a(1), { compact: true, nz: 13 });
+      LINK(187, 148, 310, 148, 'nav', a(1), '#FAF9F5', '0..*', '1');
+      B(58, 180, 378, 56, C.n, 'KEYWORD ĐỀ: "mượn", "thuộc về",\n"sở hữu", "đăng ký", "có liên quan tới"', a(1), 13);
+      K(58, 248, 378, [
+        'class LoanRecord {',
+        '  private User user; // Lưu thành FIELD!',
+        '  private Resource res;',
+        '}'
+      ], p(2), C.o, 12, 'Java — Association');
+    }
+
+    // Right: Dependency
+    B(485, 90, 415, 290, C.v, '', a(3));
+    if (a(3) > 0.4) {
+      T('4. PHỤ THUỘC — Dependency (Nét ĐỨT >)', 692, 112, 14.5, C.v);
+      UML(508, 134, 125, 'Reader', [], [], C.b, a(3), { compact: true, nz: 13 });
+      UML(755, 134, 125, 'Resource', [], [], C.g, a(3), { compact: true, nz: 13 });
+      LINK(633, 148, 755, 148, 'dep', a(3), C.v);
+      B(503, 180, 378, 56, C.n, 'KEYWORD ĐỀ: "sử dụng tạm", "xem trước",\n"nhận vào để xử lý", "tạo báo cáo từ"', a(3), 13);
+      K(503, 248, 378, [
+        'class Reader {',
+        '  // Chỉ nhận qua THAM SỐ, không lưu field',
+        '  void preview(Resource r) { r.open(); }',
+        '}'
+      ], p(4), C.v, 12, 'Java — Dependency');
+    }
+  });
+
+  // Scene 3: Cặp 3 – Kết tập (Aggregation ◇) & Hợp thành (Composition ◆) + Keyword
+  sc('4. Cặp Hình thoi: Kết tập ◇ vs Hợp thành ◆', [
+    ["Cặp cuối làm chết hàng loạt sinh viên: HÌNH THOI! Luật thép: HÌNH THOI LUÔN CẮM SÁT ĐẦU THẰNG CHỨA (Toàn thể — Whole)!", 'roast', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["5. KẾT TẬP (Thoi RỖNG ◇): Keyword 'hệ thống quản lý...', 'chứa danh sách...'. Test sống/chết: XÓA THẰNG CHỨA → thằng con VẪN SỐNG!", 'talk', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Ví dụ: xóa hệ thống Thư viện đi, thì người dùng và mấy file PDF ngoài đời vẫn tồn tại độc lập bình thường!", 'judging', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'naruto' }],
+    ["6. HỢP THÀNH (Thoi ĐẶC ◆): Keyword 'hệ thống ghi nhận lịch sử...', 'cấu tạo từ...'. Test sống/chết: XÓA THẰNG CHỨA → thằng con CHẾT THEO!", 'scorn', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Ví dụ: đóng sổ xóa Thư viện là toàn bộ lịch sử phiếu mượn bay màu theo tức thì!", 'ew', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'naruto' }],
+    ["Check code Java: Truyền object từ ngoài vào qua add(r) → Thoi RỖNG ◇. Tự tay new bên trong lớp chứa → Thoi ĐẶC ◆. Khỏi cãi!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    // Left: Aggregation
+    B(40, 90, 415, 290, C.o, '', a(1));
+    if (a(1) > 0.4) {
+      T('5. KẾT TẬP — Thoi RỖNG ◇ (Sống riêng)', 247, 112, 14.5, C.o);
+      UML(60, 134, 134, 'DigitalLibrary', [], [], C.p, a(1), { compact: true, nz: 12.5 });
+      UML(308, 134, 126, 'Resource', [], [], C.g, a(1), { compact: true, nz: 13 });
+      LINK(194, 148, 308, 148, 'agg', a(1), C.o, '1', '0..*');
+      B(58, 180, 378, 56, C.n, 'KEYWORD: "quản lý...", "chứa danh sách..."\nTEST: Xóa Library → Resource VẪN SỐNG ✓', a(1), 13);
+      K(58, 248, 378, [
+        '// Nhận từ BÊN NGOÀI (tồn tại độc lập)',
+        'void addResource(Resource r) {',
+        '  this.resources.add(r);',
+        '}'
+      ], p(5), C.o, 12, 'Java — Aggregation');
+    }
+
+    // Right: Composition
+    B(485, 90, 415, 290, C.r, '', a(3));
+    if (a(3) > 0.4) {
+      T('6. HỢP THÀNH — Thoi ĐẶC ◆ (Chết chung)', 692, 112, 14.5, C.r);
+      UML(505, 134, 134, 'DigitalLibrary', [], [], C.p, a(3), { compact: true, nz: 12.5 });
+      UML(748, 134, 132, 'LoanRecord', [], [], C.o, a(3), { compact: true, nz: 13 });
+      LINK(639, 148, 748, 148, 'comp', a(3), C.r, '1', '0..*');
+      B(503, 180, 378, 56, C.n, 'KEYWORD: "ghi nhận lịch sử...", "cấu tạo từ"\nTEST: Xóa Library → LoanRecord CHẾT THEO ✗', a(3), 13);
+      K(503, 248, 378, [
+        '// Tự NEW bên trong (lệ thuộc sinh tử)',
+        'void borrow(User u, Resource r) {',
+        '  loans.add(new LoanRecord(u, r));',
+        '}'
+      ], p(5), C.r, 12, 'Java — Composition');
+    }
+  });
+
+  // Scene 4: Bản số (Multiplicity) & Bẫy lớp trung gian nhiều-nhiều
+  sc('5. Đánh bản số & Bẫy quan hệ Nhiều–Nhiều', [
+    ["Vẽ đúng dây mà đánh ngược bản số (1 với 0..*) vẫn mất điểm! Muốn ghi số ở ĐẦU NÀO, đứng ở đầu đối diện hỏi '1 thằng này dính mấy thằng kia?'", 'judging', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Rồi ghi số đó sát ĐẦU ĐỐI DIỆN! Keyword: 'duy nhất/mỗi' → 1; 'có hoặc không' → 0..1; 'có thể nhiều' → 0..*; 'ít nhất một' → 1..*.", 'talk', { x: 245, y: 148 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["BẪY CHẾT NGƯỜI: Đề nói 'Người dùng mượn tài nguyên + Ghi nhận lịch sử mượn/trả' — đây là quan hệ NHIỀU–NHIỀU có dữ liệu đi kèm!", 'roast', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Đứa nào nối thẳng User (0..*) ─── (0..*) Resource là sai toét vì đếch có chỗ nhét ngày mượn, ngày trả!", 'ew', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Cách giải chuẩn: PHẢI tách ra lớp trung gian LoanRecord nằm giữa để lưu borrowDate và returnDate!", 'cocky', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 88, 860, 44, C.p, 'Quy tắc bản số:  Đứng bên A hỏi "1 A dính mấy B?"  ──▶  Ghi số đó sát ĐẦU B!', a(0), 15.5);
+
+    [
+      ['1', '"duy nhất / mỗi"', C.b],
+      ['0..1', '"có hoặc không"', C.n],
+      ['0..*', '"có thể nhiều"', C.o],
+      ['1..*', '"ít nhất một"', C.g]
+    ].forEach((m, k) => {
+      B(40 + k * 222, 148, 204, 62, m[2], m[0] + '  →  ' + m[1], a(1), 14.5);
+    });
+
+    // Bottom: Many-to-Many Trap -> Intermediate Class LoanRecord
+    B(40, 228, 860, 152, C.r, '', a(2));
+    if (a(2) > 0.4) {
+      T('Bẫy Nhiều–Nhiều có dữ liệu (Ngày mượn / Ngày trả): TÁCH LỚP TRUNG GIAN!', 470, 250, 14.5, C.r);
+      UML(66, 274, 96, 'User', [], [], C.n, a(2), { compact: true, nz: 12.5 });
+      UML(244, 274, 108, 'Resource', [], [], C.n, a(2), { compact: true, nz: 12.5 });
+      LINK(162, 288, 244, 288, 'assoc', a(2), C.r, '0..*', '0..*');
+      T('✗ Thiếu ngày mượn!', 205, 326, 12.5, C.r);
+
+      T('══▶', 392, 294, 22, C.g);
+
+      UML(435, 274, 100, 'User', [], [], C.b, a(4), { compact: true, nz: 12.5 });
+      UML(595, 266, 125, 'LoanRecord', ['- borrowDate'], ['- returnDate'], C.o, a(4), { nz: 12.5, fz: 10.5 });
+      UML(776, 274, 104, 'Resource', [], [], C.g, a(4), { compact: true, nz: 12.5 });
+      LINK(535, 290, 595, 290, 'assoc', a(4), C.g, '1', '0..*');
+      LINK(720, 290, 776, 290, 'assoc', a(4), C.g, '0..*', '1');
+    }
+  });
+
+  // --- PART 2: ĐỀ MẪU NGUYÊN VĂN & PHÂN TÍCH GIẢI CHI TIẾT ---
+
+  // Scene 5: NGUYÊN VĂN ĐỀ BÀI (Đúng từng chữ trong ảnh)
+  sc('6. Thực chiến: Nguyên văn Đề bài mẫu', [
+    ["Lý thuyết xong rồi, giờ lôi đúng cái đề trong ảnh mày gửi lên bàn mổ! Tao chép nguyên văn 100% lên màn hình, cấm đọc lướt!", 'cocky', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Đề: 'Hệ thống quản lý thư viện số có người dùng gồm độc giả và thủ thư. Tài nguyên thư viện gồm sách điện tử, video học tập và tài liệu PDF.'", 'talk', { x: 180, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["'Một số tài nguyên có thể tải xuống, một số chỉ xem trực tuyến. Người dùng mượn tài nguyên, hệ thống ghi nhận lịch sử và giới hạn truy cập.'", 'talk', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Yêu cầu 1–3: Xác định lớp chính & quan hệ; dùng abstract class & interface hợp lý; vẽ biểu đồ lớp mức khái quát.", 'judging', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Yêu cầu 4: Bổ sung Audiobook và cơ chế thuê theo thời hạn, giải thích mở rộng sao cho hạn chế sửa code cũ! Sang cảnh sau tao mổ từng chữ!", 'scorn', { x: 760, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    B(40, 88, 860, 146, C.p,
+      'ĐỀ BÀI:\n' +
+      'Một hệ thống quản lý thư viện số có người dùng gồm độc giả và thủ thư. Tài nguyên thư viện\n' +
+      'gồm sách điện tử, video học tập và tài liệu PDF. Một số tài nguyên có thể tải xuống, một số\n' +
+      'chỉ được xem trực tuyến. Người dùng có thể mượn tài nguyên. Hệ thống cần ghi nhận lịch\n' +
+      'sử mượn/trả. Một số tài nguyên có giới hạn số lượt truy cập đồng thời.',
+      a(1), 14.5, '#FAF9F5', 'left');
+
+    B(40, 248, 860, 134, C.y,
+      'Yêu cầu:\n' +
+      '  1. Xác định các lớp chính và quan hệ giữa các lớp.\n' +
+      '  2. Sử dụng abstract class và interface hợp lý.\n' +
+      '  3. Vẽ biểu đồ lớp mức khái quát.\n' +
+      '  4. Nếu hệ thống bổ sung audiobook và cơ chế thuê tài nguyên theo thời hạn, hãy giải\n' +
+      '     thích thiết kế cần mở rộng như thế nào để hạn chế sửa mã nguồn cũ.',
+      a(3), 14, C.d, 'left');
+  });
+
+  // Scene 6: Mổ đề từng câu – Tách Class, Abstract Class & Interface
+  sc('7. Mổ đề từng câu: Bóc Class & Interface', [
+    ["Soi keyword từng câu! Câu 1: 'người dùng GỒM độc giả và thủ thư' → đẻ cha User (Abstract), 2 con Reader & Librarian, kèm DigitalLibrary!", 'talk', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Câu 2: 'tài nguyên GỒM sách điện tử, video học tập và tài liệu PDF' → lại gặp 'gồm'! Đẻ cha Resource (Abstract) + EBook, Video, PdfDocument!", 'talk', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Câu 3 & 6: 'MỘT SỐ tải xuống, MỘT SỐ xem trực tuyến, MỘT SỐ giới hạn truy cập đồng thời' → ăn ngay 3 phát keyword 'MỘT SỐ'!", 'cocky', { x: 245, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Auto đẻ ra 3 INTERFACE: Downloadable, Streamable và ConcurrentLimited! Cấm nhét bừa vào Resource kẻo bị trừ điểm!", 'judging', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Câu 4 & 5: 'mượn tài nguyên + GHI NHẬN lịch sử mượn/trả' → đẻ ngay lớp trung gian LoanRecord (borrowDate, returnDate, status)!", 'scorn', { x: 700, y: GROUND_Y, st: 'ground', mv: 'flip' }]
+  ], (a, p, i) => {
+    const rows = [
+      ['Câu 1', '"người dùng GỒM độc giả và thủ thư"', 'DigitalLibrary · «abstract» User → Reader, Librarian', C.b, 0],
+      ['Câu 2', '"tài nguyên GỒM EBook, Video, PDF"', '«abstract» Resource → EBook, Video, PdfDocument', C.v, 1],
+      ['Câu 3&6', '"MỘT SỐ tải xuống / xem online / giới hạn"', '«interface» Downloadable, Streamable, ConcurrentLimited', C.g, 2],
+      ['Câu 4&5', '"mượn tài nguyên + GHI NHẬN lịch sử"', 'LoanRecord (borrowDate, returnDate, status)', C.o, 4]
+    ];
+    rows.forEach((r, k) => {
+      const y = 90 + k * 74;
+      B(40, y, 88, 60, r[3], r[0], a(r[4]), 14);
+      B(138, y, 360, 60, C.p, r[1], a(r[4]), 13.5);
+      LINK(498, y + 30, 526, y + 30, 'nav', a(r[4]), r[3]);
+      B(528, y, 372, 60, r[3], r[2], a(r[4]), 13.5);
+    });
+  });
+
+  // Scene 7: Ánh xạ Keyword → Chọn Đường nối giữa từng cặp thẻ!
+  sc('8. Keyword nào quyết định Đường nối nào?', [
+    ["Khúc ăn tiền nhất nè: bảng đối chiếu KEYWORD TRONG ĐỀ → CHỌN ĐƯỜNG NỐI NÀO giữa từng cặp lớp! Đọc kỹ để giải thích cho giám khảo đỡ vặn!", 'cocky', { x: 470, y: 88 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Hàng 1 — Keyword 'GỒM' (độc giả/thủ thư; EBook/Video/PDF) → Chọn KẾ THỪA (──▷ nét liền tam giác rỗng) chĩa lên User và Resource!", 'talk', { x: 180, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Hàng 2 — Keyword 'MỘT SỐ có thể / chỉ được / giới hạn' → Chọn THỰC THI (- - ▷ nét đứt tam giác rỗng) lên 3 Interface!", 'judging', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Hàng 3 — Keyword 'hệ thống QUẢN LÝ người dùng & tài nguyên' (tách ra vẫn sống) → Chọn KẾT TẬP (◇── thoi rỗng) từ DigitalLibrary!", 'scorn', { x: 760, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Hàng 4 — Keyword 'hệ thống GHI NHẬN LỊCH SỬ' (xóa hệ thống là lịch sử bay màu) → Chọn HỢP THÀNH (◆── thoi đặc) tới LoanRecord!", 'ew', { x: 760, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
+    ["Hàng 5 — Keyword 'người dùng MƯỢN tài nguyên (qua phiếu)' → Chọn LIÊN KẾT (───): User (1) ─── (0..*) LoanRecord (0..*) ─── (1) Resource!", 'cold', { x: 760, y: 376 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }]
+  ], (a, p, i) => {
+    const mapRows = [
+      ['"gồm độc giả, thủ thư / EBook, Video, PDF"', 'extends', C.b, 'Kế thừa (IS-A)'],
+      ['"MỘT SỐ tải xuống / xem online / giới hạn"', 'implements', C.g, 'Thực thi (CAN-DO)'],
+      ['"hệ thống QUẢN LÝ người dùng & tài nguyên"', 'agg', C.o, 'Kết tập ◇ (sống riêng)'],
+      ['"hệ thống GHI NHẬN lịch sử mượn/trả"', 'comp', C.r, 'Hợp thành ◆ (chết theo)'],
+      ['"người dùng MƯỢN tài nguyên (qua phiếu)"', 'assoc', C.p, 'Liên kết — (1 : 0..*)']
+    ];
+    mapRows.forEach((m, k) => {
+      const y = 88 + k * 60;
+      const stepIdx = k + 1;
+      B(40, y, 395, 48, C.n, m[0], a(stepIdx), 13);
+      LINK(450, y + 24, 608, y + 24, m[1], a(stepIdx), m[2]);
+      B(622, y, 278, 48, m[2], m[3], a(stepIdx), 14);
+    });
+  });
+
+  // Scene 8: Bài giải mẫu – Yêu cầu 1 & 2 (Trình bày trên giấy thi)
+  sc('9. Bài giải hoàn chỉnh: Yêu cầu 1 & 2', [
+    ["Vào phòng thi chép gọn theo bài giải mẫu này! Yêu cầu 1 liệt kê rõ 4 nhóm lớp: Hệ thống, Người dùng, Tài nguyên và Lịch sử mượn/trả.", 'talk', { x: 245, y: 90 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Yêu cầu 2 giải thích Abstract Class: User và Resource là Abstract vì có thuộc tính chung (id, title) và không khởi tạo trực tiếp!", 'cocky', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Giải thích Interface: Downloadable, Streamable, ConcurrentLimited chỉ gắn cho MỘT SỐ tài nguyên — tránh ép lớp con cài hàm thừa (chuẩn ISP)!", 'judging', { x: 700, y: 90 + STAGE_Y_OFF, st: 'sit', mv: 'naruto' }],
+    ["Chốt thêm 4 gạch đầu dòng mô tả quan hệ kèm bản số bên dưới nữa là giám khảo chấm Yêu cầu 1 và 2 tròn điểm tối đa!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  ], (a, p, i) => {
+    B(40, 90, 415, 168, C.b,
+      'YÊU CẦU 1 — Các lớp chính:\n' +
+      '• Hệ thống: DigitalLibrary\n' +
+      '• Người dùng: User (cha), Reader, Librarian\n' +
+      '• Tài nguyên: Resource (cha), EBook,\n  Video, PdfDocument\n' +
+      '• Lịch sử mượn/trả: LoanRecord',
+      a(0), 13.5, C.d, 'left');
+
+    B(485, 90, 415, 168, C.g,
+      'YÊU CẦU 2 — Abstract Class & Interface:\n' +
+      '• Abstract: User, Resource\n  (chung thuộc tính, không new trực tiếp)\n' +
+      '• Interface: Downloadable, Streamable,\n  ConcurrentLimited (chỉ áp dụng cho 1 số\n  tài nguyên → tuân thủ ISP trong SOLID)',
+      a(1), 13.5, C.d, 'left');
+
+    B(40, 276, 860, 106, C.p,
+      'Quan hệ giữa các lớp (trình bày gạch đầu dòng):\n' +
+      '• Kế thừa (──▷): Reader, Librarian → User  |  EBook, Video, PdfDocument → Resource\n' +
+      '• Thực thi (- - ▷): EBook, PdfDocument → Downloadable  |  Video → Streamable, ConcurrentLimited\n' +
+      '• Kết tập (◇──): DigitalLibrary (1) ◇── (0..*) User, Resource   |   Hợp thành (◆──): DigitalLibrary (1) ◆── (0..*) LoanRecord\n' +
+      '• Liên kết (───): User (1) ─── (0..*) LoanRecord (0..*) ─── (1) Resource',
+      a(3), 13, '#FAF9F5', 'left');
+  });
+
+  // Scene 9: Bài giải mẫu – Yêu cầu 3 (BIỂU ĐỒ LỚP UML HOÀN CHỈNH TOÀN HỆ THỐNG!)
+  sc('10. Bài giải hoàn chỉnh: Biểu đồ lớp UML', [
+    ["Kiệt tác Yêu cầu 3 — BIỂU ĐỒ LỚP KHÁI QUÁT cả hệ thống! Trên đỉnh là DigitalLibrary cầm thoi RỖNG ◇ quản lý User/Resource, thoi ĐẶC ◆ giữ LoanRecord!", 'cocky', { x: 470, y: 80 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Tầng giữa nối ngang chuẩn bản số: User (1) ─── (0..*) LoanRecord (0..*) ─── (1) Resource! Nhìn phát biết ngay ai mượn cái gì!", 'talk', { x: 470, y: 266 + STAGE_Y_OFF, st: 'hang', mv: 'grapple' }],
+    ["Tầng dưới bên trái: Reader & Librarian kéo nét liền ──▷ lên User. Bên phải: EBook, Video, PdfDoc kéo nét liền ──▷ lên Resource!", 'judging', { x: 200, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Cuối cùng bắn nét đứt - - ▷ sang 3 Interface bên rìa phải! Đẹp như tranh Picasso, vào phòng thi vẽ y chang thế này là auto A+!", 'roast', { x: 470, y: GROUND_Y, st: 'ground', mv: 'naruto' }]
+  ], (a, p, i) => {
+    // Top Center: DigitalLibrary
+    UML(365, 80, 210, 'DigitalLibrary', ['- users, resources', '- loanRecords'], ['+ borrow(), return()'], C.p, a(0), { nz: 13.5, fz: 10.5 });
 
     // Middle Row: User — LoanRecord — Resource
-    UML(40, 240, 175, 'User', ['- id, name'], ['+ borrow()'], C.v, a(0), { stereo: '«abstract»', nz: 14, fz: 11.5 });
-    UML(360, 232, 220, 'LoanRecord', ['- borrowDate', '- returnDate', '- status'], ['+ markReturned()'], C.o, a(1), { nz: 14, fz: 11.5 });
-    UML(720, 240, 180, 'Resource', ['- id, title'], ['+ open()'], C.v, a(0), { stereo: '«abstract»', nz: 14, fz: 11.5 });
+    UML(54, 178, 152, 'User', ['- id, name'], ['+ borrow()'], C.v, a(0), { stereo: '«abstract»', nz: 13, fz: 10.5 });
+    UML(382, 186, 176, 'LoanRecord', ['- borrowDate', '- returnDate'], ['+ close()'], C.o, a(1), { nz: 13, fz: 10.5 });
+    UML(614, 178, 156, 'Resource', ['- id, title'], ['+ open()'], C.v, a(0), { stereo: '«abstract»', nz: 13, fz: 10.5 });
 
-    // Associations with exact multiplicities
-    LINK(215, 290, 360, 290, 'assoc', a(1), C.d, '1', '0..*');
-    LINK(580, 290, 720, 290, 'assoc', a(1), C.d, '0..*', '1');
+    // Library ◇-> User, ◇-> Resource, ◆-> LoanRecord
+    LINK(365, 118, 206, 194, 'agg', a(0), C.b, '1', '0..*');
+    LINK(575, 118, 614, 194, 'agg', a(0), C.b, '1', '0..*');
+    LINK(470, 160, 470, 186, 'comp', a(0), C.r, '1', '0..*');
 
-    // Aggregation ◇ to User & Resource, Composition ◆ to LoanRecord
-    LINK(360, 142, 128, 240, 'agg', a(2), C.b, '1', '0..*');
-    LINK(580, 142, 810, 240, 'agg', a(2), C.b, '1', '0..*');
-    LINK(470, 192, 470, 232, 'comp', a(2), C.r, '1', '0..*');
+    // User — LoanRecord — Resource Associations
+    LINK(206, 224, 382, 224, 'assoc', a(1), C.d, '1', '0..*');
+    LINK(558, 224, 614, 224, 'assoc', a(1), C.d, '0..*', '1');
 
-    if (a(2) > 0.5) {
-      T('◇ Tách vẫn sống', 200, 166, 12.5, C.b);
-      T('◇ Tách vẫn sống', 745, 166, 12.5, C.b);
-      T('◆ Chết theo', 525, 212, 12, C.r);
-    }
+    // Bottom Left: Reader & Librarian -> User
+    UML(26, 314, 100, 'Reader', [], [], C.b, a(2), { compact: true, nz: 12.5 });
+    UML(140, 314, 108, 'Librarian', [], [], C.b, a(2), { compact: true, nz: 12.5 });
+    LINK(76, 314, 112, 262, 'extends', a(2), C.b);
+    LINK(194, 314, 152, 262, 'extends', a(2), C.b);
+
+    // Bottom Center-Right: EBook, Video, PdfDoc -> Resource
+    UML(520, 314, 92, 'EBook', [], [], C.b, a(2), { compact: true, nz: 12.5 });
+    UML(628, 314, 92, 'Video', [], [], C.b, a(2), { compact: true, nz: 12.5 });
+    UML(736, 314, 92, 'PdfDoc', [], [], C.b, a(2), { compact: true, nz: 12.5 });
+    LINK(566, 314, 660, 262, 'extends', a(2), C.b);
+    LINK(674, 314, 692, 262, 'extends', a(2), C.b);
+    LINK(782, 314, 725, 262, 'extends', a(2), C.b);
+
+    // Far Right Column: 3 Interfaces
+    UML(802, 82, 134, 'Downloadable', [], [], C.g, a(3), { stereo: '«interface»', compact: true, nz: 11.5 });
+    UML(802, 148, 134, 'Streamable', [], [], C.g, a(3), { stereo: '«interface»', compact: true, nz: 11.5 });
+    UML(802, 214, 134, 'ConcurrentLim.', [], [], C.o, a(3), { stereo: '«interface»', compact: true, nz: 11.5 });
+
+    // Realization dashed arrows
+    LINK(782, 314, 865, 118, 'implements', a(3), C.g);
+    LINK(674, 314, 865, 184, 'implements', a(3), C.g);
+    LINK(674, 342, 865, 250, 'implements', a(3), C.o);
   });
 
-  // Scene 9: Giải Yêu cầu 4 – Mở rộng Audiobook & Thuê theo thời hạn
-  sc('10. Mở rộng: Audiobook & Thuê có thời hạn', [
-    ["Tới Yêu cầu 4 ăn điểm phân loại: 'Bổ sung Audiobook và cơ chế thuê theo thời hạn, giải thích mở rộng sao cho hạn chế sửa code cũ'. Nghe quen không? Chính là nguyên lý Open/Closed (O trong SOLID)!", 'judging', { x: 180, y: GROUND_Y, st: 'ground', mv: 'naruto' }],
-    ["Mở rộng 1 — Thêm Audiobook: tạo lớp MỚI Audiobook kế thừa (extends) Resource, rồi tùy đề cho phép nghe online hay tải về thì implements Streamable và Downloadable! KHÔNG SỬA một dòng nào trong EBook, Video, PdfDoc hay Resource!", 'talk', { x: 245, y: 92 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Mở rộng 2 — Thêm cơ chế thuê theo thời hạn: tuyệt đối KHÔNG đập LoanRecord cũ ra nhồi biến if(isRental)! Tạo thêm interface Rentable (getFee, getDuration) hoặc lớp con RentalRecord extends LoanRecord có dueDate và fee!", 'scorn', { x: 700, y: 92 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Chốt câu ăn điểm viết vào bài thi: 'Nhờ dùng lớp trừu tượng, interface và đa hình, ta chỉ cần THÊM LỚP MỚI mà không sửa mã nguồn cũ — tuân thủ nguyên lý Open/Closed!' Quá gọn!", 'cold', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
+  // Scene 10: Bài giải mẫu – Yêu cầu 4 (Mở rộng Audiobook & Thuê theo thời hạn) + Chốt hạ
+  sc('11. Bài giải Yêu cầu 4: Mở rộng (Open/Closed)', [
+    ["Chốt hạ Yêu cầu 4: 'Bổ sung Audiobook và cơ chế thuê theo thời hạn sao cho ít sửa code cũ'! Nguyên lý ăn điểm là OPEN / CLOSED (O trong SOLID)!", 'cocky', { x: 470, y: 86 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
+    ["Mở rộng 1 — Audiobook: tạo lớp MỚI 'Audiobook extends Resource', implements Streamable & Downloadable! KHÔNG SỬA 1 dòng code cũ nào!", 'talk', { x: 245, y: 144 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
+    ["Mở rộng 2 — Thuê theo thời hạn: KHÔNG mổ bụng LoanRecord cũ nhồi if(isRental)! Tạo interface 'Rentable' và lớp con 'RentalRecord extends LoanRecord'!", 'judging', { x: 700, y: 144 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
+    ["RentalRecord chỉ cần thêm dueDate, rentalFee, isExpired() — code mượn cũ vẫn chạy êm ru không bị đụng chạm!", 'cold', { x: 700, y: GROUND_Y, st: 'ground', mv: 'slide' }],
+    ["Xong trọn bộ từ 6 đường nối, keyword tới bài giải 4 yêu cầu rồi đấy! Vào phòng thi vẫn vẽ ngược mũi tên thì tao khinh muôn đời nhé con gà!", 'roast', { x: 480, y: GROUND_Y, st: 'ground', mv: 'naruto' }]
   ], (a, p, i) => {
-    // Left: Extending with Audiobook
-    B(40, 92, 415, 244, C.g, '', a(1));
+    B(40, 86, 860, 42, C.p, 'Nguyên lý ăn điểm:  Open / Closed (OCP) — Chỉ THÊM LỚP / INTERFACE MỚI, không sửa code cũ!', a(0), 15);
+
+    // Left: Audiobook Extension
+    B(40, 144, 415, 236, C.g, '', a(1));
     if (a(1) > 0.4) {
-      T('1. Bổ sung Audiobook (Thêm mới)', 247, 114, 15, C.g);
-      UML(62, 136, 145, 'Resource', [], [], C.v, a(1), { stereo: '«abstract»', compact: true, nz: 13 });
-      UML(260, 136, 175, 'Streamable / Download', [], [], C.g, a(1), { stereo: '«interface»', compact: true, nz: 11.5 });
-      UML(145, 224, 195, 'Audiobook (MỚI)', ['- duration', '- narrator'], ['+ open()'], C.o, a(1), { nz: 13.5, fz: 11 });
-      LINK(200, 224, 135, 176, 'extends', a(1), C.b);
-      LINK(285, 224, 345, 176, 'implements', a(1), C.g);
+      T('1. Bổ sung Audiobook (0 dòng code cũ bị sửa)', 247, 166, 14, C.g);
+      UML(62, 188, 145, 'Resource', [], [], C.v, a(1), { stereo: '«abstract»', compact: true, nz: 12.5 });
+      UML(255, 188, 178, 'Streamable / Download', [], [], C.g, a(1), { stereo: '«interface»', compact: true, nz: 11 });
+      UML(140, 272, 210, 'Audiobook (MỚI)', ['- duration, narrator'], ['+ open(), stream()'], C.o, a(1), { nz: 13, fz: 10.5 });
+      LINK(200, 272, 134, 224, 'extends', a(1), C.b);
+      LINK(290, 272, 344, 224, 'implements', a(1), C.g);
     }
 
-    // Right: Extending with Timed Rental
-    B(485, 92, 415, 244, C.o, '', a(2));
+    // Right: Timed Rental Extension
+    B(485, 144, 415, 236, C.o, '', a(2));
     if (a(2) > 0.4) {
-      T('2. Thuê theo thời hạn (Thêm mới)', 692, 114, 15, C.o);
-      UML(508, 136, 165, 'LoanRecord', [], [], C.b, a(2), { compact: true, nz: 13.5 });
-      UML(710, 136, 170, 'Rentable (MỚI)', [], [], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12.5 });
-      UML(555, 224, 245, 'RentalRecord (MỚI)', ['- dueDate, rentalFee'], ['+ isExpired()'], C.o, a(2), { nz: 13.5, fz: 11 });
-      LINK(635, 224, 590, 168, 'extends', a(2), C.b);
+      T('2. Thuê theo thời hạn (Không nhồi if vào cũ)', 692, 166, 14, C.o);
+      UML(508, 188, 160, 'LoanRecord', [], [], C.b, a(2), { compact: true, nz: 13 });
+      UML(706, 188, 172, 'Rentable (MỚI)', [], [], C.g, a(2), { stereo: '«interface»', compact: true, nz: 12 });
+      UML(550, 272, 250, 'RentalRecord (MỚI)', ['- dueDate, rentalFee'], ['+ isExpired(), calcFee()'], C.o, a(2), { nz: 13, fz: 10.5 });
+      LINK(630, 272, 588, 216, 'extends', a(2), C.b);
     }
-
-    B(40, 350, 860, 42, C.p, 'Từ khóa ăn điểm Yêu cầu 4:  Open / Closed Principle — Mở để mở rộng, Đóng để sửa đổi!', a(3), 15.5);
-  });
-
-  // Scene 10: Tổng kết – 4 bước cân mọi đề UML
-  sc('11. Tổng kết: 4 bước cân mọi đề UML', [
-    ["Chốt sổ cho đứa chưa học gì giờ thành cao thủ vẽ UML! Bước 1: Đọc đề gạch chân 3 màu — Danh từ thành Class, Khả năng rời thành Interface, Quan hệ có ngày giờ thành Lớp trung gian!", 'judging', { x: 140, y: 120 + STAGE_Y_OFF, st: 'top', mv: 'doublejump' }],
-    ["Bước 2: Chọn đúng 6 loại đường nối — Tam giác rỗng chĩa lên cha (liền = extends, đứt = implements); Field = nét liền, Tham số = nét đứt mũi tên; Thoi đặt sát thằng chứa (rỗng = sống riêng, đặc = chết chung)!", 'talk', { x: 470, y: 120 + STAGE_Y_OFF, st: 'sit', mv: 'grapple' }],
-    ["Bước 3: Đánh bản số (1, 0..*) nhớ đặt ở ĐẦU ĐỐI DIỆN. Bước 4: Gặp câu mở rộng thì cứ đẻ thêm Class con / Interface mới rồi chém chữ Open/Closed!", 'cold', { x: 800, y: 120 + STAGE_Y_OFF, st: 'sit', mv: 'flip' }],
-    ["Đầy đủ tận răng cả sơ đồ lẫn code đối chiếu rồi đấy! Vào phòng thi vẽ cho sạch sẽ thẳng hàng, đừng để tao phải khinh nữa nhé con gà!", 'scorn', { x: 480, y: GROUND_Y, st: 'ground', mv: 'slide' }]
-  ], (a, p, i) => {
-    [
-      ['Bước 1', 'Tô 3 màu đề\nClass · Interface\nLớp trung gian', C.b],
-      ['Bước 2', '6 đường nối\n▷ Cha · — Field\n◇ Sống · ◆ Chết', C.g],
-      ['Bước 3', 'Bản số chuẩn\n1 · 0..* · 1..*\nGhi đầu đối diện', C.o],
-      ['Bước 4', 'Câu mở rộng\nThêm lớp mới\nOpen / Closed', C.v]
-    ].forEach((s, k) => {
-      B(40 + k * 222, 120, 204, 160, s[2], s[0] + '\n\n' + s[1], a(Math.min(2, k)), 15.5);
-      if (k < 3) LINK(244 + k * 222, 200, 262 + k * 222, 200, 'nav', a(Math.min(2, k)), C.w);
-    });
-    B(140, 316, 680, 56, C.p, 'Vẽ hộp 3 ngăn rõ ràng · Đúng chiều mũi tên · Đúng đầu hình thoi & bản số!', a(3), 16.5);
   });
 
   // Compute absolute timeline & cue target coordinates
-  const AUDIO_DURS = [9.65, 9.72, 11.62, 8.81, 9.94, 12.5, 10.75, 10.39, 11.11, 13.06, 13.99, 9.17, 1.87, 9.86, 13.03, 13.56, 12.26, 7.85, 11.3, 11.21, 10.37, 9.41, 13.1, 12.36, 11.3, 9.91, 5.83, 7.46, 9.7, 11.52, 8.98, 8.28, 5.45, 11.88, 12.36, 11.26, 6.07, 12.12, 12.55, 12.38, 10.06, 10.27, 10.46, 9.98, 6.86, 1.87];
+  const AUDIO_DURS = [7.56, 6.12, 7.92, 6.24, 8.28, 7.15, 4.78, 8.35, 5.98, 5.38, 7.8, 8.16, 7.1, 6.58, 7.3, 4.92, 8.95, 7.08, 7.42, 5.59, 7.7, 4.46, 8.18, 8.14, 7.9, 6.62, 5.86, 5.14, 7.3, 8.33, 7.63, 6.67, 8.16, 8.62, 9.36, 6.84, 6.91, 7.34, 7.8, 8.88, 6.84, 6.91, 6.84, 8.23, 8.21, 7.18, 7.2, 5.93, 8.74, 8.45, 8.11, 7.49, 9.48, 7.87, 9.1, 5.74, 7.7];
   let tot = 0;
   let globalCueIdx = 0;
   S.forEach((s, si) => {
@@ -1023,7 +1017,7 @@
     s.c.forEach((l, ci) => {
       const aIdx = globalCueIdx++;
       const aDur = AUDIO_DURS[aIdx];
-      const d = aDur ? Math.max(1.8, aDur + 0.16) : Math.max(3.2, l[0].length * 0.08 + 0.9);
+      const d = aDur ? Math.max(1.8, aDur + 0.35) : Math.max(3.2, l[0].length * 0.08 + 0.9);
       const spec = l[2] || { x: 840, y: GROUND_Y, st: 'ground', mv: 'naruto' };
       s.cs.push({
         s: tot,
@@ -1418,7 +1412,8 @@
   }
 
   // =========================================================================
-  // 7. CRISP GEOMETRIC CLAUDE MASCOT — ENHANCED CONTEMPT / DISDAIN SUITE
+  // 7. CRISP GEOMETRIC CLAUDE MASCOT — MAX CONTEMPT / SASSY / ROAST SUITE
+  //    (scorn, disdain, ew, judging, mock, cold, cocky, roast — ZERO 'EZ')
   // =========================================================================
   function drawBug(ch, t) {
     const sx = ch.bugX - ch.camX;
@@ -1570,8 +1565,9 @@
     }
     const lean =
       activePull ? dir * 0.1 :
-      pose === 'scorn' ? -dir * 0.11 :
-      pose === 'ew' ? -dir * 0.14 :
+      pose === 'scorn' || pose === 'cocky' ? -dir * 0.12 :
+      pose === 'ew' ? -dir * 0.15 :
+      pose === 'roast' ? dir * 0.11 :
       pose === 'judging' ? dir * 0.05 :
       pose === 'naruto' ? dir * 0.18 :
       pose === 'walk' ? dir * 0.05 :
@@ -1629,6 +1625,11 @@
     } else if (pose === 'jump' || pose === 'cheer' || pose === 'shock') {
       armLY = BODY_Y + 0.8 * u;
       armRY = BODY_Y + 0.8 * u;
+    } else if (pose === 'cocky' || pose === 'roast') {
+      armLY = BODY_Y + 2.6 * u;
+      armRY = BODY_Y + 0.7 * u;
+      armLAng = -0.35;
+      armRAng = -0.65;
     } else if (pose === 'scorn') {
       armLY = BODY_Y + 2.5 * u;
       armRY = BODY_Y + 2.5 * u;
@@ -1665,9 +1666,6 @@
       armRY = BODY_Y + 2.4 * u;
       armLAng = 0.28;
       armRAng = 0.22;
-    } else if (pose === 'sad') {
-      armLY = BODY_Y + 3.0 * u;
-      armRY = BODY_Y + 3.0 * u;
     }
 
     const CLAUDE_BODY = '#D97757';
@@ -1695,12 +1693,12 @@
     x.fillStyle = 'rgba(255, 255, 255, 0.16)';
     x.fillRect(BODY_X, BODY_Y, BODY_W, 1.4);
 
-    if (pose === 'cold' || pose === 'scorn') {
+    if (pose === 'cold' || pose === 'scorn' || pose === 'roast') {
       x.fillStyle = 'rgba(24, 23, 22, 0.22)';
       x.fillRect(BODY_X, BODY_Y, BODY_W, 1.3 * u);
     }
 
-    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'think' || pose === 'mock' || pose === 'judging' || pose === 'scorn' || stance === 'wallR' || stance === 'wallL')
+    const eyeShiftX = (pose === 'naruto' || pose === 'talk' || pose === 'mock' || pose === 'judging' || pose === 'scorn' || pose === 'cocky' || pose === 'roast' || stance === 'wallR' || stance === 'wallL')
       ? 0.45 * u
       : 0.2 * u;
     const eyeY = BODY_Y + 1.35 * u;
@@ -1708,10 +1706,10 @@
     const eyeXs = [-2.9 * u + eyeShiftX, 1.75 * u + eyeShiftX];
     const blink = (t % 3.8) < 0.11 && (pose === 'talk' || pose === 'idle' || pose === 'naruto');
 
-    if (pose === 'smug') {
+    if (pose === 'cocky') {
       x.fillStyle = '#181716';
       x.fillRect(BODY_X + 0.8 * u, eyeY - 0.15 * u, BODY_W - 1.6 * u, 1.45 * u);
-      x.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      x.fillStyle = 'rgba(255, 255, 255, 0.55)';
       x.fillRect(eyeXs[0] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
       x.fillRect(eyeXs[1] + 0.15 * u, eyeY + 0.15 * u, 0.7 * u, 0.28 * u);
     } else if (pose === 'disdain') {
@@ -1722,7 +1720,7 @@
         x.fillRect(ex + 0.48 * u, eyeY + 0.48 * u, 0.62 * u, 0.68 * u);
         x.fillRect(ex - 0.35 * u, eyeY + 0.18 * u, eyeS + 0.7 * u, 0.34 * u);
       });
-    } else if (pose === 'scorn') {
+    } else if (pose === 'scorn' || pose === 'roast') {
       eyeXs.forEach((ex, idx) => {
         x.fillStyle = '#FFFFFF';
         x.fillRect(ex - 0.15 * u, eyeY + 0.52 * u, eyeS + 0.35 * u, 0.68 * u);
@@ -1779,23 +1777,11 @@
       });
     } else {
       eyeXs.forEach(ex => {
-        if (pose === 'cheer' || pose === 'laugh') {
-          x.strokeStyle = '#181716';
-          x.lineWidth = 2.2;
-          x.lineCap = 'square';
-          x.beginPath();
-          x.moveTo(ex, eyeY + eyeS * 0.75);
-          x.lineTo(ex + eyeS * 0.5, eyeY + eyeS * 0.15);
-          x.lineTo(ex + eyeS, eyeY + eyeS * 0.75);
-          x.stroke();
-        } else if (pose === 'shock') {
+        if (pose === 'shock') {
           x.fillStyle = '#FFFFFF';
           x.fillRect(ex - 0.2 * u, eyeY - 0.2 * u, eyeS + 0.4 * u, eyeS + 0.4 * u);
           x.fillStyle = '#181716';
           x.fillRect(ex + 0.22 * u, eyeY + 0.22 * u, eyeS * 0.56, eyeS * 0.56);
-        } else if (pose === 'think') {
-          x.fillStyle = '#181716';
-          x.fillRect(ex + 0.25 * u, eyeY - 0.15 * u, eyeS, eyeS * 0.85);
         } else if (blink) {
           x.fillStyle = '#181716';
           x.fillRect(ex, eyeY + eyeS * 0.45, eyeS, 0.28 * u);
@@ -1806,79 +1792,81 @@
       });
     }
 
-    if (pose === 'sad') {
-      x.fillStyle = '#6FA8DC';
-      x.fillRect(BODY_X + BODY_W - 1.0 * u, BODY_Y + 0.9 * u + ((t * 14) % 8), 0.55 * u, 0.85 * u);
-    }
-
     const mouthY = BODY_Y + 3.7 * u;
     const mouthX = eyeShiftX;
+    const talkOsc = ch.isMoving ? 0 : Math.abs(Math.sin(t * 14));
     if (pose === 'talk') {
-      const openH = (0.28 + Math.abs(Math.sin(t * 14)) * 0.62) * u;
+      const openH = (0.28 + talkOsc * 0.62) * u;
       x.fillStyle = '#181716';
       x.fillRect(mouthX - 0.6 * u, mouthY, 1.2 * u, openH);
+    } else if (pose === 'cocky' || pose === 'roast') {
+      const openH = (0.42 + talkOsc * 0.5) * u;
+      x.fillStyle = '#181716';
+      x.fillRect(mouthX - 1.1 * u, mouthY - 0.1 * u, 2.2 * u, openH);
+      x.fillStyle = '#FAF9F5';
+      x.fillRect(mouthX - 0.9 * u, mouthY, 1.8 * u, 0.26 * u);
     } else if (pose === 'scorn') {
+      // Sneering mouth that visibly opens/closes while talking
+      const openH = (0.26 + talkOsc * 0.44) * u;
       x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.9 * u, mouthY + 0.35 * u, 1.3 * u, 0.28 * u);
-      x.fillRect(mouthX + 0.3 * u, mouthY + 0.1 * u, 0.7 * u, 0.28 * u);
+      x.fillRect(mouthX - 0.9 * u, mouthY + 0.28 * u, 1.3 * u, openH);
+      x.fillRect(mouthX + 0.3 * u, mouthY + 0.06 * u, 0.7 * u, Math.max(0.26 * u, openH * 0.8));
     } else if (pose === 'ew') {
+      // Disgusted wavy mouth chattering while talking
+      const openH = (0.24 + talkOsc * 0.42) * u;
       x.fillStyle = '#181716';
-      x.fillRect(mouthX - 1.0 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
-      x.fillRect(mouthX - 0.45 * u, mouthY + 0.12 * u, 0.55 * u, 0.26 * u);
-      x.fillRect(mouthX + 0.1 * u, mouthY + 0.35 * u, 0.55 * u, 0.26 * u);
-      x.fillRect(mouthX + 0.65 * u, mouthY + 0.12 * u, 0.45 * u, 0.26 * u);
+      x.fillRect(mouthX - 1.0 * u, mouthY + 0.32 * u, 0.55 * u, openH);
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.12 * u, 0.55 * u, openH);
+      x.fillRect(mouthX + 0.1 * u, mouthY + 0.32 * u, 0.55 * u, openH);
+      x.fillRect(mouthX + 0.65 * u, mouthY + 0.12 * u, 0.45 * u, openH);
     } else if (pose === 'judging') {
+      // Side-tucked judging mouth animating smoothly
+      const openH = (0.24 + talkOsc * 0.46) * u;
       x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.3 * u, mouthY + 0.32 * u, 1.15 * u, 0.25 * u);
+      x.fillRect(mouthX - 0.35 * u, mouthY + 0.24 * u, 1.2 * u, openH);
     } else if (pose === 'mock') {
+      // Crooked sly smirk talking
+      const openH = (0.28 + talkOsc * 0.44) * u;
       x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.75 * u, mouthY + 0.25 * u, 1.1 * u, 0.32 * u);
-      x.fillRect(mouthX + 0.25 * u, mouthY + 0.02 * u, 0.7 * u, 0.32 * u);
-      x.fillRect(mouthX + 0.85 * u, mouthY - 0.22 * u, 0.38 * u, 0.32 * u);
+      x.fillRect(mouthX - 0.75 * u, mouthY + 0.24 * u, 1.1 * u, openH);
+      x.fillRect(mouthX + 0.25 * u, mouthY + 0.04 * u, 0.7 * u, openH * 0.85);
+      x.fillRect(mouthX + 0.85 * u, mouthY - 0.18 * u, 0.38 * u, 0.3 * u);
     } else if (pose === 'disdain') {
+      // Unbothered disdainful mouth moving while roasting
+      const openH = (0.24 + talkOsc * 0.42) * u;
       x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.45 * u, mouthY + 0.35 * u, 1.2 * u, 0.26 * u);
-      x.fillRect(mouthX - 0.7 * u, mouthY + 0.5 * u, 0.35 * u, 0.24 * u);
+      x.fillRect(mouthX - 0.45 * u, mouthY + 0.3 * u, 1.2 * u, openH);
+      x.fillRect(mouthX - 0.7 * u, mouthY + 0.42 * u, 0.35 * u, 0.24 * u);
     } else if (pose === 'cold') {
+      // Narrow deadpan slit rhythmically talking
+      const openH = (0.2 + talkOsc * 0.36) * u;
       x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.65 * u, mouthY + 0.35 * u, 1.3 * u, 0.22 * u);
-    } else if (pose === 'laugh' || pose === 'cheer') {
-      x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.85 * u, mouthY, 1.7 * u, 0.72 * u);
-    } else if (pose === 'shock') {
-      x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.45 * u, mouthY, 0.9 * u, 0.9 * u);
-    } else if (pose === 'sad') {
-      x.fillStyle = '#181716';
-      x.fillRect(mouthX - 0.75 * u, mouthY + 0.35 * u, 1.5 * u, 0.3 * u);
+      x.fillRect(mouthX - 0.65 * u, mouthY + 0.3 * u, 1.3 * u, openH);
     }
 
     x.restore();
 
     if (
       !ch.isMoving &&
-      (pose === 'sad' || pose === 'shock' || pose === 'think' || pose === 'laugh' ||
-       pose === 'disdain' || pose === 'scorn' || pose === 'ew' || pose === 'judging' ||
-       pose === 'mock' || pose === 'cold')
+      (pose === 'disdain' || pose === 'scorn' || pose === 'ew' || pose === 'judging' ||
+       pose === 'mock' || pose === 'cold' || pose === 'cocky' || pose === 'roast')
     ) {
       const bubTxt =
-        pose === 'shock' ? '!' :
-        pose === 'think' ? '?' :
-        pose === 'laugh' ? 'ha!' :
         pose === 'disdain' ? 'pff' :
         pose === 'scorn' ? 'phèn' :
         pose === 'ew' ? 'gớm' :
         pose === 'judging' ? 'non' :
         pose === 'mock' ? 'hề' :
-        pose === 'cold' ? '—' : '...';
+        pose === 'cocky' ? 'trình?' :
+        pose === 'roast' ? 'gà!' : '—';
       const bubCol =
-        pose === 'shock' || pose === 'ew' ? C.r :
-        pose === 'think' || pose === 'cold' ? C.b :
-        pose === 'laugh' || pose === 'mock' ? C.o :
+        pose === 'ew' || pose === 'roast' ? C.r :
+        pose === 'cold' ? C.b :
+        pose === 'mock' || pose === 'cocky' ? C.o :
         pose === 'scorn' ? C.v :
         pose === 'judging' ? C.y : C.n;
-      const bw = bubTxt.length > 3 ? 34 : bubTxt.length > 1 ? 28 : 24;
-      const bx = sx + anchorOffX + dir * 28;
+      const bw = bubTxt.length > 4 ? 42 : bubTxt.length > 3 ? 34 : bubTxt.length > 1 ? 28 : 24;
+      const bx = sx + anchorOffX + dir * 30;
       const by = clamp(sy + anchorOffY - 40, 58, GROUND_Y - 18);
       x.save();
       x.shadowColor = 'rgba(31, 30, 29, 0.12)';
@@ -1912,8 +1900,8 @@
 
   function drawSubtitle(s) {
     x.save();
-    x.font = `500 16.5px ${FN}`;
-    const maxW = 820;
+    x.font = `500 15.5px ${FN}`;
+    const maxW = 856;
     const L = [];
     let cur = '';
     s.split(' ').forEach(w => {
@@ -1927,12 +1915,12 @@
     });
     if (cur) L.push(cur);
 
-    const lineH = 22.5;
-    const padY = 9;
+    const lineH = 21;
+    const padY = 8;
     const h = L.length * lineH + padY * 2;
-    const w = Math.min(896, Math.max(...L.map(l => x.measureText(l).width)) + 44);
+    const w = Math.min(904, Math.max(...L.map(l => x.measureText(l).width)) + 40);
     const X = W / 2 - w / 2;
-    const Y = H - h - 16;
+    const Y = H - h - 10;
 
     x.fillStyle = '#D5CEC1';
     x.beginPath();
@@ -1952,7 +1940,7 @@
     x.textAlign = 'left';
     x.textBaseline = 'middle';
     L.forEach((l, k) => {
-      x.fillText(l, X + 22, Y + padY + lineH / 2 + k * lineH);
+      x.fillText(l, X + 20, Y + padY + lineH / 2 + k * lineH);
     });
     x.restore();
   }
@@ -2018,6 +2006,8 @@
   let t = 0, pl = false, last = 0, ps = '', mv = performance.now();
   const voAudio = new Audio();
   voAudio.preload = 'auto';
+  const nextVoAudio = new Audio();
+  nextVoAudio.preload = 'auto';
   let lastVoKey = '';
 
   function syncVoiceover(curT, ch) {
@@ -2035,6 +2025,16 @@
         voAudio.src = cc.audioFile;
         voAudio.currentTime = offset;
         voAudio.play().catch(() => {});
+      }
+      // Preload next cue audio
+      let nextCc = ch.sn.cs[ch.ci + 1];
+      if (!nextCc && S[ch.si + 1]) nextCc = S[ch.si + 1].cs[0];
+      if (nextCc && nextCc.audioFile) nextVoAudio.src = nextCc.audioFile;
+    } else if (!voAudio.paused && !voAudio.ended && voAudio.readyState >= 2) {
+      // Lock timeline to actual audio playback so visuals never outrun voiceover
+      const expectedT = cc.s + voAudio.currentTime;
+      if (Math.abs(t - expectedT) > 0.12) {
+        t = expectedT;
       }
     }
   }
