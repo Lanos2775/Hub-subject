@@ -1,0 +1,4715 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Claude & Gemini — Cartoon Loading & Lock Screen</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #161514;
+      --claude-orange: #D97757;
+      --ink-light: #EAE5DC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-light);
+    }
+
+    /* Fullscreen interactive cartoon canvas */
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: 10;
+    }
+
+    /* Dedicated overlay canvas for crisp multi-layer cartoon portal transition */
+    #transitionCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* Inner Page Layer — Revealed progressively via circular clip-path + smooth zoom */
+    #innerPage {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #111110;
+      background-image:
+        radial-gradient(rgba(234, 229, 220, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      clip-path: circle(0px at 50% 50%);
+      -webkit-clip-path: circle(0px at 50% 50%);
+      will-change: clip-path, transform;
+      visibility: hidden;
+    }
+
+    #innerPage.revealing {
+      visibility: visible;
+    }
+
+    #innerPage.active {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Borderless, frameless Antigravity CLI style slash menu */
+    #cmdPalette {
+      position: fixed;
+      left: 26px;
+      bottom: 24px;
+      z-index: 45;
+      font-family: 'Space Mono', monospace;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #cmdPalette.open {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #cmdPalette.theme-light {
+      color: #24211E;
+    }
+
+    #cmdPalette.theme-dark {
+      color: #EAE5DC;
+    }
+
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      padding: 2px 0;
+      cursor: pointer;
+      opacity: 0.48;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .cmd-item:hover,
+    .cmd-item.selected {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    .cmd-caret {
+      width: 10px;
+      color: #D97757;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .cmd-name {
+      font-weight: 700;
+    }
+
+    .cmd-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      opacity: 0.68;
+    }
+
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .cmd-prompt {
+      color: #D97757;
+      font-weight: 700;
+    }
+
+    #cmdInput {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: inherit;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      width: 220px;
+      caret-color: #D97757;
+      user-select: text;
+    }
+
+    #cmdInput::placeholder {
+      color: inherit;
+      opacity: 0.35;
+    }
+
+    /* ===== HUB BRIDGE (CSS) — chỉ có tác dụng khi nhúng trong hub (?embed=1) =====
+       Trang bên trong chỉ là phông nền cùng màu hub; hub thật hiện ra khi cổng mở xong. */
+    html.embed #innerPageContent { display: none; }
+    html.embed #innerPage { background: var(--embed-bg, #323437); background-image: none; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. MAIN CARTOON STAGE CANVAS -->
+  <canvas id="stageCanvas"></canvas>
+
+  <!-- 2. BORDERLESS ANTIGRAVITY CLI SLASH COMMAND PALETTE -->
+  <div id="cmdPalette" class="theme-dark" aria-hidden="true">
+    <div id="cmdList" class="cmd-list"></div>
+    <div class="cmd-input-row">
+      <span class="cmd-prompt">&gt;</span>
+      <input id="cmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="/clock, /season, /action..." />
+    </div>
+  </div>
+
+  <!-- 3. INNER PAGE (Clean dark workspace revealed smoothly via multi-layer portal) -->
+  <main id="innerPage">
+    <div id="innerPageContent" class="text-center select-none pointer-events-auto transition-transform duration-300">
+      <div class="w-12 h-12 mx-auto mb-5 rounded-2xl bg-[#1E1D1B] border border-white/10 flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2C12.3 7.6 16.4 11.7 22 12C16.4 12.3 12.3 16.4 12 22C11.7 16.4 7.6 12.3 2 12C7.6 11.7 11.7 7.6 12 2Z" fill="url(#gemMini)" />
+          <defs>
+            <linearGradient id="gemMini" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4285F4"/>
+              <stop offset="55%" stop-color="#7B61FF"/>
+              <stop offset="100%" stop-color="#D96570"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F3EFE8]">Trang bên trong</h1>
+      <p class="mt-2 text-sm text-[#8F8980]">Nhấn <kbd class="px-1.5 py-0.5 text-xs font-mono bg-[#1E1D1B] border border-white/10 text-[#D4CEC4] rounded">ESC</kbd> để khóa màn hình</p>
+    </div>
+  </main>
+
+  <!-- 4. CRISP CARTOON TRANSITION OVERLAY CANVAS -->
+  <canvas id="transitionCanvas"></canvas>
+
+  <script>
+    /**
+     * ============================================================================
+     * CLAUDE & GEMINI — CARTOON LOADING & INTERACTIVE LOCK SCREEN ENGINE
+     * ============================================================================
+     */
+
+    (function () {
+      'use strict';
+
+      // ========================================================================
+      // 1. PROCEDURAL CARTOON SOUND ENGINE (Web Audio API — Soft & Warm)
+      // ========================================================================
+      const Sound = {
+        ctx: null,
+        masterFilter: null,
+        enabled: true,
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+                this.masterFilter = this.ctx.createBiquadFilter();
+                this.masterFilter.type = 'lowpass';
+                this.masterFilter.frequency.value = 1450;
+                this.masterFilter.Q.value = 0.7;
+                this.masterFilter.connect(this.ctx.destination);
+              }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) {}
+        },
+
+        play(type) {
+          if (!this.enabled) return;
+          try {
+            if (!this.ctx) this.init();
+            if (!this.ctx || this.ctx.state !== 'running') return;
+
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.masterFilter || this.ctx.destination);
+
+            const env = (peak, attack, duration) => {
+              gain.gain.setValueAtTime(0.0008, now);
+              gain.gain.linearRampToValueAtTime(peak, now + attack);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+              osc.start(now);
+              osc.stop(now + duration + 0.01);
+            };
+
+            switch (type) {
+              case 'thud':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(125, now);
+                osc.frequency.exponentialRampToValueAtTime(46, now + 0.14);
+                env(0.18, 0.012, 0.16);
+                break;
+
+              case 'splat':
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.exponentialRampToValueAtTime(52, now + 0.19);
+                env(0.15, 0.015, 0.21);
+                break;
+
+              case 'boing':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(430, now + 0.11);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.22);
+                env(0.12, 0.015, 0.24);
+                break;
+
+              case 'pop':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(540, now + 0.065);
+                env(0.095, 0.01, 0.08);
+                break;
+
+              case 'giggle':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.linearRampToValueAtTime(540, now + 0.07);
+                osc.frequency.linearRampToValueAtTime(490, now + 0.14);
+                osc.frequency.linearRampToValueAtTime(600, now + 0.21);
+                env(0.085, 0.018, 0.25);
+                break;
+
+              case 'step':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(110 + Math.random() * 26, now);
+                osc.frequency.exponentialRampToValueAtTime(62, now + 0.045);
+                env(0.04, 0.008, 0.055);
+                break;
+
+              case 'bonk':
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(195, now);
+                osc.frequency.exponentialRampToValueAtTime(82, now + 0.12);
+                env(0.11, 0.01, 0.14);
+                break;
+
+              case 'clank':
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(380, now);
+                osc.frequency.exponentialRampToValueAtTime(185, now + 0.09);
+                env(0.095, 0.01, 0.11);
+                break;
+
+              case 'tick':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(260, now + 0.035);
+                env(0.05, 0.006, 0.045);
+                break;
+
+              case 'flip':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(290, now);
+                osc.frequency.exponentialRampToValueAtTime(480, now + 0.08);
+                env(0.095, 0.012, 0.095);
+                break;
+
+              case 'pant':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(102, now + 0.16);
+                env(0.038, 0.025, 0.19);
+                break;
+
+              case 'charge':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(560, now + 0.85);
+                env(0.1, 0.12, 0.9);
+                break;
+
+              case 'portalOpen':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(660, now + 0.36);
+                env(0.12, 0.03, 0.42);
+                break;
+
+              case 'portalClose':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(580, now);
+                osc.frequency.exponentialRampToValueAtTime(175, now + 0.36);
+                env(0.12, 0.03, 0.4);
+                break;
+            }
+          } catch (e) {}
+        }
+      };
+
+      window.addEventListener('pointerdown', () => Sound.init(), { once: true });
+      window.addEventListener('keydown', () => Sound.init(), { once: true });
+
+      // ========================================================================
+      // 2. DOM & CANVAS SETUP
+      // ========================================================================
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      const transCanvas = document.getElementById('transitionCanvas');
+      const tCtx = transCanvas.getContext('2d');
+      const innerPage = document.getElementById('innerPage');
+      const innerPageContent = document.getElementById('innerPageContent');
+      const cmdPaletteEl = document.getElementById('cmdPalette');
+      const cmdListEl = document.getElementById('cmdList');
+      const cmdInputEl = document.getElementById('cmdInput');
+
+      // ========================================================================
+      // HUB BRIDGE — liên lạc với hub (index.html + loading-gate.js) qua postMessage.
+      // Giữ nguyên khối này khi chỉnh sửa file; mở file đứng riêng (không có ?embed) thì không làm gì.
+      //   -> hub : { type:'loading-screen', state }   mỗi khi đổi trạng thái cảnh (INNER_PAGE = cổng đã mở)
+      //   <- hub : { type:'hub-gate', action:'escape' } giả lập phím Esc để khóa lại
+      // ========================================================================
+      const EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
+      if (EMBED) {
+        document.documentElement.classList.add('embed');
+        const bg = new URLSearchParams(location.search).get('bg');
+        if (bg) document.documentElement.style.setProperty('--embed-bg', bg);
+        window.addEventListener('message', (e) => {
+          const d = e.data;
+          if (e.source === window.parent && d && d.type === 'hub-gate' && d.action === 'escape') {
+            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+          }
+        });
+      }
+      function notifyHub(state) {
+        if (EMBED) window.parent.postMessage({ type: 'loading-screen', state: state }, '*');
+      }
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+      let FLOOR_Y = H * 0.77;
+      let UNIT = 10;
+
+      // ========================================================================
+      // 3. MATH, HELPERS & CAMERA SHAKE
+      // ========================================================================
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      const camera = {
+        shake: 0,
+        offsetX: 0,
+        offsetY: 0,
+        triggerShake(amount) {
+          this.shake = Math.max(this.shake, amount);
+        },
+        update(dt) {
+          if (this.shake > 0.1) {
+            this.offsetX = (Math.random() - 0.5) * 2 * this.shake;
+            this.offsetY = (Math.random() - 0.5) * 2 * this.shake;
+            this.shake *= Math.pow(0.04, dt);
+          } else {
+            this.shake = 0;
+            this.offsetX = 0;
+            this.offsetY = 0;
+          }
+        }
+      };
+
+      // ========================================================================
+      // 4. WORLD STATE (/time & /season) + SEASON SCENERY ENGINE
+      // ========================================================================
+      const worldState = {
+        time: 'night',      // night (default dark) | day | afternoon
+        season: 'default'   // default | spring | summer | autumn | winter
+      };
+
+      const seasonEnv = {
+        items: [],
+        leafPiles: [],
+        animTime: 0,
+
+        resetForSeason(season) {
+          this.items.length = 0;
+          this.leafPiles.length = 0;
+          if (season === 'default') return;
+
+          const count = season === 'winter' ? 42 : season === 'spring' ? 28 : season === 'autumn' ? 24 : 18;
+          for (let i = 0; i < count; i++) {
+            this.items.push(this.createAmbientParticle(season, true));
+          }
+
+          if (season === 'autumn') {
+            this.leafPiles = [
+              { x: W * 0.24, r: 34, scatter: 0 },
+              { x: W * 0.74, r: 38, scatter: 0 }
+            ];
+          }
+        },
+
+        createAmbientParticle(season, randomY = false) {
+          if (season === 'spring') {
+            return {
+              type: 'petal',
+              x: rand(0, W),
+              y: randomY ? rand(0, FLOOR_Y) : rand(-40, -10),
+              vx: rand(-22, 32),
+              vy: rand(26, 54),
+              rot: rand(0, Math.PI * 2),
+              vRot: rand(-2.2, 2.2),
+              size: rand(5, 8.5),
+              phase: rand(0, Math.PI * 2),
+              color: Math.random() < 0.6 ? '#F6B8C8' : '#FAD5E0'
+            };
+          }
+          if (season === 'summer') {
+            return {
+              type: 'mote',
+              x: rand(0, W),
+              y: randomY ? rand(20, FLOOR_Y - 20) : FLOOR_Y - 20,
+              vx: rand(-10, 14),
+              vy: rand(-16, -6),
+              size: rand(2.5, 5),
+              phase: rand(0, Math.PI * 2),
+              color: '#FFE082'
+            };
+          }
+          if (season === 'autumn') {
+            const colors = ['#D97757', '#E39D45', '#C2593F', '#E6B84C'];
+            return {
+              type: 'leaf',
+              x: rand(0, W),
+              y: randomY ? rand(0, FLOOR_Y) : rand(-40, -10),
+              vx: rand(-30, 42),
+              vy: rand(34, 68),
+              rot: rand(0, Math.PI * 2),
+              vRot: rand(-3, 3),
+              size: rand(6, 10),
+              phase: rand(0, Math.PI * 2),
+              color: colors[Math.floor(Math.random() * colors.length)]
+            };
+          }
+          // winter snow
+          return {
+            type: 'snow',
+            x: rand(0, W),
+            y: randomY ? rand(0, FLOOR_Y) : rand(-30, -5),
+            vx: rand(-14, 18),
+            vy: rand(28, 62),
+            size: rand(2.5, 5.5),
+            phase: rand(0, Math.PI * 2),
+            color: '#F0F4F8'
+          };
+        },
+
+        update(dt) {
+          this.animTime += dt;
+          const s = worldState.season;
+          if (s === 'default') return;
+
+          for (let i = 0; i < this.items.length; i++) {
+            const p = this.items[i];
+            p.phase += dt * 2.2;
+            p.x += (p.vx + Math.sin(p.phase) * 18) * dt;
+            p.y += p.vy * dt;
+            if (p.rot !== undefined) p.rot += p.vRot * dt;
+
+            if (p.type === 'mote') {
+              if (p.y < 15) {
+                p.y = FLOOR_Y - 12;
+                p.x = rand(0, W);
+              }
+            } else if (p.y > FLOOR_Y + 4) {
+              Object.assign(p, this.createAmbientParticle(s, false));
+            }
+
+            if (p.x < -30) p.x = W + 25;
+            if (p.x > W + 30) p.x = -25;
+          }
+
+          for (const pile of this.leafPiles) {
+            pile.scatter = Math.max(0, pile.scatter - dt * 2.2);
+          }
+        },
+
+        drawScenery(ctx) {
+          const s = worldState.season;
+          if (s === 'default') return;
+          const tMode = worldState.time;
+          const sway = Math.sin(this.animTime * 1.35);
+
+          ctx.save();
+
+          if (s === 'spring') {
+            const pal = tMode === 'day'
+              ? { hillBack: '#B8D4B2', hillFront: '#9AC096', trunk: '#6B4F43', blossom: '#F5B5C5', blossomAlt: '#FAD6E0', cloud: 'rgba(255,255,255,0.65)' }
+              : tMode === 'afternoon'
+              ? { hillBack: '#8D7A72', hillFront: '#70655E', trunk: '#4E3932', blossom: '#E396A6', blossomAlt: '#F0B6BE', cloud: 'rgba(255,222,196,0.35)' }
+              : { hillBack: '#212622', hillFront: '#1A201B', trunk: '#2B2220', blossom: '#6A4754', blossomAlt: '#825767', cloud: 'rgba(234,229,220,0.06)' };
+
+            // Soft drifting clouds
+            ctx.fillStyle = pal.cloud;
+            for (let i = 0; i < 3; i++) {
+              const cx = ((this.animTime * (7 + i * 2) + i * W * 0.36) % (W + 220)) - 110;
+              const cy = H * (0.16 + i * 0.07);
+              ctx.beginPath();
+              ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+              ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2);
+              ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Rolling hills
+            ctx.fillStyle = pal.hillBack;
+            ctx.beginPath();
+            ctx.moveTo(0, FLOOR_Y);
+            ctx.quadraticCurveTo(W * 0.25, FLOOR_Y - H * 0.18, W * 0.52, FLOOR_Y - H * 0.06);
+            ctx.quadraticCurveTo(W * 0.8, FLOOR_Y - H * 0.2, W, FLOOR_Y - H * 0.08);
+            ctx.lineTo(W, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = pal.hillFront;
+            ctx.beginPath();
+            ctx.moveTo(0, FLOOR_Y);
+            ctx.quadraticCurveTo(W * 0.18, FLOOR_Y - H * 0.09, W * 0.45, FLOOR_Y - H * 0.02);
+            ctx.quadraticCurveTo(W * 0.78, FLOOR_Y - H * 0.11, W, FLOOR_Y - H * 0.02);
+            ctx.lineTo(W, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Two swaying cherry blossom trees framing the stage
+            const drawSakura = (tx, scale) => {
+              ctx.save();
+              ctx.translate(tx, FLOOR_Y);
+              ctx.fillStyle = pal.trunk;
+              ctx.beginPath();
+              ctx.moveTo(-10 * scale, 0);
+              ctx.lineTo(-5 * scale, -110 * scale);
+              ctx.lineTo(5 * scale, -110 * scale);
+              ctx.lineTo(11 * scale, 0);
+              ctx.closePath();
+              ctx.fill();
+
+              const canopyX = sway * 5 * scale;
+              ctx.fillStyle = pal.blossom;
+              ctx.beginPath();
+              ctx.arc(canopyX, -128 * scale, 48 * scale, 0, Math.PI * 2);
+              ctx.arc(canopyX - 36 * scale, -110 * scale, 34 * scale, 0, Math.PI * 2);
+              ctx.arc(canopyX + 36 * scale, -108 * scale, 36 * scale, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = pal.blossomAlt;
+              ctx.beginPath();
+              ctx.arc(canopyX - 10 * scale, -138 * scale, 26 * scale, 0, Math.PI * 2);
+              ctx.arc(canopyX + 20 * scale, -122 * scale, 22 * scale, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            };
+
+            drawSakura(W * 0.11, clamp(W / 1200, 0.72, 1.15));
+            drawSakura(W * 0.89, clamp(W / 1300, 0.65, 1.05));
+          }
+
+          else if (s === 'summer') {
+            const pal = tMode === 'day'
+              ? { sea: '#72B5D8', shimmer: 'rgba(255,255,255,0.45)', dune: '#E5CFA2', trunk: '#8A6345', frond: '#569E67' }
+              : tMode === 'afternoon'
+              ? { sea: '#8C6E74', shimmer: 'rgba(255,204,138,0.4)', dune: '#B58963', trunk: '#593D2D', frond: '#46614A' }
+              : { sea: '#182430', shimmer: 'rgba(140,185,220,0.16)', dune: '#24201C', trunk: '#261E19', frond: '#1E3026' };
+
+            // Ocean horizon band
+            const seaTop = FLOOR_Y - H * 0.16;
+            ctx.fillStyle = pal.sea;
+            ctx.fillRect(0, seaTop, W, H * 0.16);
+
+            // Gentle ocean shimmer lines
+            ctx.strokeStyle = pal.shimmer;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+              const wy = seaTop + 14 + i * ((H * 0.12) / 8);
+              const wx = ((i * 190 + this.animTime * 16) % (W + 120)) - 60;
+              ctx.beginPath();
+              ctx.moveTo(wx, wy);
+              ctx.lineTo(wx + 42 + (i % 3) * 16, wy);
+              ctx.stroke();
+            }
+
+            // Sandy beach dunes
+            ctx.fillStyle = pal.dune;
+            ctx.beginPath();
+            ctx.moveTo(0, FLOOR_Y);
+            ctx.quadraticCurveTo(W * 0.28, FLOOR_Y - 34, W * 0.56, FLOOR_Y - 12);
+            ctx.quadraticCurveTo(W * 0.84, FLOOR_Y - 38, W, FLOOR_Y - 14);
+            ctx.lineTo(W, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Swaying palm trees on left & right
+            const drawPalm = (tx, lean, scale) => {
+              ctx.save();
+              ctx.translate(tx, FLOOR_Y);
+              const topX = lean * 36 * scale + sway * 6 * scale;
+              const topY = -148 * scale;
+
+              ctx.strokeStyle = pal.trunk;
+              ctx.lineWidth = 13 * scale;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(lean * 12 * scale, -72 * scale, topX, topY);
+              ctx.stroke();
+
+              ctx.strokeStyle = pal.frond;
+              ctx.lineWidth = 8 * scale;
+              const angles = [-2.5, -1.9, -1.2, -0.4, 0.25];
+              angles.forEach((ang, idx) => {
+                const a = ang + sway * 0.06 * (idx % 2 === 0 ? 1 : -1);
+                const len = 54 * scale;
+                const ex = topX + Math.cos(a) * len;
+                const ey = topY + Math.sin(a) * len + 20 * scale;
+                ctx.beginPath();
+                ctx.moveTo(topX, topY);
+                ctx.quadraticCurveTo(topX + Math.cos(a) * len * 0.55, topY + Math.sin(a) * len * 0.55 - 12 * scale, ex, ey);
+                ctx.stroke();
+              });
+              ctx.restore();
+            };
+
+            drawPalm(W * 0.09, 1, clamp(W / 1200, 0.72, 1.12));
+            drawPalm(W * 0.91, -1, clamp(W / 1280, 0.68, 1.05));
+          }
+
+          else if (s === 'autumn') {
+            const pal = tMode === 'day'
+              ? { hillBack: '#CFA582', hillFront: '#BA855E', trunk: '#593D2D', tree1: '#D97757', tree2: '#E3A449' }
+              : tMode === 'afternoon'
+              ? { hillBack: '#8F5B48', hillFront: '#6E4235', trunk: '#3D271E', tree1: '#B8543B', tree2: '#C78238' }
+              : { hillBack: '#261D19', hillFront: '#1E1714', trunk: '#261C17', tree1: '#5E3326', tree2: '#6B4B24' };
+
+            ctx.fillStyle = pal.hillBack;
+            ctx.beginPath();
+            ctx.moveTo(0, FLOOR_Y);
+            ctx.quadraticCurveTo(W * 0.3, FLOOR_Y - H * 0.19, W * 0.6, FLOOR_Y - H * 0.05);
+            ctx.quadraticCurveTo(W * 0.85, FLOOR_Y - H * 0.16, W, FLOOR_Y - H * 0.06);
+            ctx.lineTo(W, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = pal.hillFront;
+            ctx.beginPath();
+            ctx.moveTo(0, FLOOR_Y);
+            ctx.quadraticCurveTo(W * 0.22, FLOOR_Y - H * 0.08, W * 0.52, FLOOR_Y - H * 0.02);
+            ctx.quadraticCurveTo(W * 0.8, FLOOR_Y - H * 0.1, W, FLOOR_Y - H * 0.03);
+            ctx.lineTo(W, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            const drawAutumnTree = (tx, scale, col) => {
+              ctx.save();
+              ctx.translate(tx, FLOOR_Y);
+              ctx.fillStyle = pal.trunk;
+              ctx.fillRect(-6 * scale, -105 * scale, 12 * scale, 105 * scale);
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.arc(sway * 4 * scale, -118 * scale, 42 * scale, 0, Math.PI * 2);
+              ctx.arc(-28 * scale + sway * 3 * scale, -96 * scale, 28 * scale, 0, Math.PI * 2);
+              ctx.arc(30 * scale + sway * 3 * scale, -98 * scale, 30 * scale, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            };
+
+            drawAutumnTree(W * 0.1, clamp(W / 1200, 0.72, 1.1), pal.tree1);
+            drawAutumnTree(W * 0.9, clamp(W / 1250, 0.7, 1.08), pal.tree2);
+          }
+
+          else if (s === 'winter') {
+            const pal = tMode === 'day'
+              ? { mtnBack: '#B8C8D8', mtnFront: '#9EB3C7', snowCap: '#F5F9FC', pine: '#52706B', snowFloor: '#EBF2F7' }
+              : tMode === 'afternoon'
+              ? { mtnBack: '#6E6E80', mtnFront: '#535466', snowCap: '#E8DCE0', pine: '#3A4A4D', snowFloor: '#C9C4CC' }
+              : { mtnBack: '#1B222C', mtnFront: '#151B24', snowCap: '#465466', pine: '#182423', snowFloor: '#252E38' };
+
+            // Snow-capped mountain peaks
+            const peaks = [
+              { x: W * 0.16, w: W * 0.34, h: H * 0.26, col: pal.mtnBack },
+              { x: W * 0.54, w: W * 0.42, h: H * 0.3, col: pal.mtnBack },
+              { x: W * 0.86, w: W * 0.34, h: H * 0.24, col: pal.mtnFront }
+            ];
+            peaks.forEach((pk) => {
+              ctx.fillStyle = pk.col;
+              ctx.beginPath();
+              ctx.moveTo(pk.x - pk.w / 2, FLOOR_Y);
+              ctx.lineTo(pk.x, FLOOR_Y - pk.h);
+              ctx.lineTo(pk.x + pk.w / 2, FLOOR_Y);
+              ctx.closePath();
+              ctx.fill();
+
+              // Snow cap
+              ctx.fillStyle = pal.snowCap;
+              ctx.beginPath();
+              ctx.moveTo(pk.x, FLOOR_Y - pk.h);
+              ctx.lineTo(pk.x - pk.w * 0.16, FLOOR_Y - pk.h * 0.68);
+              ctx.lineTo(pk.x - pk.w * 0.05, FLOOR_Y - pk.h * 0.74);
+              ctx.lineTo(pk.x + pk.w * 0.04, FLOOR_Y - pk.h * 0.66);
+              ctx.lineTo(pk.x + pk.w * 0.16, FLOOR_Y - pk.h * 0.68);
+              ctx.closePath();
+              ctx.fill();
+            });
+
+            // Pine trees framing sides
+            const drawPine = (tx, scale) => {
+              ctx.save();
+              ctx.translate(tx, FLOOR_Y);
+              ctx.fillStyle = pal.pine;
+              for (let i = 0; i < 3; i++) {
+                const base = -18 * scale - i * 32 * scale;
+                const w = (46 - i * 10) * scale;
+                ctx.beginPath();
+                ctx.moveTo(-w, base);
+                ctx.lineTo(0, base - 48 * scale);
+                ctx.lineTo(w, base);
+                ctx.closePath();
+                ctx.fill();
+              }
+              ctx.restore();
+            };
+            drawPine(W * 0.08, clamp(W / 1200, 0.72, 1.05));
+            drawPine(W * 0.92, clamp(W / 1250, 0.68, 1.0));
+
+            // Soft snow blanket along floor
+            ctx.fillStyle = pal.snowFloor;
+            ctx.fillRect(0, FLOOR_Y - 2, W, 6);
+          }
+
+          ctx.restore();
+        },
+
+        drawLayer(ctx, foreground = false) {
+          const s = worldState.season;
+          if (s === 'default') return;
+
+          ctx.save();
+          if (!foreground) {
+            // Floor accents behind characters
+            if (s === 'spring') {
+              const grassCol = worldState.time === 'night' ? '#2A4230' : '#6FA36E';
+              ctx.strokeStyle = grassCol;
+              ctx.lineWidth = 2;
+              for (let i = 0; i < 14; i++) {
+                const gx = (W / 14) * i + 26;
+                ctx.beginPath();
+                ctx.moveTo(gx, FLOOR_Y + 2);
+                ctx.lineTo(gx - 4, FLOOR_Y - 9);
+                ctx.moveTo(gx + 3, FLOOR_Y + 2);
+                ctx.lineTo(gx + 6, FLOOR_Y - 7);
+                ctx.stroke();
+                if (i % 3 === 0) {
+                  ctx.fillStyle = '#F6B8C8';
+                  ctx.beginPath();
+                  ctx.arc(gx + 1, FLOOR_Y - 10, 3, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            } else if (s === 'autumn') {
+              for (const pile of this.leafPiles) {
+                const sc = pile.scatter;
+                ctx.fillStyle = '#B85A3A';
+                ctx.beginPath();
+                ctx.ellipse(pile.x, FLOOR_Y + 1, pile.r * (1 + sc * 0.35), (12 - sc * 4), 0, Math.PI, 0);
+                ctx.fill();
+                ctx.fillStyle = '#E09A42';
+                ctx.beginPath();
+                ctx.ellipse(pile.x - 8, FLOOR_Y + 1, pile.r * 0.65, 9 - sc * 3, 0, Math.PI, 0);
+                ctx.fill();
+              }
+            }
+          } else {
+            // Falling / floating ambient particles in foreground
+            for (const p of this.items) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              if (p.type === 'petal') {
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = 0.85;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                ctx.fill();
+              } else if (p.type === 'leaf') {
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+              } else if (p.type === 'snow') {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                ctx.fill();
+              } else if (p.type === 'mote') {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = 0.25 + 0.35 * Math.sin(p.phase);
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+        }
+      };
+
+      // ========================================================================
+      // 5. CARTOON EFFECTS (Dust, Sweat, Emotes, Zzz, Pant puffs — NO mouse trail)
+      // ========================================================================
+      const particles = [];
+
+      function spawnDust(x, y, count = 6, spread = 1) {
+        const col = worldState.time === 'day' ? '#CFC8BC' : '#4A453F';
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            type: 'dust',
+            x: x + rand(-12, 12),
+            y: y + rand(-4, 2),
+            vx: rand(-85, 85) * spread,
+            vy: rand(-65, -14) * spread,
+            size: rand(4, 10),
+            life: 0,
+            maxLife: rand(0.32, 0.6),
+            color: col
+          });
+        }
+      }
+
+      function spawnSweat(x, y, dir = 1) {
+        particles.push({
+          type: 'sweat',
+          x,
+          y,
+          vx: dir * rand(38, 85),
+          vy: rand(-125, -75),
+          size: rand(4, 6),
+          life: 0,
+          maxLife: 0.55,
+          color: '#5BB6E5'
+        });
+      }
+
+      function spawnPantPuff(x, y, dir = 1) {
+        particles.push({
+          type: 'puff',
+          x,
+          y,
+          vx: dir * rand(28, 52),
+          vy: rand(-24, -10),
+          size: rand(4.5, 8.5),
+          life: 0,
+          maxLife: 0.55,
+          color: worldState.time === 'day' ? '#C7C0B6' : '#736C64'
+        });
+      }
+
+      function spawnEmote(x, y, text, color = '#F3EFE8') {
+        const finalCol = (color === '#F3EFE8' && worldState.time === 'day') ? '#24211E' : color;
+        particles.push({
+          type: 'emote',
+          x,
+          y,
+          vx: rand(-10, 10),
+          vy: -52,
+          text,
+          life: 0,
+          maxLife: 0.95,
+          color: finalCol
+        });
+      }
+
+      function spawnZzz(x, y) {
+        particles.push({
+          type: 'zzz',
+          x,
+          y,
+          vx: rand(12, 22),
+          vy: -30,
+          life: 0,
+          maxLife: 1.55,
+          size: rand(12, 17)
+        });
+      }
+
+      function spawnBoltPop(x, y) {
+        for (let i = 0; i < 4; i++) {
+          const ang = rand(0, Math.PI * 2);
+          const spd = rand(55, 130);
+          particles.push({
+            type: 'bolt',
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            size: rand(3, 5),
+            life: 0,
+            maxLife: rand(0.28, 0.48),
+            color: i % 2 === 0 ? '#4285F4' : '#D97757'
+          });
+        }
+      }
+
+      function updateParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            particles.splice(i, 1);
+            continue;
+          }
+          if (p.type === 'dust' || p.type === 'puff') {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.92;
+            p.vy *= 0.92;
+          } else if (p.type === 'sweat' || p.type === 'bolt') {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 420 * dt;
+          } else if (p.type === 'emote' || p.type === 'zzz') {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.type === 'zzz') p.x += Math.sin(p.life * 5) * 14 * dt;
+          }
+        }
+      }
+
+      function drawParticles(ctx) {
+        for (const p of particles) {
+          const progress = p.life / p.maxLife;
+          const alpha = 1 - progress;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+
+          if (p.type === 'dust' || p.type === 'puff') {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * (0.55 + progress * 0.85), 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.type === 'sweat') {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.type === 'bolt') {
+            ctx.fillStyle = p.color;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(progress * 8);
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          } else if (p.type === 'emote') {
+            ctx.font = '700 18px "Space Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = p.color;
+            const scale = progress < 0.2 ? lerp(0.4, 1.2, progress / 0.2) : 1;
+            ctx.translate(p.x, p.y);
+            ctx.scale(scale, scale);
+            ctx.fillText(p.text, 0, 0);
+          } else if (p.type === 'zzz') {
+            ctx.font = `700 ${Math.round(p.size)}px "Space Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#8C847A';
+            ctx.fillText('Z', p.x, p.y);
+          }
+          ctx.restore();
+        }
+      }
+
+      // ========================================================================
+      // 6. THE GEMINI SPARKLE OBJECT (Iconic 4-point star — NO glow!)
+      // ========================================================================
+      const gemini = {
+        x: W * 0.56,
+        y: -120,
+        vx: 0,
+        vy: 0,
+        radius: 26,
+        rot: 0,
+        vRot: 0,
+        scaleX: 1,
+        scaleY: 1,
+        shakeAmp: 0,
+        hovered: false,
+        dragging: false,
+        heldByClaude: false,
+        holdMode: 'HAND',
+        visible: false,
+        pressSquish: 0,
+
+        squash(sx, sy) {
+          this.scaleX = sx;
+          this.scaleY = sy;
+        },
+
+        update(dt) {
+          this.scaleX = lerp(this.scaleX, 1, Math.min(1, dt * 14));
+          this.scaleY = lerp(this.scaleY, 1, Math.min(1, dt * 14));
+          this.pressSquish = lerp(this.pressSquish, 0, Math.min(1, dt * 12));
+
+          if (!this.visible) return;
+
+          if (this.dragging) {
+            this.rot = lerp(this.rot, clamp(this.vx * 0.0012, -0.55, 0.55), dt * 10);
+            this.heldByClaude = false;
+            return;
+          }
+
+          if (this.heldByClaude) {
+            const side = claude.facing;
+            let targetX = claude.x + side * UNIT * 5.2;
+            let targetY = claude.y - UNIT * 5.2 + Math.sin(claude.animTime * 5.5) * 2.2;
+            let targetRot = claude.tilt * 1.4;
+
+            if (this.holdMode === 'HEAD') {
+              targetX = claude.x + claude.tilt * UNIT * 5;
+              targetY = claude.y - UNIT * 9.8 + Math.sin(claude.animTime * 8) * 1.5;
+              targetRot = claude.tilt * 1.8;
+            } else if (this.holdMode === 'INSPECT_HIGH') {
+              targetX = claude.x + side * UNIT * 4.4;
+              targetY = claude.y - UNIT * 7.8 + Math.sin(claude.animTime * 4) * 3;
+              targetRot = Math.sin(claude.animTime * 3.5) * 0.45;
+            }
+
+            this.x = lerp(this.x, targetX, Math.min(1, dt * 18));
+            this.y = lerp(this.y, targetY, Math.min(1, dt * 18));
+            this.vx = 0;
+            this.vy = 0;
+            this.rot = lerp(this.rot, targetRot, Math.min(1, dt * 12));
+            return;
+          }
+
+          if (sceneState !== 'INTRO_ACTIVATE' && sceneState !== 'UNLOCK_ACTIVATE') {
+            this.vy += 1520 * dt;
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            this.rot += this.vRot * dt;
+            this.vRot *= Math.pow(0.16, dt);
+
+            // Collision with the built HH:MM:SS Clock
+            if (clock.state === 'ACTIVE') {
+              const halfW = clock.w / 2;
+              const halfH = clock.h / 2;
+              const closestX = clamp(this.x, clock.x - halfW, clock.x + halfW);
+              const closestY = clamp(this.y, clock.y - halfH, clock.y + halfH);
+              const dx = this.x - closestX;
+              const dy = this.y - closestY;
+              const d = Math.hypot(dx, dy);
+
+              if (d < this.radius && d > 0.001) {
+                const nx = dx / d;
+                const ny = dy / d;
+                this.x = closestX + nx * this.radius;
+                this.y = closestY + ny * this.radius;
+
+                const impactSpeed = Math.hypot(this.vx, this.vy);
+                const dot = this.vx * nx + this.vy * ny;
+                if (dot < 0) {
+                  this.vx -= 1.65 * dot * nx;
+                  this.vy -= 1.65 * dot * ny;
+                  this.vRot = this.vx * 0.02;
+                  this.squash(1.26, 0.76);
+                  if (impactSpeed > 180) {
+                    clock.hitImpact(nx * -1, ny * -1, Math.min(1, impactSpeed / 600));
+                  }
+                }
+              }
+            }
+
+            // Floor collision
+            if (this.y + this.radius >= FLOOR_Y) {
+              this.y = FLOOR_Y - this.radius;
+              if (Math.abs(this.vy) > 155) {
+                this.vy = -this.vy * 0.56;
+                this.vx *= 0.82;
+                this.vRot = this.vx * 0.016;
+                this.squash(1.28, 0.74);
+                spawnDust(this.x, FLOOR_Y, 5, 0.75);
+                Sound.play('thud');
+              } else {
+                this.vy = 0;
+                this.vx *= Math.pow(0.06, dt);
+                this.rot = lerp(this.rot, Math.round(this.rot / (Math.PI / 2)) * (Math.PI / 2), dt * 10);
+              }
+            }
+
+            // Walls
+            const margin = this.radius + 14;
+            if (this.x < margin) {
+              this.x = margin;
+              this.vx = Math.abs(this.vx) * 0.74;
+              this.squash(0.76, 1.24);
+              Sound.play('pop');
+            } else if (this.x > W - margin) {
+              this.x = W - margin;
+              this.vx = -Math.abs(this.vx) * 0.74;
+              this.squash(0.76, 1.24);
+              Sound.play('pop');
+            }
+
+            // Ceiling
+            if (this.y < margin) {
+              this.y = margin;
+              this.vy = Math.abs(this.vy) * 0.55;
+            }
+          }
+        },
+
+        draw(ctx) {
+          if (!this.visible) return;
+
+          const heightAboveFloor = Math.max(0, FLOOR_Y - (this.y + this.radius));
+          const shadowScale = clamp(1 - heightAboveFloor / 450, 0.22, 1);
+          ctx.save();
+          ctx.fillStyle = worldState.time === 'day' ? 'rgba(30, 29, 27, 0.14)' : 'rgba(0, 0, 0, 0.42)';
+          ctx.beginPath();
+          ctx.ellipse(this.x, FLOOR_Y + 2, this.radius * 0.95 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          const jitterX = this.shakeAmp > 0 ? (Math.random() - 0.5) * this.shakeAmp : 0;
+          const jitterY = this.shakeAmp > 0 ? (Math.random() - 0.5) * this.shakeAmp : 0;
+          ctx.translate(this.x + jitterX, this.y + jitterY);
+          ctx.rotate(this.rot);
+          const pressScale = 1 - this.pressSquish * 0.14;
+          ctx.scale(this.scaleX * pressScale, this.scaleY * pressScale);
+
+          const R = this.radius * 1.15;
+
+          ctx.beginPath();
+          ctx.moveTo(0, -R);
+          ctx.bezierCurveTo(R * 0.12, -R * 0.25, R * 0.25, -R * 0.12, R, 0);
+          ctx.bezierCurveTo(R * 0.25, R * 0.12, R * 0.12, R * 0.25, 0, R);
+          ctx.bezierCurveTo(-R * 0.12, R * 0.25, -R * 0.25, R * 0.12, -R, 0);
+          ctx.bezierCurveTo(-R * 0.25, -R * 0.12, -R * 0.12, -R * 0.25, 0, -R);
+          ctx.closePath();
+
+          const grad = ctx.createLinearGradient(-R * 0.75, -R * 0.75, R * 0.75, R * 0.75);
+          grad.addColorStop(0, '#4285F4');
+          grad.addColorStop(0.45, '#5E72E4');
+          grad.addColorStop(0.75, '#9B72CB');
+          grad.addColorStop(1, '#D96570');
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.strokeStyle = this.hovered ? '#9CC0FF' : 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = this.hovered ? 2.4 : 1.5;
+          ctx.stroke();
+
+          const rIn = R * 0.42;
+          ctx.beginPath();
+          ctx.moveTo(0, -rIn);
+          ctx.bezierCurveTo(rIn * 0.12, -rIn * 0.22, rIn * 0.22, -rIn * 0.12, rIn, 0);
+          ctx.bezierCurveTo(rIn * 0.22, rIn * 0.12, rIn * 0.12, rIn * 0.22, 0, rIn);
+          ctx.bezierCurveTo(-rIn * 0.12, rIn * 0.22, -rIn * 0.22, rIn * 0.12, -rIn, 0);
+          ctx.bezierCurveTo(-rIn * 0.22, -rIn * 0.12, -rIn * 0.12, -rIn * 0.22, 0, -rIn);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.fill();
+
+          ctx.restore();
+        }
+      };
+
+      // ========================================================================
+      // 7. INTERACTIVE DRAGGABLE HH:MM:SS CLOCK (/clock)
+      // ========================================================================
+      const clock = {
+        state: 'HIDDEN', // HIDDEN, BUILDING, WAITING_FLIP, ACTIVE
+        buildTime: 0,
+        x: W * 0.5,
+        y: FLOOR_Y - 75,
+        vx: 0,
+        vy: 0,
+        w: 440,
+        h: 145,
+
+        dragging: false,
+        hovered: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+
+        scaleX: 1,
+        scaleY: 1,
+        tilt: 0,
+        vTilt: 0,
+        squashY: 0,
+
+        running: false,
+        elapsedSec: 0,
+        lastSecInt: -1,
+        flipAnim: [0, 0, 0],
+        leverAngle: -0.7,
+
+        pieces: {
+          frameBottom: 0,
+          frameTop: 0,
+          frameSides: 0,
+          card0: 0,
+          card1: 0,
+          card2: 0,
+          lever: 0
+        },
+
+        isGrounded() {
+          return this.y + this.h / 2 >= FLOOR_Y - 1.5;
+        },
+
+        hitTest(px, py) {
+          if (this.state !== 'ACTIVE') return false;
+          return Math.abs(px - this.x) <= this.w / 2 && Math.abs(py - this.y) <= this.h / 2;
+        },
+
+        startBuild() {
+          this.state = 'BUILDING';
+          this.buildTime = 0;
+          this.w = clamp(W * 0.62, 340, 680);
+          this.h = clamp(this.w * 0.31, 126, 210);
+          this.x = W * 0.5;
+          this.y = FLOOR_Y - this.h / 2;
+          this.vx = 0;
+          this.vy = 0;
+          this.dragging = false;
+          this.tilt = 0;
+          this.vTilt = 0;
+          this.running = false;
+          this.elapsedSec = 0;
+          this.lastSecInt = -1;
+          this.leverAngle = -0.75;
+          Object.keys(this.pieces).forEach((k) => (this.pieces[k] = 0));
+
+          claude.aiState = 'WATCH_CLOCK_BUILD';
+          claude.aiSubPhase = 0;
+          claude.aiTimer = 4.0;
+          spawnEmote(claude.x, claude.y - UNIT * 9.5, '?!', '#6EA8FE');
+          Sound.play('pop');
+        },
+
+        hide() {
+          if (this.state === 'HIDDEN') return;
+          spawnDust(this.x, this.y + this.h / 2, 12, 1.3);
+          spawnBoltPop(this.x, this.y);
+          this.state = 'HIDDEN';
+          this.dragging = false;
+          this.running = false;
+          claude.onClockTop = false;
+          Sound.play('pop');
+        },
+
+        hitImpact(dirX, dirY, strength = 0.7) {
+          this.vTilt += dirX * 4.5 * strength;
+          this.scaleX = 1 + 0.14 * strength;
+          this.scaleY = 1 - 0.12 * strength;
+          this.flipAnim = [1, 1, 1];
+          camera.triggerShake(3.5 * strength);
+          Sound.play('clank');
+          spawnBoltPop(this.x + dirX * this.w * 0.3, this.y);
+        },
+
+        toggleFlip() {
+          this.running = !this.running;
+          this.leverAngle = this.running ? 0.65 : -0.65;
+          this.flipAnim = [1, 1, 1];
+          this.scaleX = 1.1;
+          this.scaleY = 0.9;
+          Sound.play('flip');
+        },
+
+        update(dt) {
+          if (this.state === 'HIDDEN') return;
+
+          if (this.dragging) {
+            this.tilt = lerp(this.tilt, clamp(-this.vx * 0.00025, -0.22, 0.22), Math.min(1, dt * 12));
+            this.vTilt = 0;
+            this.scaleX = lerp(this.scaleX, 1.03, Math.min(1, dt * 12));
+            this.scaleY = lerp(this.scaleY, 0.98, Math.min(1, dt * 12));
+            claude.onClockTop = false;
+          } else {
+            const springK = 140;
+            const damping = 9;
+            const accel = -springK * this.tilt - damping * this.vTilt;
+            this.vTilt += accel * dt;
+            this.tilt += this.vTilt * dt;
+
+            this.scaleX = lerp(this.scaleX, 1, Math.min(1, dt * 12));
+            this.scaleY = lerp(this.scaleY, 1, Math.min(1, dt * 12));
+            this.squashY = lerp(this.squashY, 0, Math.min(1, dt * 12));
+
+            if (this.state === 'ACTIVE') {
+              const halfW = this.w / 2;
+              const halfH = this.h / 2;
+              if (this.y + halfH < FLOOR_Y - 0.5 || Math.abs(this.vy) > 1 || Math.abs(this.vx) > 1) {
+                this.vy += 1550 * dt;
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+
+                if (this.y + halfH >= FLOOR_Y) {
+                  this.y = FLOOR_Y - halfH;
+                  if (Math.abs(this.vy) > 170) {
+                    const strength = clamp(Math.abs(this.vy) / 800, 0.25, 1);
+                    this.vy = -this.vy * 0.34;
+                    this.vx *= 0.72;
+                    this.scaleX = 1 + 0.14 * strength;
+                    this.scaleY = 1 - 0.12 * strength;
+                    spawnDust(this.x, FLOOR_Y, 10, 1.2);
+                    camera.triggerShake(4.5 * strength);
+                    Sound.play('thud');
+                  } else {
+                    this.vy = 0;
+                    this.vx *= Math.pow(0.03, dt);
+                    if (Math.abs(this.vx) < 4) this.vx = 0;
+                  }
+                }
+
+                if (this.x - halfW < 14) {
+                  this.x = halfW + 14;
+                  this.vx = Math.abs(this.vx) * 0.55;
+                  this.vTilt += 2.2;
+                  Sound.play('clank');
+                } else if (this.x + halfW > W - 14) {
+                  this.x = W - halfW - 14;
+                  this.vx = -Math.abs(this.vx) * 0.55;
+                  this.vTilt -= 2.2;
+                  Sound.play('clank');
+                }
+
+                if (this.y - halfH < 14) {
+                  this.y = halfH + 14;
+                  this.vy = Math.abs(this.vy) * 0.45;
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < 3; i++) {
+            this.flipAnim[i] = Math.max(0, this.flipAnim[i] - dt * 4.5);
+          }
+
+          if (this.state === 'BUILDING') {
+            const prevT = this.buildTime;
+            this.buildTime += dt;
+            const t = this.buildTime;
+
+            this.pieces.frameBottom = clamp(t / 0.45, 0, 1);
+            if (prevT < 0.35 && t >= 0.35) {
+              Sound.play('thud');
+              spawnDust(this.x, FLOOR_Y, 10, 1.3);
+              camera.triggerShake(4);
+            }
+
+            this.pieces.frameSides = clamp((t - 0.4) / 0.45, 0, 1);
+            if (prevT < 0.8 && t >= 0.8) {
+              Sound.play('clank');
+              spawnBoltPop(this.x - this.w / 2, this.y);
+              spawnBoltPop(this.x + this.w / 2, this.y);
+            }
+
+            this.pieces.frameTop = clamp((t - 0.75) / 0.4, 0, 1);
+            if (prevT < 1.1 && t >= 1.1) {
+              Sound.play('thud');
+              this.scaleX = 1.12;
+              this.scaleY = 0.88;
+            }
+
+            this.pieces.card0 = clamp((t - 1.15) / 0.32, 0, 1);
+            if (prevT < 1.42 && t >= 1.42) {
+              Sound.play('flip');
+              this.flipAnim[0] = 1;
+            }
+
+            this.pieces.card1 = clamp((t - 1.45) / 0.32, 0, 1);
+            if (prevT < 1.72 && t >= 1.72) {
+              Sound.play('flip');
+              this.flipAnim[1] = 1;
+            }
+
+            this.pieces.card2 = clamp((t - 1.75) / 0.32, 0, 1);
+            if (prevT < 2.02 && t >= 2.02) {
+              Sound.play('flip');
+              this.flipAnim[2] = 1;
+            }
+
+            this.pieces.lever = clamp((t - 2.1) / 0.35, 0, 1);
+            if (prevT < 2.38 && t >= 2.38) {
+              Sound.play('boing');
+              this.state = 'WAITING_FLIP';
+            }
+          }
+
+          if (this.state === 'ACTIVE' && this.running) {
+            this.elapsedSec += dt;
+            const secInt = Math.floor(this.elapsedSec);
+            if (secInt !== this.lastSecInt) {
+              this.lastSecInt = secInt;
+              this.flipAnim[2] = 1;
+              if (secInt % 60 === 0 && secInt > 0) this.flipAnim[1] = 1;
+              if (secInt % 3600 === 0 && secInt > 0) this.flipAnim[0] = 1;
+            }
+          }
+        },
+
+        getFormattedParts() {
+          const total = Math.floor(this.elapsedSec);
+          const hh = String(Math.floor(total / 3600) % 100).padStart(2, '0');
+          const mm = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+          const ss = String(total % 60).padStart(2, '0');
+          return [hh, mm, ss];
+        },
+
+        draw(ctx) {
+          if (this.state === 'HIDDEN') return;
+
+          const hw = this.w / 2;
+          const hh = this.h / 2;
+          const heightAbove = Math.max(0, FLOOR_Y - (this.y + hh));
+          const shadowScale = clamp(1 - heightAbove / 460, 0.28, 1);
+
+          ctx.save();
+          ctx.fillStyle = worldState.time === 'day' ? 'rgba(30, 29, 27, 0.16)' : 'rgba(0, 0, 0, 0.5)';
+          ctx.beginPath();
+          ctx.ellipse(this.x, FLOOR_Y + 4, hw * 0.96 * this.scaleX * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(this.x, this.y + hh);
+          ctx.rotate(this.tilt);
+          ctx.scale(this.scaleX, this.scaleY - this.squashY * 0.12);
+          ctx.translate(0, -hh);
+
+          const p = this.pieces;
+
+          if (p.lever > 0) {
+            const lp = easeOutBack(p.lever);
+            ctx.save();
+            ctx.translate(hw - 2, 0);
+            ctx.scale(lp, lp);
+            ctx.rotate(this.leverAngle);
+            ctx.strokeStyle = '#6B655D';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(28, 0);
+            ctx.stroke();
+            ctx.fillStyle = this.running ? '#4285F4' : '#D97757';
+            ctx.beginPath();
+            ctx.arc(31, 0, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (p.frameBottom > 0) {
+            const dy = lerp(-240, 0, easeOutBack(p.frameBottom));
+            ctx.fillStyle = '#2A2825';
+            roundRect(ctx, -hw, hh - 22 + dy, this.w, 22, 8);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = '#524D46';
+            ctx.fillRect(-hw + 28, hh - 3 + dy, 34, 6);
+            ctx.fillRect(hw - 62, hh - 3 + dy, 34, 6);
+          }
+
+          if (p.frameSides > 0) {
+            const sp = easeOutBack(p.frameSides);
+            const slideOffset = lerp(160, 0, sp);
+            ctx.fillStyle = '#23211F';
+            ctx.save();
+            ctx.globalAlpha = clamp(p.frameSides, 0, 1);
+            roundRect(ctx, -hw + 8, -hh + 8, this.w - 16, this.h - 16, 14);
+            ctx.fill();
+            ctx.strokeStyle = this.hovered || this.dragging ? 'rgba(217, 119, 87, 0.55)' : 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#2E2B28';
+            roundRect(ctx, -hw - slideOffset, -hh, 18, this.h, 8);
+            ctx.fill();
+            roundRect(ctx, hw - 18 + slideOffset, -hh, 18, this.h, 8);
+            ctx.fill();
+          }
+
+          if (p.frameTop > 0) {
+            const dy = lerp(-220, 0, easeOutBack(p.frameTop));
+            ctx.fillStyle = '#2E2B28';
+            roundRect(ctx, -hw, -hh + dy, this.w, 22, 8);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+
+          const parts = this.getFormattedParts();
+          const padX = Math.max(24, this.w * 0.055);
+          const gapX = Math.max(16, this.w * 0.036);
+          const cardW = (this.w - padX * 2 - gapX * 2) / 3;
+          const cardH = this.h - 38;
+          const cardPs = [p.card0, p.card1, p.card2];
+          const fontSize = Math.round(Math.min(cardH * 0.62, cardW * 0.66));
+
+          for (let i = 0; i < 3; i++) {
+            const cp = cardPs[i];
+            if (cp <= 0) continue;
+
+            const cx = -hw + padX + cardW / 2 + i * (cardW + gapX);
+            const dropY = lerp(-210, 0, easeOutBack(cp));
+            const flipScaleY = 1 - Math.sin(this.flipAnim[i] * Math.PI) * 0.35;
+
+            ctx.save();
+            ctx.translate(cx, dropY);
+            ctx.scale(1, flipScaleY);
+
+            ctx.fillStyle = '#11100F';
+            roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 12);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#F5F1EA';
+            ctx.font = `700 ${fontSize}px "Space Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(parts[i], 0, 3);
+
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-cardW / 2, 0);
+            ctx.lineTo(cardW / 2, 0);
+            ctx.stroke();
+
+            ctx.restore();
+
+            if (i < 2 && cp > 0.7) {
+              const colonX = cx + cardW / 2 + gapX / 2;
+              const blinkOn = !this.running || Math.floor(this.elapsedSec * 2) % 2 === 0;
+              ctx.fillStyle = blinkOn ? '#D97757' : 'rgba(217, 119, 87, 0.3)';
+              ctx.beginPath();
+              ctx.arc(colonX, -cardH * 0.16, Math.max(3.5, cardH * 0.036), 0, Math.PI * 2);
+              ctx.arc(colonX, cardH * 0.16, Math.max(3.5, cardH * 0.036), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          ctx.restore();
+        }
+      };
+
+      // ========================================================================
+      // 7.5 INTERACTIVE DRAGGABLE SEASON PROPS (Campfire, Fan, Picnic, Lantern)
+      // ========================================================================
+      const seasonProp = {
+        visible: false,
+        type: 'none', // campfire | fan | picnic | lantern
+        active: true,
+        x: W * 0.72,
+        y: FLOOR_Y - 30,
+        vx: 0,
+        vy: 0,
+        w: 68,
+        h: 64,
+        scaleX: 1,
+        scaleY: 1,
+        tilt: 0,
+        dragging: false,
+        hovered: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragMoved: false,
+        animTime: 0,
+        effectTimer: 0,
+
+        setupForSeason(season) {
+          this.dragging = false;
+          this.vx = 0;
+          this.vy = 0;
+          this.tilt = 0;
+          this.active = true;
+          if (season === 'default') {
+            this.visible = false;
+            this.type = 'none';
+            return;
+          }
+          this.visible = true;
+          this.type = season === 'winter' ? 'campfire' : season === 'summer' ? 'fan' : season === 'spring' ? 'picnic' : 'lantern';
+          this.w = this.type === 'fan' ? 62 : 70;
+          this.h = this.type === 'fan' ? 88 : this.type === 'lantern' ? 82 : 58;
+          this.x = clamp(W * 0.73, 120, W - 120);
+          this.y = FLOOR_Y - this.h / 2 - 60;
+          this.vy = 140;
+          this.scaleX = 0.8;
+          this.scaleY = 1.2;
+        },
+
+        hitTest(px, py) {
+          if (!this.visible) return false;
+          return Math.abs(px - this.x) <= this.w * 0.65 && Math.abs(py - this.y) <= this.h * 0.65;
+        },
+
+        toggle() {
+          this.active = !this.active;
+          this.scaleX = 1.24;
+          this.scaleY = 0.78;
+          Sound.play(this.active ? 'pop' : 'tick');
+          if (this.type === 'campfire') {
+            spawnEmote(this.x, this.y - this.h * 0.8, this.active ? 'LIT!' : 'OUT', this.active ? '#FF9F43' : '#9E968E');
+            if (!this.active) spawnPantPuff(this.x, this.y - 14, 0);
+          } else if (this.type === 'fan') {
+            spawnEmote(this.x, this.y - this.h * 0.8, this.active ? 'BREEZE~' : 'OFF', '#6EA8FE');
+          } else if (this.type === 'picnic') {
+            spawnEmote(this.x, this.y - this.h * 0.8, this.active ? 'OPEN ✿' : 'CLOSED', '#F6B8C8');
+            if (this.active) spawnBoltPop(this.x, this.y - 16);
+          } else if (this.type === 'lantern') {
+            spawnEmote(this.x, this.y - this.h * 0.8, this.active ? 'GLOW~' : 'DIM', '#F7D060');
+          }
+        },
+
+        update(dt) {
+          if (!this.visible) return;
+          this.animTime += dt;
+          this.scaleX = lerp(this.scaleX, 1, Math.min(1, dt * 12));
+          this.scaleY = lerp(this.scaleY, 1, Math.min(1, dt * 12));
+
+          if (this.dragging) {
+            this.tilt = lerp(this.tilt, clamp(-this.vx * 0.0005, -0.35, 0.35), dt * 12);
+            return;
+          }
+
+          this.tilt = lerp(this.tilt, 0, Math.min(1, dt * 10));
+          const halfW = this.w / 2;
+          const halfH = this.h / 2;
+
+          if (this.y + halfH < FLOOR_Y - 0.5 || Math.abs(this.vy) > 1 || Math.abs(this.vx) > 1) {
+            this.vy += 1550 * dt;
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+
+            if (this.y + halfH >= FLOOR_Y) {
+              this.y = FLOOR_Y - halfH;
+              if (Math.abs(this.vy) > 160) {
+                this.vy = -this.vy * 0.42;
+                this.vx *= 0.75;
+                this.scaleX = 1.2;
+                this.scaleY = 0.82;
+                spawnDust(this.x, FLOOR_Y, 5, 0.8);
+                Sound.play('thud');
+              } else {
+                this.vy = 0;
+                this.vx *= Math.pow(0.04, dt);
+                if (Math.abs(this.vx) < 4) this.vx = 0;
+              }
+            }
+
+            if (this.x - halfW < 14) {
+              this.x = halfW + 14;
+              this.vx = Math.abs(this.vx) * 0.6;
+              Sound.play('pop');
+            } else if (this.x + halfW > W - 14) {
+              this.x = W - halfW - 14;
+              this.vx = -Math.abs(this.vx) * 0.6;
+              Sound.play('pop');
+            }
+            if (this.y - halfH < 14) {
+              this.y = halfH + 14;
+              this.vy = Math.abs(this.vy) * 0.45;
+            }
+          }
+
+          // Ambient prop effects
+          if (this.active) {
+            this.effectTimer -= dt;
+            if (this.type === 'campfire' && this.effectTimer <= 0) {
+              spawnPantPuff(this.x + rand(-8, 8), this.y - this.h * 0.45, rand(-0.2, 0.2));
+              this.effectTimer = rand(0.45, 0.85);
+            }
+          }
+        },
+
+        draw(ctx) {
+          if (!this.visible) return;
+          const hh = this.h / 2;
+          const heightAbove = Math.max(0, FLOOR_Y - (this.y + hh));
+          const shadowScale = clamp(1 - heightAbove / 420, 0.25, 1);
+
+          ctx.save();
+          ctx.fillStyle = worldState.time === 'day' ? 'rgba(30, 29, 27, 0.14)' : 'rgba(0, 0, 0, 0.44)';
+          ctx.beginPath();
+          ctx.ellipse(this.x, FLOOR_Y + 3, this.w * 0.56 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(this.x, this.y + hh);
+          ctx.rotate(this.tilt);
+          ctx.scale(this.scaleX, this.scaleY);
+          ctx.translate(0, -hh);
+
+          if (this.type === 'campfire') {
+            if (this.active) {
+              const pulse = 1 + Math.sin(this.animTime * 10) * 0.08;
+              const grad = ctx.createRadialGradient(0, -4, 4, 0, -4, 92 * pulse);
+              grad.addColorStop(0, 'rgba(255, 165, 65, 0.34)');
+              grad.addColorStop(1, 'rgba(255, 165, 65, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(0, -4, 92 * pulse, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Crossed logs
+            ctx.save();
+            ctx.translate(0, hh - 11);
+            ctx.rotate(-0.22);
+            ctx.fillStyle = '#5C3A28';
+            roundRect(ctx, -28, -6, 56, 11, 4);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(0, hh - 11);
+            ctx.rotate(0.22);
+            ctx.fillStyle = '#4A2E1F';
+            roundRect(ctx, -28, -6, 56, 11, 4);
+            ctx.fill();
+            ctx.restore();
+
+            // Stones
+            ctx.fillStyle = '#5E5B56';
+            [-22, -8, 8, 22].forEach((sx, idx) => {
+              ctx.beginPath();
+              ctx.ellipse(sx, hh - 4, 7.5, 5, 0, 0, Math.PI * 2);
+              ctx.fill();
+            });
+
+            if (this.active) {
+              const f = Math.sin(this.animTime * 14) * 4;
+              ctx.fillStyle = '#FF7038';
+              ctx.beginPath();
+              ctx.moveTo(-18, hh - 12);
+              ctx.quadraticCurveTo(-14, -14 + f, 0, -28 - f * 0.6);
+              ctx.quadraticCurveTo(16, -12 - f, 18, hh - 12);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = '#FFC845';
+              ctx.beginPath();
+              ctx.moveTo(-10, hh - 12);
+              ctx.quadraticCurveTo(-6, -2 - f * 0.5, 0, -15 + f * 0.5);
+              ctx.quadraticCurveTo(8, -2 + f * 0.5, 10, hh - 12);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+
+          else if (this.type === 'fan') {
+            // Stand base & pole
+            ctx.fillStyle = '#383634';
+            roundRect(ctx, -20, hh - 9, 40, 9, 4);
+            ctx.fill();
+            ctx.fillStyle = '#57534E';
+            ctx.fillRect(-3.5, -6, 7, hh - 2);
+
+            // Fan head
+            const cy = -14;
+            ctx.fillStyle = '#2B2927';
+            ctx.beginPath();
+            ctx.arc(0, cy, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = this.hovered ? '#6EA8FE' : '#78736C';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Spinning blades
+            ctx.save();
+            ctx.translate(0, cy);
+            ctx.rotate(this.active ? this.animTime * 18 : 0.4);
+            ctx.fillStyle = '#6EA8FE';
+            for (let i = 0; i < 3; i++) {
+              ctx.rotate((Math.PI * 2) / 3);
+              ctx.beginPath();
+              ctx.ellipse(0, -11, 5.5, 11, 0.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = '#EAE5DC';
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Breeze lines
+            if (this.active) {
+              ctx.strokeStyle = 'rgba(130, 195, 255, 0.55)';
+              ctx.lineWidth = 2;
+              for (let i = 0; i < 3; i++) {
+                const offset = ((this.animTime * 90 + i * 26) % 58);
+                const wy = cy - 12 + i * 12;
+                ctx.beginPath();
+                ctx.moveTo(-28 - offset, wy);
+                ctx.lineTo(-42 - offset, wy);
+                ctx.stroke();
+              }
+            }
+          }
+
+          else if (this.type === 'picnic') {
+            // Basket handle
+            ctx.strokeStyle = '#9C7044';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 22, Math.PI, 0);
+            ctx.stroke();
+
+            // Treats peeking out when open
+            if (this.active) {
+              ctx.fillStyle = '#F6B8C8';
+              ctx.beginPath();
+              ctx.arc(-10, -2, 8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#F7D060';
+              ctx.beginPath();
+              ctx.arc(9, -3, 9, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Woven body
+            ctx.fillStyle = '#C4915C';
+            roundRect(ctx, -26, 0, 52, hh, 6);
+            ctx.fill();
+            ctx.fillStyle = '#A87746';
+            ctx.fillRect(-26, 9, 52, 4);
+            ctx.fillRect(-26, 19, 52, 4);
+
+            // Cloth rim / lid
+            ctx.fillStyle = '#D96570';
+            roundRect(ctx, -28, this.active ? -8 : -3, 56, 8, 3);
+            ctx.fill();
+          }
+
+          else if (this.type === 'lantern') {
+            if (this.active) {
+              const grad = ctx.createRadialGradient(0, -4, 4, 0, -4, 86);
+              grad.addColorStop(0, 'rgba(247, 208, 96, 0.32)');
+              grad.addColorStop(1, 'rgba(247, 208, 96, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(0, -4, 86, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Wooden post + hanging lantern
+            ctx.fillStyle = '#4A3628';
+            ctx.fillRect(-18, -hh + 6, 6, this.h - 6);
+            ctx.fillRect(-18, -hh + 6, 26, 5);
+
+            // Lantern body
+            ctx.fillStyle = this.active ? '#F7C948' : '#574E46';
+            roundRect(ctx, -4, -hh + 15, 22, 28, 7);
+            ctx.fill();
+            ctx.fillStyle = '#2B2622';
+            ctx.fillRect(-2, -hh + 13, 18, 4);
+            ctx.fillRect(-2, -hh + 42, 18, 4);
+          }
+
+          ctx.restore();
+        }
+      };
+
+      // ========================================================================
+      // 7.6 DEADLINE WORKSPACE (/action deadline)
+      // ========================================================================
+      const deadlineDesk = {
+        state: 'HIDDEN', // HIDDEN | BUILDING | ACTIVE
+        buildTime: 0,
+        x: W * 0.5,
+        y: FLOOR_Y,
+        w: 220,
+        h: 58,
+        lampOn: true,
+        coffeeSteamTimer: 0,
+        caffeineBoost: 0,
+
+        syncDimensions() {
+          this.w = clamp(UNIT * 21, 180, 250);
+          this.h = Math.round(UNIT * 5.2);
+          this.y = FLOOR_Y;
+        },
+
+        start() {
+          this.state = 'BUILDING';
+          this.buildTime = 0;
+          this.syncDimensions();
+          this.x = clamp(W * 0.5, 160, W - 160);
+          this.lampOn = true;
+          this.caffeineBoost = 0;
+          claude.deadlineMode = true;
+          claude.onClockTop = false;
+          gemini.heldByClaude = false;
+          claude.aiState = 'ACTION_DEADLINE';
+          claude.aiSubPhase = 0;
+          claude.aiTimer = 1.4;
+          spawnEmote(claude.x, claude.y - UNIT * 10, 'DEADLINE!', '#D97757');
+          Sound.play('clank');
+        },
+
+        stop() {
+          if (this.state === 'HIDDEN' && !claude.deadlineMode) return;
+          spawnDust(this.x, FLOOR_Y, 10, 1.2);
+          spawnBoltPop(this.x, FLOOR_Y - 40);
+          this.state = 'HIDDEN';
+          claude.deadlineMode = false;
+          claude.pose = 'IDLE';
+          claude.eyeMode = 'HAPPY';
+          Sound.play('pop');
+          spawnEmote(claude.x, claude.y - UNIT * 10, 'DONE!!', '#4285F4');
+          claude.jump(380);
+          pickNextBehavior();
+        },
+
+        hitTestCoffee(px, py) {
+          if (this.state !== 'ACTIVE') return false;
+          return dist(px, py, this.x + this.w * 0.31, this.y - this.h - 10) <= 22;
+        },
+
+        hitTestLamp(px, py) {
+          if (this.state !== 'ACTIVE') return false;
+          return dist(px, py, this.x - this.w * 0.36, this.y - this.h - 36) <= 28;
+        },
+
+        update(dt) {
+          if (this.state === 'HIDDEN') return;
+          this.syncDimensions();
+
+          if (this.state === 'BUILDING') {
+            const prev = this.buildTime;
+            this.buildTime += dt;
+            if (prev < 0.32 && this.buildTime >= 0.32) {
+              Sound.play('thud');
+              spawnDust(this.x, FLOOR_Y, 10, 1.2);
+              camera.triggerShake(3.5);
+            }
+            if (prev < 0.72 && this.buildTime >= 0.72) {
+              Sound.play('pop');
+            }
+            if (this.buildTime >= 1.05) {
+              this.state = 'ACTIVE';
+              Sound.play('flip');
+            }
+          }
+
+          if (this.state === 'ACTIVE') {
+            if (this.caffeineBoost > 0) this.caffeineBoost = Math.max(0, this.caffeineBoost - dt);
+
+            this.coffeeSteamTimer -= dt;
+            if (this.coffeeSteamTimer <= 0) {
+              spawnPantPuff(this.x + this.w * 0.31, this.y - this.h - 22, 0.15);
+              this.coffeeSteamTimer = 0.55;
+            }
+          }
+        },
+
+        drawChair(ctx) {
+          if (this.state === 'HIDDEN') return;
+          const t = this.state === 'BUILDING' ? clamp(this.buildTime / 0.42, 0, 1) : 1;
+          const dropY = lerp(-120, 0, easeOutBack(t));
+          const u = UNIT;
+          const cx = this.x;
+          const floorY = this.y + dropY;
+          const seatY = floorY - u * 3.1;
+
+          ctx.save();
+
+          ctx.fillStyle = '#252321';
+          ctx.fillRect(cx - u * 0.45, seatY + u * 0.6, u * 0.9, u * 2.1);
+          ctx.strokeStyle = '#383532';
+          ctx.lineWidth = Math.max(3, u * 0.38);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx - u * 3.2, floorY - u * 0.35);
+          ctx.lineTo(cx, floorY - u * 0.85);
+          ctx.lineTo(cx + u * 3.2, floorY - u * 0.35);
+          ctx.stroke();
+
+          ctx.fillStyle = '#181716';
+          [-3.2, 0, 3.2].forEach((ox) => {
+            ctx.beginPath();
+            ctx.arc(cx + ox * u, floorY - u * 0.25, u * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#2D2B29';
+          roundRect(ctx, cx - u * 4.2, seatY - u * 7.8, u * 8.4, u * 7.4, u * 1.1);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#363330';
+          roundRect(ctx, cx - u * 3.3, seatY - u * 6.9, u * 6.6, u * 5.6, u * 0.7);
+          ctx.fill();
+
+          ctx.fillStyle = '#2A2826';
+          roundRect(ctx, cx - u * 4.8, seatY - u * 0.5, u * 9.6, u * 1.25, u * 0.5);
+          ctx.fill();
+
+          ctx.restore();
+        },
+
+        draw(ctx) {
+          if (this.state === 'HIDDEN') return;
+          const t = this.state === 'BUILDING' ? clamp(this.buildTime / 0.45, 0, 1) : 1;
+          const propsT = this.state === 'BUILDING' ? clamp((this.buildTime - 0.38) / 0.45, 0, 1) : 1;
+          const dropY = lerp(-150, 0, easeOutBack(t));
+          const deskTopY = this.y - this.h + dropY;
+          const hw = this.w / 2;
+          const u = UNIT;
+
+          ctx.save();
+
+          if (this.lampOn && propsT > 0.7) {
+            const grad = ctx.createRadialGradient(this.x - hw * 0.55, deskTopY - 38, 6, this.x - 10, deskTopY + 10, 155);
+            grad.addColorStop(0, 'rgba(255, 224, 145, 0.24)');
+            grad.addColorStop(1, 'rgba(255, 224, 145, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(this.x - 20, deskTopY - 6, 155, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = worldState.time === 'day' ? 'rgba(30, 29, 27, 0.14)' : 'rgba(0, 0, 0, 0.44)';
+          ctx.beginPath();
+          ctx.ellipse(this.x, FLOOR_Y + 3, hw * 0.95, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#332F2C';
+          ctx.fillRect(this.x - hw + 14, deskTopY + 10, 10, this.h - 10);
+          ctx.fillRect(this.x + hw - 24, deskTopY + 10, 10, this.h - 10);
+
+          ctx.fillStyle = '#6E503B';
+          roundRect(ctx, this.x - hw, deskTopY, this.w, 13, 5);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.fillRect(this.x - hw + 6, deskTopY + 2, this.w - 12, 3);
+
+          if (propsT > 0) {
+            const pScale = easeOutBack(propsT);
+            ctx.save();
+            ctx.translate(this.x, deskTopY);
+            ctx.scale(pScale, pScale);
+
+            const lampX = -this.w * 0.38;
+            const coffeeX = this.w * 0.31;
+
+            // Desk Lamp
+            ctx.fillStyle = '#2B2926';
+            roundRect(ctx, lampX - 13, -6, 26, 6, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#524D46';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(lampX, -6);
+            ctx.lineTo(lampX - 8, -30);
+            ctx.lineTo(lampX + 10, -46);
+            ctx.stroke();
+            ctx.fillStyle = this.lampOn ? '#F7D060' : '#4E4A45';
+            ctx.beginPath();
+            ctx.moveTo(lampX + 4, -48);
+            ctx.lineTo(lampX + 20, -40);
+            ctx.lineTo(lampX + 10, -30);
+            ctx.closePath();
+            ctx.fill();
+
+            // Laptop turned INWARD (backplate facing user)
+            const lidW = Math.round(u * 7.2);
+            const lidH = Math.round(u * 3.9);
+
+            const glowGrad = ctx.createRadialGradient(0, -lidH, 4, 0, -lidH - 8, lidW * 0.85);
+            glowGrad.addColorStop(0, this.caffeineBoost > 0 ? 'rgba(247, 208, 96, 0.22)' : 'rgba(130, 178, 255, 0.16)');
+            glowGrad.addColorStop(1, 'rgba(130, 178, 255, 0)');
+            ctx.fillStyle = glowGrad;
+            ctx.beginPath();
+            ctx.arc(0, -lidH - 4, lidW * 0.85, Math.PI, 0);
+            ctx.fill();
+
+            ctx.fillStyle = '#2B2927';
+            roundRect(ctx, -lidW * 0.54, -5, lidW * 1.08, 5, 2);
+            ctx.fill();
+
+            const lidGrad = ctx.createLinearGradient(0, -lidH - 4, 0, -4);
+            lidGrad.addColorStop(0, '#3C3936');
+            lidGrad.addColorStop(1, '#282624');
+            ctx.fillStyle = lidGrad;
+            roundRect(ctx, -lidW / 2, -lidH - 4, lidW, lidH, 6);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            ctx.fillStyle = '#1D1B1A';
+            ctx.fillRect(-lidW * 0.34, -7, lidW * 0.68, 3);
+
+            ctx.fillStyle = 'rgba(234, 229, 220, 0.28)';
+            ctx.beginPath();
+            ctx.arc(0, -lidH * 0.54 - 4, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hot Coffee Mug
+            ctx.strokeStyle = '#EAE5DC';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(coffeeX + 9, -10, 5.5, -Math.PI / 2, Math.PI / 2);
+            ctx.stroke();
+            ctx.fillStyle = '#EAE5DC';
+            roundRect(ctx, coffeeX - 9, -20, 18, 20, 3);
+            ctx.fill();
+            ctx.fillStyle = '#D97757';
+            ctx.fillRect(coffeeX - 9, -13, 18, 5);
+
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+      };
+
+      // ========================================================================
+      // 8. BORDERLESS SLASH COMMAND PALETTE (/)
+      // ========================================================================
+      const COMMANDS = [
+        {
+          name: '/clock',
+          desc: 'bật hoặc ẩn đồng hồ kéo thả',
+          run() {
+            if (clock.state === 'HIDDEN') clock.startBuild();
+            else clock.hide();
+          }
+        },
+        {
+          name: '/time',
+          desc: 'day | afternoon | night',
+          args: ['day', 'afternoon', 'night'],
+          run(arg) {
+            const val = ['day', 'afternoon', 'night'].includes(arg) ? arg : 'night';
+            worldState.time = val;
+            cmdPaletteEl.classList.toggle('theme-light', val === 'day');
+            cmdPaletteEl.classList.toggle('theme-dark', val !== 'day');
+            Sound.play('pop');
+            spawnEmote(claude.x, claude.y - UNIT * 9.8, val.toUpperCase(), '#6EA8FE');
+          }
+        },
+        {
+          name: '/season',
+          desc: 'default | spring | summer | autumn | winter',
+          args: ['default', 'spring', 'summer', 'autumn', 'winter'],
+          run(arg) {
+            const valid = ['default', 'spring', 'summer', 'autumn', 'winter'];
+            const val = valid.includes(arg) ? arg : 'default';
+            worldState.season = val;
+            seasonEnv.resetForSeason(val);
+            seasonProp.setupForSeason(val);
+            Sound.play('flip');
+            spawnEmote(claude.x, claude.y - UNIT * 9.8, val.toUpperCase(), '#D97757');
+            claude.jump(300);
+          }
+        },
+        {
+          name: '/action',
+          desc: 'deadline | dance | stop',
+          args: ['deadline', 'dance', 'stop'],
+          run(arg) {
+            if (arg === 'deadline') {
+              deadlineDesk.start();
+            } else if (arg === 'stop') {
+              deadlineDesk.stop();
+            } else if (arg === 'dance') {
+              deadlineDesk.stop();
+              claude.aiState = 'SPIN_DANCE';
+              claude.aiTimer = 2.6;
+              Sound.play('giggle');
+              spawnEmote(claude.x, claude.y - UNIT * 9.8, 'DANCE ♪', '#9B72CB');
+            } else {
+              spawnEmote(claude.x, claude.y - UNIT * 9.8, 'deadline / dance / stop', '#EAE5DC');
+            }
+          }
+        },
+        {
+          name: '/game',
+          desc: 'mini game cùng claude (sắp ra mắt)',
+          run() {
+            Sound.play('boing');
+            claude.jump(360);
+            spawnEmote(claude.x, claude.y - UNIT * 9.8, 'COMING SOON!', '#6EA8FE');
+          }
+        },
+        {
+          name: '/sound',
+          desc: 'on | off',
+          args: ['on', 'off'],
+          run(arg) {
+            if (arg === 'off') Sound.enabled = false;
+            else if (arg === 'on') Sound.enabled = true;
+            else Sound.enabled = !Sound.enabled;
+            if (Sound.enabled) {
+              Sound.init();
+              Sound.play('pop');
+            }
+            spawnEmote(claude.x, claude.y - UNIT * 9.8, Sound.enabled ? 'SOUND ON' : 'MUTED', '#EAE5DC');
+          }
+        },
+        {
+          name: '/unlock',
+          desc: 'mở portal vào trang bên trong',
+          run() {
+            startUnlockSequence();
+          }
+        }
+      ];
+
+      const cmdUI = {
+        open: false,
+        selectedIndex: 0,
+        filtered: [],
+
+        show() {
+          if (sceneState !== 'LOCK_SCREEN') return;
+          this.open = true;
+          cmdPaletteEl.classList.add('open');
+          cmdPaletteEl.setAttribute('aria-hidden', 'false');
+          cmdInputEl.value = '/';
+          this.selectedIndex = 0;
+          this.render();
+          setTimeout(() => cmdInputEl.focus(), 0);
+          Sound.play('pop');
+
+          if (!claude.deadlineMode) {
+            claude.aiState = 'CURIOUS_CMD';
+            claude.aiTimer = 10;
+            claude.onClockTop = false;
+            spawnEmote(claude.x, claude.y - UNIT * 9.5, '?', '#6EA8FE');
+          }
+        },
+
+        hide() {
+          if (!this.open) return;
+          this.open = false;
+          cmdPaletteEl.classList.remove('open');
+          cmdPaletteEl.setAttribute('aria-hidden', 'true');
+          cmdInputEl.blur();
+          cmdInputEl.value = '';
+          if (claude.aiState === 'CURIOUS_CMD') {
+            pickNextBehavior();
+          }
+        },
+
+        getFilteredItems() {
+          const raw = cmdInputEl.value.trim().toLowerCase();
+          const parts = raw.split(/\s+/);
+          const base = parts[0] || '/';
+          const argPart = parts.slice(1).join(' ');
+
+          // If exact command with args and user typed space, show argument choices
+          const exact = COMMANDS.find((c) => c.name === base);
+          if (exact && exact.args && (raw.endsWith(' ') || parts.length > 1)) {
+            return exact.args
+              .filter((a) => a.startsWith(argPart))
+              .map((a) => ({
+                label: `${exact.name} ${a}`,
+                desc: `chọn ${a}`,
+                cmd: exact,
+                arg: a
+              }));
+          }
+
+          return COMMANDS.filter((c) => c.name.startsWith(base)).map((c) => ({
+            label: c.name,
+            desc: c.desc,
+            cmd: c,
+            arg: null
+          }));
+        },
+
+        render() {
+          this.filtered = this.getFilteredItems();
+          if (this.selectedIndex >= this.filtered.length) {
+            this.selectedIndex = Math.max(0, this.filtered.length - 1);
+          }
+
+          cmdListEl.innerHTML = '';
+          this.filtered.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'cmd-item' + (idx === this.selectedIndex ? ' selected' : '');
+            row.innerHTML = `<span class="cmd-caret">${idx === this.selectedIndex ? '›' : ''}</span><span class="cmd-name">${item.label}</span><span class="cmd-desc">${item.desc}</span>`;
+            row.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.selectedIndex = idx;
+              this.executeSelected();
+            });
+            cmdListEl.appendChild(row);
+          });
+        },
+
+        executeSelected() {
+          const raw = cmdInputEl.value.trim().toLowerCase();
+          const parts = raw.split(/\s+/);
+          const item = this.filtered[this.selectedIndex];
+
+          if (item) {
+            if (item.cmd.args && item.arg === null && parts.length === 1) {
+              cmdInputEl.value = item.cmd.name + ' ';
+              this.selectedIndex = 0;
+              this.render();
+              if (claude.aiState === 'CURIOUS_CMD') claude.squash(1.12, 0.9);
+              return;
+            }
+            const arg = item.arg !== null ? item.arg : (parts[1] || '');
+            this.hide();
+            item.cmd.run(arg);
+          } else {
+            this.hide();
+          }
+        }
+      };
+
+      cmdInputEl.addEventListener('input', () => {
+        if (!cmdInputEl.value.startsWith('/')) {
+          cmdInputEl.value = '/' + cmdInputEl.value.replace(/^\/+/, '');
+        }
+        cmdUI.selectedIndex = 0;
+        cmdUI.render();
+        if (claude.aiState === 'CURIOUS_CMD') {
+          claude.squash(1.08, 0.94);
+        }
+      });
+
+      cmdInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (cmdUI.filtered.length > 0) {
+            cmdUI.selectedIndex = (cmdUI.selectedIndex - 1 + cmdUI.filtered.length) % cmdUI.filtered.length;
+            cmdUI.render();
+            if (claude.aiState === 'CURIOUS_CMD') claude.squash(1.1, 0.92);
+          }
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (cmdUI.filtered.length > 0) {
+            cmdUI.selectedIndex = (cmdUI.selectedIndex + 1) % cmdUI.filtered.length;
+            cmdUI.render();
+            if (claude.aiState === 'CURIOUS_CMD') claude.squash(1.1, 0.92);
+          }
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          const item = cmdUI.filtered[cmdUI.selectedIndex];
+          if (item) {
+            cmdInputEl.value = item.label + (item.cmd.args && item.arg === null ? ' ' : '');
+            cmdUI.selectedIndex = 0;
+            cmdUI.render();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          cmdUI.executeSelected();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          cmdUI.hide();
+        }
+      });
+
+      // ========================================================================
+      // 9. CLAUDE CHARACTER RIG, STAMINA, ACCESSORIES & ANIMATIONS
+      // ========================================================================
+      const claude = {
+        x: W * 0.42,
+        y: -150,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        visible: false,
+
+        scaleX: 1,
+        scaleY: 1,
+        tilt: 0,
+        spinAngle: 0,
+        onClockTop: false,
+        deadlineMode: false,
+
+        pose: 'IDLE',
+        animTime: 0,
+        stepSoundTimer: 0,
+
+        eyeLookX: 0,
+        eyeLookY: 0,
+        eyeMode: 'NORMAL',
+        blinkTimer: 2.5,
+        isBlinking: false,
+        dizzyTimer: 0,
+        blushAlpha: 0,
+
+        stamina: 100,
+        pantTimer: 0,
+
+        // Dragging & shaking Claude
+        dragging: false,
+        hovered: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragMoved: false,
+        shakeScore: 0,
+        lastDragDirX: 0,
+        thrownSpin: 0,
+
+        aiState: 'HOLD_IDLE',
+        aiTimer: 2.0,
+        aiSubPhase: 0,
+        aiTargetX: W * 0.5,
+        juggleCount: 0,
+        sweatTimer: 0,
+        zzzTimer: 0,
+        jumpCooldown: 0,
+        touchIndex: 0,
+
+        squash(sx, sy) {
+          this.scaleX = sx;
+          this.scaleY = sy;
+        },
+
+        drainStamina(amount) {
+          if (sceneState !== 'LOCK_SCREEN') return;
+          this.stamina = Math.max(0, this.stamina - amount);
+        },
+
+        getFloorAtX() {
+          if (this.onClockTop && clock.state === 'ACTIVE' && clock.isGrounded()) {
+            return clock.y - clock.h / 2;
+          }
+          return FLOOR_Y;
+        },
+
+        isGrounded() {
+          return this.y >= this.getFloorAtX() - 1;
+        },
+
+        jump(power = 560) {
+          if (this.isGrounded()) {
+            this.vy = -power;
+            this.squash(0.75, 1.32);
+            spawnDust(this.x, this.getFloorAtX(), 6, 0.7);
+            Sound.play('boing');
+          }
+        },
+
+        updatePhysics(dt) {
+          this.animTime += dt;
+
+          this.scaleX = lerp(this.scaleX, 1, Math.min(1, dt * 13));
+          this.scaleY = lerp(this.scaleY, 1, Math.min(1, dt * 13));
+          this.blushAlpha = lerp(this.blushAlpha, this.pose === 'SHY' ? 0.65 : 0, Math.min(1, dt * 8));
+
+          if (this.dizzyTimer > 0) this.dizzyTimer = Math.max(0, this.dizzyTimer - dt);
+          if (this.jumpCooldown > 0) this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
+
+          // Dragged by user
+          if (this.dragging) {
+            this.pose = 'FALL';
+            this.onClockTop = false;
+            this.tilt = lerp(this.tilt, clamp(-this.vx * 0.00075, -0.58, 0.58), Math.min(1, dt * 14));
+            this.shakeScore = Math.max(0, this.shakeScore - dt * 1.4);
+
+            if (this.dizzyTimer > 0) {
+              this.eyeMode = 'DIZZY';
+            } else {
+              this.eyeMode = 'WIDE';
+              this.eyeLookX = clamp(this.vx / 260, -1, 1);
+              this.eyeLookY = clamp(this.vy / 260, -1, 1);
+              this.sweatTimer -= dt;
+              if (this.sweatTimer <= 0) {
+                spawnSweat(this.x + (Math.random() < 0.5 ? -1 : 1) * UNIT * 4, this.y - UNIT * 7, Math.random() < 0.5 ? -1 : 1);
+                this.sweatTimer = 0.45;
+              }
+            }
+            return;
+          }
+
+          if (this.thrownSpin !== 0 && !this.isGrounded()) {
+            this.spinAngle += this.thrownSpin * dt;
+          } else if (this.spinAngle !== 0 && this.isGrounded() && this.pose !== 'SPIN') {
+            this.spinAngle = lerp(this.spinAngle, 0, Math.min(1, dt * 14));
+            if (Math.abs(this.spinAngle) < 0.02) this.spinAngle = 0;
+          }
+
+          this.blinkTimer -= dt;
+          if (this.blinkTimer <= 0) {
+            if (!this.isBlinking) {
+              this.isBlinking = true;
+              this.blinkTimer = 0.11;
+            } else {
+              this.isBlinking = false;
+              this.blinkTimer = rand(2.2, 5.2);
+            }
+          }
+
+          const currentFloor = this.getFloorAtX();
+          if (this.y < currentFloor - 1 || this.vy < 0) {
+            this.vy += 1750 * dt;
+            this.y += this.vy * dt;
+
+            const topMargin = UNIT * 9;
+            if (this.y < topMargin) {
+              this.y = topMargin;
+              this.vy = Math.abs(this.vy) * 0.45;
+              this.squash(1.28, 0.72);
+              Sound.play('bonk');
+              spawnEmote(this.x, this.y - UNIT * 6, 'BONK!', '#D97757');
+            }
+
+            if (this.y >= currentFloor) {
+              this.y = currentFloor;
+              const impact = Math.abs(this.vy);
+              this.vy = 0;
+              this.thrownSpin = 0;
+
+              if (this.onClockTop && clock.state === 'ACTIVE') {
+                clock.squashY = 1;
+                clock.vTilt += (this.x - clock.x) * 0.012;
+                Sound.play('boing');
+              } else if (impact > 660) {
+                this.squash(1.38, 0.62);
+                this.vx *= 0.42;
+                spawnDust(this.x, FLOOR_Y, 10, 1.15);
+                camera.triggerShake(4.5);
+                Sound.play('splat');
+                if (sceneState === 'LOCK_SCREEN') {
+                  this.dizzyTimer = Math.max(this.dizzyTimer, 1.5);
+                  this.aiState = 'RECOVER_FALL';
+                  this.aiTimer = 1.65;
+                  this.pose = 'FALLEN_SIDE';
+                  this.eyeMode = 'DIZZY';
+                  spawnEmote(this.x, this.y - UNIT * 9.5, 'OOF!', '#D97757');
+                }
+              } else if (impact > 200) {
+                this.squash(1.24, 0.78);
+                this.vx *= 0.65;
+                spawnDust(this.x, FLOOR_Y, 5, 0.75);
+                Sound.play('thud');
+              }
+            }
+          } else {
+            this.y = currentFloor;
+          }
+
+          this.x += this.vx * dt;
+          const margin = UNIT * 7;
+          if (this.x < margin) {
+            this.x = margin;
+            if (Math.abs(this.vx) > 260) {
+              this.vx = Math.abs(this.vx) * 0.52;
+              this.squash(0.72, 1.28);
+              Sound.play('bonk');
+              spawnEmote(this.x + UNIT * 2, this.y - UNIT * 8.5, 'BONK!', '#D97757');
+            } else {
+              this.vx = 0;
+            }
+          } else if (this.x > W - margin) {
+            this.x = W - margin;
+            if (Math.abs(this.vx) > 260) {
+              this.vx = -Math.abs(this.vx) * 0.52;
+              this.squash(0.72, 1.28);
+              Sound.play('bonk');
+              spawnEmote(this.x - UNIT * 2, this.y - UNIT * 8.5, 'BONK!', '#D97757');
+            } else {
+              this.vx = 0;
+            }
+          }
+
+          let targetTilt = clamp(this.vx * 0.00045, -0.22, 0.22);
+          let tiltSpeed = 12;
+          if (this.pose === 'FALLEN_SIDE') {
+            targetTilt = Math.PI / 2;
+            tiltSpeed = 9;
+          } else if (this.pose === 'POKE') targetTilt = this.facing * 0.18;
+          else if (this.pose === 'DRAG') targetTilt = -this.facing * 0.26;
+          else if (this.pose === 'BALANCE') targetTilt = Math.sin(this.animTime * 5) * 0.12;
+          else if (this.aiState === 'CURIOUS_CMD' && Math.abs(this.vx) < 20) targetTilt = -0.14;
+          this.tilt = lerp(this.tilt, targetTilt, Math.min(1, dt * tiltSpeed));
+
+          if (this.isGrounded() && (this.pose === 'WALK' || this.pose === 'RUN' || this.pose === 'BALANCE')) {
+            this.stepSoundTimer -= dt;
+            if (this.stepSoundTimer <= 0) {
+              Sound.play('step');
+              if (this.pose === 'RUN') {
+                spawnDust(this.x - this.facing * UNIT * 3, currentFloor, 2, 0.5);
+              }
+              this.stepSoundTimer = this.pose === 'RUN' ? 0.14 : 0.28;
+            }
+          }
+        },
+
+        draw(ctx) {
+          if (!this.visible) return;
+          const u = UNIT;
+          const groundY = this.getFloorAtX();
+
+          const heightAbove = Math.max(0, groundY - this.y);
+          const shadowFactor = clamp(1 - heightAbove / 420, 0.25, 1);
+          const sideTiltRatio = Math.sin(Math.min(Math.PI / 2, Math.abs(this.tilt)));
+          const shadowShiftX = Math.sin(this.tilt) * (u * 3.8);
+          ctx.save();
+          ctx.fillStyle = worldState.time === 'day' ? 'rgba(30, 29, 27, 0.14)' : 'rgba(0, 0, 0, 0.42)';
+          ctx.beginPath();
+          ctx.ellipse(this.x + shadowShiftX, groundY + 2, u * (5.2 + sideTiltRatio * 1.1) * shadowFactor * this.scaleX, u * 0.72 * shadowFactor, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          const sideLift = sideTiltRatio * (u * 4.6);
+          const seatLift = this.pose === 'TYPE' ? u * 2.5 : 0;
+          const shiverX = this.pose === 'SHIVER' ? Math.sin(this.animTime * 55) * 2.2 : 0;
+          ctx.translate(this.x + shiverX, this.y - sideLift - seatLift);
+          if (this.spinAngle !== 0) {
+            ctx.translate(0, -u * 5);
+            ctx.rotate(this.spinAngle);
+            ctx.translate(0, u * 5);
+          }
+          ctx.rotate(this.tilt);
+          ctx.scale(this.scaleX, this.scaleY);
+
+          let bodyBobY = 0;
+          let legOffsets = [0, 0, 0, 0];
+          let leftArmY = -6.0 * u;
+          let rightArmY = -6.0 * u;
+          const t = this.animTime;
+
+          if (this.pose === 'IDLE' || this.pose === 'LOOK') {
+            bodyBobY = Math.sin(t * 3.2) * (u * 0.14);
+          } else if (this.pose === 'FAN') {
+            bodyBobY = Math.sin(t * 4.5) * (u * 0.18);
+            if (this.facing >= 0) rightArmY = -7.0 * u + Math.sin(t * 22) * (u * 0.9);
+            else leftArmY = -7.0 * u + Math.sin(t * 22) * (u * 0.9);
+          } else if (this.pose === 'WARM') {
+            bodyBobY = u * 0.7 + Math.sin(t * 3.5) * (u * 0.12);
+            legOffsets = [u * 0.7, u * 0.7, u * 0.7, u * 0.7];
+            leftArmY = -5.6 * u + Math.sin(t * 10) * (u * 0.25);
+            rightArmY = -5.6 * u - Math.sin(t * 10) * (u * 0.25);
+          } else if (this.pose === 'TYPE') {
+            const spd = deadlineDesk.caffeineBoost > 0 ? 44 : 28;
+            bodyBobY = Math.sin(t * (spd * 0.5)) * (u * 0.15);
+            legOffsets = [u * 0.95, u * 0.95, u * 0.95, u * 0.95];
+            leftArmY = -5.2 * u + Math.sin(t * spd) * (u * 0.65);
+            rightArmY = -5.2 * u - Math.sin(t * spd) * (u * 0.65);
+          } else if (this.pose === 'SHIVER') {
+            bodyBobY = u * 0.4;
+            leftArmY = -5.4 * u;
+            rightArmY = -5.4 * u;
+          } else if (this.pose === 'FALLEN_SIDE') {
+            bodyBobY = 0;
+            legOffsets[0] = Math.sin(t * 8) * (u * 0.45);
+            legOffsets[1] = -Math.sin(t * 8) * (u * 0.45);
+            legOffsets[2] = Math.cos(t * 8) * (u * 0.45);
+            legOffsets[3] = -Math.cos(t * 8) * (u * 0.45);
+            leftArmY = -6.2 * u + Math.sin(t * 6) * (u * 0.35);
+            rightArmY = -5.5 * u;
+          } else if (this.pose === 'SLEEP') {
+            bodyBobY = u * 1.35 + Math.sin(t * 2.0) * (u * 0.22);
+            legOffsets = [u * 1.25, u * 1.25, u * 1.25, u * 1.25];
+            leftArmY = -4.5 * u;
+            rightArmY = -4.5 * u;
+          } else if (this.pose === 'TIRED') {
+            const heave = Math.sin(t * 8.5);
+            bodyBobY = u * 0.65 + heave * (u * 0.42);
+            leftArmY = -4.9 * u + heave * (u * 0.25);
+            rightArmY = -4.9 * u + heave * (u * 0.25);
+          } else if (this.pose === 'HIDE') {
+            bodyBobY = u * 1.5;
+            legOffsets = [u * 1.4, u * 1.4, u * 1.4, u * 1.4];
+            leftArmY = -4.5 * u;
+            rightArmY = -4.5 * u;
+          } else if (this.pose === 'BOUNCE' || this.pose === 'GIGGLE') {
+            const freq = this.pose === 'GIGGLE' ? 24 : 9;
+            bodyBobY = -Math.abs(Math.sin(t * freq)) * (u * 0.65);
+            leftArmY = -6.8 * u - Math.abs(Math.sin(t * freq)) * (u * 0.55);
+            rightArmY = -6.8 * u - Math.abs(Math.sin(t * freq)) * (u * 0.55);
+          } else if (this.pose === 'WAVE' || this.pose === 'SHY') {
+            bodyBobY = Math.sin(t * 5) * (u * 0.15);
+            if (this.facing >= 0) rightArmY = -7.6 * u + Math.sin(t * 14) * (u * 0.85);
+            else leftArmY = -7.6 * u + Math.sin(t * 14) * (u * 0.85);
+          } else if (this.pose === 'WALK' || this.pose === 'BALANCE') {
+            const freq = this.pose === 'BALANCE' ? 7 : 10;
+            bodyBobY = -Math.abs(Math.sin(t * freq)) * (u * 0.32);
+            legOffsets[0] = Math.max(0, Math.sin(t * freq)) * (u * 0.9);
+            legOffsets[1] = Math.max(0, Math.sin(t * freq + Math.PI)) * (u * 0.9);
+            legOffsets[2] = Math.max(0, Math.sin(t * freq + 0.5)) * (u * 0.9);
+            legOffsets[3] = Math.max(0, Math.sin(t * freq + Math.PI + 0.5)) * (u * 0.9);
+            if (this.pose === 'BALANCE') {
+              leftArmY = -6.6 * u + Math.sin(t * 6) * (u * 0.5);
+              rightArmY = -6.6 * u - Math.sin(t * 6) * (u * 0.5);
+            }
+          } else if (this.pose === 'RUN' || this.pose === 'DRAG') {
+            const freq = this.pose === 'DRAG' ? 14 : 20;
+            bodyBobY = -Math.abs(Math.sin(t * freq)) * (u * 0.5);
+            legOffsets[0] = Math.max(0, Math.sin(t * freq)) * (u * 1.35);
+            legOffsets[1] = Math.max(0, Math.sin(t * freq + Math.PI)) * (u * 1.35);
+            legOffsets[2] = Math.max(0, Math.sin(t * freq + 0.7)) * (u * 1.35);
+            legOffsets[3] = Math.max(0, Math.sin(t * freq + Math.PI + 0.7)) * (u * 1.35);
+            leftArmY = -6.2 * u + Math.sin(t * freq) * (u * 0.45);
+            rightArmY = -6.2 * u - Math.sin(t * freq) * (u * 0.45);
+          } else if (this.pose === 'FALL' || this.pose === 'PANIC') {
+            const freq = 28;
+            legOffsets[0] = Math.sin(t * freq) * (u * 0.8);
+            legOffsets[1] = -Math.sin(t * freq) * (u * 0.8);
+            legOffsets[2] = Math.cos(t * freq) * (u * 0.8);
+            legOffsets[3] = -Math.cos(t * freq) * (u * 0.8);
+            leftArmY = -7.5 * u + Math.sin(t * freq) * (u * 0.9);
+            rightArmY = -7.5 * u - Math.sin(t * freq) * (u * 0.9);
+          } else if (this.pose === 'REACH') {
+            leftArmY = -7.8 * u + Math.sin(t * 18) * (u * 0.45);
+            rightArmY = -7.8 * u - Math.sin(t * 18) * (u * 0.45);
+            bodyBobY = -Math.abs(Math.sin(t * 14)) * (u * 0.35);
+          } else if (this.pose === 'POKE') {
+            const pokeExtend = Math.sin(t * 14) * (u * 0.6);
+            if (this.facing >= 0) rightArmY = -5.8 * u + pokeExtend * 0.3;
+            else leftArmY = -5.8 * u + pokeExtend * 0.3;
+          }
+
+          if (gemini.heldByClaude && gemini.holdMode !== 'HEAD') {
+            if (this.facing >= 0) rightArmY = -6.6 * u;
+            else leftArmY = -6.6 * u;
+          }
+
+          ctx.fillStyle = '#D97757';
+
+          // 1. FOUR LEGS
+          const legW = 1.15 * u;
+          const legH = 2.6 * u;
+          const legPositions = [-3.45 * u, -1.75 * u, 0.6 * u, 2.3 * u];
+          for (let i = 0; i < 4; i++) {
+            const ly = -legH + bodyBobY * 0.35 - legOffsets[i];
+            const h = Math.max(0.6 * u, legH - Math.max(0, legOffsets[i] * 0.35));
+            ctx.fillRect(legPositions[i], ly, legW, h);
+          }
+
+          // 2. ARMS
+          const armW = 1.85 * u;
+          const armH = 1.9 * u;
+          ctx.fillRect(-4.5 * u - armW + 0.1, leftArmY + bodyBobY, armW, armH);
+          ctx.fillRect(4.5 * u - 0.1, rightArmY + bodyBobY, armW, armH);
+
+          // 3. MAIN BODY
+          const bodyW = 9.0 * u;
+          const bodyH = 5.6 * u;
+          const bodyTop = -8.1 * u + bodyBobY;
+          ctx.fillRect(-bodyW / 2, bodyTop, bodyW, bodyH);
+
+          if (this.blushAlpha > 0.02) {
+            ctx.fillStyle = `rgba(255, 110, 120, ${this.blushAlpha})`;
+            ctx.fillRect(-3.6 * u, bodyTop + 2.5 * u, 1.3 * u, 0.7 * u);
+            ctx.fillRect(2.3 * u, bodyTop + 2.5 * u, 1.3 * u, 0.7 * u);
+          }
+
+          // 4. EXPRESSIVE EYES
+          const eyeBaseY = bodyTop + 1.15 * u;
+          const eyeOffsetX = clamp(this.eyeLookX, -1, 1) * (u * 0.85);
+          const eyeOffsetY = clamp(this.eyeLookY, -1, 1) * (u * 0.45);
+          const leftEyeX = -2.85 * u + eyeOffsetX;
+          const rightEyeX = 1.7 * u + eyeOffsetX;
+          const eyeSize = 1.15 * u;
+
+          ctx.fillStyle = '#141413';
+
+          if (this.eyeMode === 'SLEEP' || (this.isBlinking && this.eyeMode === 'NORMAL')) {
+            ctx.fillRect(leftEyeX, eyeBaseY + eyeSize * 0.45 + eyeOffsetY, eyeSize, eyeSize * 0.22);
+            ctx.fillRect(rightEyeX, eyeBaseY + eyeSize * 0.45 + eyeOffsetY, eyeSize, eyeSize * 0.22);
+          } else if (this.eyeMode === 'TIRED') {
+            ctx.fillRect(leftEyeX, eyeBaseY + eyeSize * 0.45 + eyeOffsetY, eyeSize, eyeSize * 0.55);
+            ctx.fillRect(rightEyeX, eyeBaseY + eyeSize * 0.45 + eyeOffsetY, eyeSize, eyeSize * 0.55);
+            const mouthH = (0.55 + Math.sin(t * 8.5) * 0.28) * u;
+            ctx.fillRect(-0.55 * u, bodyTop + 3.2 * u, 1.1 * u, mouthH);
+          } else if (this.eyeMode === 'HAPPY' || this.eyeMode === 'SHY') {
+            ctx.strokeStyle = '#141413';
+            ctx.lineWidth = Math.max(2, u * 0.28);
+            ctx.lineCap = 'square';
+            [leftEyeX, rightEyeX].forEach((ex) => {
+              ctx.beginPath();
+              ctx.moveTo(ex, eyeBaseY + eyeSize * 0.75 + eyeOffsetY);
+              ctx.lineTo(ex + eyeSize / 2, eyeBaseY + eyeSize * 0.15 + eyeOffsetY);
+              ctx.lineTo(ex + eyeSize, eyeBaseY + eyeSize * 0.75 + eyeOffsetY);
+              ctx.stroke();
+            });
+          } else if (this.eyeMode === 'DIZZY') {
+            ctx.strokeStyle = '#141413';
+            ctx.lineWidth = Math.max(2, u * 0.26);
+            [leftEyeX, rightEyeX].forEach((ex) => {
+              ctx.beginPath();
+              ctx.moveTo(ex, eyeBaseY + eyeOffsetY);
+              ctx.lineTo(ex + eyeSize, eyeBaseY + eyeSize + eyeOffsetY);
+              ctx.moveTo(ex + eyeSize, eyeBaseY + eyeOffsetY);
+              ctx.lineTo(ex, eyeBaseY + eyeSize + eyeOffsetY);
+              ctx.stroke();
+            });
+          } else if (this.eyeMode === 'WIDE') {
+            const big = eyeSize * 1.32;
+            ctx.fillRect(leftEyeX - 0.15 * u, eyeBaseY - 0.15 * u + eyeOffsetY, big, big);
+            ctx.fillRect(rightEyeX - 0.15 * u, eyeBaseY - 0.15 * u + eyeOffsetY, big, big);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(leftEyeX, eyeBaseY + eyeOffsetY, big * 0.3, big * 0.3);
+            ctx.fillRect(rightEyeX, eyeBaseY + eyeOffsetY, big * 0.3, big * 0.3);
+          } else if (this.eyeMode === 'DETERMINED') {
+            ctx.fillRect(leftEyeX, eyeBaseY + eyeOffsetY, eyeSize, eyeSize * 0.85);
+            ctx.fillRect(rightEyeX, eyeBaseY + eyeOffsetY, eyeSize, eyeSize * 0.85);
+            ctx.strokeStyle = '#141413';
+            ctx.lineWidth = Math.max(2, u * 0.24);
+            ctx.beginPath();
+            ctx.moveTo(leftEyeX - 0.2 * u, eyeBaseY - 0.2 * u + eyeOffsetY);
+            ctx.lineTo(leftEyeX + eyeSize + 0.1 * u, eyeBaseY + 0.15 * u + eyeOffsetY);
+            ctx.moveTo(rightEyeX + eyeSize + 0.2 * u, eyeBaseY - 0.2 * u + eyeOffsetY);
+            ctx.lineTo(rightEyeX - 0.1 * u, eyeBaseY + 0.15 * u + eyeOffsetY);
+            ctx.stroke();
+          } else {
+            ctx.fillRect(leftEyeX, eyeBaseY + eyeOffsetY, eyeSize, eyeSize);
+            ctx.fillRect(rightEyeX, eyeBaseY + eyeOffsetY, eyeSize, eyeSize);
+          }
+
+          // 5. SEASONAL ACCESSORIES
+          if (worldState.season === 'spring') {
+            // Cute flower sprout on head
+            ctx.strokeStyle = '#6FA36E';
+            ctx.lineWidth = Math.max(2, u * 0.24);
+            ctx.beginPath();
+            ctx.moveTo(0, bodyTop);
+            ctx.quadraticCurveTo(u * 0.5, bodyTop - u * 1.4, u * 1.0, bodyTop - u * 1.8);
+            ctx.stroke();
+            ctx.fillStyle = '#F6B8C8';
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2 + t * 1.4;
+              ctx.beginPath();
+              ctx.arc(u * 1.0 + Math.cos(a) * u * 0.55, bodyTop - u * 1.8 + Math.sin(a) * u * 0.55, u * 0.42, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = '#F7D060';
+            ctx.beginPath();
+            ctx.arc(u * 1.0, bodyTop - u * 1.8, u * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (worldState.season === 'summer' && !this.deadlineMode) {
+            // Cool cartoon sunglasses
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(leftEyeX - 0.45 * u, eyeBaseY - 0.25 * u + eyeOffsetY, eyeSize * 1.8, eyeSize * 1.25);
+            ctx.fillRect(rightEyeX - 0.45 * u, eyeBaseY - 0.25 * u + eyeOffsetY, eyeSize * 1.8, eyeSize * 1.25);
+            ctx.fillRect(leftEyeX + eyeSize * 1.25, eyeBaseY + 0.1 * u + eyeOffsetY, (rightEyeX - leftEyeX) - eyeSize * 1.6, 0.35 * u);
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(leftEyeX - 0.1 * u, eyeBaseY - 0.05 * u + eyeOffsetY, 0.45 * u, 0.4 * u);
+            ctx.fillRect(rightEyeX - 0.1 * u, eyeBaseY - 0.05 * u + eyeOffsetY, 0.45 * u, 0.4 * u);
+          } else if (worldState.season === 'autumn') {
+            // Cozy striped scarf
+            ctx.fillStyle = '#B8423B';
+            ctx.fillRect(-bodyW / 2 - 0.2 * u, bodyTop + 3.6 * u, bodyW + 0.4 * u, 1.2 * u);
+            ctx.fillStyle = '#F2C14E';
+            ctx.fillRect(-bodyW / 2 + 1.2 * u, bodyTop + 3.6 * u, 1.1 * u, 1.2 * u);
+            ctx.fillRect(1.5 * u, bodyTop + 3.6 * u, 1.1 * u, 1.2 * u);
+            const tailDir = -this.facing;
+            const flutter = Math.sin(t * 8) * u * 0.35;
+            ctx.fillStyle = '#B8423B';
+            ctx.fillRect(tailDir * 3.8 * u, bodyTop + 4.4 * u, 1.4 * u, 2.3 * u + flutter);
+          } else if (worldState.season === 'winter') {
+            // Warm knit beanie with pom-pom
+            ctx.fillStyle = '#4B6B8A';
+            ctx.beginPath();
+            ctx.arc(0, bodyTop + 0.2 * u, 3.6 * u, Math.PI, 0);
+            ctx.fill();
+            ctx.fillStyle = '#EAE5DC';
+            roundRect(ctx, -4.1 * u, bodyTop - 0.6 * u, 8.2 * u, 1.15 * u, 0.4 * u);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, bodyTop - 3.6 * u, 0.9 * u, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6. DEADLINE MODE ACCESSORIES (Focus Headband + Round Glasses)
+          if (this.deadlineMode) {
+            ctx.fillStyle = '#EAE5DC';
+            ctx.fillRect(-bodyW / 2 - 0.15 * u, bodyTop + 0.2 * u, bodyW + 0.3 * u, 0.72 * u);
+            ctx.fillStyle = '#D96570';
+            ctx.fillRect(-0.8 * u, bodyTop + 0.25 * u, 1.6 * u, 0.62 * u);
+
+            ctx.strokeStyle = '#1E1D1B';
+            ctx.lineWidth = Math.max(1.8, u * 0.22);
+            ctx.beginPath();
+            ctx.arc(leftEyeX + eyeSize * 0.5, eyeBaseY + eyeSize * 0.5 + eyeOffsetY, eyeSize * 0.95, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(rightEyeX + eyeSize * 0.5, eyeBaseY + eyeSize * 0.5 + eyeOffsetY, eyeSize * 0.95, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(leftEyeX + eyeSize * 1.45, eyeBaseY + eyeSize * 0.5 + eyeOffsetY);
+            ctx.lineTo(rightEyeX - eyeSize * 0.45, eyeBaseY + eyeSize * 0.5 + eyeOffsetY);
+            ctx.stroke();
+          }
+
+          // 7. DIZZY ORBITING STARS
+          if (this.dizzyTimer > 0) {
+            for (let i = 0; i < 3; i++) {
+              const ang = t * 6.5 + (i * Math.PI * 2) / 3;
+              const sx = Math.cos(ang) * (u * 3.8);
+              const sy = bodyTop - u * 1.45 + Math.sin(ang) * (u * 0.9);
+              ctx.fillStyle = i % 2 === 0 ? '#F4B942' : '#4285F4';
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(t * 5 + i);
+              ctx.fillRect(-3.5, -3.5, 7, 7);
+              ctx.restore();
+            }
+          }
+
+          ctx.restore();
+        }
+      };
+
+      // ========================================================================
+      // 10. SCENE STATE MACHINE & MULTI-LAYER CARTOON PORTAL REVEAL
+      // ========================================================================
+      let sceneState = 'INTRO_DROP_OBJ';
+      let stateTimer = 0;
+      let introSubStep = 0;
+
+      const portal = {
+        cx: W * 0.5,
+        cy: H * 0.5,
+        radius: 0,
+        maxRadius: 1600,
+        progress: 0,
+        active: false
+      };
+
+      function applyClipPath(r, cx, cy) {
+        const val = `circle(${Math.max(0, r).toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+        innerPage.style.clipPath = val;
+        innerPage.style.webkitClipPath = val;
+      }
+
+      function drawPortalRings() {
+        tCtx.clearRect(0, 0, W, H);
+        if (!portal.active || portal.radius <= 1) return;
+
+        const r = portal.radius;
+        const fade = sceneState === 'TRANSITION_TO_INNER'
+          ? clamp(1 - Math.max(0, portal.progress - 0.78) / 0.22, 0, 1)
+          : clamp(portal.progress / 0.22, 0, 1);
+
+        tCtx.save();
+        tCtx.globalAlpha = fade;
+        tCtx.beginPath();
+        tCtx.arc(portal.cx, portal.cy, r + 14, 0, Math.PI * 2);
+        tCtx.strokeStyle = '#D97757';
+        tCtx.lineWidth = 10;
+        tCtx.stroke();
+
+        tCtx.beginPath();
+        tCtx.arc(portal.cx, portal.cy, r + 4, 0, Math.PI * 2);
+        tCtx.strokeStyle = '#6EA8FE';
+        tCtx.lineWidth = 5;
+        tCtx.stroke();
+        tCtx.restore();
+      }
+
+      function setSceneState(next) {
+        sceneState = next;
+        notifyHub(next);
+        stateTimer = 0;
+        introSubStep = 0;
+      }
+
+      function startIntro() {
+        innerPage.classList.remove('active', 'revealing');
+        applyClipPath(0, W * 0.5, H * 0.5);
+        portal.active = false;
+        tCtx.clearRect(0, 0, W, H);
+
+        particles.length = 0;
+        clock.state = 'HIDDEN';
+        deadlineDesk.state = 'HIDDEN';
+        claude.deadlineMode = false;
+
+        // Close drop positions to keep loading brisk!
+        gemini.visible = true;
+        gemini.dragging = false;
+        gemini.heldByClaude = false;
+        gemini.holdMode = 'HAND';
+        gemini.x = clamp(W * 0.55, W * 0.52, W - 120);
+        gemini.y = -85;
+        gemini.vx = 14;
+        gemini.vy = 220;
+        gemini.rot = 0.25;
+        gemini.vRot = 4.2;
+        gemini.shakeAmp = 0;
+
+        claude.visible = false;
+        claude.x = clamp(gemini.x - Math.max(UNIT * 12, 115), 85, W * 0.46);
+        claude.y = -130;
+        claude.vx = 0;
+        claude.vy = 0;
+        claude.facing = 1;
+        claude.pose = 'FALL';
+        claude.eyeMode = 'NORMAL';
+        claude.dizzyTimer = 0;
+        claude.stamina = 100;
+        claude.onClockTop = false;
+        claude.spinAngle = 0;
+
+        setSceneState('INTRO_DROP_OBJ');
+      }
+
+      function triggerRevealToInner() {
+        cmdUI.hide();
+        Sound.play('portalOpen');
+        portal.cx = gemini.x;
+        portal.cy = gemini.y;
+        portal.maxRadius = Math.hypot(Math.max(portal.cx, W - portal.cx), Math.max(portal.cy, H - portal.cy)) + 40;
+        portal.radius = 0;
+        portal.progress = 0;
+        portal.active = true;
+
+        innerPage.classList.add('revealing');
+        innerPageContent.style.transform = 'scale(0.92)';
+        applyClipPath(0, portal.cx, portal.cy);
+        setSceneState('TRANSITION_TO_INNER');
+      }
+
+      function triggerLockScreen() {
+        if (sceneState !== 'INNER_PAGE') return;
+
+        Sound.play('portalClose');
+
+        claude.visible = true;
+        claude.x = clamp(W * 0.44, 120, W - 180);
+        claude.y = FLOOR_Y;
+        claude.vx = 0;
+        claude.vy = 0;
+        claude.facing = 1;
+        claude.pose = 'LOOK';
+        claude.eyeMode = 'WIDE';
+        claude.dizzyTimer = 0;
+        claude.stamina = 100;
+        claude.onClockTop = false;
+        claude.spinAngle = 0;
+
+        gemini.visible = true;
+        gemini.dragging = false;
+        gemini.heldByClaude = false;
+        gemini.holdMode = 'HAND';
+        gemini.x = claude.x + UNIT * 5.6;
+        gemini.y = FLOOR_Y - UNIT * 6.5;
+        gemini.vx = 0;
+        gemini.vy = 0;
+        gemini.shakeAmp = 0;
+
+        portal.cx = gemini.x;
+        portal.cy = gemini.y;
+        portal.maxRadius = Math.hypot(Math.max(portal.cx, W - portal.cx), Math.max(portal.cy, H - portal.cy)) + 40;
+        portal.progress = 1;
+        portal.active = true;
+
+        innerPage.classList.remove('active');
+        innerPage.classList.add('revealing');
+        setSceneState('TRANSITION_TO_LOCK');
+      }
+
+      function startUnlockSequence() {
+        if (sceneState !== 'LOCK_SCREEN') return;
+        cmdUI.hide();
+        gemini.dragging = false;
+        gemini.heldByClaude = false;
+        gemini.vx = 0;
+        gemini.vy = 0;
+        claude.onClockTop = false;
+        Sound.play('charge');
+        spawnEmote(claude.x, claude.y - UNIT * 9.5, '!', '#6EA8FE');
+        claude.eyeMode = 'WIDE';
+        claude.pose = 'PANIC';
+        claude.jump(350);
+        setSceneState('UNLOCK_ACTIVATE');
+      }
+
+      // ========================================================================
+      // 11. INTRO & TRANSITION UPDATE
+      // ========================================================================
+      function updateScene(dt) {
+        stateTimer += dt;
+
+        // 1. Gemini falls, then Claude drops closely nearby
+        if (sceneState === 'INTRO_DROP_OBJ') {
+          if (stateTimer > 0.65) {
+            claude.visible = true;
+            claude.x = clamp(gemini.x - Math.max(UNIT * 12, 115), 85, W * 0.46);
+            claude.y = -120;
+            claude.vy = 360;
+            claude.pose = 'FALL';
+            claude.eyeMode = 'WIDE';
+            claude.scaleX = 0.78;
+            claude.scaleY = 1.32;
+            setSceneState('INTRO_DROP_CLAUDE');
+          }
+        }
+
+        // 2. Claude drops, tips onto his side, then pops back up
+        else if (sceneState === 'INTRO_DROP_CLAUDE') {
+          if (claude.isGrounded()) {
+            if (introSubStep === 0) {
+              introSubStep = 1;
+              claude.pose = 'FALLEN_SIDE';
+              claude.eyeMode = 'WIDE';
+              claude.vx = 95;
+            }
+            claude.vx *= Math.pow(0.05, dt);
+
+            if (introSubStep === 1 && stateTimer > 0.8) {
+              claude.eyeMode = 'NORMAL';
+            }
+
+            if (introSubStep === 1 && stateTimer > 1.35) {
+              introSubStep = 2;
+              claude.pose = 'IDLE';
+              claude.eyeMode = 'NORMAL';
+              claude.jump(235);
+            }
+
+            if (introSubStep === 2 && claude.isGrounded() && stateTimer > 1.8) {
+              claude.pose = 'LOOK';
+              setSceneState('INTRO_RECOVER');
+            }
+          }
+        }
+
+        // 3. Claude looks around and spots Gemini
+        else if (sceneState === 'INTRO_RECOVER') {
+          if (stateTimer < 0.35) {
+            claude.eyeLookX = -0.7;
+            claude.eyeLookY = 0;
+          } else if (stateTimer < 0.85) {
+            if (introSubStep === 0) {
+              introSubStep = 1;
+              spawnEmote(claude.x + UNIT * 2, claude.y - UNIT * 9.8, '?', '#EAE5DC');
+              claude.jump(240);
+            }
+            claude.facing = gemini.x >= claude.x ? 1 : -1;
+            claude.eyeLookX = claude.facing * 0.9;
+            claude.eyeLookY = 0.35;
+          } else {
+            setSceneState('INTRO_APPROACH');
+          }
+        }
+
+        // 4. Claude approaches Gemini
+        else if (sceneState === 'INTRO_APPROACH') {
+          const dx = gemini.x - claude.x;
+          claude.facing = dx >= 0 ? 1 : -1;
+          claude.eyeLookX = claude.facing * 0.9;
+          claude.eyeLookY = 0.35;
+
+          const stopDist = UNIT * 6.2;
+          if (Math.abs(dx) > stopDist) {
+            claude.pose = 'WALK';
+            claude.vx = Math.sign(dx) * 185;
+          } else {
+            claude.vx = 0;
+            claude.pose = 'IDLE';
+            claude.squash(1.12, 0.9);
+            setSceneState('INTRO_INSPECT_PLAY');
+          }
+        }
+
+        // 5. Inspect, quick toss-catch, poke -> Activate!
+        else if (sceneState === 'INTRO_INSPECT_PLAY') {
+          claude.vx = 0;
+
+          if (stateTimer < 0.35) {
+            claude.pose = 'LOOK';
+            claude.eyeLookX = claude.facing;
+            claude.eyeLookY = 0.4;
+          } else if (stateTimer < 1.35) {
+            if (introSubStep === 0) {
+              introSubStep = 1;
+              gemini.heldByClaude = true;
+              gemini.holdMode = 'INSPECT_HIGH';
+              claude.squash(0.86, 1.16);
+              Sound.play('pop');
+            }
+            claude.pose = 'IDLE';
+            claude.eyeLookX = claude.facing * 0.75;
+            claude.eyeLookY = -0.35;
+            claude.tilt = Math.sin((stateTimer - 0.35) * 5) * 0.16;
+          } else if (stateTimer < 2.55) {
+            if (introSubStep === 1) {
+              introSubStep = 2;
+              gemini.heldByClaude = false;
+              gemini.vy = -490;
+              gemini.vx = 0;
+              gemini.vRot = 9;
+              claude.squash(0.85, 1.2);
+              claude.eyeMode = 'HAPPY';
+              claude.pose = 'BOUNCE';
+              Sound.play('boing');
+            }
+            claude.eyeLookX = clamp((gemini.x - claude.x) / 90, -1, 1);
+            claude.eyeLookY = clamp((gemini.y - (claude.y - UNIT * 6)) / 100, -1, 1);
+            if (introSubStep === 2 && gemini.vy > 0 && gemini.y > claude.y - UNIT * 7.2) {
+              introSubStep = 3;
+              gemini.heldByClaude = true;
+              gemini.holdMode = 'HAND';
+              claude.squash(1.2, 0.82);
+              Sound.play('pop');
+              spawnEmote(claude.x, claude.y - UNIT * 9.8, '♪', '#6EA8FE');
+            }
+          } else if (stateTimer < 3.55) {
+            claude.pose = 'POKE';
+            claude.eyeMode = 'NORMAL';
+            claude.eyeLookX = claude.facing;
+            claude.eyeLookY = 0;
+
+            if (introSubStep === 3 && stateTimer > 2.8) {
+              introSubStep = 4;
+              gemini.pressSquish = 1;
+              gemini.squash(1.22, 0.8);
+              Sound.play('pop');
+            }
+            if (introSubStep === 4 && stateTimer > 3.2) {
+              introSubStep = 5;
+              gemini.pressSquish = 1;
+              gemini.squash(1.32, 0.7);
+              Sound.play('charge');
+              spawnEmote(claude.x, claude.y - UNIT * 10, '!', '#D97757');
+
+              gemini.heldByClaude = false;
+              claude.pose = 'PANIC';
+              claude.eyeMode = 'WIDE';
+              claude.vx = -claude.facing * 220;
+              claude.jump(350);
+              setSceneState('INTRO_ACTIVATE');
+            }
+          }
+        }
+
+        // 6. Gemini star charges up and opens portal
+        else if (sceneState === 'INTRO_ACTIVATE' || sceneState === 'UNLOCK_ACTIVATE') {
+          const duration = sceneState === 'INTRO_ACTIVATE' ? 0.95 : 0.58;
+          const progress = clamp(stateTimer / duration, 0, 1);
+
+          claude.vx *= Math.pow(0.08, dt);
+          claude.pose = 'PANIC';
+          claude.eyeMode = 'WIDE';
+          claude.eyeLookX = Math.sign(gemini.x - claude.x);
+          claude.eyeLookY = -0.4;
+
+          gemini.y = lerp(gemini.y, FLOOR_Y - UNIT * 10, dt * 4.5);
+          gemini.rot += dt * (5 + progress * 22);
+          gemini.shakeAmp = progress * 12;
+          const bloat = 1 + progress * 0.35;
+          gemini.scaleX = bloat;
+          gemini.scaleY = bloat;
+          camera.triggerShake(progress * 4.2);
+
+          if (progress >= 1) {
+            gemini.shakeAmp = 0;
+            triggerRevealToInner();
+          }
+        }
+
+        // 7. Reveal Inner Page
+        else if (sceneState === 'TRANSITION_TO_INNER') {
+          const duration = 0.68;
+          portal.progress = clamp(stateTimer / duration, 0, 1);
+          const eased = easeInOutCubic(portal.progress);
+          portal.radius = portal.maxRadius * eased;
+          applyClipPath(portal.radius, portal.cx, portal.cy);
+          innerPageContent.style.transform = `scale(${lerp(0.92, 1, eased).toFixed(3)})`;
+
+          if (portal.progress >= 1) {
+            portal.active = false;
+            innerPage.classList.add('active');
+            innerPage.style.clipPath = 'none';
+            innerPage.style.webkitClipPath = 'none';
+            innerPageContent.style.transform = 'scale(1)';
+            setSceneState('INNER_PAGE');
+          }
+        }
+
+        // 8. Shrink back to Lock Screen
+        else if (sceneState === 'TRANSITION_TO_LOCK') {
+          const duration = 0.54;
+          portal.progress = clamp(1 - stateTimer / duration, 0, 1);
+          const eased = easeInOutCubic(portal.progress);
+          portal.radius = portal.maxRadius * eased;
+          applyClipPath(portal.radius, portal.cx, portal.cy);
+
+          if (portal.progress <= 0) {
+            portal.active = false;
+            innerPage.classList.remove('revealing', 'active');
+            gemini.vy = -340;
+            gemini.vx = -25;
+            gemini.vRot = 8;
+            gemini.squash(1.38, 0.66);
+            Sound.play('pop');
+            claude.jump(310);
+            claude.eyeMode = 'HAPPY';
+            claude.pose = 'BOUNCE';
+            claude.aiState = 'CHASE_LOOSE';
+            claude.aiTimer = 1.8;
+            setSceneState('LOCK_SCREEN');
+          }
+        }
+
+        // 9. Lock Screen Interactive Playground
+        else if (sceneState === 'LOCK_SCREEN') {
+          updateLockScreenAI(dt);
+        }
+      }
+
+      // ========================================================================
+      // 12. LOCK SCREEN AI (Command Curiosity, Seasons, Deadline, Clock, Play)
+      // ========================================================================
+      function updateLockScreenAI(dt) {
+        if (claude.dragging) return;
+
+        const dxToGem = gemini.x - claude.x;
+        const dyToGem = gemini.y - (claude.y - UNIT * 5);
+        const distToGem = Math.hypot(dxToGem, dyToGem);
+
+        // --- SPECIAL 0: Recovering from hard throw / shake ---
+        if (claude.aiState === 'RECOVER_FALL') {
+          claude.vx *= Math.pow(0.06, dt);
+          claude.aiTimer -= dt;
+          if (claude.aiTimer <= 0) {
+            claude.dizzyTimer = 0;
+            claude.pose = 'IDLE';
+            claude.eyeMode = 'NORMAL';
+            claude.jump(240);
+            pickNextBehavior();
+          }
+          return;
+        }
+
+        // --- SPECIAL 1: ACTION DEADLINE MODE ---
+        if (claude.aiState === 'ACTION_DEADLINE' && deadlineDesk.state !== 'HIDDEN') {
+          const seatX = deadlineDesk.x;
+          const dx = seatX - claude.x;
+          if (Math.abs(dx) > 16) {
+            claude.facing = Math.sign(dx);
+            claude.vx = Math.sign(dx) * 320;
+            claude.pose = 'RUN';
+            claude.eyeMode = 'DETERMINED';
+          } else {
+            claude.vx *= 0.75;
+            claude.x = lerp(claude.x, seatX, dt * 10);
+            claude.pose = 'TYPE';
+            claude.eyeMode = deadlineDesk.caffeineBoost > 0 ? 'WIDE' : 'DETERMINED';
+            claude.eyeLookX = Math.sin(claude.animTime * 3.6) * 0.4;
+            claude.eyeLookY = 0.45;
+
+            claude.sweatTimer -= dt;
+            if (claude.sweatTimer <= 0) {
+              spawnSweat(claude.x + (Math.random() < 0.5 ? -1 : 1) * UNIT * 4, claude.y - UNIT * 9.5, Math.random() < 0.5 ? -1 : 1);
+              claude.sweatTimer = deadlineDesk.caffeineBoost > 0 ? 0.45 : 1.15;
+            }
+
+            claude.aiTimer -= dt;
+            if (claude.aiTimer <= 0) {
+              const msgs = ['TAP TAP!', 'BUG?!', 'FIXING...', 'PUSH!!', 'COFFEE!', '99%...'];
+              const txt = msgs[Math.floor(Math.random() * msgs.length)];
+              spawnEmote(claude.x, claude.y - UNIT * 12.2, txt, txt === 'BUG?!' ? '#D96570' : '#F3EFE8');
+              if (txt === 'BUG?!') {
+                claude.squash(1.24, 0.78);
+                Sound.play('bonk');
+              }
+              claude.aiTimer = rand(2.2, 3.8);
+            }
+          }
+          return;
+        }
+
+        // --- SPECIAL 2: CURIOUS ABOUT SLASH COMMAND MENU ---
+        if (cmdUI.open && claude.aiState === 'CURIOUS_CMD') {
+          const targetX = clamp(280, UNIT * 10, W * 0.42);
+          const dx = targetX - claude.x;
+          if (Math.abs(dx) > 22) {
+            claude.facing = Math.sign(dx);
+            claude.vx = Math.sign(dx) * 310;
+            claude.pose = 'RUN';
+            claude.eyeMode = 'NORMAL';
+          } else {
+            claude.vx *= 0.75;
+            claude.facing = -1;
+            claude.pose = 'LOOK';
+            claude.eyeMode = 'NORMAL';
+            // Aim eyes directly at the currently highlighted command row!
+            const total = Math.max(1, cmdUI.filtered.length);
+            const ratio = total > 1 ? cmdUI.selectedIndex / (total - 1) : 0.5;
+            claude.eyeLookX = -0.95;
+            claude.eyeLookY = lerp(-0.35, 0.65, ratio);
+          }
+          return;
+        }
+
+        // --- SPECIAL 3: WATCHING & FLIPPING NEW CLOCK ---
+        if (claude.aiState === 'WATCH_CLOCK_BUILD') {
+          if (clock.state === 'BUILDING') {
+            const dxClock = claude.x - clock.x;
+            const desiredDist = clock.w * 0.62;
+            if (Math.abs(dxClock) < desiredDist) {
+              const pushDir = dxClock >= 0 ? 1 : -1;
+              claude.vx = pushDir * 240;
+              claude.facing = -pushDir;
+              claude.pose = 'WALK';
+            } else {
+              claude.vx *= 0.8;
+              claude.facing = clock.x >= claude.x ? 1 : -1;
+              claude.pose = 'BOUNCE';
+            }
+            claude.eyeMode = 'WIDE';
+            claude.eyeLookX = Math.sign(clock.x - claude.x);
+            claude.eyeLookY = -0.2;
+            return;
+          } else if (clock.state === 'WAITING_FLIP') {
+            const leverX = clock.x + clock.w / 2 + UNIT * 4.5;
+            const dx = leverX - claude.x;
+            claude.facing = dx >= 0 ? 1 : -1;
+            claude.eyeMode = 'HAPPY';
+            if (Math.abs(dx) > 20) {
+              claude.vx = Math.sign(dx) * 330;
+              claude.pose = 'RUN';
+            } else {
+              claude.vx = 0;
+              claude.facing = -1;
+              claude.jump(360);
+              clock.state = 'ACTIVE';
+              clock.running = true;
+              clock.leverAngle = 0.65;
+              clock.flipAnim = [1, 1, 1];
+              clock.scaleX = 1.12;
+              clock.scaleY = 0.88;
+              Sound.play('flip');
+              spawnEmote(clock.x, clock.y - clock.h / 2 - 22, 'GO!', '#6EA8FE');
+              pickNextBehavior();
+            }
+            return;
+          }
+        }
+
+        // --- PRIORITY 1: USER DRAGGING CLOCK OR PROP -> LOOK CURIOUSLY ---
+        if (clock.dragging || seasonProp.dragging) {
+          const tx = clock.dragging ? clock.x : seasonProp.x;
+          const ty = clock.dragging ? clock.y : seasonProp.y;
+          claude.vx *= 0.85;
+          claude.pose = 'LOOK';
+          claude.eyeMode = 'WIDE';
+          claude.facing = tx >= claude.x ? 1 : -1;
+          claude.eyeLookX = clamp((tx - claude.x) / 140, -1, 1);
+          claude.eyeLookY = clamp((ty - (claude.y - UNIT * 6)) / 140, -1, 1);
+          return;
+        }
+
+        // --- PRIORITY 2: USER DRAGGING GEMINI -> CHASE IT ---
+        if (gemini.dragging) {
+          claude.onClockTop = false;
+          claude.aiState = 'USER_CHASE';
+          claude.facing = dxToGem >= 0 ? 1 : -1;
+          claude.eyeLookX = clamp(dxToGem / 120, -1, 1);
+          claude.eyeLookY = clamp(dyToGem / 120, -1, 1);
+          claude.eyeMode = 'DETERMINED';
+          claude.drainStamina(dt * 11);
+
+          const horizDist = Math.abs(dxToGem);
+          if (horizDist > UNIT * 4.5) {
+            const speed = horizDist > 150 ? 430 : 280;
+            claude.vx = lerp(claude.vx, Math.sign(dxToGem) * speed, Math.min(1, dt * 11));
+            claude.pose = horizDist > 110 ? 'RUN' : 'WALK';
+          } else {
+            claude.vx *= Math.pow(0.01, dt);
+            claude.pose = 'REACH';
+            if (gemini.y < FLOOR_Y - UNIT * 9) {
+              if (claude.isGrounded() && claude.jumpCooldown <= 0) {
+                claude.jump(rand(520, 680));
+                claude.jumpCooldown = rand(0.45, 0.8);
+              }
+              claude.sweatTimer -= dt;
+              if (claude.sweatTimer <= 0) {
+                spawnSweat(claude.x - claude.facing * UNIT * 4, claude.y - UNIT * 7.5, -claude.facing);
+                claude.sweatTimer = 0.42;
+              }
+            } else if (distToGem < UNIT * 6 && Math.random() < 0.08) {
+              gemini.squash(1.16, 0.86);
+            }
+          }
+          return;
+        }
+
+        // --- PRIORITY 3: STAMINA EXHAUSTED -> PANT & REST ---
+        if (claude.stamina <= 0 && claude.aiState !== 'TIRED_PANT' && claude.aiState !== 'REST_LIE_DOWN') {
+          claude.onClockTop = false;
+          if (gemini.heldByClaude) {
+            gemini.heldByClaude = false;
+            gemini.vx = claude.facing * 60;
+            gemini.vy = -120;
+          }
+          claude.aiState = 'TIRED_PANT';
+          claude.aiTimer = 3.2;
+          claude.vx = 0;
+          spawnEmote(claude.x, claude.y - UNIT * 9.5, 'HUFF...', '#8C847A');
+        }
+
+        // --- PRIORITY 4: RETRIEVE LOOSE GEMINI STAR ---
+        const busyWithoutGem = [
+          'TOSS_JUGGLE', 'THROW_FETCH', 'SOCCER_DRIBBLE', 'HIDE_PEEK',
+          'TIRED_PANT', 'REST_LIE_DOWN', 'TOUCH_REACT',
+          'CLOCK_FLIP', 'CLOCK_THROW_HIT', 'CLOCK_BOUNCE_TOP', 'CLOCK_DRAG',
+          'SEASON_BEHAVIOR', 'CHASE_LOOSE'
+        ];
+        if (!gemini.heldByClaude && !busyWithoutGem.includes(claude.aiState)) {
+          claude.aiState = 'CHASE_LOOSE';
+        }
+
+        if (claude.aiState === 'CHASE_LOOSE') {
+          claude.onClockTop = false;
+          claude.facing = dxToGem >= 0 ? 1 : -1;
+          claude.eyeLookX = clamp(dxToGem / 100, -1, 1);
+          claude.eyeLookY = clamp(dyToGem / 100, -1, 1);
+          claude.eyeMode = 'DETERMINED';
+          claude.drainStamina(dt * 6);
+
+          if (Math.abs(dxToGem) > UNIT * 5.2) {
+            const chaseSpeed = Math.abs(dxToGem) > 150 ? 390 : 240;
+            claude.vx = lerp(claude.vx, Math.sign(dxToGem) * chaseSpeed, Math.min(1, dt * 10));
+            claude.pose = Math.abs(dxToGem) > 130 ? 'RUN' : 'WALK';
+          } else {
+            claude.vx *= 0.8;
+            if (gemini.y < FLOOR_Y - UNIT * 8 && claude.isGrounded() && claude.jumpCooldown <= 0) {
+              claude.jump(540);
+              claude.jumpCooldown = 0.6;
+            }
+          }
+
+          if (distToGem < UNIT * 6.5) {
+            gemini.heldByClaude = true;
+            gemini.holdMode = 'HAND';
+            claude.vx = 0;
+            claude.squash(1.22, 0.82);
+            claude.eyeMode = 'HAPPY';
+            claude.pose = 'BOUNCE';
+            Sound.play('pop');
+            pickNextBehavior();
+          }
+          return;
+        }
+
+        // --- PRIORITY 5: AUTONOMOUS BEHAVIORS ---
+        claude.aiTimer -= dt;
+
+        switch (claude.aiState) {
+          case 'TOUCH_REACT': {
+            claude.vx *= 0.88;
+            if (claude.aiSubPhase === 1) {
+              claude.spinAngle += dt * 14 * claude.facing;
+              if (claude.isGrounded() && claude.aiTimer < 0.7) {
+                claude.spinAngle = 0;
+              }
+            }
+            if (claude.aiTimer <= 0) {
+              claude.spinAngle = 0;
+              pickNextBehavior();
+            }
+            break;
+          }
+
+          case 'HOLD_IDLE': {
+            claude.vx *= 0.85;
+            claude.pose = 'IDLE';
+            claude.eyeMode = 'NORMAL';
+            gemini.holdMode = 'HAND';
+            claude.eyeLookX = lerp(claude.eyeLookX, clamp((pointer.x - claude.x) / 260, -1, 1), dt * 6);
+            claude.eyeLookY = lerp(claude.eyeLookY, clamp((pointer.y - (claude.y - UNIT * 6)) / 260, -1, 1), dt * 6);
+            claude.stamina = Math.min(100, claude.stamina + dt * 5);
+            if (claude.aiTimer <= 0) pickNextBehavior();
+            break;
+          }
+
+          case 'WAVE_HELLO': {
+            claude.vx *= 0.85;
+            claude.pose = 'WAVE';
+            claude.eyeMode = 'HAPPY';
+            claude.eyeLookX = 0;
+            claude.eyeLookY = 0;
+            if (claude.aiTimer <= 0) pickNextBehavior();
+            break;
+          }
+
+          case 'SEASON_BEHAVIOR': {
+            const s = worldState.season;
+            if (s === 'default') {
+              pickNextBehavior();
+              break;
+            }
+
+            // Interact with the seasonal prop or environment!
+            if (seasonProp.visible) {
+              const targetX = seasonProp.x + (claude.x < seasonProp.x ? -1 : 1) * (seasonProp.w * 0.5 + UNIT * 6);
+              const dx = targetX - claude.x;
+              if (claude.aiSubPhase === 0) {
+                if (Math.abs(dx) > 22) {
+                  claude.facing = Math.sign(dx);
+                  claude.vx = Math.sign(dx) * 260;
+                  claude.pose = 'RUN';
+                  claude.eyeMode = 'NORMAL';
+                } else {
+                  claude.vx = 0;
+                  claude.facing = seasonProp.x >= claude.x ? 1 : -1;
+                  claude.aiSubPhase = 1;
+                  claude.aiTimer = 3.2;
+
+                  if (s === 'winter') {
+                    spawnEmote(claude.x, claude.y - UNIT * 10, seasonProp.active ? 'WARM~' : 'BRRR!', seasonProp.active ? '#FF9F43' : '#9CC0FF');
+                  } else if (s === 'summer') {
+                    spawnEmote(claude.x, claude.y - UNIT * 10, seasonProp.active ? 'AAAH~' : 'PHEW!', '#6EA8FE');
+                  } else if (s === 'spring') {
+                    if (!seasonProp.active) seasonProp.toggle();
+                    spawnEmote(claude.x, claude.y - UNIT * 10, 'YUM! ✿', '#F6B8C8');
+                  } else if (s === 'autumn') {
+                    spawnEmote(claude.x, claude.y - UNIT * 10, seasonProp.active ? 'COZY~' : 'CRUNCH!', '#E39D45');
+                  }
+                }
+              } else {
+                claude.vx *= 0.8;
+                claude.facing = seasonProp.x >= claude.x ? 1 : -1;
+                if (s === 'winter') {
+                  if (seasonProp.active) {
+                    claude.pose = 'WARM';
+                    claude.eyeMode = 'HAPPY';
+                    claude.stamina = Math.min(100, claude.stamina + dt * 10);
+                  } else {
+                    claude.pose = 'SHIVER';
+                    claude.eyeMode = 'WIDE';
+                    claude.pantTimer -= dt;
+                    if (claude.pantTimer <= 0) {
+                      spawnPantPuff(claude.x + claude.facing * UNIT * 3.5, claude.y - UNIT * 5.2, claude.facing);
+                      claude.pantTimer = 0.85;
+                    }
+                  }
+                } else if (s === 'summer') {
+                  claude.pose = seasonProp.active ? 'IDLE' : 'FAN';
+                  claude.eyeMode = seasonProp.active ? 'HAPPY' : 'TIRED';
+                } else if (s === 'spring') {
+                  claude.pose = 'BOUNCE';
+                  claude.eyeMode = 'HAPPY';
+                } else if (s === 'autumn') {
+                  claude.pose = 'LOOK';
+                  claude.eyeMode = 'HAPPY';
+                }
+
+                if (claude.aiTimer <= 0) {
+                  pickNextBehavior();
+                }
+              }
+            } else {
+              pickNextBehavior();
+            }
+            break;
+          }
+
+          case 'TOSS_JUGGLE': {
+            claude.drainStamina(dt * 8);
+            if (claude.aiSubPhase === 0) {
+              gemini.heldByClaude = false;
+              gemini.x = claude.x + claude.facing * UNIT * 2;
+              gemini.y = claude.y - UNIT * 7;
+              gemini.vy = -rand(680, 780);
+              const willBonk = claude.juggleCount >= 1 && Math.random() < 0.25;
+              gemini.vx = willBonk ? (claude.x - gemini.x) * 1.15 : claude.facing * rand(30, 95);
+              gemini.vRot = rand(-11, 11);
+              claude.squash(0.84, 1.22);
+              claude.pose = 'LOOK';
+              claude.eyeMode = 'HAPPY';
+              Sound.play('boing');
+              claude.aiSubPhase = willBonk ? 2 : 1;
+            } else {
+              claude.eyeLookX = clamp((gemini.x - claude.x) / 90, -1, 1);
+              claude.eyeLookY = clamp((gemini.y - (claude.y - UNIT * 6)) / 120, -1, 1);
+              if (claude.aiSubPhase === 1) {
+                claude.vx = lerp(claude.vx, clamp((gemini.x - claude.x) * 4.5, -240, 240), dt * 8);
+                claude.pose = Math.abs(claude.vx) > 30 ? 'WALK' : 'LOOK';
+              } else {
+                claude.vx *= 0.85;
+              }
+
+              if (gemini.vy > 0 && dist(gemini.x, gemini.y, claude.x, claude.y - UNIT * 6) < UNIT * 5.2) {
+                if (claude.aiSubPhase === 2) {
+                  gemini.vy = -340;
+                  gemini.vx = claude.facing * 150;
+                  claude.squash(1.44, 0.56);
+                  claude.dizzyTimer = 1.4;
+                  claude.eyeMode = 'DIZZY';
+                  camera.triggerShake(5);
+                  Sound.play('bonk');
+                  spawnEmote(claude.x, claude.y - UNIT * 10, 'BONK!', '#D97757');
+                  claude.aiState = 'HOLD_IDLE';
+                  claude.aiTimer = 1.4;
+                } else {
+                  claude.juggleCount++;
+                  claude.squash(1.22, 0.82);
+                  Sound.play('pop');
+                  if (claude.juggleCount < 3) {
+                    claude.aiSubPhase = 0;
+                  } else {
+                    gemini.heldByClaude = true;
+                    gemini.holdMode = 'HAND';
+                    pickNextBehavior();
+                  }
+                }
+              } else if (gemini.y >= FLOOR_Y - gemini.radius - 2 && Math.abs(gemini.vy) < 40) {
+                claude.aiState = 'CHASE_LOOSE';
+              }
+            }
+            break;
+          }
+
+          case 'THROW_FETCH': {
+            claude.drainStamina(dt * 12);
+            if (claude.aiSubPhase === 0) {
+              const throwDir = claude.x > W * 0.5 ? -1 : 1;
+              claude.facing = throwDir;
+              claude.pose = 'POKE';
+              claude.eyeMode = 'DETERMINED';
+              claude.tilt = -throwDir * 0.25;
+              if (claude.aiTimer < 2.55) {
+                gemini.heldByClaude = false;
+                gemini.vx = throwDir * rand(680, 920);
+                gemini.vy = -rand(440, 580);
+                gemini.vRot = throwDir * 18;
+                claude.squash(1.26, 0.8);
+                Sound.play('boing');
+                spawnEmote(claude.x, claude.y - UNIT * 9.5, 'YEET!', '#6EA8FE');
+                claude.aiSubPhase = 1;
+                claude.aiTimer = 0.45;
+              }
+            } else if (claude.aiTimer <= 0) {
+              claude.aiState = 'CHASE_LOOSE';
+            }
+            break;
+          }
+
+          case 'BALANCE_HEAD': {
+            claude.drainStamina(dt * 5);
+            gemini.heldByClaude = true;
+            gemini.holdMode = 'HEAD';
+            claude.pose = 'BALANCE';
+            claude.eyeMode = 'DETERMINED';
+            claude.eyeLookX = 0;
+            claude.eyeLookY = -0.85;
+            const dx = claude.aiTargetX - claude.x;
+            claude.facing = dx >= 0 ? 1 : -1;
+            claude.vx = Math.sign(dx) * 95;
+            if (Math.abs(dx) < 30 || claude.aiTimer <= 0) {
+              gemini.heldByClaude = false;
+              gemini.holdMode = 'HAND';
+              gemini.vx = claude.facing * 120;
+              gemini.vy = -220;
+              Sound.play('pop');
+              claude.vx = 0;
+              claude.aiState = 'CHASE_LOOSE';
+            }
+            break;
+          }
+
+          case 'SPIN_DANCE': {
+            claude.drainStamina(dt * 10);
+            claude.vx *= 0.85;
+            claude.pose = 'BOUNCE';
+            claude.eyeMode = 'HAPPY';
+            claude.spinAngle += dt * 11;
+            if (claude.aiTimer <= 0) {
+              claude.spinAngle = 0;
+              claude.dizzyTimer = 0.9;
+              claude.eyeMode = 'DIZZY';
+              claude.aiState = 'HOLD_IDLE';
+              claude.aiTimer = 1.1;
+            }
+            break;
+          }
+
+          case 'SOCCER_DRIBBLE': {
+            claude.drainStamina(dt * 10);
+            if (claude.aiSubPhase === 0) {
+              gemini.heldByClaude = false;
+              gemini.x = claude.x + claude.facing * UNIT * 5;
+              gemini.y = FLOOR_Y - gemini.radius;
+              const kickDir = claude.x > W * 0.5 ? -1 : 1;
+              claude.facing = kickDir;
+              gemini.vx = kickDir * rand(400, 580);
+              gemini.vy = -rand(240, 360);
+              gemini.vRot = kickDir * 14;
+              claude.squash(1.25, 0.82);
+              Sound.play('pop');
+              spawnDust(gemini.x, FLOOR_Y, 6, 1);
+              claude.aiSubPhase = 1;
+              claude.aiTimer = 0.35;
+            } else if (claude.aiTimer <= 0) {
+              claude.aiState = 'CHASE_LOOSE';
+            }
+            break;
+          }
+
+          case 'HIDE_PEEK': {
+            if (claude.aiSubPhase === 0) {
+              gemini.heldByClaude = false;
+              gemini.x = claude.x + claude.facing * UNIT * 2.5;
+              gemini.y = FLOOR_Y - gemini.radius;
+              gemini.vx = 0;
+              gemini.vy = 0;
+              claude.vx = 0;
+              claude.pose = 'HIDE';
+              claude.eyeMode = 'NORMAL';
+              claude.eyeLookX = 0;
+              claude.eyeLookY = -0.5;
+              if (claude.aiTimer < 1.0) {
+                claude.aiSubPhase = 1;
+                claude.jump(420);
+                claude.pose = 'BOUNCE';
+                claude.eyeMode = 'HAPPY';
+                spawnEmote(claude.x, claude.y - UNIT * 10, 'BOO!', '#D97757');
+              }
+            } else if (claude.aiTimer <= 0) {
+              claude.aiState = 'CHASE_LOOSE';
+            }
+            break;
+          }
+
+          case 'ZOOMIES': {
+            claude.drainStamina(dt * 14);
+            const dx = claude.aiTargetX - claude.x;
+            claude.facing = dx >= 0 ? 1 : -1;
+            claude.eyeLookX = claude.facing;
+            claude.eyeLookY = 0;
+            claude.eyeMode = 'HAPPY';
+            claude.pose = 'RUN';
+            claude.vx = lerp(claude.vx, Math.sign(dx) * 440, dt * 8);
+
+            if (Math.abs(dx) < 55) {
+              spawnDust(claude.x, FLOOR_Y, 8, 1.1);
+              claude.squash(0.75, 1.25);
+              Sound.play('boing');
+              claude.aiTargetX = claude.x > W * 0.5 ? rand(100, W * 0.3) : rand(W * 0.7, W - 100);
+              claude.aiSubPhase++;
+              if (claude.aiSubPhase >= 2) {
+                claude.vx = 0;
+                pickNextBehavior();
+              }
+            }
+            if (claude.aiTimer <= 0) {
+              claude.vx = 0;
+              pickNextBehavior();
+            }
+            break;
+          }
+
+          case 'CLOCK_FLIP': {
+            if (clock.state !== 'ACTIVE') { pickNextBehavior(); break; }
+            claude.drainStamina(dt * 8);
+            const leverX = clock.x + clock.w / 2 + UNIT * 4.5;
+            const dx = leverX - claude.x;
+            claude.facing = dx >= 0 ? 1 : -1;
+            if (Math.abs(dx) > 22) {
+              claude.vx = Math.sign(dx) * 300;
+              claude.pose = 'RUN';
+              claude.eyeMode = 'HAPPY';
+            } else {
+              claude.vx = 0;
+              claude.facing = -1;
+              claude.jump(340);
+              clock.toggleFlip();
+              spawnEmote(clock.x + clock.w / 2, clock.y - clock.h / 2 - 15, clock.running ? '▶' : '❚❚', '#6EA8FE');
+              pickNextBehavior();
+            }
+            break;
+          }
+
+          case 'CLOCK_THROW_HIT': {
+            if (clock.state !== 'ACTIVE') { pickNextBehavior(); break; }
+            claude.drainStamina(dt * 11);
+            if (claude.aiSubPhase === 0) {
+              const side = claude.x < clock.x ? -1 : 1;
+              const targetX = clamp(clock.x + side * (clock.w * 0.5 + 140), 90, W - 90);
+              const dx = targetX - claude.x;
+              if (Math.abs(dx) > 26) {
+                claude.facing = Math.sign(dx);
+                claude.vx = Math.sign(dx) * 280;
+                claude.pose = 'RUN';
+              } else {
+                claude.vx = 0;
+                claude.facing = clock.x >= claude.x ? 1 : -1;
+                claude.pose = 'POKE';
+                claude.eyeMode = 'DETERMINED';
+                claude.aiSubPhase = 1;
+                claude.aiTimer = 0.45;
+              }
+            } else if (claude.aiSubPhase === 1 && claude.aiTimer <= 0) {
+              gemini.heldByClaude = false;
+              const dir = Math.sign(clock.x - claude.x) || 1;
+              gemini.vx = dir * 680;
+              gemini.vy = -210;
+              gemini.vRot = dir * 16;
+              claude.squash(1.25, 0.8);
+              Sound.play('boing');
+              claude.aiSubPhase = 2;
+              claude.aiTimer = 0.7;
+            } else if (claude.aiSubPhase === 2 && claude.aiTimer <= 0) {
+              claude.aiState = 'CHASE_LOOSE';
+            }
+            break;
+          }
+
+          case 'CLOCK_BOUNCE_TOP': {
+            if (clock.state !== 'ACTIVE' || !clock.isGrounded()) { pickNextBehavior(); break; }
+            claude.drainStamina(dt * 14);
+            if (claude.aiSubPhase === 0) {
+              const side = claude.x < clock.x ? -1 : 1;
+              const jumpFromX = clamp(clock.x + side * (clock.w * 0.5 + UNIT * 5), 80, W - 80);
+              const dx = jumpFromX - claude.x;
+              if (Math.abs(dx) > 22) {
+                claude.facing = Math.sign(dx);
+                claude.vx = Math.sign(dx) * 280;
+                claude.pose = 'RUN';
+              } else {
+                claude.facing = -side;
+                claude.vx = -side * 240;
+                claude.onClockTop = true;
+                claude.y = FLOOR_Y - 2;
+                claude.vy = -720;
+                claude.squash(0.75, 1.32);
+                Sound.play('boing');
+                claude.aiSubPhase = 1;
+                claude.aiTimer = 2.6;
+              }
+            } else if (claude.aiSubPhase === 1) {
+              claude.vx = lerp(claude.vx, (clock.x - claude.x) * 4, dt * 8);
+              claude.pose = 'BOUNCE';
+              claude.eyeMode = 'HAPPY';
+              if (claude.isGrounded() && claude.jumpCooldown <= 0) {
+                claude.jump(430);
+                claude.jumpCooldown = 0.52;
+              }
+              if (claude.aiTimer <= 0) {
+                claude.onClockTop = false;
+                claude.vx = (claude.x < W * 0.5 ? 1 : -1) * 220;
+                claude.vy = -340;
+                pickNextBehavior();
+              }
+            }
+            break;
+          }
+
+          case 'CLOCK_DRAG': {
+            if (clock.state !== 'ACTIVE' || !clock.isGrounded()) { pickNextBehavior(); break; }
+            claude.drainStamina(dt * 16);
+            if (claude.aiSubPhase === 0) {
+              const pullDir = clock.x > W * 0.5 ? -1 : 1;
+              claude.aiTargetX = clamp(clock.x + pullDir * rand(130, 210), clock.w / 2 + 45, W - clock.w / 2 - 45);
+              const gripX = clock.x + pullDir * (clock.w / 2 + UNIT * 4);
+              const dx = gripX - claude.x;
+              if (Math.abs(dx) > 18) {
+                claude.facing = Math.sign(dx);
+                claude.vx = Math.sign(dx) * 290;
+                claude.pose = 'RUN';
+              } else {
+                claude.aiSubPhase = 1;
+                claude.facing = -pullDir;
+                claude.aiTimer = 2.6;
+              }
+            } else {
+              const pullDir = Math.sign(claude.aiTargetX - clock.x);
+              const dragSpeed = 85;
+              clock.x += pullDir * dragSpeed * dt;
+              clock.tilt = lerp(clock.tilt, -pullDir * 0.05, dt * 6);
+              claude.x = clock.x + pullDir * (clock.w / 2 + UNIT * 4.2);
+              claude.vx = 0;
+              claude.pose = 'DRAG';
+              claude.eyeMode = 'DETERMINED';
+
+              claude.sweatTimer -= dt;
+              if (claude.sweatTimer <= 0) {
+                spawnSweat(claude.x + pullDir * UNIT * 3, claude.y - UNIT * 7, pullDir);
+                spawnDust(claude.x, FLOOR_Y, 3, 0.7);
+                claude.sweatTimer = 0.35;
+              }
+
+              if (Math.abs(claude.aiTargetX - clock.x) < 12 || claude.aiTimer <= 0) {
+                claude.vx = 0;
+                pickNextBehavior();
+              }
+            }
+            break;
+          }
+
+          case 'TIRED_PANT': {
+            claude.vx *= 0.82;
+            claude.pose = 'TIRED';
+            claude.eyeMode = 'TIRED';
+            claude.eyeLookX = 0;
+            claude.eyeLookY = 0.3;
+
+            claude.pantTimer -= dt;
+            if (claude.pantTimer <= 0) {
+              spawnPantPuff(claude.x + claude.facing * UNIT * 3.5, claude.y - UNIT * 4.8, claude.facing);
+              spawnSweat(claude.x - claude.facing * UNIT * 3, claude.y - UNIT * 7.2, -claude.facing);
+              Sound.play('pant');
+              claude.pantTimer = 0.72;
+            }
+
+            if (claude.aiTimer <= 0) {
+              claude.aiState = 'REST_LIE_DOWN';
+              claude.aiTimer = 5.5;
+              claude.zzzTimer = 0.4;
+            }
+            break;
+          }
+
+          case 'REST_LIE_DOWN': {
+            claude.vx *= 0.8;
+            claude.pose = 'SLEEP';
+            claude.eyeMode = 'SLEEP';
+            claude.stamina = Math.min(100, claude.stamina + dt * 22);
+
+            claude.zzzTimer -= dt;
+            if (claude.zzzTimer <= 0) {
+              spawnZzz(claude.x + UNIT * 2.5, claude.y - UNIT * 7.5);
+              claude.zzzTimer = 0.95;
+            }
+
+            if (claude.aiTimer <= 0 && claude.stamina >= 95) {
+              claude.squash(0.84, 1.24);
+              claude.eyeMode = 'HAPPY';
+              claude.pose = 'IDLE';
+              Sound.play('boing');
+              spawnEmote(claude.x, claude.y - UNIT * 9.5, '!', '#6EA8FE');
+              claude.aiState = 'CHASE_LOOSE';
+            }
+            break;
+          }
+        }
+      }
+
+      function pickNextBehavior() {
+        if (claude.deadlineMode && deadlineDesk.state !== 'HIDDEN') {
+          claude.aiState = 'ACTION_DEADLINE';
+          claude.aiTimer = 2.0;
+          return;
+        }
+
+        const pool = [
+          'HOLD_IDLE',
+          'TOSS_JUGGLE',
+          'THROW_FETCH',
+          'BALANCE_HEAD',
+          'SPIN_DANCE',
+          'SOCCER_DRIBBLE',
+          'HIDE_PEEK',
+          'ZOOMIES',
+          'WAVE_HELLO'
+        ];
+
+        if (clock.state === 'ACTIVE') {
+          pool.push('CLOCK_FLIP', 'CLOCK_THROW_HIT', 'CLOCK_BOUNCE_TOP', 'CLOCK_DRAG');
+        }
+        if (worldState.season !== 'default') {
+          pool.push('SEASON_BEHAVIOR', 'SEASON_BEHAVIOR');
+        }
+
+        const filtered = pool.filter((b) => b !== claude.aiState);
+        const next = filtered[Math.floor(Math.random() * filtered.length)];
+
+        claude.aiState = next;
+        claude.aiSubPhase = 0;
+        claude.juggleCount = 0;
+        claude.dizzyTimer = 0;
+        claude.onClockTop = false;
+        claude.spinAngle = 0;
+
+        switch (next) {
+          case 'HOLD_IDLE':
+            claude.aiTimer = rand(1.8, 3.2);
+            break;
+          case 'WAVE_HELLO':
+            claude.aiTimer = rand(1.6, 2.4);
+            spawnEmote(claude.x, claude.y - UNIT * 10, 'HI!', '#D97757');
+            break;
+          case 'THROW_FETCH':
+            claude.aiTimer = 3.0;
+            break;
+          case 'BALANCE_HEAD':
+            claude.aiTargetX = claude.x > W * 0.5 ? rand(120, W * 0.35) : rand(W * 0.65, W - 120);
+            claude.aiTimer = 3.6;
+            break;
+          case 'SPIN_DANCE':
+            claude.aiTimer = 2.0;
+            break;
+          case 'HIDE_PEEK':
+            claude.aiTimer = 2.4;
+            break;
+          case 'ZOOMIES':
+            claude.aiTargetX = claude.x > W * 0.5 ? rand(100, W * 0.3) : rand(W * 0.7, W - 100);
+            claude.aiTimer = 4.0;
+            break;
+          default:
+            claude.aiTimer = 3.2;
+        }
+      }
+
+      function triggerClaudeTouchReaction() {
+        if (claude.deadlineMode) {
+          claude.squash(1.22, 0.8);
+          Sound.play('pop');
+          spawnEmote(claude.x, claude.y - UNIT * 12, 'BUSY!!', '#D97757');
+          return;
+        }
+
+        if (claude.aiState === 'REST_LIE_DOWN' || claude.aiState === 'TIRED_PANT') {
+          claude.squash(1.24, 0.78);
+          claude.stamina = Math.min(100, claude.stamina + 25);
+          Sound.play('pant');
+          spawnEmote(claude.x, claude.y - UNIT * 8.5, 'Zzz..?', '#8C847A');
+          return;
+        }
+
+        const reaction = claude.touchIndex % 5;
+        claude.touchIndex++;
+        claude.aiState = 'TOUCH_REACT';
+        claude.aiSubPhase = 0;
+        claude.onClockTop = false;
+        claude.vx = 0;
+
+        if (reaction === 0) {
+          claude.aiSubPhase = 1;
+          claude.aiTimer = 1.05;
+          claude.jump(540);
+          claude.eyeMode = 'HAPPY';
+          claude.pose = 'BOUNCE';
+          spawnEmote(claude.x, claude.y - UNIT * 10, '★', '#6EA8FE');
+        } else if (reaction === 1) {
+          claude.aiTimer = 1.15;
+          claude.squash(1.3, 0.74);
+          claude.pose = 'GIGGLE';
+          claude.eyeMode = 'HAPPY';
+          Sound.play('giggle');
+          spawnEmote(claude.x, claude.y - UNIT * 10, 'HEHE!', '#D97757');
+        } else if (reaction === 2) {
+          claude.aiTimer = 0.95;
+          claude.jump(460);
+          claude.pose = 'PANIC';
+          claude.eyeMode = 'WIDE';
+          spawnEmote(claude.x, claude.y - UNIT * 10, '?!', '#F3EFE8');
+          if (gemini.heldByClaude) {
+            gemini.heldByClaude = false;
+            gemini.vy = -440;
+            gemini.vx = claude.facing * 160;
+            gemini.vRot = 12;
+          }
+        } else if (reaction === 3) {
+          claude.aiTimer = 1.35;
+          claude.squash(0.9, 1.12);
+          claude.pose = 'SHY';
+          claude.eyeMode = 'SHY';
+          Sound.play('pop');
+          spawnEmote(claude.x, claude.y - UNIT * 10, '♥', '#D96570');
+        } else {
+          claude.aiTimer = 1.1;
+          claude.aiSubPhase = 1;
+          claude.jump(360);
+          claude.pose = 'WAVE';
+          claude.eyeMode = 'HAPPY';
+          Sound.play('boing');
+          spawnEmote(claude.x, claude.y - UNIT * 10, '♪', '#9B72CB');
+        }
+      }
+
+      // ========================================================================
+      // 13. INPUT HANDLING (Drag Gemini / Claude / Clock / SeasonProp, ESC, /)
+      // ========================================================================
+      const pointer = {
+        x: W * 0.5,
+        y: H * 0.5,
+        down: false
+      };
+
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (sceneState !== 'LOCK_SCREEN') return;
+        Sound.init();
+        if (cmdUI.open) cmdUI.hide();
+
+        const pos = getPointerPos(e);
+        pointer.x = pos.x;
+        pointer.y = pos.y;
+        pointer.down = true;
+
+        // 1. Deadline Desk Coffee / Lamp clicks
+        if (deadlineDesk.hitTestCoffee(pos.x, pos.y)) {
+          deadlineDesk.caffeineBoost = 5.5;
+          Sound.play('giggle');
+          claude.squash(1.26, 0.78);
+          spawnEmote(claude.x, claude.y - UNIT * 12, 'CAFFEINE!!', '#F7D060');
+          return;
+        }
+        if (deadlineDesk.hitTestLamp(pos.x, pos.y)) {
+          deadlineDesk.lampOn = !deadlineDesk.lampOn;
+          Sound.play('tick');
+          return;
+        }
+
+        // 2. Grab Gemini Star (no double-click unlock!)
+        if (dist(pos.x, pos.y, gemini.x, gemini.y) <= gemini.radius * 1.9) {
+          gemini.dragging = true;
+          gemini.heldByClaude = false;
+          gemini.vx = 0;
+          gemini.vy = 0;
+          gemini.squash(1.22, 0.82);
+          Sound.play('pop');
+          canvas.style.cursor = 'grabbing';
+
+          if (!claude.deadlineMode) {
+            if (claude.aiState === 'REST_LIE_DOWN' || claude.aiState === 'TIRED_PANT') {
+              claude.stamina = Math.max(claude.stamina, 40);
+              spawnEmote(claude.x, claude.y - UNIT * 9.5, '?!', '#D97757');
+              claude.jump(360);
+            } else {
+              spawnEmote(claude.x, claude.y - UNIT * 9.5, 'HEY!', '#D97757');
+            }
+          }
+          return;
+        }
+
+        // 3. Grab or Tap Claude
+        const hitClaude =
+          Math.abs(pos.x - claude.x) <= UNIT * 6 &&
+          pos.y >= claude.y - UNIT * 10.5 &&
+          pos.y <= claude.y + UNIT;
+
+        if (hitClaude && !claude.deadlineMode) {
+          claude.dragging = true;
+          claude.dragMoved = false;
+          claude.dragStartX = pos.x;
+          claude.dragStartY = pos.y;
+          claude.dragOffsetX = claude.x - pos.x;
+          claude.dragOffsetY = claude.y - pos.y;
+          claude.vx = 0;
+          claude.vy = 0;
+          claude.shakeScore = 0;
+          claude.lastDragDirX = 0;
+          claude.onClockTop = false;
+          gemini.heldByClaude = false;
+          canvas.style.cursor = 'grabbing';
+          Sound.play('pop');
+          return;
+        } else if (hitClaude && claude.deadlineMode) {
+          triggerClaudeTouchReaction();
+          return;
+        }
+
+        // 4. Season Prop (Drag or Click to toggle)
+        if (seasonProp.hitTest(pos.x, pos.y)) {
+          seasonProp.dragging = true;
+          seasonProp.dragMoved = false;
+          seasonProp.dragStartX = pos.x;
+          seasonProp.dragStartY = pos.y;
+          seasonProp.dragOffsetX = seasonProp.x - pos.x;
+          seasonProp.dragOffsetY = seasonProp.y - pos.y;
+          seasonProp.vx = 0;
+          seasonProp.vy = 0;
+          canvas.style.cursor = 'grabbing';
+          Sound.play('pop');
+          return;
+        }
+
+        // 5. Clock Lever click OR Clock body drag
+        if (clock.state === 'ACTIVE') {
+          const leverX = clock.x + clock.w / 2 + 26;
+          if (dist(pos.x, pos.y, leverX, clock.y) <= 30) {
+            clock.toggleFlip();
+            return;
+          }
+          if (clock.hitTest(pos.x, pos.y)) {
+            clock.dragging = true;
+            clock.dragOffsetX = clock.x - pos.x;
+            clock.dragOffsetY = clock.y - pos.y;
+            clock.vx = 0;
+            clock.vy = 0;
+            canvas.style.cursor = 'grabbing';
+            Sound.play('pop');
+            return;
+          }
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        const pos = getPointerPos(e);
+        const dx = pos.x - pointer.x;
+        const dy = pos.y - pointer.y;
+        pointer.x = pos.x;
+        pointer.y = pos.y;
+
+        if (sceneState === 'LOCK_SCREEN') {
+          if (gemini.dragging) {
+            gemini.x = clamp(pos.x, gemini.radius + 10, W - gemini.radius - 10);
+            gemini.y = clamp(pos.y, gemini.radius + 10, FLOOR_Y - gemini.radius);
+            gemini.vx = clamp(dx * 38, -1200, 1200);
+            gemini.vy = clamp(dy * 38, -1200, 1200);
+          } else if (claude.dragging) {
+            if (dist(pos.x, pos.y, claude.dragStartX, claude.dragStartY) > 7) {
+              claude.dragMoved = true;
+            }
+            claude.x = clamp(pos.x + claude.dragOffsetX, UNIT * 7, W - UNIT * 7);
+            claude.y = clamp(pos.y + claude.dragOffsetY, UNIT * 10, FLOOR_Y);
+            claude.vx = clamp(dx * 36, -1250, 1250);
+            claude.vy = clamp(dy * 36, -1250, 1250);
+
+            // Detect rapid shaking to make Claude dizzy!
+            if (Math.abs(dx) > 10) {
+              const dir = Math.sign(dx);
+              if (claude.lastDragDirX !== 0 && dir !== claude.lastDragDirX) {
+                claude.shakeScore += 1.0;
+                if (claude.shakeScore >= 3.2) {
+                  claude.dizzyTimer = 2.6;
+                  claude.shakeScore = 0;
+                  Sound.play('boing');
+                  spawnEmote(claude.x, claude.y - UNIT * 10, '@_@', '#F4B942');
+                }
+              }
+              claude.lastDragDirX = dir;
+            }
+          } else if (seasonProp.dragging) {
+            if (dist(pos.x, pos.y, seasonProp.dragStartX, seasonProp.dragStartY) > 7) {
+              seasonProp.dragMoved = true;
+            }
+            seasonProp.x = clamp(pos.x + seasonProp.dragOffsetX, seasonProp.w / 2 + 10, W - seasonProp.w / 2 - 10);
+            seasonProp.y = clamp(pos.y + seasonProp.dragOffsetY, seasonProp.h / 2 + 10, FLOOR_Y - seasonProp.h / 2);
+            seasonProp.vx = clamp(dx * 34, -1000, 1000);
+            seasonProp.vy = clamp(dy * 34, -1000, 1000);
+          } else if (clock.dragging) {
+            clock.x = clamp(pos.x + clock.dragOffsetX, clock.w / 2 + 12, W - clock.w / 2 - 12);
+            clock.y = clamp(pos.y + clock.dragOffsetY, clock.h / 2 + 12, FLOOR_Y - clock.h / 2);
+            clock.vx = clamp(dx * 32, -950, 950);
+            clock.vy = clamp(dy * 32, -950, 950);
+          } else {
+            gemini.hovered = dist(pos.x, pos.y, gemini.x, gemini.y) <= gemini.radius * 1.8;
+            clock.hovered = clock.hitTest(pos.x, pos.y);
+            seasonProp.hovered = seasonProp.hitTest(pos.x, pos.y);
+            claude.hovered =
+              Math.abs(pos.x - claude.x) <= UNIT * 6 &&
+              pos.y >= claude.y - UNIT * 10 &&
+              pos.y <= claude.y + UNIT;
+            const overInteractive =
+              gemini.hovered || clock.hovered || seasonProp.hovered || claude.hovered ||
+              deadlineDesk.hitTestCoffee(pos.x, pos.y) || deadlineDesk.hitTestLamp(pos.x, pos.y);
+            canvas.style.cursor = overInteractive ? 'grab' : 'default';
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        pointer.down = false;
+
+        if (gemini.dragging) {
+          gemini.dragging = false;
+          gemini.vRot = gemini.vx * 0.015;
+          canvas.style.cursor = 'default';
+          if (!claude.deadlineMode) claude.aiState = 'CHASE_LOOSE';
+        }
+
+        if (claude.dragging) {
+          claude.dragging = false;
+          canvas.style.cursor = 'default';
+          if (!claude.dragMoved) {
+            triggerClaudeTouchReaction();
+          } else {
+            const throwSpeed = Math.hypot(claude.vx, claude.vy);
+            if (throwSpeed > 420) {
+              claude.thrownSpin = clamp(claude.vx * 0.025, -16, 16) || 12;
+              spawnEmote(claude.x, claude.y - UNIT * 10, claude.vy < -220 ? 'WHEEE!' : 'WAAA!', '#6EA8FE');
+              Sound.play('boing');
+            } else if (claude.dizzyTimer > 0.2) {
+              claude.aiState = 'RECOVER_FALL';
+              claude.aiTimer = 1.5;
+              claude.pose = 'FALLEN_SIDE';
+              claude.eyeMode = 'DIZZY';
+            }
+          }
+        }
+
+        if (seasonProp.dragging) {
+          seasonProp.dragging = false;
+          canvas.style.cursor = 'default';
+          if (!seasonProp.dragMoved) {
+            seasonProp.toggle();
+          }
+        }
+
+        if (clock.dragging) {
+          clock.dragging = false;
+          canvas.style.cursor = 'default';
+        }
+      });
+
+      // Global Keyboard: ESC (toggle Lock <-> Inner), / (open CLI menu)
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+
+        if (e.key === 'Escape') {
+          if (cmdUI.open) {
+            e.preventDefault();
+            cmdUI.hide();
+            return;
+          }
+          if (sceneState === 'INNER_PAGE') {
+            e.preventDefault();
+            triggerLockScreen();
+          } else if (sceneState === 'LOCK_SCREEN') {
+            e.preventDefault();
+            startUnlockSequence();
+          }
+        } else if (e.key === '/' && sceneState === 'LOCK_SCREEN' && !cmdUI.open) {
+          e.preventDefault();
+          cmdUI.show();
+        }
+      });
+
+      // ========================================================================
+      // 14. CLEAN STAGE BACKGROUND (/time palette + seasonal scenery)
+      // ========================================================================
+      function drawStageBackground(ctx) {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        if (worldState.time === 'day') {
+          if (worldState.season === 'winter') {
+            bgGrad.addColorStop(0, '#D7E5F0');
+            bgGrad.addColorStop(0.76, '#E9F0F5');
+            bgGrad.addColorStop(1, '#DCE5EC');
+          } else if (worldState.season === 'summer') {
+            bgGrad.addColorStop(0, '#BEE0F5');
+            bgGrad.addColorStop(0.76, '#E8F2F7');
+            bgGrad.addColorStop(1, '#E5D3B3');
+          } else {
+            bgGrad.addColorStop(0, '#F5F2EC');
+            bgGrad.addColorStop(0.76, '#EFEAE2');
+            bgGrad.addColorStop(1, '#E5DFD5');
+          }
+        } else if (worldState.time === 'afternoon') {
+          bgGrad.addColorStop(0, '#2B2226');
+          bgGrad.addColorStop(0.55, '#4A312D');
+          bgGrad.addColorStop(0.78, '#663E31');
+          bgGrad.addColorStop(1, '#261D1B');
+        } else {
+          // Default clean dark palette
+          bgGrad.addColorStop(0, '#161514');
+          bgGrad.addColorStop(0.77, '#1B1A18');
+          bgGrad.addColorStop(1, '#121110');
+        }
+
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Draw seasonal landscape scenery behind the stage
+        seasonEnv.drawScenery(ctx);
+
+        // Clean horizon floor line
+        ctx.strokeStyle = worldState.time === 'day' ? 'rgba(30, 29, 27, 0.12)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, FLOOR_Y + 2);
+        ctx.lineTo(W, FLOOR_Y + 2);
+        ctx.stroke();
+      }
+
+      // ========================================================================
+      // 15. RESIZE & MAIN RENDER LOOP
+      // ========================================================================
+      function resizeCanvas() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        transCanvas.width = Math.floor(W * DPR);
+        transCanvas.height = Math.floor(H * DPR);
+        tCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        FLOOR_Y = Math.min(H * 0.77, H - 96);
+        UNIT = Math.max(7, Math.min(12.5, Math.min(W, H) * 0.0155));
+
+        if (claude.y > FLOOR_Y) claude.y = FLOOR_Y;
+        claude.x = clamp(claude.x, UNIT * 7, W - UNIT * 7);
+
+        if (!gemini.heldByClaude && !gemini.dragging) {
+          gemini.x = clamp(gemini.x, 45, W - 45);
+          if (gemini.y > FLOOR_Y - gemini.radius) gemini.y = FLOOR_Y - gemini.radius;
+        }
+
+        if (clock.state !== 'HIDDEN') {
+          clock.w = clamp(W * 0.62, 340, 680);
+          clock.h = clamp(clock.w * 0.31, 126, 210);
+          clock.x = clamp(clock.x, clock.w / 2 + 24, W - clock.w / 2 - 24);
+          if (!clock.dragging && clock.y + clock.h / 2 > FLOOR_Y) {
+            clock.y = FLOOR_Y - clock.h / 2;
+          }
+        }
+
+        if (seasonProp.visible && !seasonProp.dragging) {
+          seasonProp.x = clamp(seasonProp.x, seasonProp.w / 2 + 16, W - seasonProp.w / 2 - 16);
+          if (seasonProp.y + seasonProp.h / 2 > FLOOR_Y) {
+            seasonProp.y = FLOOR_Y - seasonProp.h / 2;
+          }
+        }
+
+        if (deadlineDesk.state !== 'HIDDEN') {
+          deadlineDesk.syncDimensions();
+          deadlineDesk.x = clamp(deadlineDesk.x, deadlineDesk.w / 2 + 24, W - deadlineDesk.w / 2 - 24);
+        }
+      }
+
+      let lastTime = 0;
+
+      function loop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+        lastTime = timestamp;
+
+        camera.update(dt);
+        updateScene(dt);
+        seasonEnv.update(dt);
+        clock.update(dt);
+        seasonProp.update(dt);
+        deadlineDesk.update(dt);
+        if (claude.visible) claude.updatePhysics(dt);
+        gemini.update(dt);
+        updateParticles(dt);
+
+        if (sceneState !== 'INNER_PAGE') {
+          ctx.save();
+          ctx.translate(camera.offsetX, camera.offsetY);
+
+          drawStageBackground(ctx);
+          seasonEnv.drawLayer(ctx, false);
+          clock.draw(ctx);
+          seasonProp.draw(ctx);
+          drawParticles(ctx);
+
+          // Proper depth order: Chair -> Claude -> Desk & Inward Laptop -> Gemini star
+          if (gemini.heldByClaude || claude.pose === 'HIDE') {
+            deadlineDesk.drawChair(ctx);
+            claude.draw(ctx);
+            deadlineDesk.draw(ctx);
+            gemini.draw(ctx);
+          } else {
+            gemini.draw(ctx);
+            deadlineDesk.drawChair(ctx);
+            claude.draw(ctx);
+            deadlineDesk.draw(ctx);
+          }
+
+          seasonEnv.drawLayer(ctx, true);
+          ctx.restore();
+        }
+
+        drawPortalRings();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        startIntro();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
