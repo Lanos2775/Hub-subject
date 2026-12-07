@@ -316,13 +316,52 @@ const UML_C5=GRID([
 
 /* ---- Đề dự đoán Cuối kỳ · Thương mại điện tử đa sản phẩm ---- */
 const UML_PRED=GRID([
- [C(1,'abs','User',['- id: String','- name: String','- email: String'],['+ getRole(): String {abstract}']),{sp:100},C(4,'cls','Order',['- orderId: String','- createdAt: DateTime','- totalAmount: double'],['+ addItem(p: Product, qty: int)','+ pay(): void','+ updateStatus(s: String)']),{sp:40},C(7,'abs','Product',['- id: String','- name: String','- basePrice: double'],['+ calculatePrice(): double {abstract}'])],
- [C(2,'cls','Customer',[],['+ placeOrder(): Order']),C(3,'cls','Operator',[],['+ processOrder(o: Order)']),C(5,'cls','OrderItem',['- quantity: int','- unitPrice: double']),C(6,'cls','OrderStatusHistory',['- status: String','- changedAt: DateTime']),C(8,'cls','PhysicalProduct',['- weight: double','- shippingAddress: String'])],
- [C(11,'int','Discountable',[],['+ applyDiscount(code: String): double']),C(12,'int','Refundable',[],['+ requestRefund(o: Order): boolean']),{sp:220},C(9,'cls','DigitalProduct',['- downloadUrl: String','- maxDownloads: int']),C(10,'cls','SubscriptionPlan',['- billingCycleMonths: int'])]
+ [
+  C(1,'abs','User',['- id: String','- name: String','- email: String'],['+ getRole(): String {abstract}'],
+    M('Lớp trừu tượng đại diện cho mọi tài khoản người dùng trong hệ thống.',['Mã định danh duy nhất (final).','Họ tên người dùng.','Địa chỉ email đăng nhập.'],['Trả về vai trò cụ thể ở từng lớp con.'])),
+  {sp:100},
+  C(4,'cls','Order',['- orderId: String','- createdAt: DateTime','- totalAmount: double'],['+ addItem(p: Product, qty: int)','+ pay(): void','+ updateStatus(s: String)'],
+    M('Đơn hàng do khách tạo, chứa các mục hàng và theo dõi lịch sử trạng thái.',['Mã đơn hàng.','Thời điểm tạo đơn.','Tổng tiền của đơn hàng.'],['Thêm một mặt hàng và số lượng vào đơn.','Thực hiện thanh toán đơn hàng.','Cập nhật trạng thái mới và ghi vào lịch sử.'])),
+  {sp:40},
+  C(7,'abs','Product',['- id: String','- name: String','- basePrice: double'],['+ calculatePrice(): double {abstract}'],
+    M('Lớp trừu tượng đại diện cho mặt hàng kinh doanh trên nền tảng.',['Mã sản phẩm.','Tên sản phẩm.','Giá gốc ban đầu.'],['Tính giá bán thực tế tùy loại sản phẩm.']))
+ ],
+ [
+  C(2,'cls','Customer',[],['+ placeOrder(): Order'],
+    M('Khách hàng mua sắm, tạo đơn hàng, thanh toán và theo dõi trạng thái.',[],['Khởi tạo và đặt một đơn hàng mới.'])),
+  C(3,'cls','Operator',[],['+ processOrder(o: Order)'],
+    M('Nhân viên vận hành xử lý và cập nhật trạng thái đơn hàng.',[],['Xử lý và cập nhật tiến độ đơn hàng.'])),
+  C(5,'cls','OrderItem',['- quantity: int','- unitPrice: double'],[],
+    M('Lớp trung gian tách quan hệ nhiều–nhiều giữa Đơn hàng và Mặt hàng.',['Số lượng đặt mua.','Đơn giá tại thời điểm đặt hàng.'])),
+  C(6,'cls','OrderStatusHistory',['- status: String','- changedAt: DateTime'],[],
+    M('Bản ghi lịch sử thay đổi trạng thái của một đơn hàng.',['Tên trạng thái (Mới, Đã thanh toán, Đang giao...).','Thời điểm chuyển trạng thái.'])),
+  C(8,'cls','PhysicalProduct',['- weight: double','- shippingAddress: String'],[],
+    M('Sản phẩm vật lý cần vận chuyển đến địa chỉ giao hàng.',['Trọng lượng hàng hóa.','Địa chỉ nhận hàng.']))
+ ],
+ [
+  C(11,'int','Discountable',[],['+ applyDiscount(code: String): double'],
+    M('Giao diện cho các mặt hàng hỗ trợ áp dụng mã giảm giá.',[],['Tính giá sau khi áp dụng mã giảm giá.'])),
+  C(12,'int','Refundable',[],['+ requestRefund(o: Order): boolean'],
+    M('Giao diện cho các mặt hàng hỗ trợ yêu cầu hoàn tiền / trả hàng.',[],['Kiểm tra điều kiện thời hạn và xử lý hoàn tiền.'])),
+  {sp:220},
+  C(9,'cls','DigitalProduct',['- downloadUrl: String','- maxDownloads: int'],[],
+    M('Sản phẩm kỹ thuật số (ebook, phần mềm) tải qua đường dẫn.',['Đường dẫn tải xuống.','Giới hạn số lượt tải tối đa.'])),
+  C(10,'cls','SubscriptionPlan',['- billingCycleMonths: int'],[],
+    M('Gói dịch vụ định kỳ gia hạn theo chu kỳ tháng hoặc năm.',['Chu kỳ gia hạn tính theo tháng.']))
+ ]
 ],[
- E(2,1,'inh'),E(3,1,'inh'),
- E(2,4,'assoc','1','*','đặt'),E(3,4,'assoc','1','*','xử lý'),
- E(4,5,'comp','1','1..*'),E(4,6,'comp','1','1..*'),E(5,7,'assoc','*','1'),
- E(8,7,'inh'),E(9,7,'inh'),E(10,7,'inh'),
- E(8,11,'imp'),E(9,11,'imp'),E(8,12,'imp'),E(10,12,'imp')
+ E(2,1,'inh','','','','Khách hàng (Customer) là một Người dùng (User).','<code>class Customer extends User</code>'),
+ E(3,1,'inh','','','','Nhân viên vận hành (Operator) là một Người dùng (User).','<code>class Operator extends User</code>'),
+ E(2,4,'assoc','1','*','đặt','Một Khách hàng có thể đặt nhiều Đơn hàng.','<code>private List&lt;Order&gt; orders;</code>'),
+ E(3,4,'assoc','1','*','xử lý','Một Nhân viên vận hành xử lý nhiều Đơn hàng.','<code>void processOrder(Order o)</code>'),
+ E(4,5,'comp','1','1..*','','Đơn hàng hợp thành từ các Mục hàng (xóa đơn thì mục hàng mất theo).','<code>private List&lt;OrderItem&gt; items;</code>'),
+ E(4,6,'comp','1','1..*','','Đơn hàng sở hữu toàn bộ Lịch sử trạng thái của chính nó.','<code>private List&lt;OrderStatusHistory&gt; history;</code>'),
+ E(5,7,'assoc','*','1','','Mỗi Mục hàng tham chiếu tới đúng một Mặt hàng (Product).','<code>private Product product;</code>'),
+ E(8,7,'inh','','','','Sản phẩm vật lý (PhysicalProduct) kế thừa từ Product.','<code>class PhysicalProduct extends Product</code>'),
+ E(9,7,'inh','','','','Sản phẩm kỹ thuật số (DigitalProduct) kế thừa từ Product.','<code>class DigitalProduct extends Product</code>'),
+ E(10,7,'inh','','','','Gói dịch vụ định kỳ (SubscriptionPlan) kế thừa từ Product.','<code>class SubscriptionPlan extends Product</code>'),
+ E(8,11,'imp','','','','Sản phẩm vật lý hỗ trợ áp dụng mã giảm giá.','<code>implements Discountable</code>'),
+ E(9,11,'imp','','','','Sản phẩm kỹ thuật số hỗ trợ áp dụng mã giảm giá.','<code>implements Discountable</code>'),
+ E(8,12,'imp','','','','Sản phẩm vật lý hỗ trợ yêu cầu hoàn tiền / trả hàng.','<code>implements Refundable</code>'),
+ E(10,12,'imp','','','','Gói dịch vụ định kỳ hỗ trợ yêu cầu hoàn tiền theo quy định.','<code>implements Refundable</code>')
 ],36,56);
