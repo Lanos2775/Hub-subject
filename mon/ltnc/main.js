@@ -5,6 +5,7 @@ const VIDEOS=[
   ['ngoai-le','Xử lý ngoại lệ','video/ngo%E1%BA%A1i%20l%E1%BB%87.html'],
   ['kiem-thu','Kiểm thử phần mềm','video/ki%E1%BB%83m%20th%E1%BB%AD.html'],
   ['socket','Lập trình Socket','video/socket.html'],
+  ['da-luong','Lập trình đa luồng','video/%C4%91a%20lu%E1%BB%93ng.html'],
   ['ci-cd','Tích hợp và triển khai','video/t%C3%ADch%20h%E1%BB%A3p%20v%C3%A0%20tri%E1%BB%83n%20khai.html']
 ];
 let view='exam',cur=null,vid=VIDEOS.some(v=>v[0]===S._vid)?S._vid:VIDEOS[0][0];
@@ -77,7 +78,8 @@ function exam(){const e=EX.find(x=>x.id===cur),mc=[],es=[],isUmlOnly=e.kind==='u
 const hasUml=isUmlOnly||e.qs.some(q=>q.subs&&q.subs.some(s=>s.umlSol||/biểu đồ lớp/i.test(s.q)));
 tbr(`${isUmlOnly?'':`<span class="tb-title">${e.name}</span><span class="score-pill" id="sc"></span>`}${hasUml?`<button class="ic" id="uml-guide-btn" title="Hướng dẫn đường nối &amp; cách làm đề UML">${I.help}</button>`:''}<button class="ic" id="bk" title="Danh sách đề">${I.back}</button><button class="ic" id="rall" title="Làm lại cả bài">${I.redo}</button><button class="ic d" id="del" title="Xóa toàn bộ dữ liệu đã lưu">${I.trash}</button>`);
 $('#app').innerHTML=`${mc.length?`<h2 class="ph">${es.length?'Phần I · ':''}Trắc nghiệm (${mc.length} câu)</h2>${mcHtml(e,mc)}`:''}
-${es.length?`<h2 class="ph">${isUmlOnly?`Vẽ sơ đồ UML (${es.length} câu)`:`${mc.length?'Phần II · ':''}Tự luận (${es.length} bài)`}</h2>${es.map((i,k)=>row(e,i,(isUmlOnly?'Câu ':'Bài ')+(k+1))).join('')}`:''}`;
+${es.length?`<h2 class="ph">${isUmlOnly?`Vẽ sơ đồ UML (${es.length} câu)`:`${mc.length?'Phần II · ':''}Tự luận (${es.length} bài)`}</h2>${es.map((i,k)=>row(e,i,(isUmlOnly?'Câu ':'Bài ')+(k+1))).join('')}`:''}
+${e.id==='s1'?`<h2 class="ph">Video giải chi tiết Bài 2, 3, 4</h2><div style="width:100%;max-width:1000px;margin:0 auto 24px;aspect-ratio:16/9;background:#0d0d0f;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1)"><iframe src="video/l%E1%BB%9Di%20gi%E1%BA%A3i%20%C4%91%E1%BB%81%20m%E1%BA%ABu.html" title="Giải chi tiết Đề mẫu" allow="fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe></div>`:''}`;
 e.qs.forEach((q,i)=>right(e,i));stat(e);
 const ug=$('#uml-guide-btn');if(ug)ug.onclick=openUmlGuide;
 $('#bk').onclick=list;
