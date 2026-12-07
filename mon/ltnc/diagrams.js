@@ -313,3 +313,16 @@ const UML_C5=GRID([
  E(5,2,'imp','','','', 'CloudStorageAdapter cài đặt DocStorage.', '<code>class CloudStorageAdapter implements DocStorage</code>'),
  E(5,4,'assoc','*','1','', 'CloudStorageAdapter bọc LegacyCloudApi làm field để chuyển đổi lời gọi (Adapter).', '<code>private final LegacyCloudApi api;</code>')
 ]);
+
+/* ---- Đề dự đoán Cuối kỳ · Thương mại điện tử đa sản phẩm ---- */
+const UML_PRED=GRID([
+ [C(1,'abs','User',['- id: String','- name: String','- email: String'],['+ getRole(): String {abstract}']),{sp:100},C(4,'cls','Order',['- orderId: String','- createdAt: DateTime','- totalAmount: double'],['+ addItem(p: Product, qty: int)','+ pay(): void','+ updateStatus(s: String)']),{sp:40},C(7,'abs','Product',['- id: String','- name: String','- basePrice: double'],['+ calculatePrice(): double {abstract}'])],
+ [C(2,'cls','Customer',[],['+ placeOrder(): Order']),C(3,'cls','Operator',[],['+ processOrder(o: Order)']),C(5,'cls','OrderItem',['- quantity: int','- unitPrice: double']),C(6,'cls','OrderStatusHistory',['- status: String','- changedAt: DateTime']),C(8,'cls','PhysicalProduct',['- weight: double','- shippingAddress: String'])],
+ [C(11,'int','Discountable',[],['+ applyDiscount(code: String): double']),C(12,'int','Refundable',[],['+ requestRefund(o: Order): boolean']),{sp:220},C(9,'cls','DigitalProduct',['- downloadUrl: String','- maxDownloads: int']),C(10,'cls','SubscriptionPlan',['- billingCycleMonths: int'])]
+],[
+ E(2,1,'inh'),E(3,1,'inh'),
+ E(2,4,'assoc','1','*','đặt'),E(3,4,'assoc','1','*','xử lý'),
+ E(4,5,'comp','1','1..*'),E(4,6,'comp','1','1..*'),E(5,7,'assoc','*','1'),
+ E(8,7,'inh'),E(9,7,'inh'),E(10,7,'inh'),
+ E(8,11,'imp'),E(9,11,'imp'),E(8,12,'imp'),E(10,12,'imp')
+],36,56);
