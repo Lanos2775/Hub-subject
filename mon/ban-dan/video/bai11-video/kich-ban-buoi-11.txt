@@ -1,0 +1,143 @@
+[b0_1] Chào bạn, hôm nay mình kể về linh kiện quan trọng nhất của thời đại: transistor hiệu ứng trường, gọi tắt là MOSFET. Trong chiếc điện thoại của bạn có hàng chục tỉ cái, và mỗi cái chỉ làm đúng một việc: dùng điện trường để mở hoặc đóng một con đường cho dòng điện.
+
+[b0_2] Hình dung một con kênh khô nối hai bể nước, bể nguồn và bể máng. Phía trên có một tấm ván, gọi là cổng, không hề chạm vào nước. Ván chỉ dùng lực hút để mời nước dâng lên mặt kênh. Hút yếu thì kênh vẫn khô, tức là tắt. Vượt một mức nào đó, gọi là điện áp ngưỡng, nước dâng thành một lớp mỏng nối hai bể. Hút mạnh hơn thì lớp nước dày lên, dòng chảy mạnh lên. Và vì ván không chạm nước, gần như không có dòng nào chạy vào cổng.
+
+[b0_3] Lộ trình hôm nay có sáu chặng: tụ MOS và ba chế độ của nó; điện áp dải phẳng và điện áp ngưỡng; đo tụ bằng điện dung; dòng điện của MOSFET; tốc độ tối đa, tức tần số cắt; và cuối cùng là năm chỗ thực tế lệch khỏi sách giáo khoa. Mình dùng lại khá nhiều thứ cũ: thế Fermi ở buổi năm và sáu, vùng nghèo ở buổi chín, công thoát ở buổi mười, độ linh động và vận tốc bão hòa ở buổi ba và bốn.
+
+[b1_1] Trái tim của MOSFET là tụ MOS, ba lớp xếp chồng. Trên cùng là cổng kim loại, ở giữa là lớp oxit cách điện, dưới cùng là đế bán dẫn. Chữ kim loại ở đây hơi rộng nghĩa, vì trong chip thật nó thường là silic đa tinh thể dẫn rất tốt. Cấu trúc này y hệt một tụ phẳng: cổng mang điện tích này thì bán dẫn bên dưới bị kéo ra điện tích trái dấu.
+
+[b1_2] Ta xét đế loại p, tức là trong đế có rất nhiều lỗ trống. Bắt đầu bằng cách đặt điện áp âm lên cổng. Cổng âm thì hút lỗ trống, nên chúng kéo hết về sát mặt dưới lớp oxit, chen chúc thành một lớp dày. Bề mặt trở nên p hơn cả lõi. Chế độ này gọi là tích lũy.
+
+[b1_3] Giảm độ âm dần về không rồi qua một điểm đặc biệt: điện áp dải phẳng. Tại đó trong bán dẫn không có điện tích thực nào, lỗ trống rải đều từ trên xuống dưới, đúng như ở lõi. Cứ gọi là dải phẳng, vì lát nữa nhìn giản đồ vùng năng lượng, bạn sẽ thấy nó phẳng thật.
+
+[b1_4] Giờ tăng điện áp dương nhỏ. Cổng dương đẩy lỗ trống chạy trốn xuống sâu, để lại sát mặt một lớp toàn ion acceptor mang điện âm, đứng yên vì bị gắn vào mạng tinh thể. Lớp đó là vùng nghèo, giống hệt vùng nghèo của tiếp giáp p–n mà mình đã học. Điện áp càng dương thì lớp này càng dày.
+
+[b1_5] Tăng tiếp đến một mức đủ lớn. Các electron thiểu số, vốn rất hiếm trong đế p, bắt đầu bị kéo về tụ dưới lớp oxit. Một lớp electron mỏng hình thành ngay bề mặt, và bề mặt đổi từ loại p sang loại n. Đó là lớp đảo ngược.
+
+[b1_6] Nhớ ba chế độ này, vì chúng là ngôn ngữ của cả buổi: tích lũy là lỗ trống chen sát mặt, nghèo là lỗ trống bị đẩy đi, đảo ngược là có thêm lớp electron. Và lớp electron ở chế độ cuối chính là kênh dẫn của transistor. Muốn mở cửa cho dòng điện, ta chỉ việc đưa tụ MOS sang chế độ đảo ngược.
+
+[b2_1] Giờ nhìn ba chế độ bằng giản đồ vùng năng lượng, nhưng mình dựng nó như một địa hình thật. Dải dẫn là sườn đồi phía trên, dải hóa trị là sườn đồi phía dưới, và mức Fermi là một mặt phẳng nằm ngang xuyên suốt, vì ở cân bằng không có dòng nào chạy qua lớp oxit. Cái ta quan tâm là địa hình bên phía bán dẫn, sát lớp oxit.
+
+[b2_2] Với điện áp âm, hai sườn đồi cong lên gần mặt, kéo dải hóa trị sát mức Fermi. Dải hóa trị gần mức Fermi nghĩa là nhiều lỗ trống, đúng là tích lũy. Khi điện áp bằng điện áp dải phẳng thì hai sườn nằm yên, thẳng tắp.
+
+[b2_3] Với điện áp dương nhỏ, hai sườn cong xuống. Dải hóa trị rời xa mức Fermi, lỗ trống biến mất, chỉ còn ion acceptor: đó là vùng nghèo. Điện áp càng cao thì vùng cong càng sâu vào trong.
+
+[b2_4] Cong thêm nữa, tới mức vạch giữa vùng cấm tại bề mặt tụt xuống thấp hơn mức Fermi. Lúc đó sát mặt, mức Fermi nằm gần dải dẫn hơn dải hóa trị, nghĩa là electron nhiều hơn lỗ trống: bề mặt thành loại n. Bạn thấy không, chỉ cần nhìn độ cong của địa hình là đọc ra được chế độ.
+
+[b3_1] Để đo cong bao nhiêu thì đảo ngược, ta cần hai con số, đều tính bằng vôn. Thứ nhất là thế Fermi phi ép pê: khoảng cách giữa vạch giữa vùng cấm và mức Fermi ở sâu trong đế, bằng ca tê chia e nhân ln của en a chia en i. Pha tạp càng nhiều thì khoảng cách này càng lớn. Thứ hai là thế bề mặt phi ét: vạch giữa vùng cấm sát mặt đã tụt xuống bao nhiêu so với trong lõi.
+
+[b3_2] Vùng nghèo dày bao nhiêu? Dùng lại công thức tiếp giáp một phía: ích đê bằng căn của hai epsilon ét nhân phi ét chia e en a. Thế bề mặt tăng thì vùng nghèo dày theo hàm căn: lúc đầu dày lên rất nhanh, về sau chậm dần.
+
+[b3_3] Vậy khi nào gọi là đảo ngược? Người ta chọn một mốc rất đẹp: khi mật độ electron ở bề mặt bằng đúng mật độ lỗ trống trong lõi. Mốc đó xảy ra khi phi ét bằng hai phi ép pê. Vạch giữa vùng cấm ở mặt đã tụt xuống dưới mức Fermi đúng bằng khoảng nó từng nằm trên mức Fermi trong lõi: đối xứng qua mức Fermi.
+
+[b3_4] Tại mốc này vùng nghèo đạt độ dày cực đại ích đê tê bằng căn của bốn epsilon ét nhân phi ép pê chia e en a, và điện tích vùng nghèo trên một đơn vị diện tích bằng e nhân en a nhân ích đê tê.
+
+[b3_5] Điều thú vị là qua mốc này, vùng nghèo không dày thêm nữa. Cổng cứ dương thêm, điện tích đối ứng không đến từ việc đào sâu thêm, mà từ electron của lớp đảo. Như một cái hố đã đào tới đáy: muốn chứa thêm thì phải đổ nước lên trên.
+
+[b3_6] Và lớp đảo tăng nhanh đến chóng mặt. Chỉ cần thế bề mặt tăng thêm vài chục mili vôn, mật độ electron nhân lên theo hàm mũ: cứ khoảng sáu mươi mili vôn là gấp mười lần. Vì thế ngưỡng giống một cái công tắc: dưới ngưỡng gần như trống, qua ngưỡng đầy lên rất nhanh.
+
+[b4_1] Còn một nguồn lệch nữa. Cổng và bán dẫn làm từ vật liệu khác nhau, nên độ khó bứt electron ra, tức công thoát, khác nhau: hai khối đứng trên hai cái bục cao thấp khác nhau. Chênh lệch này, ký hiệu phi em ét, khiến ngay khi chưa đặt điện áp nào, trong oxit đã có điện trường, và dải năng lượng đã bị uốn sẵn.
+
+[b4_2] Nguồn lệch thứ hai là điện tích cố định trong oxit, thường mang dấu dương, ký hiệu Q ét ét, bám sát mặt phân cách. Những điện tích dương này lặng lẽ kéo electron lên và đẩy lỗ trống đi, tức là cũng góp phần uốn vùng ngay từ đầu.
+
+[b4_3] Điện áp cổng luôn gồm ba phần cộng lại: phần rơi trên oxit, thế bề mặt, và hiệu công thoát: vê gờ bằng vê ốc cộng phi ét cộng phi em ét. Ở dải phẳng, thế bề mặt bằng không và không có điện tích thực trong bán dẫn, nên vê ép bê bằng phi em ét trừ Q ét ét chia xê ốc. Điện tích oxit dương làm điện áp dải phẳng âm hơn, và oxit càng mỏng thì ảnh hưởng càng nhẹ.
+
+[b4_4] Điện áp ngưỡng là điện áp cổng đưa bề mặt tới điểm đảo ngược. Nó là một cầu thang ba bậc. Bậc thứ nhất để đào vùng nghèo: điện tích vùng nghèo cực đại chia xê ốc. Bậc thứ hai là điện áp dải phẳng. Bậc thứ ba là hai lần thế Fermi để uốn vùng. Cộng ba bậc được vê tê en.
+
+[b4_5] Đọc từng bậc thì thấy ngay ba cái núm chỉnh. Bậc đào vùng nghèo tăng theo pha tạp và độ dày oxit. Bậc uốn vùng chỉ tăng chậm theo logarit của pha tạp. Bậc lệch do cổng và điện tích oxit thì chỉnh được bằng việc chọn vật liệu cổng và quy trình chế tạo. Kỹ sư vặn ba núm này để đặt ngưỡng đúng ý.
+
+[b4_6] Nếu tính ra ngưỡng âm cho kênh n, linh kiện là loại nghèo: ngay khi cổng bằng không đã có sẵn kênh, phải đặt cổng âm mới tắt được. Còn ngưỡng dương là loại giàu: cổng phải dương mới bật. Với đế loại n, kênh p, mọi thứ lật dấu: ngưỡng thường âm, phải kéo cổng xuống mới tạo ra lớp đảo lỗ trống.
+
+[b5_1] Làm một ví dụ số cho chắc. Tụ MOS cổng nhôm, đế silic loại p pha tạp mười mũ mười lăm, oxit dày mười hai nano mét, điện tích oxit mười mũ mười trên xen-ti-mét vuông. Thế Fermi bằng không phẩy không hai chín nhân ln của mười mũ mười lăm chia một phẩy năm nhân mười mũ mười, ra không phẩy hai tám tám vôn.
+
+[b5_2] Vùng nghèo cực đại ra không phẩy tám sáu ba micro mét. Nhớ nhé: lớp oxit chỉ dày mười hai nano mét, mà vùng nghèo dày gấp bảy mươi hai lần lớp oxit. Hiệu công thoát là không phẩy một tám hai vôn, và điện áp dải phẳng là không phẩy một bảy bảy vôn.
+
+[b5_3] Cộng ba bậc của cầu thang: không phẩy không bốn tám vôn cho bậc đào vùng nghèo, không phẩy một bảy bảy cho dải phẳng, không phẩy năm bảy lăm cho uốn vùng, tổng cộng khoảng không phẩy tám vôn. Bậc uốn vùng cao nhất, còn bậc đào vùng nghèo chỉ là một bậc thấp, vì oxit rất mỏng.
+
+[b6_1] Làm sao biết những điện áp đó? Không đo trực tiếp được, nên người ta đo điện dung rồi suy ra. Cách đo: chồng một điện áp xoay chiều rất nhỏ lên điện áp cổng một chiều, xem điện tích dịch chuyển được bao nhiêu, rồi quét điện áp một chiều từ âm sang dương. Đây là phép đo tiêu chuẩn trong nhà máy chip.
+
+[b6_2] Mình hình dung tụ MOS như hai bản kim loại, và điện dung là độ gần nhau của hai bản: càng gần thì điện dung càng lớn, bóng đèn càng sáng. Ở tích lũy, điện tích thay đổi nằm ngay sát mặt oxit, nên hai bản chỉ cách nhau đúng bề dày oxit. Điện dung lớn nhất, bằng xê ốc.
+
+[b6_3] Sang vùng nghèo, thay đổi điện áp làm mép vùng nghèo dịch sâu vào đế. Điện tích cảm ứng bây giờ nằm ở mép đó, nên bản dưới lùi xuống: tụ oxit nối tiếp với tụ vùng nghèo. Hai tụ nối tiếp thì khoảng cách cộng lại, và vì vùng nghèo dày hơn oxit rất nhiều, điện dung rơi xuống nhanh.
+
+[b6_4] Điện dung nhỏ nhất, xê min, nằm ở điểm ngưỡng, nơi vùng nghèo dày nhất. Với ví dụ vừa rồi, nó chỉ khoảng bốn phần trăm của xê ốc. Còn tại dải phẳng, thay cho độ dày vùng nghèo ta dùng độ dài Debye cỡ không phẩy một hai chín micro mét, cho điện dung khoảng hai mươi hai phần trăm xê ốc.
+
+[b6_5] Đường điện dung điện áp vì thế võng rất sâu, và hình dáng của võng đó nói lên mọi thứ: giá trị ở tích lũy cho biết bề dày oxit, đáy võng cho biết pha tạp, vị trí võng cho biết điện áp dải phẳng và điện áp ngưỡng, và độ dịch của võng cho biết lượng điện tích kẹt trong oxit.
+
+[b7_1] Nhưng ở vùng đảo ngược có một chuyện lạ: kết quả đo phụ thuộc tần số. Lý do là electron của lớp đảo phải đến từ đâu đó, và có hai nguồn. Một là khuếch tán electron thiểu số từ trong đế p, đi qua vùng nghèo. Hai là phát sinh nhiệt: cặp electron lỗ trống sinh ngay trong vùng nghèo, điện trường tách chúng ra.
+
+[b7_2] Cả hai nguồn đều chậm, như nước rỉ từ một cái vòi nhỏ, không thể nhanh được. Nếu điện áp xoay chiều đổi quá nhanh, lớp đảo không theo kịp, giống một người cố đuổi theo cái bóng đang lắc rất nhanh.
+
+[b7_3] Đo ở tần số thấp, từ khoảng năm đến một trăm héc: lớp đảo theo kịp tín hiệu. Khi cổng dao động, electron kịp tràn vào ra ở lớp đảo, điện tích thay đổi ngay sát oxit, hai bản lại gần nhau, nên điện dung tăng trở lại về xê ốc.
+
+[b7_4] Đo ở tần số cao, cỡ một mê-ga héc, là điều kiện thông dụng: lớp đảo đứng im, không phản ứng. Điện tích chỉ thay đổi ở cổng và mép vùng nghèo, nên điện dung cứ phẳng ở giá trị cực tiểu. Hai đường chỉ tách nhau trong vùng đảo ngược, còn các vùng khác thì trùng nhau.
+
+[b7_5] Cao hay thấp ở đây là so với tốc độ sinh electron thiểu số, không phải con số tuyệt đối. Nhà máy chọn một mê-ga héc vì ở đó kết quả ổn định và dễ lặp lại. Còn ảnh hưởng của điện tích oxit và trạng thái mặt phân cách lên đường này, bài giảng yêu cầu bạn tự đọc thêm trong giáo trình.
+
+[b8_1] Giờ biến tụ MOS thành transistor: thêm hai vùng n cộng đậm đặc electron ở hai bên. Một bên là nguồn, một bên là máng. Khi điện áp cổng nguồn chưa vượt ngưỡng, giữa nguồn và máng là đế p, tức hai tiếp giáp ngược chiều nhau, nên không có dòng nào đi qua.
+
+[b8_2] Khi điện áp cổng nguồn vượt ngưỡng, lớp đảo electron hình thành dưới cổng và nối liền hai vùng n cộng. Con kênh đã mở: electron chảy từ nguồn sang máng. Kênh có độ dài L và bề rộng W, dòng chạy qua gọi là dòng máng.
+
+[b8_3] Giai đoạn đầu, điện áp nguồn máng còn nhỏ, kênh hành xử như một điện trở. Điện dẫn kênh bằng W chia L, nhân độ linh động, nhân độ lớn điện tích lớp đảo trên mỗi đơn vị diện tích. Kênh rộng thì nhiều làn đường, kênh ngắn thì quãng đường ngắn, cả hai đều làm dòng lớn lên.
+
+[b8_4] Điện tích lớp đảo thì bằng xê ốc nhân hiệu của điện áp cổng nguồn trừ điện áp ngưỡng. Cổng vượt ngưỡng càng nhiều, lớp nước càng dày, điện trở kênh càng nhỏ, và độ dốc ban đầu của đường dòng điện, điện áp càng dựng đứng. Dưới ngưỡng thì không có lớp đảo, dòng bằng không.
+
+[b8_5] Cổng là cái van không chạm vào nước. Vậy là ta có một điện trở mà giá trị do điện áp cổng điều khiển. Đó chính là bản chất của transistor.
+
+[b9_1] Bây giờ tăng điện áp nguồn máng. Điện áp này rơi dọc theo kênh, nên càng gần máng, điện áp giữa cổng và kênh càng nhỏ, tức điện trường qua oxit càng yếu. Lớp nước vì thế mỏng dần từ nguồn về phía máng: kênh có hình cái nêm.
+
+[b9_2] Tăng tiếp đến khi điện áp qua oxit ở đầu máng đúng bằng điện áp ngưỡng. Tại đó lớp đảo mỏng đến mức bằng không: kênh bị thắt ở đầu máng. Điều này xảy ra khi điện áp nguồn máng bằng điện áp cổng nguồn trừ điện áp ngưỡng.
+
+[b9_3] Thắt có nghĩa là hết đường chạy tiếp ư? Không. Electron đến sát điểm thắt thì bị điện trường mạnh của vùng nghèo máng quét thẳng sang máng, như nước chảy tới mép thác thì tự đổ xuống. Tăng thêm điện áp nguồn máng chỉ dời điểm thắt một chút, còn lượng nước đi qua gần như không đổi: đó là dòng bão hòa.
+
+[b9_4] Độ dốc đường dòng bằng không, đường cong nằm ngang. Mà điểm thắt phụ thuộc điện áp cổng, nên cổng càng cao thì thắt càng xa và dòng bão hòa càng lớn. Đó là cách ra họ đặc tuyến: mỗi điện áp cổng cho một mực nước bão hòa riêng.
+
+[b9_5] Tóm lại có hai vùng làm việc. Vùng không bão hòa, khi điện áp nguồn máng nhỏ hơn điện áp thắt: kênh còn liền, như một điện trở cong dần. Vùng bão hòa, khi đã thắt: dòng gần như không phụ thuộc điện áp nguồn máng và chỉ do cổng quyết định.
+
+[b10_1] Công thức vùng không bão hòa: i đê bằng ca en nhân hai lần vê gờ ét trừ vê tê nhân vê đê ét, trừ vê đê ét bình phương. Ở đây ca en bằng W nhân độ linh động nhân xê ốc chia hai L. Với điện áp nguồn máng nhỏ, bỏ số hạng bình phương, ta quay về điện trở.
+
+[b10_2] Ở vùng bão hòa: i đê bằng ca en nhân vê gờ ét trừ vê tê, bình phương. Hai công thức bằng nhau đúng tại điểm thắt. Dòng bão hòa tỉ lệ với bình phương phần vượt ngưỡng: nhân đôi phần vượt ngưỡng thì dòng gấp bốn.
+
+[b10_3] Hình dung phần vượt ngưỡng là cạnh của một hình vuông, và dòng là diện tích: cạnh một thì diện tích một, cạnh hai thì diện tích bốn. Còn độ truyền dẫn gờ em, tức dòng thay đổi bao nhiêu khi cổng nhích một chút, chỉ tăng gấp đôi, vì nó là độ dốc, tương ứng với cạnh chứ không phải diện tích.
+
+[b10_4] Muốn dòng lớn thì có ba cách: tăng W chia L, tăng độ linh động, hoặc tăng xê ốc, tức là làm oxit mỏng. Đó là vì sao transistor công suất có W chia L rất lớn và oxit rất mỏng.
+
+[b10_5] Ví dụ số, dùng lại tụ MOS vừa rồi: độ linh động bốn trăm, W chia L bằng mười, điện áp cổng hai vôn, ngưỡng không phẩy tám. Phần vượt ngưỡng là một phẩy hai vôn, nên điện áp thắt cũng một phẩy hai vôn. Dòng bão hòa ra khoảng không phẩy tám ba mili ampe, và độ truyền dẫn khoảng một phẩy bốn mili xi-men.
+
+[b11_1] Các công thức trên là một chiều. Với tín hiệu xoay chiều, ta hỏi: MOSFET làm việc nhanh tới đâu? Có hai thứ giới hạn. Thứ nhất là thời gian electron bay qua kênh, bằng L chia vận tốc bão hòa. Với kênh một micro mét và vận tốc mười mũ bảy xen-ti-mét trên giây, chỉ mất mười pico giây, tương ứng cỡ một trăm giga héc.
+
+[b11_2] Thứ hai là thời gian nạp và xả điện dung cổng qua trở kháng vào. Cổng giống một cái xô: muốn đổi điện áp cổng thì phải đổ đầy hoặc rút cạn xô, mà ống dẫn nước vào xô thì nhỏ. Hóa ra đây mới là nhân tố giới hạn thật sự, vì nó chậm hơn thời gian bay rất nhiều.
+
+[b11_3] Trong mạch tương đương tín hiệu nhỏ, dòng máng bằng độ truyền dẫn nhân điện áp cổng nguồn bên trong. Nếu ở nguồn còn một điện trở nối tiếp, độ truyền dẫn hiệu dụng bằng gờ em chia một cộng gờ em nhân rê ét: nó giảm đi. Điện trở nguồn như một cái cùm nhỏ, làm cổng điều khiển kém hiệu quả.
+
+[b12_1] Giờ đến hiệu ứng Miller, một ý rất hay của buổi hôm nay. Ở đầu vào có hai tụ: cổng nguồn và cổng máng. Tụ cổng máng thật ra rất nhỏ, chỉ là phần chồng lấn của cổng lên vùng máng. Nhưng nó nối giữa đầu vào và đầu ra, mà đầu ra dao động ngược chiều và to gấp gờ em nhân rê eo lần.
+
+[b12_2] Hình dung chiếc xô nhỏ cổng máng đặt trên một cái đòn bẩy. Đầu vào nhích lên một chút thì đầu ra bị đòn bẩy hạ xuống nhiều lần. Muốn nâng đầu vào thêm một chút, ta phải đổ nước không chỉ cho chiếc xô nhỏ mà cho cả độ cao bị khuếch đại ấy. Kết quả: xê em bằng xê gờ đê nhân một cộng gờ em nhân rê eo, thường lớn hơn cả điện dung cổng nguồn.
+
+[b12_3] Tần số cắt là tần số mà độ lợi dòng ngắn mạch giảm còn một: ép tê bằng gờ em chia hai pi nhân xê gờ ét cộng xê em. Trường hợp lý tưởng, bỏ điện dung ký sinh, thu được ép tê bằng muy en nhân vê gờ ét trừ vê tê, chia hai pi ele bình phương: tỉ lệ nghịch với bình phương độ dài kênh.
+
+[b12_4] Thu nhỏ độ dài kênh đi một nửa, tần số cắt tăng gấp bốn. Đó là lý do cả ngành công nghiệp chạy đua thu nhỏ transistor. Ví dụ với kênh một micro mét, độ linh động bốn trăm và phần vượt ngưỡng một phẩy hai vôn, ra khoảng bảy phẩy sáu giga héc, thấp hơn nhiều so với một trăm giga héc của thời gian bay. Vậy tốc độ bị khống chế bởi việc nạp điện dung cổng, đúng như đã nói.
+
+[b13_1] Mọi công thức trên đều lý tưởng. Giờ là năm chỗ mà thực tế phản bội lý thuyết. Chỗ thứ nhất: lý thuyết nói dưới ngưỡng dòng bằng không, nhưng đo thấy vẫn có dòng. Đó là dòng dưới ngưỡng, xảy ra ở đảo ngược yếu, khi thế bề mặt nằm giữa thế Fermi và hai lần thế Fermi.
+
+[b13_2] Lúc này bề mặt đã có nhiều electron hơn lõi nhưng chưa đủ gọi là đảo ngược mạnh. Vài electron nhanh nhất vẫn trèo qua được hàng rào. Dòng tăng theo hàm mũ của điện áp cổng, và bão hòa theo điện áp nguồn máng chỉ sau vài lần kT chia e. Hệ quả cho mạch số: khi tắt vẫn rò điện, hao pin ngay cả lúc đứng yên.
+
+[b13_3] Chỗ thứ hai: điều biến độ dài kênh. Ở bão hòa, vùng nghèo của tiếp giáp máng đế mở rộng theo chiều ngang, lấn vào kênh và làm độ dài hiệu dụng ngắn đi. Độ lấn tăng theo căn của điện áp nguồn máng cộng thế Fermi, nên điện áp càng cao, kênh càng ngắn.
+
+[b13_4] Kênh ngắn đi thì dòng tăng lên, nên đường bão hòa không nằm ngang nữa mà dốc lên. Kênh càng ngắn thì tỉ lệ phần bị ăn mất càng lớn, đường càng dốc. Phần công thức hiệu chỉnh này là cách trình bày bổ sung thường dùng, bài giảng chỉ cho độ lấn của vùng nghèo.
+
+[b14_1] Chỗ thứ ba: độ linh động không phải hằng số. Điện trường dọc kéo electron sát mặt phân cách, nơi mặt gồ ghề và đầy điện tích oxit, nên chúng bị tán xạ liên tục, như chạy trên mặt đường sỏi. Điện trường hiệu dụng càng lớn, độ linh động càng giảm, theo lũy thừa trừ một phần ba. Hạ nhiệt độ thì mạng tinh thể bớt rung, độ linh động tăng.
+
+[b14_2] Chỗ thứ tư: bão hòa vận tốc. Vận tốc trôi không thể tăng mãi theo điện trường, mà dần chạm trần. Hiệu ứng này rõ nhất ở kênh ngắn, vì điện trường dọc kênh rất lớn.
+
+[b14_3] Khi chạm trần, mọi thứ đổi luật. Dòng bão hòa tỉ lệ tuyến tính, không còn bình phương, với phần vượt ngưỡng. Độ truyền dẫn không phụ thuộc cả điện áp cổng lẫn độ dài kênh. Và tần số cắt bằng vê ét chia hai pi ele, tỉ lệ với một chia L chứ không phải một chia L bình phương. Nhìn lại hình vuông: tới đây chỉ còn cạnh, không còn diện tích.
+
+[b14_4] Với kênh một micro mét, công thức này cho khoảng mười sáu giga héc, cao hơn bảy phẩy sáu giga héc ở ví dụ trước, vì mô hình này bỏ qua điện dung ký sinh. Hãy coi nó là cận trên lý tưởng, đừng so như cùng một linh kiện.
+
+[b14_5] Chỗ thứ năm: vận chuyển đạn đạo. Khi kênh dưới một micro mét, có hạt tải chạy gần như không bị tán xạ, nhanh hơn cả vận tốc bão hòa, như viên đạn bay thẳng qua. Công nghệ càng thu nhỏ kênh về cỡ không phẩy một micro mét thì hiệu ứng này càng quan trọng.
+
+[b15_1] Gom lại thành sáu thẻ công thức. Thẻ một: thế Fermi, vùng nghèo cực đại và ngưỡng đảo ở hai lần thế Fermi. Thẻ hai: điện áp dải phẳng và điện áp ngưỡng. Thẻ ba: điện dung ở ba chế độ và vai trò của tần số đo. Thẻ bốn: dòng không bão hòa và bão hòa. Thẻ năm: Miller và tần số cắt. Thẻ sáu: năm hiệu ứng phi lý tưởng.
+
+[b15_2] Nếu chỉ nhớ một đoạn thì nhớ thế này. Đế p: cổng âm thì tích lũy, dương nhỏ thì nghèo, đủ dương thì đảo ngược, ngưỡng ở hai lần thế Fermi. Điện áp ngưỡng là cầu thang ba bậc. Dòng bão hòa tỉ lệ bình phương phần vượt ngưỡng. Tốc độ do nạp điện dung cổng, cộng thêm Miller. Và thực tế lệch lý thuyết ở năm chỗ.
+
+[b15_3] Vậy là bạn đã nắm cấu trúc MOS và MOSFET cơ bản. Các buổi sau sẽ mở rộng sang những linh kiện và ứng dụng khác, dựa trên cùng một ý tưởng: điều khiển kênh dẫn bằng điện trường. Hẹn gặp bạn ở buổi sau.
