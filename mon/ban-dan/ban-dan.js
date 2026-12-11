@@ -900,10 +900,54 @@ function renderLS(curId) {
     '8': { src: 'video/buoi-08-hat-tai-du.html', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
     '9': { src: 'video/buoi-09-tiep-giap-pn.html', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
     '9.5': { src: 'video/bai9-5-video/buoi-9-5-video.html', title: 'Điốt tiếp giáp p-n' },
-    '10': { src: 'video/bai10-video/buoi-10-video.html', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' }
+    '10': { src: 'video/bai10-video/buoi-10-video.html', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
+    '11': { src: 'video/bai11-video/buoi-11-video.html', title: 'Buổi 11 · Transistor lưỡng cực (BJT)' },
+    '12': { src: 'video/bai12-video/buoi-12-video.html', title: 'Buổi 12 · MOSFET & Linh kiện quang điện' }
   };
 
-  let vpOv = null, vpFrame = null, vpBd = null, vpTt = null, vpCurId = null;
+  let vpOv = null, vpFrame = null, vpBody = null, vpBd = null, vpTt = null, vpFsBtn = null, vpCurId = null;
+  const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  function syncVidFs() {
+    if (!vpFsBtn) return;
+    const on = (vpBody && getFsEl() === vpBody) || (vpOv && vpOv.classList.contains('vp-max'));
+    vpFsBtn.classList.toggle('on', !!on);
+    vpFsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const lbl = on ? 'Thoát toàn màn hình' : 'Phóng to toàn màn hình';
+    vpFsBtn.setAttribute('aria-label', lbl);
+    vpFsBtn.title = lbl;
+  }
+  function exitVidFs() {
+    if (vpBody && getFsEl() === vpBody) {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) {
+        try { Promise.resolve(ex.call(document)).catch(() => {}); } catch (_) {}
+      }
+    }
+    if (vpOv) vpOv.classList.remove('vp-max');
+    syncVidFs();
+  }
+  function toggleVidFs() {
+    if (!vpOv || !vpBody) return;
+    const active = getFsEl() === vpBody || vpOv.classList.contains('vp-max');
+    if (active) {
+      exitVidFs();
+      return;
+    }
+    const req = vpBody.requestFullscreen || vpBody.webkitRequestFullscreen;
+    if (req) {
+      try {
+        const res = req.call(vpBody);
+        if (res && typeof res.then === 'function') {
+          res.then(syncVidFs, () => { vpOv.classList.add('vp-max'); syncVidFs(); });
+          return;
+        }
+        syncVidFs();
+        return;
+      } catch (_) {}
+    }
+    vpOv.classList.add('vp-max');
+    syncVidFs();
+  }
   function ensureVidPopup() {
     if (vpOv) return;
     vpOv = document.createElement('div');
@@ -917,14 +961,29 @@ function renderLS(curId) {
           '<span class="vp-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="2"/><polygon points="6.5,5.5 11,8 6.5,10.5" fill="currentColor" stroke="none"/></svg></span>' +
           '<span class="vp-bd"></span>' +
           '<span class="vp-tt"></span>' +
+          '<button class="vp-fs" type="button" aria-pressed="false" aria-label="Phóng to toàn màn hình" title="Phóng to toàn màn hình">' +
+            '<svg class="vp-fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>' +
+            '<svg class="vp-fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5V6H2.5M10 6h3.5M10 6V2.5M10 13.5V10h3.5M6 10H2.5M6 10v3.5"/></svg>' +
+          '</button>' +
           '<button class="vp-x" type="button" aria-label="Đóng video" title="Đóng video">×</button>' +
         '</div>' +
-        '<div class="vp-body"><iframe id="vp-frame" allow="autoplay" allowfullscreen></iframe></div>' +
+        '<div class="vp-body">' +
+          '<iframe id="vp-frame" allow="fullscreen; autoplay" allowfullscreen></iframe>' +
+          '<button class="vp-fs-float" type="button" aria-label="Thoát toàn màn hình (Esc)" title="Thoát toàn màn hình (Esc)">' +
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5V6H2.5M10 6h3.5M10 6V2.5M10 13.5V10h3.5M6 10H2.5M6 10v3.5"/></svg>' +
+          '</button>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(vpOv);
     vpFrame = $('vp-frame');
+    vpBody = vpOv.querySelector('.vp-body');
     vpBd = vpOv.querySelector('.vp-bd');
     vpTt = vpOv.querySelector('.vp-tt');
+    vpFsBtn = vpOv.querySelector('.vp-fs');
+    vpFsBtn.onclick = toggleVidFs;
+    vpOv.querySelector('.vp-fs-float').onclick = exitVidFs;
+    document.addEventListener('fullscreenchange', syncVidFs);
+    document.addEventListener('webkitfullscreenchange', syncVidFs);
     // Chỉ cho phép đóng qua nút × (hoặc nút trên taskbar), không đóng khi bấm ra ngoài hoặc tab ra ngoài
     vpOv.querySelector('.vp-x').onclick = closeVidPopup;
   }
@@ -945,6 +1004,7 @@ function renderLS(curId) {
   }
   function closeVidPopup() {
     if (!vpOv || vpOv.hidden) return;
+    exitVidFs();
     try { vpFrame.contentWindow && vpFrame.contentWindow.__demo && vpFrame.contentWindow.__demo.pause(); } catch (_) {}
     vpFrame.removeAttribute('data-src');
     vpFrame.src = 'about:blank';
