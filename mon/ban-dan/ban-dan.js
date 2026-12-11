@@ -897,6 +897,9 @@ function renderLS(curId) {
 (function taskbar() {
   const $ = id => document.getElementById(id);
   const BAN_DAN_VIDEOS = {
+    '5': { src: 'video/bai5-video/buoi-5-video.html', title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
+    '6': { src: 'video/bai6-video/buoi-6-video.html', title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
+    '7': { src: 'video/bai7-video/buoi-7-video.html', title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
     '8': { src: 'video/buoi-08-hat-tai-du.html', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
     '9': { src: 'video/buoi-09-tiep-giap-pn.html', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
     '9.5': { src: 'video/bai9-5-video/buoi-9-5-video.html', title: 'Điốt tiếp giáp p-n' },
