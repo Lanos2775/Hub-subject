@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buổi 9 · Tiếp giáp p-n: cân bằng, phân cực ngược, đánh thủng, pha tạp không đều</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#070a0f;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#eef4fb;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070a0f}
+#st{position:relative;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));overflow:hidden;background:radial-gradient(circle at 50% 42%,#1d2b3b 0%,#121a24 58%,#0b1017 100%);box-shadow:0 24px 80px rgba(0,0,0,.72)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(6,9,14,.56) 100%)}
+#fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#pins-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pin-card{position:absolute;transform:translate(0,-50%);background:rgba(12,18,28,.84);border:1px solid rgba(148,185,224,.3);border-left:3px solid #38bdf8;border-radius:6px;padding:5px 10px;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;opacity:0}
+.pin-card.amber{border-left-color:#f59e0b}.pin-card.rose{border-left-color:#fb7185}.pin-card.green{border-left-color:#4ade80}
+.pin-card .pk{font-size:clamp(12px,1.2vw,16px);font-weight:800;color:#fff;line-height:1.15}
+.pin-card .pv{font-size:clamp(10px,.95vw,12.5px);font-weight:600;color:#9ec5e8;margin-top:1px}
+.pin-card.amber .pv{color:#fcd34d}.pin-card.rose .pv{color:#fda4af}.pin-card.green .pv{color:#86efac}
+#stat-pop{position:absolute;left:5.5%;top:14%;border-left:4px solid #f5d547;padding:4px 12px;opacity:0;text-shadow:0 3px 16px rgba(0,0,0,.88)}
+#stat-pop .s-num{font-size:clamp(24px,3.2vw,44px);font-weight:900;color:#f5d547;line-height:1.05;font-variant-numeric:tabular-nums}
+#stat-pop .s-lbl{font-size:clamp(11px,1.1vw,15px);font-weight:700;color:#e2e8f0;margin-top:2px}
+#sub{position:absolute;left:50%;bottom:9.6%;transform:translateX(-50%);max-width:88%;text-align:center;font-size:clamp(16px,2vw,27px);font-weight:800;line-height:1.32;color:#fff;
+ text-shadow:-1.5px -1.5px 0 #070b10,1.5px -1.5px 0 #070b10,-1.5px 1.5px 0 #070b10,1.5px 1.5px 0 #070b10,0 3px 12px rgba(0,0,0,.94);padding:4px 12px;pointer-events:none;transition:opacity .14s ease}
+#sub.e{opacity:0}#sub .hl{color:#f5d547}#sub sub{font-size:.68em;vertical-align:baseline;position:relative;top:.28em}
+#hero-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(12,19,29,.72);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 38px rgba(0,0,0,.55);z-index:8}
+#hero-play.h{opacity:0;pointer-events:none}
+#ui{position:absolute;left:0;right:0;bottom:0;padding:22px 16px 8px;background:linear-gradient(to top,rgba(6,10,15,.88),rgba(6,10,15,0));transition:opacity .25s,transform .25s;z-index:10}
+#ui.h{opacity:0;pointer-events:none;transform:translateY(6px)}
+#bar{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}
+#pg{position:relative;height:5px;border-radius:999px;cursor:pointer;display:flex;gap:2px;align-items:center}
+.seg{position:relative;height:100%;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}.seg>i{display:block;height:100%;width:0;background:#fff;border-radius:999px}
+button.ic{height:30px;min-width:30px;padding:0 7px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+</style></head><body>
+<div id="wrap"><div id="st">
+<canvas id="gl"></canvas><div id="vig"></div><div id="fade"></div>
+<div id="ov">
+<svg id="pins-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+<g id="pinA-g" opacity="0"><circle id="pinA-dot" r="5" fill="#0c1118" stroke="#38bdf8" stroke-width="2.5"/><polyline id="pinA-line" fill="none" stroke="rgba(125,211,252,.9)" stroke-width="1.8"/></g>
+<g id="pinB-g" opacity="0"><circle id="pinB-dot" r="5" fill="#0c1118" stroke="#f59e0b" stroke-width="2.5"/><polyline id="pinB-line" fill="none" stroke="rgba(251,191,36,.9)" stroke-width="1.8"/></g>
+<g id="pinC-g" opacity="0"><circle id="pinC-dot" r="5" fill="#0c1118" stroke="#fb7185" stroke-width="2.5"/><polyline id="pinC-line" fill="none" stroke="rgba(251,113,133,.9)" stroke-width="1.8"/></g>
+</svg>
+<div id="pinA-card" class="pin-card"><div class="pk" id="pinA-k"></div><div class="pv" id="pinA-v"></div></div>
+<div id="pinB-card" class="pin-card amber"><div class="pk" id="pinB-k"></div><div class="pv" id="pinB-v"></div></div>
+<div id="pinC-card" class="pin-card rose"><div class="pk" id="pinC-k"></div><div class="pv" id="pinC-v"></div></div>
+<div id="stat-pop"><div class="s-num" id="s-num"></div><div class="s-lbl" id="s-lbl"></div></div>
+<div id="sub" class="e"></div>
+</div>
+<button id="hero-play" aria-label="Phát"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+<div id="ui"><div id="bar"><button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button><span id="tm">0:00 / 0:00</span></div><div id="pg" title="Kéo để tua"></div></div>
+</div></div>
+<script src="./vendor/three.min.js"></script>
+<script src="./audio/b9/timings.js" onerror="void 0"></script>
+<script>
+(()=>{'use strict';
+const CUES_SRC=[];const ACTS=[];
+/* Kịch bản Buổi 9 — A: mở đầu, hình thành vùng nghèo, V_bi. [[tô vàng]] · {hiển thị|lời đọc} */
+CUES_SRC.push(
+['b0_1','Mình hỏi bạn một câu nhé. Lấy một khối silic pha tạp, bất kể pha tạp thế nào, nó cũng chỉ là một cái điện trở. Dòng đi hai chiều như nhau, chẳng có gì thú vị.'],
+['b0_2','Vậy mà chỉ cần ghép hai khối khác loại lại với nhau, ta được thứ làm nên điốt, transistor, pin mặt trời và cả đèn LED. Chỗ ghép đó gọi là [[tiếp giáp p-n]].'],
+['b0_3','Hình dung hai căn phòng thông nhau. Phòng bên trái đầy bi sắt, là các electron. Phòng bên phải đầy bong bóng, là các lỗ trống. Giữa hai phòng có một cánh cửa.'],
+['b0_4','Mở cửa ra. Bi sắt chạy sang phòng bong bóng, bong bóng bay sang phòng bi sắt, vì chỗ nào đông thì hạt muốn tràn sang chỗ vắng. Chuyện này gọi là [[khuếch tán]].'],
+['b0_5','Điều bất ngờ là cuộc tràn này tự dừng lại, không cần ai chặn. Hôm nay mình sẽ chỉ ra tại sao, rồi tính xem vùng tự dừng đó dày bao nhiêu, điện trường mạnh cỡ nào, bị đánh thủng ra sao, và điện dung của nó là bao nhiêu.'],
+
+['b1_1','Bước một. Ghép hai khối lại. Lỗ trống từ bên p khuếch tán sang n, electron từ n khuếch tán sang p. Mỗi bên đều đông ở nhà và vắng ở nhà hàng xóm.'],
+['b1_2','Bước hai, và đây là điểm mấu chốt. Mỗi bạn rời đi sẽ để lại một [[tấm biển cố định]]. Lỗ trống bỏ đi thì để lại ion acceptor mang điện âm. Electron bỏ đi thì để lại ion donor mang điện dương. Mấy ion này bị gắn chặt trong tinh thể, không chạy đi đâu được.'],
+['b1_3','Cạnh chỗ tiếp giáp xuất hiện hai lớp điện tích trái dấu, gần như không còn hạt tải tự do. Ta gọi đó là [[vùng nghèo]], hay vùng điện tích không gian.'],
+['b1_4','Bước ba. Hai lớp điện tích dựng lên một [[điện trường nội]], hướng từ n sang p. Điện trường này đẩy lỗ trống về p, đẩy electron về n, tức là ngược hẳn với chiều khuếch tán.'],
+['b1_5','Bước bốn. Khuếch tán càng mạnh thì điện trường càng lớn, cho đến lúc hai lực cân bằng. Dòng tổng bằng không, vùng nghèo ngừng nở. Đó là tiếp giáp ở [[cân bằng]]. Lưu ý là vùng nghèo không trung hòa, nó mang điện cố định. Chỉ phần còn lại của hai khối mới trung hòa.'],
+
+['b2_1','Chặng hai: ở cân bằng, hiệu thế ngang tiếp giáp là bao nhiêu? Có một quy tắc bất di bất dịch: mức Fermi phải [[phẳng]] suốt cả tiếp giáp, như mặt nước yên trong hai bình thông nhau.'],
+['b2_2','Nhưng bên n mức Fermi nằm sát đáy vùng dẫn, còn bên p nó nằm xa tít bên dưới. Mặt nước thì phẳng mà đáy hai bên lệch nhau, nghĩa là địa hình buộc phải [[uốn cong]] một đoạn đúng bằng e nhân {V_bi|vê bi}. Đó là hàng rào thế.'],
+['b2_3','Hàng rào này gồm hai phần cộng lại. Phần bên n là khoảng cách từ mức Fermi tới mức giữa vùng cấm, phần bên p cũng vậy. Bạn thấy hai khối xếp chồng lên nhau: [[{V_bi|vê bi} bằng tổng hai phần]].'],
+['b2_4','Mỗi phần tính từ nồng độ hạt tải mà mình đã học, ra phần bên n là {V_t|vê tê} nhân logarit của {N_d|en đê} chia {n_i|en i}, phần bên p là {V_t|vê tê} nhân logarit của {N_a|en a} chia {n_i|en i}. Cộng lại ta có [[{V_bi = V_t ln(N_a N_d / n_i²)|vê bi bằng vê tê nhân logarit của en a nhân en đê chia en i bình phương}]].'],
+['b2_5','Ví dụ silic ở ba trăm kenvin, {N_a|en a} hai nhân mười mũ mười bảy, {N_d|en đê} mười mũ mười lăm, cho {V_bi|vê bi} bằng không phẩy bảy mười ba vôn. Giảm {N_a|en a} đi hai mươi lần, {V_bi|vê bi} chỉ còn không phẩy sáu ba lăm vôn. Pha tạp đổi cả chục lần mà hàng rào gần như đứng yên, vì nó phụ thuộc theo [[logarit]].'],
+['b2_6','Hai lưu ý nhỏ. {V_bi|vê bi} luôn nhỏ hơn bề rộng vùng cấm. Và bạn không thể lấy vôn kế đo hai đầu điốt để thấy {V_bi|vê bi}, vì ở các tiếp xúc kim loại còn có những thế tiếp xúc khác, bù trừ hết.'],
+
+['b3_1','Chặng ba: bên trong vùng nghèo, điện trường thay đổi thế nào? Ta dùng phương trình Poisson, nói gọn là: điện tích sinh ra điện trường, điện trường sinh ra thế.'],
+['b3_2','Trong vùng nghèo, điện tích chỉ do ion cố định. Bên p là một lớp âm mật độ đều, bên n là một lớp dương cũng đều. Mật độ đều nghĩa là điện trường [[tăng đều]] từ mép vào giữa, đạt cực đại đúng tại tiếp giáp luyện kim, rồi giảm đều ra mép bên kia. Bạn nhìn các mũi tên: dài nhất ở giữa, ngắn dần ra hai mép.'],
+['b3_3','Có một điều kiện rất quan trọng: điện tích âm bên p phải bằng điện tích dương bên n, tức {N_a x_p = N_d x_n|en a nhân xi p bằng en đê nhân xi en}. Mình đếm ion: hai bên đều có mười hai ion, nhưng bên pha tạp nhẹ phải trải ra dài hơn mới đủ số.'],
+['b3_4','Hệ quả: vùng nghèo lấn sâu vào phía pha tạp [[nhẹ]]. Tỉ lệ {x_p|xi p} trên {x_n|xi en} bằng {N_d|en đê} trên {N_a|en a}. Nếu tiếp giáp rất lệch thì gần như toàn bộ vùng nghèo nằm ở phía nhẹ.'],
+['b3_5','Tích phân điện trường thêm một lần nữa thì ra thế, là hàm bậc hai, uốn thành một đường cong mượt. Tại mép ngoài, thế đúng bằng {V_bi|vê bi}. Có cách nhớ nhanh: {V_bi|vê bi} bằng một nửa {E_max|e max} nhân {W|vê}, chính là diện tích cái tam giác của điện trường.'],
+
+['b4_1','Chặng bốn: vùng nghèo dày bao nhiêu? Từ điều kiện trung hòa điện và công thức thế, ta giải ra {W|vê} bằng căn của hai ê-sờ {V_bi|vê bi} chia e, nhân {N_a|en a} cộng {N_d|en đê}, chia {N_a|en a} nhân {N_d|en đê}.'],
+['b4_2','Ví dụ: silic với {N_a|en a} mười mũ mười sáu, {N_d|en đê} mười mũ mười lăm, {V_bi|vê bi} bằng không phẩy sáu ba lăm vôn. Tổng bề rộng {W|vê} chỉ khoảng [[không phẩy chín năm micro mét]]. Mỏng hơn sợi tóc cả trăm lần.'],
+['b4_3','Chia ra hai phía: bên n pha tạp nhẹ dày không phẩy tám sáu micro mét, bên p chỉ không phẩy không tám sáu. Đúng tỉ lệ mười một lần, phía nhẹ chiếm gần hết.'],
+['b4_4','Điện trường cực đại cỡ [[một vạn ba nghìn bốn trăm vôn]] trên xăng-ti-mét, một con số rất lớn. Kiểm tra bằng công thức hai {V_bi|vê bi} chia {W|vê} cũng ra đúng như vậy.'],
+['b4_5','Nhưng đừng sợ điện trường lớn này. Trong vùng nghèo không còn hạt tải di động, nên không có dòng trôi đáng kể.']
+);
+
+/* B: phân cực ngược, điện dung, đo C-V, đánh thủng */
+CUES_SRC.push(
+['b5_1','Chặng năm: phân cực ngược. Mình nối cực dương của pin vào phía n. Hệ không còn cân bằng, hai mức Fermi tách nhau một đoạn e nhân {V_R|vê R}, và điện áp rơi gần hết trên vùng nghèo, vì đó là chỗ điện trở cao nhất.'],
+['b5_2','Hàng rào tổng thành {V_bi + V_R|vê bi cộng vê R}. Muốn cân bằng với hàng rào cao hơn thì phải lộ thêm ion, nên vùng nghèo [[rộng ra]]. Bạn thấy hai lớp ion bị kéo giãn ra hai phía.'],
+['b5_3','Mọi công thức cũ vẫn đúng, chỉ thay {V_bi|vê bi} bằng {V_bi + V_R|vê bi cộng vê R}. Bề rộng {W|vê} tỉ lệ với căn của {V_bi + V_R|vê bi cộng vê R}, và điện trường cực đại cũng tăng theo.'],
+['b5_4','Ví dụ: tiếp giáp vừa rồi, đặt ngược năm vôn. {W|vê} nhảy từ không phẩy chín năm lên [[hai phẩy tám ba micro mét]], gấp khoảng ba lần, đúng với căn của năm phẩy sáu ba chia không phẩy sáu ba.'],
+['b5_5','Một ví dụ thiết kế: muốn điện trường cực đại bằng hai phẩy năm nhân mười mũ năm vôn trên xăng-ti-mét ở hai mươi lăm vôn ngược, với {N_a|en a} hai nhân mười mũ mười bảy, thì phải chọn {N_d|en đê} cỡ tám phẩy bốn nhân mười mũ mười lăm. Đúng như dự đoán, phía nhẹ pha tạp thấp hơn nhiều.'],
+
+['b6_1','Chặng sáu: điện dung. Vùng nghèo có điện tích cố định ở hai bên và hai vùng trung hòa dẫn điện ở ngoài. Nó chính là một cái [[tụ điện]]: hai bản cách nhau một khe cách điện dày {W|vê}.'],
+['b6_2','Tăng điện áp ngược thì khe này dày thêm, nên điện dung giảm. Điện dung trên đơn vị diện tích bằng ê-sờ chia {W|vê}, giảm theo căn bậc hai của {V_bi + V_R|vê bi cộng vê R}.'],
+['b6_3','Số thật: tiếp giáp ở năm vôn ngược cho điện dung [[ba phẩy sáu sáu nano fara]] trên xăng-ti-mét vuông. Với diện tích mười mũ trừ bốn xăng-ti-mét vuông, điện dung toàn phần chỉ không phẩy ba sáu sáu pico fara. Nhỏ xíu.'],
+['b6_4','Nhưng nhờ điện dung đổi theo điện áp, ta có thể dùng tiếp giáp như một [[tụ chỉnh được bằng điện áp]]. Mình sẽ quay lại chuyện này ở chặng cuối.'],
+
+['b7_1','Chặng bảy: làm sao đo được pha tạp? Ta không đếm được từng nguyên tử, nhưng đo được điện dung. Xét tiếp giáp một phía, ví dụ p cộng n, bên p pha tạp rất nặng. Khi đó vùng nghèo nằm gần hết ở phía n.'],
+['b7_2','Công thức lúc này rất gọn: một chia điện dung, rồi bình phương, bằng hai nhân {V_bi + V_R|vê bi cộng vê R} chia e ê-sờ {N_d|en đê}. Nghĩa là nó là một hàm [[bậc nhất]] của điện áp ngược.'],
+['b7_3','Hình dung bằng một cái thước. Mỗi lần ta tăng một vôn ngược, đầu thước trượt thêm đúng một đoạn bằng nhau. Dù pha tạp cao hay thấp, thước vẫn trượt đều, chỉ khác là pha tạp càng thấp thì mỗi vôn thước trượt càng xa.'],
+['b7_4','Cái thước này cho ta hai thông tin. Kéo ngược về phía âm, điểm khởi đầu của thước nằm ở trừ {V_bi|vê bi}. Còn tốc độ trượt, tức độ dốc, cho ta nồng độ pha tạp phía nhẹ.'],
+['b7_5','Ví dụ đo được {V_bi|vê bi} bằng không phẩy bảy hai lăm vôn, độ dốc sáu phẩy mười lăm nhân mười mũ mười lăm. Suy ra {N_d|en đê} bằng [[một phẩy chín sáu nhân mười mũ mười lăm]]. Biết {N_d|en đê} và {V_bi|vê bi} rồi thì tính ngược ra phía nặng, {N_a|en a} cỡ một phẩy sáu bốn nhân mười mũ mười bảy.'],
+
+['b8_1','Chặng tám: đánh thủng. Tăng điện áp ngược mãi thì điện trường trong vùng nghèo cũng tăng mãi. Đến một lúc dòng ngược bùng lên. Đó là đánh thủng, và nó xảy ra theo hai cách.'],
+['b8_2','Cách thứ nhất là Zener, ở tiếp giáp pha tạp nặng, nơi vùng nghèo rất mỏng. Bức tường mỏng đến mức electron [[xuyên hầm]] qua, như bóng ma đi xuyên tường.'],
+['b8_3','Cách thứ hai là thác lũ, ở pha tạp thấp hơn, vùng nghèo rộng. Một electron được điện trường tăng tốc đến lúc đủ năng lượng, đập vào nguyên tử và bật ra thêm một cặp electron lỗ trống mới. Hạt mới lại được tăng tốc, lại đập tiếp. Giống hệt một [[quả cầu tuyết]] lăn xuống dốc.'],
+['b8_4','Điều kiện toán học là: trung bình mỗi hạt đi qua vùng nghèo tạo ra đúng một cặp mới. Lúc đó chuỗi phản ứng không bao giờ tắt, hệ số nhân tiến tới vô cực.'],
+['b8_5','Từ đó người ta tính được điện áp đánh thủng {V_B|vê bê} bằng ê-sờ nhân {E_crit|e tới hạn} bình phương, chia hai e {N_B|en bê}. Pha tạp phía nhẹ càng thấp thì điện áp đánh thủng càng cao. Điốt chịu áp cao phải pha tạp nhẹ.'],
+['b8_6','Ví dụ thiết kế: muốn {V_B|vê bê} khoảng một trăm vôn, phía nhẹ cần cỡ bốn nhân mười mũ mười lăm, với điện trường tới hạn khoảng ba phẩy bảy nhân mười mũ năm vôn trên xăng-ti-mét. Công thức ra khoảng một trăm mười vôn, khớp tốt.']
+);
+
+/* C: pha tạp không đều, varactor, tổng kết */
+CUES_SRC.push(
+['b9_1','Chặng cuối: từ đầu tới giờ mình giả thiết pha tạp đều mỗi phía. Tiếp giáp thật thì pha tạp thay đổi dần. Ví dụ tiếp giáp tuyến tính: nồng độ tạp chất tăng đều khi rời xa tiếp giáp.'],
+['b9_2','Khi đó điện tích không còn là hai tấm phẳng đều nữa mà đậm dần ra phía ngoài. Điện trường không còn là hình tam giác mà là một [[parabol]]: mũi tên nở bụng ở giữa, và vùng nghèo đối xứng hai phía.'],
+['b9_3','Hệ quả: bề rộng vùng nghèo tăng theo căn bậc ba của {V_bi + V_R|vê bi cộng vê R}, nên điện dung giảm chậm hơn, theo số mũ trừ một phần ba, thay vì trừ một phần hai như tiếp giáp đột biến.'],
+['b9_4','Tổng quát, nếu nồng độ phía n thay đổi theo x mũ m, thì điện dung tỉ lệ với {V_bi + V_R|vê bi cộng vê R} mũ trừ một chia m cộng hai. m bằng không là đột biến, m bằng một là tuyến tính, còn m âm là [[siêu đột biến]]: nồng độ giảm dần khi rời xa tiếp giáp.'],
+['b9_5','Siêu đột biến làm điện dung nhạy hơn nhiều với điện áp. Đây chính là điốt biến dung, hay varactor: một cái tụ mà bạn vặn bằng điện áp.'],
+['b9_6','Ứng dụng kinh điển là mạch cộng hưởng LC của radio. Tần số cộng hưởng tỉ lệ với một chia căn của C. Chọn m bằng trừ ba phần hai thì C tỉ lệ với {V_bi + V_R|vê bi cộng vê R} mũ trừ hai, và tần số hóa ra tăng [[tuyến tính]] theo điện áp. Vặn núm điện áp, kim dò đài chạy đều.'],
+['b9_7','Tóm lại: ghép p với n tạo ra vùng nghèo, điện trường nội và hàng rào {V_bi|vê bi}. Phân cực ngược làm vùng nghèo nở ra, điện dung giảm, rồi đến một điện áp nào đó thì đánh thủng. Và ở buổi sau, khi ta hạ hàng rào xuống thay vì nâng lên, dòng điện của điốt sẽ chảy. Hẹn bạn ở bài tiếp theo.']
+);
+
+/* ================= LÕI DỰNG PHIM ================= */
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=cl(t);return t*t*(3-2*t)}, easeOut=t=>{t=cl(t);return 1-Math.pow(1-t,3)};
+const easeInOut=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const invLerp=(a,b,v)=>cl((v-a)/(b-a)), V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const rnd=(i,k=0)=>{const s=Math.sin(i*127.1+k*311.7+13.37)*43758.5453;return s-Math.floor(s)};
+const pulse=(t,a,b,c,d)=>ease(invLerp(a,b,t))*(1-ease(invLerp(c,d,t))); // vào a→b, ra c→d
+
+/* ---- Cue: tách lời đọc / phụ đề, ước lượng thời lượng ---- */
+const CUES=[]; const CID={};
+CUES_SRC.forEach(([id,raw])=>{
+  const say=raw.replace(/\{[^|}]*\|([^}]*)\}/g,'$1').replace(/\[\[|\]\]/g,'');
+  const sub=raw.replace(/\{([^|}]*)\|[^}]*\}/g,'$1');
+  CID[id]=CUES.length; CUES.push({id,say,sub,words:say.split(/\s+/).length});
+});
+const TIM=(window.B9_TIMINGS&&window.B9_TIMINGS.cues)||[]; const TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
+let TOT=0;
+CUES.forEach((c,i)=>{
+  const m=TMAP[c.id];
+  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.28:0.6;c.dur=c.words/4.6+0.45;}
+  c.end=c.start+c.dur; c.src='./audio/b9/'+c.id+'.mp3'; TOT=c.end+1.2;
+  // chia phụ đề thành các cụm ngắn, thời gian theo độ dài chữ
+  const sents=c.sub.match(/[^.?!]+[.?!]?/g).map(s=>s.trim()).filter(Boolean); const chunks=[];
+  sents.forEach(s=>{ if(s.length<=96){chunks.push(s);return;} const mid=s.length/2; let best=-1,bd=1e9;
+    for(let k=0;k<s.length;k++) if(',:;'.includes(s[k])&&Math.abs(k-mid)<bd){bd=Math.abs(k-mid);best=k;}
+    if(best<0){const sp=s.indexOf(' ',mid);best=sp<0?s.length-1:sp;} chunks.push(s.slice(0,best+1).trim(),s.slice(best+1).trim()); });
+  let open=false; const html=chunks.map(ch=>{ let pre=open?'[[':''; const n=(ch.match(/\[\[/g)||[]).length,m2=(ch.match(/\]\]/g)||[]).length;
+    open=open?(m2<n+1?false:true):n>m2; // trạng thái mở còn dang dở
+    let txt=pre+ch; const o=(txt.match(/\[\[/g)||[]).length,cc=(txt.match(/\]\]/g)||[]).length; if(o>cc)txt+=']]'; open=o>cc;
+    return txt.replace(/\[\[/g,'<span class="hl">').replace(/\]\]/g,'</span>').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>'); });
+  const tot=chunks.reduce((a,s)=>a+s.length,0); let acc=0; c.parts=chunks.map((s,k)=>{const p={f:acc/tot,h:html[k]};acc+=s.length;return p;});
+});
+const cue=id=>CUES[CID[id]];
+let T=0; // thời gian toàn cục hiện tại
+const K=(id,a=0,b=1)=>{const c=cue(id);return invLerp(c.start+a*c.dur,c.start+b*c.dur,T)};      // tiến độ trong 1 cue
+const KR=(i0,i1,a=0,b=1)=>{const s=cue(i0).start,e=cue(i1).end;return invLerp(s+a*(e-s),s+b*(e-s),T)}; // tiến độ qua nhiều cue
+const KS=(id,sec)=>cue(id).start+sec; // mốc tuyệt đối tính từ đầu cue
+
+/* ---- Three.js ---- */
+const st=document.getElementById('st'),canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d1420); scene.fog=new THREE.FogExp2(0x0d1420,0.02);
+const camera=new THREE.PerspectiveCamera(40,16/9,.1,120);
+function onResize(){const r=st.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
+addEventListener('resize',onResize); onResize();
+scene.add(new THREE.HemisphereLight(0xdbeafe,0x0a101a,.75));
+const keyL=new THREE.DirectionalLight(0xffffff,1.25); keyL.position.set(5,10,8); keyL.castShadow=true; keyL.shadow.mapSize.set(1024,1024);
+Object.assign(keyL.shadow.camera,{left:-12,right:12,top:8,bottom:-8,near:1,far:40}); scene.add(keyL);
+const rimL=new THREE.DirectionalLight(0x38bdf8,.9); rimL.position.set(-8,4,-6); scene.add(rimL);
+const fillL=new THREE.DirectionalLight(0xfb7185,.4); fillL.position.set(-4,-2,6); scene.add(fillL);
+const actL=new THREE.PointLight(0xf59e0b,1.2,18,1.5); actL.position.set(0,2,3); scene.add(actL);
+const floorG=new THREE.Group(); floorG.position.y=-2.2; scene.add(floorG);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x0b121c,roughness:.75,metalness:.25})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; floorG.add(fl);
+const g1=new THREE.GridHelper(50,100,0x24384e,0x182838); g1.material.transparent=true; g1.material.opacity=.5; floorG.add(g1);
+const g2=new THREE.GridHelper(50,25,0x39587a,0x2a435e); g2.position.y=.004; g2.material.transparent=true; g2.material.opacity=.45; floorG.add(g2);
+const world=new THREE.Group(); scene.add(world);
+
+/* ---- Bộ dựng hình ---- */
+const COL={e:0x38bdf8,h:0xfb7185,don:0xfbbf24,metal:0xcbd5e1,gold:0xf5b82e,semi:0x0e7490,semiD:0x0b3a5c,fermi:0xf5d547,lid:0xe2e8f0,good:0x4ade80,bad:0xf43f5e,viol:0xa78bfa};
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+const sphG=new THREE.SphereGeometry(1,20,14);
+function marble(color=COL.e,r=.11,glow=2.6){const g=new THREE.Group();
+  const m=new THREE.Mesh(sphG,new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.07,roughness:.6,metalness:0,transparent:true}));m.scale.setScalar(r);g.add(m);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.1}));s.scale.setScalar(r*glow);g.add(s);
+  g.userData={core:m,glow:s,r}; return g;}
+function setMarble(g,a){g.userData.core.material.opacity=a;g.userData.glow.material.opacity=.1*a;g.visible=a>.02;}
+function box(w,h,d,color,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial(Object.assign({color,roughness:.35,metalness:.45},o)));m.castShadow=true;m.receiveShadow=true;return m;}
+function cyl(rt,rb,h,color,o={},seg=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),new THREE.MeshStandardMaterial(Object.assign({color,roughness:.3,metalness:.55},o)));m.castShadow=true;return m;}
+function glass(w,h,d,color,op=.25){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshPhysicalMaterial({color,transparent:true,opacity:op,roughness:.1,metalness:.1,clearcoat:.8,depthWrite:false}));return m;}
+function lineObj(pts,color,op=1){const g=new THREE.BufferGeometry().setFromPoints(pts);return new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));}
+function label(text,color='#ffffff',size=.5,bg=null){const c=document.createElement('canvas');c.width=512;c.height=160;const x=c.getContext('2d');
+  if(bg){x.fillStyle=bg;x.beginPath();x.roundRect(8,24,496,112,28);x.fill();}
+  let fs=84;x.font='800 '+fs+'px "Be Vietnam Pro",system-ui,sans-serif';while(x.measureText(text).width>470&&fs>30){fs-=4;x.font='800 '+fs+'px "Be Vietnam Pro",system-ui,sans-serif';}x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=14;x.fillStyle=color;x.fillText(text,256,82);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(size*3.2,size,1);return s;}
+
+/* ---- Địa hình (năng lượng = độ cao). fn(x)->y ; solid=true có thành đặc phía dưới ---- */
+function Land(o){const n=o.n||90,x0=o.x0,x1=o.x1,zw=o.zw||2.2,yb=o.yb==null?-1.2:o.yb;
+  const pos=new Float32Array(n*4*3),idx=[];
+  for(let i=0;i<n-1;i++){const a=i*4,b=(i+1)*4; // tf,tb,bf,bb
+    idx.push(a,b,a+1, a+1,b,b+1,  a+2,b+2,a, a,b+2,b,  a+1,b+1,a+3, a+3,b+1,b+3);}
+  idx.push(0,1,2,2,1,3);{const e=(n-1)*4;idx.push(e,e+1,e+2,e+2,e+1,e+3);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
+  const mat=new THREE.MeshStandardMaterial({color:o.color||COL.semi,roughness:.45,metalness:.3,transparent:true,opacity:o.opacity==null?1:o.opacity,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=true;
+  const lp=new Float32Array(n*3),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
+  const edge=new THREE.Line(lg,new THREE.LineBasicMaterial({color:o.edge||0xffffff,transparent:true,opacity:.95}));
+  const grp=new THREE.Group();grp.add(mesh,edge);
+  const L={group:grp,mesh,edge,mat,n,x0,x1,zw,yb,fn:null,xs:[],
+    update(fn){this.fn=fn;for(let i=0;i<n;i++){const x=lerp(x0,x1,i/(n-1)),y=fn(x);this.xs[i]=x;
+      const yy=o.thick!=null?y-o.thick:this.yb;const p=i*12;pos.set([x,y,zw/2, x,y,-zw/2, x,yy,zw/2, x,yy,-zw/2],p);lp.set([x,y,zw/2+.001],i*3);}
+      g.attributes.position.needsUpdate=true;g.computeVertexNormals();lg.attributes.position.needsUpdate=true;},
+    y(x){return this.fn?this.fn(x):0;}};
+  return L;}
+function fermiPlane(w,d,y,color=COL.fermi,op=.28){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;g.add(m);
+  const e=lineObj([V3(-w/2,0,d/2),V3(w/2,0,d/2)],color,.95);g.add(e);g.position.y=y;g.userData={mat:m.material,line:e.material};return g;}
+function setFade(g,a){g.userData.mat.opacity=.28*a;g.userData.line.opacity=.95*a;g.visible=a>.02;}
+
+/* ---- Camera theo act ---- */
+const CAMP=V3(),CAMT=V3();
+function camKeys(keys,u){ // keys: [[u,[px,py,pz],[tx,ty,tz],fov],...]
+  let a=keys[0],b=keys[keys.length-1];
+  for(let i=0;i<keys.length-1;i++) if(u>=keys[i][0]&&u<=keys[i+1][0]){a=keys[i];b=keys[i+1];break;}
+  const k=a===b?0:easeInOut(invLerp(a[0],b[0],u));
+  CAMP.set(lerp(a[1][0],b[1][0],k),lerp(a[1][1],b[1][1],k),lerp(a[1][2],b[1][2],k));
+  CAMT.set(lerp(a[2][0],b[2][0],k),lerp(a[2][1],b[2][1],k),lerp(a[2][2],b[2][2],k));
+  return lerp(a[3]||40,b[3]||40,k);}
+
+/* ---- Ghim nhãn, số liệu nổi, phụ đề ---- */
+const pins=['A','B','C'].map(k=>({g:document.getElementById('pin'+k+'-g'),dot:document.getElementById('pin'+k+'-dot'),line:document.getElementById('pin'+k+'-line'),card:document.getElementById('pin'+k+'-card'),k:document.getElementById('pin'+k+'-k'),v:document.getElementById('pin'+k+'-v')}));
+const tmpV=V3();
+function pin(slot,wpos,title,sub,theme,alpha,dx=70,dy=-50){const p=pins[slot];
+  if(alpha<=.02)return;
+  p.k.textContent=title;p.v.textContent=sub||'';p.v.style.display=sub?'block':'none';p.card.className='pin-card'+(theme?' '+theme:'');
+  tmpV.copy(wpos).project(camera);
+  const sx=(tmpV.x*.5+.5)*1280,sy=(-tmpV.y*.5+.5)*720,ex=sx+dx,ey=sy+dy,mx=sx+dx*.45;
+  p.g.setAttribute('opacity',alpha.toFixed(3));p.dot.setAttribute('cx',sx.toFixed(1));p.dot.setAttribute('cy',sy.toFixed(1));
+  p.line.setAttribute('points',`${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+  p.card.style.left=(ex/1280*100).toFixed(2)+'%';p.card.style.top=(ey/720*100).toFixed(2)+'%';p.card.style.opacity=alpha.toFixed(3);}
+const statEl=document.getElementById('stat-pop'),sNum=document.getElementById('s-num'),sLbl=document.getElementById('s-lbl');
+let statReq=null; function stat(num,lbl,alpha){ statReq={num,lbl,alpha}; }
+const subEl=document.getElementById('sub'); let lastSub='';
+function showSub(t){let html='',idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
+  if(idx>=0){const c=CUES[idx],f=(t-c.start)/c.dur;let p=c.parts[0];for(const q of c.parts)if(f>=q.f-1e-6)p=q;html=p.h;}
+  if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);} }
+
+/* ---- Âm thanh (tùy chọn): audio/b9/<id>.mp3 + nhạc nền ---- */
+let pl=0,g=0,lt=0,dr=0,voKey=-1;
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio(encodeURI('./audio/nhạc nền.mp3'));bgm.loop=true;bgm.volume=.08;
+function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
+  if(bgm.paused)bgm.play().catch(()=>{}); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end-.02){idx=i;break;}
+  if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
+  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
+  else if(seek&&Math.abs(vo.currentTime-off)>.3){try{vo.currentTime=off}catch(_){}} }
+
+/* ---- Act ---- */
+const actsDone=[];
+function prepareActs(){ACTS.forEach(a=>{a.group=new THREE.Group();a.group.visible=false;world.add(a.group);a.S=a.build(a.group)||{};a.t0=cue(a.from).start-.35;a.t1=cue(a.to).end+.35;});
+  ACTS.forEach((a,i)=>{ if(i<ACTS.length-1) a.t1=ACTS[i+1].t0; });ACTS[0].t0=0; ACTS[ACTS.length-1].t1=TOT; }
+const fadeEl=document.getElementById('fade');
+function renderAt(t,seek){ t=cl(t,0,TOT); T=t; statReq=null;
+  let act=ACTS[0];for(const a of ACTS)if(t>=a.t0)act=a; const u=invLerp(act.t0,act.t1,t);
+  ACTS.forEach(a=>a.group.visible=a===act);
+  const fov=typeof act.cam==='function'?act.cam(u,t):camKeys(act.cam,u); CAMP.y+=Math.sin(t*.9)*.03; camera.position.copy(CAMP);camera.lookAt(CAMT);
+  if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
+  pins.forEach(p=>{p.g.setAttribute('opacity','0');p.card.style.opacity='0';});
+  act.update(act.S,u,t);
+  const fin=act===ACTS[0]?0:1-easeOut(invLerp(act.t0,act.t0+.7,t)), fout=act===ACTS[ACTS.length-1]?0:ease(invLerp(act.t1-.3,act.t1,t)); fadeEl.style.opacity=String(Math.max(fin,fout*.9));
+  if(statReq&&statReq.alpha>.02){sNum.textContent=statReq.num;sLbl.textContent=statReq.lbl||'';statEl.style.opacity=statReq.alpha.toFixed(3);} else statEl.style.opacity='0';
+  renderer.render(scene,camera); showSub(t); syncVoice(t,seek); updateProg(t); }
+
+/* ================= THÀNH PHẦN DÙNG CHUNG BUỔI 9.5 ================= */
+const SC=1.7, AMB=0xffb020, HOLE=0xfb7185;
+function tint(m,c){m.userData.core.material.color.setHex(c);m.userData.core.material.emissive.setHex(c);m.userData.glow.material.color.setHex(c);}
+function dieFx(m,q,a){ // q:0→1 nổ sáng rồi tắt
+  const r=m.userData.r; m.userData.core.material.opacity=a*(1-q); m.userData.glow.material.opacity=Math.min(1,.13+.8*Math.sin(Math.PI*q))*a*(1-q*.6); m.userData.glow.scale.setScalar(r*2.4*(1+4*q)); m.visible=a*(1-q*.4)>.02; }
+function plainGlow(m){m.userData.glow.scale.setScalar(m.userData.r*2.4);}
+function tower(h,color,w=.55){const m=box(w,h,w,color,{metalness:.7,roughness:.25});m.geometry.translate(0,h/2,0);return m;}
+function setAlpha(obj,a){obj.visible=a>.02;obj.traverse(o=>{const m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(mm=>{if(mm.userData.o0==null)mm.userData.o0=mm.opacity;mm.transparent=true;mm.opacity=mm.userData.o0*a;});});}
+function camT(keys){
+  const ks=keys.map(k=>({t:cue(k[0]).start+k[1]*cue(k[0]).dur,p:k[2],q:k[3],f:k[4]||40}));
+  let a=ks[0],b=ks[ks.length-1]; if(T<=a.t){b=a;} else if(T>=b.t){a=b;} else for(let i=0;i<ks.length-1;i++) if(T>=ks[i].t&&T<=ks[i+1].t){a=ks[i];b=ks[i+1];break;}
+  const k=a===b?0:easeInOut(invLerp(.7,1,invLerp(a.t,b.t,T))); CAMP.set(lerp(a.p[0],b.p[0],k),lerp(a.p[1],b.p[1],k),lerp(a.p[2],b.p[2],k)); CAMT.set(lerp(a.q[0],b.q[0],k),lerp(a.q[1],b.q[1],k),lerp(a.q[2],b.q[2],k)); return lerp(a.f,b.f,k);}
+function bar(h,color,w=.09){const m=new THREE.Mesh(new THREE.BoxGeometry(w,1,w),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));m.geometry.translate(0,.5,0);m.scale.y=h;return m;}
+function glow(color,s=1){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.8}));sp.scale.setScalar(s);return sp;}
+function mk(group,obj,x=0,y=0,z=0){obj.position.set(x,y,z);group.add(obj);return obj;}
+
+/* ---- BẬC THỀM / ĐẬP: cùng một tiếp giáp. Trái = vùng n (electron), phải = vùng p (lỗ trống).
+   Độ cao = năng lượng electron. Bậc thềm cao H. Hạt vượt bậc thành "kẻ lạ" (vàng) rồi tái hợp. ---- */
+function Step(g,o={}){
+  const zw=o.zw||2.6,XL=o.XL||-6.5,XR=o.XR||8,nB=o.nB||30,nSea=o.nSea||110,nH=o.nH||38,nS=o.nS||90;
+  const S={H:1.2,kT:.5,flow:0,Lp:2.2,wall:99,seaN:1,heat:1,vis:1,mode:0,hop:1,zw,XL,XR,hole:1};
+  S.land=Land({x0:XL,x1:XR,n:170,zw,yb:-1.5,color:0x0b5a80,opacity:.72,edge:0x7dd3fc});g.add(S.land.group);
+  S.fn=x=>S.H*ease(invLerp(-.55,.55,x));
+  S.bulk=[];for(let i=0;i<nB;i++){const m=marble(COL.e,.075,2.2);m.userData.x=XL+.3+rnd(i,1)*(-1.3-XL-.3);m.userData.z=(rnd(i,2)-.5)*(zw-.3);m.userData.ph=rnd(i,3)*6.28;g.add(m);S.bulk.push(m);}
+  S.sea=[];for(let i=0;i<nSea;i++){const m=marble(HOLE,.07,2);m.userData.x=1.2+rnd(i,11)*(XR-1.6);m.userData.z=(rnd(i,12)-.5)*(zw-.3);m.userData.ph=rnd(i,13)*6.28;g.add(m);S.sea.push(m);}
+  S.hs=[];for(let i=0;i<nH;i++){const m=marble(COL.e,.085,2.4);g.add(m);S.hs.push(m);}
+  S.st=[];for(let i=0;i<nS;i++){const m=marble(AMB,.085,2.4);g.add(m);S.st.push(m);}
+  S.wallM=box(.5,2.6,zw,0xaab4c4,{metalness:.8,roughness:.3});g.add(S.wallM);
+  S.frame=function(t){const H=S.H,kT=S.kT,fn=S.fn,v=S.vis;S.land.update(fn);
+    S.bulk.forEach(m=>{const u=m.userData,hh=S.heat;m.position.set(u.x+Math.sin(t*1.7*hh+u.ph)*.09*hh,.09+Math.abs(Math.sin(t*3+u.ph))*.12*hh,u.z);plainGlow(m);setMarble(m,v);tint(m,COL.e);});
+    const cnt=nSea*S.seaN;S.sea.forEach((m,i)=>{const u=m.userData,hh=S.heat;m.position.set(u.x+Math.sin(t*1.5*hh+u.ph)*.09*hh,H+.09+Math.abs(Math.sin(t*2.7*hh+u.ph))*.1*hh,u.z);plainGlow(m);setMarble(m,v*cl(cnt-i)*S.hole*(u.x<S.wall-.3?1:0));});
+    S.hs.forEach((m,i)=>{const P=2.6+rnd(i,5)*1.6,ph=rnd(i,6)*P,k=Math.floor((t+ph)/P),s=(t+ph)/P-k,K=kT*-Math.log(1-rnd(i,7+k*13)*.9999),cross=K>=H;
+      const x0=-3.4+rnd(i,8+k)*2.2,z=(rnd(i,9+k)-.5)*(S.zw-.5);let x,y,a=v*S.hop*ease(s/.06),col=COL.e,fx=0;
+      if(s<.3){const u=ease(s/.3);let tx=.6;if(!cross){tx=x0;for(let q=x0;q<=.7;q+=.04){tx=q;if(fn(q)>=K)break;}}x=lerp(x0,tx,u);y=fn(x)+.09+.1*Math.sin(Math.PI*u);}
+      else if(cross){const u=(s-.3)/.7;let xd=.6+S.Lp*(-Math.log(1-rnd(i,10+k)*.95));xd=Math.min(xd,S.wall-.25);x=lerp(.6,xd,easeOut(u));y=H+.09;col=AMB;fx=cl((u-.88)/.12);}
+      else{let tx=x0;for(let q=x0;q<=.7;q+=.04){tx=q;if(fn(q)>=K)break;}const u=ease((s-.3)/.4);x=lerp(tx,x0,u);y=fn(x)+.09;a*=1-ease((s-.8)/.2);}
+      m.position.set(x,y,z);tint(m,col);plainGlow(m);setMarble(m,a);if(fx>0)dieFx(m,fx,a);});
+    S.st.forEach((m,i)=>{const Q=2.2+rnd(i,21)*1.6,ph=rnd(i,22)*Q,k=Math.floor((t+ph)/Q),s=(t+ph)/Q-k,gate=cl((S.flow-rnd(i,24+k*5))*7);
+      const z=(rnd(i,25+k)-.5)*(S.zw-.5);let x,y,a=v*gate*ease(s/.08),fx=0;
+      if(S.mode===1){x=lerp(.9+rnd(i,26+k)*1.2,-2.2,ease(s));y=fn(x)+.09;a*=1-ease((s-.88)/.12);}
+      else{let xd=.45+S.Lp*(-Math.log(1-rnd(i,27+k)*.96));xd=Math.min(xd,S.wall-.25);x=lerp(.45,xd,easeOut(s));y=H+.09;fx=cl((s-.86)/.14);}
+      m.position.set(x,y,z);tint(m,AMB);plainGlow(m);setMarble(m,a);if(fx>0)dieFx(m,fx,a);});
+    S.wallM.visible=S.wall<20;S.wallM.position.set(S.wall+.25,H+1.3-1.5+1.5-1.3+.0,0);S.wallM.position.y=H+.5;
+  };
+  S.hide=function(){S.vis=0;};
+  return S;}
+
+/* ---- Pin: hình trụ + hai cực ---- */
+function Battery(){const G=new THREE.Group();const b=cyl(.42,.42,1.3,0x1f2937,{metalness:.5});G.add(b);
+  const top=cyl(.2,.2,.18,0xd1d5db);top.position.y=.74;G.add(top);const band=cyl(.435,.435,.5,0x16a34a,{metalness:.2});band.position.y=.18;G.add(band);
+  const plus=label('+','#fecaca',.5);plus.position.set(0,1.1,.5);G.add(plus);const minus=label('−','#bfdbfe',.5);minus.position.set(0,-.95,.5);G.add(minus);G.userData={plus,minus};return G;}
+function Knob(){const G=new THREE.Group();const b=cyl(.8,.8,.35,0x374151,{metalness:.6});b.rotation.x=Math.PI/2;G.add(b);
+  const ind=box(.12,.62,.1,0xfbbf24,{emissive:0xb45309});ind.position.set(0,.4,.22);G.add(ind);const R=new THREE.Group();R.add(G);R.userData={knob:G};
+  for(let i=0;i<=10;i++){const a=-2.3+i*.46;const tk=box(.05,.16,.05,0x94a3b8);tk.position.set(Math.sin(a)*1.05,Math.cos(a)*1.05,0);tk.rotation.z=-a;R.add(tk);}
+  R.setAng=a=>{G.rotation.z=-a;};return R;}
+function Gauge(){const G=new THREE.Group();const f=cyl(1,1,.18,0x0f172a,{metalness:.3});f.rotation.x=Math.PI/2;G.add(f);const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.07,10,40),new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:.9,roughness:.25}));rim.position.z=.05;G.add(rim);
+  for(let i=0;i<=10;i++){const a=-1.1+i*.22;const tk=box(.04,.14,.02,0xe2e8f0);tk.position.set(Math.sin(a)*.82,Math.cos(a)*.82,.1);tk.rotation.z=-a;G.add(tk);}
+  const nd=box(.06,.8,.03,0xf43f5e,{emissive:0x9f1239});nd.geometry.translate(0,.4,0);nd.position.z=.13;G.add(nd);G.userData={needle:nd};G.setVal=v=>{nd.rotation.z=-cl(v,-1,1)*1.1;};return G;}
+function Thermo(){const G=new THREE.Group();const tube=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,3.4,16),new THREE.MeshPhysicalMaterial({color:0xe2e8f0,transparent:true,opacity:.25,roughness:.1,clearcoat:1,depthWrite:false}));tube.position.y=1.9;G.add(tube);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.38,20,14),new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xb91c1c,emissiveIntensity:.6}));G.add(bulb);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1,12),new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xb91c1c,emissiveIntensity:.7}));G.add(col);
+  for(let i=0;i<9;i++){const tk=box(i%2?.2:.34,.03,.03,0xcbd5e1);tk.position.set(.33,.5+i*.38,0);G.add(tk);}
+  G.setLvl=l=>{const h=.3+cl(l)*2.9;col.scale.y=h;col.position.y=h/2;};return G;}
+function Tank(w,h,d,n,col=AMB){const G=new THREE.Group();const gl=glass(w,h,d,0x93c5fd,.14);gl.position.y=h/2;G.add(gl);
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0xbfdbfe,transparent:true,opacity:.6}));ed.position.y=h/2;G.add(ed);
+  G.marbles=[];for(let i=0;i<n;i++){const m=marble(col,.07,2.2);m.userData.f=[rnd(i,31),i/n,rnd(i,33)];G.add(m);G.marbles.push(m);}
+  G.setLevel=(l,t,vis=1)=>{G.marbles.forEach((m,i)=>{const f=m.userData.f,on=f[1]<l;m.position.set((f[0]-.5)*(w-.2)+Math.sin(t*2+i)*.04,.1+f[1]*(h-.2)+Math.abs(Math.sin(t*3+i))*.04,(f[2]-.5)*(d-.2));plainGlow(m);setMarble(m,on?vis:0);});};
+  return G;}
+function Resistor(len=2.2,col=0xd6b88a){const G=new THREE.Group();const b=cyl(.3,.3,len,col,{metalness:.1,roughness:.6});b.rotation.z=Math.PI/2;G.add(b);
+  [0xb45309,0x1d4ed8,0xdc2626].forEach((c,i)=>{const r=cyl(.312,.312,.12,c,{metalness:.1});r.rotation.z=Math.PI/2;r.position.x=-.5+i*.4;G.add(r);});
+  const l1=cyl(.04,.04,.8,0xcbd5e1,{metalness:.9});l1.rotation.z=Math.PI/2;l1.position.x=-len/2-.35;G.add(l1);const l2=l1.clone();l2.position.x=len/2+.35;G.add(l2);
+  const hot=glow(0xff5a1f,3.2);hot.material.opacity=0;G.add(hot);G.userData={hot};return G;}
+function Wire(pts,color=0xd97706,r=.04){const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(p[0],p[1],p[2]||0)),false,'centripetal'),Math.max(2,pts.length*2),r,6),new THREE.MeshStandardMaterial({color,metalness:.9,roughness:.25,emissive:0x7c2d12,emissiveIntensity:.3}));return m;}
+
+/* ---- Hành lang (vùng nghèo) giữa khối n và khối p: sinh cặp / tái hợp ---- */
+function Hall(g,o={}){const S={W:1.4,rate:1,mode:0,F:0,vis:1,pass:.35};const BW=3.4,BH=2.3,BD=2.4,WS=2.1;
+  S.nB=box(BW,BH,BD,0x0e4a6e,{metalness:.2,roughness:.5,transparent:true,opacity:.85});S.pB=box(BW,BH,BD,0x6b2144,{metalness:.2,roughness:.5,transparent:true,opacity:.85});g.add(S.nB,S.pB);
+  S.floor=new THREE.Mesh(new THREE.PlaneGeometry(1,BD),new THREE.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));S.floor.rotation.x=-Math.PI/2;S.floor.position.y=.02;g.add(S.floor);
+  S.ar=[];for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,10),new THREE.MeshBasicMaterial({color:0xfde68a,transparent:true,opacity:.8}));c.rotation.z=-Math.PI/2;c.position.set(0,.4+i*.45,BD/2+.05);g.add(c);S.ar.push(c);}
+  S.e=[];S.h=[];const N=o.N||24;for(let i=0;i<N;i++){const a=marble(COL.e,.085,2.4),b=marble(HOLE,.085,2.4);g.add(a,b);S.e.push(a);S.h.push(b);}
+  S.fl=[];for(let i=0;i<N;i++){const f=glow(AMB,.1);f.material.opacity=0;g.add(f);S.fl.push(f);}
+  S.frame=function(t){const W=S.W*WS;S.nB.position.set(-W/2-BW/2,BH/2,0);S.pB.position.set(W/2+BW/2,BH/2,0);S.floor.scale.x=W;
+    S.ar.forEach((c,i)=>{c.visible=S.F>.02;c.position.x=Math.sin(t*1.3+i)*.0;c.scale.set(.6+S.F,.6+S.F*1.2,.6+S.F);c.material.opacity=.15+.65*S.F;c.position.x=((t*.9+i*.31)%1-.5)*W*.85;});
+    for(let i=0;i<S.e.length;i++){const e=S.e[i],h=S.h[i],f=S.fl[i],P=2.3+rnd(i,41)*1.3,ph=rnd(i,42)*P,k=Math.floor((t+ph)/P),s=(t+ph)/P-k,gate=cl((S.rate-rnd(i,43+k*3))*7),
+      y=.35+rnd(i,44+k)*1.9,z=(rnd(i,45+k)-.5)*(BD-.5),a=S.vis*gate;f.material.opacity=0;
+      if(S.mode===0){const xb=(rnd(i,46+k)-.5)*(W-.3);
+        if(s<.18){const q=s/.18;e.position.set(xb,y,z);h.position.set(xb,y,z);f.position.set(xb,y,z);f.scale.setScalar(.3+q*.9);f.material.opacity=a*(1-q)*.9;setMarble(e,a*q);setMarble(h,a*q);}
+        else{const q=ease((s-.18)/.7);e.position.set(lerp(xb,-W/2-.4,q*q*(3-2*q)),y,z);h.position.set(lerp(xb,W/2+.4,q*q*(3-2*q)),y,z);const out=1-ease((s-.8)/.2);setMarble(e,a*out);setMarble(h,a*out);}
+        tint(e,COL.e);tint(h,HOLE);plainGlow(e);plainGlow(h);}
+      else{const xm=(rnd(i,47+k)-.5)*.5*W,rec=rnd(i,48+k)>S.pass;
+        if(s<.5){const q=ease(s/.5);e.position.set(lerp(-W/2-.4,xm,q),y,z);h.position.set(lerp(W/2+.4,xm,q),y,z);setMarble(e,a*ease(s/.08));setMarble(h,a*ease(s/.08));}
+        else if(rec){const q=cl((s-.5)/.2);e.position.set(xm,y,z);h.position.set(xm,y,z);f.position.set(xm,y,z);f.scale.setScalar(.2+q*1.6);f.material.opacity=a*(1-q);dieFx(e,q,a);dieFx(h,q,a);}
+        else{const q=ease((s-.5)/.4);e.position.set(lerp(xm,W/2+.5,q),y,z);h.position.set(lerp(xm,-W/2-.5,q),y,z);const out=1-ease((s-.85)/.15);setMarble(e,a*out);setMarble(h,a*out);}
+        tint(e,COL.e);tint(h,HOLE);if(s<.5||!rec){plainGlow(e);plainGlow(h);}}
+    }};
+  return S;}
+
+function Arrow(color=0x4ade80){const G=new THREE.Group();const sh=cyl(.045,.045,1,color,{metalness:.1});sh.rotation.z=Math.PI/2;sh.position.x=.5;G.add(sh);const hd=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,12),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.4}));hd.rotation.z=-Math.PI/2;G.add(hd);G.setLen=l=>{l=Math.max(.05,l);sh.scale.y=l;sh.position.x=l/2;hd.position.x=l+.14;};G.setLen(1);return G;}
+
+/* ---- Tiếp giáp p-n dạng khối: n trái (electron), p phải (lỗ trống). Vùng nghèo [-xn, xp]. ---- */
+function PN(g,o={}){
+  const S={gap:0,xn:1.3,xp:1.3,grow:1,dif:0,E:0,shape:1,nI:12,vis:1,rib:0,Vb:1.2,pN:1,pP:1,heat:1,blocks:1,fermi:0,fyL:-.3,fyR:-.3,ionVis:1,Emul:1,ribOff:3.3};
+  const BW=7,BH=2.3,BD=2.4,nC=o.nC||46,nD=o.nD||30,nA=9;
+  S.nB=box(BW,BH,BD,0x0e4a6e,{metalness:.2,roughness:.55,transparent:true,opacity:.62});S.pB=box(BW,BH,BD,0x6b2144,{metalness:.2,roughness:.55,transparent:true,opacity:.62});S.nB.position.y=S.pB.position.y=BH/2;g.add(S.nB,S.pB);
+  S.dn=glass(1,BH,BD,0xfbbf24,.3);S.dp=glass(1,BH,BD,0xa78bfa,.34);S.dn.position.y=S.dp.position.y=BH/2;g.add(S.dn,S.dp);
+  S.e=[];S.h=[];for(let i=0;i<nC;i++){const a=marble(COL.e,.075,2.2),b=marble(HOLE,.075,2.2);a.userData.f=[rnd(i,1),rnd(i,2),rnd(i,3),rnd(i,4)*6.28];b.userData.f=[rnd(i,5),rnd(i,6),rnd(i,7),rnd(i,8)*6.28];g.add(a,b);S.e.push(a);S.h.push(b);}
+  S.de=[];S.dh=[];for(let i=0;i<nD;i++){const a=marble(COL.e,.085,2.4),b=marble(HOLE,.085,2.4);g.add(a,b);S.de.push(a);S.dh.push(b);}
+  const ionG=new THREE.OctahedronGeometry(.14);S.dI=[];S.aI=[];
+  for(let i=0;i<24;i++){const m=new THREE.Mesh(ionG,new THREE.MeshStandardMaterial({color:COL.don,emissive:0xb45309,emissiveIntensity:.6,metalness:.4,roughness:.3,transparent:true}));g.add(m);S.dI.push(m);
+    const n=new THREE.Mesh(ionG,new THREE.MeshStandardMaterial({color:COL.viol,emissive:0x5b21b6,emissiveIntensity:.6,metalness:.4,roughness:.3,transparent:true}));g.add(n);S.aI.push(n);}
+  S.ar=[];for(let i=0;i<nA;i++){const a=Arrow(0xfde68a);g.add(a);S.ar.push(a);}
+  S.rg=new THREE.Group();g.add(S.rg);S.rg.position.y=S.ribOff;S.land=Land({x0:-7.5,x1:7.5,n:170,zw:1.2,yb:-1,thick:.2,color:0x0b5a80,opacity:.9,edge:0x7dd3fc});S.rg.add(S.land.group);
+  S.fL=fermiPlane(7.5,1.4,0,COL.fermi,.35);S.fL.position.x=-3.75;S.fR=fermiPlane(7.5,1.4,0,COL.fermi,.35);S.fR.position.x=3.75;S.rg.add(S.fL,S.fR);
+  S.phi=function(x){const xn=S.xn*S.grow,xp=S.xp*S.grow,W=Math.max(.001,xn+xp);let f;
+    if(S.shape===2){const x0=W/2,xc=x-(xp-xn)/2;f=Math.abs(xc)>=x0?(xc<0?0:1):.5+.75*(xc/x0)-.25*Math.pow(xc/x0,3);}
+    else{const Em=2/W;if(x<=-xn)f=0;else if(x<=0)f=Em*(x+xn)*(x+xn)/(2*xn);else if(x<=xp)f=Em*xn/2+Em*(x-x*x/(2*xp));else f=1;}
+    return f*S.Vb;};
+  S.frame=function(t){const gr=S.grow,xn=S.xn*gr,xp=S.xp*gr,v=S.vis*S.blocks;
+    S.nB.position.x=-BW/2-S.gap/2;S.pB.position.x=BW/2+S.gap/2;S.nB.visible=S.pB.visible=v>.02;
+    S.dn.visible=S.dp.visible=gr>.03&&v>.02;S.dn.scale.x=Math.max(.01,xn);S.dn.position.x=-xn/2;S.dp.scale.x=Math.max(.01,xp);S.dp.position.x=xp/2;
+    S.e.forEach((m,i)=>{const f=m.userData.f;const x=lerp(-BW+.35,-xn-.3,f[0])-S.gap/2+Math.sin(t*1.6*S.heat+f[3])*.08*S.heat;m.position.set(x,.2+f[1]*(BH-.4)+Math.abs(Math.sin(t*3+f[3]))*.08*S.heat,(f[2]-.5)*(BD-.4));plainGlow(m);setMarble(m,v);});
+    S.h.forEach((m,i)=>{const f=m.userData.f;const x=lerp(xp+.3,BW-.35,f[0])+S.gap/2+Math.sin(t*1.5*S.heat+f[3])*.08*S.heat;m.position.set(x,.2+f[1]*(BH-.4)+Math.abs(Math.sin(t*3+f[3]))*.08*S.heat,(f[2]-.5)*(BD-.4));plainGlow(m);setMarble(m,v);});
+    const dif=S.dif*v;
+    S.de.forEach((m,i)=>{const P=2.6+rnd(i,11)*1.5,ph=rnd(i,12)*P,k=Math.floor((t+ph)/P),s=(t+ph)/P-k,gate=cl((dif-rnd(i,13+k*5))*6),xd=xp+.3+rnd(i,14+k)*2.4,y=.3+rnd(i,15+k)*1.7,z=(rnd(i,16+k)-.5)*(BD-.5);
+      const x=lerp(-xn-S.gap/2,xd+S.gap/2,easeOut(s)),a=gate*ease(s/.08),fx=cl((s-.84)/.16);m.position.set(x,y,z);tint(m,COL.e);plainGlow(m);setMarble(m,a);if(fx>0)dieFx(m,fx,a);});
+    S.dh.forEach((m,i)=>{const P=2.6+rnd(i,21)*1.5,ph=rnd(i,22)*P,k=Math.floor((t+ph)/P),s=(t+ph)/P-k,gate=cl((dif-rnd(i,23+k*5))*6),xd=-xn-.3-rnd(i,24+k)*2.4,y=.3+rnd(i,25+k)*1.7,z=(rnd(i,26+k)-.5)*(BD-.5);
+      const x=lerp(xp+S.gap/2,xd-S.gap/2,easeOut(s)),a=gate*ease(s/.08),fx=cl((s-.84)/.16);m.position.set(x,y,z);tint(m,HOLE);plainGlow(m);setMarble(m,a);if(fx>0)dieFx(m,fx,a);});
+    const cols=S.nI/2;
+    for(let i=0;i<24;i++){const d=S.dI[i],a=S.aI[i],on=i<S.nI;let col=i%cols,row=Math.floor(i/cols),f=(col+.5)/cols;
+      const dx=-xn*Math.pow(f,S.pN),ax=xp*Math.pow(f,S.pP),y=.55+(row%2)*1.15+rnd(i,31)*.25,z=(rnd(i,32)-.5)*(BD-.7);
+      d.visible=a.visible=on&&gr>.03&&S.ionVis>.02&&v>.02;d.position.set(dx,y,z);a.position.set(ax,y,-z);d.material.opacity=a.material.opacity=ease(gr*2)*S.ionVis;d.scale.setScalar(.9+.1*Math.sin(t*2+i));a.scale.copy(d.scale);}
+    const W=Math.max(.01,xn+xp);S.ar.forEach((a,i)=>{const x=lerp(-xn,xp,(i+.5)/nA);let e;if(S.shape===2){const x0=W/2,xc=x-(xp-xn)/2;e=Math.max(0,1-Math.pow(xc/x0,2));}else e=x<0?(x+xn)/Math.max(.01,xn):(xp-x)/Math.max(.01,xp);
+      a.visible=S.E>.02&&gr>.03&&v>.02;a.position.set(x-.4,.45+(i%3)*.65,BD/2+.12);a.setLen(.1+S.E*S.Emul*.95*Math.max(0,e));});
+    S.rg.visible=S.rib>.02;if(S.rib>.02){S.land.update(x=>S.phi(x)*S.rib);S.fL.position.y=S.fyL;S.fR.position.y=S.fyR;S.fL.visible=S.fR.visible=S.fermi>.02;setFade(S.fL,S.fermi);setFade(S.fR,S.fermi);}
+  };
+  return S;}
+
+/* ---- Tụ điện: hai bản + khe điện môi ---- */
+function Cap(g){const S={};S.p1=box(.14,2.2,2.4,0xcbd5e1,{metalness:.9,roughness:.2});S.p2=box(.14,2.2,2.4,0xcbd5e1,{metalness:.9,roughness:.2});S.d=glass(1,2.1,2.3,0x93c5fd,.2);g.add(S.p1,S.p2,S.d);
+  S.ch=[];for(let i=0;i<10;i++){const a=marble(COL.don,.07,2),b=marble(COL.viol,.07,2);g.add(a,b);S.ch.push([a,b]);}
+  S.set=function(gap,t,q=1){S.p1.position.set(-gap/2,1.1,0);S.p2.position.set(gap/2,1.1,0);S.d.scale.x=Math.max(.01,gap);S.d.position.set(0,1.1,0);
+    S.ch.forEach(([a,b],i)=>{const y=.3+(i%5)*.4,z=(Math.floor(i/5)-.5)*1.2;a.position.set(-gap/2-.16,y,z);b.position.set(gap/2+.16,y,z);tint(a,COL.viol);tint(b,COL.don);plainGlow(a);plainGlow(b);setMarble(a,q);setMarble(b,q);});};
+  return S;}
+
+const LB=(g,txt,col,sz,x,y,z=0)=>{const l=label(txt,col,sz);l.position.set(x,y,z);g.add(l);return l;};
+const NA=(k,a,b,c,d)=>K(k,a,b)*(1-K(k,c,d));
+/* ===== b0: Mở đầu ===== */
+ACTS.push({id:'b0',from:'b0_1',to:'b0_5',
+cam(){return camT([['b0_1',0,[0,3,10.5],[0,1.2,0],40],['b0_1',1,[0,3,10.5],[0,1.2,0],40],['b0_2',0,[0,3.6,13],[0,1.5,0],40],['b0_2',1,[0,3.6,13],[0,1.5,0],40],['b0_3',0,[0,3.4,13],[0,1.2,0],40],['b0_3',1,[0,3.4,12.5],[0,1.2,0],40],['b0_4',0,[0,3.4,12],[0,1.2,0],40],['b0_4',1,[0,3.2,10.5],[0,1.2,0],40],['b0_5',0,[0,3.2,10.5],[0,1.2,0],40],['b0_5',1,[0,3.4,11.5],[0,1.2,0],40]]);},
+build(g){const S={};S.bar=new THREE.Group();g.add(S.bar);const bx=box(10,2.1,2.4,0x4b5d73,{metalness:.3,roughness:.5,transparent:true,opacity:.6});bx.position.y=1.05;S.bar.add(bx);LB(S.bar,'Khối silic = điện trở','#bfdbfe',.55,0,3);
+  S.f=[];S.b=[];for(let i=0;i<18;i++){const a=marble(COL.e,.08),b=marble(HOLE,.08);S.bar.add(a,b);S.f.push(a);S.b.push(b);}
+  S.pn=PN(g,{});S.pn.xn=S.pn.xp=1.4;S.props=new THREE.Group();g.add(S.props);
+  const led=new THREE.Mesh(new THREE.SphereGeometry(.55,20,14),new THREE.MeshStandardMaterial({color:0xfde047,emissive:0xf59e0b,emissiveIntensity:1.1,transparent:true,opacity:.92}));led.position.set(-5.2,4.2,0);S.props.add(led,mk(S.props,glow(0xfbbf24,3),-5.2,4.2,0));LB(S.props,'LED','#fde68a',.5,-5.2,5.1);S.led=led;
+  const sol=box(2.2,.1,1.6,0x1d4ed8,{metalness:.7,roughness:.25});sol.rotation.set(-.6,0,.15);sol.position.set(0,4.2,0);S.props.add(sol);for(let i=1;i<4;i++){const l=box(.03,.12,1.6,0x93c5fd);l.position.set(-1.1+i*.55,0,0);l.rotation.copy(sol.rotation);l.position.y=4.2;l.position.x+=0;S.props.add(l);}LB(S.props,'Pin mặt trời','#93c5fd',.5,0,5.3);
+  const tr=box(1.3,.9,.9,0x111827,{metalness:.4});tr.position.set(5.2,4.1,0);S.props.add(tr);[-.4,0,.4].forEach(x=>{const lg=cyl(.04,.04,.8,0xcbd5e1,{metalness:.9});lg.position.set(5.2+x,3.3,0);S.props.add(lg);});LB(S.props,'Transistor','#e2e8f0',.5,5.2,5);
+  S.dr=box(.1,2.2,2.3,0xfde68a,{metalness:.3,transparent:true,opacity:.5});S.dr.position.set(0,1.15,0);g.add(S.dr);S.ln=LB(g,'Phòng n · bi sắt','#7dd3fc',.5,-3.6,3.1);S.lp=LB(g,'Phòng p · bong bóng','#fda4af',.5,3.6,3.1);
+  return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;
+  const A1=T<c('b0_2').start-.2;S.bar.visible=A1;S.f.forEach((m,i)=>{const s=(t*.4+i/18)%1;m.position.set(lerp(-4.7,4.7,s),.3+rnd(i,2)*1.6,(rnd(i,3)-.5)*1.8);plainGlow(m);setMarble(m,A1?1:0);});S.b.forEach((m,i)=>{const s=(t*.4+i/18)%1;m.position.set(lerp(4.7,-4.7,s),.3+rnd(i,4)*1.6,(rnd(i,5)-.5)*1.8);plainGlow(m);setMarble(m,A1?1:0);});
+  pin(0,V3(0,2.2,1.3),'Dòng đi hai chiều như nhau','','',NA('b0_1',.5,.7,.93,1),240,-20);
+  const B=T>=c('b0_2').start-.2;pn.vis=B?1:0;pn.blocks=B?1:0;pn.grow=T<c('b0_5').start?(T<c('b0_4').start?0:lerp(.04,.1,K('b0_4',0,1))):lerp(.1,1,easeInOut(K('b0_5',.15,.65)));
+  pn.gap=T<c('b0_3').start?0:(T<c('b0_4').start?3.4:lerp(3.4,0,easeInOut(K('b0_4',.05,.4))));S.dr.visible=T>=c('b0_3').start&&T<c('b0_4').start+c('b0_4').dur*.1;S.dr.position.x=0;
+  pn.dif=T<c('b0_4').start?0:(T<c('b0_5').start?1:lerp(1,.15,easeInOut(K('b0_5',.5,.9))));pn.E=T<c('b0_5').start?0:easeInOut(K('b0_5',.35,.7));pn.xn=pn.xp=1.4;pn.nI=12;pn.heat=1;
+  S.props.visible=T>=c('b0_2').start&&T<c('b0_3').start;S.led.material.emissiveIntensity=.8+.4*Math.sin(t*3);
+  S.ln.visible=S.lp.visible=T>=c('b0_3').start&&T<c('b0_5').start-.5;
+  pn.frame(t);
+  pin(0,V3(0,2.3,1.2),'Tiếp giáp p-n','chỗ ghép hai khối khác loại','amber',NA('b0_2',.55,.7,.93,1),0,-70);
+  pin(0,V3(0,1.5,0),'Tự dừng lại!','không cần ai chặn','green',K('b0_5',.1,.25),100,-100);
+}});
+
+/* ===== b1: Hình thành vùng nghèo ===== */
+ACTS.push({id:'b1',from:'b1_1',to:'b1_5',
+cam(){return camT([['b1_1',0,[0,3.6,13],[0,1.3,0],40],['b1_1',1,[0,3.3,12],[0,1.2,0],40],['b1_2',0,[0,3.1,11],[0,1.2,0],40],['b1_2',1,[0,3,10],[0,1.2,0],40],['b1_3',0,[0,3.2,11],[0,1.2,0],40],['b1_3',1,[0,3.2,11.5],[0,1.2,0],40],['b1_4',0,[0,3.2,11.5],[0,1.2,0],40],['b1_4',1,[0,3.3,12],[0,1.2,0],40],['b1_5',0,[0,3.4,12],[0,1.2,0],40],['b1_5',1,[0,3.6,13],[0,1.3,0],42]]);},
+build(g){const S={};S.pn=PN(g,{});LB(g,'n','#7dd3fc',.7,-6,2.9);LB(g,'p','#fda4af',.7,6,2.9);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.xn=pn.xp=1.4;pn.nI=12;pn.heat=1;
+  pn.gap=T<c('b1_2').start?lerp(3,0,easeInOut(K('b1_1',.05,.4))):0;
+  pn.grow=T<c('b1_1').start+1?.02:(T<c('b1_2').start?.04:(T<c('b1_3').start?lerp(.04,.55,easeInOut(K('b1_2',.2,.9))):lerp(.55,1,easeInOut(K('b1_3',.1,.7)))));
+  pn.dif=T<c('b1_5').start?1:lerp(1,0,easeInOut(K('b1_5',.1,.7)));pn.E=T<c('b1_4').start?0:(T<c('b1_5').start?easeInOut(K('b1_4',.1,.8)):1);pn.shape=1;pn.ionVis=1;pn.frame(t);
+  pin(0,V3(-5,2.1,1.2),'Electron: đông bên n','','',NA('b1_1',.2,.35,.9,1),-10,-80);pin(1,V3(5,2.1,1.2),'Lỗ trống: đông bên p','','rose',NA('b1_1',.45,.6,.9,1),-10,-80);
+  pin(0,V3(-.6,1.1,1.2),'Ion donor + (cố định)','','amber',NA('b1_2',.45,.6,.9,1),-110,-70);pin(1,V3(.6,1.1,1.2),'Ion acceptor − (cố định)','','',NA('b1_2',.65,.8,.9,1),90,-70);
+  pin(0,V3(0,2.4,0),'Vùng nghèo','gần như hết hạt tải tự do','amber',NA('b1_3',.35,.55,.95,1),0,-60);
+  pin(0,V3(0,1.3,1.3),'Điện trường nội · n → p','','green',NA('b1_4',.5,.7,.95,1),0,-100);
+  pin(0,V3(-1.2,1.9,1.2),'Khuếch tán →','','',NA('b1_5',.1,.25,.55,.65),-80,-80);pin(1,V3(1.2,1.9,1.2),'← điện trường đẩy lại','','rose',NA('b1_5',.2,.35,.55,.65),80,-80);
+  if(T>=c('b1_5').start+c('b1_5').dur*.55)stat('Cân bằng · dòng tổng = 0','vùng nghèo mang điện cố định',K('b1_5',.55,.7));
+}});
+
+/* ===== b2: Hàng rào V_bi ===== */
+ACTS.push({id:'b2',from:'b2_1',to:'b2_6',
+cam(){return camT([['b2_1',0,[0,3.4,13],[0,1.3,0],40],['b2_1',1,[0,3.4,13],[0,1.3,0],40],['b2_2',0,[0,3.4,13],[0,1.3,0],40],['b2_2',1,[0,3.4,13],[0,1.3,0],40],['b2_3',0,[0,3.2,13],[0,1.5,0],40],['b2_3',1,[0,3.2,13],[0,1.5,0],40],['b2_4',0,[0,3.2,13],[0,1.5,0],40],['b2_4',1,[0,3.2,13],[0,1.5,0],40],
+ ['b2_5',0,[0,3.2,12],[0,1.6,0],40],['b2_5',1,[0,3.2,12],[0,1.6,0],40],['b2_6',0,[0,3.6,13.5],[0,2.4,0],40],['b2_6',1,[0,3.6,13.5],[0,2.4,0],40]]);},
+build(g){const S={};S.rb=new THREE.Group();g.add(S.rb);S.pn=PN(S.rb,{});S.pn.blocks=0;S.pn.rg.position.y=1.5;S.pn.xn=S.pn.xp=1.4;S.pn.nI=0;
+  S.st=new THREE.Group();S.st.scale.setScalar(1.5);g.add(S.st);S.s1=box(1.1,.49,1.1,0x38bdf8,{metalness:.2,roughness:.4});S.s1.position.set(5.6,.245,0);S.s2=box(1.1,.72,1.1,0xfb7185,{metalness:.2,roughness:.4});S.s2.position.set(5.6,.49+.36,0);S.st.add(S.s1,S.s2);LB(S.st,'φ_Fn','#e0f2fe',.4,5.6,.25,.7);LB(S.st,'φ_Fp','#ffe4e6',.4,5.6,.85,.7);LB(S.st,'V_bi','#fde68a',.55,5.6,1.7);
+  S.cmp=new THREE.Group();g.add(S.cmp);S.ta=Tank(1.5,1.5,1.5,20,COL.viol);mk(S.cmp,S.ta,-3.5,0,0);S.tb=Tank(1.5,1.5,1.5,20,COL.viol);mk(S.cmp,S.tb,3.5,0,0);S.t1=tower(1.21,0x38bdf8,.9);mk(S.cmp,S.t1,-1.2,0,0);S.t2=tower(1.08,0x38bdf8,.9);mk(S.cmp,S.t2,1.2,0,0);mk(S.cmp,box(10,.2,3,0x1f2a3a,{metalness:.5}),0,-.1,0);
+  LB(S.cmp,'N_a = 2×10¹⁷','#ddd6fe',.45,-3.5,2.3);LB(S.cmp,'N_a ÷ 20','#ddd6fe',.45,3.5,2.3);LB(S.cmp,'0,713 V','#fde68a',.5,-1.2,1.75);LB(S.cmp,'0,635 V','#fde68a',.5,1.2,1.6);
+  S.vm=new THREE.Group();g.add(S.vm);S.pb2=PN(S.vm,{});S.pb2.xn=S.pb2.xp=1.4;S.pb2.nI=12;S.ga=Gauge();mk(S.vm,S.ga,0,3.9,0);S.ga.scale.setScalar(1.2);LB(S.vm,'vôn kế = 0 V','#fde68a',.55,0,5.6);
+  [-1,1].forEach(s=>{const pr=cyl(.05,.05,2.2,0xe5e7eb,{metalness:.9});pr.position.set(s*6.5,3.2,0);pr.rotation.z=s*.35;S.vm.add(pr);});
+  return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;
+  const m1=T<c('b2_5').start-.2;S.rb.visible=m1;S.st.visible=T>=c('b2_3').start-.3&&m1;S.cmp.visible=T>=c('b2_5').start-.3&&T<c('b2_6').start-.2;S.vm.visible=T>=c('b2_6').start-.3;
+  if(m1){const bend=T<c('b2_1').start+c('b2_1').dur*.6?0:(T<c('b2_2').start?lerp(0,.25,K('b2_1',.6,1)):lerp(.25,1,easeInOut(K('b2_2',.1,.7))));
+    pn.rib=1;pn.Vb=1.2*bend;pn.grow=1;pn.shape=1;pn.vis=1;pn.fermi=K('b2_1',.15,.35);pn.fyL=-.3;pn.fyR=1.2*bend-1.5;pn.xn=pn.xp=1.4;pn.dif=0;pn.E=0;pn.frame(t);
+    S.pn.rg.position.y=1.5+Math.max(0,.0);
+    pin(0,V3(-4,-.3+1.5,0),'Mức Fermi bên n','sát đáy vùng dẫn','',NA('b2_1',.35,.5,.95,1),-60,-70);pin(1,V3(4,1.5-1.5,0),'Mức Fermi bên p','nằm thấp hơn nhiều','rose',NA('b2_1',.5,.65,.95,1),60,60);
+    pin(0,V3(0,1.5+.6,0),'Mặt nước phẳng · địa hình uốn cong','đúng bằng e·V_bi','amber',NA('b2_2',.45,.65,.95,1),0,-100);}
+  if(S.st.visible){const k=K('b2_3',.1,.5);S.s1.scale.y=cl(k*2,.01,1);S.s2.position.y=.49*cl(k*2,.01,1)+.36*cl(k*2-1,.01,1);S.s2.scale.y=cl(k*2-1,.01,1);S.s1.position.y=.245*cl(k*2,.01,1);S.s2.position.y=.49*cl(k*2,0,1)+.36*cl(k*2-1,.01,1);}
+  if(T>=c('b2_4').start&&m1)stat('V_bi = V_t · ln( N_a N_d / n_i² )','',K('b2_4',.45,.6)*(1-K('b2_4',.93,1)));
+  if(S.cmp.visible){S.ta.setLevel(1,t,1);S.tb.setLevel(.05,t,1);S.t1.scale.y=1;S.t2.scale.y=1;pin(0,V3(0,1.9,0),'Pha tạp đổi 20 lần','V_bi chỉ đổi ~0,08 V','green',K('b2_5',.5,.7),0,-80);}
+  if(S.vm.visible){S.pb2.vis=1;S.pb2.grow=1;S.pb2.E=1;S.pb2.dif=0;S.pb2.shape=1;S.pb2.frame(t);S.ga.setVal(0);pin(0,V3(0,1.2,1.3),'V_bi < E_g (Si: ~0,7 so với 1,12 eV)','','amber',K('b2_6',.15,.35),0,-60);pin(1,V3(6.5,3.8,0),'Thế tiếp xúc kim loại bù trừ hết','','rose',K('b2_6',.55,.75),-40,-60);}
+}});
+
+/* ===== b3: Poisson — điện trường và thế trong vùng nghèo ===== */
+ACTS.push({id:'b3',from:'b3_1',to:'b3_5',
+cam(){return camT([['b3_1',0,[0,3.6,12.5],[0,1.4,0],40],['b3_1',1,[0,3.4,11.5],[0,1.2,0],40],['b3_2',0,[0,3.2,11],[0,1.2,0],40],['b3_2',1,[0,3.2,10.5],[0,1.2,0],40],['b3_3',0,[0,3.2,11.5],[.3,1.2,0],40],['b3_3',1,[.3,3.2,11.5],[.3,1.2,0],40],['b3_4',0,[.3,3.2,11.5],[.3,1.2,0],40],['b3_4',1,[.3,3.2,11.5],[.3,1.2,0],40],
+ ['b3_5',0,[0,4,13.5],[0,2.4,0],40],['b3_5',1,[0,4,13.5],[0,2.4,0],40]]);},
+build(g){const S={};S.pn=PN(g,{});LB(g,'n','#7dd3fc',.7,-6,2.9);LB(g,'p','#fda4af',.7,6,2.9);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.heat=1;
+  const asym=T>=c('b3_3').start-.1;const k=asym?easeInOut(K('b3_3',0,.3)):0;pn.xn=lerp(1.4,2.7,k);pn.xp=lerp(1.4,.5,k);
+  pn.E=T<c('b3_2').start?0:(T<c('b3_3').start?easeInOut(K('b3_2',.15,.7)):1);pn.Emul=1;
+  pn.rib=T>=c('b3_5').start-.2?1:0;pn.Vb=1.2*easeInOut(K('b3_5',.05,.5));pn.fermi=0;pn.frame(t);
+  pin(0,V3(-.7,1.1,1.2),'Điện tích (ion cố định)','','amber',NA('b3_1',.3,.45,.9,1),-110,-70);pin(1,V3(0,1.2,1.4),'→ điện trường → thế','Poisson','green',NA('b3_1',.6,.75,.95,1),70,-90);
+  pin(0,V3(-2.2,.9,1.4),'Lớp ion dương: mật độ đều','','amber',NA('b3_2',.1,.25,.45,.55),-70,-90);pin(1,V3(.3,1.3,1.4),'Điện trường: dài nhất ở giữa','cực đại tại tiếp giáp','green',NA('b3_2',.55,.75,.95,1),90,-100);
+  pin(0,V3(-1.2,1.9,1.1),'12 ion dương · trải dài','pha tạp nhẹ','amber',NA('b3_3',.3,.5,.9,1),-120,-60);pin(1,V3(.3,1.9,1.1),'12 ion âm · dồn lại','pha tạp nặng','',NA('b3_3',.55,.7,.9,1),110,-60);
+  if(T>=c('b3_4').start)stat('x_p / x_n = N_d / N_a','vùng nghèo lấn sâu vào phía nhẹ',K('b3_4',.35,.5)*(1-K('b3_4',.93,1)));
+  pin(0,V3(0,3.3+.8,0),'Thế: đường cong bậc hai','tại mép = V_bi','amber',NA('b3_5',.45,.65,.95,1),0,-80);
+  if(T>=c('b3_5').start+c('b3_5').dur*.55)stat('V_bi = ½ · E_max · W','= diện tích tam giác điện trường',K('b3_5',.55,.7));
+}});
+
+/* ===== b4: Bề rộng vùng nghèo ===== */
+ACTS.push({id:'b4',from:'b4_1',to:'b4_5',
+cam(){return camT([['b4_1',0,[0,3.4,13],[0,1.3,0],40],['b4_1',1,[0,3.4,13],[0,1.3,0],40],['b4_2',0,[0,3.4,10],[0,1.3,0],40],['b4_2',1,[0,3.2,9],[0,1.2,0],40],['b4_3',0,[0,3.2,9],[0,1.2,0],40],['b4_3',1,[0,3.2,9],[0,1.2,0],40],['b4_4',0,[0,3.2,9.5],[0,1.2,0],40],['b4_4',1,[0,3.2,9.5],[0,1.2,0],40],['b4_5',0,[0,3.2,10.5],[0,1.2,0],40],['b4_5',1,[0,3.4,12],[0,1.2,0],40]]);},
+build(g){const S={};S.pn=PN(g,{nI:12});S.ms=new THREE.Group();g.add(S.ms);S.br=bar(1,0xfde68a,.06);S.br.rotation.z=-Math.PI/2;S.ms.add(S.br);S.ms.position.y=2.9;[0,1].forEach(i=>{const p=bar(.5,0xfde68a,.06);p.position.set(0,-.5,0);S.ms.add(p);S['p'+i]=p;});
+  S.hair=new THREE.Group();g.add(S.hair);const hr=cyl(.1,.1,6,0x3b2f2a,{metalness:.1,roughness:.9});hr.rotation.z=Math.PI/2;S.hair.add(hr);LB(S.hair,'sợi tóc ≈ 100 µm','#d6c3b0',.45,0,.6);S.hair.position.set(0,-.4,2.4);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.xn=3.6;pn.xp=.36;pn.E=1;pn.Emul=1;pn.heat=1;pn.frame(t);
+  const W=pn.xn+pn.xp;S.br.scale.y=W;S.br.position.x=-pn.xn;S.p0.position.x=-pn.xn;S.p1.position.x=pn.xp;S.ms.visible=T>=c('b4_2').start-.3;S.hair.visible=T>=c('b4_2').start+c('b4_2').dur*.6&&T<c('b4_3').start;
+  pin(0,V3(0,2.9,0),'W = √( 2ε·V_bi/e · (N_a+N_d)/(N_a·N_d) )','','amber',NA('b4_1',.35,.55,.95,1),0,-70);
+  if(T>=c('b4_2').start&&T<c('b4_3').start)stat('W ≈ 0,951 µm','Si · N_a = 10¹⁶ · N_d = 10¹⁵',K('b4_2',.45,.6));
+  pin(0,V3(-2,1.6,1.3),'x_n = 0,864 µm','phía n (nhẹ)','',NA('b4_3',.15,.35,.93,1),-80,-80);pin(1,V3(.2,1.6,1.3),'x_p = 0,0864 µm','phía p (nặng)','rose',NA('b4_3',.4,.6,.93,1),100,-80);
+  if(T>=c('b4_3').start+c('b4_3').dur*.6&&T<c('b4_4').start)stat('Tỉ lệ 10 : 1','phía nhẹ chiếm gần hết',K('b4_3',.6,.75));
+  pin(0,V3(0,1.3,1.4),'E_max tại tiếp giáp','','rose',NA('b4_4',.1,.3,.93,1),100,-90);
+  if(T>=c('b4_4').start+c('b4_4').dur*.35&&T<c('b4_5').start)stat('E_max ≈ 1,34×10⁴ V/cm','= 2V_bi / W',K('b4_4',.35,.5));
+  pin(0,V3(0,.9,0),'Không có hạt tải di động','→ không có dòng trôi','green',K('b4_5',.2,.4),0,70);
+}});
+
+/* ===== b5: Phân cực ngược ===== */
+ACTS.push({id:'b5',from:'b5_1',to:'b5_5',
+cam(){return camT([['b5_1',0,[0,4.2,14.5],[0,2.4,0],40],['b5_1',1,[0,4.2,14.5],[0,2.4,0],40],['b5_2',0,[0,3.8,14],[0,2.2,0],40],['b5_2',1,[0,3.6,14.5],[0,2.1,0],40],['b5_3',0,[0,3.6,14.5],[0,2.1,0],40],['b5_3',1,[0,3.6,14.5],[0,2.1,0],40],['b5_4',0,[0,3.6,14.5],[0,2.1,0],40],['b5_4',1,[0,3.6,14.5],[0,2.1,0],40],['b5_5',0,[0,3.6,14.5],[0,2.1,0],40],['b5_5',1,[0,3.6,14.5],[0,2.1,0],40]]);},
+build(g){const S={};S.pn=PN(g,{});S.pn.rg.position.y=3.0;S.bat=Battery();S.bat.scale.setScalar(.8);mk(g,S.bat,0,.2,3.2);
+  S.w1=Wire([[-.1,.95,3.2],[-3.5,.95,3.2],[-3.5,.95,1.25]]);S.w2=Wire([[.1,-.35,3.2],[3.5,-.35,3.2],[3.5,.6,1.25]]);g.add(S.w1,S.w2);
+  LB(g,'n  (+)','#7dd3fc',.5,-6,2.9);LB(g,'p  (−)','#fda4af',.5,6,2.9);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;
+  const VR=T<c('b5_2').start?lerp(0,1,easeInOut(K('b5_1',.2,.9))):(T<c('b5_3').start?lerp(1,3,easeInOut(K('b5_2',.1,.8))):(T<c('b5_4').start?lerp(3,4,K('b5_3',.2,.8)):lerp(4,5,easeInOut(K('b5_4',.1,.5)))));
+  const f=Math.sqrt((.635+VR)/.635),fe=T<c('b5_2').start?1:f;
+  pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.heat=1;pn.xn=.9*fe;pn.xp=.9*fe;pn.E=1;pn.Emul=.5+.5*fe/2;
+  pn.rib=1;pn.Vb=.6+.65*VR;pn.fermi=K('b5_1',.2,.4);pn.fyL=-.3;pn.fyR=pn.Vb-1.5;pn.frame(t);
+  S.bat.userData.plus.position.y=1.1;
+  pin(0,V3(0,1.2,0),'V_R = '+VR.toFixed(1).replace('.',',')+' V','','rose',NA('b5_1',.05,.15,.97,1)+K('b5_2',0,.1)*NA('b5_5',0,.1,.97,1)*1,0,0);
+  pin(1,V3(0,3.0+pn.fyL+.2,0),'Hai mức Fermi tách nhau e·V_R','','amber',NA('b5_1',.5,.7,.95,1),0,-100);
+  pin(2,V3(-pn.xn,1.1,1.3),'Lộ thêm ion → vùng nghèo rộng ra','','rose',NA('b5_2',.4,.6,.95,1),-100,-80);
+  pin(1,V3(pn.xp,1.5,1.3),'W ∝ √(V_bi + V_R)','E_max cũng tăng','green',NA('b5_3',.4,.6,.95,1),90,-80);
+  if(T>=c('b5_4').start+c('b5_4').dur*.2&&T<c('b5_5').start)stat('0,95 → 2,83 µm','gấp ~3 lần ở V_R = 5 V',K('b5_4',.2,.35));
+  if(T>=c('b5_5').start+c('b5_5').dur*.55)stat('N_d ≈ 8,4×10¹⁵ cm⁻³','E_max = 2,5×10⁵ V/cm ở 25 V',K('b5_5',.55,.7));
+}});
+
+/* ===== b6: Điện dung ===== */
+ACTS.push({id:'b6',from:'b6_1',to:'b6_4',
+cam(){return camT([['b6_1',0,[0,3.2,11.5],[0,1.2,0],40],['b6_1',1,[0,3.2,11.5],[0,1.2,0],40],['b6_2',0,[0,3,9],[0,1.3,0],40],['b6_2',1,[0,3,9],[0,1.3,0],40],['b6_3',0,[0,3,9],[0,1.3,0],40],['b6_3',1,[0,3,9],[0,1.3,0],40],['b6_4',0,[0,3.2,11],[0,1.8,0],40],['b6_4',1,[0,3.2,11],[0,1.8,0],40]]);},
+build(g){const S={};S.pn=PN(g,{});S.cp=new THREE.Group();S.cp.scale.setScalar(1.45);g.add(S.cp);S.C=Cap(S.cp);S.C.p1.scale.set(1.2,1.2,1.2);S.kn=Knob();mk(S.cp,S.kn,-5,3.2,0);S.kn.scale.setScalar(.9);mk(S.cp,box(9,.2,3,0x1f2a3a,{metalness:.5}),0,-.1,0);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;const cp=T>=c('b6_2').start-.3;pn.blocks=cp?0:1;pn.vis=cp?0:1;pn.grow=1;pn.xn=pn.xp=1.4;pn.E=.7;pn.dif=0;pn.nI=12;pn.frame(t);S.cp.visible=cp;
+  const VR=T<c('b6_3').start?lerp(0,5,easeInOut(K('b6_2',.25,.9))):(T<c('b6_4').start?5:.5+4.5*(.5+.5*Math.sin(t*1.1)));const f=Math.sqrt((.635+VR)/.635);
+  if(cp){S.C.set(.55*f,t,1);S.kn.setAng(lerp(-2,2,VR/5));}
+  pin(0,V3(-.7,1.2,1.2),'Bản tụ: lớp ion +','','amber',NA('b6_1',.3,.45,.93,1),-100,-80);pin(1,V3(.7,1.2,1.2),'Bản tụ: lớp ion −','','',NA('b6_1',.5,.65,.93,1),100,-80);pin(2,V3(0,2.4,0),'Khe cách điện dày W','','green',NA('b6_1',.7,.85,.97,1),0,-60);
+  pin(0,V3(0,2.6,0),'V_R = '+VR.toFixed(1).replace('.',',')+' V','khe dày thêm → C giảm','rose',cp?(T<c('b6_3').start?K('b6_2',.2,.3):0):0,0,-60);
+  if(T>=c('b6_2').start+c('b6_2').dur*.5&&T<c('b6_3').start)stat('C′ = ε / W','∝ (V_bi + V_R)^(−1/2)',K('b6_2',.5,.65));
+  if(T>=c('b6_3').start&&T<c('b6_4').start)stat(T<c('b6_3').start+c('b6_3').dur*.5?'3,66 nF/cm²':'C = 0,366 pF','V_R = 5 V · A = 10⁻⁴ cm²',K('b6_3',.15,.3)*(1-K('b6_3',.93,1)));
+  pin(0,V3(0,2.5,0),'Tụ chỉnh bằng điện áp','','amber',NA('b6_4',.3,.5,.95,1),0,-70);
+}});
+
+/* ===== b7: Đo C-V bằng "thước" ===== */
+ACTS.push({id:'b7',from:'b7_1',to:'b7_5',
+cam(){return camT([['b7_1',0,[0,3.2,11.5],[0,1.2,0],40],['b7_1',1,[0,3.2,11.5],[0,1.2,0],40],['b7_2',0,[0,3.2,11.5],[0,1.2,0],40],['b7_2',1,[0,3.2,11.5],[0,1.2,0],40],['b7_3',0,[1,4.2,12],[1,.6,0],40],['b7_3',1,[1,4.2,12],[1,.6,0],40],['b7_4',0,[1,4.2,12],[1,.6,0],40],['b7_4',1,[1,4.2,12],[1,.6,0],40],['b7_5',0,[1,4.2,12],[1,.6,0],40],['b7_5',1,[1,4.2,12],[1,.6,0],40]]);},
+build(g){const S={};S.pn=PN(g,{});S.rl=new THREE.Group();g.add(S.rl);mk(S.rl,box(14,.2,5.2,0x1f2a3a,{metalness:.5}),1,-.1,0);
+  S.lanes=[[.9,1.4,0x38bdf8,'N_d lớn · thước trượt ít'],[1.8,-1.2,0xfbbf24,'N_d nhỏ · thước trượt nhiều']].map(([s,z,col,name])=>{const L=new THREE.Group();S.rl.add(L);const rail=box(11,.08,.14,0x94a3b8,{metalness:.6});rail.position.set(2.5,.05,z);L.add(rail);for(let i=0;i<=5;i++){const tk=box(.05,.28,.05,0xe2e8f0);tk.position.set(i*s,.2,z);L.add(tk);if(z>0)LB(L,i+' V',  '#e2e8f0',.32,i*s,.7,z);}
+    const ic=box(.12,.55,.12,0xf43f5e,{emissive:0x9f1239});ic.position.set(-.725*s,.3,z);L.add(ic);const cart=box(.45,.4,.45,col,{metalness:.5});cart.position.set(0,.25,z);L.add(cart);LB(L,name,'#e2e8f0',.4,3.2,1.2,z);L.cart=cart;L.s=s;L.ic=ic;L.z=z;return L;});
+  LB(S.rl,'−V_bi','#fda4af',.4,-.725*.9,1.1,1.4);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;const rl=T>=c('b7_3').start-.3;S.rl.visible=rl;pn.blocks=rl?0:1;pn.vis=rl?0:1;pn.grow=1;pn.xn=3.4;pn.xp=.25;pn.E=1;pn.nI=12;pn.dif=0;pn.frame(t);
+  const VR=rl?(((T-c('b7_3').start)*.55)%5):0;S.lanes.forEach(L=>{L.cart.position.x=(VR)*L.s;});
+  pin(0,V3(-1,1.6,1.3),'Vùng nghèo nằm gần hết ở phía n','p⁺ pha tạp rất nặng','amber',NA('b7_1',.45,.7,.97,1),-100,-80);
+  if(T>=c('b7_2').start&&T<c('b7_3').start-.2)stat('(1/C′)² = 2(V_bi + V_R) / (e·ε·N_d)','hàm bậc nhất của V_R',K('b7_2',.4,.55));
+  pin(0,V3(4,.6,1.4),'Mỗi vôn: thước trượt thêm một đoạn đều','','green',NA('b7_3',.3,.5,.95,1),30,-90);
+  pin(0,V3(-.65,.8,1.4),'Điểm khởi đầu = −V_bi','','rose',NA('b7_4',.2,.4,.95,1),-60,-90);pin(1,V3(5,.7,-1.2),'Độ dốc → N_d','','amber',NA('b7_4',.55,.75,.95,1),20,-100);
+  if(T>=c('b7_5').start+c('b7_5').dur*.1)stat(T<c('b7_5').start+c('b7_5').dur*.5?'V_bi = 0,725 V · N_d ≈ 1,96×10¹⁵':'N_a ≈ 1,64×10¹⁷ cm⁻³',T<c('b7_5').start+c('b7_5').dur*.5?'đọc từ điểm cắt và độ dốc':'tính ngược từ V_bi',K('b7_5',.1,.22)*(1-K('b7_5',.93,1)));
+}});
+
+/* ===== b8: Đánh thủng ===== */
+ACTS.push({id:'b8',from:'b8_1',to:'b8_6',
+cam(){return camT([['b8_1',0,[0,3.4,12],[0,1.3,0],40],['b8_1',1,[0,3.4,12],[0,1.3,0],40],['b8_2',0,[0,3.2,10.5],[0,1.2,0],40],['b8_2',1,[0,3.2,10.5],[0,1.2,0],40],['b8_3',0,[0,3.6,13],[0,1.3,0],40],['b8_3',1,[0,3.6,13],[0,1.3,0],40],['b8_4',0,[0,3.6,13],[0,1.3,0],40],['b8_4',1,[0,3.6,13],[0,1.3,0],40],['b8_5',0,[0,3.4,11.5],[0,1.7,0],40],['b8_5',1,[0,3.4,11.5],[0,1.7,0],40],['b8_6',0,[0,3.4,11.5],[0,1.7,0],40],['b8_6',1,[0,3.4,11.5],[0,1.7,0],40]]);},
+build(g){const S={};S.pn=PN(g,{});S.tn=new THREE.Group();g.add(S.tn);S.wall=Land({x0:-6,x1:6,n:150,zw:2.2,yb:-1,color:0x0b5a80,opacity:.8,edge:0x7dd3fc});S.tn.add(S.wall.group);S.tm=[];for(let i=0;i<10;i++){const m=marble(COL.e,.1,2.4);S.tn.add(m);S.tm.push(m);}LB(S.tn,'Pha tạp nặng → bức tường mỏng','#fde68a',.55,0,3.7);
+  S.av=new THREE.Group();g.add(S.av);S.at=[];for(let ix=0;ix<18;ix++)for(let iy=0;iy<4;iy++)for(let iz=0;iz<3;iz++){const a=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0x64748b,roughness:.6,transparent:true,opacity:.7}));a.position.set(-5.2+ix*.62,.4+iy*.55,-.8+iz*.8);S.av.add(a);}
+  S.ae=[];S.ah=[];for(let i=0;i<31;i++){const a=marble(COL.e,.1,2.4),b=marble(HOLE,.1,2.4);S.av.add(a,b);S.ae.push(a);S.ah.push(b);}S.fa=[];for(let i=0;i<31;i++){const f=glow(AMB,.1);f.material.opacity=0;S.av.add(f);S.fa.push(f);}
+  S.arr=[0,1,2,3,4,5].map(i=>{const a=Arrow(0xfde68a);a.position.set(-5+i*1.8,-.3,1.5);S.av.add(a);a.setLen(.8);return a;});
+  S.tw=new THREE.Group();g.add(S.tw);S.t1=tower(3,0xf43f5e,.9);mk(S.tw,S.t1,-2,0,0);S.t2=tower(.7,0x38bdf8,.9);mk(S.tw,S.t2,2,0,0);S.k1=Tank(1.4,1.4,1.4,20,COL.viol);mk(S.tw,S.k1,-4.4,0,0);S.k2=Tank(1.4,1.4,1.4,20,COL.viol);mk(S.tw,S.k2,4.4,0,0);mk(S.tw,box(12,.2,3,0x1f2a3a,{metalness:.5}),0,-.1,0);
+  LB(S.tw,'N_B thấp','#ddd6fe',.45,-4.4,2);LB(S.tw,'V_B cao','#fecaca',.5,-2,3.4);LB(S.tw,'N_B cao','#ddd6fe',.45,4.4,2);LB(S.tw,'V_B thấp','#bae6fd',.5,2,1.1);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;
+  const m1=T<c('b8_2').start-.2,m2=T>=c('b8_2').start-.2&&T<c('b8_3').start-.2,m3=T>=c('b8_3').start-.2&&T<c('b8_5').start-.2,m4=T>=c('b8_5').start-.2;
+  pn.blocks=pn.vis=m1?1:0;S.tn.visible=m2;S.av.visible=m3;S.tw.visible=m4;
+  pn.grow=1;pn.xn=1.8;pn.xp=1.8;pn.E=1;pn.Emul=.5+1.5*easeInOut(K('b8_1',.1,.9));pn.dif=0;pn.nI=12;pn.dif=T<c('b8_1').start?0:easeInOut(K('b8_1',.45,1))*.9;pn.frame(t);
+  pin(0,V3(0,1.2,1.4),'Điện trường tăng mãi','','rose',NA('b8_1',.3,.5,.95,1),100,-80);if(m1&&K('b8_1',.75,.95)>0)stat('Dòng ngược bùng lên','= đánh thủng',K('b8_1',.75,.9));
+  if(m2){const w=T<c('b8_2').start+c('b8_2').dur*.45?1.8:.4;const wd=lerp(1.8,.4,easeInOut(K('b8_2',.4,.55)));S.wall.update(x=>2.6*Math.exp(-Math.pow(x/(wd*.55),4)));
+    S.tm.forEach((m,i)=>{const P=3.4+rnd(i,2)*1.2,s=((t+rnd(i,3)*P)/P)%1,tun=rnd(i,4+Math.floor((t+rnd(i,3)*P)/P))<cl(1.5-wd*.9);let x,y,gh=1;
+      if(s<.4){x=lerp(-5.5,-wd*.6-.3,easeOut(s/.4));y=.15+Math.abs(Math.sin(s*20))*.08;}else if(tun){const q=(s-.4)/.2;x=lerp(-wd*.6-.3,wd*.6+.3,easeInOut(cl(q)));y=.15+.8*Math.sin(Math.PI*cl(q))*0;gh=q>0&&q<1?.35:1;if(s>.6){x=lerp(wd*.6+.3,5.5,easeOut((s-.6)/.4));}}
+      else{const q=(s-.4)/.6;x=lerp(-wd*.6-.3,-5.5,easeOut(q))*1;y=.15;if(q<.3)y=.15+1.2*Math.sin(Math.PI*q/.3)*.6;}
+      m.position.set(x,y,(rnd(i,5)-.5)*1.6);plainGlow(m);setMarble(m,gh*(s<.04?s/.04:1));});}
+  if(m3){const tau=(t*1.1)%6.2;S.ae.forEach(m=>m.visible=false);let idx=0;for(let g=0;g<5;g++){const xg=-4.6+g*2.1;for(let j=0;j<Math.pow(2,g);j++){const e=S.ae[idx],h=S.ah[idx],f=S.fa[idx];const y=.5+rnd(idx,7)*1.7,z=(rnd(idx,8)-.5)*1.5,age=tau-g*.95,on=age>0;
+      const xe=Math.min(5.4,xg+.5*1.0*age*age*.9),xh=Math.max(-5.4,xg-.5*age*age*.9);e.position.set(on?xe:xg,y,z);h.position.set(on?xh:xg,y,z);tint(e,COL.e);tint(h,HOLE);plainGlow(e);plainGlow(h);setMarble(e,on?1:0);setMarble(h,on&&g>0?1:0);
+      f.position.set(xg,y,z);const q=cl(age/.5);f.scale.setScalar(.2+q*1.4);f.material.opacity=on&&g>0?(1-q)*.9:0;idx++;}}
+    S.arr.forEach(a=>a.setLen(.8+.4*Math.sin(t*3)));}
+  pin(0,V3(0,3.2,0),'Zener: electron xuyên hầm','','amber',NA('b8_2',.3,.5,.95,1),0,-40);
+  pin(0,V3(-3,2.2,1.4),'Tăng tốc → đập nguyên tử → thêm cặp','','amber',NA('b8_3',.3,.5,.95,1),-60,-80);
+  if(T>=c('b8_4').start&&T<c('b8_5').start)stat('∫ α dx = 1','mỗi hạt tạo đúng một cặp mới',K('b8_4',.35,.5));
+  if(m4){S.k1.setLevel(.05,t,1);S.k2.setLevel(1,t,1);S.t1.scale.y=T<c('b8_6').start?cl(K('b8_5',.1,.5)*1.2,.01,1):1;S.t2.scale.y=T<c('b8_6').start?cl(K('b8_5',.1,.5)*1.2,.01,1):1;
+    if(T>=c('b8_5').start+c('b8_5').dur*.55&&T<c('b8_6').start)stat('V_B = ε·E_crit² / (2e·N_B)','phía nhẹ càng thấp, V_B càng cao',K('b8_5',.55,.7));
+    if(T>=c('b8_6').start)stat('≈ 100 V  ↔  110 V','N_B ≈ 4×10¹⁵ · E_crit ≈ 3,7×10⁵ V/cm',K('b8_6',.25,.4));}
+}});
+
+/* ===== b9: Pha tạp không đều + varactor ===== */
+ACTS.push({id:'b9',from:'b9_1',to:'b9_7',
+cam(){return camT([['b9_1',0,[0,3.2,11.5],[0,1.2,0],40],['b9_1',1,[0,3.2,11.5],[0,1.2,0],40],['b9_2',0,[0,3.2,11],[0,1.2,0],40],['b9_2',1,[0,3.2,11],[0,1.2,0],40],['b9_3',0,[0,4,13.5],[0,2.3,0],40],['b9_3',1,[0,4,13.5],[0,2.3,0],40],['b9_4',0,[1,3.4,12],[1,1.4,0],40],['b9_4',1,[1,3.4,12],[1,1.4,0],40],
+ ['b9_5',0,[0,3.2,11],[0,1.7,0],40],['b9_5',1,[0,3.2,11],[0,1.7,0],40],['b9_6',0,[0,3.4,12],[0,2,0],40],['b9_6',1,[0,3.4,12],[0,2,0],40],['b9_7',0,[0,4,13.5],[0,2.3,0],40],['b9_7',1,[0,4,13.5],[0,2.3,0],40]]);},
+build(g){const S={};S.pn=PN(g,{});S.pf=new THREE.Group();g.add(S.pf);S.rows=[[2.4,1,'m = 0 · đột biến (đều)'],[1.3,.5,'m = 1 · tuyến tính'],[.2,2,'m < 0 · siêu đột biến']].map(([y,p,name],r)=>{const ions=[];for(let i=0;i<22;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:COL.don,emissive:0xb45309,emissiveIntensity:.6,metalness:.4,roughness:.3}));const f=(i+.5)/22;m.position.set(-3+6*Math.pow(f,p),y,0);S.pf.add(m);ions.push(m);}
+    mk(S.pf,box(.06,.8,.06,0xe2e8f0),-3.2,y,0);LB(S.pf,name,'#fde68a',.42,2,y+.55);return ions;});LB(S.pf,'tiếp giáp','#e2e8f0',.35,-3.2,2.9);
+  S.vc=new THREE.Group();S.vc.scale.setScalar(1.45);g.add(S.vc);S.C=Cap(S.vc);mk(S.vc,box(11,.2,3,0x1f2a3a,{metalness:.5}),0,-.1,0);S.kn=Knob();mk(S.vc,S.kn,-5,3,0);S.kn.scale.setScalar(.9);
+  S.lc=new THREE.Group();g.add(S.lc);const pts=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2*5;pts.push(V3(i/80*3.2-4.6,1.4+Math.cos(a)*.55,Math.sin(a)*.55));}const coil=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,.05,6),new THREE.MeshStandardMaterial({color:0xd97706,metalness:.9,roughness:.25}));S.lc.add(coil);LB(S.lc,'cuộn L','#fde68a',.45,-3,2.5);
+  S.C2=Cap(S.lc);S.C2.set(1.2,0,1);S.C2.p1.visible=S.C2.p2.visible=false;
+  S.ga=Gauge();mk(S.lc,S.ga,4.2,3,0);S.ga.scale.setScalar(1.2);LB(S.lc,'kim dò đài','#fde68a',.45,4.2,4.5);S.lm=[];for(let i=0;i<6;i++){const m=marble(COL.e,.1,2.4);S.lc.add(m);S.lm.push(m);}
+  S.k2=Knob();mk(S.lc,S.k2,4.2,.4,0);S.k2.scale.setScalar(.7);return S;},
+update(S,u,t){const c=id=>cue(id),pn=S.pn;
+  const mp=T<c('b9_4').start-.2||T>=c('b9_7').start-.2,mr=T>=c('b9_4').start-.2&&T<c('b9_5').start-.2,mv=T>=c('b9_5').start-.2&&T<c('b9_6').start-.2,ml=T>=c('b9_6').start-.2&&T<c('b9_7').start-.2;
+  pn.blocks=pn.vis=mp?1:0;S.pf.visible=mr;S.vc.visible=mv;S.lc.visible=ml;
+  const fin=T>=c('b9_7').start-.2;pn.grow=1;pn.pN=pn.pP=fin?1:.5;pn.xn=pn.xp=fin?1.4:1.8;pn.nI=fin?12:20;pn.shape=fin?1:(T<c('b9_2').start?1:2);pn.dif=fin?lerp(0,.9,easeInOut(K('b9_7',.6,1))):0;
+  pn.E=fin?1:(T<c('b9_2').start?0:easeInOut(K('b9_2',.1,.7)));pn.Emul=1;
+  pn.rib=T>=c('b9_3').start-.2&&T<c('b9_4').start||fin?1:0;pn.Vb=fin?lerp(1.2,.25,easeInOut(K('b9_7',.55,1))):1.2*easeInOut(K('b9_3',.05,.5));pn.fermi=0;pn.heat=1;pn.frame(t);
+  pin(0,V3(-1.5,1.2,1.2),'Điện tích đậm dần ra ngoài','ρ = e·a·x','amber',NA('b9_1',.4,.6,.97,1),-100,-80);
+  pin(0,V3(0,1.4,1.4),'Điện trường: parabol','nở bụng ở giữa','green',NA('b9_2',.5,.7,.97,1),90,-90);
+  if(T>=c('b9_3').start&&T<c('b9_4').start-.2)stat(T<c('b9_3').start+c('b9_3').dur*.5?'W ∝ (V_bi+V_R)^(1/3)':'C ∝ (V_bi+V_R)^(−1/3)',T<c('b9_3').start+c('b9_3').dur*.5?'chậm hơn đột biến (1/2)':'giảm chậm hơn −1/2',K('b9_3',.1,.2)*(1-K('b9_3',.93,1)));
+  if(T>=c('b9_4').start+c('b9_4').dur*.55&&T<c('b9_5').start)stat('C ∝ (V_bi + V_R)^(−1/(m+2))','m âm → C nhạy với điện áp',K('b9_4',.55,.7));
+  if(mv){const VR=.5+4.5*(.5+.5*Math.sin(t*1.3));S.C.set(.35+.35*Math.pow(VR+.3,1.6)*.35,t,1);S.kn.setAng(lerp(-2,2,VR/5));pin(0,V3(0,2.4,0),'Varactor','tụ vặn bằng điện áp','amber',K('b9_5',.3,.5),0,-60);}
+  if(ml){const tau=T-c('b9_6').start,D=c('b9_6').dur,fq=.5+2.5*(tau/D),ph=2*Math.PI*(.5*tau+2.5*tau*tau/(2*D)),sc=cl(tau/D);S.ga.setVal(-.9+1.8*sc);S.k2.setAng(lerp(-2,2,sc));
+    S.lm.forEach((m,i)=>{const q=Math.sin(ph+i*1.05);m.position.set(lerp(-1.5,1.5,.5+.5*q),1.3+.0*q,0.6*Math.cos(ph+i*1.05));plainGlow(m);setMarble(m,1);});S.C2.set(1.5-.9*sc,t,0);S.C2.p1.visible=S.C2.p2.visible=true;S.C2.p1.position.x+=1.6;S.C2.p2.position.x+=1.6;S.C2.d.position.x=1.6;S.C2.ch.forEach(([a,b])=>{a.position.x+=1.6;b.position.x+=1.6;});
+    stat('f ∝ 1/√C  →  f ∝ (V_bi + V_R)','m = −3/2: kim dò đài chạy đều',K('b9_6',.3,.45));}
+  if(fin&&K('b9_7',.55,.7)>0)pin(0,V3(0,3.0+.5,0),'Buổi sau: hạ hàng rào xuống','dòng điện của điốt chảy','green',K('b9_7',.6,.8),0,-70);
+}});
+
+/* ================= KHỞI ĐỘNG + ĐIỀU KHIỂN ================= */
+const bp=document.getElementById('bp'),tm=document.getElementById('tm'),pg=document.getElementById('pg'),ui=document.getElementById('ui'),hero=document.getElementById('hero-play');
+const ICP='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',ICA='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+let segs=[],hideT=0;
+function buildProg(){ACTS.forEach(a=>{const s=document.createElement('div');s.className='seg';s.style.flex=String(Math.max(1,a.t1-a.t0));s.innerHTML='<i></i>';pg.appendChild(s);segs.push(s);});}
+function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+function updateProg(t){ACTS.forEach((a,i)=>{segs[i].firstChild.style.width=(cl(invLerp(a.t0,a.t1,t))*100).toFixed(1)+'%';});tm.textContent=fmt(t)+' / '+fmt(TOT);}
+function updateButtons(){bp.innerHTML=pl?ICA:ICP;hero.classList.toggle('h',!!pl);}
+function showUI(){ui.classList.remove('h');clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add('h'),2600);}
+function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI();if(pl)renderAt(g,true);}
+function loop(now){if(lt&&pl){g+=Math.min(.08,(now-lt)/1000);if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();}}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
+bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;
+const seekTo=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;renderAt(g,true);};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);seekTo(e);};pg.onpointermove=e=>{if(dr)seekTo(e);};pg.onpointerup=()=>{dr=0;};
+st.addEventListener('pointermove',showUI);
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePlay();}
+  else if(e.key==='ArrowLeft'){g=cl(g-3,0,TOT);renderAt(g,true);showUI();}else if(e.key==='ArrowRight'){g=cl(g+3,0,TOT);renderAt(g,true);showUI();}});
+addEventListener('pagehide',()=>{vo.pause();bgm.pause();});
+prepareActs();buildProg();
+window.__demo={seek(t){g=cl(t,0,TOT);pl=0;updateButtons();renderAt(g,true);},play(){if(!pl)togglePlay();},pause(){if(pl)togglePlay();},total:TOT,
+  acts:ACTS.map(a=>({id:a.id,t0:a.t0,t1:a.t1})),cues:CUES.map(c=>({id:c.id,start:c.start,end:c.end}))};
+updateButtons();const q=new URLSearchParams(location.search).get('t');g=q!==null&&!isNaN(+q)?cl(+q,0,TOT):0;renderAt(g,false);requestAnimationFrame(loop);
+})();
+</script></body></html>
