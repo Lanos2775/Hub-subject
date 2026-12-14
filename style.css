@@ -322,37 +322,32 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border
 }
 #toast.on{opacity:1}
 
-/* ---------- THẺ ĐÃ ĐÓNG (GLITCH RUNG NHẸ KHI HOVER / BẤM) ---------- */
+/* ---------- THẺ ĐÃ ĐÓNG (TÁCH KÊNH MÀU RGB KHI HOVER / BẤM, KHÔNG RUNG) ---------- */
 .tile.locked{cursor:default}
 .tile.locked:hover{background:var(--mt-sub-alt)}
 .tile.locked:hover .art .ol,.tile.locked:hover .frame .ol{opacity:.25}
 .tile.locked:hover .art .ink,.tile.locked:hover .frame .ink{stroke-dashoffset:1}
+.tile.locked .cd,.tile.locked .art,.tile.locked .frame{transition:text-shadow .18s ease,filter .18s ease}
 .tile-lock{
   position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;overflow:hidden;
 }
 .tile-glitch{
-  position:absolute;inset:0;width:100%;height:100%;opacity:0;mix-blend-mode:screen;transition:opacity .2s ease;
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;mix-blend-mode:screen;transition:opacity .18s ease;
 }
 
-/* Chỉ kích hoạt rung nhẹ & tách kênh màu dịu khi di chuột hoặc bấm */
-.tile.locked:is(:hover,.glitch-burst) .tile-glitch{opacity:.38}
+/* Kích hoạt tách kênh màu RGB rõ nét khi di chuột hoặc bấm */
+.tile.locked:is(:hover,.glitch-burst){
+  box-shadow:-3px 0 0 rgba(255,42,95,.35),3px 0 0 rgba(0,240,255,.35);
+}
+.tile.locked:is(:hover,.glitch-burst) .tile-glitch{opacity:.35}
 .tile.locked:is(:hover,.glitch-burst) .cd{
-  text-shadow:-1.5px 0 rgba(255,65,95,.55),1.5px 0 rgba(65,220,255,.55);
-  animation:glitch-soft .32s steps(2,end) infinite;
+  text-shadow:-3.5px 0 rgba(255,42,95,.88),3.5px 0 rgba(0,240,255,.88);
 }
 .tile.locked:is(:hover,.glitch-burst) .art{
-  filter:drop-shadow(-1.5px 0 rgba(255,65,95,.45)) drop-shadow(1.5px 0 rgba(65,220,255,.45));
-  animation:glitch-soft .36s steps(2,end) infinite;
+  filter:drop-shadow(-3.5px 0 rgba(255,42,95,.85)) drop-shadow(3.5px 0 rgba(0,240,255,.85));
 }
 .tile.locked:is(:hover,.glitch-burst) .frame{
-  animation:glitch-soft .4s steps(2,end) infinite reverse;
-}
-
-@keyframes glitch-soft{
-  0%,100%{transform:translate(0,0)}
-  25%{transform:translate(-1.2px,.6px)}
-  50%{transform:translate(1.2px,-.6px)}
-  75%{transform:translate(-.8px,-.4px)}
+  filter:drop-shadow(-2.5px 0 rgba(255,42,95,.7)) drop-shadow(2.5px 0 rgba(0,240,255,.7));
 }
 
 /* ---------- 8. GIẢM CHUYỂN ĐỘNG ---------- */
