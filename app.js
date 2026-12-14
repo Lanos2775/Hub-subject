@@ -193,10 +193,12 @@ function layoutFrame(t){
 function lockOverlayFor(){
   return `<div class="tile-lock" aria-hidden="true">
     <svg class="tile-glitch" viewBox="0 0 320 200" preserveAspectRatio="none">
-      <filter id="tvStatic"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter>
-      <rect width="100%" height="100%" filter="url(#tvStatic)" opacity="0.32"/>
+      <filter id="tvStatic"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+      <rect width="100%" height="100%" filter="url(#tvStatic)" opacity="0.4"/>
     </svg>
-    <div class="tile-glitch-slice"></div>
+    <div class="tile-glitch-slice s1"></div>
+    <div class="tile-glitch-slice s2"></div>
+    <div class="tile-glitch-slice s3"></div>
   </div>`;
 }
 function render(){
@@ -703,7 +705,14 @@ $("#list").addEventListener("click",async e=>{
   const a=b.dataset.a,t=b.closest(".tile"),id=t&&t.dataset.id;
   const s=id&&get(id);if(!s)return;
   if(a==="open"){
-    if(s.locked)return;
+    if(s.locked){
+      t.classList.remove("glitch-burst");
+      void t.offsetWidth;
+      t.classList.add("glitch-burst");
+      clearTimeout(t._gb);
+      t._gb=setTimeout(()=>t.classList.remove("glitch-burst"),520);
+      return;
+    }
     openSubject(id,t.getBoundingClientRect());
   }
   else if(a==="edit")showForm(id);
