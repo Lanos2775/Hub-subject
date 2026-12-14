@@ -322,7 +322,7 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border
 }
 #toast.on{opacity:1}
 
-/* ---------- THẺ ĐÃ ĐÓNG (PHONG CÁCH BẢN VẼ NIÊM PHONG) ---------- */
+/* ---------- THẺ ĐÃ ĐÓNG (CỬA CHỚP KỸ THUẬT) ---------- */
 .tile.locked{cursor:default}
 .tile.locked:hover{background:var(--mt-sub-alt)}
 .tile.locked:hover .cd{color:var(--mt-text)}
@@ -330,19 +330,22 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border
 .tile.locked:hover .art .ink,.tile.locked:hover .frame .ink{stroke-dashoffset:1}
 .tile-lock{
   position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;overflow:hidden;
-  background:repeating-linear-gradient(
-    -45deg,
-    transparent 0 14px,
-    color-mix(in srgb,var(--mt-sub) 9%,transparent) 14px 15px
-  );
+  backdrop-filter:blur(2px);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      color-mix(in srgb,var(--mt-bg) 56%,transparent) 0px,
+      color-mix(in srgb,var(--mt-bg) 56%,transparent) 12px,
+      color-mix(in srgb,var(--mt-sub) 22%,transparent) 12px,
+      color-mix(in srgb,var(--mt-sub) 22%,transparent) 14px,
+      transparent 14px,
+      transparent 20px
+    );
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mt-sub) 36%,transparent);
 }
 .tile-seal{
   position:absolute;inset:0;width:100%;height:100%;
-  color:var(--mt-sub);opacity:.42;
-}
-.tile-lock-icon{
-  position:absolute;top:14px;right:14px;
-  width:18px;height:18px;color:var(--mt-sub);opacity:.72;
+  color:var(--mt-sub);opacity:.7;
 }
 
 /* ---------- 8. GIẢM CHUYỂN ĐỘNG ---------- */

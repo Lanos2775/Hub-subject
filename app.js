@@ -193,12 +193,9 @@ function layoutFrame(t){
 function lockOverlayFor(){
   return `<div class="tile-lock" aria-hidden="true">
     <svg class="tile-seal" viewBox="0 0 320 200" preserveAspectRatio="none">
-      <line x1="0" y1="0" x2="320" y2="200" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5"/>
-      <line x1="320" y1="0" x2="0" y2="200" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5"/>
-    </svg>
-    <svg class="tile-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="4" y="11" width="16" height="10" rx="2"/>
-      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      <line x1="16" y1="100" x2="304" y2="100" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4"/>
+      <circle cx="16" cy="100" r="3.5" fill="var(--mt-bg)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="304" cy="100" r="3.5" fill="var(--mt-bg)" stroke="currentColor" stroke-width="1.5"/>
     </svg>
   </div>`;
 }
