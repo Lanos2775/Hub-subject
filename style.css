@@ -322,47 +322,32 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border
 }
 #toast.on{opacity:1}
 
-/* ---------- THẺ ĐÃ KHÓA (XÍCH & Ổ KHÓA) ---------- */
-.tile.locked{cursor:not-allowed;background:color-mix(in srgb,var(--mt-sub-alt) 88%,#000)}
-.tile.locked .art,.tile.locked .tile-body,.tile.locked .frame{opacity:.28;filter:grayscale(.75) blur(.4px);transition:opacity .25s ease}
-.tile.locked:hover{background:color-mix(in srgb,var(--mt-sub-alt) 82%,#000)}
-.tile.locked:hover .cd{color:var(--mt-text)}
+/* ---------- THẺ ĐÃ KHÓA (CHỈ XÍCH LINE-ART ĐỒNG BỘ HUB) ---------- */
+.tile.locked{cursor:not-allowed}
+.tile.locked:hover .cd{color:var(--c,var(--mt-main))}
 .tile-lock{
   position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;overflow:hidden;
-  display:grid;place-items:center;
-  background:radial-gradient(circle at center,rgba(12,13,18,.18),rgba(12,13,18,.58));
 }
-.tile-chains{position:absolute;inset:0;width:100%;height:100%;opacity:.92}
-.tile-padlock{
-  position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
-  padding:10px 14px;border-radius:14px;
-  background:rgba(18,20,26,.86);border:1.5px solid rgba(255,255,255,.16);
-  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
-  backdrop-filter:blur(4px);
-  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s ease;
+.tile-chains{
+  position:absolute;inset:0;width:100%;height:100%;
+  color:var(--mt-sub);opacity:.55;transition:opacity .2s ease,color .2s ease;
 }
-.tile.locked:hover .tile-padlock{transform:scale(1.06);border-color:rgba(245,213,71,.45)}
-.tile-padlock svg{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.tile-lock-tag{
-  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:#f5d547;text-shadow:0 1px 2px rgba(0,0,0,.8);
-}
+.tile.locked:hover .tile-chains{opacity:.78;color:var(--mt-text)}
 @keyframes lock-shake{
   0%,100%{transform:translateX(0) rotate(0)}
-  15%{transform:translateX(-6px) rotate(-1.2deg)}
-  30%{transform:translateX(5px) rotate(1.1deg)}
-  45%{transform:translateX(-4px) rotate(-.8deg)}
-  60%{transform:translateX(3px) rotate(.6deg)}
-  75%{transform:translateX(-2px) rotate(-.3deg)}
+  15%{transform:translateX(-5px) rotate(-1deg)}
+  30%{transform:translateX(4px) rotate(.9deg)}
+  45%{transform:translateX(-3px) rotate(-.7deg)}
+  60%{transform:translateX(2.5px) rotate(.5deg)}
+  75%{transform:translateX(-1.5px) rotate(-.2deg)}
 }
-@keyframes padlock-jolt{
-  0%,100%{transform:scale(1) rotate(0)}
-  20%{transform:scale(1.14) rotate(-9deg)}
-  45%{transform:scale(1.1) rotate(8deg)}
-  70%{transform:scale(1.05) rotate(-4deg)}
+@keyframes chain-jolt{
+  0%,100%{transform:scale(1)}
+  25%{transform:scale(1.03)}
+  55%{transform:scale(.99)}
 }
-.tile.locked.lock-hit{animation:lock-shake .46s cubic-bezier(.36,.07,.19,.97) both}
-.tile.locked.lock-hit .tile-padlock{animation:padlock-jolt .46s cubic-bezier(.36,.07,.19,.97) both;border-color:#e06c75}
+.tile.locked.lock-hit{animation:lock-shake .42s cubic-bezier(.36,.07,.19,.97) both}
+.tile.locked.lock-hit .tile-chains{animation:chain-jolt .42s cubic-bezier(.36,.07,.19,.97) both;color:var(--c,var(--mt-main));opacity:.92}
 
 /* ---------- 8. GIẢM CHUYỂN ĐỘNG ---------- */
 @media (prefers-reduced-motion:reduce){
