@@ -194,27 +194,18 @@ function lockOverlayFor(){
   return `<div class="tile-lock" aria-hidden="true">
     <svg class="tile-chains" viewBox="0 0 320 200" preserveAspectRatio="none">
       <defs>
-        <pattern id="chainLinkA" width="22" height="12" patternUnits="userSpaceOnUse">
-          <rect x="1" y="2" width="13" height="8" rx="4" fill="none" stroke="#9aa3b2" stroke-width="2.4"/>
-          <rect x="11" y="3.5" width="10" height="5" rx="2.5" fill="none" stroke="#5f6775" stroke-width="2"/>
+        <pattern id="chainLinkA" width="24" height="12" patternUnits="userSpaceOnUse">
+          <rect x="1.5" y="2.2" width="13.5" height="7.6" rx="3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="11" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </pattern>
       </defs>
-      <g transform="rotate(28 160 100)">
-        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)" opacity=".92"/>
+      <g transform="rotate(26 160 100)">
+        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)"/>
       </g>
-      <g transform="rotate(-28 160 100)">
-        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)" opacity=".92"/>
+      <g transform="rotate(-26 160 100)">
+        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)"/>
       </g>
     </svg>
-    <div class="tile-padlock">
-      <svg viewBox="0 0 24 24" fill="none">
-        <path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="#d1d5db" stroke-width="2.3" stroke-linecap="round"/>
-        <rect x="4" y="10" width="16" height="11" rx="3" fill="#f5d547" stroke="#18181b" stroke-width="1.5"/>
-        <circle cx="12" cy="15" r="1.5" fill="#18181b"/>
-        <path d="M12 16v2.5" stroke="#18181b" stroke-width="1.7" stroke-linecap="round"/>
-      </svg>
-      <span class="tile-lock-tag">Đã thi xong · Đã khóa</span>
-    </div>
   </div>`;
 }
 function render(){
@@ -725,7 +716,6 @@ $("#list").addEventListener("click",async e=>{
       t.classList.remove("lock-hit");
       void t.offsetWidth;
       t.classList.add("lock-hit");
-      toast("Môn “"+s.title+"” đã thi xong và bị khóa.");
       return;
     }
     openSubject(id,t.getBoundingClientRect());
@@ -848,6 +838,7 @@ window.addEventListener("focus",()=>checkUpdate());
     await dbPut(o);subjects.push(o);
   }
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  subjects.sort((a,b)=>(a.locked?1:0)-(b.locked?1:0)||a.order-b.order);
   render();
   syncHash();
   setTimeout(updBaseline,1500);          // chụp dấu vân tay phiên bản đang chạy
