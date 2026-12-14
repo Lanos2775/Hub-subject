@@ -192,19 +192,13 @@ function layoutFrame(t){
 }
 function lockOverlayFor(){
   return `<div class="tile-lock" aria-hidden="true">
-    <svg class="tile-chains" viewBox="0 0 320 200" preserveAspectRatio="none">
-      <defs>
-        <pattern id="chainLinkA" width="24" height="12" patternUnits="userSpaceOnUse">
-          <rect x="1.5" y="2.2" width="13.5" height="7.6" rx="3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <line x1="11" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </pattern>
-      </defs>
-      <g transform="rotate(26 160 100)">
-        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)"/>
-      </g>
-      <g transform="rotate(-26 160 100)">
-        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)"/>
-      </g>
+    <svg class="tile-seal" viewBox="0 0 320 200" preserveAspectRatio="none">
+      <line x1="0" y1="0" x2="320" y2="200" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5"/>
+      <line x1="320" y1="0" x2="0" y2="200" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5"/>
+    </svg>
+    <svg class="tile-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="11" width="16" height="10" rx="2"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
     </svg>
   </div>`;
 }
@@ -712,12 +706,7 @@ $("#list").addEventListener("click",async e=>{
   const a=b.dataset.a,t=b.closest(".tile"),id=t&&t.dataset.id;
   const s=id&&get(id);if(!s)return;
   if(a==="open"){
-    if(s.locked){
-      t.classList.remove("lock-hit");
-      void t.offsetWidth;
-      t.classList.add("lock-hit");
-      return;
-    }
+    if(s.locked)return;
     openSubject(id,t.getBoundingClientRect());
   }
   else if(a==="edit")showForm(id);
