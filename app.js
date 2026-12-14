@@ -196,6 +196,14 @@ function lockOverlayFor(){
       <filter id="tvStatic"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
       <rect width="100%" height="100%" filter="url(#tvStatic)" opacity="0.35"/>
     </svg>
+    <div class="tile-lock-badge">
+      <svg viewBox="0 0 36 36" fill="none">
+        <path d="M11 16V11.5a7 7 0 0 1 14 0V16" stroke="var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="6" y="16" width="24" height="15" rx="3.5" fill="var(--c)" fill-opacity=".14" stroke="var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="18" cy="22.5" r="1.8" fill="var(--c)"/>
+        <path d="M18 24.3v3.2" stroke="var(--c)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
   </div>`;
 }
 function render(){
