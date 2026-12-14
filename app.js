@@ -190,19 +190,47 @@ function layoutFrame(t){
   const d=rr(3,3,w-6,h-6,5);                         // lùi 3px, bo 5 = bo thẻ (8) trừ phần lùi
   t.querySelectorAll(":scope>.frame path").forEach(p=>p.setAttribute("d",d));
 }
+function lockOverlayFor(){
+  return `<div class="tile-lock" aria-hidden="true">
+    <svg class="tile-chains" viewBox="0 0 320 200" preserveAspectRatio="none">
+      <defs>
+        <pattern id="chainLinkA" width="22" height="12" patternUnits="userSpaceOnUse">
+          <rect x="1" y="2" width="13" height="8" rx="4" fill="none" stroke="#9aa3b2" stroke-width="2.4"/>
+          <rect x="11" y="3.5" width="10" height="5" rx="2.5" fill="none" stroke="#5f6775" stroke-width="2"/>
+        </pattern>
+      </defs>
+      <g transform="rotate(28 160 100)">
+        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)" opacity=".92"/>
+      </g>
+      <g transform="rotate(-28 160 100)">
+        <rect x="-80" y="94" width="480" height="12" fill="url(#chainLinkA)" opacity=".92"/>
+      </g>
+    </svg>
+    <div class="tile-padlock">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="#d1d5db" stroke-width="2.3" stroke-linecap="round"/>
+        <rect x="4" y="10" width="16" height="11" rx="3" fill="#f5d547" stroke="#18181b" stroke-width="1.5"/>
+        <circle cx="12" cy="15" r="1.5" fill="#18181b"/>
+        <path d="M12 16v2.5" stroke="#18181b" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span class="tile-lock-tag">Đã thi xong · Đã khóa</span>
+    </div>
+  </div>`;
+}
 function render(){
   const el=$("#list");
   if(frameRO)frameRO.disconnect();
   if(!subjects.length){el.innerHTML='<div class="empty"><h2>Chưa có môn nào</h2></div>';return}
   el.innerHTML='<div class="grid">'+subjects.map(s=>`
-  <article class="tile" style="--c:${esc(s.color)}" data-id="${s.id}" data-a="open">
+  <article class="tile${s.locked?' locked':''}" style="--c:${esc(s.color)}" data-id="${s.id}" data-a="open"${s.locked?' aria-disabled="true"':''}>
     <svg class="frame" aria-hidden="true"><path class="ol"/><path class="ink" pathLength="1" style="--d:0s;--t:.95s;--e:cubic-bezier(.6,0,.3,1)"/></svg>
     ${artFor(s.id)}
     <div class="tile-body">
-      <button type="button" class="tile-title-btn" data-a="open" aria-label="Mở ${esc(s.title)}">
+      <button type="button" class="tile-title-btn" data-a="open" aria-label="${s.locked?'Đã khóa ':'Mở '}${esc(s.title)}">
         <h2 class="cd">${esc(s.title)}</h2>
       </button>
     </div>
+    ${s.locked?lockOverlayFor():''}
   </article>`).join("")+"</div>";
   el.querySelectorAll(".tile").forEach(t=>{layoutFrame(t);if(frameRO)frameRO.observe(t)});
 }
@@ -566,7 +594,7 @@ function doClose(){
 
 /* Bản có chuyển cảnh — các nơi khác trong code chỉ gọi 2 hàm này */
 function openSubject(id,rect){
-  const s=get(id);if(!s)return;
+  const s=get(id);if(!s||s.locked)return;
   const was=document.body.classList.contains("viewing");
   if(viewing===id&&was)return;
   if(fxBusy)return;
@@ -692,7 +720,16 @@ $("#list").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const a=b.dataset.a,t=b.closest(".tile"),id=t&&t.dataset.id;
   const s=id&&get(id);if(!s)return;
-  if(a==="open")openSubject(id,t.getBoundingClientRect());
+  if(a==="open"){
+    if(s.locked){
+      t.classList.remove("lock-hit");
+      void t.offsetWidth;
+      t.classList.add("lock-hit");
+      toast("Môn “"+s.title+"” đã thi xong và bị khóa.");
+      return;
+    }
+    openSubject(id,t.getBoundingClientRect());
+  }
   else if(a==="edit")showForm(id);
   else if(a==="code")showCode(id);
   else if(a==="dl")download(s);
@@ -800,7 +837,8 @@ window.addEventListener("focus",()=>checkUpdate());
     const ex=get(sd.id);
     if(ex){
       let ch=false;
-      if(sd.src&&ex.src!==sd.src){ex.src=sd.src;ch=true}
+      if(sd.locked){if(!ex.locked||ex.src!==""){ex.locked=true;ex.src="";ch=true}}
+      else{if(ex.locked){delete ex.locked;ch=true}if(sd.src&&ex.src!==sd.src){ex.src=sd.src;ch=true}}
       if(!ex.edited)for(const k of ["title","icon","code","desc","status","color"]){if(sd[k]!==undefined&&ex[k]!==sd[k]){ex[k]=sd[k];ch=true}}
       if(ch)await dbPut(ex);
       continue;
