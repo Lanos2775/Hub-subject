@@ -322,84 +322,37 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border
 }
 #toast.on{opacity:1}
 
-/* ---------- THẺ ĐÃ ĐÓNG (GLITCH KHI HOVER / BẤM, TĨNH KHI RẢNH) ---------- */
+/* ---------- THẺ ĐÃ ĐÓNG (GLITCH RUNG NHẸ KHI HOVER / BẤM) ---------- */
 .tile.locked{cursor:default}
 .tile.locked:hover{background:var(--mt-sub-alt)}
 .tile.locked:hover .art .ol,.tile.locked:hover .frame .ol{opacity:.25}
 .tile.locked:hover .art .ink,.tile.locked:hover .frame .ink{stroke-dashoffset:1}
 .tile-lock{
   position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;overflow:hidden;
-  background:repeating-linear-gradient(
-    0deg,
-    transparent 0 3px,
-    rgba(0,0,0,.14) 3px 4px
-  );
 }
 .tile-glitch{
-  position:absolute;inset:0;width:100%;height:100%;opacity:0;mix-blend-mode:screen;
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;mix-blend-mode:screen;transition:opacity .2s ease;
 }
-.tile-glitch-slice{
-  position:absolute;left:-6%;right:-6%;opacity:0;pointer-events:none;
-}
-.tile-glitch-slice.s1{top:14%;height:18%;background:linear-gradient(90deg,transparent 5%,rgba(255,45,85,.35) 25%,rgba(44,230,255,.32) 75%,transparent 95%)}
-.tile-glitch-slice.s2{top:46%;height:11%;background:linear-gradient(90deg,rgba(44,230,255,.38),rgba(120,193,146,.28),rgba(255,45,85,.38))}
-.tile-glitch-slice.s3{top:74%;height:15%;background:linear-gradient(90deg,transparent 10%,rgba(255,45,85,.3) 45%,rgba(44,230,255,.35) 85%,transparent)}
 
-/* Chỉ kích hoạt hiệu ứng khi di chuột hoặc bấm */
-.tile.locked:is(:hover,.glitch-burst) .tile-glitch{opacity:.65}
+/* Chỉ kích hoạt rung nhẹ & tách kênh màu dịu khi di chuột hoặc bấm */
+.tile.locked:is(:hover,.glitch-burst) .tile-glitch{opacity:.38}
 .tile.locked:is(:hover,.glitch-burst) .cd{
-  text-shadow:-3px 0 rgba(255,45,85,.85),3px 0 rgba(44,230,255,.85);
-  animation:glitch-title .38s steps(2,end) infinite;
+  text-shadow:-1.5px 0 rgba(255,65,95,.55),1.5px 0 rgba(65,220,255,.55);
+  animation:glitch-soft .32s steps(2,end) infinite;
 }
 .tile.locked:is(:hover,.glitch-burst) .art{
-  animation:glitch-art .42s steps(2,end) infinite;
+  filter:drop-shadow(-1.5px 0 rgba(255,65,95,.45)) drop-shadow(1.5px 0 rgba(65,220,255,.45));
+  animation:glitch-soft .36s steps(2,end) infinite;
 }
 .tile.locked:is(:hover,.glitch-burst) .frame{
-  animation:glitch-frame .36s steps(2,end) infinite;
+  animation:glitch-soft .4s steps(2,end) infinite reverse;
 }
-.tile.locked:is(:hover,.glitch-burst) .tile-glitch-slice.s1{animation:glitch-s1 .34s steps(1,end) infinite}
-.tile.locked:is(:hover,.glitch-burst) .tile-glitch-slice.s2{animation:glitch-s2 .29s steps(1,end) infinite}
-.tile.locked:is(:hover,.glitch-burst) .tile-glitch-slice.s3{animation:glitch-s3 .41s steps(1,end) infinite}
 
-@keyframes glitch-title{
-  0%{transform:translate(0,0) skewX(0)}
-  20%{transform:translate(-4px,1px) skewX(-6deg);clip-path:inset(10% 0 40% 0)}
-  40%{transform:translate(4px,-1px) skewX(5deg);clip-path:inset(45% 0 12% 0)}
-  60%{transform:translate(-3px,0) skewX(-3deg);clip-path:inset(0 0 0 0)}
-  80%{transform:translate(3px,1px) skewX(4deg);clip-path:inset(20% 0 25% 0)}
-  100%{transform:translate(0,0) skewX(0)}
-}
-@keyframes glitch-art{
-  0%,100%{transform:translate(0,0);filter:drop-shadow(-3px 0 rgba(255,45,85,.65)) drop-shadow(3px 0 rgba(44,230,255,.65))}
-  33%{transform:translate(5px,-2px) skewX(4deg);filter:drop-shadow(-5px 0 rgba(255,45,85,.85)) drop-shadow(5px 0 rgba(44,230,255,.85))}
-  66%{transform:translate(-5px,2px) skewX(-4deg);filter:drop-shadow(-2px 1px rgba(44,230,255,.8)) drop-shadow(4px -1px rgba(255,45,85,.8))}
-}
-@keyframes glitch-frame{
+@keyframes glitch-soft{
   0%,100%{transform:translate(0,0)}
-  25%{transform:translate(-2px,1px)}
-  50%{transform:translate(3px,-1px)}
-  75%{transform:translate(-2px,-1px)}
-}
-@keyframes glitch-s1{
-  0%{opacity:0;transform:translateX(0)}
-  15%{opacity:1;top:12%;height:16%;transform:translateX(-14px) skewX(-12deg)}
-  45%{opacity:.85;top:24%;height:9%;transform:translateX(12px) skewX(8deg)}
-  75%{opacity:1;top:8%;height:20%;transform:translateX(-8px) skewX(-6deg)}
-  100%{opacity:0;transform:translateX(0)}
-}
-@keyframes glitch-s2{
-  0%{opacity:0;transform:translateX(0)}
-  20%{opacity:1;top:44%;height:12%;transform:translateX(16px) skewX(10deg)}
-  55%{opacity:.95;top:54%;height:16%;transform:translateX(-15px) skewX(-10deg)}
-  85%{opacity:.8;top:38%;height:8%;transform:translateX(9px)}
-  100%{opacity:0;transform:translateX(0)}
-}
-@keyframes glitch-s3{
-  0%{opacity:0;transform:translateX(0)}
-  25%{opacity:1;top:72%;height:14%;transform:translateX(-12px) skewX(9deg)}
-  60%{opacity:.9;top:80%;height:10%;transform:translateX(14px) skewX(-8deg)}
-  90%{opacity:.75;top:64%;height:18%;transform:translateX(-7px)}
-  100%{opacity:0;transform:translateX(0)}
+  25%{transform:translate(-1.2px,.6px)}
+  50%{transform:translate(1.2px,-.6px)}
+  75%{transform:translate(-.8px,-.4px)}
 }
 
 /* ---------- 8. GIẢM CHUYỂN ĐỘNG ---------- */
