@@ -192,11 +192,11 @@ function layoutFrame(t){
 }
 function lockOverlayFor(){
   return `<div class="tile-lock" aria-hidden="true">
-    <svg class="tile-seal" viewBox="0 0 320 200" preserveAspectRatio="none">
-      <line x1="16" y1="100" x2="304" y2="100" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4"/>
-      <circle cx="16" cy="100" r="3.5" fill="var(--mt-bg)" stroke="currentColor" stroke-width="1.5"/>
-      <circle cx="304" cy="100" r="3.5" fill="var(--mt-bg)" stroke="currentColor" stroke-width="1.5"/>
+    <svg class="tile-glitch" viewBox="0 0 320 200" preserveAspectRatio="none">
+      <filter id="tvStatic"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter>
+      <rect width="100%" height="100%" filter="url(#tvStatic)" opacity="0.32"/>
     </svg>
+    <div class="tile-glitch-slice"></div>
   </div>`;
 }
 function render(){
