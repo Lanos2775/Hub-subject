@@ -111,14 +111,38 @@ function camKeys(keys,u){ // keys: [[u,[px,py,pz],[tx,ty,tz],fov],...]
 /* ---- Ghim nhãn, số liệu nổi, phụ đề ---- */
 const pins=['A','B','C'].map(k=>({g:document.getElementById('pin'+k+'-g'),dot:document.getElementById('pin'+k+'-dot'),line:document.getElementById('pin'+k+'-line'),card:document.getElementById('pin'+k+'-card'),k:document.getElementById('pin'+k+'-k'),v:document.getElementById('pin'+k+'-v')}));
 const tmpV=V3();
-function pin(slot,wpos,title,sub,theme,alpha,dx=70,dy=-50){const p=pins[slot];
-  if(alpha<=.02)return;
-  p.k.textContent=title;p.v.textContent=sub||'';p.v.style.display=sub?'block':'none';p.card.className='pin-card'+(theme?' '+theme:'');
-  tmpV.copy(wpos).project(camera);
-  const sx=(tmpV.x*.5+.5)*1280,sy=(-tmpV.y*.5+.5)*720,ex=sx+dx,ey=sy+dy,mx=sx+dx*.45;
-  p.g.setAttribute('opacity',alpha.toFixed(3));p.dot.setAttribute('cx',sx.toFixed(1));p.dot.setAttribute('cy',sy.toFixed(1));
-  p.line.setAttribute('points',`${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
-  p.card.style.left=(ex/1280*100).toFixed(2)+'%';p.card.style.top=(ey/720*100).toFixed(2)+'%';p.card.style.opacity=alpha.toFixed(3);}
+const fmtMath=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>');
+let pinReqs=[null,null,null];
+function pin(slot,wpos,title,sub,theme,alpha,dx=70,dy=-50){if(alpha<=.02||slot<0||slot>2)return;pinReqs[slot]={wpos:wpos.clone(),title,sub,theme,alpha,dx,dy};}
+function flushPins(){const sc=1280/Math.max(1,st.clientWidth);const sr=st.getBoundingClientRect();const placed=[];
+  let maxY=586;if(subEl&&!subEl.classList.contains('e')&&subEl.textContent.trim()){const ub=subEl.getBoundingClientRect();maxY=Math.min(586,(ub.top-sr.top)*sc-10);}
+  if(statReq&&statReq.alpha>.02){const br=statEl.getBoundingClientRect();
+    placed.push({l:(br.left-sr.left)*sc-6,t:(br.top-sr.top)*sc-4,r:(br.right-sr.left)*sc+10,b:(br.bottom-sr.top)*sc+8});}
+  for(let slot=0;slot<3;slot++){const q=pinReqs[slot],p=pins[slot];if(!q)continue;
+    tmpV.copy(q.wpos).project(camera);
+    if(tmpV.z>1||tmpV.z<-1||!isFinite(tmpV.x)||!isFinite(tmpV.y))continue;
+    const sx=(tmpV.x*.5+.5)*1280,sy=(-tmpV.y*.5+.5)*720;
+    if(sx<-10||sx>1290||sy<-10||sy>730)continue;
+    p.k.innerHTML=fmtMath(q.title);p.v.innerHTML=fmtMath(q.sub||'');p.v.style.display=q.sub?'block':'none';
+    p.card.className='pin-card'+(q.theme?' '+q.theme:'');
+    const cw=(p.card.offsetWidth||180)*sc,ch=(p.card.offsetHeight||36)*sc;
+    let dx=q.dx,dy=q.dy,left=dx<0;
+    if(!left&&sx+dx+cw>1266){left=true;dx=-Math.max(36,Math.abs(dx));}
+    if(left&&sx+dx-cw<14){left=false;dx=Math.max(36,Math.abs(dx));}
+    let ex=left?cl(sx+dx,14+cw,1266):cl(sx+dx,14,1266-cw);
+    let ey=cl(sy+dy,Math.max(14,ch/2+8),maxY-ch/2);
+    const boxOf=(x,y)=>({l:left?x-cw:x,t:y-ch/2,r:left?x:x+cw,b:y+ch/2});
+    for(let it=0;it<4;it++){const bx=boxOf(ex,ey);
+      const hit=placed.find(o=>!(bx.r<=o.l||o.r<=bx.l||bx.b<=o.t||o.b<=bx.t));
+      if(!hit)break;
+      const dn=hit.b+ch/2+8,up=hit.t-ch/2-8;
+      if(dn<=maxY-ch/2)ey=dn; else if(up>=ch/2+8)ey=up; else break;}
+    placed.push(boxOf(ex,ey));
+    const mx=sx+(ex-sx)*.45;
+    p.card.className='pin-card'+(q.theme?' '+q.theme:'')+(left?' l':'');
+    p.g.setAttribute('opacity',q.alpha.toFixed(3));p.dot.setAttribute('cx',sx.toFixed(1));p.dot.setAttribute('cy',sy.toFixed(1));
+    p.line.setAttribute('points',`${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+    p.card.style.left=(ex/1280*100).toFixed(2)+'%';p.card.style.top=(ey/720*100).toFixed(2)+'%';p.card.style.opacity=q.alpha.toFixed(3);}}
 const statEl=document.getElementById('stat-pop'),sNum=document.getElementById('s-num'),sLbl=document.getElementById('s-lbl');
 let statReq=null; function stat(num,lbl,alpha){ statReq={num,lbl,alpha}; }
 const subEl=document.getElementById('sub'); let lastSub='';
@@ -146,8 +170,9 @@ function renderAt(t,seek){ t=cl(t,0,TOT); T=t; statReq=null;
   ACTS.forEach(a=>a.group.visible=a===act);
   const fov=typeof act.cam==='function'?act.cam(u,t):camKeys(act.cam,u); CAMP.y+=Math.sin(t*.9)*.03; camera.position.copy(CAMP);camera.lookAt(CAMT);
   if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
-  pins.forEach(p=>{p.g.setAttribute('opacity','0');p.card.style.opacity='0';});
+  pinReqs=[null,null,null];pins.forEach(p=>{p.g.setAttribute('opacity','0');p.card.style.opacity='0';});
   act.update(act.S,u,t);
   const fin=act===ACTS[0]?0:1-easeOut(invLerp(act.t0,act.t0+.7,t)), fout=act===ACTS[ACTS.length-1]?0:ease(invLerp(act.t1-.3,act.t1,t)); fadeEl.style.opacity=String(Math.max(fin,fout*.9));
-  if(statReq&&statReq.alpha>.02){sNum.textContent=statReq.num;sLbl.textContent=statReq.lbl||'';statEl.style.opacity=statReq.alpha.toFixed(3);} else statEl.style.opacity='0';
-  renderer.render(scene,camera); showSub(t); syncVoice(t,seek); updateProg(t); }
+  if(statReq&&statReq.alpha>.02){sNum.innerHTML=fmtMath(statReq.num);sLbl.innerHTML=fmtMath(statReq.lbl||'');statEl.style.opacity=statReq.alpha.toFixed(3);} else statEl.style.opacity='0';
+  showSub(t); flushPins();
+  renderer.render(scene,camera); syncVoice(t,seek); updateProg(t); }
