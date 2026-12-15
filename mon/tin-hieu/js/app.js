@@ -205,6 +205,20 @@ window.addEventListener('DOMContentLoaded', () => {
     // "Bài 0" = trang quiz (dữ liệu nạp lười từ quiz/)
     state.lessons.unshift({ index: 0, number: 0, shortTitle: 'Quiz trắc nghiệm', sections: {}, quiz: true });
     state.lessons.forEach((l, i) => { l.index = i; });
-    state.currentLessonIndex = 1;
-    renderCurrentLesson();
+    const picker = $('lesson-picker');
+    if (picker) {
+        picker.innerHTML = `<div class="lp-grid">${state.lessons.map((l, i) =>
+            `<button type="button" class="lp-btn" data-i="${i}" style="--i:${i}"><span class="lp-num">${l.number}</span><span class="lp-txt">${l.shortTitle}</span></button>`
+        ).join('')}</div>`;
+        picker.onclick = e => {
+            const b = e.target.closest('.lp-btn');
+            if (!b || picker.classList.contains('leaving')) return;
+            picker.classList.add('leaving');
+            selectLesson(+b.dataset.i);
+            setTimeout(() => picker.remove(), 220);
+        };
+    } else {
+        state.currentLessonIndex = 1;
+        renderCurrentLesson();
+    }
 });
