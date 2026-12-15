@@ -5,8 +5,8 @@ function Metro(g,x,z){const S=SUB(g);S.position.set(x,0,z);const b=new THREE.Mes
 function Rig(g){const S=SUB(g);S.M=StackX(S);S.M.position.set(-5,.3,0);S.M.scale.setScalar(.5);
  S.tp=Sol(5,.22,3,PC.gate,1,.2,{metalness:.6});S.bt=Sol(5,.22,3,0x94a3b8,1,.15,{metalness:.8});S.dl=Sol(4.9,1,2.9,PC.ox,.3,.1);S.add(S.tp,S.bt,S.dl);S.q1=M(S,14,PC.qss,.11,1.8);S.q2=M(S,14,PC.el,.11,1.8);
  const bg=new THREE.Mesh(new THREE.SphereGeometry(.7,24,18),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.3,roughness:.1}));bg.position.set(6.2,2.9,0);S.add(bg);S.bulb=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),new THREE.MeshStandardMaterial({color:0x1f2937,emissive:0xfde047,emissiveIntensity:0}));S.bulb.position.copy(bg.position);S.add(S.bulb);const bs=cyl(.3,.4,.6,0x64748b,{});bs.position.set(6.2,2.0,0);S.add(bs);S.bgl=GL(0xfde047,3,6.2,2.9,0,S);
- S.sl=Slider(S,-1,3.8,.1,'V_G');S.lc=LB(S,'điện dung C','#fde047',.55,6.2,4,0);S.l1=LB(S,'cổng','#fde047',.5,1.4,4.9,0);S.l2=LB(S,'mép vùng nghèo','#e2e8f0',.45,1.4,0,0);
- S.set=(o,t,C,vv)=>{S.M.set(o,t);const gap=.4*Math.sqrt(1/Math.max(C,.04));const X=1.4,yt=4.4;S.tp.position.set(X,yt,0);S.bt.position.set(X,yt-gap,0);S.dl.scale.y=gap;S.dl.position.set(X,yt-gap/2,0);S.l2.position.y=yt-gap-.55;
+ S.sl=Slider(S,0,4.2,.25,'V_G');S.lc=LB(S,'điện dung C','#fde047',.55,6.2,4,0);S.l1=LB(S,'cổng','#fde047',.5,1.4,4.35,0);S.l2=LB(S,'mép vùng nghèo','#e2e8f0',.45,1.4,0,0);
+ S.set=(o,t,C,vv)=>{S.M.set(o,t);const gap=.4*Math.sqrt(1/Math.max(C,.04));const X=1.4,yt=3.9;S.tp.position.set(X,yt,0);S.bt.position.set(X,yt-gap,0);S.dl.scale.y=gap;S.dl.position.set(X,yt-gap/2,0);S.l2.position.y=yt-gap-.55;
   const n=Math.round(2+12*C);S.q1.forEach((m,i)=>{m.position.set(X+(i%7-3)*.65,yt-.2,(Math.floor(i/7)-.5)*1.4);plainGlow(m);setMarble(m,i<n?1:0);});S.q2.forEach((m,i)=>{m.position.set(X+(i%7-3)*.65,yt-gap+.2,(Math.floor(i/7)-.5)*1.4);plainGlow(m);setMarble(m,i<n?1:0);});
   S.bulb.material.emissiveIntensity=.02+2.8*C*C;S.bgl.scale.setScalar(.8+3.4*C);S.bgl.material.opacity=.15+.65*C;S.sl.set((vv==null?0:(vv+1)/2.2));};return S;}
 function FET(g){const S=SUB(g);
@@ -15,8 +15,8 @@ function FET(g){const S=SUB(g);
  const ox=Sol(6,.14,2.8,PC.ox,.95,.3);ox.position.y=2.47;S.add(ox);const gt=Sol(6,.45,2.8,PC.gate,1,.2,{metalness:.6});gt.position.y=2.77;S.add(gt);Edg(gt,0xfff3bf,.8);
  S.dep=Sol(5.6,.7,2.84,PC.dep,.9,.12);S.dep.position.y=1.65;S.add(S.dep);S.dlb=Sol(1,1.1,2.8,PC.dep,.85,.2);S.dlb.position.y=1.85;S.add(S.dlb);
  S.ch=[];for(let i=0;i<24;i++){const b=Sol(.26,1,2.6,PC.chan,.5,.9);b.position.x=-3+(i+.5)*.25;S.add(b);S.ch.push(b);}
- S.fl=M(S,30,0xffea00,.12,1.8);S.lk=M(S,8,0xffea00,.1,1.6);S.wm=M(S,10,0xffea00,.11,1.6);LB(S,'● electron','#ffea00',.5,0,-.45,1.5);S.gp=[];for(let i=0;i<7;i++){const a=label('+','#fff1d6',.8);a.position.set(-2.7+i*.9,2.77,1.5);S.add(a);S.gp.push(a);}
- S.lsr=LB(S,'nguồn (n⁺)','#86efac',.55,-3.9,3.5,0);S.ldr=LB(S,'máng (n⁺)','#86efac',.55,3.9,3.5,0);S.lgt=LB(S,'cổng','#fde047',.55,0,3.6,0);S.lbs=LB(S,'đế p','#93c5fd',.5,0,.2,1.5);
+ S.fl=M(S,30,0xffea00,.12,1.8);S.lk=M(S,8,0xffea00,.1,1.6);S.wm=M(S,10,0xffea00,.11,1.6);LB(S,'● electron','#ffea00',.5,-3.6,.65,1.5);S.gp=[];for(let i=0;i<7;i++){const a=label('+','#fff1d6',.8);a.position.set(-2.7+i*.9,2.77,1.5);S.add(a);S.gp.push(a);}
+ S.lsr=LB(S,'nguồn (n⁺)','#86efac',.55,-3.9,3.5,0);S.ldr=LB(S,'máng (n⁺)','#86efac',.55,3.9,3.5,0);S.lgt=LB(S,'cổng','#fde047',.55,0,3.6,0);S.lbs=LB(S,'đế p','#93c5fd',.5,0,.65,1.5);
  S.set=(o,t)=>{const ov=o.ov==null?0:o.ov,vds=o.vds==null?0:o.vds,ovp=Math.max(ov,0);const sat=vds>ovp&&ovp>0;const sp=sat?ovp/vds:1;
   const Q=s=>ovp<=0?0:Math.max(0,ovp-vds*s);S.ch.forEach((b,i)=>{const s=(i+.5)/24;let q=(sat&&s>=sp)?0:Q(s);const h=q*.12;b.scale.y=Math.max(.001,h);b.position.y=2.4-h/2-.01;b.visible=h>.015;});
   S.dep.visible=!!o.dep||ovp>0;S.dlb.visible=!!o.dl;if(o.dl){const w=o.dl*3.2;S.dlb.scale.x=w;S.dlb.position.x=2.85-w/2;}
@@ -38,7 +38,7 @@ const CF=(a,b=[0,3.6,11.5],c=[0,2,0])=>[a,b,c,b,c];
 
 /* ===== b6: C–V ===== */
 ACTS.push({id:'b6',from:'b6_1',to:'b6_5',
-cam:CK([['b6_1',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]],['b6_2',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]],['b6_3',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]],['b6_4',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]],['b6_5',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]]]),
+cam:CK([['b6_1',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]],['b6_2',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]],['b6_3',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]],['b6_4',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]],['b6_5',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]]]),
 build(g){const S={};S.R=Rig(g);return S;},
 update(S,u,t){const cur=curOf(['b6_1','b6_2','b6_3','b6_4','b6_5']);let v=0,C=1,o;
  if(cur==='b6_1'){v=lerp(-1,.45,easeInOut(K('b6_1',.35,.95)));o=modeOf(v);o.gate=v+.12*Math.sin(t*6);C=cvC(v,false);stat('chồng điện áp xoay chiều nhỏ lên điện áp một chiều, rồi quét','phép đo tiêu chuẩn trong nhà máy chip',NA('b6_1',.15,.28,.97,1));}
@@ -50,8 +50,8 @@ update(S,u,t){const cur=curOf(['b6_1','b6_2','b6_3','b6_4','b6_5']);let v=0,C=1,
 }});
 /* ===== b7: tần số đo ===== */
 ACTS.push({id:'b7',from:'b7_1',to:'b7_5',
-cam:CK([['b7_1',[-4,2.8,8.4],[-5.5,1.6,0],[-4,2.8,8.4],[-5.5,1.6,0]],['b7_2',[-2.5,3,11.2],[-3,2,0],[-2.5,3,11.2],[-3,2,0]],['b7_3',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]],['b7_4',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]],['b7_5',[-.2,3.2,12.4],[-.2,2.2,0],[-.2,3.2,12.4],[-.2,2.2,0]]]),
-build(g){const S={};S.R=Rig(g);S.mt=Metro(S.R,-2.2,1.8);S.mt.scale.setScalar(.45);S.df=M(S.R.M,6,PC.el,.12,1.8);S.gen=M(S.R.M,6,PC.el,.12,1.8);S.genh=M(S.R.M,6,PC.hole,.12,1.8);return S;},
+cam:CK([['b7_1',[-4,2.8,8.8],[-5.3,1.5,0],[-4,2.8,8.8],[-5.3,1.5,0]],['b7_2',[-.5,3.1,13.8],[-.5,2,0],[-.5,3.1,13.8],[-.5,2,0]],['b7_3',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]],['b7_4',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]],['b7_5',[0,3.1,13.6],[0,2,0],[0,3.1,13.6],[0,2,0]]]),
+build(g){const S={};S.R=Rig(g);S.mt=Metro(S.R,-1.9,.6);S.mt.scale.setScalar(.38);S.df=M(S.R.M,6,PC.el,.12,1.8);S.gen=M(S.R.M,6,PC.el,.12,1.8);S.genh=M(S.R.M,6,PC.hole,.12,1.8);return S;},
 update(S,u,t){const cur=curOf(['b7_1','b7_2','b7_3','b7_4','b7_5']);const R=S.R;let o;S.mt.visible=cur!=='b7_1';
  if(cur==='b7_1'){o={gate:.9,xd:.62,inv:.15};R.set(o,t,.04,.6);const f=(i,P)=>((t*.12+i/P)%1);
   S.df.forEach((m,i)=>{const s=f(i,6);m.position.set(-3.5+(rnd(i,1)*7)+Math.sin(t+i)*.1,.5+s*(GY-.7),(rnd(i,3)-.5)*2);plainGlow(m);setMarble(m,1);});

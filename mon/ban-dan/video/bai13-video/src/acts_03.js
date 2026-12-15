@@ -27,9 +27,9 @@ function LeakyPipe(g){const S=SUB(g);const Y=2.2;
  S.zx=[-3.4,-2.5,.6];S.bk=S.zx.map((x,k)=>{const b=Sol(1.1,1.7,1.1,0xffffff,.1,0);b.position.set(x,-.15,0);S.add(b);Edg(b,0xfecdd3,.8);const f=Sol(.95,1,.95,PB.warn,.85,1,{emissiveIntensity:.5});f.geometry.translate(0,.5,0);f.position.set(x,-.95,0);S.add(f);const ch=Tube(S,x,Y-.5,x,.4,.07,0x94a3b8,.6);return f;});
  S.e=M(S,100,PB.el,.085,1.8);S.tr=M(S,14,PB.ho,.13,2.4);
  S.dE=[];S.dB=[];for(let i=0;i<60;i++){S.dE.push(Dopant(S,0xffe3bf,.1));}for(let i=0;i<4;i++)S.dB.push(Dopant(S,0xffd0e8,.1));
- const bE=Sol(2.4,1.8,1.8,PB.E,.35,1,{emissiveIntensity:.4});bE.position.set(-6,5.6,0);S.add(bE);Edg(bE,0xffd2a8,.9);const bB=Sol(1.2,1.8,1.8,PB.B,.35,1,{emissiveIntensity:.4});bB.position.set(-3.2,5.6,0);S.add(bB);Edg(bB,0xffd0e8,.9);S.bE=bE;S.bB=bB;S.lr=LB(S,'N_E / N_B ≈ 300','#fff176',.55,-4.6,7.1,0);
- S.l1=LB(S,'emitter','#ffb27a',.5,-5.5,3.3,0);S.l2=LB(S,'vùng nghèo B–E','#d8b4fe',.45,-2.5,3.3,0);S.l3=LB(S,'cơ sở','#ff9ccb',.5,1.2,3.3,0);S.l4=LB(S,'collector','#93b0ff',.5,5.4,3.3,0);
- S.lg=LB(S,'γ','#fecdd3',.9,-3.4,-1.5,0);S.ld=LB(S,'δ','#fecdd3',.9,-2.4,-1.5,0);S.la=LB(S,'α_T','#fecdd3',.9,.6,-1.5,0);
+ const bE=Sol(2.4,1.8,1.8,PB.E,.35,1,{emissiveIntensity:.4});bE.position.set(-6,4.9,0);S.add(bE);Edg(bE,0xffd2a8,.9);const bB=Sol(1.2,1.8,1.8,PB.B,.35,1,{emissiveIntensity:.4});bB.position.set(-3.2,4.9,0);S.add(bB);Edg(bB,0xffd0e8,.9);S.bE=bE;S.bB=bB;S.lr=LB(S,'N_E / N_B ≈ 300','#fff176',.55,-4.6,6.2,0);
+ S.l1=LB(S,'emitter','#ffb27a',.5,-5.5,3.3,0);S.l2=LB(S,'vùng nghèo B–E','#d8b4fe',.45,-2.5,3.3,0);S.l3=LB(S,'cơ sở','#ff9ccb',.5,1.2,3.3,0);S.l4=LB(S,'collector','#93b0ff',.5,4.6,3.3,0);
+ S.lg=LB(S,'γ','#fecdd3',.85,-3.4,-.15,.85);S.ld=LB(S,'δ','#fecdd3',.85,-2.4,-.15,.85);S.la=LB(S,'α_T','#fecdd3',.85,.6,-.15,.85);
  S.set=(o,t)=>{const p=[o.p1||0,o.p3||0,o.p2||0];const ne=o.ne==null?100:o.ne;
   S.e.forEach((m,i)=>{if(i>=ne){setMarble(m,0);return;}const q=(i*.6180339)%1+t*.1,nc=Math.floor(q),u=q-nc,xr=-7.5+15*u;let x=xr,y=Y+(rnd(i+nc,2)-.5)*.5;let z=(rnd(i+nc,3)-.5)*.5;
    let fate=-1;for(let k=0;k<3;k++){if(rnd(i*7+nc*13+k*101,9)<p[k]){fate=k;break;}}
@@ -37,7 +37,7 @@ function LeakyPipe(g){const S=SUB(g);const Y=2.2;
    m.position.set(x,y,z);plainGlow(m);setMarble(m,u>.97?(1-u)*30:a);});
   S.bk.forEach((f,k)=>{const lv=clamp2(p[k]*7,0,1);f.scale.y=Math.max(.001,lv*1.4);f.visible=lv>.01;});
   const nt=Math.round(clamp2((o.p2||0)*60,0,14));S.tr.forEach((m,i)=>{if(i>=nt){setMarble(m,0);return;}m.position.set(-1.6+rnd(i,2)*4.6,Y+(rnd(i,3)-.5)*.5,(rnd(i,4)-.5)*.4);plainGlow(m);setMarble(m,.85);});
-  const dv=!!o.dope,nE=Math.round(o.nE||60);S.bE.visible=S.bB.visible=S.lr.visible=dv;S.dE.forEach((d,i)=>{d.visible=dv&&i<nE;d.position.set(-6+(rnd(i,1)-.5)*2,5.6+(rnd(i,2)-.5)*1.5,(rnd(i,3)-.5)*1.5);d.rotation.y=t;});S.dB.forEach((d,i)=>{d.visible=dv;d.position.set(-3.2+(rnd(i+9,1)-.5)*.9,5.6+(rnd(i+9,2)-.5)*1.5,(rnd(i+9,3)-.5)*1.5);d.rotation.y=t;});
+  const dv=!!o.dope,nE=Math.round(o.nE||60);S.bE.visible=S.bB.visible=S.lr.visible=dv;S.dE.forEach((d,i)=>{d.visible=dv&&i<nE;d.position.set(-6+(rnd(i,1)-.5)*2,4.9+(rnd(i,2)-.5)*1.5,(rnd(i,3)-.5)*1.5);d.rotation.y=t;});S.dB.forEach((d,i)=>{d.visible=dv;d.position.set(-3.2+(rnd(i+9,1)-.5)*.9,4.9+(rnd(i+9,2)-.5)*1.5,(rnd(i+9,3)-.5)*1.5);d.rotation.y=t;});
   S.lg.visible=o.p1>.0001||o.hlg;S.ld.visible=o.p3>.0001||o.hld;S.la.visible=o.p2>.0001||o.hla;};return S;}
 /* ===== b6: bốn chế độ ===== */
 const MODEL=[null,{yE:3,yH:4.5,yC:1,pass:0,n:.9},{yE:3,yH:3.0,yC:.9,pass:.95,n:.9},{yE:3,yH:3.0,yC:2.8,pass:.95,n:.9,back:7},{yE:1,yH:3.0,yC:3.4,pass:.9,n:.9,dir:-1}];
@@ -65,7 +65,7 @@ update(S,u,t){const cur=curOf(['b7_1','b7_2','b7_3','b7_4','b7_5']);let ic=2,inp
  S.T.set({ic,inp,inw},t);}});
 /* ===== b8: γ · α_T · δ ===== */
 ACTS.push({id:'b8',from:'b8_1',to:'b8_7',
-cam:CK([['b8_1',[0,4,14.5],[0,2.6,0],[0,4,14.5],[0,2.6,0]],['b8_2',[-4.5,4.4,12.5],[-3.5,2,0],[-4,4.2,12],[-3.4,2,0]],['b8_3',[-3.5,4.4,15],[-4,3.8,0],[-3.5,4.6,14],[-4,3.8,0]],['b8_4',[0,3.8,14],[0,2,0],[0,3.8,14],[0,2,0]],['b8_5',[-2,3.4,13.5],[-2,1.6,0],[-2,3.4,13.5],[-2,1.6,0]],['b8_6',[-3.5,4.4,15],[-4,3.8,0],[-3.5,4.6,14],[-4,3.8,0]],['b8_7',[0,4,14.5],[0,2.4,0],[0,4,14.5],[0,2.4,0]]]),
+cam:CK([['b8_1',[0,4,15.5],[0,2.2,0],[0,4,15.5],[0,2.2,0]],['b8_2',[-4.2,4.4,13.2],[-3.2,2,0],[-3.8,4.2,12.8],[-3.2,2,0]],['b8_3',[-1.2,4.8,17.5],[-1.2,2.8,0],[-1.2,4.8,17],[-1.2,2.8,0]],['b8_4',[0,4,15.5],[0,2.2,0],[0,4,15.5],[0,2.2,0]],['b8_5',[-1.5,3.6,14.5],[-1.5,2,0],[-1.5,3.6,14.5],[-1.5,2,0]],['b8_6',[-1.2,4.8,17.5],[-1.2,2.8,0],[-1.2,4.8,17],[-1.2,2.8,0]],['b8_7',[0,4,15.5],[0,2.2,0],[0,4,15.5],[0,2.2,0]]]),
 build(g){const S={};S.P=LeakyPipe(g);return S;},
 update(S,u,t){const cur=curOf(['b8_1','b8_2','b8_3','b8_4','b8_5','b8_6','b8_7']);let o={p1:0,p2:0,p3:0},sn='',sl='';
  if(cur==='b8_1'){o={p1:.05,p2:.05,p3:.05};sn='α = γ · α_T · δ';sl='ba chỗ rò → ba tỉ lệ sống sót';}

@@ -15,9 +15,9 @@ function StackX(g){const S=SUB(g);
  S.ac=[];for(let i=0;i<22;i++){const d=Dopant(S,PC.acc,.16);d.position.set((rnd(i,11)-.5)*8.4,GY-.25-rnd(i,12)*2.55,(rnd(i,13)-.5)*2.2);S.ac.push(d);}
  S.gp=[];S.gn=[];for(let i=0;i<9;i++){const a=label('+','#fff1d6',.8),b=label('−','#67e8f9',.8);a.position.set(-4+i,GY+.5,1.45);b.position.copy(a.position);S.add(a,b);S.gp.push(a);S.gn.push(b);}
  S.qs=[];for(let i=0;i<10;i++){const d=Dopant(S,PC.qss,.13);d.position.set((i-4.5)*.85,GY+.11,(rnd(i,5)-.5)*2);S.qs.push(d);}
- S.fa=Arrow(0xfde047);S.fa.position.set(5.3,GY+.3,0);S.add(S.fa);S.fal=LB(S,'điện trường','#fde047',.5,5.3,GY+1.1,0);
+ S.fa=Arrow(0xfde047);S.fa.position.set(5.3,GY+.3,0);S.add(S.fa);S.fal=LB(S,'điện trường','#fde047',.5,6.35,GY+.85,0);
  LB(S,'cổng kim loại','#fde047',.5,-5.6,GY+.5,1.4);LB(S,'oxit','#e8f6ff',.45,-5.1,GY+.05,1.4);LB(S,'đế bán dẫn p','#93c5fd',.5,-5.4,1.4,1.4);
- LB(S,'● lỗ trống','#ff6b81',.45,-2.6,-.45,1.4);LB(S,'● electron','#2ee6ff',.45,0,-.45,1.4);LB(S,'◆ ion acceptor (−)','#bef264',.45,3,-.45,1.4);
+ LB(S,'● lỗ trống','#ff6b81',.45,-2.6,-.08,1.4);LB(S,'● electron','#2ee6ff',.45,0,-.08,1.4);LB(S,'◆ ion acceptor (−)','#bef264',.45,3,-.08,1.4);
  S.set=(o,t)=>{const gate=o.gate||0,xd=o.xd||0,acc=o.acc||0,inv=o.inv||0;const gh=xd*SH;const gc=Math.round(Math.abs(gate)*9);
   S.gp.forEach((s,i)=>s.visible=gate>0&&i<gc);S.gn.forEach((s,i)=>s.visible=gate<0&&i<gc);S.fa.visible=S.fal.visible=Math.abs(gate)>.05;S.fa.rotation.z=gate>0?-Math.PI/2:Math.PI/2;S.fa.scale.x=.4+Math.abs(gate)*1.1;S.fa.position.y=GY+(gate>0?1.5:.2)-(gate>0?0:-.0);
   S.hb.forEach((m,i)=>{const y=GY-.35-rnd(i,2)*2.55;m.position.set((rnd(i,1)-.5)*8.6+Math.sin(t*1.5+i)*.12,y+Math.sin(t*2+i)*.06,(rnd(i,3)-.5)*2.2);plainGlow(m);setMarble(m,(GY-y)>gh+.05?1:0);});

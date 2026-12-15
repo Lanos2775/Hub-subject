@@ -2,9 +2,9 @@
 function Cubes(g){const S=SUB(g);
  const rl=Sol(14,.2,3.2,0x334155,1,.1);rl.position.y=-.1;S.add(rl);Edg(rl,0x94a3b8,.6);
  S.c=[0,1].map(i=>{const c=Sol(1,1,1,PB.cur,.82,.55);c.geometry.translate(0,.5,0);Edg(c,0xffffff,.95);S.add(c);return c;});
- S.tk=[0,1,2,3].map(i=>{const b=Sol(.08,.5,.5,0xfde047,1,.5);b.position.set(-5.2+i*3.1,.15,1.7);S.add(b);const l=LB(S,i===0?'0':'+'+(60*i)+' mV','#fde047',.5,-5.2+i*3.1,-.7,1.7);return {b,l};});
+ S.tk=[0,1,2,3].map(i=>{const b=Sol(.08,.5,.5,0xfde047,1,.5);b.position.set(-5.2+i*3.1,.15,1.7);S.add(b);const l=LB(S,i===0?'0':'+'+(60*i)+' mV','#fde047',.5,-5.2+i*3.1,-.55,1.7);return {b,l};});
  S.sb=marble(0xfde047,.28,2.6);S.add(S.sb);
- S.l0=LB(S,'dòng i_C (thể tích)','#bbf7d0',.55,0,-1.5,1.7);S.la=LB(S,'e^(V/V_t)','#bbf7d0',.6,-3.5,-.9,1.7);S.lb=LB(S,'e^(V/2V_t)','#bbf7d0',.6,3.5,-.9,1.7);
+ S.l0=LB(S,'dòng i_C (thể tích)','#bbf7d0',.55,0,-1.15,1.7);S.la=LB(S,'e^(V/V_t)','#bbf7d0',.6,-3.5,-.65,1.7);S.lb=LB(S,'e^(V/2V_t)','#bbf7d0',.6,3.5,-.65,1.7);
  S.set=(o,t)=>{const k=o.k||0,dual=!!o.dual;S.tk.forEach(q=>{q.b.visible=q.l.visible=!dual;});S.sb.visible=!dual;S.l0.visible=!dual;S.la.visible=S.lb.visible=dual;
   const e0=.5;const pc=.85+.12*Math.sin(t*3);
   if(!dual){const e=e0*Math.pow(10,k/3);S.c[0].position.set(0,0,0);S.c[0].scale.setScalar(e);S.c[1].visible=false;S.sb.position.set(-5.2+k*3.1,.5+Math.abs(Math.sin(t*5))*.05,1.7);plainGlow(S.sb);S.c[0].material.emissiveIntensity=.12+.1*pc;}
@@ -13,7 +13,7 @@ function Fork(g){const S=SUB(g);const J=[-.5,1.6];
  S.tE=Tube(S,-6.6,1.6,J[0],J[1],.58,PB.E,.32);S.tC=Tube(S,J[0],J[1],6.4,1.6,.52,PB.C,.32);S.tB=Tube(S,1.4,-2.3,J[0],J[1],.14,PB.B,.55);
  const jn=new THREE.Mesh(new THREE.SphereGeometry(.62,20,14),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,depthWrite:false}));jn.position.set(J[0],J[1],0);S.add(jn);
  S.e=M(S,100,PB.el,.085,1.8);S.y=M(S,6,PB.ho,.15,2.4);
- LB(S,'emitter','#ffb27a',.6,-5.2,2.9,0);LB(S,'collector','#93b0ff',.6,5,2.9,0);LB(S,'cực cơ sở','#ff9ccb',.6,1.6,-3,0);S.lj=LB(S,'cơ sở','#ff9ccb',.5,-.5,2.6,0);
+ LB(S,'emitter','#ffb27a',.6,-5.2,2.9,0);LB(S,'collector','#93b0ff',.6,5,2.9,0);LB(S,'cực cơ sở','#ff9ccb',.6,2.4,-1.2,0);S.lj=LB(S,'cơ sở','#ff9ccb',.5,-.5,2.6,0);
  S.set=(o,t)=>{const r=o.r||0,h=o.h||0,ny=Math.round(o.ny||0),hf=o.hf==null?.5:o.hf,Ne=o.ne==null?100:o.ne;
   S.e.forEach((m,i)=>{if(i>=Ne){setMarble(m,0);return;}const q=(i*.6180339)%1+t*.12,nc=Math.floor(q),u=q-nc;let x;const jj=(rnd(i+nc,2)-.5)*.62;
    if(u<.46)x=-6.4+(u/.46)*(6.4-.5);else x=-.5+((u-.46)/.54)*6.7;m.position.set(x,1.6+jj*(x<-.5?1:.9),(rnd(i+nc,3)-.5)*.7);plainGlow(m);
@@ -32,8 +32,8 @@ update(S,u,t){const cur=curOf(['b0_1','b0_2','b0_3']);S.B.visible=cur==='b0_1';S
  S.D.set(d,t);}});
 /* ===== b1: cấu trúc ===== */
 ACTS.push({id:'b1',from:'b1_1',to:'b1_3',
-cam:CK([['b1_1',[-9,5,12],[-1.2,1.6,0],[-1.2,4.8,12.5],[-1.2,1.6,0]],['b1_2',[-1.2,5.2,12.5],[-1.2,2,0],[-1.2,4,11.5],[-1.2,2,0]],['b1_3',[-1.2,4.6,13],[-1.2,2.2,0],[-1.2,4.6,13],[-1.2,2.2,0]]]),
-build(g){const S={};S.B=Bjt3(g);S.r1=Sol(1.2,.12,.12,0xfff176,1,.6);S.r1.position.set(-1.8,4.9,0);S.r2=Sol(4.8,.12,.12,PB.ramp,1,.6);S.r2.position.set(.6,5.4,0);S.B.add(S.r1,S.r2);S.l1=LB(S.B,'x_B (mỏng)','#fff176',.5,-1.8,4.5,0);S.l2=LB(S.B,'L_B (độ dài khuếch tán)','#d9f99d',.5,.6,5.9,0);
+cam:CK([['b1_1',[-9,5,12],[-1.2,1.6,0],[-1.2,4.8,12.5],[-1.2,1.6,0]],['b1_2',[-1.2,5.2,14.5],[-1.2,2.7,0],[-1.2,4.6,14],[-1.2,2.7,0]],['b1_3',[-1.2,4.6,13],[-1.2,2.2,0],[-1.2,4.6,13],[-1.2,2.2,0]]]),
+build(g){const S={};S.B=Bjt3(g);S.r1=Sol(1.2,.12,.12,0xfff176,1,.6);S.r1.position.set(-1.8,5.25,0);S.r2=Sol(4.8,.12,.12,PB.ramp,1,.6);S.r2.position.set(.6,6.25,0);S.B.add(S.r1,S.r2);S.l1=LB(S.B,'x_B (mỏng)','#fff176',.5,-1.8,5.7,0);S.l2=LB(S.B,'L_B (độ dài khuếch tán)','#d9f99d',.5,.6,6.75,0);
  S.sw=LB(S.B,'⇄','#ffffff',1.2,2.4,4.6,0);S.x=LB(S.B,'✗','#ff2d55',1.6,2.4,4.6,0);return S;},
 update(S,u,t){const cur=curOf(['b1_1','b1_2','b1_3']);const B=S.B;
  S.r1.visible=S.r2.visible=S.l1.visible=S.l2.visible=cur==='b1_2'&&K('b1_2',0,1)<.5;S.sw.visible=cur==='b1_3'&&K('b1_3',0,1)<.55;S.x.visible=cur==='b1_3'&&K('b1_3',0,1)>=.55;
@@ -66,7 +66,7 @@ update(S,u,t){const cur=curOf(['b3_1','b3_2','b3_3','b3_4']);
 }});
 /* ===== b4: hàm mũ + dòng emitter ===== */
 ACTS.push({id:'b4',from:'b4_1',to:'b4_3',
-cam:CK([['b4_1',[0,3.8,13.5],[0,2.2,0],[0,3.8,13.5],[0,2.2,0]],['b4_2',[0,3.8,13.5],[0,2.2,0],[0,3.8,13.5],[0,2.2,0]],['b4_3',[-1,3.4,12.5],[-.2,.3,0],[-1,3.4,12.5],[-.2,.3,0]]]),
+cam:CK([['b4_1',[0,3.6,15.2],[0,1.2,0],[0,3.6,15.2],[0,1.2,0]],['b4_2',[0,3.6,15.2],[0,1.2,0],[0,3.6,15.2],[0,1.2,0]],['b4_3',[-1,3.4,12.5],[-.2,.3,0],[-1,3.4,12.5],[-.2,.3,0]]]),
 build(g){const S={};S.C=Cubes(g);S.F=Fork(g);return S;},
 update(S,u,t){const cur=curOf(['b4_1','b4_2','b4_3']);S.C.visible=cur!=='b4_3';S.F.visible=cur==='b4_3';
  if(cur==='b4_1'){const k=K('b4_1',.15,.85);S.C.set({k:Math.min(3,Math.floor(k*3.999)+clamp2(((k*3.999)%1-.55)/.35,0,1))},t);const st=Math.min(3,Math.floor(k*3.999));stat('+'+(60*st)+' mV  →  × '+Math.pow(10,st),'thể tích khối = dòng collector',NA('b4_1',.2,.3,.97,1));}

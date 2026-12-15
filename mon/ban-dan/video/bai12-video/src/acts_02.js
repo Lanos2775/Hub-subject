@@ -10,7 +10,7 @@ update(S,u,t){const cur=curOf(['b0_1','b0_2','b0_3']);S.C.visible=cur!=='b0_3';S
 }});
 /* ===== b1: ba chế độ ===== */
 ACTS.push({id:'b1',from:'b1_1',to:'b1_6',
-cam:CK([['b1_1',[0,5,13],[0,2.4,0],[0,3.4,10.8],[0,2.4,0]],...['b1_2','b1_3','b1_4','b1_5','b1_6'].map(k=>[k,[0,3.2,10.8],[0,2.4,0],[0,3.2,10.8],[0,2.4,0]])]),
+cam:CK([['b1_1',[0,5,13.6],[0,2.2,0],[0,3.2,12.6],[0,2.1,0]],...['b1_2','b1_3','b1_4','b1_5','b1_6'].map(k=>[k,[0,3.2,12.6],[0,2.1,0],[0,3.2,12.6],[0,2.1,0]])]),
 build(g){const S={};S.M=StackX(g);return S;},
 update(S,u,t){const cur=curOf(['b1_1','b1_2','b1_3','b1_4','b1_5','b1_6']);
  if(cur==='b1_1'){S.M.set({gate:Math.sin(t*1.2)*.7},t);stat('cổng kim loại / oxit cách điện / đế bán dẫn','y hệt tụ phẳng: điện tích hai bên trái dấu',NA('b1_1',.2,.35,.97,1));return;}
@@ -23,7 +23,7 @@ update(S,u,t){const cur=curOf(['b1_1','b1_2','b1_3','b1_4','b1_5','b1_6']);
 }});
 /* ===== b2: giản đồ vùng ===== */
 ACTS.push({id:'b2',from:'b2_1',to:'b2_4',
-cam:CK([['b2_1',[.6,.4,16],[.6,0,0],[.6,.2,13.5],[.6,0,0]],['b2_2',[.6,.2,13.5],[.4,0,0],[.6,.2,13.5],[.4,0,0]],['b2_3',[.6,.2,13.5],[.4,0,0],[.6,.2,13.5],[.4,0,0]],['b2_4',[.2,.2,12.5],[.2,0,0],[.2,.2,12.5],[.2,0,0]]]),
+cam:CK([['b2_1',[.6,.6,16.5],[.6,.3,0],[.6,.6,14.8],[.6,.3,0]],['b2_2',[.6,.6,14.8],[.4,.3,0],[.6,.6,14.8],[.4,.3,0]],['b2_3',[.6,.6,14.8],[.4,.3,0],[.6,.6,14.8],[.4,.3,0]],['b2_4',[.2,.6,14.2],[.2,.3,0],[.2,.6,14.2],[.2,.3,0]]]),
 build(g){const S={};S.B=BandBend(g);return S;},
 update(S,u,t){const cur=curOf(['b2_1','b2_2','b2_3','b2_4']);
  if(cur==='b2_1'){S.B.set({B:0,efi:K('b2_1',.5,.8)>0},t);stat('mức Fermi nằm ngang xuyên suốt','cân bằng ⇒ không có dòng qua oxit',NA('b2_1',.4,.55,.97,1));return;}
@@ -33,7 +33,7 @@ update(S,u,t){const cur=curOf(['b2_1','b2_2','b2_3','b2_4']);
 }});
 /* ===== b3: φ_fp, x_d, ngưỡng ===== */
 ACTS.push({id:'b3',from:'b3_1',to:'b3_6',
-cam:CK([['b3_1',[.6,.2,13.5],[.4,0,0],[.6,.2,13.5],[.4,0,0]],['b3_2',[-1.2,4.4,11.4],[0,2.2,0],[-1.2,4.4,11.4],[0,2.2,0]],['b3_3',[.2,.2,12.5],[.2,0,0],[.2,.2,12.5],[.2,0,0]],['b3_4',[-1.2,4.4,11.4],[0,2.2,0],[-1.2,4.4,11.4],[0,2.2,0]],['b3_5',[-1.2,4.4,11.4],[0,2.2,0],[-1.2,4.4,11.4],[0,2.2,0]],['b3_6',[-1.6,4,9.6],[-1,2.8,0],[-1.6,4,9.6],[-1,2.8,0]]]),
+cam:CK([['b3_1',[.6,.2,13.5],[.4,0,0],[.6,.2,13.5],[.4,0,0]],['b3_2',[-.8,4.2,12.8],[0,2.1,0],[-.8,4.2,12.8],[0,2.1,0]],['b3_3',[.2,.2,12.5],[.2,0,0],[.2,.2,12.5],[.2,0,0]],['b3_4',[-.8,4.2,12.8],[0,2.1,0],[-.8,4.2,12.8],[0,2.1,0]],['b3_5',[-.8,4.2,12.8],[0,2.1,0],[-.8,4.2,12.8],[0,2.1,0]],['b3_6',[-1.2,4,11.6],[-.6,2.4,0],[-1.2,4,11.6],[-.6,2.4,0]]]),
 build(g){const S={};S.B=BandBend(g);S.M=StackX(g);return S;},
 update(S,u,t){const cur=curOf(['b3_1','b3_2','b3_3','b3_4','b3_5','b3_6']);S.B.visible=cur==='b3_1'||cur==='b3_3';S.M.visible=!S.B.visible;
  if(cur==='b3_1'){const k=K('b3_1',.55,.9);S.B.set({B:easeInOut(k)*.9,W:2.4,efi:true,bar1:true,bar2:k>0},t);stat('φ_fp = kT/e · ln(N_a / n_i)  ·  φ_s = độ tụt ở mặt','pha tạp càng nhiều → φ_fp càng lớn',NA('b3_1',.2,.35,.97,1));}
@@ -45,7 +45,7 @@ update(S,u,t){const cur=curOf(['b3_1','b3_2','b3_3','b3_4','b3_5','b3_6']);S.B.v
 }});
 /* ===== b4: φ_ms, Q_ss, V_FB, V_T ===== */
 ACTS.push({id:'b4',from:'b4_1',to:'b4_6',
-cam:CK([['b4_1',[0,3.6,11.5],[0,1.6,0],[0,3.6,11.5],[0,1.6,0]],['b4_2',[0,3.2,10.8],[0,2.6,0],[0,3.2,10.8],[0,2.6,0]],['b4_3',[1,4,12],[1,2,0],[1,4,12],[1,2,0]],['b4_4',[1,4,12],[1,2,0],[1,4,12],[1,2,0]],['b4_5',[1,4,12],[1,2,0],[1,4,12],[1,2,0]],['b4_6',[0,4.4,12.5],[0,1.6,0],[0,4.4,12.5],[0,1.6,0]]]),
+cam:CK([['b4_1',[0,3.6,11.5],[0,1.6,0],[0,3.6,11.5],[0,1.6,0]],['b4_2',[0,3.2,12.6],[0,2.2,0],[0,3.2,12.6],[0,2.2,0]],['b4_3',[1,4,12],[1,2,0],[1,4,12],[1,2,0]],['b4_4',[.6,3.8,12.5],[.6,2.2,0],[.6,3.8,12.5],[.6,2.2,0]],['b4_5',[.6,3.8,12.5],[.6,2.2,0],[.6,3.8,12.5],[.6,2.2,0]],['b4_6',[0,4.4,12.5],[0,1.6,0],[0,4.4,12.5],[0,1.6,0]]]),
 build(g){const S={};S.P=SUB(g);[[-3,2.1,'công thoát kim loại',PC.gate],[3,1.4,'công thoát bán dẫn',0x0ea5e9]].forEach(([x,h,l,c],i)=>{const p=Sol(2.2,h,2.2,c,1,.3,{metalness:.5});p.position.set(x,h/2,0);S.P.add(p);Edg(p,0xffffff,.6);LB(S.P,l,'#ffffff',.55,x,h+1.4,0);const m=marble(PC.el,.24,2);m.position.set(x,h+.34,0);S.P.add(m);S.P['m'+i]=m;});S.P.br=bar(1,0xff4f81,.2);S.P.br.position.set(0,1.4,0);S.P.add(S.P.br);S.P.bl=LB(S.P,'φ_ms','#ff9bb8',.7,.9,1.8,0);
  S.M=StackX(g);S.T1=Stairs(g,[{col:0xe8f6ff,lab:'V_ox',lc:'#e8f6ff'},{col:PC.dep,lab:'φ_s',lc:'#d8b4fe'},{col:PC.gate,lab:'φ_ms',lc:'#fde047'}],-4.8);S.T2=Stairs(g,[{col:0x4ade80,lab:'V_FB',lc:'#86efac'},{col:0xef4444,lab:'Q_ss/C_ox',lc:'#fca5a5'}],2.6);
  S.T3=Stairs(g,[{col:0x22d3ee,lab:'đào vùng nghèo',lc:'#67e8f9'},{col:0x4ade80,lab:'V_FB',lc:'#86efac'},{col:0xe879f9,lab:'2φ_fp (uốn vùng)',lc:'#f0abfc'}],-4);
@@ -55,9 +55,9 @@ update(S,u,t){const cur=curOf(['b4_1','b4_2','b4_3','b4_4','b4_5','b4_6']);S.P.v
  if(S.M.visible){S.M.set({gate:0,xd:.18,qss:true},t);stat('Q_ss > 0 bám sát mặt phân cách oxit–bán dẫn','kéo electron lên, đẩy lỗ trống đi → uốn vùng từ đầu',NA('b4_2',.3,.45,.97,1));pin(0,V3(-2,GY+.11,1.3),'điện tích dương cố định Q_ss','trong oxit, sát mặt phân cách','amber',NA('b4_2',.15,.3,.97,1),-20,-70);}
  if(S.T1.visible){const k1=easeOut(K('b4_3',.05,.4)),k2=easeInOut(K('b4_3',.5,.85));S.T1.visible=k2<.02||K('b4_3',.5,1)<.6;S.T1.set([1.0*k1,.9*k1*(1-k2),.8*k1],1.2,k1,t);S.T2.visible=k2>.05;S.T2.set([.45*k2,.35*k2],1.2,k2,t);
   stat(k2>.3?'V_FB = φ_ms − Q_ss / C_ox  (vẽ phóng đại)':'V_G = V_ox + φ_s + φ_ms',k2>.3?'Q_ss dương làm V_FB âm hơn · oxit mỏng → nhẹ hơn':'dải phẳng: φ_s = 0',NA('b4_3',.1,.2,.97,1));}
- if(S.T3.visible){const sc=4.3;if(cur==='b4_4'){const a=easeOut(K('b4_4',.15,.4)),b=easeOut(K('b4_4',.4,.6)),c=easeOut(K('b4_4',.6,.82));S.T3.set([.28*a,.7*b,1.1*c],sc/1.4,K('b4_4',.3,.95),t);stat('V_TN = |Q_SD(max)| / C_ox + V_FB + 2φ_fp','cầu thang ba bậc: đào vùng nghèo · dải phẳng · uốn vùng',NA('b4_4',.5,.62,.97,1));}
-  else{const p=i=>1+.35*Math.sin(clamp2(K('b4_5',.15+i*.22,.35+i*.22),0,1)*Math.PI);S.T3.set([.28*p(0),.7*p(1),1.1*p(2)],sc/1.4,.95,t);
-   pin(0,V3(-4,1,1.4),'núm 1: pha tạp N_a, độ dày oxit t_ox','','',NA('b4_5',.12,.2,.38,.45),-30,-70);pin(1,V3(-1.6,2,1.4),'núm 2: vật liệu cổng, điện tích oxit','','amber',NA('b4_5',.4,.5,.6,.67),-30,-60);pin(2,V3(.8,3,1.4),'núm 3: N_a (tăng chậm, logarit)','','violet',NA('b4_5',.65,.75,.97,1),-30,-60);}}
+ if(S.T3.visible){const sc=1.95;if(cur==='b4_4'){const a=easeOut(K('b4_4',.15,.4)),b=easeOut(K('b4_4',.4,.6)),c=easeOut(K('b4_4',.6,.82));S.T3.set([.28*a,.7*b,1.1*c],sc,K('b4_4',.3,.95),t);stat('V_TN = |Q_SD(max)| / C_ox + V_FB + 2φ_fp','cầu thang ba bậc: đào vùng nghèo · dải phẳng · uốn vùng',NA('b4_4',.5,.62,.97,1));}
+  else{const p=i=>1+.35*Math.sin(clamp2(K('b4_5',.15+i*.22,.35+i*.22),0,1)*Math.PI);S.T3.set([.28*p(0),.7*p(1),1.1*p(2)],sc,.95,t);
+   pin(0,V3(-4,.6,1.4),'núm 1: pha tạp N_a, độ dày oxit t_ox','','',NA('b4_5',.12,.2,.38,.45),-30,-70);pin(1,V3(-1.6,1.6,1.4),'núm 2: vật liệu cổng, điện tích oxit','','amber',NA('b4_5',.4,.5,.6,.67),-30,-60);pin(2,V3(.8,2.8,1.4),'núm 3: N_a (tăng chậm, logarit)','','violet',NA('b4_5',.65,.75,.97,1),-30,-60);}}
  if(S.C1.visible||S.C2.visible){const k=K('b4_6',0,1);const g=k<.5?lerp(-1,1,k/.5):lerp(1,-1,(k-.5)/.5);if(S.C1.visible)S.C1.set(g>.2?.6+.4*g:.12,t);else S.C2.set(g<-.5?.12:.75+.25*Math.max(0,g),t);stat(g>0?'V_G dương: loại giàu BẬT':'V_G âm: loại nghèo TẮT','nghèo: có kênh sẵn khi V_G = 0 · giàu: phải kéo cổng lên',NA('b4_6',.1,.2,.97,1));}
 }});
 /* ===== b5: ví dụ 2.1 ===== */
