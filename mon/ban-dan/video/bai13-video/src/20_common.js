@@ -94,3 +94,50 @@ function Hall(g,o={}){const S={W:1.4,rate:1,mode:0,F:0,vis:1,pass:.35};const BW=
         tint(e,COL.e);tint(h,HOLE);if(s<.5||!rec){plainGlow(e);plainGlow(h);}}
     }};
   return S;}
+
+function Arrow(color=0x4ade80){const G=new THREE.Group();const sh=cyl(.045,.045,1,color,{metalness:.1});sh.rotation.z=Math.PI/2;sh.position.x=.5;G.add(sh);const hd=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,12),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.4}));hd.rotation.z=-Math.PI/2;G.add(hd);G.setLen=l=>{l=Math.max(.05,l);sh.scale.y=l;sh.position.x=l/2;hd.position.x=l+.14;};G.setLen(1);return G;}
+
+/* ---- Tiếp giáp p-n dạng khối: n trái (electron), p phải (lỗ trống). Vùng nghèo [-xn, xp]. ---- */
+function PN(g,o={}){
+  const S={gap:0,xn:1.3,xp:1.3,grow:1,dif:0,E:0,shape:1,nI:12,vis:1,rib:0,Vb:1.2,pN:1,pP:1,heat:1,blocks:1,fermi:0,fyL:-.3,fyR:-.3,ionVis:1,Emul:1,ribOff:3.3};
+  const BW=7,BH=2.3,BD=2.4,nC=o.nC||46,nD=o.nD||30,nA=9;
+  S.nB=box(BW,BH,BD,0x0e4a6e,{metalness:.2,roughness:.55,transparent:true,opacity:.62});S.pB=box(BW,BH,BD,0x6b2144,{metalness:.2,roughness:.55,transparent:true,opacity:.62});S.nB.position.y=S.pB.position.y=BH/2;g.add(S.nB,S.pB);
+  S.dn=glass(1,BH,BD,0xfbbf24,.3);S.dp=glass(1,BH,BD,0xa78bfa,.34);S.dn.position.y=S.dp.position.y=BH/2;g.add(S.dn,S.dp);
+  S.e=[];S.h=[];for(let i=0;i<nC;i++){const a=marble(COL.e,.075,2.2),b=marble(HOLE,.075,2.2);a.userData.f=[rnd(i,1),rnd(i,2),rnd(i,3),rnd(i,4)*6.28];b.userData.f=[rnd(i,5),rnd(i,6),rnd(i,7),rnd(i,8)*6.28];g.add(a,b);S.e.push(a);S.h.push(b);}
+  S.de=[];S.dh=[];for(let i=0;i<nD;i++){const a=marble(COL.e,.085,2.4),b=marble(HOLE,.085,2.4);g.add(a,b);S.de.push(a);S.dh.push(b);}
+  const ionG=new THREE.OctahedronGeometry(.14);S.dI=[];S.aI=[];
+  for(let i=0;i<24;i++){const m=new THREE.Mesh(ionG,new THREE.MeshStandardMaterial({color:COL.don,emissive:0xb45309,emissiveIntensity:.6,metalness:.4,roughness:.3,transparent:true}));g.add(m);S.dI.push(m);
+    const n=new THREE.Mesh(ionG,new THREE.MeshStandardMaterial({color:COL.viol,emissive:0x5b21b6,emissiveIntensity:.6,metalness:.4,roughness:.3,transparent:true}));g.add(n);S.aI.push(n);}
+  S.ar=[];for(let i=0;i<nA;i++){const a=Arrow(0xfde68a);g.add(a);S.ar.push(a);}
+  S.rg=new THREE.Group();g.add(S.rg);S.rg.position.y=S.ribOff;S.land=Land({x0:-7.5,x1:7.5,n:170,zw:1.2,yb:-1,thick:.2,color:0x0b5a80,opacity:.9,edge:0x7dd3fc});S.rg.add(S.land.group);
+  S.fL=fermiPlane(7.5,1.4,0,COL.fermi,.35);S.fL.position.x=-3.75;S.fR=fermiPlane(7.5,1.4,0,COL.fermi,.35);S.fR.position.x=3.75;S.rg.add(S.fL,S.fR);
+  S.phi=function(x){const xn=S.xn*S.grow,xp=S.xp*S.grow,W=Math.max(.001,xn+xp);let f;
+    if(S.shape===2){const x0=W/2,xc=x-(xp-xn)/2;f=Math.abs(xc)>=x0?(xc<0?0:1):.5+.75*(xc/x0)-.25*Math.pow(xc/x0,3);}
+    else{const Em=2/W;if(x<=-xn)f=0;else if(x<=0)f=Em*(x+xn)*(x+xn)/(2*xn);else if(x<=xp)f=Em*xn/2+Em*(x-x*x/(2*xp));else f=1;}
+    return f*S.Vb;};
+  S.frame=function(t){const gr=S.grow,xn=S.xn*gr,xp=S.xp*gr,v=S.vis*S.blocks;
+    S.nB.position.x=-BW/2-S.gap/2;S.pB.position.x=BW/2+S.gap/2;S.nB.visible=S.pB.visible=v>.02;
+    S.dn.visible=S.dp.visible=gr>.03&&v>.02;S.dn.scale.x=Math.max(.01,xn);S.dn.position.x=-xn/2;S.dp.scale.x=Math.max(.01,xp);S.dp.position.x=xp/2;
+    S.e.forEach((m,i)=>{const f=m.userData.f;const x=lerp(-BW+.35,-xn-.3,f[0])-S.gap/2+Math.sin(t*1.6*S.heat+f[3])*.08*S.heat;m.position.set(x,.2+f[1]*(BH-.4)+Math.abs(Math.sin(t*3+f[3]))*.08*S.heat,(f[2]-.5)*(BD-.4));plainGlow(m);setMarble(m,v);});
+    S.h.forEach((m,i)=>{const f=m.userData.f;const x=lerp(xp+.3,BW-.35,f[0])+S.gap/2+Math.sin(t*1.5*S.heat+f[3])*.08*S.heat;m.position.set(x,.2+f[1]*(BH-.4)+Math.abs(Math.sin(t*3+f[3]))*.08*S.heat,(f[2]-.5)*(BD-.4));plainGlow(m);setMarble(m,v);});
+    const dif=S.dif*v;
+    S.de.forEach((m,i)=>{const P=2.6+rnd(i,11)*1.5,ph=rnd(i,12)*P,k=Math.floor((t+ph)/P),s=(t+ph)/P-k,gate=cl((dif-rnd(i,13+k*5))*6),xd=xp+.3+rnd(i,14+k)*2.4,y=.3+rnd(i,15+k)*1.7,z=(rnd(i,16+k)-.5)*(BD-.5);
+      const x=lerp(-xn-S.gap/2,xd+S.gap/2,easeOut(s)),a=gate*ease(s/.08),fx=cl((s-.84)/.16);m.position.set(x,y,z);tint(m,COL.e);plainGlow(m);setMarble(m,a);if(fx>0)dieFx(m,fx,a);});
+    S.dh.forEach((m,i)=>{const P=2.6+rnd(i,21)*1.5,ph=rnd(i,22)*P,k=Math.floor((t+ph)/P),s=(t+ph)/P-k,gate=cl((dif-rnd(i,23+k*5))*6),xd=-xn-.3-rnd(i,24+k)*2.4,y=.3+rnd(i,25+k)*1.7,z=(rnd(i,26+k)-.5)*(BD-.5);
+      const x=lerp(xp+S.gap/2,xd-S.gap/2,easeOut(s)),a=gate*ease(s/.08),fx=cl((s-.84)/.16);m.position.set(x,y,z);tint(m,HOLE);plainGlow(m);setMarble(m,a);if(fx>0)dieFx(m,fx,a);});
+    const cols=S.nI/2;
+    for(let i=0;i<24;i++){const d=S.dI[i],a=S.aI[i],on=i<S.nI;let col=i%cols,row=Math.floor(i/cols),f=(col+.5)/cols;
+      const dx=-xn*Math.pow(f,S.pN),ax=xp*Math.pow(f,S.pP),y=.55+(row%2)*1.15+rnd(i,31)*.25,z=(rnd(i,32)-.5)*(BD-.7);
+      d.visible=a.visible=on&&gr>.03&&S.ionVis>.02&&v>.02;d.position.set(dx,y,z);a.position.set(ax,y,-z);d.material.opacity=a.material.opacity=ease(gr*2)*S.ionVis;d.scale.setScalar(.9+.1*Math.sin(t*2+i));a.scale.copy(d.scale);}
+    const W=Math.max(.01,xn+xp);S.ar.forEach((a,i)=>{const x=lerp(-xn,xp,(i+.5)/nA);let e;if(S.shape===2){const x0=W/2,xc=x-(xp-xn)/2;e=Math.max(0,1-Math.pow(xc/x0,2));}else e=x<0?(x+xn)/Math.max(.01,xn):(xp-x)/Math.max(.01,xp);
+      a.visible=S.E>.02&&gr>.03&&v>.02;a.position.set(x-.4,.45+(i%3)*.65,BD/2+.12);a.setLen(.1+S.E*S.Emul*.95*Math.max(0,e));});
+    S.rg.visible=S.rib>.02;if(S.rib>.02){S.land.update(x=>S.phi(x)*S.rib);S.fL.position.y=S.fyL;S.fR.position.y=S.fyR;S.fL.visible=S.fR.visible=S.fermi>.02;setFade(S.fL,S.fermi);setFade(S.fR,S.fermi);}
+  };
+  return S;}
+
+/* ---- Tụ điện: hai bản + khe điện môi ---- */
+function Cap(g){const S={};S.p1=box(.14,2.2,2.4,0xcbd5e1,{metalness:.9,roughness:.2});S.p2=box(.14,2.2,2.4,0xcbd5e1,{metalness:.9,roughness:.2});S.d=glass(1,2.1,2.3,0x93c5fd,.2);g.add(S.p1,S.p2,S.d);
+  S.ch=[];for(let i=0;i<10;i++){const a=marble(COL.don,.07,2),b=marble(COL.viol,.07,2);g.add(a,b);S.ch.push([a,b]);}
+  S.set=function(gap,t,q=1){S.p1.position.set(-gap/2,1.1,0);S.p2.position.set(gap/2,1.1,0);S.d.scale.x=Math.max(.01,gap);S.d.position.set(0,1.1,0);
+    S.ch.forEach(([a,b],i)=>{const y=.3+(i%5)*.4,z=(Math.floor(i/5)-.5)*1.2;a.position.set(-gap/2-.16,y,z);b.position.set(gap/2+.16,y,z);tint(a,COL.viol);tint(b,COL.don);plainGlow(a);plainGlow(b);setMarble(a,q);setMarble(b,q);});};
+  return S;}

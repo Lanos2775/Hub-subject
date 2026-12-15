@@ -18,7 +18,6 @@ addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePla
 addEventListener('pagehide',()=>{vo.pause();bgm.pause();});
 prepareActs();buildProg();
 window.__demo={seek(t){g=cl(t,0,TOT);pl=0;updateButtons();renderAt(g,true);},play(){if(!pl)togglePlay();},pause(){if(pl)togglePlay();},total:TOT,
-  audioState:()=>({voSrc:vo.currentSrc,voPaused:vo.paused,voVol:vo.volume,voErr:vo.error?vo.error.message:null,bgmSrc:bgm.currentSrc,bgmPaused:bgm.paused,bgmVol:bgm.volume,bgmErr:bgm.error?bgm.error.message:null}),
   acts:ACTS.map(a=>({id:a.id,t0:a.t0,t1:a.t1})),cues:CUES.map(c=>({id:c.id,start:c.start,end:c.end}))};
 updateButtons();const q=new URLSearchParams(location.search).get('t');g=q!==null&&!isNaN(+q)?cl(+q,0,TOT):0;renderAt(g,false);requestAnimationFrame(loop);
 })();

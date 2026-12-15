@@ -1,72 +1,163 @@
-/* ===== Buổi 11: bảng màu rõ ràng + mô hình riêng ===== */
-function plainGlow(m){m.userData.glow.scale.setScalar(m.userData.r*1.7);}
-const PC={gate:0xf59e0b,ox:0xe8f6ff,sub:0x1d3fa8,dep:0x6d28d9,acc:0x84cc16,qss:0xff8c1a,nw:0x16a34a,chan:0x22e3ff,hole:0xff1f4b,el:0x00d0ff,fermi:0xffd23f,cb:0x2f6bff,vb:0xff4f81,water:0x2563eb,stone:0x475569};
-function Sol(w,h,d,col,op=1,em=.15,o={}){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial(Object.assign({color:col,emissive:col,emissiveIntensity:(em>=.8?em*.6:em*.18),roughness:.45,metalness:.2,transparent:op<1,opacity:op,depthWrite:op>=.9},o)));}
-function Edg(m,col=0xffffff,op=.6){const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));m.add(e);return e;}
-const GY=3.3,SH=2.75;
-/* --- tụ MOS: cổng vàng / oxit trắng / đế xanh navy --- */
-function StackX(g){const S=SUB(g);
- const sub=Sol(9,3,2.6,PC.sub,.5,.1);sub.position.y=1.8;S.add(sub);Edg(sub,0x93c5fd,.85);
- const ox=Sol(9,.22,2.6,PC.ox,.95,.45);ox.position.y=GY+.11;S.add(ox);
- const gt=Sol(9,.55,2.6,PC.gate,1,.35,{metalness:.6,roughness:.3});gt.position.y=GY+.5;S.add(gt);Edg(gt,0xfff3bf,.8);
- S.dep=Sol(9,1,2.6,PC.dep,.72,.3);Edg(S.dep,0xddd6fe,.9);S.add(S.dep);
- S.fl=Sol(9,.07,2.6,PC.gate,.9,.6);S.add(S.fl);S.fll=LB(S,'đáy x_dT','#fde047',.5,5.2,GY-.62*SH,0);S.rl=bar(1,0xffffff,.1);S.rl.rotation.z=Math.PI;S.rl.position.set(-4.9,GY,1.45);S.add(S.rl);S.rll=LB(S,'x_d','#ffffff',.55,-5.5,GY-1,1.45);
- S.ha=M(S,18,PC.hole,.12,1.8);S.hb=M(S,34,PC.hole,.12,1.8);S.ne=M(S,30,PC.el,.11,1.8);
- S.ac=[];for(let i=0;i<22;i++){const d=Dopant(S,PC.acc,.16);d.position.set((rnd(i,11)-.5)*8.4,GY-.25-rnd(i,12)*2.55,(rnd(i,13)-.5)*2.2);S.ac.push(d);}
- S.gp=[];S.gn=[];for(let i=0;i<9;i++){const a=label('+','#fff1d6',.8),b=label('−','#67e8f9',.8);a.position.set(-4+i,GY+.5,1.45);b.position.copy(a.position);S.add(a,b);S.gp.push(a);S.gn.push(b);}
- S.qs=[];for(let i=0;i<10;i++){const d=Dopant(S,PC.qss,.13);d.position.set((i-4.5)*.85,GY+.11,(rnd(i,5)-.5)*2);S.qs.push(d);}
- S.fa=Arrow(0xfde047);S.fa.position.set(5.3,GY+.3,0);S.add(S.fa);S.fal=LB(S,'điện trường','#fde047',.5,5.3,GY+1.1,0);
- LB(S,'cổng kim loại','#fde047',.5,-5.6,GY+.5,1.4);LB(S,'oxit','#e8f6ff',.45,-5.1,GY+.05,1.4);LB(S,'đế bán dẫn p','#93c5fd',.5,-5.4,1.4,1.4);
- LB(S,'● lỗ trống','#ff6b81',.45,-2.6,-.45,1.4);LB(S,'● electron','#2ee6ff',.45,0,-.45,1.4);LB(S,'◆ ion acceptor (−)','#bef264',.45,3,-.45,1.4);
- S.set=(o,t)=>{const gate=o.gate||0,xd=o.xd||0,acc=o.acc||0,inv=o.inv||0;const gh=xd*SH;const gc=Math.round(Math.abs(gate)*9);
-  S.gp.forEach((s,i)=>s.visible=gate>0&&i<gc);S.gn.forEach((s,i)=>s.visible=gate<0&&i<gc);S.fa.visible=S.fal.visible=Math.abs(gate)>.05;S.fa.rotation.z=gate>0?-Math.PI/2:Math.PI/2;S.fa.scale.x=.4+Math.abs(gate)*1.1;S.fa.position.y=GY+(gate>0?1.5:.2)-(gate>0?0:-.0);
-  S.hb.forEach((m,i)=>{const y=GY-.35-rnd(i,2)*2.55;m.position.set((rnd(i,1)-.5)*8.6+Math.sin(t*1.5+i)*.12,y+Math.sin(t*2+i)*.06,(rnd(i,3)-.5)*2.2);plainGlow(m);setMarble(m,(GY-y)>gh+.05?1:0);});
-  const na=Math.round(acc*18);S.ha.forEach((m,i)=>{m.position.set((i%9-4)*.95+Math.sin(t*2+i)*.1,GY-.14-Math.floor(i/9)*.24,(rnd(i+3,3)-.5)*2.2);plainGlow(m);setMarble(m,i<na?1:0);});
-  const ni=Math.round(inv*30);S.ne.forEach((m,i)=>{m.position.set((i%15-7)*.6+Math.sin(t*2+i)*.1,GY-.12-Math.floor(i/15)*.22,(rnd(i+8,3)-.5)*2.2);plainGlow(m);setMarble(m,i<ni?1:0);});
-  S.ac.forEach(d=>{d.visible=(GY-d.position.y)<gh;d.rotation.y=t;});S.dep.visible=gh>.03;S.dep.scale.y=Math.max(.001,gh);S.dep.position.y=GY-gh/2;
-  S.qs.forEach(d=>{d.visible=!!o.qss;d.rotation.y=t*1.2;});
-  S.fl.visible=S.fll.visible=!!o.floor;S.fl.position.y=GY-.62*SH;S.rl.visible=S.rll.visible=!!o.ruler&&gh>.05;S.rl.scale.y=Math.max(.01,gh);S.rll.position.y=GY-gh/2;};return S;}
-/* --- giản đồ vùng: địa hình đặc, màu tách bạch --- */
-function Strip3(g,col,x0,x1,n,h=.34,em=.3){const a=[];const w=(x1-x0)/n;for(let i=0;i<n;i++){const b=Sol(w*1.08,h,2.4,col,1,em);b.position.x=x0+(i+.5)*w;g.add(b);a.push(b);}return {a,update:fn=>{a.forEach(b=>{const x=b.position.x;b.position.y=fn(x);b.rotation.z=Math.atan2(fn(x+.12)-fn(x-.12),.24);});}};}
-const XS=-4.2,EC0=2.2,EV0=-2.2,EF0=-.9;
-const psiF=(x,B,W)=>{const u=x-XS;return u>=W?0:B*Math.pow(1-u/W,2);};
-function BandBend(g){const S=SUB(g);S.rc=Strip3(S,PC.cb,XS,5.5,36);S.rv=Strip3(S,PC.vb,XS,5.5,36);S.ri=Strip3(S,0xe2e8f0,XS,5.5,36,.07,.6);
- S.ef=fermiPlane(9.7,2.4,EF0,PC.fermi,.55);S.ef.position.x=(XS+5.5)/2;S.add(S.ef);
- const ox=Sol(.25,6.6,2.4,PC.ox,.95,.45);ox.position.set(XS-.12,0,0);S.add(ox);const gt=Sol(.55,6.6,2.4,PC.gate,1,.35,{metalness:.6});gt.position.set(XS-.55,0,0);S.add(gt);
- S.el=M(S,16,PC.el,.12,2);S.hl=M(S,16,PC.hole,.12,2);S.hbk=M(S,8,PC.hole,.12,2);
- S.b1=bar(1,0xffd23f,.2);S.b1.position.set(5,0,.5);S.add(S.b1);S.b2=bar(1,0xe879f9,.2);S.b2.position.set(XS+.3,0,.6);S.add(S.b2);
- LB(S,'dải dẫn','#6ea1ff',.55,5.3,EC0+.7,0);LB(S,'dải hóa trị','#ff7aa2',.55,5.1,EV0-.7,0);S.lf=LB(S,'mức Fermi (phẳng)','#ffd23f',.55,3.3,EF0-.5,1.3);S.li=LB(S,'vạch giữa vùng cấm','#e2e8f0',.45,3.2,.45,1.3);S.lp=LB(S,'φ_fp','#ffd23f',.6,5.9,EF0/2,.5);S.ls=LB(S,'φ_s','#f0abfc',.6,XS+1,0,.6);LB(S,'cổng','#fde047',.5,XS-.5,3.6,0);
- S.set=(o,t)=>{const B=o.B||0,W=o.W||2.2;S.rc.update(x=>EC0-psiF(x,B,W));S.rv.update(x=>EV0-psiF(x,B,W));S.ri.update(x=>-psiF(x,B,W));
-  S.li.visible=!!o.efi;S.ri.a.forEach(b=>b.visible=!!o.efi);S.b1.visible=S.lp.visible=!!o.bar1;S.b1.scale.y=Math.max(.01,-EF0);S.b1.position.y=EF0;
-  S.b2.visible=S.ls.visible=!!o.bar2&&B>.05;S.b2.scale.y=Math.max(.01,B);S.b2.position.y=-B;S.ls.position.y=-B/2;
-  const ne=Math.round(clamp2((B-1.1)/.7,0,1)*16),nh=Math.round(clamp2(-B/1,0,1)*16);
-  S.el.forEach((m,i)=>{const x=XS+.3+(i%8)*.22+Math.sin(t*2+i)*.04;m.position.set(x,EC0-psiF(x,B,W)+.3+Math.floor(i/8)*.2,(rnd(i,3)-.5)*1.8);plainGlow(m);setMarble(m,i<ne?1:0);});
-  S.hl.forEach((m,i)=>{const x=XS+.3+(i%8)*.22+Math.sin(t*2+i)*.04;m.position.set(x,EV0-psiF(x,B,W)-.3-Math.floor(i/8)*.2,(rnd(i+4,3)-.5)*1.8);plainGlow(m);setMarble(m,i<nh?1:0);});
-  S.hbk.forEach((m,i)=>{const x=1.8+i*.45+Math.sin(t*1.7+i)*.08;m.position.set(x,EV0-.3-(i%2)*.2,(rnd(i+6,3)-.5)*1.8);plainGlow(m);setMarble(m,1);});};return S;}
-/* --- cầu thang điện áp --- */
-function Stairs(g,segs,x0,w=2.3){const S=SUB(g);S.st=segs.map((s,i)=>{const b=Sol(w,1,2.2,s.col,.95,.35);b.geometry.translate(0,.5,0);Edg(b,0xffffff,.5);S.add(b);const x=x0+i*(w+.1);const l=LB(S,s.lab||'',s.lc||'#fff',.5,x,0,1.4);return {b,l,x};});
- S.cm=marble(PC.gate,.24,2.2);S.add(S.cm);
- S.set=(hs,sc=1,climb=0,t=0)=>{let y=0;const tops=[];S.st.forEach((s,i)=>{const h=Math.max(.001,(hs[i]||0)*sc);y+=h;s.b.scale.y=y;s.b.position.set(s.x,0,0);s.b.visible=h>.01;s.l.position.set(s.x,y+.6,1.4);s.l.visible=h>.02;tops.push(y);});
-  const n=S.st.length,f=clamp2(climb,0,.999)*n,i=Math.floor(f),fr=easeInOut(f-i);const x1=S.st[i].x,x2=S.st[Math.min(n-1,i+1)].x;S.cm.position.set(lerp(x1,x2,i<n-1?fr:0),lerp(tops[i],tops[Math.min(n-1,i+1)],i<n-1?fr:0)+.3+Math.abs(Math.sin(t*6))*.06,.2);plainGlow(S.cm);S.cm.visible=climb>0;return y;};return S;}
-/* --- cống nước: bể đá, ván cổng vàng, trường hút --- */
-function Sluice(g){const S=SUB(g);const base=Sol(17,.3,4.2,0x1f2937,1,.05);base.position.y=-.15;S.add(base);
- S.wl=[];[-5.6,5.6].forEach(x=>{const bs=Sol(3.4,2.4,3.2,0x94a3b8,.18,.05);bs.position.set(x,1.2,0);S.add(bs);Edg(bs,0xe2e8f0,.9);const w=Sol(3.1,1.7,2.9,PC.water,.78,.4);w.position.set(x,.95,0);S.add(w);S.wl.push(w);});
- const tr=Sol(7.8,.5,2.2,PC.stone,1,.05);tr.position.y=.25;S.add(tr);S.film=Sol(7.6,.1,1.7,PC.chan,.95,1);S.film.position.y=.55;S.add(S.film);
- S.pl=Sol(6.4,.4,2.6,PC.gate,1,.4,{metalness:.6});S.add(S.pl);Edg(S.pl,0xfff3bf,.8);S.cn=[];for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.25,1,12),new THREE.MeshStandardMaterial({color:0xfff3bf,emissive:0xfde047,emissiveIntensity:.8,transparent:true,opacity:.8}));c.rotation.x=Math.PI;c.position.x=-2.4+i*1.2;S.add(c);S.cn.push(c);}
- S.w=M(S,30,PC.el,.1,1.8);S.lg=LB(S,'cổng (ván)','#fde047',.55,0,0,0);LB(S,'bể nguồn','#9cc2ff',.55,-5.6,2.9,0);LB(S,'bể máng','#9cc2ff',.55,5.6,2.9,0);
- S.set=(d,t)=>{S.pl.position.y=lerp(3.8,1.35,d);S.lg.position.y=S.pl.position.y+.6;const bot=S.pl.position.y-.2,ln=bot-.62;S.cn.forEach((c,i)=>{c.visible=d>.12;c.scale.y=Math.max(.01,ln);c.position.y=.62+ln/2;c.material.opacity=.25+.6*d;});
-  S.wl.forEach((w,i)=>w.scale.y=1+.03*Math.sin(t*2+i*2));const th=clamp2((d-.35)/.65,0,1);S.film.scale.y=.2+th*4;S.film.position.y=.5+(.1*(.2+th*4))/2;S.film.visible=th>.02;
-  const n=Math.round(30*th);S.w.forEach((m,i)=>{const s=((i/30)+t*.18*(.3+th))%1;m.position.set(-3.6+s*7.2,.7+th*.18,(rnd(i,3)-.5)*1.3);plainGlow(m);setMarble(m,i<n?1:0);});};return S;}
-/* --- trụ lộ trình --- */
-function Pillars(g,labels){const S=SUB(g);const cs=[0xef4444,0xf97316,0xeab308,0x22c55e,0x06b6d4,0x8b5cf6];S.p=[];
- labels.forEach((lb,i)=>{const x=(i-2.5)*2.6;const G=new THREE.Group();G.position.set(x,0,0);S.add(G);const p=Sol(1.5,2,1.5,cs[i],.9,.15);p.position.y=1;G.add(p);Edg(p,0xffffff,.6);
-  const ic=new THREE.Group();ic.position.y=2.1;G.add(ic);
-  if(i===0){[[PC.sub,.2],[PC.ox,.1],[PC.gate,.2]].forEach((q,j)=>{const b=Sol(1.1,q[1],.8,q[0],1,.3);b.position.y=.1+j*.18;ic.add(b);});}
-  if(i===1){[0,1,2].forEach(j=>{const b=Sol(.36,.25+j*.25,.7,[0x38bdf8,0x4ade80,0xe879f9][j],1,.4);b.position.set(-.4+j*.4,(.25+j*.25)/2,0);ic.add(b);});}
-  if(i===2){const a=Sol(1.2,.07,.9,PC.gate,1,.4),b=Sol(1.2,.07,.9,0x94a3b8,1,.4);a.position.y=.7;b.position.y=.3;ic.add(a,b);const s=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),new THREE.MeshStandardMaterial({color:0xfde047,emissive:0xfde047,emissiveIntensity:1}));s.position.y=.5;ic.add(s);}
-  if(i===3){const t2=Sol(1.3,.2,.8,PC.stone,1,.1);t2.position.y=.1;const f=Sol(1.2,.08,.6,PC.chan,1,1);f.position.y=.24;ic.add(t2,f);}
-  if(i===4){const d=cyl(.5,.5,.14,0x0f172a,{});d.rotation.x=Math.PI/2;d.position.y=.5;ic.add(d);const h=Sol(.06,.4,.05,0xfde047,1,1);h.position.set(0,.65,.1);ic.add(h);}
-  if(i===5){const a=Sol(.6,.5,.7,0x94a3b8,1,.2),b=Sol(.6,.5,.7,0x94a3b8,1,.2);a.position.set(-.4,.25,0);b.position.set(.4,.2,0);b.rotation.z=-.3;ic.add(a,b);}
-  LB(G,lb,'#ffffff',.5,0,3.4,0);LB(G,String(i+1),'#ffffff',.9,0,1,.9);S.p.push({G,p});});
- S.bd=marble(0xffffff,.28,3);S.add(S.bd);
- S.set=(k)=>{S.p.forEach((q,i)=>{q.p.material.emissiveIntensity=i<=k?.75:.12;q.G.position.y=i===Math.floor(k)?.18:0;});const i=clamp2(k,0,5),a=Math.floor(i),b=Math.min(5,a+1),f=easeInOut(i-a);S.bd.position.set(lerp((a-2.5)*2.6,(b-2.5)*2.6,f),4.5+Math.sin(f*Math.PI)*.8,0);plainGlow(S.bd);};return S;}
+/* ===== ACT 0: Mở đầu ===== */
+ACTS.push({id:'a0',from:'a0_1',to:'a0_5',
+cam(){return camT([['a0_1',0,[-4.2,1.2,6.5],[0,.3,0],42],['a0_1',1,[-1.5,2.2,5],[-.6,.45,0],36],['a0_2',0,[0,2.4,11.5],[0,.8,0],40],['a0_2',1,[0,2.4,11.5],[0,.8,0],40],
+ ['a0_3',0,[-3,2.4,8],[0,1.1,0],40],['a0_3',1,[3.4,2.8,8.5],[0,1.2,0],40],['a0_4',0,[0,4.5,12],[0,.6,0],42],['a0_4',1,[-3,2.6,9],[0,.3,0],38],
+ ['a0_5',0,[0,2.8,10.5],[0,1.2,0],40],['a0_5',1,[1,2.4,9],[0,1.2,0],38]]);},
+build(g){const S={};
+  // chip + bo mạch + chân + đường mạch
+  S.chip=new THREE.Group();const pcb=box(9,.2,5,0x0c3b2e,{metalness:.2,roughness:.6});pcb.position.y=-.2;S.chip.add(pcb);
+  const body=box(2.8,.45,2.2,0x10151d,{metalness:.5,roughness:.35});body.position.set(1.4,.1,0);S.chip.add(body);
+  for(let i=0;i<5;i++){const p=box(.9,.06,.16,COL.gold,{metalness:.9,roughness:.2});p.position.set(-.45,.0,-.8+i*.4);S.chip.add(p);}
+  const trace=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-4.2,0,0),V3(-1.2,.0,0),V3(.1,.0,0)]),24,.045,8),new THREE.MeshStandardMaterial({color:0xd97706,metalness:.9,roughness:.25,emissive:0x7c2d12,emissiveIntensity:.35}));trace.position.z=0; S.chip.add(trace);
+  S.gate=glass(.12,1.1,.9,COL.bad,.35);S.gate.position.set(-2.3,.55,0);S.chip.add(S.gate);
+  S.flow=[];for(let i=0;i<10;i++){const m=marble(COL.e,.08);S.chip.add(m);S.flow.push(m);}
+  g.add(S.chip);
+  // hai kiểu tiếp xúc: Schottky (đồi) và dây dẫn (phẳng)
+  S.two=new THREE.Group();g.add(S.two);
+  S.hill=Land({x0:-2.4,x1:2.4,n:70,zw:1.6,yb:-.4,color:COL.semi,opacity:.8,edge:0x7dd3fc});S.hill.update(x=>x<0?.9:.3+.6*Math.pow(1-x/2.4,3));S.hill.group.position.x=-3.1;S.two.add(S.hill.group);
+  S.flat=Land({x0:-2.4,x1:2.4,n:20,zw:1.6,yb:-.4,color:0x15803d,opacity:.8,edge:0x86efac});S.flat.update(x=>.12);S.flat.group.position.x=3.1;S.two.add(S.flat.group);
+  S.tm=[];for(let i=0;i<16;i++){const m=marble(COL.e,.1);S.two.add(m);S.tm.push(m);}
+  S.lh=label('Điốt Schottky','#7dd3fc',.5);S.lh.position.set(-3.1,2.1,0);S.two.add(S.lh);S.lf=label('Dây dẫn tốt','#86efac',.5);S.lf.position.set(3.1,2.1,0);S.two.add(S.lf);
+  // tấm khí điện tử 2 chiều giữa hai khối
+  S.sheet=new THREE.Group();g.add(S.sheet);
+  const s1=box(7,.9,3,0x1e3a5f,{metalness:.5,roughness:.4,transparent:true,opacity:.75});s1.position.y=.55;const s2=box(7,.9,3,0x4c1d6b,{metalness:.5,roughness:.4,transparent:true,opacity:.75});s2.position.y=-.55;
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(6.8,.05,2.8),new THREE.MeshBasicMaterial({color:COL.e,transparent:true,opacity:.55}));S.sheet.add(s1,s2,pl);
+  S.sm=[];for(let i=0;i<26;i++){const m=marble(COL.e,.09);S.sheet.add(m);S.sm.push(m);}
+  S.dish=new THREE.Group();const dsh=new THREE.Mesh(new THREE.SphereGeometry(.9,24,12,0,Math.PI*2,0,Math.PI/2.2),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:.8,roughness:.25,side:THREE.DoubleSide}));dsh.rotation.x=-1.0;S.dish.add(dsh);
+  const feed=cyl(.03,.03,.9,0xf5b82e);feed.position.set(0,.4,.5);feed.rotation.x=.55;S.dish.add(feed);const mast=cyl(.06,.1,1.2,0x94a3b8);mast.position.y=-.8;S.dish.add(mast);S.dish.position.set(0,2.5,0);S.sheet.add(S.dish);
+  // sân địa hình + bậc thềm
+  S.hills=Land({x0:-7,x1:7,n:140,zw:3.4,yb:-1.5,color:0x0f4c75,opacity:.9,edge:0x7dd3fc});g.add(S.hills.group);
+  S.ball=marble(COL.e,.2,3.2);g.add(S.ball);
+  S.rooms=new THREE.Group();g.add(S.rooms);S.step=Land({x0:-4.5,x1:4.5,n:120,zw:2.4,yb:-1,color:0x0f4c75,opacity:.92,edge:0x7dd3fc});S.rooms.add(S.step.group);
+  S.rb=marble(COL.e,.16,3);S.rooms.add(S.rb);S.ghost=marble(0xc4b5fd,.16,3.4);S.rooms.add(S.ghost);
+  return S;},
+update(S,u,t){
+  // — a0_1: chân chip, câu hỏi "sao không chặn?"
+  const A1=pulse(t,cue('a0_1').start-1,cue('a0_1').start,cue('a0_2').start-.4,cue('a0_2').start+.2);
+  setAlpha(S.chip,A1);
+  S.flow.forEach((m,i)=>{const s=((t*.55+i/10)%1);const x=lerp(-4.2,.9,s);m.position.set(x,.1,(rnd(i)-.5)*.05);setMarble(m,A1*ease(s*8)*(1-ease((s-.9)*10)));});
+  S.gate.material.opacity=.15+.28*Math.abs(Math.sin(t*3))*A1;S.gate.scale.y=.6+.4*Math.abs(Math.sin(t*3));
+  pin(0,V3(-2.3,1.0,0),'Sao không chặn dòng?','chỗ nối chân chip','rose',A1*K('a0_1',.35,.5));
+  // — a0_2: hai kiểu chạm
+  const A2=pulse(t,cue('a0_2').start-.3,cue('a0_2').start+.5,cue('a0_3').start-.4,cue('a0_3').start+.2);setAlpha(S.two,A2);
+  S.tm.forEach((m,i)=>{const L=i<8,s=((t*.7+i/8)%1);let x,y;
+    if(L){x=-3.1+lerp(-2,2.2,s);const hy=S.hill.y(x+3.1);y=hy+.12+Math.abs(Math.sin(t*5+i))*.1;if(x+3.1<0.2&&x+3.1>-.3)y=Math.max(y,.9+.12);if(rnd(i,Math.floor(t*.7+i/8))>.18&&x>-3.1+.2){x=-3.1+lerp(-2,.9,Math.abs(Math.sin(s*Math.PI)));y=S.hill.y(x+3.1)+.12;}}
+    else{x=3.1+lerp(-2.3,2.3,i%2?s:1-s);y=.24+Math.abs(Math.sin(t*5+i))*.06;}
+    m.position.set(x,y,(rnd(i,4)-.5)*1.2);setMarble(m,A2*.95);});
+  S.hill.mat.opacity=S.flat.mat.opacity=.8;
+  // — a0_3: tấm 2-DEG + anten
+  const A3=pulse(t,cue('a0_3').start-.3,cue('a0_3').start+.6,cue('a0_4').start-.4,cue('a0_4').start+.2);setAlpha(S.sheet,A3);S.dish.rotation.y=t*.7;
+  S.sm.forEach((m,i)=>{const s=((t*.35*(.6+rnd(i))+rnd(i,3))%1);m.position.set(lerp(-3.2,3.2,s),0.03,(rnd(i,5)-.5)*2.4+Math.sin(t*2+i)*.06);setMarble(m,A3);});
+  pin(0,V3(0,0,1.4),'Khí điện tử 2 chiều','',null,A3*K('a0_3',.4,.6),90,40);
+  // — a0_4: thế giới địa hình
+  const A4=pulse(t,cue('a0_4').start-.3,cue('a0_4').start+.7,cue('a0_5').start-.4,cue('a0_5').start+.2);S.hills.group.visible=S.ball.visible=A4>.02;
+  const hv=easeOut(K('a0_4',0,.45));S.hills.update(x=>hv*(.9*Math.sin(x*.7+.4)+.5*Math.sin(x*1.5)-.0*x));S.hills.mat.opacity=.9*A4;
+  const bx=-6+12*((t*.12)%1);S.ball.position.set(bx,S.hills.y(bx)+.22,0);setMarble(S.ball,A4);
+  pin(0,V3(bx,S.hills.y(bx)+.3,0),'Cao = năng lượng cao','','amber',A4*K('a0_4',.5,.7),70,-60);
+  // — a0_5: bậc thềm: thấp / cao / mỏng
+  const A5=pulse(t,cue('a0_5').start-.3,cue('a0_5').start+.7,cue('a0_5').end+.2,cue('a0_5').end+.4);S.rooms.visible=A5>.02;S.step.mat.opacity=.92*A5;
+  const ph=KR('a0_5','a0_5',0,1),mode=Math.min(2,Math.floor(ph*3)),mp=(ph*3)%1;
+  const hgt=[.7,2.3,2.3][mode],thick=[1.6,1.6,.16][mode];
+  S.step.update(x=>x<-thick/2?0:(x<thick/2?hgt:0));
+  const bounce=Math.abs(Math.sin(t*3));let rx,ry,ra=1,gx=-9,ga=0;
+  if(mode===0){const u2=ease(mp);rx=lerp(-3.2,3.2,u2);ry=.18+(Math.abs(rx)<1.4?hgt+.1:0)+Math.sin(Math.PI*cl(mp*1.4))*.0+bounce*.05*(1-u2);if(Math.abs(rx)<thick/2+.2)ry=hgt+.2;else ry=(rx>0?0:0)+.18+Math.sin(Math.PI*cl((rx+2.4)/1.4))*.8*(rx>-2.4&&rx<-1)+0;}
+  else if(mode===1){rx=-3.2+Math.min(1,mp*1.6)*2.2-Math.abs(Math.sin(mp*14))*.12*(mp>.55?1:0);ry=.18+Math.sin(Math.PI*cl(mp*3))*.4*(mp<.5?1:0)+(mp>.6?Math.abs(Math.sin(mp*18))*.6:0);}
+  else{rx=lerp(-3.2,-1.1,ease(cl(mp*2)));ry=.18;ra=1-cl((mp-.5)*6);ga=ease((mp-.4)*5)*(1-ease((mp-.95)*20));gx=lerp(-1.1,3.2,ease(cl((mp-.45)*1.8)));}
+  S.rb.position.set(rx,ry,0);setMarble(S.rb,A5*ra);S.ghost.position.set(gx,.18+Math.sin(t*20)*.03,0);setMarble(S.ghost,A5*ga*.8);
+  pin(0,V3(0,hgt+.1,0),['Bậc thấp: bi vượt qua','Bậc cao: bi bị chặn','Bậc mỏng: xuyên hầm'][mode],'',['green','rose',null][mode],A5*(.4+.6*Math.min(1,mp*3)),80,-70);
+}});
+
+/* ===== ACT 1: Công thoát, ái lực, mức Fermi ===== */
+ACTS.push({id:'a1',from:'a1_1',to:'a1_5',
+cam(){return camT([['a1_1',0,[0,3.4,13],[0,2.4,0],40],['a1_2',0,[-3.2,3.2,8.5],[-3,2.3,0],40],['a1_3',0,[0,3.6,17],[0,2.6,0],42],['a1_4',0,[2.5,3,11],[2.6,2.1,0],40],['a1_5',0,[2.5,2.8,10],[2.4,1.7,0],38],['a1_5',1,[0,3.6,13],[0,2.2,0],42]]);},
+build(g){const S={},HS=.9;S.HS=HS;
+  S.lid=glass(14,.12,4,0xe2e8f0,.22);g.add(S.lid);const le=lineObj([V3(-7,0,2),V3(7,0,2),V3(7,0,-2),V3(-7,0,-2),V3(-7,0,2)],0xe2e8f0,.9);S.lid.add(le);
+  S.metal=new THREE.Group();const mb=box(4.2,1.3,2.6,0xaab4c4,{metalness:.8,roughness:.28});mb.position.y=-.65;const sea=new THREE.Mesh(new THREE.BoxGeometry(4.14,.6,2.54),new THREE.MeshBasicMaterial({color:0x2a8fd6,transparent:true,opacity:.35,depthWrite:false}));sea.position.y=-.3;S.metal.add(mb,sea);
+  S.mm=[];for(let i=0;i<14;i++){const m=marble(COL.e,.1);S.metal.add(m);S.mm.push(m);}
+  S.metal.position.x=-3;g.add(S.metal);
+  S.fm=fermiPlane(4.3,2.7,0,COL.fermi,.4);S.fm.position.x=-3;g.add(S.fm);
+  S.barM=bar(1,COL.good,.12);g.add(S.barM);S.esc=marble(COL.e,.13,3.4);g.add(S.esc);
+  S.tw=[];const mets=[['Ag',4.26,0x94a3b8],['Al',4.28,0xb6c2d1],['Ti',4.33,0x8d96a6],['Au',5.1,COL.gold],['Ni',5.15,0xa7b0bd],['Pt',5.65,0xe5e7eb]];
+  S.towers=new THREE.Group();g.add(S.towers);mets.forEach((m,i)=>{const t=tower(m[1]*HS,m[2],.7);t.position.set(-4.4+i*1.75,0,0);t.userData.h=m[1]*HS;S.towers.add(t);const l=label(m[0],'#ffffff',.42);l.position.set(-4.4+i*1.75,-.55,1);S.towers.add(l);S.tw.push(t);});
+  S.semi=new THREE.Group();const sb=box(4.6,1.3,2.6,0x0b3a5c,{metalness:.35,roughness:.5});sb.position.set(0,-.65+ (4.6*0),0);S.semi.add(sb);S.semi.position.set(3.4,0,0);g.add(S.semi);
+  S.sm=[];for(let i=0;i<10;i++){const m=marble(COL.e,.1);g.add(m);S.sm.push(m);}
+  S.barX=bar(1,COL.good,.12);S.barN=bar(1,COL.e,.12);S.barS=bar(1,COL.viol,.12);g.add(S.barX,S.barN,S.barS);
+  S.fs=fermiPlane(4.6,2.7,0,COL.fermi,.4);S.fs.position.x=3.4;g.add(S.fs);
+  S.don=[];for(let i=0;i<6;i++){const d=new THREE.Mesh(new THREE.OctahedronGeometry(.1),new THREE.MeshStandardMaterial({color:COL.don,emissive:0xb45309,emissiveIntensity:.8}));g.add(d);S.don.push(d);}
+  return S;},
+update(S,u,t){const HS=S.HS,LID=5.65*HS+.4;
+  const lidIn=easeOut(K('a1_1',0,.4));S.lid.position.set(0,lerp(LID+3,LID,lidIn),0);setAlpha(S.lid,lidIn);
+  const phiM=5.1*HS; // Au
+  const showMetal=1-ease(KR('a1_3','a1_3',.05,.25));const metalBack=ease(KR('a1_5','a1_5',.5,.8));const mA=cl(Math.max(showMetal,metalBack));
+  const mv=ease(K('a1_1',.3,.6));setAlpha(S.metal,mA*mv);setFade(S.fm,mA*mv);
+  S.metal.position.x=lerp(0,-3,easeInOut(K('a1_1',.5,1)))*(1-ease(K('a1_3',.05,.25)))+(-4.6*(1-0)*0);
+  S.fm.position.x=S.metal.position.x;
+  S.mm.forEach((m,i)=>{m.position.set(S.metal.position.x+(rnd(i)-.5)*3.6,-.12-rnd(i,2)*.3+Math.sin(t*2+i)*.04,(rnd(i,3)-.5)*2);setMarble(m,mA*mv*.9);});
+  // thanh công thoát φm (a1_2)
+  const bm=easeOut(K('a1_2',.1,.5))*(1-ease(K('a1_3',0,.25)))+ (1-0)*0;S.barM.visible=bm>.02;S.barM.position.set(S.metal.position.x+1.2,0,.9);S.barM.scale.y=Math.max(.01,lerp(.01,LID,bm));S.barM.scale.x=S.barM.scale.z=1;
+  const es=((t*.4)%1);S.esc.visible=K('a1_2',.3,1)>0&&K('a1_3',0,.1)<.1;const ex=S.metal.position.x+1.2,ey=es<.6?lerp(0,LID-.05,easeOut(es/.6)):LID-.05;S.esc.position.set(ex+(es>.6?(es-.6)*3:0),ey+(es>.6?(es-.6)*2.2:0),.9);setMarble(S.esc,S.esc.visible?(1-ease((es-.85)*6.6)):0);
+  pin(0,V3(S.metal.position.x-.6,0,1.3),'Mức Fermi','mặt biển electron','amber',mA*K('a1_2',.1,.3)*(1-K('a1_3',0,.2)),-110,-30);
+  pin(1,V3(S.metal.position.x+1.2,LID/2,.9),'Công thoát φ_m','','green',K('a1_2',.45,.65)*(1-K('a1_3',0,.2)),90,-20);
+  pin(2,V3(0,LID,2),'Mức chân không','trần kính','',easeOut(K('a1_1',.5,.8))*(1-K('a1_2',.2,.5)),90,-20);
+  // tháp (a1_3)
+  const tin=K('a1_3',.05,.7),tout=1-ease(K('a1_4',0,.3));S.towers.visible=tin>0&&tout>.02;
+  S.tw.forEach((tw,i)=>{const k=easeOut(invLerp(i*.08,i*.08+.35,tin));tw.scale.y=Math.max(.01,k);tw.material.emissiveIntensity=(i===1||i===3||i===5)?.45:0;tw.material.emissive.setHex(i===1?0x0ea5e9:(i===3?0xb45309:0x888888));});
+  S.towers.children.forEach(o=>{if(o.isSprite)o.material.opacity=tin>0?tout:0;else o.material.opacity=1});setAlpha(S.towers,tin>0?tout:0);S.tw.forEach((tw,i)=>tw.scale.y=Math.max(.01,easeOut(invLerp(i*.08,i*.08+.35,tin))));
+  const tp=(i,h)=>V3(-4.4+i*1.75,h,0);
+  pin(0,tp(1,4.28*HS),'Nhôm 4,28 V','giữ electron lỏng','',K('a1_3',.35,.55)*tout,-110,-40);
+  pin(1,tp(3,5.1*HS),'Vàng 5,1 V','','amber',K('a1_3',.55,.75)*tout,-60,-70);
+  pin(2,tp(5,5.65*HS),'Bạch kim 5,65 V','giữ chặt nhất','rose',K('a1_3',.72,.9)*tout,-120,-70);
+  // bán dẫn (a1_4, a1_5)
+  const sin_=ease(K('a1_4',0,.25));const chi=4.01*HS,phin=.45,Ec=LID-chi-.4;const sx=3.4;
+  S.semi.visible=sin_>.02;S.semi.position.y=Ec-.0; S.semi.children[0].position.y=-.65; setAlpha(S.semi,sin_);
+  S.fs.position.y=Ec-phin;setFade(S.fs,sin_);
+  S.sm.forEach((m,i)=>{m.position.set(sx-2+i*.45+Math.sin(t*2+i)*.05,Ec+.12+Math.abs(Math.sin(t*3+i))*.06,(rnd(i,4)-.5)*1.8);setMarble(m,sin_);});
+  S.don.forEach((d,i)=>{d.position.set(sx-1.8+i*.7,Ec-.35,.5*(i%2?1:-1));d.visible=sin_>.02;d.material.opacity=sin_;});
+  S.barX.visible=K('a1_4',.3,1)>0;S.barX.position.set(sx+1.5,Ec,.9);S.barX.scale.y=Math.max(.01,(LID-Ec)*easeOut(K('a1_4',.3,.7)));
+  pin(0,V3(sx+1.5,(LID+Ec)/2,.9),'Ái lực điện tử χ','Si 4,01 V · GaAs 4,07 V','green',K('a1_4',.5,.7)*(1-K('a1_5',.5,.8)*.0),90,-20);
+  const nIn=easeOut(K('a1_5',.1,.4)),sIn=easeOut(K('a1_5',.45,.8));
+  S.barN.visible=nIn>.02;S.barN.position.set(sx+1.2,Ec-phin,.9);S.barN.scale.y=Math.max(.01,phin*nIn);
+  S.barS.visible=sIn>.02;S.barS.position.set(sx-1.5,Ec-phin,.9);S.barS.scale.y=Math.max(.01,(LID-Ec+phin)*sIn);
+  pin(1,V3(sx+1.2,Ec-phin/2,.9),'φ_n','Fermi thấp hơn sàn','',nIn*K('a1_5',.2,.4),90,60);
+  pin(2,V3(sx-1.5,(LID+Ec-phin)/2,.9),'φ_s = χ + φ_n','công thoát bán dẫn','',sIn*K('a1_5',.6,.8),-120,-20);
+}});
+
+/* ===== ACT 2: Hình thành hàng rào Schottky ===== */
+ACTS.push({id:'a2',from:'a2_1',to:'a2_7',
+cam(){return camT([['a2_1',0,[-1.5,3.2,11],[.6,1.2,0],40],['a2_2',0,[-1,3,10],[.4,1,0],40],['a2_3',0,[1.5,2.4,7.5],[.6,.8,0],38],['a2_4',0,[1.8,2.2,8],[.6,1,0],38],['a2_5',0,[1.2,3,8.5],[.6,1.2,0],40],['a2_6',0,[0,3,9.2],[.6,1.2,0],40],['a2_7',1,[.4,2.6,9],[.8,.8,0],40]]);},
+build(g){const S={};S.C=Contact(g);
+  S.neg=[];for(let i=0;i<8;i++){const m=marble(0x93c5fd,.09);g.add(m);S.neg.push(m);}
+  S.bB=bar(1,COL.good,.1);S.bV=bar(1,COL.fermi,.1);S.bn=bar(1,COL.e,.1);g.add(S.bB,S.bV,S.bn);
+  S.big=marble(0xffffff,.2,3.4);g.add(S.big);S.big2=marble(0x7dd3fc,.17,3);g.add(S.big2);
+  return S;},
+update(S,u,t){const C=S.C;C.setB(t>=cue('a2_7').start-.1?lerp(1.09,.27,ease(K('a2_7',.05,.45))):1.09);const Vb=(1.09-.206)*SC;
+  const form=ease(K('a2_2',.05,.8));let lift=Vb*(1-form);C.set(lift);
+  const a1=K('a2_1',0,1),a2=K('a2_2',0,1);
+  const flowing=t>=cue('a2_2').start&&t<cue('a2_3').start+.4*cue('a2_3').dur;
+  C.marblesFrame(t,1,1,0.12);
+  if(flowing)C.hoppersFrame(t,1,3.0); else if(t>=cue('a2_3').start)C.hoppersFrame(t,1,.24); else C.hideHop();
+  const ionV=ease(K('a2_3',.1,.5))*(t>=cue('a2_3').start?1:0)+(t>=cue('a2_4').start?1:0);C.ionsFrame(Math.min(1,ionV),t);
+  C.dep.visible=false&&t>=cue('a2_3').start;C.dep.material.opacity=.14*ease(K('a2_3',.1,.5));
+  setFade(C.fs,1);
+  S.neg.forEach((m,i)=>{const a=ease(K('a2_3',.3,.8))*(t>=cue('a2_2').start+.6*cue('a2_2').dur?1:0);m.position.set(-.18-(i%4)*.34,.1+Math.abs(Math.sin(t*2+i))*.03,(i<4?-.6:.6)+(rnd(i)-.5)*.5);setMarble(m,a);});
+  pin(0,V3(2.6,lift,1.3),'Fermi bán dẫn cao hơn','','amber',K('a2_1',.4,.7)*(1-K('a2_2',.0,.2)),0,-50);
+  pin(0,V3(-2,0,1.3),'Mức Fermi phẳng','cân bằng nhiệt','amber',K('a2_2',.8,1)+(t>cue('a2_3').start&&t<cue('a2_3').start+.15*cue('a2_3').dur?1:0),-20,-50);
+  pin(1,V3(C.W*.6,C.ec(C.W*.6)-.3,.9),'Vùng nghèo W','ion donor dương','rose',K('a2_3',.4,.6)*(1-K('a2_4',0,.2)),90,-60);
+  pin(2,V3(-.3,.1,1.2),'Điện tích âm mỏng','trên kim loại','',K('a2_3',.7,.9)*(1-K('a2_4',0,.2)),-110,40);
+  // bi lăn minh họa dốc (a2_4)
+  const pa=K('a2_4',.1,.9),ph=(pa*2.2)%1,show=K('a2_4',.05,.1)>0&&pa<1;
+  const bx=lerp(C.W*.95,.0,easeInOut(ph)),by=C.ec(bx)+.2;S.big.visible=show;S.big.position.set(bx,by+(bx<.05?0:0),0);setMarble(S.big,show?(1-ease((ph-.85)*6)):0);
+  if(bx<.05&&show){S.big.position.set(-Math.sin((ph-.9)*20)*.0-.1*((ph-.88)/.12),by-.0,0);}
+  const q=((pa*1.6)%1),qy=Math.sin(Math.PI*Math.min(1,q*1.1)),qh=C.phiB*.75;S.big2.visible=show;S.big2.position.set(-.3,.2+qy*qh,.5);setMarble(S.big2,show?(q<.9?1:0):0);
+  pin(0,V3(C.W*.3,C.ec(C.W*.3)+.3,0),'Hàng rào Schottky','','amber',K('a2_4',.3,.5)*(1-K('a2_5',0,.2)),70,-60);
+  // hai bậc thềm (a2_5, a2_6)
+  const b5=easeOut(K('a2_5',.1,.5));S.bB.visible=S.bV.visible=S.bn.visible=b5>.02&&t<cue('a2_7').start;
+  S.bB.position.set(-.25,0,1.2);S.bB.scale.y=Math.max(.01,C.phiB*b5);S.bV.position.set(.35,C.phin,1.2);S.bV.scale.y=Math.max(.01,(C.phiB-C.phin)*easeOut(K('a2_5',.45,.85)));S.bn.position.set(C.W+.4,0,1.2);S.bn.scale.y=Math.max(.01,C.phin*easeOut(K('a2_6',.2,.5)));S.bn.visible=S.bn.visible&&t>=cue('a2_6').start;
+  const inA6=t>=cue('a2_6').start&&t<cue('a2_7').start;
+  pin(0,V3(-.25,C.phiB/2,1.2),'φ_B0 (từ kim loại)','không đổi theo pha tạp','green',K('a2_5',.3,.5)*(t<cue('a2_7').start?1:0),-150,-30);
+  pin(1,V3(.35,(C.phiB+C.phin)/2,1.2),'V_bi (từ bán dẫn)','= φ_B0 − φ_n','amber',K('a2_5',.7,.9)*(t<cue('a2_7').start?1:0),90,-30);
+  if(inA6){const f=K('a2_6',0,1);stat(f<.34?'1,09 V':f<.67?'0,206 V':'0,884 V',f<.34?'φ_B0 = 5,1 − 4,01':f<.67?'φ_n = 0,0259·ln(N_c/N_d)':'V_bi = φ_B0 − φ_n',1);}
+  // nhôm (a2_7): hàng rào tụt
+  if(t>=cue('a2_7').start-.1){S.bB.scale.y=Math.max(.01,C.phiB);S.bB.visible=true;S.bV.visible=false;S.bn.visible=false;
+    const a=K('a2_7',.15,.5);stat('0,27 V','Al: hàng rào thấp tè',a>0?1:0);}
+}});
