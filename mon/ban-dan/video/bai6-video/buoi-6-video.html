@@ -13,13 +13,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a0f;font-family:
 #ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #pins-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pin-card{position:absolute;transform:translate(0,-50%);background:rgba(12,18,28,.84);border:1px solid rgba(148,185,224,.3);border-left:3px solid #38bdf8;border-radius:6px;padding:5px 10px;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;opacity:0}
+.pin-card.l{transform:translate(-100%,-50%);border-left:1px solid rgba(148,185,224,.3);border-right:3px solid #38bdf8}.pin-card.l.amber{border-right-color:#f59e0b}.pin-card.l.rose{border-right-color:#fb7185}.pin-card.l.green{border-right-color:#4ade80}.pin-card sub,#stat-pop sub{font-size:.68em;vertical-align:baseline;position:relative;top:.24em}
 .pin-card.amber{border-left-color:#f59e0b}.pin-card.rose{border-left-color:#fb7185}.pin-card.green{border-left-color:#4ade80}
 .pin-card .pk{font-size:clamp(12px,1.2vw,16px);font-weight:800;color:#fff;line-height:1.15}
 .pin-card .pv{font-size:clamp(10px,.95vw,12.5px);font-weight:600;color:#9ec5e8;margin-top:1px}
 .pin-card.amber .pv{color:#fcd34d}.pin-card.rose .pv{color:#fda4af}.pin-card.green .pv{color:#86efac}
-#stat-pop{position:absolute;left:5.5%;top:14%;border-left:4px solid #f5d547;padding:4px 12px;opacity:0;text-shadow:0 3px 16px rgba(0,0,0,.88)}
-#stat-pop .s-num{font-size:clamp(24px,3.2vw,44px);font-weight:900;color:#f5d547;line-height:1.05;font-variant-numeric:tabular-nums}
-#stat-pop .s-lbl{font-size:clamp(11px,1.1vw,15px);font-weight:700;color:#e2e8f0;margin-top:2px}
+#stat-pop{position:absolute;left:3.5%;top:4.2%;max-width:86%;border-left:4px solid #f5d547;padding:3px 12px;opacity:0;text-shadow:0 3px 16px rgba(0,0,0,.88)}
+#stat-pop .s-num{font-size:clamp(19px,2.4vw,33px);font-weight:900;color:#f5d547;line-height:1.1;font-variant-numeric:tabular-nums}
+#stat-pop .s-lbl{font-size:clamp(11px,1.05vw,14.5px);font-weight:700;color:#e2e8f0;margin-top:2px}
 #sub{position:absolute;left:50%;bottom:9.6%;transform:translateX(-50%);max-width:88%;text-align:center;font-size:clamp(16px,2vw,27px);font-weight:800;line-height:1.32;color:#fff;
  text-shadow:-1.5px -1.5px 0 #070b10,1.5px -1.5px 0 #070b10,-1.5px 1.5px 0 #070b10,1.5px 1.5px 0 #070b10,0 3px 12px rgba(0,0,0,.94);padding:4px 12px;pointer-events:none;transition:opacity .14s ease}
 #sub.e{opacity:0}#sub .hl{color:#f5d547}#sub sub{font-size:.68em;vertical-align:baseline;position:relative;top:.28em}
@@ -235,14 +236,38 @@ function camKeys(keys,u){ // keys: [[u,[px,py,pz],[tx,ty,tz],fov],...]
 /* ---- Ghim nhãn, số liệu nổi, phụ đề ---- */
 const pins=['A','B','C'].map(k=>({g:document.getElementById('pin'+k+'-g'),dot:document.getElementById('pin'+k+'-dot'),line:document.getElementById('pin'+k+'-line'),card:document.getElementById('pin'+k+'-card'),k:document.getElementById('pin'+k+'-k'),v:document.getElementById('pin'+k+'-v')}));
 const tmpV=V3();
-function pin(slot,wpos,title,sub,theme,alpha,dx=70,dy=-50){const p=pins[slot];
-  if(alpha<=.02)return;
-  p.k.textContent=title;p.v.textContent=sub||'';p.v.style.display=sub?'block':'none';p.card.className='pin-card'+(theme?' '+theme:'');
-  tmpV.copy(wpos).project(camera);
-  const sx=(tmpV.x*.5+.5)*1280,sy=(-tmpV.y*.5+.5)*720,ex=sx+dx,ey=sy+dy,mx=sx+dx*.45;
-  p.g.setAttribute('opacity',alpha.toFixed(3));p.dot.setAttribute('cx',sx.toFixed(1));p.dot.setAttribute('cy',sy.toFixed(1));
-  p.line.setAttribute('points',`${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
-  p.card.style.left=(ex/1280*100).toFixed(2)+'%';p.card.style.top=(ey/720*100).toFixed(2)+'%';p.card.style.opacity=alpha.toFixed(3);}
+const fmtMath=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>');
+let pinReqs=[null,null,null];
+function pin(slot,wpos,title,sub,theme,alpha,dx=70,dy=-50){if(alpha<=.02||slot<0||slot>2)return;pinReqs[slot]={wpos:wpos.clone(),title,sub,theme,alpha,dx,dy};}
+function flushPins(){const sc=1280/Math.max(1,st.clientWidth);const sr=st.getBoundingClientRect();const placed=[];
+  let maxY=586;if(subEl&&!subEl.classList.contains('e')&&subEl.textContent.trim()){const ub=subEl.getBoundingClientRect();maxY=Math.min(586,(ub.top-sr.top)*sc-10);}
+  if(statReq&&statReq.alpha>.02){const br=statEl.getBoundingClientRect();
+    placed.push({l:(br.left-sr.left)*sc-6,t:(br.top-sr.top)*sc-4,r:(br.right-sr.left)*sc+10,b:(br.bottom-sr.top)*sc+8});}
+  for(let slot=0;slot<3;slot++){const q=pinReqs[slot],p=pins[slot];if(!q)continue;
+    tmpV.copy(q.wpos).project(camera);
+    if(tmpV.z>1||tmpV.z<-1||!isFinite(tmpV.x)||!isFinite(tmpV.y))continue;
+    const sx=(tmpV.x*.5+.5)*1280,sy=(-tmpV.y*.5+.5)*720;
+    if(sx<-10||sx>1290||sy<-10||sy>730)continue;
+    p.k.innerHTML=fmtMath(q.title);p.v.innerHTML=fmtMath(q.sub||'');p.v.style.display=q.sub?'block':'none';
+    p.card.className='pin-card'+(q.theme?' '+q.theme:'');
+    const cw=(p.card.offsetWidth||180)*sc,ch=(p.card.offsetHeight||36)*sc;
+    let dx=q.dx,dy=q.dy,left=dx<0;
+    if(!left&&sx+dx+cw>1266){left=true;dx=-Math.max(36,Math.abs(dx));}
+    if(left&&sx+dx-cw<14){left=false;dx=Math.max(36,Math.abs(dx));}
+    let ex=left?cl(sx+dx,14+cw,1266):cl(sx+dx,14,1266-cw);
+    let ey=cl(sy+dy,Math.max(14,ch/2+8),maxY-ch/2);
+    const boxOf=(x,y)=>({l:left?x-cw:x,t:y-ch/2,r:left?x:x+cw,b:y+ch/2});
+    for(let it=0;it<4;it++){const bx=boxOf(ex,ey);
+      const hit=placed.find(o=>!(bx.r<=o.l||o.r<=bx.l||bx.b<=o.t||o.b<=bx.t));
+      if(!hit)break;
+      const dn=hit.b+ch/2+8,up=hit.t-ch/2-8;
+      if(dn<=maxY-ch/2)ey=dn; else if(up>=ch/2+8)ey=up; else break;}
+    placed.push(boxOf(ex,ey));
+    const mx=sx+(ex-sx)*.45;
+    p.card.className='pin-card'+(q.theme?' '+q.theme:'')+(left?' l':'');
+    p.g.setAttribute('opacity',q.alpha.toFixed(3));p.dot.setAttribute('cx',sx.toFixed(1));p.dot.setAttribute('cy',sy.toFixed(1));
+    p.line.setAttribute('points',`${sx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+    p.card.style.left=(ex/1280*100).toFixed(2)+'%';p.card.style.top=(ey/720*100).toFixed(2)+'%';p.card.style.opacity=q.alpha.toFixed(3);}}
 const statEl=document.getElementById('stat-pop'),sNum=document.getElementById('s-num'),sLbl=document.getElementById('s-lbl');
 let statReq=null; function stat(num,lbl,alpha){ statReq={num,lbl,alpha}; }
 const subEl=document.getElementById('sub'); let lastSub='';
@@ -269,11 +294,12 @@ function renderAt(t,seek){ t=cl(t,0,TOT); T=t; statReq=null;
   ACTS.forEach(a=>a.group.visible=a===act);
   const fov=typeof act.cam==='function'?act.cam(u,t):camKeys(act.cam,u); CAMP.y+=Math.sin(t*.9)*.03; camera.position.copy(CAMP);camera.lookAt(CAMT);
   if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
-  pins.forEach(p=>{p.g.setAttribute('opacity','0');p.card.style.opacity='0';});
+  pinReqs=[null,null,null];pins.forEach(p=>{p.g.setAttribute('opacity','0');p.card.style.opacity='0';});
   act.update(act.S,u,t);
   const fin=act===ACTS[0]?0:1-easeOut(invLerp(act.t0,act.t0+.7,t)), fout=act===ACTS[ACTS.length-1]?0:ease(invLerp(act.t1-.3,act.t1,t)); fadeEl.style.opacity=String(Math.max(fin,fout*.9));
-  if(statReq&&statReq.alpha>.02){sNum.textContent=statReq.num;sLbl.textContent=statReq.lbl||'';statEl.style.opacity=statReq.alpha.toFixed(3);} else statEl.style.opacity='0';
-  renderer.render(scene,camera); showSub(t); syncVoice(t,seek); updateProg(t); }
+  if(statReq&&statReq.alpha>.02){sNum.innerHTML=fmtMath(statReq.num);sLbl.innerHTML=fmtMath(statReq.lbl||'');statEl.style.opacity=statReq.alpha.toFixed(3);} else statEl.style.opacity='0';
+  showSub(t); flushPins();
+  renderer.render(scene,camera); syncVoice(t,seek); updateProg(t); }
 
 /* ================= THÀNH PHẦN DÙNG CHUNG BUỔI 9.5 ================= */
 const SC=1.7, AMB=0xffb020, HOLE=0xfb7185;
@@ -522,11 +548,11 @@ function Seat(g,x,n,col,label){const G=new THREE.Group();G.position.set(x,0,0);g
 ACTS.push({id:'b3',from:'b3_1',to:'b3_5',
 cam:CK([['b3_1',[0,4.5,9],[0,.8,0],[0,4.2,8.5],[0,.8,0]],['b3_2',[0,3.2,11],[0,1.4,0],[0,3.2,11],[0,1.4,0]],['b3_3',[0,3.2,11],[0,1.4,0],[0,3.2,11],[0,1.4,0]],['b3_4',[0,3.2,11],[0,1.4,0],[0,3.2,11],[0,1.4,0]],['b3_5',[0,3.2,11],[0,1.4,0],[0,3.2,11],[0,1.4,0]]]),
 build(g){const S={};S.A=SUB(g);S.seats=[];for(let i=0;i<12;i++){const c=box(.7,.1,.7,0x475569,{metalness:.2});c.position.set((i%6-2.5)*1.2,0,(Math.floor(i/6)-.5)*1.4);S.A.add(c);S.seats.push(c);}S.am=M(S.A,12,COL.e,.2,3);S.gh=M(S.A,12,0xf43f5e,.2,2.2);S.gh.forEach(m=>{m.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.45;}});});LB(S.A,'mỗi ghế chỉ 1 electron (Pauli)','#e2e8f0',.6,0,3.2,0);S.gl=LB(S.A,'Boltzmann vẫn nhồi thêm (bóng đỏ)','#fda4af',.55,0,2.5,0);
- S.B=SUB(g);S.t1=tower(1,0x38bdf8,.9);S.t1.position.set(-3.2,0,0);S.t2=tower(1,0xfbbf24,.9);S.t2.position.set(-.2,0,0);S.B.add(S.t1,S.t2);LB(S.B,'Fermi–Dirac (đúng)','#7dd3fc',.6,-3.2,-.7,0);LB(S.B,'Boltzmann','#fcd34d',.6,-.2,-.7,0);S.rl=box(.12,6,.12,0x64748b);S.rl.position.set(4,2,0);S.B.add(S.rl);S.cbp=glass(2.4,.12,2,0x38bdf8,.35);S.cbp.position.set(4,0,0);S.B.add(S.cbp);LB(S.B,'đáy dải dẫn','#7dd3fc',.5,4,-.5,0);S.fp=fermiPlane(2.6,2,0);S.fp.position.x=4;S.B.add(S.fp);S.fl=LB(S.B,'mức Fermi','#fde68a',.5,5.9,0,0);return S;},
+ S.B=SUB(g);S.t1=tower(1,0x38bdf8,.9);S.t1.position.set(-3.2,0,0);S.t2=tower(1,0xfbbf24,.9);S.t2.position.set(-.2,0,0);S.B.add(S.t1,S.t2);LB(S.B,'Fermi–Dirac (đúng)','#7dd3fc',.6,-3.2,-.7,0);LB(S.B,'Boltzmann','#fcd34d',.6,-.2,-.7,0);S.rl=box(.12,4.1,.12,0x64748b);S.rl.position.set(4,2.1,0);S.B.add(S.rl);S.cbp=glass(2.4,.12,2,0x38bdf8,.35);S.cbp.position.set(4,0,0);S.B.add(S.cbp);LB(S.B,'đáy dải dẫn','#7dd3fc',.5,4,-.55,0);S.fp=fermiPlane(2.6,2,0);S.fp.position.x=4;S.B.add(S.fp);S.fl=LB(S.B,'mức Fermi','#fde68a',.5,5.9,0,0);return S;},
 update(S,u,t){const cur=curOf(['b3_1','b3_2','b3_3','b3_4','b3_5']);S.A.visible=cur==='b3_1';S.B.visible=!S.A.visible;
  if(S.A.visible){const f=easeOut(K('b3_1',.2,.55)),gh=easeOut(K('b3_1',.62,.95));const n=Math.round(12*f);S.am.forEach((m,i)=>{m.visible=i<n;const c=S.seats[i];m.position.set(c.position.x,.3+Math.abs(Math.sin(t*3+i))*.03,c.position.z);plainGlow(m);setMarble(m,1);});S.gh.forEach((m,i)=>{const k=Math.round(12*gh);m.visible=i<k;const c=S.seats[i];m.position.set(c.position.x+.1,.75+Math.sin(t*2+i)*.04,c.position.z);plainGlow(m);setMarble(m,1);});S.gl.visible=gh>.1;}
  else{let eta=0;if(cur==='b3_2')eta=lerp(-3,3,easeInOut(K('b3_2',.15,.9)));if(cur==='b3_3')eta=0;if(cur==='b3_4')eta=2;if(cur==='b3_5')eta=-3.5;
-  const fd=1.128*F12(eta),bo=Math.exp(eta);S.t1.scale.y=Math.max(.05,Math.min(5.5,fd*.28));S.t2.scale.y=Math.max(.05,Math.min(5.5,bo*.28));S.fp.position.y=eta*.5;S.fl.position.y=eta*.5+.3;
+  const fd=1.128*F12(eta),bo=Math.exp(eta);S.t1.scale.y=Math.max(.05,Math.min(3.9,fd*.28));S.t2.scale.y=Math.max(.05,Math.min(3.9,bo*.28));S.fp.position.y=eta*.5;S.fl.position.y=eta*.5+.3;
   if(cur==='b3_2')stat('Boltzmann đoán lố khi mực nước chui vào dải','Fermi–Dirac bị Pauli kìm lại',NA('b3_2',.6,.75,.95,1));
   if(cur==='b3_3')stat('n₀ = (2/√π) N_c F½(η_F)','η_F = vị trí mực nước theo đơn vị kT, tính từ đáy dải dẫn',NA('b3_3',.5,.65,.95,1));
   if(cur==='b3_4'){stat('η_F = 2: đúng 8,5×10¹⁹ · Boltzmann 2,1×10²⁰','Boltzmann lố khoảng 2,5 lần',NA('b3_4',.5,.65,.95,1));}
@@ -606,8 +632,8 @@ update(S,u,t){const cur=curOf(['b7_1','b7_2','b7_3','b7_4','b7_5','b7_6']);S.A.v
 }});
 
 function BandStrip(g,col){const a=[];for(let i=0;i<44;i++){const b=glass(.27,.16,2.4,col,.6);b.position.x=-5.5+(i+.5)*.25;g.add(b);a.push(b);}return {update:fn=>{a.forEach(b=>{const x=b.position.x;b.position.y=fn(x);b.rotation.z=Math.atan2(fn(x+.12)-fn(x-.12),.24);});}};}
-function FDTowers(g){const S=SUB(g);S.t1=tower(1,0x38bdf8,.9);S.t1.position.set(-3.2,0,0);S.t2=tower(1,0xfbbf24,.9);S.t2.position.set(-.2,0,0);S.add(S.t1,S.t2);LB(S,'Fermi–Dirac (đúng)','#7dd3fc',.6,-3.2,-.7,0);LB(S,'Boltzmann','#fcd34d',.6,-.2,-.7,0);const rl=box(.12,6,.12,0x64748b);rl.position.set(4,2,0);S.add(rl);const cbp=glass(2.4,.12,2,0x38bdf8,.35);cbp.position.set(4,0,0);S.add(cbp);LB(S,'đáy dải dẫn','#7dd3fc',.5,4,-.5,0);S.fp=fermiPlane(2.6,2,0);S.fp.position.x=4;S.add(S.fp);S.fl=LB(S,'mức Fermi','#fde68a',.5,5.9,0,0);
- S.set=eta=>{const fd=1.128*F12(eta),bo=Math.exp(eta);S.t1.scale.y=Math.max(.05,Math.min(5.5,fd*.28));S.t2.scale.y=Math.max(.05,Math.min(5.5,bo*.28));S.fp.position.y=eta*.5;S.fl.position.y=eta*.5+.3;};return S;}
+function FDTowers(g){const S=SUB(g);S.t1=tower(1,0x38bdf8,.9);S.t1.position.set(-3.2,0,0);S.t2=tower(1,0xfbbf24,.9);S.t2.position.set(-.2,0,0);S.add(S.t1,S.t2);LB(S,'Fermi–Dirac (đúng)','#7dd3fc',.6,-3.2,-.7,0);LB(S,'Boltzmann','#fcd34d',.6,-.2,-.7,0);const rl=box(.12,4.1,.12,0x64748b);rl.position.set(4,2.1,0);S.add(rl);const cbp=glass(2.4,.12,2,0x38bdf8,.35);cbp.position.set(4,0,0);S.add(cbp);LB(S,'đáy dải dẫn','#7dd3fc',.5,4,-.55,0);S.fp=fermiPlane(2.6,2,0);S.fp.position.x=4;S.add(S.fp);S.fl=LB(S,'mức Fermi','#fde68a',.5,5.9,0,0);
+ S.set=eta=>{const fd=1.128*F12(eta),bo=Math.exp(eta);S.t1.scale.y=Math.max(.05,Math.min(3.9,fd*.28));S.t2.scale.y=Math.max(.05,Math.min(3.9,bo*.28));S.fp.position.y=eta*.5;S.fl.position.y=eta*.5+.3;};return S;}
 function Slabs(g){const S=SUB(g);S.sl=[];[-3.2,3.2].forEach((x,k)=>{const s=glass(5.4,2.4,3,0x7dd3fc,.15);s.position.set(x,1.2,0);S.add(s);S.sl.push(s);LB(S,k?'pha đậm: 12 donor':'pha nhạt: 3 donor','#e2e8f0',.55,x,3.1,0);});S.dn=[[],[]];S.el=[M(S,24,COL.e,.1,2.6),M(S,24,COL.e,.1,2.6)];S.hl=[M(S,24,HOLE,.1,2.6),M(S,24,HOLE,.1,2.6)];[3,12].forEach((n,k)=>{for(let i=0;i<n;i++){const d=Dopant(S,0xfbbf24,.16);d.position.set((k?3.2:-3.2)-2.3+rnd(i+k*20,1)*4.6,.25,(rnd(i+k*20,2)-.5)*2.4);S.dn[k].push(d);}});S.dl=Dial(S,0,4.6,0);
  S.set=(p,t)=>{const pairs=Math.round(20*Math.pow(cl(p,0,1),2.2));[3,12].forEach((nd,k)=>{const cx=k?3.2:-3.2;S.el[k].forEach((m,i)=>{const on=i<nd+pairs;m.visible=on&&i<24;m.position.set(cx-2.3+rnd(i,1)*4.6+Math.sin(t*2+i)*.15,.3+rnd(i,2)*1.8,(rnd(i,3)-.5)*2.4);plainGlow(m);setMarble(m,1);});S.hl[k].forEach((m,i)=>{m.visible=i<pairs;m.position.set(cx-2.3+rnd(i+9,1)*4.6+Math.sin(t*2+i)*.15,.3+rnd(i+9,2)*1.8,(rnd(i+9,3)-.5)*2.4);plainGlow(m);setMarble(m,1);});S.dn[k].forEach(d=>d.rotation.y=t);});S.dl.hand.rotation.z=1.2-p*2.4;};return S;}
 
@@ -640,8 +666,8 @@ update(S,u,t){const cur=curOf(['b8_1','b8_2','b8_3','b8_4','b8_5','b8_6','b8_7']
 ACTS.push({id:'b9',from:'b9_1',to:'b9_4',
 cam:CK([['b9_1',[0,2.5,11],[0,1.2,0],[0,2.5,11],[0,1.2,0]],['b9_2',[0,4.2,10.5],[0,.8,0],[0,4.2,10.5],[0,.8,0]],['b9_3',[0,1.5,13],[0,.8,0],[0,1.5,13],[0,.8,0]],['b9_4',[0,3.5,13.5],[0,1.4,0],[0,3.8,14],[0,1.4,0]]]),
 build(g){const S={};S.A=SUB(g);S.tl=mkTank(S.A,-3.4,-.5,0,3,3.4,2.2,100,COL.e);S.tr=mkTank(S.A,3.4,-.5,0,3,3.4,2.2,100,COL.e);const pp=cyl(.18,.18,3.8,0x94a3b8,{metalness:.5});pp.rotation.z=Math.PI/2;pp.position.set(0,-.15,0);S.A.add(pp);S.fl=fermiPlane(3.3,2.4,0);S.fr=fermiPlane(3.3,2.4,0);S.fl.position.x=-3.4;S.fr.position.x=3.4;S.A.add(S.fl,S.fr);LB(S.A,'loại N (mực nước cao)','#7dd3fc',.55,-3.4,3.4,0);LB(S.A,'loại P (mực nước thấp)','#fda4af',.55,3.4,3.4,0);
- S.P=SUB(g);const sp=glass(5,2.2,3,0xfb7185,.14);sp.position.set(-2.6,1.1,0);const sn=glass(5,2.2,3,0x38bdf8,.14);sn.position.set(2.6,1.1,0);S.P.add(sp,sn);LB(S.P,'loại P','#fda4af',.6,-2.6,3,0);LB(S.P,'loại N','#7dd3fc',.6,2.6,3,0);S.dp=glass(.1,2.2,3,0xfde047,.3);S.dp.position.y=1.1;S.P.add(S.dp);S.ne=M(S.P,22,COL.e,.1,2.6);S.ph=M(S.P,22,HOLE,.1,2.6);S.nd=[];S.na=[];for(let i=0;i<12;i++){const d=Dopant(S.P,0xfbbf24,.16);d.position.set(.35+i*.4,.2,((i%3)-1)*.9);S.nd.push(d);const a=Dopant(S.P,0xc084fc,.16);a.position.set(-.35-i*.4,.2,((i%3)-1)*.9);S.na.push(a);}S.E=HArrow(S.P,0xfde047,1,3.6);S.E.rotation.y=Math.PI;S.el=LB(S.P,'điện trường nội tại','#fde68a',.55,0,4.2,0);
- S.D=SUB(g);S.rc=BandStrip(S.D,0x38bdf8);S.rv=BandStrip(S.D,0xfb7185);S.f1=fermiPlane(5.5,2.4,0);S.f2=fermiPlane(5.5,2.4,0);S.f1.position.x=2.75;S.f2.position.x=-2.75;S.D.add(S.f1,S.f2);S.vb=VArrow(S.D,0xfbbf24,-6.2,1,1.3);S.l1=LB(S.D,'E_F phẳng xuyên suốt','#fde68a',.6,0,4.8,0);S.l2=LB(S.D,'loại N','#7dd3fc',.5,3.5,-2.6,1.3);S.l3=LB(S.D,'loại P','#fda4af',.5,-3.5,-2.6,1.3);S.O=SUB(g);S.os=Orbs(S.O,['Diode','Transistor','LED','Pin mặt trời','Dị tiếp xúc']);return S;},
+ S.P=SUB(g);const sp=glass(5,2.2,3,0xfb7185,.14);sp.position.set(-2.6,1.1,0);const sn=glass(5,2.2,3,0x38bdf8,.14);sn.position.set(2.6,1.1,0);S.P.add(sp,sn);LB(S.P,'loại P','#fda4af',.6,-2.6,3,0);LB(S.P,'loại N','#7dd3fc',.6,2.6,3,0);S.dp=glass(.1,2.2,3,0xfde047,.3);S.dp.position.y=1.1;S.P.add(S.dp);S.ne=M(S.P,22,COL.e,.1,2.6);S.ph=M(S.P,22,HOLE,.1,2.6);S.nd=[];S.na=[];for(let i=0;i<12;i++){const d=Dopant(S.P,0xfbbf24,.16);d.position.set(.35+i*.4,.2,((i%3)-1)*.9);S.nd.push(d);const a=Dopant(S.P,0xc084fc,.16);a.position.set(-.35-i*.4,.2,((i%3)-1)*.9);S.na.push(a);}S.E=HArrow(S.P,0xfde047,1,3.1);S.E.rotation.y=Math.PI;S.el=LB(S.P,'điện trường nội tại','#fde68a',.55,0,3.6,0);
+ S.D=SUB(g);S.rc=BandStrip(S.D,0x38bdf8);S.rv=BandStrip(S.D,0xfb7185);S.f1=fermiPlane(5.5,2.4,0);S.f2=fermiPlane(5.5,2.4,0);S.f1.position.x=2.75;S.f2.position.x=-2.75;S.D.add(S.f1,S.f2);S.vb=VArrow(S.D,0xfbbf24,-6.2,1,1.3);S.l1=LB(S.D,'E_F phẳng xuyên suốt','#fde68a',.6,0,4.3,0);S.l2=LB(S.D,'loại N','#7dd3fc',.5,3.5,2.2,1.3);S.l3=LB(S.D,'loại P','#fda4af',.5,-3.5,-.6,1.3);S.O=SUB(g);S.os=Orbs(S.O,['Diode','Transistor','LED','Pin mặt trời','Dị tiếp xúc']);return S;},
 update(S,u,t){const cur=curOf(['b9_1','b9_2','b9_3','b9_4']);S.A.visible=cur==='b9_1';S.P.visible=cur==='b9_2';S.D.visible=cur==='b9_3'||cur==='b9_4';S.O.visible=false;
  if(S.A.visible){const k=easeInOut(K('b9_1',.3,.92));const ln=lerp(.8,.5,k),lr=lerp(.25,.5,k);tankSet(S.tl,ln,t,1,.04);tankSet(S.tr,lr,t,1,.04);S.fl.position.y=-.5+.1+ln*3.2;S.fr.position.y=-.5+.1+lr*3.2;
   stat('hai bình thông nhau: nước chảy cho tới khi mực ngang nhau','mực nước = mức Fermi',NA('b9_1',.55,.7,.95,1));}
