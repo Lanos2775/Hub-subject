@@ -12,7 +12,7 @@ html=head+'\n'.join(parts)
 open(os.path.join(root,'buoi-11-video.html'),'w',encoding='utf8').write(html)
 # xuất cues.json
 txt=open(os.path.join(src,'cues_a.js'),encoding='utf8').read()+open(os.path.join(src,'cues_b.js'),encoding='utf8').read()+open(os.path.join(src,'cues_c.js'),encoding='utf8').read()
-rows=re.findall(r"\['(b\d+_\d+)','(.*?)'\],?\n?",txt,re.S)
+rows=re.findall(r"\['(a\d+_\d+)','(.*?)'\],?\n?",txt,re.S)
 os.makedirs(os.path.join(root,'audio','b11'),exist_ok=True)
 out=[]
 for cid,raw in rows:

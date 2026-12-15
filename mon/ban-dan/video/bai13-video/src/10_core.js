@@ -13,12 +13,12 @@ CUES_SRC.forEach(([id,raw])=>{
   const sub=raw.replace(/\{([^|}]*)\|[^}]*\}/g,'$1');
   CID[id]=CUES.length; CUES.push({id,say,sub,words:say.split(/\s+/).length});
 });
-const TIM=(window.B95_TIMINGS&&window.B95_TIMINGS.cues)||[]; const TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
+const TIM=(window.B13_TIMINGS&&window.B13_TIMINGS.cues)||[]; const TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
 let TOT=0;
 CUES.forEach((c,i)=>{
   const m=TMAP[c.id];
   if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.28:0.6;c.dur=c.words/4.6+0.45;}
-  c.end=c.start+c.dur; c.src='./audio/b95/'+c.id+'.mp3'; TOT=c.end+1.2;
+  c.end=c.start+c.dur; c.src='./audio/b13/'+c.id+'.mp3'; TOT=c.end+1.2;
   // chia phụ đề thành các cụm ngắn, thời gian theo độ dài chữ
   const sents=c.sub.match(/[^.?!]+[.?!]?/g).map(s=>s.trim()).filter(Boolean); const chunks=[];
   sents.forEach(s=>{ if(s.length<=96){chunks.push(s);return;} const mid=s.length/2; let best=-1,bd=1e9;
@@ -40,17 +40,17 @@ const KS=(id,sec)=>cue(id).start+sec; // mốc tuyệt đối tính từ đầu 
 const st=document.getElementById('st'),canvas=document.getElementById('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.9;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d1420); scene.fog=new THREE.FogExp2(0x0d1420,0.02);
 const camera=new THREE.PerspectiveCamera(40,16/9,.1,120);
 function onResize(){const r=st.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
 addEventListener('resize',onResize); onResize();
-scene.add(new THREE.HemisphereLight(0xdbeafe,0x0a101a,.75));
-const keyL=new THREE.DirectionalLight(0xffffff,1.25); keyL.position.set(5,10,8); keyL.castShadow=true; keyL.shadow.mapSize.set(1024,1024);
+scene.add(new THREE.HemisphereLight(0xdbeafe,0x0a101a,.4));
+const keyL=new THREE.DirectionalLight(0xffffff,.7); keyL.position.set(5,10,8); keyL.castShadow=true; keyL.shadow.mapSize.set(1024,1024);
 Object.assign(keyL.shadow.camera,{left:-12,right:12,top:8,bottom:-8,near:1,far:40}); scene.add(keyL);
-const rimL=new THREE.DirectionalLight(0x38bdf8,.9); rimL.position.set(-8,4,-6); scene.add(rimL);
+const rimL=new THREE.DirectionalLight(0x38bdf8,.5); rimL.position.set(-8,4,-6); scene.add(rimL);
 const fillL=new THREE.DirectionalLight(0xfb7185,.4); fillL.position.set(-4,-2,6); scene.add(fillL);
-const actL=new THREE.PointLight(0xf59e0b,1.2,18,1.5); actL.position.set(0,2,3); scene.add(actL);
+const actL=new THREE.PointLight(0xffffff,.35,18,1.5); actL.position.set(0,2,3); scene.add(actL);
 const floorG=new THREE.Group(); floorG.position.y=-2.2; scene.add(floorG);
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x0b121c,roughness:.75,metalness:.25})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; floorG.add(fl);
 const g1=new THREE.GridHelper(50,100,0x24384e,0x182838); g1.material.transparent=true; g1.material.opacity=.5; floorG.add(g1);
@@ -126,15 +126,14 @@ function showSub(t){let html='',idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[
   if(idx>=0){const c=CUES[idx],f=(t-c.start)/c.dur;let p=c.parts[0];for(const q of c.parts)if(f>=q.f-1e-6)p=q;html=p.h;}
   if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);} }
 
-/* ---- Âm thanh (tùy chọn): audio/b95/<id>.mp3 + nhạc nền ---- */
-let pl=0,g=0,lt=0,dr=0,voKey=-1,voSeek=-1;
+/* ---- Âm thanh (tùy chọn): audio/b13/<id>.mp3 + nhạc nền ---- */
+let pl=0,g=0,lt=0,dr=0,voKey=-1;
 const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio(encodeURI('./audio/nhạc nền.mp3'));bgm.loop=true;bgm.volume=.08;
-vo.addEventListener('loadedmetadata',()=>{if(voSeek>=0){try{vo.currentTime=voSeek;}catch(_){}voSeek=-1;}});
 function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
   if(bgm.paused)bgm.play().catch(()=>{}); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end-.02){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
-  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;voSeek=off>.15?off:-1;vo.src=CUES[idx].src;try{if(voSeek>=0)vo.currentTime=voSeek;}catch(_){}vo.play().catch(()=>{});}
-  else{if(seek&&Math.abs(vo.currentTime-off)>.3){try{vo.currentTime=off}catch(_){}}if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.1)vo.play().catch(()=>{});} }
+  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
+  else if(seek&&Math.abs(vo.currentTime-off)>.3){try{vo.currentTime=off}catch(_){}} }
 
 /* ---- Act ---- */
 const actsDone=[];

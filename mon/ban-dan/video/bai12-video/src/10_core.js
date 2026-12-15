@@ -40,17 +40,17 @@ const KS=(id,sec)=>cue(id).start+sec; // mốc tuyệt đối tính từ đầu 
 const st=document.getElementById('st'),canvas=document.getElementById('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.9;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d1420); scene.fog=new THREE.FogExp2(0x0d1420,0.02);
 const camera=new THREE.PerspectiveCamera(40,16/9,.1,120);
 function onResize(){const r=st.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
 addEventListener('resize',onResize); onResize();
-scene.add(new THREE.HemisphereLight(0xdbeafe,0x0a101a,.4));
-const keyL=new THREE.DirectionalLight(0xffffff,.7); keyL.position.set(5,10,8); keyL.castShadow=true; keyL.shadow.mapSize.set(1024,1024);
+scene.add(new THREE.HemisphereLight(0xdbeafe,0x0a101a,.75));
+const keyL=new THREE.DirectionalLight(0xffffff,1.25); keyL.position.set(5,10,8); keyL.castShadow=true; keyL.shadow.mapSize.set(1024,1024);
 Object.assign(keyL.shadow.camera,{left:-12,right:12,top:8,bottom:-8,near:1,far:40}); scene.add(keyL);
-const rimL=new THREE.DirectionalLight(0x38bdf8,.5); rimL.position.set(-8,4,-6); scene.add(rimL);
+const rimL=new THREE.DirectionalLight(0x38bdf8,.9); rimL.position.set(-8,4,-6); scene.add(rimL);
 const fillL=new THREE.DirectionalLight(0xfb7185,.4); fillL.position.set(-4,-2,6); scene.add(fillL);
-const actL=new THREE.PointLight(0xffffff,.35,18,1.5); actL.position.set(0,2,3); scene.add(actL);
+const actL=new THREE.PointLight(0xf59e0b,1.2,18,1.5); actL.position.set(0,2,3); scene.add(actL);
 const floorG=new THREE.Group(); floorG.position.y=-2.2; scene.add(floorG);
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x0b121c,roughness:.75,metalness:.25})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; floorG.add(fl);
 const g1=new THREE.GridHelper(50,100,0x24384e,0x182838); g1.material.transparent=true; g1.material.opacity=.5; floorG.add(g1);

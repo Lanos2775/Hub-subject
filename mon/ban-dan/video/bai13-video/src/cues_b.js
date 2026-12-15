@@ -1,0 +1,22 @@
+/* B: chế độ, đường tải, khuếch đại, ba hệ số */
+CUES_SRC.push(
+['b6_1','Mạch thực tế có bốn chế độ, tùy hai tiếp giáp được phân cực thế nào. Mình dựng một địa hình thế năng cho electron: một sân thượng là emitter, một cái gò ở cơ sở, và một sân thấp là collector. Bi lăn từ sân emitter.'],
+['b6_2','Chế độ [[ngắt]]: tiếp giáp cơ sở emitter không phân cực thuận, cái gò quá cao, bi không trèo qua được. Mọi dòng đều bằng không.'],
+['b6_3','Chế độ [[thuận tích cực]]: hạ gò xuống bằng điện áp cơ sở emitter, còn collector ở sân thấp. Bi trèo qua gò rồi rơi một mạch xuống collector, và số bi không phụ thuộc sân thấp sâu đến đâu. Đây là chế độ khuếch đại.'],
+['b6_4','Chế độ [[bão hòa]]: collector bị nâng lên gần ngang cơ sở, tiếp giáp cơ sở collector cũng thuận. Bi không còn rơi một chiều nữa, collector đẩy ngược bi trở lại, nên dòng không tăng thêm dù ta hạ gò thấp hơn nữa.'],
+['b6_5','Và chế độ [[ngược tích cực]]: hai đầu đổi vai, bi trượt từ collector sang emitter. Vì collector pha nhẹ, khả năng phun kém, nên transistor chạy ngược rất tệ. Bốn chế độ chỉ là bốn vị trí của hai cái núm.'],
+
+['b7_1','Trong mạch emitter chung, nguồn {V_CC|vê xê xê} nối qua điện trở {R_C|rê xê} đến collector. Điện áp nguồn chia cho hai phần: {V_CC = I_C·R_C + V_CE|vê xê xê bằng i xê nhân rê xê cộng vê xê ê}. Mình dựng một cột tháp cao bằng {V_CC|vê xê xê}, và một tấm chắn chia nó làm hai: phần trên là điện áp rơi trên điện trở, phần dưới là điện áp trên transistor.'],
+['b7_2','Đó là [[đường tải]]: {V_CE = V_CC − I_C·R_C|vê xê ê bằng vê xê xê trừ i xê nhân rê xê}. Dòng bằng không thì cả cột nằm ở transistor: ngắt. Dòng cực đại là {V_CC/R_C|vê xê xê chia rê xê}, tấm chắn chạm sàn: bão hòa. Điểm làm việc là vị trí tấm chắn, do dòng cơ sở quyết định.'],
+['b7_3','Ví dụ: {V_CC|vê xê xê} mười vôn, {R_C|rê xê} hai ki-lô-ôm, {β|bê-ta} một trăm. Dòng cơ sở hai mươi micro ampe cho dòng collector hai mili ampe, rơi bốn vôn trên điện trở, nên tấm chắn dừng ở [[sáu vôn]]. Vẫn là thuận tích cực.'],
+['b7_4','Tăng dòng cơ sở lên sáu mươi micro ampe thì {β·I_B|bê-ta nhân i bê} đòi tới sáu mili ampe, nhưng đường tải chỉ cho tối đa năm. Không thể xảy ra: tấm chắn chạm sàn, transistor [[bão hòa]], điện áp {V_CE|vê xê ê} sụt về gần không.'],
+['b7_5','Giờ chồng một tín hiệu xoay chiều rất nhỏ lên dòng cơ sở. Dòng collector gấp {β|bê-ta} lần dao động theo, điện áp rơi trên {R_C|rê xê} lắc rất mạnh, tấm chắn dao động lớn và đảo chiều. Điện áp ra lớn hơn điện áp vào và ngược pha: đó là bộ khuếch đại điện áp. Nhớ giữ điểm làm việc xa ngắt và xa bão hòa để không bị méo.'],
+
+['b8_1','Vậy {β|bê-ta} lớn bao nhiêu thì do đâu? Hãy theo chân những electron trên đường từ emitter đến collector, trong một ống có ba chỗ rò. Mỗi chỗ rò ăn bớt một phần, và hệ số khuếch đại dòng là tích của ba tỉ lệ sống sót: {α = γ·α_T·δ|an-pha bằng ga-ma nhân an-pha tê nhân đen-ta}.'],
+['b8_2','Chỗ rò thứ nhất, [[hiệu suất phun]] {γ|ga-ma}: một phần dòng emitter là lỗ trống chạy ngược từ cơ sở sang, chẳng đóng góp gì. {γ|ga-ma} là tỉ lệ dòng emitter thực sự là electron.'],
+['b8_3','Muốn {γ|ga-ma} gần một thì emitter phải đông hơn cơ sở rất nhiều: {γ ≈ 1/(1 + (N_B/N_E)·(D_E/D_B)·(x_B/x_E))|ga-ma xấp xỉ một chia một cộng en bê chia en e, nhân đê e chia đê bê, nhân ích bê chia ích e}. Tóm lại: pha emitter nặng, cơ sở nhẹ và mỏng.'],
+['b8_4','Chỗ rò thứ hai, [[hệ số vận chuyển]] {α_T|an-pha tê}: electron tái hợp với lỗ trống trên đường qua cơ sở. Khi cơ sở mỏng so với độ dài khuếch tán thì {α_T ≈ 1/cosh(x_B/L_B)|an-pha tê xấp xỉ một chia cô-sin hy-péc-bôn của ích bê chia ele bê}. Mình hình dung một hành lang có vài cái bẫy: hành lang càng ngắn, càng ít bi sa bẫy.'],
+['b8_5','Chỗ rò thứ ba, [[hệ số tái hợp]] {δ|đen-ta}: một số electron tái hợp ngay trong vùng nghèo cơ sở emitter, nhất là khi dòng nhỏ. Ở dòng lớn, {δ|đen-ta} gần một. Ở dòng bé nó kéo {β|bê-ta} xuống: đó là lý do transistor có {β|bê-ta} thấp khi dòng rất nhỏ.'],
+['b8_6','Ví dụ thiết kế: cơ sở dày không phẩy tám micro mét, độ dài khuếch tán mười micro mét cho {α_T|an-pha tê} bằng [[không phẩy chín chín sáu tám]]. Muốn {γ|ga-ma} bằng không phẩy chín chín sáu bảy thì emitter phải pha nặng hơn cơ sở khoảng ba trăm lần.'],
+['b8_7','Nhân lại, với {δ|đen-ta} bằng một, ta được {α|an-pha} khoảng không phẩy chín chín ba lăm và {β|bê-ta} cỡ một trăm năm mươi ba. Sai lệch ba phần nghìn ở {α|an-pha} đã đủ làm {β|bê-ta} nhảy cả trăm đơn vị. Thiết kế BJT là cuộc chiến chống từng phần rò nhỏ.'],
+);

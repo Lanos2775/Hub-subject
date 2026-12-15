@@ -786,9 +786,6 @@ function loadLesson(lessonId) {
   } else if (lessonId === '9') {
     mainEl.innerHTML = $('tpl-buoi-9').innerHTML;
     if (window.LabB9) LabB9.mark(mainEl);
-  } else if (lessonId === '9.5') {
-    mainEl.innerHTML = $('tpl-buoi-9-5').innerHTML;
-    if (window.LabB95) LabB95.mark(mainEl);
   } else if (lessonId === '10') {
     mainEl.innerHTML = $('tpl-buoi-10').innerHTML;
     if (window.LabB10) LabB10.mark(mainEl);
@@ -798,6 +795,9 @@ function loadLesson(lessonId) {
   } else if (lessonId === '12') {
     mainEl.innerHTML = $('tpl-buoi-12').innerHTML;
     if (window.LabB12) LabB12.mark(mainEl);
+  } else if (lessonId === '13') {
+    mainEl.innerHTML = $('tpl-buoi-13').innerHTML;
+    if (window.LabB13) LabB13.mark(mainEl);
   } else {
     const tpl = $('tpl-buoi-pending');
     mainEl.innerHTML = tpl.innerHTML;
@@ -828,10 +828,10 @@ const BAN_DAN_LESSONS = [
   { id: '7', title: 'Buổi 7: Vận chuyển hạt tải (Trôi & Khuếch tán)' },
   { id: '8', title: 'Buổi 8: Hạt tải dư (Sinh, tái hợp & vận chuyển lưỡng cực)' },
   { id: '9', title: 'Buổi 9: Tiếp giáp p-n' },
-  { id: '9.5', title: 'Buổi 9.5: Điốt tiếp giáp p-n' },
-  { id: '10', title: 'Buổi 10: Tiếp xúc kim loại–bán dẫn & Dị tiếp giáp' },
-  { id: '11', title: 'Buổi 11: Transistor hiệu ứng trường MOSFET' },
-  { id: '12', title: 'Buổi 12: Transistor lưỡng cực BJT' }
+  { id: '10', title: 'Buổi 10: Điốt tiếp giáp p-n' },
+  { id: '11', title: 'Buổi 11: Tiếp xúc kim loại–bán dẫn & Dị tiếp giáp' },
+  { id: '12', title: 'Buổi 12: Transistor hiệu ứng trường MOSFET' },
+  { id: '13', title: 'Buổi 13: Transistor lưỡng cực BJT' }
 ];
 function renderLS(curId) {
   const lsEl = $('ls');
@@ -902,10 +902,10 @@ function renderLS(curId) {
     '7': { src: 'video/bai7-video/buoi-7-video.html', title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
     '8': { src: 'video/bai8-video/buoi-8-video.html', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
     '9': { src: 'video/bai9-video/buoi-9-video.html', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
-    '9.5': { src: 'video/bai9-5-video/buoi-9-5-video.html', title: 'Điốt tiếp giáp p-n' },
-    '10': { src: 'video/bai10-video/buoi-10-video.html', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
-    '11': { src: 'video/bai11-video/buoi-11-video.html', title: 'Buổi 11 · Transistor lưỡng cực (BJT)' },
-    '12': { src: 'video/bai12-video/buoi-12-video.html', title: 'Buổi 12 · MOSFET & Linh kiện quang điện' }
+    '10': { src: 'video/bai10-video/buoi-10-video.html', title: 'Điốt tiếp giáp p-n' },
+    '11': { src: 'video/bai11-video/buoi-11-video.html', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
+    '12': { src: 'video/bai12-video/buoi-12-video.html', title: 'Transistor hiệu ứng trường MOSFET' },
+    '13': { src: 'video/bai13-video/buoi-13-video.html', title: 'Transistor lưỡng cực BJT' }
   };
 
   let vpOv = null, vpFrame = null, vpBody = null, vpBd = null, vpTt = null, vpFsBtn = null, vpCurId = null;
@@ -1027,7 +1027,7 @@ function renderLS(curId) {
     $('tb-title').textContent = l.title.replace(/^Buổi\s*\d+(?:\.\d+)?\s*:\s*/, '');
     $('tb-prev').disabled = i <= 0;
     $('tb-next').disabled = i >= BAN_DAN_LESSONS.length - 1;
-    $('tb-lab').hidden = !(['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(id)) || (String(id) === '9' && !!window.LabB9) || (String(id) === '9.5' && !!window.LabB95) || (String(id) === '10' && !!window.LabB10) || (String(id) === '11' && !!window.LabB11) || (String(id) === '12' && !!window.LabB12));
+    $('tb-lab').hidden = !(['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(id)) || (String(id) === '9' && !!window.LabB9) || (String(id) === '10' && !!window.LabB10) || (String(id) === '11' && !!window.LabB11) || (String(id) === '12' && !!window.LabB12) || (String(id) === '13' && !!window.LabB13));
     const bv = $('tb-vid');
     if (bv) bv.hidden = !BAN_DAN_VIDEOS[String(id)];
     if (vpCurId !== String(id)) closeVidPopup();
@@ -1040,10 +1040,10 @@ function renderLS(curId) {
     if (String(id) !== '7' && window.LabB7) LabB7.close();
     if (String(id) !== '8' && window.LabB8) LabB8.close();
     if (String(id) !== '9' && window.LabB9) LabB9.close();
-    if (String(id) !== '9.5' && window.LabB95) LabB95.close();
     if (String(id) !== '10' && window.LabB10) LabB10.close();
     if (String(id) !== '11' && window.LabB11) LabB11.close();
     if (String(id) !== '12' && window.LabB12) LabB12.close();
+    if (String(id) !== '13' && window.LabB13) LabB13.close();
   };
   const go = d => {
     const l = BAN_DAN_LESSONS[idx() + d];
@@ -1062,10 +1062,10 @@ function renderLS(curId) {
             : bd === 'Buổi 4' ? window.LabB4
             : bd === 'Buổi 8' ? window.LabB8
             : bd === 'Buổi 9' ? window.LabB9
-            : bd === 'Buổi 9.5' ? window.LabB95
             : bd === 'Buổi 10' ? window.LabB10
             : bd === 'Buổi 11' ? window.LabB11
             : bd === 'Buổi 12' ? window.LabB12
+            : bd === 'Buổi 13' ? window.LabB13
             : bd === 'Buổi 5' ? window.LabB5
             : bd === 'Buổi 6' ? window.LabB6
             : window.LabB7;
@@ -1077,10 +1077,10 @@ function renderLS(curId) {
       : L === window.LabB4 ? 'lab4'
       : L === window.LabB8 ? 'lab8'
       : L === window.LabB9 ? 'lab9'
-      : L === window.LabB95 ? 'lab95'
       : L === window.LabB10 ? 'lab10'
       : L === window.LabB11 ? 'lab11'
       : L === window.LabB12 ? 'lab12'
+      : L === window.LabB13 ? 'lab13'
       : L === window.LabB5 ? 'lab5'
       : L === window.LabB6 ? 'lab6'
       : 'lab'

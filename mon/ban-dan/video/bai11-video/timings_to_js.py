@@ -1,5 +1,4 @@
-import json,sys
-d=json.load(open('audio/b11/timings.json'))
-m={c['id']:{'file':c.get('file'),'start':c['start'],'dur':c['dur']} for c in d['cues']}
-open('audio/b11/timings.js','w').write('window.B11_TIMINGS='+json.dumps(m)+';')
-print('ok',len(m))
+import json
+d=json.load(open('audio/b11/timings.json',encoding='utf8'))
+open('audio/b11/timings.js','w',encoding='utf8').write('window.B11_TIMINGS='+json.dumps(d,ensure_ascii=False)+';')
+print('ok',len(d.get('cues',[])))
