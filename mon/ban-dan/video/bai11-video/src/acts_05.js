@@ -16,7 +16,7 @@ build(g){const S={};S.np=new THREE.Group();S.nn=new THREE.Group();g.add(S.np,S.n
   S.hop=[];for(let i=0;i<10;i++){const m=marble(COL.e,.09,2.4);S.np.add(m);S.hop.push(m);}return S;},
 update(S,u,t){const nn=t>=cue('a11_5').start&&t<cue('a11_7').start;S.np.visible=!nn;S.nn.visible=nn;
   if(!nn){const A=S.A,p=ease(K('a11_1',.1,.9))*(t>=cue('a11_1').start?1:0)+(t>=cue('a11_2').start?0:0),pp=t>=cue('a11_2').start?1:p;
-    const xn=1.9,xp=1.6,Vbin=.77*1,Vbi=1.55,dEc=.3,Ec0=.45,gL=1.0,gR=1.9;
+    const xn=1.9,xp=1.6,Vbin=.62,Vbi=1.38,dEc=.22,Ec0=.35,gL=1.0,gR=2.15;
     const psi=x=>x<=-xn?0:(x<0?Vbin*Math.pow((x+xn)/xn,2):(x<xp?Vbi-(Vbi-Vbin)*Math.pow((xp-x)/xp,2):Vbi));
     const ec=x=>Ec0+pp*psi(x)+(x>=0?dEc:0)+(x>=0?1*(gR-gL)*0+0:0)+ (x>0?(1-pp)*0:0)+(x>0?(1-pp)*0:0);
     const ecf=x=>Ec0+pp*psi(x)+(x>=0?dEc+(1-pp)*0:0)+(x>0?0:0)+(x>=0?(gR-gL)*0:0)+(x>=0?0:0)+ (x>=0?0:0) ;
@@ -35,8 +35,8 @@ update(S,u,t){const nn=t>=cue('a11_5').start&&t<cue('a11_7').start;S.np.visible=
     A.marbles(t,0,0,x=>aE(x)*(pp>0?1:1),x=>aH(x),[-5.2,-xn*Math.min(1,pp>0?1:0)-.3+(pp>0?0:0.0)],[xp+.2,5.2]);
     const spike=t>=cue('a11_2').start;
     pin(0,V3(-5,-.0,1),'Mức Fermi phẳng','','amber',K('a11_1',.5,.75)*(t<cue('a11_2').start?1:0),90,-40);
-    pin(1,V3(0,EcP(.02)+.1,0),'Mỏm nhô lên','spike','rose',K('a11_2',.3,.5)*(t<cue('a11_3').start?1:0),90,-70);
-    pin(2,V3(-.05,EcP(-.02)-.0,0),'Khe lõm xuống','notch','green',K('a11_2',.55,.8)*(t<cue('a11_3').start?1:0),-110,60);
+    pin(1,V3(-.04,EvF(-.04)+.05,0),'Mỏm nhô lên','spike','rose',K('a11_2',.3,.5)*(t<cue('a11_3').start?1:0),-110,-60);
+    pin(2,V3(.05,EvF(.05)-.05,0),'Khe lõm xuống','notch','green',K('a11_2',.55,.8)*(t<cue('a11_3').start?1:0),90,50);
     // điện trường gãy khúc
     const showAr=t>=cue('a11_3').start&&t<cue('a11_4').start;S.ar.forEach((a,i)=>{a.visible=showAr;const side=i<4?-1:1,ix=i%4;const L=side<0?.55:.95;a.scale.set(L,1,1);a.position.set(side*(.15+ix*.38),EcP(side*(.15+ix*.38))+.0-.55,(ix%2?.3:-.3));});
     if(showAr){pin(0,V3(-.9,.4,.3),'ε lớn → E nhỏ','phía gecmani','',K('a11_3',.35,.6),-110,-50);pin(1,V3(1.0,.6,.3),'ε nhỏ → E lớn','phía gali asenua','rose',K('a11_3',.55,.8),90,-50);stat('ε·E liên tục','điện dịch D không gãy',K('a11_3',.2,.4));}

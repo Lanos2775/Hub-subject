@@ -1,6 +1,6 @@
 /* ===== ACT 9: Tiếp xúc ohmic ===== */
 ACTS.push({id:'a9',from:'a9_1',to:'a9_7',
-cam(){return camT([['a9_1',0,[0,2.6,10],[.4,.6,0],40],['a9_2',0,[1.2,2.2,8.5],[.8,.2,0],38],['a9_3',0,[1.6,3.4,12],[1.6,1.2,0],42],['a9_4',0,[1.2,2.8,10],[.6,.9,0],40],['a9_5',0,[1.4,2.6,9.5],[.8,.8,0],38],['a9_6',0,[1.3,2.2,7.8],[.4,.9,0],36],['a9_7',1,[1.4,2.8,10],[.6,.8,0],40]]);},
+cam(){return camT([['a9_1',0,[0,2.6,10],[.4,.6,0],40],['a9_2',0,[1.2,2.2,8.5],[.8,.2,0],38],['a9_3',0,[2.4,3.4,14],[2.4,1.2,0],42],['a9_4',0,[1.2,2.8,10],[.6,.9,0],40],['a9_5',0,[1.4,2.6,9.5],[.8,.8,0],38],['a9_6',0,[1.3,2.2,7.8],[.4,.9,0],36],['a9_7',1,[1.4,2.8,10],[.6,.8,0],40]]);},
 build(g){const S={};S.o=new THREE.Group();g.add(S.o);
   const mb=box(5.2,1.3,2.4,0xaab4c4,{metalness:.8,roughness:.28});mb.position.set(-2.6,-.65,0);S.o.add(mb);
   const sea=new THREE.Mesh(new THREE.BoxGeometry(5.1,.5,2.3),new THREE.MeshBasicMaterial({color:0x2a8fd6,transparent:true,opacity:.28,depthWrite:false}));sea.position.set(-2.6,-.25,0);S.o.add(sea);
@@ -13,8 +13,8 @@ build(g){const S={};S.o=new THREE.Group();g.add(S.o);
 update(S,u,t){const ohm=t<cue('a9_4').start;S.o.visible=ohm;S.C.visible=!ohm;S.tw.visible=t>=cue('a9_3').start&&t<cue('a9_4').start;
   if(ohm){const acc=ease(K('a9_2',.1,.5))+(t>=cue('a9_3').start?1:0);const A=Math.min(1,t>=cue('a9_2').start?acc:0);
     const ep=t>=cue('a9_3').start&&K('a9_3',.5,1)>0?K('a9_3',.5,1):0;
-    S.ol.update(x=>.35-.7*A*Math.exp(-x/.75));S.ol.mat.color.setHex(ep>0.05?0x7f1d4d:0x0b5a80);
-    const hole=ep>.5;
+    const pm=ease(cl(ep/.18)),hole=ep>.08;
+    S.ol.update(x=>lerp(.35-.7*A*Math.exp(-x/.75),-.35+.7*A*Math.exp(-x/.75),pm));S.ol.mat.color.setHex(hole?0x7f1d4d:0x0b5a80);
     S.om.forEach((m,i)=>{const dens=i<22?1:0;const x=dens?Math.pow(rnd(i,1),1.8)*(A>.05?1.6:5)+.1:.2+rnd(i,2)*5;const jx=x+Math.sin(t*1.6+i)*.1;
       const cross=rnd(i,9)<.35;let px=jx,py=S.ol.y(jx)+.1+Math.abs(Math.sin(t*3+i))*.07;
       if(cross){const s=((t*.35+rnd(i,4))%1);px=lerp(3.2,-2.4,s)*(1)+0;px=lerp(2.6,-2.6,Math.sin(s*Math.PI/2)*(1));py=px<0?.1+Math.abs(Math.sin(t*4+i))*.05:S.ol.y(px)+.1;px=((t*.45*(rnd(i,6)>.5?1:-1)+rnd(i,4)*6)%5.2)-2.6;py=px<0?.1:S.ol.y(px)+.1;}
