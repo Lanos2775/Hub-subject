@@ -1,21 +1,23 @@
 /* ==========================================================================
    lab-b12.js — PHÒNG THÍ NGHIỆM MÔ PHỎNG BUỔI 12:
-   TRANSISTOR LƯỠNG CỰC BJT — PHÂN BỐ HẠT THIỂU SỐ, THÀNH PHẦN DÒNG, ĐƯỜNG TẢI,
-   KHUẾCH ĐẠI, γ·α_T·δ, HIỆU ỨNG EARLY, MỨC CAO & ΔE_g, DỒN DÒNG,
-   ĐÁNH THỦNG, TẦN SỐ f_α VÀ CHUYỂN MẠCH
-   - Mô phỏng vật lý trực quan bằng hạt (electron, lỗ trống, ion cố định, vòng tái hợp / thác lũ),
-     khối BJT 3D, đồng hồ kim — KHÔNG đồ thị, KHÔNG sơ đồ.
-   - 3D xoay bằng chuột (kéo = xoay, lăn = thu phóng, nhấp đôi = về mặc định); phim tự động (nút ▶ góc trên phải):
-     camera zoom thẳng vào vùng cốt lõi rồi bám theo hạt được theo dõi; bước nào đổi vùng thì tạm ẩn hạt và nhìn vào vùng đang đổi.
-     Space / nhấp để tạm dừng, lăn chuột tua phim. Có thanh Tốc độ và Số hạt.
+   TỤ MOS HAI CỰC, ĐIỆN ÁP NGƯỠNG V_T, ĐẶC TUYẾN C-V, DÒNG MOSFET,
+   HIỆU ỨNG MILLER & 5 HIỆU ỨNG PHI LÝ TƯỞNG
+   - Hoàn toàn mô phỏng vật lý trực quan (lớp oxit, hạt tải, ion cố định,
+     đồng hồ kim LCR, bộ tạo sóng AC tần số thấp/cao, mặt cắt kênh thắt,
+     van dòng tải đèn, bơm nạp tụ Miller, buồng rò dưới ngưỡng, vùng nghèo
+     máng lấn kênh, đường đua bão hòa vận tốc & đạn đạo) — KHÔNG dùng đồ thị.
+   - Đồng bộ bảng biến màu CSS, khung popup 95% và nhật ký như lab-b7.js.
    - Đủ 11 tab ứng 1–1 với 11 mỏ neo "Mô hình tương tác" trong Buổi 12:
-       1.3 · Phân bố e⁻ cơ sở | 1.5 · Thành phần dòng | 2.3 · Đường tải | 2.5 · Khuếch đại
-       3.5 · γ·α_T·δ          | 4.2 · Early            | 4.5 · Mức cao & ΔE_g
-       4.7 · Dồn dòng         | 4.10 · Đánh thủng      | 6.2 · Tần số f_α | 7.3 · Chuyển mạch
-   - API: LabB12.open(tabId?, panelIndex?, patch?)  LabB12.close()  LabB12.mark(root)  LabB12.film(tabId?, at?)
+       1.4 · Tụ MOS          | 2.3 · Ngưỡng đảo     | 2.7 · Điện áp V_T
+       3.2 · Tụ MOS C-V      | 3.4 · Tần số C-V     | 4.2 · Kênh thắt
+       4.5 · Van dòng I_D    | 5.5 · Miller & f_T   | 6.2 · Dưới ngưỡng
+       6.4 · Điều biến L     | 6.7 · Bão hòa & Đạn đạo
+   - API: LabB12.open(tabId?, panelIndex?, patch?)  LabB12.close()  LabB12.mark(root)
    ========================================================================== */
 (function () {
 'use strict';
+
+/* ---------- hằng số vật lý & tiện ích ---------- */
 const TAU2 = Math.PI * 2;
 const E_CHG = 1.6e-19;          // C
 const EPS0 = 8.85e-14;          // F/cm
@@ -163,7 +165,6 @@ function beginCam(c, W, H) {
       if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1];
     }
     c.px = W * 0.5 - (x0 + x1) / 2; c.py = H * 0.54 - (y0 + y1) / 2;
-    if (c.auto && c.gm) { const f0 = camFU(c, c.auto(c.gm.g)); if (f0) { c.fx = f0[0]; c.fy = f0[1]; c.fz = f0[2]; } }
     if (c.follow > 0) {
       const b = c.bb, s = camProj(c, c.o[0], c.o[1], b.x0 + (b.x1 - b.x0) * c.fx, b.y0 + (b.y1 - b.y0) * c.fy, b.z0 + (b.z1 - b.z0) * c.fz);
       c.px = lerp(c.px, W * 0.5 - s[0], c.follow); c.py = lerp(c.py, H * 0.46 - s[1], c.follow);
@@ -232,19 +233,21 @@ function ions3(ctx, ox, oy, x0, y0, w, d, z0, h, sg, col, nx, ny) {
     i3(ctx, ox, oy, x0 + (i + 0.5) * w / nx, y0 + (j + 0.5) * d / ny, z0 + (k + 0.5) * h / nl, sg, col);
 }
 /* bầy hạt chuyển động nhiệt trong hộp đơn vị, pool cố định nmax */
+let GS = { spd: 1, cnt: 1 };
 function swarm(st, key, nmax, t, sp) {
   let s = st[key];
   if (!s) s = st[key] = { t, a: Array.from({ length: nmax }, () => ({ u: Math.random(), v: Math.random(), w: Math.random(), x: gauss(), y: gauss(), z: gauss() })) };
   const dt = clamp(t - s.t, 0, 0.05); s.t = t;
   s.a.forEach(q => {
     if (Math.random() < dt * 3) { q.x = gauss(); q.y = gauss(); q.z = gauss(); }
-    const kk = 1 - Math.exp(-dt * 4); q.vx = (q.vx == null ? q.x : q.vx) + (q.x - (q.vx == null ? q.x : q.vx)) * kk; q.vy = (q.vy == null ? q.y : q.vy) + (q.y - (q.vy == null ? q.y : q.vy)) * kk; q.vz = (q.vz == null ? q.z : q.vz) + (q.z - (q.vz == null ? q.z : q.vz)) * kk;
+    const kk = 1 - Math.exp(-dt * 4);
+    q.vx = q.vx == null ? q.x : q.vx + (q.x - q.vx) * kk; q.vy = q.vy == null ? q.y : q.vy + (q.y - q.vy) * kk; q.vz = q.vz == null ? q.z : q.vz + (q.z - q.vz) * kk;
     q.u += q.vx * sp * dt; q.v += q.vy * sp * dt; q.w += q.vz * sp * dt;
     if (q.u < 0.04) { q.u = 0.04; q.x = Math.abs(q.x); } else if (q.u > 0.96) { q.u = 0.96; q.x = -Math.abs(q.x); }
     if (q.v < 0.04) { q.v = 0.04; q.y = Math.abs(q.y); } else if (q.v > 0.96) { q.v = 0.96; q.y = -Math.abs(q.y); }
     if (q.w < 0.04) { q.w = 0.04; q.z = Math.abs(q.z); } else if (q.w > 0.96) { q.w = 0.96; q.z = -Math.abs(q.z); }
   });
-  return s.a;
+  return s.a.slice(0, Math.max(2, Math.ceil(s.a.length * (GS.cnt == null ? 1 : GS.cnt))));
 }
 /* điện tích cổng: n×m dấu trên mặt trên của cổng */
 function gateQ3(ctx, ox, oy, x0, y0, w, d, z, sg, col, nx, ny) {
@@ -255,1025 +258,1831 @@ function gateQ3(ctx, ox, oy, x0, y0, w, d, z, sg, col, nx, ny) {
   }
 }
 
-
-/* ==========================================================================
-   MÔ HÌNH VẬT LÝ ĐIỐT p-n DÙNG CHUNG (số liệu + hình học hiển thị + bộ mô phỏng hạt tải)
-   ========================================================================== */
-const DN = 25; // cm²/s, hệ số khuếch tán electron trong cơ sở
-
-/* ---------- bảng vai trò màu (cố định cho cả file) ----------
-   c2 = electron / vùng n · c4 = lỗ trống / vùng p · c5 = vùng nghèo, ion cố định
-   c1 = tiếp xúc, collector, đại lượng vào · c3 = tổn hao, tái hợp, thời gian thứ 4
-   main = đại lượng chủ đạo / kết quả · err = cảnh báo, đánh thủng */
-const IS0 = 1.26e-14;            // A, dòng bão hòa mẫu (I_C = 1 mA tại V_BE = 0,65 V)
-const NC_DOP = 1e15;             // cm^-3, pha tạp collector mẫu
-const sm = (o, k, v, dt, tau) => { if (o[k] == null) o[k] = v; o[k] += (v - o[k]) * (1 - Math.exp(-dt / (tau || 0.15))); return o[k]; };
-const fBof = x => clamp(0.10 + 0.24 * (Math.log10(x) + 1) / 2.08, 0.10, 0.36);
-const fmtUm = v => v < 1 ? v.toFixed(2) + ' µm' : v.toFixed(1) + ' µm';
-const fmtV = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + ' V';
-const fmtOhm = r => !isFinite(r) ? '∞' : r >= 1e6 ? (r / 1e6).toFixed(2) + ' MΩ' : r >= 1e3 ? (r / 1e3).toFixed(1) + ' kΩ' : r.toFixed(0) + ' Ω';
-const fmtT = s => s >= 1e-6 ? (s * 1e6).toFixed(2) + ' µs' : s >= 1e-9 ? (s * 1e9).toFixed(1) + ' ns' : (s * 1e12).toFixed(1) + ' ps';
-const pct = (x, d) => (x * 100).toFixed(d == null ? 2 : d) + ' %';
-const lg10 = x => Math.log10(Math.max(1e-30, x));
-function bjtMode(vbe, vbc) {
-  const f1 = vbe > 0.4, f2 = vbc > 0.4;
-  if (f1 && !f2) return { k: 'fa', label: 'Thuận tích cực' };
-  if (f1 && f2) return { k: 'sat', label: 'Bão hòa' };
-  if (!f1 && f2) return { k: 'ra', label: 'Ngược tích cực' };
-  return { k: 'cut', label: 'Ngắt' };
+function drawProbe(ctx, tx, ty, dir, col, label) {
+  const s = dir < 0 ? -1 : 1;
+  ln(ctx, tx + s * 42, ty - 54, tx + s * 10, ty - 16, C.sub, 5);
+  ln(ctx, tx + s * 10, ty - 16, tx, ty, col || C.main, 2.2);
+  dot(ctx, tx, ty, 3, col || C.main);
+  if (label) txt(ctx, label, tx + s * 46, ty - 56, col || C.ink, 10.5, s > 0 ? 'left' : 'right', 700);
 }
-/* Phân bố electron thiểu số trong cơ sở: xB, LB (µm); NB (cm⁻³) */
-function baseProf(VBE, VBC, xB, LB, NB) {
-  const n0 = NI_SI * NI_SI / NB, a = xB / LB, sh = Math.sinh(a), ch = Math.cosh(a);
-  const eBE = Math.exp(VBE / VT_300) - 1, eBC = Math.exp(VBC / VT_300) - 1;
-  const n = u => n0 * (1 + (eBE * Math.sinh(a * (1 - u)) + eBC * Math.sinh(a * u)) / sh);
-  const k = DN * n0 / (LB * 1e-4 * sh), A = 1e-4;
-  const F0 = k * (eBE * ch - eBC), FC = k * (eBE - eBC * ch);
-  const IC = E_CHG * A * FC, IE1 = E_CHG * A * F0;
-  const aT = Math.abs(F0) > 1e-30 ? FC / F0 : 1;
-  const nmax = Math.max(n(0), n(1), 2000 * n0);
-  return { n0, a, n, IC, IE1, aT, nmax, eBE, eBC };
-}
-function compCalc(S) {
-  const IC = IS0 * Math.exp(S.VBE / VT_300), iE1 = IC / (1 - S.rb), iE2 = S.r2 * IC;
-  const iBa = iE2, iBb = iE1 - IC, iE = iE1 + iE2, iB = iBa + iBb;
-  return { IC, iE1, iE2, iBa, iBb, iE, iB, alpha: IC / iE, beta: IC / iB, gamma: iE1 / iE };
-}
-function modeCalc(S) {
-  const IBa = S.IB * 1e-6, RC = S.RC * 1e3, ICmax = (S.VCC - 0.2) / RC, want = S.beta * IBa;
-  let k, IC, VCE;
-  if (IBa < 0.2e-6) { k = 'cut'; IC = 0; VCE = S.VCC; }
-  else if (want >= ICmax) { k = 'sat'; IC = ICmax; VCE = 0.2; }
-  else { k = 'act'; IC = want; VCE = S.VCC - want * RC; }
-  return { k, IC, VCE, VR: S.VCC - VCE, ICmax, want, IBa, RC };
-}
-function gainCalc(S) {
-  const xE = 0.8, LE = S.LB;
-  const nb2 = S.NB / S.NE;
-  const gamma = 1 / (1 + nb2 * Math.tanh(S.xB / S.LB) / Math.tanh(xE / LE));
-  const aT = 1 / Math.cosh(S.xB / S.LB);
-  const delta = 1 / (1 + Math.exp((0.38 - S.VBE) / (2 * VT_300)));
-  const alpha = gamma * aT * delta, beta = alpha / (1 - alpha);
-  const l1 = 1 - gamma, l2 = gamma * (1 - aT), l3 = gamma * aT * (1 - delta);
-  return { gamma, aT, delta, alpha, beta, l1, l2, l3 };
-}
-function xdBase(VR, NB) {
-  return Math.sqrt(2 * EPS_SI * (VT_300 * Math.log(NB * NC_DOP / (NI_SI * NI_SI)) + VR) / E_CHG * NC_DOP / (NB * (NB + NC_DOP))) * 1e4;
-}
-function earlyCalc(S) {
-  const Vbi = VT_300 * Math.log(S.NB * NC_DOP / (NI_SI * NI_SI));
-  const xd = xdBase(S.VCB, S.NB), xd0 = xdBase(0, S.NB);
-  const xB0r = Math.max(0.05, S.xB0 - xd0), xB = Math.max(0.05, S.xB0 - xd), boost = xB0r / xB;
-  const VAtot = xd > 1e-6 ? 2 * (Vbi + S.VCB) * xB / xd : Infinity;
-  const IC = 1e-3 * boost;
-  return { Vbi, xd, xd0, xB, xB0r, boost, VAtot, VA: VAtot - (S.VCB + 0.65), IC, ro: VAtot / IC, go: IC / VAtot };
-}
-function hlCalc(S) {
-  const L = Math.log(S.NE / 1e17);
-  const dEg = S.bgn === 'on' ? 0.009 * (L + Math.sqrt(L * L + 0.5)) : 0;
-  const fac = Math.exp(dEg / VT_300);
-  const gamma = 1 / (1 + S.NB / S.NE * fac), gamma0 = 1 / (1 + S.NB / S.NE);
-  const n0 = NI_SI * NI_SI / S.NB, VK = VT_300 * Math.log(S.NB / n0);
-  const nB = S.VBE <= VK ? n0 * Math.exp(S.VBE / VT_300) : S.NB * Math.exp((S.VBE - VK) / (2 * VT_300));
-  const aL = gamma * 0.9968, bLow = aL / (1 - aL);
-  const beta = S.VBE <= VK ? bLow : bLow * Math.exp(-(S.VBE - VK) / (2 * VT_300));
-  return { dEg, fac, gamma, gamma0, n0, VK, nB, r: nB / S.NB, bLow, beta };
-}
-function crowdSolve(S) {
-  const n = S.nf, w = S.wE / n, Sx = w / 2, I = S.I * 1e-3 / n, Le = 100, beta = 50, N = 40, dx = Sx / N;
-  const prof = Jc => {
-    let Il = 0, U = 0, J = Jc; const a = new Array(N + 1); a[N] = J;
-    for (let i = N - 1; i >= 0; i--) { Il += Le / beta * J * dx; U += S.Rsb / Le * Il * dx; J = Jc * Math.exp(Math.min(U / VT_300, 40)); a[i] = J; }
-    return a;
-  };
-  const tot = a => { let s = 0; for (let i = 0; i < N; i++) s += (a[i] + a[i + 1]) / 2; return 2 * Le * dx * s; };
-  let lo = -14, hi = -2;
-  for (let it = 0; it < 50; it++) { const mid = (lo + hi) / 2; if (tot(prof(Math.pow(10, mid))) < I) lo = mid; else hi = mid; }
-  const a = prof(Math.pow(10, (lo + hi) / 2)), mx = Math.max(a[0], a[N]);
-  let dep = Sx;
-  for (let i = 0; i <= N; i++) if (a[i] < mx / Math.E) { dep = i / N * Sx; break; }
-  return { J: a.map(v => v / mx), N, ratio: a[0] / a[N], dV: VT_300 * Math.log(Math.max(1, a[0] / a[N])), w, Sx, dep, nf: n };
-}
-function brkCalc(S) {
-  const xd = xdBase(S.VCB, S.NB);
-  const Vpt = E_CHG * Math.pow(S.xBO * 1e-4, 2) / (2 * EPS_SI) * S.NB * (NC_DOP + S.NB) / NC_DOP;
-  const bar = 1 / (1 + Math.exp((S.VCB - Vpt) / 2.5));
-  const Ipt = 1e-9 * (1 + Math.exp(Math.min(40, (S.VCB - Vpt) / 1.2)));
-  const alpha = S.beta / (1 + S.beta), BV = 120;
-  const x = Math.pow(S.VCB / BV, 4), M = x < 0.999 ? 1 / (1 - x) : 1e6;
-  const ICBO = 1e-9 * (1 + S.VCB / 50), den = 1 - alpha * M;
-  const ICEO = den > 0.001 ? Math.min(0.2, M * ICBO / den) : 0.2;
-  return { xd, Vpt, bar, Ipt: Math.min(0.2, Ipt), touch: xd >= S.xBO, M, ICBO, ICEO, BVceo: BV * Math.pow(S.beta + 1, -0.25), alpha };
-}
-function swCalc(S) {
-  const tau = 20, t0 = 3, ton = 20, toff = 180, Ttot = 320, k = S.k, m = S.m;
-  const qOff = k * (1 - Math.exp(-(toff - ton - t0) / tau));
-  const q = tt => {
-    if (tt < ton + t0) return 0;
-    if (tt <= toff) return k * (1 - Math.exp(-(tt - ton - t0) / tau));
-    return Math.max(0, (qOff + m) * Math.exp(-(tt - toff) / tau) - m);
-  };
-  const ib = tt => tt < ton ? 0 : tt <= toff ? k : (q(tt) > 0 ? -m : 0);
-  const t10 = -tau * Math.log(1 - 0.1 / k), t90 = -tau * Math.log(1 - 0.9 / k);
-  const td = t0 + t10, tr = t90 - t10;
-  const ts = Math.max(0, tau * Math.log((qOff + m) / (0.9 + m))), tf = tau * Math.log((0.9 + m) / (0.1 + m));
-  return { tau, t0, ton, toff, Ttot, k, m, q, ib, td, tr, ts, tf };
+function drawTO220(ctx, cx, cy, sc, activeCol, showLabels) {
+  const w = 44 * sc, h = 42 * sc, tabH = 18 * sc;
+  // Tấm tản nhiệt kim loại trên
+  rr(ctx, cx - w / 2, cy - h / 2 - tabH, w, tabH + 4, 3);
+  ctx.fillStyle = C.g; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.2; ctx.stroke();
+  dot(ctx, cx, cy - h / 2 - tabH * 0.52, 5.2 * sc, C.bg);
+  ctx.beginPath(); ctx.arc(cx, cy - h / 2 - tabH * 0.52, 5.2 * sc, 0, TAU2); ctx.strokeStyle = C.sub; ctx.lineWidth = 1; ctx.stroke();
+  // Thân nhựa đen epoxy
+  rr(ctx, cx - w / 2, cy - h / 2, w, h, 3);
+  ctx.fillStyle = C.card; ctx.fill();
+  ctx.strokeStyle = activeCol || C.sub; ctx.lineWidth = 1.6; ctx.stroke();
+  txt(ctx, 'MOS', cx, cy - 5 * sc, activeCol || C.ink, Math.max(8, 10 * sc), 'center', 800);
+  txt(ctx, 'FET', cx, cy + 7 * sc, C.mut, Math.max(7.5, 9 * sc), 'center', 700);
+  // 3 chân G - D - S
+  const xs = [cx - w * 0.32, cx, cx + w * 0.32];
+  const ls = ['G', 'D', 'S'];
+  const lcols = [C.main, C.c1, C.c2];
+  xs.forEach((lx, i) => {
+    ln(ctx, lx, cy + h / 2, lx, cy + h / 2 + 24 * sc, lcols[i], 3 * sc);
+    if (showLabels) txt(ctx, ls[i], lx, cy + h / 2 + 33 * sc, lcols[i], Math.max(9, 10.5 * sc), 'center', 800);
+  });
 }
 
+/* ---------- mô hình vật lý MOS & MOSFET (Buổi 12 / Neamen Ch.10–14) ---------- */
+const GATES = {
+  Al:    { name: 'Nhôm (Al)',       phiM: 4.28 },
+  nPoly: { name: 'n⁺-PolySi',       phiM: 3.25 },
+  pPoly: { name: 'p⁺-PolySi',       phiM: 4.37 },
+  Au:    { name: 'Vàng (Au)',       phiM: 5.10 }
+};
 
-/* ==========================================================================
-   ĐỘNG CƠ MÔ PHỎNG BJT: hình học E|B|C, hạt tải chạy E → B → C, khung 3D (camera chuột) và dải 2D bên trong
-   ========================================================================== */
-let GS = { spd: 0.5, cnt: 0.3 }, GT = '', CALM = false;
-const cF = () => Math.min(1.6, GS.cnt * 2), sF = () => GS.spd * 1.2;
-const lgx = x => Math.log10(Math.max(1e-40, Math.abs(x)));
-
-/* hình học hiển thị (đơn vị "du": thanh dài 1): emitter | cơ sở | collector + 2 vùng nghèo */
-function bgeom(o) {
-  o = o || {};
-  const fB = o.fB != null ? o.fB : 0.2, jE = o.jE != null ? o.jE : 0.3, jC = jE + fB;
-  const dEe = o.dEe != null ? o.dEe : 0.006, dEb = o.dEb != null ? o.dEb : 0.018;
-  const dCb = Math.min(o.dCb != null ? o.dCb : 0.03, fB * 0.97 - dEb), dCc = o.dCc != null ? o.dCc : 0.07;
-  return { jE, jC, fB, dEe, dEb, dCb, dCc, len: 1, d0: jE - dEe, d1: jE + dEb, c0: jC - dCb, c1: jC + dCc, bs: jE + dEb, be: jC - dCb, jx: (jE + jC) / 2, ne: jE, pe: jE };
+function mosCalc(subType, gateKey, N, toxNm, QssCnt) {
+  const g = GATES[gateKey] || GATES.Al;
+  const tox = toxNm * 1e-7; // cm
+  const Cox = EPS_OX / tox; // F/cm^2
+  const Qss = QssCnt * E_CHG; // C/cm^2
+  const phiF = VT_300 * Math.log(Math.max(1.1, N / NI_SI)); // dương (V)
+  const chiP = 3.25, Eg = 1.12;
+  const phiMS = subType === 'p'
+    ? g.phiM - (chiP + Eg / 2 + phiF)
+    : g.phiM - (chiP + Eg / 2 - phiF);
+  const VFB = phiMS - Qss / Cox;
+  const xdT = Math.sqrt((4 * EPS_SI * phiF) / (E_CHG * N));
+  const QsdMax = E_CHG * N * xdT;
+  const Vdep = QsdMax / Cox;
+  const VT = subType === 'p'
+    ? Vdep + VFB + 2 * phiF
+    : -Vdep + VFB - 2 * phiF;
+  const Cmin = EPS_OX / (tox + (EPS_OX / EPS_SI) * xdT);
+  const LDebye = Math.sqrt((VT_300 * EPS_SI) / (E_CHG * N));
+  const CFB = EPS_OX / (tox + (EPS_OX / EPS_SI) * LDebye);
+  return { g, tox, Cox, Qss, phiF, phiMS, VFB, xdT, QsdMax, Vdep, VT, Cmin, LDebye, CFB };
 }
-const isMinorB = (q, g) => q.k === 'e' ? (q.u > g.d1 && q.u < g.c0) : (q.u < g.d0 || q.u > g.c1);
 
-/* ---- bộ mô phỏng hạt: electron phun từ emitter qua cơ sở sang collector; lỗ trống phun ngược; tái hợp; bão hòa; thác lũ ----
-   Mỗi hạt có kết cục định sẵn: 'C' tới collector · 'R' tái hợp trong cơ sở · 'X' tái hợp trong vùng nghèo B–E
-   'H' lỗ trống phun ngược vào emitter · 'P' lỗ trống từ cực B xuống bù · 'Q' lỗ trống ngược từ C · 'F' e⁻ từ C vào B (bão hòa) · 'K' lỗ trống từ B sang C · 'A' cặp thác lũ */
-const SHARED = {};
-const ex = (p, k) => p <= 0 ? 0 : Math.min(0.5, 0.035 + p * (k || 3));
-function simB(st, key, t, dt, g, o) {
-  const store = SHARED[GT || '_'] || (SHARED[GT || '_'] = {});
-  const s = store[key] || (store[key] = { a: [], fl: [], c: [0, 0, 0, 0, 0], n: 0 });
-  if (s.lt === t) return s; s.lt = t;
-  if (CALM) { s.a.length = 0; s.fl.length = 0; s.trk = null; s.tl = null; s.tw = 0.4; return s; }
-  dt = clamp(dt, 0, 0.06);
-  const sp = (o.sp || 0.17) * GS.spd * 1.2, cf = cF(), vm = o.vm || {};
-  const R = (o.R || 0) * (o.mod ? o.mod(t) : 1);
-  const pX = ex(o.pX || 0, 4), pR = ex(o.pR || 0, 3), pH = o.pH != null ? clamp(ex(o.pH, 2), 0, 0.6) : 0;
-  const rx = (a, b) => a + Math.random() * (b - a), exr = L => -L * Math.log(1 - Math.random() * 0.96);
-  const add = q => { if (s.a.length < 300) { q.v = q.v == null ? Math.random() : q.v; q.w = q.w == null ? Math.random() : q.w; q.tr = []; q.ta = 0; s.a.push(q); } return q; };
-  const mkE = (m) => {
-    let tg = Math.min(g.len, g.c1 + 0.14);
-    if (m === 'X') tg = rx(g.d0, g.d1); else if (m === 'R') tg = g.bs + (g.be - g.bs) * (0.15 + 0.8 * Math.random());
-    return add({ k: 'e', u: Math.max(0.02, g.d0 - 0.08), dir: 1, tg, m });
-  };
-  const pickE = () => { const r = Math.random(); return r < pX ? 'X' : r < pX + pR ? 'R' : 'C'; };
-  s.c[0] += R * dt * cf; s.c[1] += R * pH * dt * cf; s.c[2] += (o.rev || 0) * dt * cf; s.c[3] += (o.sat || 0) * dt * cf;
-  while (s.c[0] >= 1) { s.c[0]--; const m = pickE(); const q = mkE(m); if (m === 'R') add({ k: 'h', u: q.tg, dir: 0, tg: 0.5, m: 'P', v: rx(0.25, 0.75), w: 1 }); }
-  while (s.c[1] >= 1) { s.c[1]--; add({ k: 'h', u: g.bs + 0.01, dir: -1, tg: Math.max(0.02, g.d0 - exr(0.05)), m: 'H' }); }
-  while (s.c[2] >= 1) { s.c[2]--; add({ k: 'h', u: Math.min(g.len - 0.02, g.c1 + exr(0.07)), dir: -1, tg: g.bs + 0.03, m: 'Q' }); }
-  while (s.c[3] >= 1) { s.c[3]--; add({ k: 'e', u: g.len - 0.03, dir: -1, tg: g.bs + exr(0.05), m: 'F' }); add({ k: 'h', u: g.be - 0.01, dir: 1, tg: g.c1 + exr(0.05), m: 'K' }); }
-  if (GT && !o.noTrk) {
-    const seq = o.seq || ['C'];
-    if (s.trk && !s.a.includes(s.trk)) { s.tl = [s.trk.u, s.trk.v, s.trk.w]; s.trk = null; s.tw = 0.7; }
-    if (!s.trk) {
-      s.tw = (s.tw == null ? 0 : s.tw) - dt;
-      if (s.tw <= 0) {
-        const m = seq[(s.n++) % seq.length]; let q;
-        if (m === 'Q') q = add({ k: 'h', u: Math.min(g.len - 0.03, g.c1 + 0.05), dir: -1, tg: g.bs + 0.03, m: 'Q' });
-        else if (m === 'H') q = add({ k: 'h', u: g.bs + 0.02, dir: -1, tg: Math.max(0.03, g.d0 - exr(0.045)), m: 'H' });
-        else if (m === 'F') q = add({ k: 'e', u: g.len - 0.03, dir: -1, tg: g.bs + exr(0.05), m: 'F' });
-        else q = mkE(m);
-        q.v = 0.5; q.w = 0.5; s.trk = q;
-        if (m === 'R') add({ k: 'h', u: q.tg, dir: 0, tg: 0.5, m: 'P', v: 0.5, w: 1 });
-      }
-    }
+function mosStateAtVg(m, subType, VG) {
+  // Đế p: VG < VFB tích lũy, VFB <= VG < VT nghèo, VG >= VT đảo ngược.
+  // Đế n: dấu đảo ngược.
+  const eff = subType === 'p' ? (VG - m.VFB) : (m.VFB - VG);
+  const span = Math.max(0.05, Math.abs(m.VT - m.VFB));
+  if (eff < -0.02) {
+    return { mode: 'acc', label: 'Tích lũy', xd: 0, phiS: eff * 0.15, C: m.Cox, invFrac: 0, accFrac: clamp(-eff / 1.5, 0.1, 1) };
   }
-  const sq = Math.sqrt(dt);
-  const pairs = [];
-  s.a = s.a.filter(q => {
-    if (q.m === 'P') {
-      q.cs = q.cs == null ? sp * 1.6 : q.cs; q.w -= q.cs * dt * 1.2;
-      q.ta += dt * 8; if (q.ta > 0.5) { q.ta = 0; q.tr.push([q.u, q.v, q.w]); if (q.tr.length > 8) q.tr.shift(); }
-      if (q.w <= 0.5) { s.fl.push({ u: q.u, v: q.v, w: 0.5, t0: t, big: 0 }); return false; }
-      return true;
-    }
-    let v = sp;
-    const x = q.u;
-    if (x > g.d0 && x < g.d1) v = sp * 1.9 * (vm.j || 1);
-    else if (x >= g.d1 && x <= g.c0) v = sp * (q.m === 'Q' || q.m === 'K' ? 0.8 : 0.5) * (vm.b || 1);
-    else if (x > g.c0 && x < g.c1) v = sp * 2.2 * (vm.d || 1);
-    else if (x <= g.d0) v = sp * (q.k === 'h' ? 0.55 : 1) * (vm.e || 1);
-    else v = sp * (q.k === 'h' ? 0.6 : 1) * (vm.c || 1);
-    q.cs = q.cs == null ? v : q.cs + (v - q.cs) * (1 - Math.exp(-dt * 5)); v = q.cs;
-    q.u += q.dir * v * dt; q.ta += Math.abs(v * dt);
-    if (q.ta > 0.008) { q.ta = 0; q.tr.push([q.u, q.v, q.w]); if (q.tr.length > (q === s.trk ? 22 : 9)) q.tr.shift(); }
-    q.dv = (q.dv || 0) - q.dv * 2 * dt + gauss() * 0.5 * sq; q.dw = (q.dw || 0) - q.dw * 2 * dt + gauss() * 0.5 * sq;
-    if (q === s.trk) { q.v = 0.5; q.w = 0.5; } else { q.v = clamp(q.v + q.dv * dt, 0.06, 0.94); q.w = clamp(q.w + q.dw * dt, 0.06, 0.94); }
-    if (o.av && q.k === 'e' && (q.m === 'C' || q.m === 'A') && !q.ava && q.u > g.c0 && q.u < g.c1 && Math.random() < o.av * dt * 5 && s.a.length < 200) { q.ava = 1; pairs.push(q); }
-    const done = q.dir < 0 ? q.u <= q.tg : q.u >= q.tg;
-    if (done) {
-      if (q.m !== 'C' && q.m !== 'A') s.fl.push({ u: q.u, v: q.v, w: q.w, t0: t, big: q.m === 'X' ? 1 : 0 });
-      return false;
-    }
-    return true;
-  });
-  pairs.forEach(q => { s.fl.push({ u: q.u, v: q.v, w: q.w, t0: t, big: 1 }); add({ k: 'e', u: q.u, dir: 1, tg: Math.min(g.len, g.c1 + 0.14), m: 'A', v: q.v, w: q.w }); add({ k: 'h', u: q.u, dir: -1, tg: g.bs + 0.02, m: 'A', v: q.v, w: q.w }); });
-  s.fl = s.fl.filter(f => t - f.t0 < 0.6 && t - f.t0 > -1);
-  return s;
-}
-
-/* ---- khối BJT 3D: hộp đặc E | B | C, vùng nghèo trong suốt, ion, hạt nền, tiếp xúc ---- */
-function scene3b(p, ctx, W, H, t, g, o) {
-  o = o || {};
-  const st = p.st;
-  const bw = Math.min(W * 0.62, 500), bd = Math.min(112, H * 0.3), bh = Math.min(88, H * 0.27);
-  const ox = W * 0.12, oy = H * 0.7, X = u => u * bw;
-  const hot = o.heat ? clamp(o.heat, 0, 1) : 0;
-  const slab = (ua, ub, col, al) => {
-    isoBox(ctx, ox, oy, X(ua), 0, 0, X(ub) - X(ua), bd, bh, C.card, 1, C.sub);
-    isoBox(ctx, ox, oy, X(ua), 0, 0, X(ub) - X(ua), bd, bh, col, al + hot * 0.2, hot > 0.05 ? C.err : C.sub);
-  };
-  slab(0, g.d0, C.c2, 0.62); slab(g.d0, g.jE, C.c2, 0.62);
-  slab(g.d1, g.c0, C.c4, 0.62);
-  slab(g.c1, g.len, C.c2, 0.5);
-  if (o.slices) { const n = o.slices.n, wb = g.c0 - g.d1; for (let i = 0; i < n; i++) isoBox(ctx, ox, oy, X(g.d1 + wb * i / n), 0, 0, X(wb / n) + 0.4, bd, bh, C.c2, o.slices.fn((i + 0.5) / n), C.c2); }
-  if (g.dEb > 0.002 || g.dEe > 0.002) isoBox(ctx, ox, oy, X(g.d0), 0, 0, X(g.d1) - X(g.d0), bd, bh, o.depCol || C.c5, 0.36, o.depCol || C.c5);
-  if (g.dCb + g.dCc > 0.002) isoBox(ctx, ox, oy, X(g.c0), 0, 0, X(g.c1) - X(g.c0), bd, bh, o.depCol2 || o.depCol || C.c5, 0.36, o.depCol2 || o.depCol || C.c5);
-  // tiếp xúc kim loại phía trên
-  const pad = (ua, ub, col) => isoBox(ctx, ox, oy, X(ua), bd * 0.22, bh, X(ub) - X(ua), bd * 0.56, 6, col, 0.95, C.ink);
-  pad(0.04, g.d0 - 0.02, C.sub); pad(g.d1 + 0.02, g.c0 - 0.01 > g.d1 + 0.04 ? g.c0 - 0.01 : g.d1 + 0.04, C.sub); pad(g.c1 + 0.05, g.len - 0.03, C.sub);
-  const lab = (u, s, col) => { const q = isoP(ox, oy, X(u), bd / 2, bh + 16); txt(ctx, s, q[0], q[1], col, 12, 'center', 800); };
-  lab(g.d0 / 2, 'E', C.c2); lab((g.d1 + g.c0) / 2, 'B', C.c4); lab((g.c1 + g.len) / 2, 'C', C.c2);
-  // ion cố định trong vùng nghèo (p-n: B–E và B–C)
-  const nl = Math.floor(bh / 18);
-  const grid = (xa, xb, sg, col) => { const wd = X(xb) - X(xa); if (wd < 5) return; const nx = Math.max(1, Math.round(wd / 22)); for (let k = 0; k < nl; k++) for (let i = 0; i < nx; i++) for (let j = 0; j < 3; j++) i3(ctx, ox, oy, X(xa) + (i + 0.5) * wd / nx, (j + 0.5) * bd / 3, (k + 0.5) * bh / nl, sg, col); };
-  grid(g.d0, g.jE, '+', C.err); grid(g.jE, g.d1, '−', C.c5); grid(g.c0, g.jC, '−', C.c5); grid(g.jC, g.c1, '+', C.err);
-  // hạt nền (đa số)
-  const nE = Math.round(10 * cF() + 2), nB = Math.round((o.nh != null ? o.nh : 10) * cF() + 2);
-  swarm(st, 'se', 22, t, 0.22 * sF()).slice(0, nE).forEach(q => p3(ctx, ox, oy, 6 + q.u * (X(g.d0) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c2, '−'));
-  swarm(st, 'sb', 22, t, 0.22 * sF()).slice(0, nB).forEach(q => p3(ctx, ox, oy, X(g.d1) + 4 + q.u * (X(g.c0) - X(g.d1) - 8), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c4, '+'));
-  swarm(st, 'sc', 22, t, 0.22 * sF()).slice(0, nE).forEach(q => p3(ctx, ox, oy, X(g.c1) + 6 + q.u * (X(g.len) - X(g.c1) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c2, '−'));
-  if (o.extraB) swarm(st, 'xb', 26, t, 0.2 * sF()).slice(0, Math.round(o.extraB * 26 * Math.min(1.2, cF()))).forEach(q => p3(ctx, ox, oy, X(g.d1) + 4 + q.u * (X(g.c0) - X(g.d1) - 8), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.4, C.c2, '−'));
-  if (o.extraC) swarm(st, 'xc', 26, t, 0.2 * sF()).slice(0, Math.round(o.extraC * 26 * Math.min(1.2, cF()))).forEach(q => p3(ctx, ox, oy, X(g.c1) + 6 + q.u * (X(g.len) - X(g.c1) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.4, C.c5, '−'));
-  if (CAM) CAM.gm = { bw, bd, bh, len: g.len, g };
-  return { ox, oy, bw, bd, bh, X };
-}
-function marker3(ctx, sc, u, col, label, up) {
-  const x = sc.X(u);
-  isoBox(ctx, sc.ox, sc.oy, x - 1.5, 0, 0, 3, sc.bd, sc.bh, col, 0.45, col);
-  const q = isoP(sc.ox, sc.oy, x, sc.bd / 2, sc.bh + (up || 30));
-  txt(ctx, label, q[0], q[1], col, 10.5, 'center', 800);
-}
-function trail(ctx, pts, col) {
-  const n = pts.length; if (n < 2) return;
-  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  for (let i = 1; i < n; i++) { ctx.globalAlpha = 0.8 * Math.pow(i / n, 2.2); ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); }
-  ctx.restore();
-}
-function flow3(ctx, sc, s, g, t) {
-  const zf = CAM ? CAM.zoom : 1;
-  if (CAM) CAM.tp = s.trk ? [s.trk.u, s.trk.v, s.trk.w] : (s.tl || null);
-  const P3 = a => isoP(sc.ox, sc.oy, a[0] * sc.bw, 6 + a[1] * (sc.bd - 12), 5 + a[2] * (sc.bh - 10));
-  s.a.forEach(q => {
-    trail(ctx, q.tr.concat([[q.u, q.v, q.w]]).map(P3), q.k === 'e' ? C.c2 : C.c4);
-    const c = P3([q.u, q.v, q.w]);
-    if (isMinorB(q, g) && q.m !== 'P') { ctx.beginPath(); ctx.arc(c[0], c[1], 7 * Math.pow(zf, 0.6), 0, TAU2); ctx.strokeStyle = C.main; ctx.lineWidth = 1.4; ctx.stroke(); }
-    dot(ctx, c[0], c[1], 4.4, q.k === 'e' ? C.c2 : C.c4); if (zf > 1.3) txt(ctx, q.k === 'e' ? '−' : '+', c[0], c[1] + 0.5, C.bg, 8, 'center', 800);
-    if (q === s.trk) {
-      const r = 11 * Math.pow(zf, 0.6), pu = 1 + 0.18 * Math.sin(t * 5);
-      ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.main; ctx.beginPath(); ctx.arc(c[0], c[1], r * 1.9 * pu, 0, TAU2); ctx.fill(); ctx.restore();
-      ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.stroke();
-    }
-  });
-  s.fl.forEach(f => {
-    const a = clamp((t - f.t0) / 0.55, 0, 1), c = P3([f.u, f.v, f.w]);
-    ctx.save(); ctx.globalAlpha = 1 - a; ctx.beginPath(); ctx.arc(c[0], c[1], (5 + a * (f.big ? 20 : 13)) * Math.pow(zf, 0.5), 0, TAU2);
-    ctx.strokeStyle = f.big ? C.err : C.main; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-  });
-}
-function gcol(ctx, W, H, items, ys) {
-  const n = items.length;
-  items.forEach((it, i) => {
-    const y = ys ? ys[i] : H * (n === 1 ? 0.5 : 0.17 + 0.66 * i / (n - 1));
-    drawMiniGauge(ctx, W - 64, y, 23, it[0], it[1], it[2], it[3], it[4]);
-  });
-}
-function chipTop(ctx, W, s, col) { chip(ctx, s, W * 0.43, 15, col || C.main, 'center'); }
-
-/* ---- dải 2D "kính hiển vi": cùng hạt, cùng quy luật với khối 3D ---- */
-function stripB(ctx, W, H, t, g, o) {
-  const st = o.st, pad = 14, x0 = pad, x1 = W - pad - (o.rt || 0), y0 = o.y0, y1 = o.y1, hh = y1 - y0;
-  const MX = u => x0 + (u - o.u0) / (o.u1 - o.u0) * (x1 - x0);
-  ctx.save(); rr(ctx, x0, y0, x1 - x0, hh, 8); ctx.clip();
-  ctx.fillStyle = C.card; ctx.fillRect(x0, y0, x1 - x0, hh);
-  const reg = (ua, ub, col, al) => { const a = clamp(MX(ua), x0, x1), b = clamp(MX(ub), x0, x1); if (b > a) { ctx.globalAlpha = al; ctx.fillStyle = col; ctx.fillRect(a, y0, b - a, hh); ctx.globalAlpha = 1; } };
-  const hot = o.heat || 0;
-  reg(-2, g.d0, hot > 0.05 ? C.err : C.c2, 0.16); reg(g.d1, g.c0, C.c4, 0.16); reg(g.c1, g.len + 2, hot > 0.05 ? C.err : C.c2, 0.1);
-  if (o.slices) { const n = o.slices.n, wb = g.c0 - g.d1; for (let i = 0; i < n; i++) reg(g.d1 + wb * i / n, g.d1 + wb * (i + 1) / n + 0.002, C.c2, o.slices.fn((i + 0.5) / n) * 0.7); }
-  reg(g.d0, g.d1, o.depCol || C.c5, 0.3); reg(g.c0, g.c1, o.depCol2 || o.depCol || C.c5, 0.3);
-  const ion = (ua, ub, sg, col) => { const a = clamp(MX(ua), x0, x1), b = clamp(MX(ub), x0, x1); if (b - a < 6) return; const nx = Math.max(1, Math.round((b - a) / 22)), ny = Math.max(2, Math.round(hh / 34)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) drawIon(ctx, a + (i + 0.5) * (b - a) / nx, y0 + (j + 0.5) * hh / ny, sg, col, 4.6); };
-  ion(g.d0, g.jE, '+', C.err); ion(g.jE, g.d1, '−', C.c5); ion(g.c0, g.jC, '−', C.c5); ion(g.jC, g.c1, '+', C.err);
-  const amb = (key, ua, ub, col, sg, n) => {
-    const a = clamp(MX(ua), x0, x1), b = clamp(MX(ub), x0, x1); if (b - a < 12) return;
-    const nn = Math.max(2, Math.round(n * (b - a) / (x1 - x0) * 1.6 * cF()));
-    swarm(st, key, 26, t, 0.22 * sF()).slice(0, Math.min(26, nn)).forEach(q => { const x = a + 6 + q.u * (b - a - 12), y = y0 + 6 + q.v * (hh - 12); dot(ctx, x, y, 4.8, col); txt(ctx, sg, x, y + 0.5, C.bg, 8.5, 'center', 800); });
-  };
-  amb('te', Math.max(o.u0, 0), g.d0, C.c2, '−', 20); amb('tb', g.d1, g.c0, C.c4, '+', 20); amb('tc', g.c1, Math.min(o.u1, g.len), C.c2, '−', 20);
-  if (o.extraB) amb('txb', g.d1, g.c0, C.c2, '−', 20 * o.extraB);
-  if (o.extraC) amb('txc', g.c1, Math.min(o.u1, g.len), C.c5, '−', 20 * o.extraC);
-  if (o.fl) {
-    const ym = q => q.m === 'P' ? y0 + (0.08 + 0.84 * (1 - q.w)) * hh : y0 + (0.08 + 0.84 * q.v) * hh;
-    o.fl.a.forEach(q => {
-      if (q.u < o.u0 || q.u > o.u1) return;
-      const x = MX(q.u), y = ym(q), mn = isMinorB(q, g) && q.m !== 'P';
-      trail(ctx, q.tr.concat([[q.u, q.v, q.w]]).map(a => [MX(a[0]), ym({ m: q.m, v: a[1], w: a[2] })]), q.k === 'e' ? C.c2 : C.c4);
-      if (mn) { ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU2); ctx.strokeStyle = C.main; ctx.lineWidth = 1.5; ctx.stroke(); }
-      dot(ctx, x, y, 5, q.k === 'e' ? C.c2 : C.c4); txt(ctx, q.k === 'e' ? '−' : '+', x, y + 0.5, C.bg, 9, 'center', 800);
-      if (q === o.fl.trk) {
-        ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.main; ctx.beginPath(); ctx.arc(x, y, 19 * (1 + 0.18 * Math.sin(t * 5)), 0, TAU2); ctx.fill(); ctx.restore();
-        ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.stroke();
-      }
-    });
-    o.fl.fl.forEach(f => {
-      if (f.u < o.u0 || f.u > o.u1) return;
-      const a = clamp((t - f.t0) / 0.55, 0, 1), y = y0 + (0.08 + 0.84 * f.v) * hh;
-      ctx.save(); ctx.globalAlpha = 1 - a; ctx.beginPath(); ctx.arc(MX(f.u), y, 6 + a * (f.big ? 24 : 15), 0, TAU2); ctx.strokeStyle = f.big ? C.err : C.main; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-    });
+  if (eff <= 0.02) {
+    return { mode: 'fb', label: 'Dải phẳng (V_FB)', xd: 0, phiS: 0, C: m.CFB, invFrac: 0, accFrac: 0 };
   }
-  ctx.restore();
-  rr(ctx, x0, y0, x1 - x0, hh, 8); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
-  [['E', (Math.max(o.u0, 0) + g.d0) / 2, C.c2], ['B', (g.d1 + g.c0) / 2, C.c4], ['C', (g.c1 + Math.min(o.u1, g.len)) / 2, C.c2]].forEach(r => { const x = MX(r[1]); if (x > x0 + 6 && x < x1 - 6) txt(ctx, r[0], x, y0 + 11, r[2], 11, 'center', 800); });
-  return { MX, x0, x1, y0, y1 };
+  if (eff < span) {
+    // Giải chính xác phương trình cân bằng điện áp: eff = phi_s + sqrt(2*e*eps_s*N*phi_s)/Cox
+    const N = m.QsdMax / (E_CHG * m.xdT);
+    const gamma = Math.sqrt(2 * E_CHG * EPS_SI * N) / m.Cox;
+    const u = (-gamma + Math.sqrt(gamma * gamma + 4 * eff)) / 2;
+    const phiS = clamp(u * u, 0, 2 * m.phiF);
+    const xd = m.xdT * Math.sqrt(phiS / (2 * m.phiF));
+    const C = EPS_OX / (m.tox + (EPS_OX / EPS_SI) * xd);
+    return { mode: 'dep', label: 'Nghèo (Depletion)', xd, phiS, C, invFrac: 0, accFrac: 0 };
+  }
+  const over = eff - span;
+  const invFrac = clamp(over / 1.5, 0.08, 1);
+  return { mode: 'inv', label: 'Đảo ngược (Inversion)', xd: m.xdT, phiS: 2 * m.phiF + 0.04 * Math.log(1 + over / 0.05), C: m.Cmin, invFrac, accFrac: 0 };
 }
-function stripMark(ctx, s, u, col, label, dash) {
-  const x = s.MX(u); if (x < s.x0 || x > s.x1) return;
-  ln(ctx, x, s.y0, x, s.y1, col, 1.8, dash === false ? null : [5, 4]);
-  txt(ctx, label, x + 3, s.y0 + 22, col, 10, 'left', 800);
-}
-/* ---- camera phim ---- */
-function camFU(c, u, fy, fz) {
-  const gm = c.gm, bb = c.bb; if (!gm || !bb) return null;
-  return [clamp((u * gm.bw - bb.x0) / (bb.x1 - bb.x0), 0, 1), fy == null ? 0.5 : fy, fz == null ? 0.5 : fz];
-}
-function camTracer(c) {
-  const gm = c.gm, bb = c.bb, tp = c.tp; if (!gm || !bb || !tp) return null;
-  return [clamp((tp[0] * gm.bw - bb.x0) / (bb.x1 - bb.x0), 0, 1), 0.5, 0.5];
-}
-const atU = fn => prog => { const c = film.p.cam; return c.gm ? camFU(c, fn(c.gm.g, prog)) : null; };
-const atT = () => () => camTracer(film.p.cam);
 
-
-/* ---------- PHIM TỰ ĐỘNG: camera bám theo hạt "theo dõi", hoặc dừng ở vùng đang thay đổi (hạt bay qua tạm ẩn) ---------- */
+/* ---------- PHIM TỰ ĐỘNG: kịch bản từng thí nghiệm (tập trung vào nguyên lý) ---------- */
 const V = (yaw, tilt, zoom, f) => ({ yaw, tilt, zoom, f });
-const SNAPK = ['bgn', 'mode', 'nf'];
-const ST = (d, cap, zoom, track, extra) => Object.assign({ d, cap, v: V(0, 20, zoom), track, mv: 0.35, slow: 0.7 }, extra || {});
-const CH = (d, cap, zoom, track, set) => ST(d, cap, zoom, track, { calm: true, set });
-const jx = atU(g => g.jx), jE = atU(g => g.jE), jC = atU(g => g.jC), baseC = atU(g => (g.d1 + g.c0) / 2);
-const TOPC = (d, cap, zoom, track, set) => TOP(d, cap, zoom, track, { calm: true, set });
-const TOP = (d, cap, zoom, track, extra) => ST(d, cap, zoom, track, Object.assign({ v: V(0, 62, zoom) }, extra || {}));
+const SNAPK = ['sub', 'gate', 'mode'];
 const FILM = {
-  base: [
-    ST(9, 'Cơ sở mỏng (x_B = 0,8 µm ≪ L_B): hai bên là emitter n⁺⁺ và collector. Dải sọc xanh dương trong cơ sở đậm nhạt theo nồng độ electron n_B(x).', 4.0, baseC, { set: { VBE: 0.65, VBC: -2, xB: 0.8, LB: 10 } }),
-    ST(15, 'Theo dõi một electron (quầng sáng): qua vùng nghèo B–E, vào cơ sở thành hạt thiểu số (viền vàng), khuếch tán rồi bị điện trường B–C quét nhanh sang collector. Hầu hết đều tới được collector.', 3.2, atT()),
-    CH(8, 'Kéo dài cơ sở (x_B = 12 µm, L_B = 6 µm): nhìn vào cơ sở — nó giãn ra, dải sọc nhạt dần mạnh về phía collector.', 3.0, baseC, { xB: 12, LB: 6 }),
-    ST(15, 'Cơ sở dài: electron phải đi rất xa nên nhiều hạt tái hợp (vòng sáng) với lỗ trống giữa đường, α_T tụt, dòng I_C giảm.', 2.6, atT())
+  mos: [
+    { d: 7, cap: 'Tụ MOS gồm ba lớp xếp chồng: tấm kim loại (cổng) ở trên, lớp oxit SiO₂ cách điện ở giữa, và phiến silicon p ở dưới. Điện áp V_G đặt lên cổng, phiến Si nối đất.', v: V(25, 26, 1.0), orbit: 6, set: { sub: 'p', VG: 0 } },
+    { d: 10, cap: 'Tích lũy: đặt V_G âm. Cổng âm kéo các lỗ trống (hạt đa số của đế p) về sát lớp oxit — một lớp lỗ dày đặc hình thành ngay mặt tiếp xúc. Oxit chặn nên không có dòng nào chạy qua cổng.', v: V(0, 10, 1.7, [0.5, 1, 0.64]), set: { VG: -1.6 }, slow: 0.4 },
+    { d: 11, cap: 'Nghèo: đổi V_G sang dương nhỏ. Cổng dương đẩy lỗ trống đi sâu xuống, để lại các ion acceptor âm đứng yên (ô vuông −). Vùng chứa toàn ion ấy là vùng nghèo, càng tăng V_G nó càng ăn sâu vào Si.', v: V(0, 12, 1.6, [0.5, 1, 0.58]), set: { VG: 0.55 }, slow: 0.4 },
+    { d: 11, cap: 'Đảo ngược: V_G đủ lớn. Vùng nghèo đã đạt độ sâu tối đa x_dT; lúc này cổng kéo electron (hạt thiểu số) lên sát oxit tạo một lớp mỏng e⁻ phát sáng — đó chính là kênh dẫn n của MOSFET.', v: V(0, 12, 1.7, [0.5, 1, 0.64]), set: { VG: 1.6 }, slow: 0.4 },
+    { d: 9, cap: 'Đổi sang đế n: mọi thứ đảo chiều. Muốn tích lũy cần V_G dương, muốn đảo ngược cần V_G âm, và lớp đảo là lớp lỗ trống — kênh dẫn p.', v: V(0, 20, 1.3), set: { sub: 'n', VG: -1.6 }, slow: 0.5 }
   ],
-  comp: [
-    ST(9, 'Phun thuận V_BE = 0,65 V: dòng emitter gồm ba nhóm hạt — electron phun (i_E1), lỗ trống phun ngược (i_E2) và electron tái hợp trong cơ sở.', 3.4, jE, { set: { VBE: 0.65, r2: 0.004, rb: 0.005 } }),
-    ST(18, 'Theo dõi lần lượt: electron tới collector (i_C) · lỗ trống phun ngược vào emitter (i_E2 = i_Ba) · electron tái hợp trong cơ sở, lỗ trống từ cực B xuống bù (i_Bb).', 3.0, atT()),
-    CH(8, 'Tăng V_BE thêm 60 mV: vùng nghèo B–E co lại, mọi dòng đều tăng gấp mười.', 3.4, jE, { VBE: 0.71 }),
-    ST(12, 'Dòng hạt dày gấp mười nhưng tỉ lệ các nhóm hầu như giữ nguyên — nên α, β gần như hằng số.', 3.0, atT())
+  inv: [
+    { d: 7, cap: 'Khối Si dưới cổng. Vùng nghèo (xanh) ăn xuống từ mặt, còn mặt phẳng đỏ phía dưới là sàn x_dT — độ sâu tối đa mà vùng nghèo có thể đạt.', v: V(25, 26, 1.0), orbit: 6, set: { Na: 1e15, phiS: 0.1 } },
+    { d: 10, cap: 'Tăng độ uốn cong bề mặt φ_s: điện trường mạnh dần đẩy lỗ trống đi, vùng nghèo sâu thêm theo x_d ∝ √φ_s. Phần lớn điện tích của cổng được cân bằng bằng ion acceptor âm.', v: V(0, 12, 1.5, [0.5, 1, 0.55]), set: { phiS: 0.4 } },
+    { d: 11, cap: 'Khi φ_s chạm 2φ_fp, nồng độ electron ở bề mặt bằng nồng độ lỗ trống ở sâu bên trong: màng e⁻ bùng sáng — bán dẫn bị đảo ngược. Vùng nghèo cùng lúc chạm sàn x_dT.', v: V(0, 12, 1.7, [0.5, 1, 0.78]), set: { phiS: 0.58 }, slow: 0.4 },
+    { d: 9, cap: 'Tăng φ_s thêm nữa: x_d bị khóa ở x_dT, điện tích dư không đào sâu thêm mà đi vào màng e⁻, làm màng đậm lên theo hàm mũ. Đó là lý do V_T gắn với điểm 2φ_fp.', v: V(0, 12, 1.7, [0.5, 1, 0.82]), set: { phiS: 0.72 }, slow: 0.4 },
+    { d: 9, cap: 'Pha tạp nặng Nₐ = 10¹⁷: ion acceptor dày đặc nên chỉ cần một lớp rất mỏng đã đủ cân bằng — sàn x_dT nâng sát mặt, và ngưỡng 2φ_fp cũng cao hơn.', v: V(0, 14, 1.8, [0.5, 1, 0.8]), set: { Na: 1e17, phiS: 0.85 } }
   ],
-  mode: [
-    ST(8, 'Ngắt (I_B = 0): B–E không phun, cả hai vùng nghèo rộng — không có hạt nào chạy qua cơ sở, I_C = 0.', 3.4, jx, { set: { IB: 0, VCC: 10, RC: 2, beta: 100 } }),
-    CH(8, 'Tăng I_B lên 20 µA: nhìn vào các vùng nghèo — B–E co lại để phun được, B–C vẫn ngược.', 3.4, jx, { IB: 20 }),
-    ST(14, 'Thuận tích cực: electron phun, qua cơ sở rồi bị quét sang collector — chạy một chiều, I_C = β·I_B.', 3.0, atT()),
-    CH(9, 'Tăng I_B lên 60 µA (bão hòa): vùng nghèo B–C sụp xuống vì tiếp giáp B–C cũng thuận.', 3.4, jC, { IB: 60 }),
-    ST(14, 'Bão hòa: electron từ collector chạy ngược vào cơ sở, lỗ trống chạy sang collector — dòng bị đường tải chặn, không còn I_C = β·I_B.', 3.0, atT())
+  vt: [
+    { d: 7, cap: 'Điện áp ngưỡng V_T do cấu trúc quyết định: vật liệu cổng, độ dày oxit, điện tích kẹt Q′_ss trong oxit, và nồng độ pha tạp của đế. Đèn LED bên phải thử xem linh kiện có dẫn tại V_G = 0 hay không.', v: V(25, 26, 1.0), orbit: 6, set: { sub: 'p', gate: 'Al', Na: 1e15, tox: 12, Qss: 1e10 } },
+    { d: 9, cap: 'Làm oxit dày lên 60 nm: cùng một V_G nhưng trường qua oxit yếu hơn và C_ox nhỏ hơn, nên phải đặt cổng cao hơn mới uốn cong được bề mặt — V_T tăng.', v: V(0, 14, 1.6, [0.5, 1, 0.7]), set: { tox: 60 } },
+    { d: 9, cap: 'Trả oxit về 12 nm rồi đổi cổng sang n⁺-poly: công thoát của cổng thay đổi nên V_FB dịch đi, kéo theo V_T dịch cùng chiều.', v: V(0, 14, 1.4, [0.5, 1, 0.75]), set: { tox: 12, gate: 'nPoly' } },
+    { d: 11, cap: 'Tăng điện tích dương kẹt trong oxit lên 10¹² cm⁻² (các dấu + đỏ trên mặt oxit). Chúng hút electron về mặt đế sẵn từ trước, nên V_T tụt mạnh — đến mức âm: linh kiện thành loại nghèo và đèn LED sáng ngay tại V_G = 0.', v: V(0, 8, 2.2, [0.5, 1, 0.66]), set: { gate: 'Al', Qss: 1e12 } }
   ],
-  amp: [
-    ST(10, 'Điểm làm việc đẹp: V_BE tĩnh 0,65 V cộng tín hiệu ±10 mV. Nhìn dòng hạt phun lúc dày lúc thưa theo nhịp v_i, ba kim đảo nhịp theo.', 3.2, jE, { set: { VBEQ: 0.65, vi: 10, RC: 4 } }),
-    ST(14, 'Theo dõi một electron: mỗi nhịp v_BE tăng nhẹ, số hạt phun tăng rất nhiều (hàm mũ) nên i_C đổi lớn, v_o đổi ngược pha.', 3.0, atT()),
-    CH(8, 'Quá kích: V_BE tĩnh 0,70 V, biên độ 30 mV — nhìn vùng B–C khi i_C chạm đường tải.', 3.2, jC, { VBEQ: 0.7, vi: 30 }),
-    ST(10, 'Đỉnh dòng bị đường tải chặn: transistor bão hòa nên v_o bị cắt đỉnh, tín hiệu méo.', 3.0, jx)
+  moscv: [
+    { d: 7, cap: 'Trạm đo C–V: wafer tụ MOS nằm trên mâm kẹp, kim dò HI chạm cổng. Máy đo đưa một tín hiệu AC rất nhỏ chồng lên V_G và đọc điện dung; kim đồng hồ cho biết C′ so với C_ox.', v: V(25, 26, 1.0), orbit: 6, set: { VG: -1.2, tox: 12, Na: 1e15 } },
+    { d: 9, cap: 'Tích lũy (V_G âm): lỗ trống dày đặc sát oxit nên chỉ còn lớp oxit đóng vai chất điện môi — điện dung lớn nhất, C′ = C_ox.', v: V(0, 10, 1.8, [0.5, 1, 0.6]), slow: 0.5 },
+    { d: 11, cap: 'Tăng V_G: lỗ trống bị đẩy đi, vùng nghèo hình thành và sâu dần. Vùng nghèo là một tụ nối tiếp thứ hai C′_SD, hai tụ nối tiếp nên C′ giảm — kim đồng hồ tụt xuống.', v: V(0, 12, 1.7, [0.5, 1, 0.5]), set: { VG: 0.5 }, slow: 0.5 },
+    { d: 10, cap: 'V_G lớn hơn nữa: đảo ngược. Ở tần số thấp electron kịp tạo lớp đảo sát oxit, cổng lại ngăn cách với lớp dẫn chỉ bởi oxit — C′ vọt trở về C_ox.', v: V(0, 12, 1.8, [0.5, 1, 0.62]), set: { VG: 1.4 }, slow: 0.4 },
+    { d: 9, cap: 'Oxit mỏng đi (6 nm): hai bản tụ gần nhau hơn nên C_ox lớn hơn, đường cong cả bộ dịch lên — quan sát số nF/cm² trên đồng hồ.', v: V(0, 14, 1.5, [0.5, 1, 0.65]), set: { tox: 6 } }
   ],
-  gain: [
-    ST(9, 'Ví dụ 3.1: dòng emitter "rò" ở ba chỗ — lỗ trống phun ngược (1−γ), tái hợp cơ sở (1−α_T), tái hợp vùng nghèo (1−δ). Phần rò được phóng đại để thấy.', 3.2, jE, { set: { NE: 3.02e17, NB: 1e15, xB: 0.8, LB: 10, VBE: 0.8 } }),
-    ST(24, 'Theo dõi lần lượt năm hạt: tới collector · lỗ trống phun ngược (γ) · tái hợp trong cơ sở (α_T) · tái hợp vùng nghèo (δ, vòng đỏ) · tới collector.', 3.0, atT()),
-    CH(8, 'Pha emitter nhẹ hơn (N_E = 10¹⁷ gần N_B): γ tụt — nhìn vào B–E, lỗ trống phun ngược nhiều lên.', 3.2, jE, { NE: 1e17 }),
-    ST(14, 'Lỗ trống phun ngược vào emitter xuất hiện thường xuyên hơn — hạt rò (1−γ) lớn, β giảm.', 3.0, atT())
+  cvfreq: [
+    { d: 7, cap: 'Mẫu tụ MOS đang ở trạng thái đảo ngược, được nối với máy phát sóng AC và máy đọc LCR. Câu hỏi: lớp đảo electron có theo kịp tín hiệu AC đổi dấu liên tục không?', v: V(25, 26, 1.0), orbit: 6, set: { logF: 1.7 } },
+    { d: 10, cap: 'Tần số thấp (50 Hz): tín hiệu đảo cực chậm. Electron kịp sinh ra từ nhiệt ở vùng nghèo rồi chạy lên mặt, nên lớp đảo (lớp xanh lá) nở ra rút lại theo từng nhịp — điện dung đọc được ≈ C_ox.', v: V(0, 12, 2.0, [0.5, 1, 0.72]), slow: 0.4 },
+    { d: 10, cap: 'Tăng tần số dần: lúc này electron sinh ra bằng nhiệt không đủ nhanh để bắt kịp nhịp đảo cực nữa, lớp đảo bắt đầu yếu đi và điện dung đọc tụt dần.', v: V(0, 12, 2.0, [0.5, 1, 0.72]), set: { logF: 4.0 }, slow: 0.3 },
+    { d: 11, cap: 'Tần số cao (1 MHz): lớp đảo đóng băng, không còn đáp ứng. Thay vào đó, chính mép vùng nghèo ở độ sâu x_dT rung theo tín hiệu, nên điện dung tụt phẳng xuống C′_min.', v: V(0, 12, 2.0, [0.5, 1, 0.72]), set: { logF: 6.0 }, slow: 0.3 }
   ],
-  early: [
-    ST(9, 'V_CB = 4 V: vùng nghèo B–C (xanh lá) mới lấn nhẹ vào cơ sở; bề rộng trung hòa x_B còn gần x_B0.', 3.6, baseC, { set: { VCB: 4, xB0: 1.0, NB: 1e16 } }),
-    CH(8, 'Tăng V_CB lên 16 V: nhìn mép collector — vùng nghèo B–C lấn sâu vào cơ sở, x_B co lại.', 3.6, jC, { VCB: 16 }),
-    ST(14, 'Cơ sở hẹp hơn: electron được theo dõi băng qua nhanh hơn, gradient nồng độ dốc hơn nên I_C tăng — đó là hiệu ứng Early.', 3.0, atT())
+  pinch: [
+    { d: 7, cap: 'n-MOSFET phóng lớn: hai vùng n⁺ là Source (trái) và Drain (phải), cổng nằm phía trên. Đang đặt V_GS dưới ngưỡng nên dưới cổng chưa có kênh — không có dòng chảy.', v: V(25, 26, 1.0), orbit: 6, set: { VGS: 0.5, VDS: 1.0 } },
+    { d: 11, cap: 'V_GS vượt V_T: cổng kéo electron hình thành kênh nối hai vùng n⁺. Với V_DS nhỏ, kênh dày đều như một điện trở và electron (chấm vàng) trôi từ Source sang Drain.', v: V(0, 14, 1.7, [0.5, 1, 0.74]), set: { VGS: 2.0, VDS: 0.3 }, slow: 0.3 },
+    { d: 11, cap: 'Tăng V_DS: điện thế dọc kênh tăng dần về phía Drain, nên hiệu điện thế giữa cổng và kênh giảm dần — kênh mỏng dần về phía Drain thành hình nêm. Khi V_DS = V_GS − V_T, kênh thắt hẳn ở mép Drain.', v: V(0, 14, 1.9, [0.68, 1, 0.74]), set: { VDS: 1.2 }, slow: 0.3 },
+    { d: 11, cap: 'Bão hòa: V_DS lớn hơn nữa, điểm thắt lùi về phía Source. Electron đến điểm thắt thì bị điện trường mạnh của vùng nghèo kéo thẳng sang Drain, nên dòng gần như không tăng thêm theo V_DS.', v: V(0, 14, 1.9, [0.64, 1, 0.74]), set: { VDS: 2.5 }, slow: 0.3 },
+    { d: 8, cap: 'Tăng V_GS trong vùng bão hòa: kênh dày hơn, nhiều electron hơn và dòng I_D tăng nhanh (đồng hồ bên phải).', v: V(0, 14, 1.4), set: { VGS: 2.8 }, slow: 0.4 }
   ],
-  hl: [
-    ST(9, 'Hẹp vùng cấm BẬT: emitter pha tạp nặng (10¹⁹) làm lỗ trống phun ngược vào emitter nhiều lên so với electron.', 3.2, jE, { set: { bgn: 'on', NE: 1e19, NB: 1e16, VBE: 0.6 } }),
-    ST(15, 'Theo dõi electron và lỗ trống ngược: đa số electron tới collector nhưng hạt lỗ trống chạy ngược (1−γ) xuất hiện đáng kể.', 3.0, atT()),
-    CH(9, 'Tăng V_BE lên 0,82 V: nhìn vào cơ sở — electron phun dư (xanh dương) ngày càng dày, vượt dần lỗ trống đa số N_B.', 3.2, baseC, { VBE: 0.82 }),
-    ST(12, 'Phun mức cao: electron dư trong cơ sở đông ngang nồng độ pha tạp, β tụt.', 3.0, baseC)
+  ivlaw: [
+    { d: 7, cap: 'MOSFET lái hai tải: bóng đèn và quạt. Dòng máng I_D chạy từ nguồn V_DD qua tải rồi qua kênh MOSFET; độ sáng đèn và tốc độ quạt cho thấy I_D lớn hay nhỏ.', set: { Vov: 0.6, WL: 10, mu: 400, tox: 12 }, slow: 0.6 },
+    { d: 9, cap: 'Gấp đôi quá mức V_GS − V_T (0,6 → 1,2 V): số electron trong kênh gấp đôi và vận tốc trôi cũng gấp đôi — dòng tăng gấp bốn lần. Đèn sáng vọt, quạt quay nhanh hơn rõ rệt.', set: { Vov: 1.2 }, slow: 0.6 },
+    { d: 9, cap: 'Tăng tiếp lên 2,0 V: dòng tăng theo bình phương V_GS − V_T. Đó là luật bình phương của MOSFET bão hòa.', set: { Vov: 2.0 }, slow: 0.6 },
+    { d: 9, cap: 'Kênh rộng và ngắn hơn (W/L = 30): như mở thêm nhiều làn cho electron, dòng tỉ lệ thuận với W/L.', set: { Vov: 1.2, WL: 30 }, slow: 0.6 },
+    { d: 9, cap: 'Làm oxit mỏng đi còn 6 nm: C_ox lớn nên cùng V_GS kéo được nhiều electron hơn vào kênh — dòng lại tăng.', set: { WL: 10, tox: 6 }, slow: 0.6 }
   ],
-  crowd: [
-    TOP(9, 'Emitter một ngón nhìn từ trên (20 µm): các ô xanh dương nhạt ở giữa, đỏ ở hai mép — electron phun xuống cơ sở nhiều nhất ở mép.', 2.6, atU(() => 0.5), { set: { wE: 20, Rsb: 10000, I: 30, nf: 1 } }),
-    TOP(15, 'Theo dõi electron rơi ở mép ngón: điện áp rơi ngang trên điện trở cơ sở làm mép bị kích mạnh hơn giữa, hạt phun dồn ra mép (vòng đỏ).', 3.0, atT()),
-    TOPC(8, 'Chia emitter thành 4 ngón: nhìn lại cấu trúc — nhiều mép hơn, mỗi ngón hẹp hơn nên dồn dòng yếu đi.', 2.6, atU(() => 0.5), { nf: 4 }),
-    TOP(12, 'Mỗi ngón hẹp có dòng gần đều: hạt rơi ở giữa cũng nhiều ngang mép.', 2.8, atT())
+  miller: [
+    { d: 7, cap: 'MOSFET RF phóng lớn: cổng phủ lên kênh giữa hai vùng n⁺. Phần đỏ là mép cổng chồng lấn lên Drain, tạo thành tụ ký sinh C_gdp rất nhỏ nhưng ảnh hưởng lớn đến tốc độ.', v: V(25, 26, 1.0), orbit: 6, set: { L: 1.0, Vov: 1.2, RL: 0, Cgdp: 8 } },
+    { d: 10, cap: 'Cận cảnh mép chồng lấn: cổng và Drain như hai bản của một tụ nhỏ ngăn cách bởi oxit. Khi RL = 0, điện áp Drain không đổi nên tụ này chỉ cộng đơn giản vào điện dung cổng.', v: V(0, 14, 1.8, [0.74, 1, 0.62]), slow: 0.5 },
+    { d: 11, cap: 'Thêm tải R_L = 2 kΩ: tín hiệu ở Drain bị khuếch đại và đảo pha. Hai bản của C_gdp bị kéo ngược chiều nhau, nên nguồn phải nạp lượng điện tích gấp (1 + g_m·R_L) lần — điện dung Miller lớn hơn nhiều, f_T tụt xuống.', v: V(0, 14, 1.8, [0.74, 1, 0.62]), set: { RL: 2000 }, slow: 0.4 },
+    { d: 9, cap: 'Thu ngắn kênh còn 0,5 µm: electron bay qua nhanh hơn và C_gs nhỏ đi, f_T tăng — nhưng phần Miller vẫn là phần cản trở lớn nhất.', v: V(15, 20, 1.2), set: { L: 0.5 } },
+    { d: 8, cap: 'Giảm chồng lấn (C_gdp về 1 fF): đó là cách chữa chính — điện dung Miller co lại, băng thông phục hồi.', v: V(0, 14, 1.8, [0.74, 1, 0.62]), set: { Cgdp: 1 } }
   ],
-  brk: [
-    ST(9, 'Xuyên thấu, V_CB = 30 V: vùng nghèo B–C đã lấn đáng kể vào cơ sở nhưng vẫn còn một dải cơ sở trung hòa.', 3.4, jC, { set: { mode: 'pt', VCB: 30, xBO: 0.8, NB: 1e16, beta: 100 } }),
-    CH(9, 'Tăng V_CB lên 80 V: vùng nghèo B–C lấn thẳng tới vùng nghèo B–E — nhìn vào cơ sở, dải trung hòa biến mất.', 3.4, jC, { VCB: 80 }),
-    ST(14, 'Hết cơ sở trung hòa: rào B–E bị hạ, electron từ emitter chạy thẳng sang collector, thác lũ nhân đôi hạt (vòng đỏ lớn).', 3.0, atT()),
-    ST(12, 'Chuyển sang I_CEO (cơ sở hở): lỗ trống ngược từ collector chui vào cơ sở làm B dương hơn E, B–E thuận và phun electron.', 3.2, jC, { set: { mode: 'ceo', VCB: 20 } }),
-    ST(15, 'Theo dõi lỗ trống I_CBO đi ngược từ collector vào cơ sở: mỗi lỗ trống kéo theo cỡ β electron phun, nên I_CEO ≈ β·I_CBO.', 3.0, atT())
+  subth: [
+    { d: 7, cap: 'Chip một tỉ MOSFET ở chế độ ngủ: mọi transistor "tắt" vì V_GS < V_T. Nhưng mỗi cái vẫn rò một dòng rất nhỏ, và cộng một tỉ cái lại thì rò đủ làm chip ấm lên và pin tụt dần.', set: { VGS: 0.55, VDS: 0.15, SS: 75 }, slow: 0.6 },
+    { d: 9, cap: 'Hạ V_GS xuống 0,2 V: rào thế cao thêm, ít hạt nhiệt đủ năng lượng vượt rào — dòng rò giảm theo hàm mũ, chip mát đi, pin hao chậm lại.', set: { VGS: 0.2 }, slow: 0.6 },
+    { d: 9, cap: 'Nâng V_GS lên sát ngưỡng 0,7 V: rào thấp xuống, dòng rò vọt lên nhiều bậc — chip nóng đỏ và pin tụt nhanh dù vẫn đang "tắt".', set: { VGS: 0.7 }, slow: 0.6 },
+    { d: 9, cap: 'Hệ số dốc SS cho biết phải hạ V_GS bao nhiêu mV thì dòng giảm mười lần. SS = 110 mV/dec: rào "mềm", dòng rò rất lớn.', set: { VGS: 0.5, SS: 110 }, slow: 0.6 },
+    { d: 9, cap: 'SS = 60 mV/dec (giới hạn nhiệt ở nhiệt độ phòng): rào "cứng" nhất có thể, cùng V_GS dòng rò nhỏ đi hàng nghìn lần.', set: { SS: 60 }, slow: 0.6 }
   ],
-  fa: [
-    ST(9, 'Bốn chặng của electron: nạp C_je (τ_e), bay qua cơ sở (τ_b), bay qua vùng nghèo collector (τ_d), nạp C_C (τ_c). Hạt chậm ở chặng nào có τ lớn.', 2.4, jx, { set: { te: 4, tb: 12, td: 3, tc: 1, logF: 9 } }),
-    ST(14, 'Theo dõi một electron: chạy chậm nhất ở cơ sở (chặng dài nhất, nút cổ chai), lao nhanh qua vùng nghèo collector.', 2.6, atT()),
-    CH(8, 'Rút ngắn τ_b còn một nửa: nhìn vào cơ sở — thời gian bay giảm, tổng τ_ec giảm, f_α tăng.', 2.6, jx, { tb: 6 }),
-    ST(12, 'Electron băng qua cơ sở nhanh gần gấp đôi: đây là cách tăng tần số cắt f_α.', 2.6, atT())
+  clm: [
+    { d: 7, cap: 'Kênh dưới cổng có chiều dài L. Khối đỏ là vùng nghèo của Drain; electron (chấm) chạy từ Source sang Drain qua đoạn kênh còn lại.', v: V(25, 26, 1.0), orbit: 6, set: { L: 0.6, VDS: 1.0, Na: 5e15 } },
+    { d: 11, cap: 'Tăng V_DS: vùng nghèo của Drain phình ra, lấn dần vào kênh. Đoạn kênh electron còn phải đi, L′ = L − ΔL, bị rút ngắn — các chấm đỏ là những electron đã vào vùng nghèo.', v: V(0, 14, 2.0, [0.75, 1, 0.6]), set: { VDS: 3.5 }, slow: 0.4 },
+    { d: 10, cap: 'V_DS = 6 V: ΔL lớn hơn nữa. Kênh ngắn lại nên electron qua nhanh hơn, dòng vọt lên theo tỉ lệ L/L′ — dòng bão hòa không phẳng mà dốc dần theo V_DS.', v: V(0, 14, 2.0, [0.75, 1, 0.6]), set: { VDS: 6.0 }, slow: 0.4 },
+    { d: 10, cap: 'Kênh ngắn hơn (L = 0,3 µm): cùng độ ăn ΔL chiếm tỉ lệ lớn hơn nhiều, nên hiệu ứng điều biến chiều dài càng mạnh.', v: V(0, 16, 1.5), set: { L: 0.3, VDS: 4.0 }, slow: 0.5 },
+    { d: 9, cap: 'Pha tạp nặng Nₐ = 10¹⁷: ion dày đặc, vùng nghèo của Drain phình ra rất ít — ΔL nhỏ và hiệu ứng yếu hẳn.', v: V(0, 16, 1.5), set: { Na: 1e17 }, slow: 0.5 }
   ],
-  sw: [
-    ST(10, 'BJT đóng cắt tuần hoàn: xung dòng cơ sở bật rồi tắt. Bốn đèn pha t_d · t_r · t_s · t_f ở góc trái sáng lần lượt; electron chỉ phun khi có xung.', 3.0, jx, { set: { k: 3, m: 0.5 } }),
-    ST(15, 'Theo dõi electron khi có xung: điện tích tích trữ trong cơ sở (xanh dương) tăng dần (t_d rồi t_r); dư dòng cơ sở đẩy transistor vào bão hòa.', 3.0, atT()),
-    CH(9, 'Quá kích sâu I_B1 = 8×: nhìn vào cơ sở và collector — điện tích dư Q_BX (xanh lá) tràn sang collector.', 3.0, jC, { k: 8, m: 0 }),
-    ST(14, 'Khi tắt xung, Q_BX phải được rút hết (t_s) trước khi I_C giảm: đây là thời gian lưu trữ — thành phần chậm nhất.', 2.8, atU(g => (g.jC + g.len) / 2))
+  velsat: [
+    { d: 8, cap: 'Transistor Planar với kênh dài (L = 1 µm): cổng chỉ phủ mặt trên. Electron trôi chậm, hay va vào bề mặt Si nhám rồi mất vận tốc.', v: V(25, 26, 1.0), orbit: 6, set: { mode: 'surf', L: 1.0, Vov: 1.2 }, slow: 0.4 },
+    { d: 11, cap: 'Rút ngắn kênh còn 0,4 µm: điện trường dọc kênh rất mạnh. Electron tăng tốc nhưng va chạm liên tục với mạng tinh thể nên vận tốc chạm trần v_sat ≈ 10⁷ cm/s — tăng điện áp thêm vận tốc cũng không tăng. Cấu trúc đổi sang FinFET: cổng ôm ba mặt vây Si.', v: V(0, 16, 1.6, [0.5, 0.5, 0.6]), set: { mode: 'sat', L: 0.4 }, slow: 0.3 },
+    { d: 11, cap: 'Dưới 0,1 µm: kênh ngắn hơn quãng đường tự do giữa hai va chạm nên electron bay thẳng không va chạm — chế độ đạn đạo, vận tốc còn vượt v_sat. Cấu trúc GAA nanosheet: cổng bọc kín bốn mặt các lá kênh.', v: V(0, 16, 1.6, [0.5, 0.5, 0.6]), set: { mode: 'ball', L: 0.08 }, slow: 0.25 },
+    { d: 9, cap: 'Tăng V_GS − V_T lên 2,0 V: ở kênh ngắn vận tốc đã bão hòa nên dòng chỉ tăng bậc nhất theo V (nhờ thêm electron), không còn tăng bình phương như kênh dài.', v: V(0, 16, 1.2), set: { Vov: 2.0 }, slow: 0.4 }
   ]
 };
-const NOCAM = new Set();
-const THREE = new Set(['base', 'comp', 'mode', 'amp', 'gain', 'early', 'hl', 'crowd', 'brk', 'fa', 'sw']);
+const NOCAM = new Set(['ivlaw', 'subth']);
+const THREE = new Set(['mos', 'inv', 'vt', 'moscv', 'cvfreq', 'pinch', 'miller', 'clm', 'velsat']);
 
+const LABS = [];
 
 /* ==========================================================================
-   11 THÍ NGHIỆM BJT — mỗi tab: khối 3D (camera chuột) + khung bên trong (cùng hạt, cùng quy luật)
+   1. MỤC 1.4 — TỤ MOS HAI CỰC: 3D TRÊN WAFER (TRÊN) & MẶT CẮT DỌC BÊN TRONG (DƯỚI)
    ========================================================================== */
-const LABS = [];
-const LAY = { cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"' };
-const frI = I => clamp((lg10(Math.abs(I)) + 9) / 8, 0, 1);
-const rateI = I => 0.9 + 2.5 * frI(I);
-const needle = (l, v, f, col, dg) => [l, v, clamp(f, 0, 1), col, dg];
-
-/* tạo tab dùng chung: cfg(S, t) → { g, so (tuỳ chọn mô phỏng), sc (tuỳ chọn khung 3D), gs (đồng hồ), chip, st (tuỳ chọn dải), lines } */
-function mkTab(meta, cfg, ctrls3, ctrlsC, titleC) {
-  return Object.assign({}, meta, LAY, {
-    panels: [
-      {
-        title: meta.title3, area: 'a', anim: true, ctrls: ctrls3,
-        draw(p, ctx, W, H, t, dt) {
-          const c = cfg(p.S, t), fl = simB(p.st, 'fl', t, dt, c.g, c.so);
-          const sc = scene3b(p, ctx, W, H, t, c.g, c.sc || {});
-          if (c.over) c.over(ctx, sc, t, p, c);
-          flow3(ctx, sc, fl, c.g, t);
-          gcol(ctx, W, H, c.gs);
-          chipTop(ctx, W, c.chip[0], c.chip[1]);
-        }
-      },
-      {
-        title: titleC, area: 'c', anim: true, ctrls: ctrlsC,
-        draw(p, ctx, W, H, t, dt) {
-          const c = cfg(p.S, t), fl = simB(p.st, 'fl', t, dt, c.g, c.so);
-          const so = Object.assign({ st: p.st, u0: 0, u1: 1, y0: 24, y1: H - 30, fl, rt: 0 }, c.st || {});
-          const s = stripB(ctx, W, H, t, c.g, so);
-          if (c.stOver) c.stOver(ctx, s, t, c);
-          txt(ctx, c.line[0], W / 2, H - 13, c.line[1] || C.ink, 10.5, 'center', 700);
-        }
-      }
-    ]
-  });
-}
-const cdep = VBC => Math.min(0.05, 0.012 + 0.016 * Math.sqrt(Math.max(0, -VBC) + 0.6));
-const slicesOf = P => ({ n: 10, fn: u => 0.08 + 0.78 * clamp(P.n(u) / P.nmax, 0, 1) });
-
-/* ---------- 1. MỤC 1.3 — PHÂN BỐ ELECTRON THIỂU SỐ TRONG CƠ SỞ ---------- */
-LABS.push(mkTab({
-  id: 'base', tag: '1.3', name: 'Phân bố e⁻ cơ sở', sec: 1, S: { VBE: 0.65, VBC: -2.0, xB: 0.8, LB: 10 },
-  title3: 'Thực tế 3D: Khối BJT npn — electron phun từ emitter khuếch tán qua cơ sở; dải sọc đậm nhạt = nồng độ n_B(x)'
-}, (S) => {
-  const P = baseProf(S.VBE, S.VBC, S.xB, S.LB, 1e16), md = bjtMode(S.VBE, S.VBC), dc = cdep(S.VBC), fB = fBof(S.xB);
-  const g = bgeom({ fB, dEb: S.VBE > 0.4 ? 0.008 : 0.016, dCb: Math.min(dc * 0.45, fB * 0.4), dCc: dc });
-  const on = S.VBE > 0.3;
-  return {
-    g, so: { R: on ? rateI(P.IC) : 0, pR: Math.max(0, 1 - P.aT), seq: ['C', 'C', 'R', 'C'], noTrk: !on },
-    sc: { slices: slicesOf(P) }, st: { slices: slicesOf(P) },
-    gs: [needle('Dòng I_C', fmtCur(P.IC), frI(P.IC), C.main), needle('n_B(0)', sci(P.n(0), 1), (lg10(P.n(0)) - 4) / 14, C.c2), needle('α_T', P.aT.toFixed(3), (P.aT - 0.5) / 0.5, C.c3)],
-    chip: ['Chế độ: ' + md.label + ' · x_B/L_B = ' + (S.xB / S.LB).toFixed(2), md.k === 'fa' ? C.main : C.c5],
-    line: [S.xB / S.LB < 0.3 ? 'Cơ sở mỏng: dải sọc gần đều — hầu hết electron tới collector' : 'Cơ sở dài: dải nhạt dần mạnh — nhiều electron tái hợp giữa đường', S.xB / S.LB < 0.3 ? C.c5 : C.err]
-  };
-}, [
-  { k: 'VBE', l: 'V_BE', min: 0, max: 0.85, step: 0.01, f: fmtV },
-  { k: 'VBC', l: 'V_BC', min: -5, max: 0.7, step: 0.05, f: fmtV },
-  { k: 'xB', l: 'x_B', min: -1, max: 1.08, step: 0.02, log: 1, f: fmtUm },
-  { k: 'LB', l: 'L_B', min: 2, max: 30, step: 1, f: v => v + ' µm' },
-  { btn: 'Cơ sở mỏng', fn: p => { p.S.xB = 0.8; p.S.LB = 10; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Cơ sở dài', fn: p => { p.S.xB = 12; p.S.LB = 6; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong (E → B → C): cùng các hạt như khối 3D — electron phun, khuếch tán trong cơ sở, tái hợp hoặc bị quét sang collector'));
-
-/* ---------- 2. MỤC 1.5 — THÀNH PHẦN DÒNG ---------- */
-LABS.push(mkTab({
-  id: 'comp', tag: '1.5', name: 'Thành phần dòng', sec: 1, S: { VBE: 0.65, r2: 0.004, rb: 0.005 },
-  title3: 'Thực tế 3D: Dòng emitter gồm e⁻ phun (i_E1) và lỗ trống phun ngược (i_E2); e⁻ tái hợp ở cơ sở được bù bởi lỗ trống từ cực B (i_Bb)'
-}, (S) => {
-  const K = compCalc(S), g = bgeom({ fB: 0.2, dCb: 0.03, dCc: 0.05 });
-  return {
-    g, so: { R: rateI(K.IC), pH: K.iE2 / K.iE1, pR: K.rb || S.rb, seq: ['C', 'H', 'C', 'R', 'C'] },
-    gs: [needle('i_E', fmtCur(K.iE), frI(K.iE), C.c2), needle('i_B', fmtCur(K.iB), frI(K.iB), C.c4), needle('i_C', fmtCur(K.IC), frI(K.IC), C.c1)],
-    chip: ['α = ' + K.alpha.toFixed(4) + ' · β = ' + K.beta.toFixed(1) + ' · mọi thành phần ∝ exp(V_BE/V_t)', C.main],
-    line: ['Phần hiếm: lỗ trống chạy ngược (i_Ba) và electron tái hợp (i_Bb) — hai thành phần của dòng cơ sở (phóng đại để thấy)', C.mut]
-  };
-}, [
-  { k: 'VBE', l: 'V_BE', min: 0.45, max: 0.80, step: 0.005, f: v => v.toFixed(3) + ' V' },
-  { k: 'r2', l: 'I_S2/I_S', min: 0.001, max: 0.05, step: 0.001, f: v => (v * 100).toFixed(1) + ' %' },
-  { k: 'rb', l: 'Tái hợp cơ sở', min: 0.001, max: 0.05, step: 0.001, f: v => (v * 100).toFixed(1) + ' %' },
-  { btn: '+60 mV', fn: p => { p.S.VBE = Math.min(0.8, p.S.VBE + 0.06); p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Đặt lại', fn: p => { p.S.VBE = 0.65; p.S.r2 = 0.004; p.S.rb = 0.005; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong: cùng hạt — vòng sáng vàng là tái hợp, hạt viền vàng là hạt thiểu số'));
-
-/* ---------- 3. MỤC 2.3 — NGẮT · THUẬN TÍCH CỰC · BÃO HÒA ---------- */
-LABS.push(mkTab({
-  id: 'mode', tag: '2.3', name: 'Đường tải', sec: 2, S: { IB: 20, VCC: 10, RC: 2, beta: 100 },
-  title3: 'Thực tế 3D: Ba chế độ làm việc — ngắt (không phun), thuận tích cực (phun & quét), bão hòa (hai tiếp giáp cùng phun, vùng nghèo B–C sụp)'
-}, (S) => {
-  const M = modeCalc(S), f = clamp(M.IC / Math.max(1e-9, M.ICmax), 0, 1), sat = M.k === 'sat', cut = M.k === 'cut';
-  const g = bgeom({ fB: 0.2, dEb: cut ? 0.026 : 0.01, dCb: sat ? 0.002 : 0.02 + 0.02 * Math.sqrt(M.VCE / S.VCC), dCc: sat ? 0.004 : 0.03 + 0.04 * Math.sqrt(M.VCE / S.VCC) });
-  const lbl = cut ? 'NGẮT: I_B ≈ 0 ⇒ không phun, I_C = 0' : sat ? 'BÃO HÒA: hai tiếp giáp thuận — collector cũng phun ngược vào cơ sở' : 'THUẬN TÍCH CỰC: I_C = β·I_B';
-  return {
-    g, so: { R: cut ? 0 : 0.8 + 2.4 * f, pR: 0.04, sat: sat ? 1.1 : 0, seq: sat ? ['C', 'F', 'C'] : ['C'], noTrk: cut },
-    gs: [needle('I_C', fmtCur(M.IC), f, sat ? C.err : C.main, 0.97), needle('V_CE', M.VCE.toFixed(2) + ' V', M.VCE / S.VCC, C.c2), needle('V_R = I_C·R_C', M.VR.toFixed(2) + ' V', M.VR / S.VCC, C.c1)],
-    depCol2: sat ? C.err : undefined,
-    chip: [lbl, sat ? C.err : cut ? C.mut : C.main],
-    line: ['I_C = ' + fmtCur(M.IC) + ' · V_CE = ' + M.VCE.toFixed(2) + ' V · I_C(max) = V_CC/R_C = ' + fmtCur(M.ICmax), sat ? C.err : C.ink],
-    sc: { depCol2: sat ? C.err : undefined }, st: { depCol2: sat ? C.err : undefined }
-  };
-}, [
-  { k: 'IB', l: 'I_B', min: 0, max: 100, step: 1, f: v => v + ' µA' },
-  { k: 'VCC', l: 'V_CC', min: 3, max: 15, step: 0.5, f: v => v.toFixed(1) + ' V' },
-  { k: 'RC', l: 'R_C', min: 0.5, max: 5, step: 0.1, f: v => v.toFixed(1) + ' kΩ' },
-  { k: 'beta', l: 'β', min: 50, max: 300, step: 10, f: v => v + '' },
-  { btn: 'Ngắt', fn: p => { p.S.IB = 0; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Tích cực', fn: p => { p.S.IB = 20; p.S.VCC = 10; p.S.RC = 2; p.S.beta = 100; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Bão hòa', fn: p => { p.S.IB = 60; p.S.VCC = 10; p.S.RC = 2; p.S.beta = 100; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong: cùng hạt — thuận tích cực: e⁻ chạy một chiều; bão hòa: e⁻ và lỗ trống chạy hai chiều'));
-
-/* ---------- 4. MỤC 2.5 — KHUẾCH ĐẠI ---------- */
-const AMP_VCC = 10;
-function ampAt(S, ph) {
-  const vi = S.vi * 1e-3 * Math.sin(ph), RC = S.RC * 1e3, ICmax = (AMP_VCC - 0.2) / RC;
-  const iRaw = IS0 * Math.exp((S.VBEQ + vi) / VT_300), iC = Math.min(iRaw, ICmax);
-  return { vi, iC, vce: clamp(AMP_VCC - iC * RC, 0.2, AMP_VCC), ICmax, sat: iRaw >= ICmax };
-}
-LABS.push(mkTab({
-  id: 'amp', tag: '2.5', name: 'Khuếch đại', sec: 2, S: { VBEQ: 0.65, vi: 10, RC: 4 },
-  title3: 'Thực tế 3D: Tín hiệu nhỏ v_i làm dòng electron phun lúc dày lúc thưa — ba kim đo v_i, i_C, v_o đảo pha'
-}, (S, t) => {
-  const A = ampAt(S, -t * 3), IQ = IS0 * Math.exp(S.VBEQ / VT_300), gm = IQ / VT_300;
-  let clip = false; for (let i = 0; i <= 40; i++) if (ampAt(S, i / 40 * TAU2).sat) clip = true;
-  const g = bgeom({ fB: 0.2, dCb: 0.03, dCc: 0.05 + 0.02 * (A.vce / AMP_VCC) });
-  return {
-    g, so: { R: 1.5, mod: tt => clamp(ampAt(S, -tt * 3).iC / IQ, 0.05, 3), pR: 0.03, seq: ['C'] },
-    gs: [needle('v_i', (A.vi * 1e3).toFixed(1) + ' mV', 0.5 + A.vi / 0.04 * 0.45, C.c1), needle('i_C', fmtCur(A.iC), A.iC / A.ICmax, C.main), needle('v_o = V_CE', A.vce.toFixed(2) + ' V', A.vce / AMP_VCC, C.c2, A.sat ? 0.9 : null)],
-    chip: [clip ? 'MÉO: transistor chạm bão hòa, đỉnh v_o bị cắt' : 'Không méo: dòng phun bám theo v_i, v_o ngược pha', clip ? C.err : C.main],
-    line: ['I_CQ = ' + fmtCur(IQ) + ' · g_m = ' + (gm * 1e3).toFixed(1) + ' mS · A_v ≈ −g_m·R_C = −' + (gm * S.RC * 1e3).toFixed(0), C.ink]
-  };
-}, [
-  { k: 'VBEQ', l: 'V_BE tĩnh', min: 0.55, max: 0.72, step: 0.005, f: v => v.toFixed(3) + ' V' },
-  { k: 'vi', l: 'Biên độ v_i', min: 1, max: 40, step: 1, f: v => v + ' mV' },
-  { k: 'RC', l: 'R_C', min: 1, max: 5, step: 0.1, f: v => v.toFixed(1) + ' kΩ' },
-  { btn: 'Điểm Q đẹp', fn: p => { p.S.VBEQ = 0.65; p.S.vi = 10; p.S.RC = 4; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Quá kích', fn: p => { p.S.VBEQ = 0.70; p.S.vi = 30; p.S.RC = 4; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong: cùng hạt — dòng hạt phun dày lên rồi thưa đi theo nhịp v_BE'));
-
-/* ---------- 5. MỤC 3.5 — γ · α_T · δ ---------- */
-LABS.push(mkTab({
-  id: 'gain', tag: '3.5', name: 'γ·α_T·δ', sec: 3, S: { NE: 3.02e17, NB: 1e15, xB: 0.8, LB: 10, VBE: 0.60 },
-  title3: 'Thực tế 3D: Dòng emitter "rò" ở 3 chỗ — lỗ trống phun ngược (1−γ), tái hợp cơ sở (1−α_T), tái hợp vùng nghèo (1−δ); phần rò được phóng đại để thấy'
-}, (S) => {
-  const K = gainCalc(S), g = bgeom({ fB: fBof(S.xB), dCb: 0.02, dCc: 0.05 });
-  const fr = clamp((S.VBE - 0.3) / 0.5, 0, 1), mp = x => (x - 0.9) / 0.1;
-  return {
-    g, so: { R: 0.9 + 2.2 * fr, pH: (1 - K.gamma) / Math.max(K.gamma, 0.05), pR: 1 - K.aT, pX: 1 - K.delta, seq: ['C', 'H', 'R', 'X', 'C'] },
-    gs: [needle('γ', K.gamma.toFixed(4), mp(K.gamma), C.c4), needle('α_T', K.aT.toFixed(4), mp(K.aT), C.c3), needle('δ', K.delta.toFixed(4), mp(K.delta), C.c5)],
-    chip: ['α = γ·α_T·δ = ' + K.alpha.toFixed(4) + '  ⇒  β = ' + K.beta.toFixed(0), C.main],
-    line: ['Mất: 1−γ = ' + pct(K.l1, 2) + ' · 1−α_T = ' + pct(K.l2, 2) + ' · 1−δ = ' + pct(K.l3, 2), C.ink]
-  };
-}, [
-  { k: 'NE', l: 'Nₑ', min: 16, max: 20, step: 0.05, log: 1, f: v => pw(v) },
-  { k: 'NB', l: 'N_B', min: 14, max: 17, step: 0.05, log: 1, f: v => pw(v) },
-  { k: 'xB', l: 'x_B', min: -1, max: 0.6, step: 0.02, log: 1, f: fmtUm },
-  { k: 'LB', l: 'L_B', min: 2, max: 30, step: 1, f: v => v + ' µm' },
-  { k: 'VBE', l: 'V_BE', min: 0.30, max: 0.80, step: 0.01, f: v => v.toFixed(2) + ' V' },
-  { btn: 'Ví dụ 3.1', fn: p => { p.S.NE = 3.02e17; p.S.NB = 1e15; p.S.xB = 0.8; p.S.LB = 10; p.S.VBE = 0.80; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong: cùng hạt — vòng đỏ = tái hợp vùng nghèo (δ), vòng vàng = tái hợp cơ sở / lỗ trống ngược (α_T, γ)'));
-
-/* ---------- 6. MỤC 4.2 — HIỆU ỨNG EARLY ---------- */
-LABS.push(mkTab({
-  id: 'early', tag: '4.2', name: 'Hiệu ứng Early', sec: 4, S: { VCB: 4, xB0: 1.0, NB: 1e16 },
-  title3: 'Thực tế 3D: V_CB ngược tăng — vùng nghèo B–C lấn vào cơ sở, bề rộng trung hòa x_B co lại, electron qua cơ sở nhanh hơn'
-}, (S) => {
-  const E = earlyCalc(S), fB = 0.26, g = bgeom({ fB, dEb: 0.014, dCb: Math.min(clamp(E.xd / S.xB0, 0, 0.95) * fB, fB * 0.9), dCc: 0.02 + 0.016 * Math.sqrt(S.VCB) });
-  return {
-    g, so: { R: 1.2 * Math.min(E.boost, 3), vm: { b: Math.min(E.boost, 3) }, pR: 0.05, seq: ['C'] },
-    gs: [needle('x_B / x_B0', Math.round(E.xB / E.xB0r * 100) + '%', E.xB / E.xB0r, C.c4), needle('r_o', fmtOhm(E.ro), lg10(E.ro) / 6.5, C.main), needle('I_C', fmtCur(E.IC), frI(E.IC), C.c1)],
-    chip: [E.xB < 0.15 ? 'Cơ sở gần cạn: sắp xuyên thấu!' : 'V_CB ↑ ⇒ x_B ↓ ⇒ gradient ↑ ⇒ I_C ×' + E.boost.toFixed(3), E.xB < 0.15 ? C.err : C.main],
-    line: ['x_B = ' + fmtUm(E.xB) + ' · I_C = ' + fmtCur(E.IC) + ' · g_o = ' + (E.go * 1e6).toFixed(1) + ' µS · r_o = ' + fmtOhm(E.ro), C.ink],
-    over: (ctx, sc) => marker3(ctx, sc, g.be, C.c4, 'x_B = ' + fmtUm(E.xB), 30)
-  };
-}, [
-  { k: 'VCB', l: 'V_CB', min: 0, max: 20, step: 0.5, f: v => v.toFixed(1) + ' V' },
-  { k: 'xB0', l: 'x_B0', min: 0.4, max: 2, step: 0.05, f: v => v.toFixed(2) + ' µm' },
-  { k: 'NB', l: 'N_B', min: 15.5, max: 17.5, step: 0.05, log: 1, f: v => pw(v) },
-  { btn: 'Cơ sở mỏng', fn: p => { p.S.xB0 = 0.5; p.S.NB = 1e16; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'V_A lớn', fn: p => { p.S.xB0 = 1.5; p.S.NB = 1e17; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong (E → B → C): cùng hạt — cơ sở trung hòa (nền hồng) hẹp dần khi vùng nghèo (xanh lá) lấn vào'));
-
-/* ---------- 7. MỤC 4.5 — HẸP VÙNG CẤM & PHUN MỨC CAO ---------- */
-LABS.push(mkTab({
-  id: 'hl', tag: '4.5', name: 'Mức cao & ΔE_g', sec: 4, S: { bgn: 'on', NE: 1e19, NB: 1e16, VBE: 0.60 },
-  title3: 'Thực tế 3D: Emitter pha tạp nặng bị hẹp vùng cấm ⇒ lỗ trống phun ngược nhiều hơn; phun mức cao ⇒ electron trong cơ sở vượt nồng độ pha tạp'
-}, (S) => {
-  const K = hlCalc(S), over = K.r > 1, g = bgeom({ fB: 0.2, dCb: 0.03, dCc: 0.05 });
-  const on = clamp((S.VBE - 0.45) / 0.4, 0, 1);
-  return {
-    g, so: { R: 0.7 + 2.3 * on, pH: (1 - K.gamma) / Math.max(K.gamma, 0.05), pR: 0.03 + (over ? 0.1 : 0), seq: ['C', 'H', 'C'] },
-    sc: { extraB: clamp(K.r, 0, 1.4) / 1.4 * 0.9, nh: 8 + 14 * Math.max(0, K.r - 1) }, st: { extraB: clamp(K.r, 0, 1.4) / 1.4 * 0.9 },
-    gs: [needle('ΔE_g', (K.dEg * 1000).toFixed(0) + ' meV', K.dEg / 0.15, C.c2), needle('γ', K.gamma.toFixed(4), (K.gamma - 0.9) / 0.1, C.c4), needle('β', K.beta.toFixed(0), K.beta / 300, over ? C.err : C.main)],
-    chip: [S.bgn === 'on' ? 'Hẹp vùng cấm BẬT: p′_E0 tăng ×' + K.fac.toFixed(1) + ' ⇒ lỗ trống phun ngược nhiều hơn' : 'Hẹp vùng cấm TẮT: lỗ trống phun ngược ít', K.fac > 5 && S.bgn === 'on' ? C.err : C.main],
-    line: ['n_B(0)/N_B = ' + K.r.toFixed(K.r < 0.1 ? 3 : 2) + (over ? ' > 1: phun mức cao — luật e^(V/2kT), β tụt' : ' < 1: phun mức thấp — luật e^(V/kT)') + ' · V_ngưỡng ≈ ' + K.VK.toFixed(2) + ' V', over ? C.err : C.ink]
-  };
-}, [
-  { k: 'bgn', seg: [['on', 'Hẹp vùng cấm: BẬT'], ['off', 'TẮT']] },
-  { k: 'NE', l: 'Nₑ', min: 17, max: 20, step: 0.05, log: 1, f: v => pw(v) },
-  { k: 'NB', l: 'N_B', min: 15, max: 18, step: 0.05, log: 1, f: v => pw(v) },
-  { k: 'VBE', l: 'V_BE', min: 0.50, max: 0.85, step: 0.01, f: v => v.toFixed(2) + ' V' }
-], null, 'Bên trong: cùng hạt — hạt xanh dương thêm trong cơ sở là electron phun dư; lỗ trống chạy ngược vào emitter'));
-
-/* ---------- 8. MỤC 4.7 — DỒN DÒNG Ở EMITTER ---------- */
-function simCrowd(st, key, t, dt, K, S) {
-  const store = SHARED[GT || '_'] || (SHARED[GT || '_'] = {});
-  const s = store[key] || (store[key] = { a: [], fl: [], c: 0, n: 0 });
-  if (s.lt === t) return s; s.lt = t;
-  if (CALM) { s.a.length = 0; s.fl.length = 0; s.trk = null; s.tl = null; s.tw = 0.4; return s; }
-  dt = clamp(dt, 0, 0.06);
-  const spd = 0.45 * GS.spd * 1.2, prof = u => K.J[clamp(Math.round((1 - Math.abs(u * 2 - 1)) * K.N), 0, K.N)];
-  const pick = () => { for (let i = 0; i < 40; i++) { const u = Math.random(); if (Math.random() < prof(u)) return u; } return 0.5; };
-  s.c += (1.3 + 2.4 * clamp((lgx(S.I) + 1.5) / 2.1, 0, 1)) * dt * cF();
-  while (s.c >= 1) { s.c--; if (s.a.length < 160) s.a.push({ f: Math.floor(Math.random() * S.nf), s: pick(), v: Math.random(), w: 1, tr: [], ta: 0 }); }
-  if (!s.trk || !s.a.includes(s.trk)) {
-    if (s.trk) { s.tl = [s.trk.f, s.trk.s, s.trk.v, s.trk.w]; s.trk = null; s.tw = 0.7; }
-    s.tw = (s.tw == null ? 0 : s.tw) - dt;
-    if (s.tw <= 0) { const q = { f: 0, s: (s.n++ % 2) ? 0.05 : 0.95, v: 0.5, w: 1, tr: [], ta: 0 }; s.a.push(q); s.trk = q; }
-  }
-  s.a = s.a.filter(q => {
-    q.w -= spd * dt * (0.8 + 0.6 * prof(q.s)); q.ta += dt; if (q.ta > 0.06) { q.ta = 0; q.tr.push([q.f, q.s, q.v, q.w]); if (q.tr.length > (q === s.trk ? 14 : 6)) q.tr.shift(); }
-    if (q !== s.trk) q.v = clamp(q.v + gauss() * 0.4 * dt, 0.08, 0.92);
-    if (q.w <= 0.02) { s.fl.push({ f: q.f, s: q.s, v: q.v, t0: t, big: prof(q.s) > 0.7 ? 1 : 0 }); return false; }
-    return true;
-  });
-  s.fl = s.fl.filter(f => t - f.t0 < 0.6 && t - f.t0 > -1);
-  return s;
-}
-LABS.push(Object.assign({
-  id: 'crowd', tag: '4.7', name: 'Dồn dòng', sec: 4, S: { wE: 20, Rsb: 10000, I: 30, nf: 1 }
-}, LAY, {
+LABS.push({
+  id: 'mos', tag: '1.4', name: 'Tụ MOS', sec: 1,
+  S: { sub: 'p', VG: 1.2 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
   panels: [
     {
-      title: 'Thực tế 3D: Mặt emitter nhìn từ trên — electron phun xuống cơ sở dồn ra hai mép (đỏ = mật độ dòng cao, nóng cục bộ)',
+      title: 'Thực tế 3D: Tụ MOS trên phiến wafer Si + Kim dò cổng & Nguồn DC',
       area: 'a', anim: true,
       ctrls: [
-        { k: 'wE', l: 'Rộng emitter', min: 4, max: 40, step: 2, f: v => v + ' µm' },
-        { k: 'Rsb', l: 'R_sb', min: 2000, max: 20000, step: 1000, f: v => (v / 1000) + ' kΩ/□' },
-        { k: 'I', l: 'Dòng tổng', min: 0, max: 2.5, step: 0.05, log: 1, f: v => v.toFixed(v < 10 ? 1 : 0) + ' mA' },
-        { k: 'nf', seg: [[1, '1 ngón'], [2, '2 ngón'], [4, '4 ngón']] }
+        { k: 'sub', seg: [['p', 'Đế p (kênh n)'], ['n', 'Đế n (kênh p)']], set: { p: { VG: 1.2 }, n: { VG: -1.2 } } },
+        { k: 'VG', l: 'V_G', min: -2.2, max: 2.2, step: 0.05, f: v => (v > 0 ? '+' : '') + v.toFixed(2) + ' V' },
+        { btn: 'Tích lũy', fn: p => { p.S.VG = p.S.sub === 'p' ? -1.6 : 1.6; p.syncCtrls(); p.dirty = true; } },
+        { btn: 'Nghèo', fn: p => { p.S.VG = p.S.sub === 'p' ? 0.55 : -0.55; p.syncCtrls(); p.dirty = true; } },
+        { btn: 'Đảo ngược', fn: p => { p.S.VG = p.S.sub === 'p' ? 1.6 : -1.6; p.syncCtrls(); p.dirty = true; } }
       ],
       draw(p, ctx, W, H, t, dt) {
-        const S = p.S, K = crowdSolve(S), s = simCrowd(p.st, 'fl', t, dt, K, S);
-        const bw = Math.min(W * 0.62, 480), bd = Math.min(120, H * 0.32), h = Math.min(70, H * 0.22), ox = W * 0.12, oy = H * 0.7;
-        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, h, C.card, 1, C.sub);
-        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, h, C.c4, 0.6, C.sub);
-        const nf = S.nf, fw = bw * 0.72 / nf, gap = (bw - fw * nf) / (nf + 1), Ns = 12;
-        for (let f = 0; f < nf; f++) {
-          const x0 = gap + f * (fw + gap);
-          for (let j = 0; j < Ns; j++) {
-            const u = Math.abs((j + 0.5) / Ns * 2 - 1), jn = K.J[clamp(Math.round((1 - u) * K.N), 0, K.N)];
-            isoBox(ctx, ox, oy, x0 + j * fw / Ns, bd * 0.1, h, fw / Ns, bd * 0.8, 8, jn > 0.7 ? C.err : C.c2, 0.25 + 0.7 * jn, jn > 0.7 ? C.err : C.c2);
+        const S = p.S, st = p.st;
+        const m = mosCalc(S.sub, 'Al', 1e15, 12, 1e10);
+        const curSt = mosStateAtVg(m, S.sub, S.VG);
+        const isP = S.sub === 'p';
+        const majCol = isP ? C.c4 : C.c2, minCol = isP ? C.c2 : C.c4;
+        const ionCol = isP ? C.c5 : C.c4;
+        const modeCol = curSt.mode === 'inv' ? minCol : curSt.mode === 'dep' ? C.main : curSt.mode === 'acc' ? majCol : C.ink;
+
+        // Phóng to tối đa khối tụ MOS 3D lệch trái để tận dụng không gian
+        const bw = Math.min(320, W * 0.46), bd = Math.min(156, H * 0.40), subH = Math.min(112, H * 0.33), oxH = 18, gH = 16;
+        const ox = W * 0.25, oy = H * 0.72;
+        const targetDep = curSt.xd > 0 ? subH * clamp(curSt.xd / m.xdT, 0.14, 1) * 0.68 : 0;
+        if (st.dep3d == null) st.dep3d = targetDep;
+        st.dep3d += (targetDep - st.dep3d) * Math.min(1, dt * 8);
+
+        isoBox(ctx, ox, oy, -14, -12, -16, bw + 28, bd + 24, 16, C.sub, 0.85, C.ink);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
+
+        const padW = bw * 0.62, padD = bd * 0.62, padX = (bw - padW) / 2, padY = (bd - padD) / 2;
+        if (st.dep3d > 2) isoBox(ctx, ox, oy, padX, padY, subH - st.dep3d, padW, padD, st.dep3d, ionCol, 0.34, ionCol);
+        if (curSt.mode === 'inv' || curSt.mode === 'acc') {
+          const cLayer = curSt.mode === 'inv' ? minCol : majCol;
+          isoBox(ctx, ox, oy, padX, padY, subH - 7, padW, padD, 7, cLayer, 0.68 + 0.22 * Math.sin(t * 5), cLayer);
+        }
+        isoBox(ctx, ox, oy, 0, 0, subH, bw, bd, oxH, C.c1, 0.22, C.g);
+        isoBox(ctx, ox, oy, padX, padY, subH + oxH, padW, padD, gH, C.main, 0.92, C.ink);
+
+        {
+          const st3 = p.st, majSign = isP ? '+' : '−', minSign = isP ? '−' : '+', ionSign = isP ? '−' : '+';
+          const qGate = S.VG > m.VFB + 0.03 ? '+' : S.VG < m.VFB - 0.03 ? '−' : '';
+          gateQ3(ctx, ox, oy, padX, padY, padW, padD, subH + oxH + gH + 1, qGate, qGate === '+' ? C.c4 : C.c2, 4, 3);
+          if (st.dep3d > 14) ions3(ctx, ox, oy, padX, padY, padW, padD, subH - st.dep3d + 4, st.dep3d - (curSt.mode === 'inv' ? 14 : 6), ionSign, ionCol, 4, 3);
+          const topBulk = Math.max(14, subH - st.dep3d - (curSt.mode === 'acc' ? 12 : 5));
+          swarm(st3, 'blk', 24, t, 0.25).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * (topBulk - 5), 4.2, majCol, majSign));
+          if (curSt.mode === 'inv' || curSt.mode === 'acc') {
+            const isInv = curSt.mode === 'inv', n = Math.round(6 + (isInv ? curSt.invFrac : curSt.accFrac) * 8);
+            swarm(st3, 'lay', 14, t, 0.35).slice(0, n).forEach(q => p3(ctx, ox, oy, padX + 4 + q.u * (padW - 8), padY + 4 + q.v * (padD - 8), subH - 3.5, 4.4, isInv ? minCol : majCol, isInv ? minSign : majSign));
           }
         }
-        for (let f = 0; f <= nf; f++) isoBox(ctx, ox, oy, f * (fw + gap) + gap * 0.1, bd * 0.1, h, Math.max(4, gap * 0.8), bd * 0.8, 5, C.c4, 0.95, C.ink);
-        const lb = isoP(ox, oy, bw * 0.5, 0, h + 26);
-        txt(ctx, nf + ' ngón · mỗi ngón ' + (S.wE / nf).toFixed(1) + ' µm', lb[0], lb[1], C.c2, 10.5, 'center', 700);
-        const X3 = q => gap + q.f * (fw + gap) + q.s * fw, P3 = a => isoP(ox, oy, gap + a[0] * (fw + gap) + a[1] * fw, bd * 0.1 + a[2] * bd * 0.8, 4 + a[3] * (h + 22));
-        const zf = CAM ? CAM.zoom : 1;
-        if (CAM) { CAM.gm = { bw, bd, bh: h, len: 1, g: { jx: 0.5, ne: 0.5, pe: 0.5, d0: 0.4, d1: 0.6, c0: 0.5, bs: 0.5, be: 0.5 } }; CAM.tp = s.trk ? [X3(s.trk) / bw, 0.5, 0.5] : (s.tl ? [(gap + s.tl[0] * (fw + gap) + s.tl[1] * fw) / bw, 0.5, 0.5] : null); }
-        s.a.forEach(q => {
-          trail(ctx, q.tr.concat([[q.f, q.s, q.v, q.w]]).map(P3), C.c2);
-          const c = P3([q.f, q.s, q.v, q.w]);
-          dot(ctx, c[0], c[1], 4.2, C.c2); if (zf > 1.3) txt(ctx, '−', c[0], c[1] + 0.5, C.bg, 8, 'center', 800);
-          if (q === s.trk) { const r = 11 * Math.pow(zf, 0.6); ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.main; ctx.beginPath(); ctx.arc(c[0], c[1], r * 1.9 * (1 + 0.18 * Math.sin(t * 5)), 0, TAU2); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.stroke(); }
-        });
-        s.fl.forEach(f => { const a = clamp((t - f.t0) / 0.55, 0, 1), c = P3([f.f, f.s, f.v, 0.02]); ctx.save(); ctx.globalAlpha = 1 - a; ctx.beginPath(); ctx.arc(c[0], c[1], (5 + a * (f.big ? 18 : 11)) * Math.pow(zf, 0.5), 0, TAU2); ctx.strokeStyle = f.big ? C.err : C.main; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); });
-        gcol(ctx, W, H, [needle('J_mép / J_giữa', '×' + (K.ratio < 100 ? K.ratio.toFixed(1) : K.ratio.toExponential(0)), lg10(K.ratio) / 3, C.c2, 0.45), needle('ΔV mép–giữa', (K.dV * 1000).toFixed(0) + ' mV', K.dV / 0.3, C.c5, 0.5)], [H * 0.3, H * 0.66]);
-        chipTop(ctx, W, K.ratio > 3 ? 'DỒN DÒNG: chỉ ' + Math.round(clamp(K.dep / K.Sx, 0, 1) * 100) + '% bề rộng mỗi bên còn phun mạnh' : 'Dòng gần đều dưới emitter', K.ratio > 3 ? C.err : C.c2);
+        const gTop = isoP(ox, oy, padX + padW * 0.5, padY + padD * 0.5, subH + oxH + gH);
+        drawProbe(ctx, gTop[0], gTop[1], 1, C.main, 'Cổng (G)');
+        const gx = W - 62;
+        drawMiniGauge(ctx, gx, H * 0.27, 23, 'Nguồn DC V_G', (S.VG >= 0 ? '+' : '−') + Math.abs(S.VG).toFixed(2) + ' V', clamp((S.VG + 2.2) / 4.4, 0, 1), modeCol);
+        txt(ctx, 'I_cổng = 0 A (oxit chặn)', gx, H * 0.27 + 52, C.c2, 9.5, 'center', 700);
+        drawMiniGauge(ctx, gx, H * 0.72, 23, 'Uốn bề mặt φ_s', curSt.phiS.toFixed(2) + ' V', clamp(Math.abs(curSt.phiS) / (2.2 * m.phiF), 0, 1), modeCol);
+        txt(ctx, 'x_d = ' + fmtLen(curSt.xd), gx, H * 0.72 + 52, C.mut, 9.5, 'center', 700);
+
+        const lbOx = isoP(ox, oy, 0, bd, subH + oxH * 0.5);
+        const lbSi = isoP(ox, oy, 0, bd, subH * 0.45);
+        txt(ctx, 'Oxit SiO₂', lbOx[0] - 8, lbOx[1], C.c1, 10.5, 'right', 700);
+        txt(ctx, 'Phiến ' + (isP ? 'p-Si' : 'n-Si'), lbSi[0] - 8, lbSi[1], C.ink, 10.5, 'right', 700);
+        chip(ctx, 'Chế độ: ' + curSt.label, W * 0.42, 15, modeCol, 'center');
       }
     },
     {
-      title: 'Bên trong (mặt cắt ngang một ngón): cùng hạt rơi từ emitter xuống cơ sở — mép nhận nhiều hơn giữa',
+      title: 'Bên trong (chiều dọc trên → dưới đồng bộ với khối 3D): Cổng → Oxit SiO₂ → Lớp bề mặt & Đế Si',
       area: 'c', anim: true,
       draw(p, ctx, W, H, t, dt) {
-        const S = p.S, K = crowdSolve(S), s = simCrowd(p.st, 'fl', t, dt, K, S);
-        const x0 = 16, x1 = W - 16, ey = 26, ey1 = 44, by1 = H - 30, fx0 = x0 + (x1 - x0) * 0.1, fx1 = x0 + (x1 - x0) * 0.9;
-        rr(ctx, x0, ey1, x1 - x0, by1 - ey1, 6); ctx.fillStyle = C.c4; ctx.globalAlpha = 0.2; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
-        const Nn = 28; for (let i = 0; i < Nn; i++) { const u = (i + 0.5) / Nn, jn = K.J[clamp(Math.round((1 - Math.abs(u * 2 - 1)) * K.N), 0, K.N)]; ctx.fillStyle = jn > 0.7 ? C.err : C.c2; ctx.globalAlpha = 0.1 + 0.4 * jn; ctx.fillRect(fx0 + (fx1 - fx0) * i / Nn, ey1, (fx1 - fx0) / Nn + 0.5, by1 - ey1); ctx.globalAlpha = 1; }
-        rr(ctx, fx0, ey, fx1 - fx0, ey1 - ey, 4); ctx.fillStyle = C.c2; ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = C.c2; ctx.lineWidth = 1.3; ctx.stroke();
-        txt(ctx, 'Emitter n⁺⁺', (fx0 + fx1) / 2, (ey + ey1) / 2, C.ink, 10, 'center', 700);
-        const PX = a => [fx0 + a[1] * (fx1 - fx0), ey1 + (1 - a[3]) * (by1 - ey1)];
-        s.a.filter(q => q.f === 0).forEach(q => {
-          trail(ctx, q.tr.concat([[q.f, q.s, q.v, q.w]]).map(PX), C.c2);
-          const c = PX([0, q.s, 0, q.w]); dot(ctx, c[0], c[1], 4.8, C.c2); txt(ctx, '−', c[0], c[1] + 0.5, C.bg, 9, 'center', 800);
-          if (q === s.trk) { ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.main; ctx.beginPath(); ctx.arc(c[0], c[1], 18 * (1 + 0.18 * Math.sin(t * 5)), 0, TAU2); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.arc(c[0], c[1], 10, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.stroke(); }
+        const S = p.S, st = p.st;
+        const m = mosCalc(S.sub, 'Al', 1e15, 12, 1e10);
+        const curSt = mosStateAtVg(m, S.sub, S.VG);
+        const isP = S.sub === 'p';
+        const majCol = isP ? C.c4 : C.c2, minCol = isP ? C.c2 : C.c4;
+        const majSign = isP ? '+' : '−', minSign = isP ? '−' : '+';
+        const ionSign = isP ? '−' : '+', ionCol = isP ? C.c5 : C.c4;
+
+        // Xếp DỌC từ trên xuống dưới khớp 100% hướng xem khối 3D phía trên!
+        const padX = 16, rightLbl = 128, topY = 10, botY = H - 10;
+        const bw = W - padX - rightLbl, bh = botY - topY;
+        const gH = bh * 0.17, oxH = bh * 0.16, yOx = topY + gH, ySi = yOx + oxH, siH = botY - ySi;
+
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.save(); rr(ctx, padX, topY, bw, bh, 8); ctx.clip();
+        ctx.globalAlpha = 0.22; ctx.fillStyle = C.c1; ctx.fillRect(padX, topY, bw, gH);
+        ctx.globalAlpha = 0.20; ctx.fillStyle = C.g; ctx.fillRect(padX, yOx, bw, oxH);
+
+        const targetDep = curSt.xd > 0 ? siH * clamp(curSt.xd / m.xdT, 0.12, 1) * 0.56 : 0;
+        if (st.depPx == null) st.depPx = targetDep;
+        st.depPx += (targetDep - st.depPx) * Math.min(1, dt * 8);
+
+        if (st.depPx > 2) { ctx.globalAlpha = 0.18; ctx.fillStyle = ionCol; ctx.fillRect(padX, ySi, bw, st.depPx); }
+        if (curSt.mode === 'acc') { ctx.globalAlpha = 0.36 * curSt.accFrac; ctx.fillStyle = majCol; ctx.fillRect(padX, ySi, bw, 16); }
+        if (curSt.mode === 'inv') { ctx.globalAlpha = 0.48 * curSt.invFrac + 0.15; ctx.fillStyle = minCol; ctx.fillRect(padX, ySi, bw, 14 + curSt.invFrac * 7); }
+        ctx.restore();
+
+        ln(ctx, padX, yOx, padX + bw, yOx, C.ink, 1.6);
+        ln(ctx, padX, ySi, padX + bw, ySi, C.ink, 1.6);
+        if (st.depPx > 4) ln(ctx, padX, ySi + st.depPx, padX + bw, ySi + st.depPx, ionCol, 1.5, [4, 3]);
+
+        // Điện tích cổng & mũi tên điện trường E chạy THẲNG ĐỨNG qua lớp oxit!
+        const qGateSign = S.VG > m.VFB + 0.03 ? '+' : S.VG < m.VFB - 0.03 ? '−' : '';
+        const qGateCol = qGateSign === '+' ? C.c4 : C.c2;
+        const nCols = Math.max(6, Math.floor(bw / 34));
+        if (qGateSign) {
+          const nQ = Math.max(3, Math.round(clamp(Math.abs(S.VG - m.VFB) / 1.8, 0.35, 1) * nCols));
+          for (let i = 0; i < nQ; i++) {
+            const x = padX + (i + 0.5) * (bw / nQ);
+            txt(ctx, qGateSign, x, yOx - 7, qGateCol, 13, 'center', 800);
+            if (qGateSign === '+') arr(ctx, x, yOx + 3, x, ySi - 3, C.main, 1.8);
+            else arr(ctx, x, ySi - 3, x, yOx + 3, C.main, 1.8);
+          }
+        }
+
+        // Ion cố định lộ ra trong vùng nghèo (phía dưới mặt oxit)
+        if (st.depPx > 14) {
+          const rows = Math.max(1, Math.round((st.depPx - (curSt.mode === 'inv' ? 14 : 2)) / 20));
+          const yStart = ySi + (curSt.mode === 'inv' ? 16 : 2);
+          for (let r = 0; r < rows; r++) for (let c = 0; c < nCols; c++) {
+            const iy = yStart + (r + 0.5) * ((ySi + st.depPx - yStart) / rows);
+            if (iy < ySi + st.depPx - 5) drawIon(ctx, padX + (c + 0.5) * (bw / nCols), iy, ionSign, ionCol, 4.8);
+          }
+        }
+
+        // Lớp đảo ngược hoặc lớp tích lũy ôm sát mép dưới SiO2
+        if (curSt.mode === 'inv' || curSt.mode === 'acc') {
+          const isInv = curSt.mode === 'inv';
+          const cnt = Math.round(6 + (isInv ? curSt.invFrac : curSt.accFrac) * 10);
+          for (let i = 0; i < cnt; i++) {
+            const x = padX + (i + 0.5) * (bw / cnt) + Math.sin(t * 7 + i * 1.7) * 3;
+            const y = ySi + 8 + Math.cos(t * 6 + i) * 1.5;
+            dot(ctx, x, y, 4.6, isInv ? minCol : majCol);
+            txt(ctx, isInv ? minSign : majSign, x, y + 0.5, C.bg, 8.5, 'center', 800);
+          }
+        }
+
+        // Hạt đa số chuyển động nhiệt ở lõi đế bên dưới cùng
+        if (!st.ps || st.W !== W) {
+          st.W = W;
+          st.ps = Array.from({ length: 22 }, () => ({ u: rnd(0.05, 0.95), v: rnd(0.1, 0.9), vx: gauss() * 38, vy: gauss() * 34 }));
+        }
+        const bulkTop = ySi + Math.max(st.depPx, curSt.mode === 'acc' ? 16 : 5);
+        const bulkH = Math.max(16, botY - bulkTop);
+        st.ps.forEach(q => {
+          if (Math.random() < dt * 3) { q.vx = gauss() * 40; q.vy = gauss() * 34; }
+          let x = padX + q.u * bw + q.vx * dt;
+          let y = bulkTop + q.v * bulkH + q.vy * dt;
+          if (x < padX + 7 || x > padX + bw - 7) { q.vx = -q.vx; x = clamp(x, padX + 7, padX + bw - 7); }
+          if (y < bulkTop + 6) { y = bulkTop + 6; q.vy = Math.abs(q.vy); }
+          if (y > botY - 6) { y = botY - 6; q.vy = -Math.abs(q.vy); }
+          q.u = clamp((x - padX) / bw, 0.02, 0.98);
+          q.v = clamp((y - bulkTop) / bulkH, 0.05, 0.95);
+          dot(ctx, x, y, 4.6, majCol);
+          txt(ctx, majSign, x, y + 0.5, C.bg, 8.5, 'center', 800);
         });
-        s.fl.filter(f => f.f === 0).forEach(f => { const a = clamp((t - f.t0) / 0.55, 0, 1), c = PX([0, f.s, 0, 0.02]); ctx.save(); ctx.globalAlpha = 1 - a; ctx.beginPath(); ctx.arc(c[0], c[1], 5 + a * (f.big ? 18 : 11), 0, TAU2); ctx.strokeStyle = f.big ? C.err : C.main; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); });
-        txt(ctx, 'J_mép = ×' + (K.ratio < 100 ? K.ratio.toFixed(1) : K.ratio.toExponential(0)) + ' J_giữa  ·  ΔV = ' + (K.dV * 1000).toFixed(0) + ' mV  ·  thâm nhập ≈ ' + K.dep.toFixed(1) + ' µm', W / 2, H - 13, K.ratio > 3 ? C.err : C.ink, 10.5, 'center', 700);
+
+        // Chú thích từng tầng bên lề phải (cùng trục dọc!)
+        const lx = padX + bw + 8;
+        txt(ctx, '▲ Cổng (' + (S.VG >= 0 ? '+' : '') + S.VG.toFixed(1) + 'V)', lx, topY + gH / 2, C.c1, 10.5, 'left', 700);
+        txt(ctx, '▸ Oxit SiO₂ (E dọc)', lx, yOx + oxH / 2, C.mut, 10, 'left', 600);
+        txt(ctx, curSt.mode === 'inv' ? '▸ Lớp đảo ' + (isP ? 'e⁻' : 'h⁺') : curSt.mode === 'acc' ? '▸ Tích lũy ' + (isP ? 'h⁺' : 'e⁻') : '▸ Nghèo x_d=' + fmtLen(curSt.xd),
+          lx, ySi + Math.max(14, st.depPx * 0.5), curSt.mode === 'inv' ? minCol : curSt.mode === 'acc' ? majCol : ionCol, 10.2, 'left', 700);
+        txt(ctx, '▼ Lõi đế ' + (isP ? 'p-Si' : 'n-Si'), lx, bulkTop + bulkH * 0.55, majCol, 10.2, 'left', 700);
       }
     }
   ]
-}));
+});
 
-/* ---------- 9. MỤC 4.10 — ĐÁNH THỦNG XUYÊN THẤU & I_CEO ---------- */
-LABS.push(mkTab({
-  id: 'brk', tag: '4.10', name: 'Đánh thủng', sec: 4, S: { mode: 'pt', VCB: 30, xBO: 0.8, NB: 1e16, beta: 100 },
-  title3: 'Thực tế 3D: V_CB ngược tăng — vùng nghèo B–C lấn xuyên cơ sở (xuyên thấu), hoặc cơ sở hở: lỗ trống ngược khuếch đại I_CBO thành I_CEO; thác lũ nhân đôi hạt'
-}, (S) => {
-  const B = brkCalc(S), pt = S.mode === 'pt', fB = 0.26;
-  const dcb = Math.min(clamp(B.xd / S.xBO, 0, 1.05) * fB, fB - 0.018 - 0.002);
-  const g = bgeom({ fB, dEb: 0.018, dCb: dcb, dCc: 0.03 + 0.012 * Math.sqrt(S.VCB / 5) });
-  const fl = pt ? 1 - B.bar : clamp(lg10(B.ICEO / 1e-9) / 6, 0.1, 1);
-  const av = clamp((B.M - 1) / 6, 0, 0.8), I = pt ? B.Ipt : B.ICEO, hit = pt && B.touch, col = hit ? C.err : C.c5;
-  return {
-    g, so: { R: pt ? 0.2 + 2.8 * fl : 0.5 + 2.4 * fl, pR: pt ? 0.02 : 0.06, rev: pt ? 0 : 0.7, av, seq: pt ? ['C'] : ['C', 'Q'], vm: hit ? { b: 2 } : null },
-    sc: { depCol2: col }, st: { depCol2: col }, depCol2: col,
-    gs: [needle(pt ? 'Dòng I_C' : 'I_CEO', fmtCur(I), (lg10(I) + 9) / 8, C.main, 0.8), pt ? needle('V_pt', B.Vpt.toFixed(0) + ' V', S.VCB / B.Vpt, C.c5, 0.99) : needle('I_CBO', fmtCur(B.ICBO), (lg10(B.ICBO) + 9.5) / 3, C.c5)],
-    chip: [pt ? (B.touch ? 'XUYÊN THẤU: vùng nghèo chạm B–E, rào hạ — dòng vọt!' : 'x_d = ' + fmtUm(B.xd) + ' < x_BO: cơ sở còn trung hòa') : 'I_CEO = I_CBO/(1−α) ≈ β·I_CBO = ' + fmtCur(B.ICEO), hit ? C.err : C.main],
-    line: [pt ? 'V_pt = ' + B.Vpt.toFixed(0) + ' V · x_d/x_BO = ' + (B.xd / S.xBO).toFixed(2) : 'I_CBO = ' + fmtCur(B.ICBO) + ' ⇒ I_CEO ≈ ×' + (B.ICEO / B.ICBO).toFixed(0) + ' · BV_CEO ≈ ' + B.BVceo.toFixed(0) + ' V < BV_CBO ≈ 120 V', hit ? C.err : C.ink]
-  };
-}, [
-  { k: 'mode', seg: [['pt', 'Xuyên thấu'], ['ceo', 'I_CEO (B hở)']], set: { pt: { VCB: 30 }, ceo: { VCB: 20 } } },
-  { k: 'VCB', l: 'V_CB', min: 0, max: 120, step: 1, f: v => v + ' V' },
-  { k: 'xBO', l: 'x_BO', min: 0.4, max: 2, step: 0.05, f: v => v.toFixed(2) + ' µm' },
-  { k: 'NB', l: 'N_B', min: 15.5, max: 17.5, step: 0.05, log: 1, f: v => pw(v) },
-  { k: 'beta', l: 'β', min: 20, max: 300, step: 10, f: v => v + '' }
-], null, 'Bên trong: cùng hạt — vòng đỏ lớn = thác lũ (một hạt va chạm tạo thêm cặp electron–lỗ trống)'));
-
-/* ---------- 10. MỤC 6.2 — BỐN THỜI GIAN TRỄ & f_α ---------- */
-function faCalc(S) {
-  const te = S.te, tb = S.tb, td = S.td, tc = S.tc, tau = (te + tb + td + tc) * 1e-12, fa = 1 / (TAU2 * tau), f = Math.pow(10, S.logF);
-  const mag = 1 / Math.sqrt(1 + Math.pow(f / fa, 2)), ph = Math.atan(f / fa);
-  return { te, tb, td, tc, tau, fa, f, mag, ph, tot: te + tb + td + tc };
-}
-const faCfg = S => {
-  const F = faCalc(S), g = bgeom({ fB: 0.2, dCb: 0.03, dCc: 0.06 }), sv = x => clamp(10 / x, 0.25, 3.5);
-  return {
-    g, F, so: { R: 1.3, pR: 0.03, seq: ['C'], vm: { e: sv(F.te), j: sv(F.te), b: sv(F.tb), d: sv(F.td), c: sv(F.tc) } },
-    gs: [needle('f_α', fmtFreq(F.fa), lg10(F.fa / 1e8) / 3, C.main), needle('τ_ec', F.tot.toFixed(1) + ' ps', F.tot / 60, C.c3)],
-    chip: ['f_α = 1/(2π·τ_ec) — muốn nhanh phải rút ngắn chặng dài nhất', C.main],
-    line: ['τ_e = ' + F.te + ' · τ_b = ' + F.tb + ' · τ_d = ' + F.td + ' · τ_c = ' + F.tc + ' ps  ⇒  τ_ec = ' + F.tot.toFixed(1) + ' ps', C.ink]
-  };
-};
-LABS.push(Object.assign({ id: 'fa', tag: '6.2', name: 'Tần số f_α', sec: 6, S: { te: 4, tb: 12, td: 3, tc: 1, logF: 9.0 } }, LAY, {
+/* ==========================================================================
+   2. MỤC 2.3 — VÙNG NGHÈO CỰC ĐẠI x_dT & BÙNG NỔ ELECTRON BỀ MẶT KHI φ_s = 2φ_fp
+   ========================================================================== */
+LABS.push({
+  id: 'inv', tag: '2.3', name: 'Ngưỡng đảo', sec: 2,
+  S: { Na: 1e15, phiS: 0.575 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
   panels: [
     {
-      title: 'Thực tế 3D: Đường đua 4 chặng của electron từ emitter tới collector — chặng nào τ dài thì hạt chạy chậm ở chặng đó (τ_ec = τ_e + τ_b + τ_d + τ_c)',
+      title: 'Thực tế 3D: Phiến Si phóng lớn — vùng nghèo ăn sâu tới sàn chặn đỏ x_dT rồi màng e⁻ bùng sáng',
       area: 'a', anim: true,
       ctrls: [
-        { k: 'te', l: 'τ_e', min: 0.5, max: 30, step: 0.5, f: v => v + ' ps' },
-        { k: 'tb', l: 'τ_b', min: 0.5, max: 30, step: 0.5, f: v => v + ' ps' },
-        { k: 'td', l: 'τ_d', min: 0.5, max: 20, step: 0.5, f: v => v + ' ps' },
-        { k: 'tc', l: 'τ_c', min: 0.5, max: 30, step: 0.5, f: v => v + ' ps' },
-        { btn: 'Ví dụ 6.1 (20 ps)', fn: p => { p.S.te = 5; p.S.tb = 10; p.S.td = 3; p.S.tc = 2; p.syncCtrls(); p.dirty = true; } },
-        { btn: 'τ_b ÷ 2', fn: p => { p.S.tb = Math.max(0.5, p.S.tb / 2); p.syncCtrls(); p.dirty = true; } }
+        { k: 'phiS', l: 'φ_s', min: 0, max: 0.90, step: 0.01, f: v => v.toFixed(2) + ' V' },
+        { k: 'Na', l: 'Nₐ', min: 14.5, max: 17.5, step: 0.1, log: 1, f: v => pw(v) },
+        { btn: 'Ngưỡng 2φ_fp', fn: p => { const pf = VT_300 * Math.log(p.S.Na / NI_SI); p.S.phiS = +(2 * pf).toFixed(2); p.syncCtrls(); p.dirty = true; } }
       ],
-      draw(p, ctx, W, H, t, dt) {
-        const c = faCfg(p.S), fl = simB(p.st, 'fl', t, dt, c.g, c.so), sc = scene3b(p, ctx, W, H, t, c.g, {});
-        const mx = Math.max(c.F.te, c.F.tb, c.F.td, c.F.tc), nm = mx === c.F.tb ? 'τ_b (cơ sở)' : mx === c.F.te ? 'τ_e (nạp C_je)' : mx === c.F.td ? 'τ_d (vùng nghèo C)' : 'τ_c (nạp C_C)';
-        marker3(ctx, sc, c.g.jE, C.c1, 'τ_e', 36); marker3(ctx, sc, c.g.jC, C.c5, 'τ_d', 36);
-        flow3(ctx, sc, fl, c.g, t); gcol(ctx, W, H, c.gs, [H * 0.3, H * 0.66]);
-        chipTop(ctx, W, 'Nút cổ chai: ' + nm + ' — ' + Math.round(mx / c.F.tot * 100) + '% thời gian bay', C.c3);
+      draw(p, ctx, W, H, t) {
+        const S = p.S;
+        const phiFp = VT_300 * Math.log(S.Na / NI_SI), phiTh = 2 * phiFp;
+        const xdT = Math.sqrt((4 * EPS_SI * phiFp) / (E_CHG * S.Na));
+        const xd = Math.sqrt((2 * EPS_SI * Math.min(S.phiS, phiTh)) / (E_CHG * S.Na));
+        const ns = (NI_SI * NI_SI / S.Na) * Math.exp(S.phiS / VT_300);
+        const overTh = S.phiS >= phiTh - 0.005;
+        const invGlow = clamp((Math.log10(Math.max(1e6, ns)) - Math.log10(S.Na) + 2) / 4, 0, 1);
+
+        // Khối cắt 3D phóng to tối đa ở bên trái-giữa
+        const bw = Math.min(340, W * 0.54), bd = Math.min(156, H * 0.42), siH = Math.min(155, H * 0.50), oxH = 16;
+        const ox = W * 0.24, oy = H * 0.78;
+        const maxD = siH * 0.68, curD = maxD * clamp(xd / xdT, 0, 1);
+
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
+        const zFloor = siH - maxD;
+        const flPts = [isoP(ox, oy, 0, 0, zFloor), isoP(ox, oy, bw, 0, zFloor), isoP(ox, oy, bw, bd, zFloor), isoP(ox, oy, 0, bd, zFloor)];
+        polyFill(ctx, flPts, C.err, 0.16, C.err, 1.8);
+
+        if (curD > 2) isoBox(ctx, ox, oy, 0, 0, siH - curD, bw, bd, curD, C.c5, 0.35, C.c5);
+        if (invGlow > 0.06) {
+          isoBox(ctx, ox, oy, 0, 0, siH - 8, bw, bd, 8, C.c2, clamp(0.28 + invGlow * 0.65 + Math.sin(t * 6) * 0.07, 0.2, 0.96), C.c2);
+        }
+        isoBox(ctx, ox, oy, 0, 0, siH, bw, bd, oxH, C.c1, 0.22, C.g);
+        isoBox(ctx, ox, oy, bw * 0.14, bd * 0.14, siH + oxH, bw * 0.72, bd * 0.72, 13, C.main, 0.9, C.ink);
+
+        {
+          const st3 = p.st;
+          if (curD > 16) ions3(ctx, ox, oy, 0, 0, bw, bd, siH - curD + 3, curD - 14, '−', C.c5, 5, 3);
+          swarm(st3, 'ho', 18, t, 0.25).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * Math.max(6, siH - curD - 12), 4.2, C.c4, '+'));
+          const nE = Math.round(invGlow * 16);
+          swarm(st3, 'el', 16, t, 0.35).slice(0, nE).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), siH - 3 - q.w * 3, 4.4, C.c2, '−'));
+        }
+        const topR = isoP(ox, oy, bw + 10, bd * 0.5, siH);
+        const curR = isoP(ox, oy, bw + 10, bd * 0.5, siH - curD);
+        const limR = isoP(ox, oy, bw + 10, bd * 0.5, zFloor);
+        if (curD > 6) arr(ctx, topR[0], topR[1], curR[0], curR[1], C.main, 2.4);
+        ln(ctx, limR[0] - 8, limR[1], limR[0] + 10, limR[1], C.err, 2);
+        txt(ctx, 'x_dT=' + fmtLen(xdT), limR[0] + 12, limR[1], C.err, 10, 'left', 700);
+
+        // Hai đồng hồ kim thu nhỏ KHÔNG khung đặt gọn ở cột trống ngoài cùng bên phải!
+        const gx = W - 64;
+        drawMiniGauge(ctx, gx, H * 0.30, 23, 'x_d / x_dT', fmtLen(xd) + (overTh ? ' (TRẦN)' : ''), xd / xdT, C.c5, 0.99);
+        drawMiniGauge(ctx, gx, H * 0.72, 23, 'Electron n_s', sci(ns, 1), clamp((Math.log10(Math.max(1e6, ns)) - 8) / 11, 0, 1), ns >= S.Na ? C.c2 : C.main);
+
+        chip(ctx, overTh ? 'ĐẠT NGƯỠNG (φ_s ≥ 2φ_fp=' + phiTh.toFixed(2) + 'V): x_d khóa ở x_dT, màng e⁻ bùng sáng!'
+          : 'Đang đào vùng nghèo x_d xuống sàn chặn đỏ x_dT (φ_s < 2φ_fp)', W * 0.44, 15, overTh ? C.c2 : C.main, 'center');
       }
     },
     {
-      title: 'Bên trong: đèn vào nháy theo tần số f, đèn ra mờ dần và chậm nhịp khi f tiến gần f_α',
+      title: 'Bên trong (chiều dọc trên → dưới): Oxit SiO₂ → Màng đảo e⁻ → Ion nghèo ăn xuống trần x_dT',
       area: 'c', anim: true,
-      ctrls: [{ k: 'logF', l: 'Tần số tín hiệu', min: 8, max: 11.3, step: 0.05, f: v => fmtFreq(Math.pow(10, v)) }],
       draw(p, ctx, W, H, t) {
-        const S = p.S, F = faCalc(S), sx = 14, sy = 22, sw = W - 28 - 150, sh = H - 36;
-        rr(ctx, sx, sy, sw, sh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
-        const ph0 = t * 4, a1 = 0.5 + 0.5 * Math.sin(ph0), a2 = 0.5 + 0.5 * F.mag * Math.sin(ph0 - F.ph) + 0.5 * (1 - F.mag) * 0.5;
-        const r0 = Math.min(sh * 0.30, 34), c1x = sx + sw * 0.22, c2x = sx + sw * 0.78, cy = sy + sh * 0.5;
-        const lamp = (x, a, col, name) => {
-          ctx.save(); ctx.globalAlpha = 0.15 + 0.7 * clamp(a, 0, 1); dot(ctx, x, cy, r0 + 8, col); ctx.restore();
-          dot(ctx, x, cy, r0, a > 0.45 ? col : C.tint); ctx.beginPath(); ctx.arc(x, cy, r0, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.stroke();
-          txt(ctx, name, x, cy + r0 + 14, col, 10, 'center', 700);
-        };
-        lamp(c1x, a1, C.c1, 'đèn vào i_e'); lamp(c2x, a2, C.main, 'đèn ra i_c');
-        for (let k = 0; k < 6; k++) { const u = ((t * 0.5 + k / 6) % 1), x = c1x + r0 + 8 + u * (c2x - c1x - 2 * r0 - 16); ctx.save(); ctx.globalAlpha = 0.25 + 0.7 * F.mag * (1 - u * (1 - F.mag)); dot(ctx, x, cy, 3.6, C.c2); ctx.restore(); }
-        const lx = sx + sw + 12;
-        txt(ctx, 'f = ' + fmtFreq(F.f), lx, H * 0.16, C.ink, 11.5, 'left', 800);
-        txt(ctx, 'f/f_α = ' + (F.f / F.fa).toFixed(2), lx, H * 0.34, C.mut, 10.5, 'left', 700);
-        txt(ctx, '|α|/α₀ = ' + F.mag.toFixed(2), lx, H * 0.54, F.mag < 0.72 ? C.err : C.main, 12, 'left', 800);
-        txt(ctx, 'trễ pha ' + (F.ph * 180 / Math.PI).toFixed(0) + '°', lx, H * 0.72, C.c3, 11, 'left', 700);
-        txt(ctx, F.f >= F.fa ? 'Quá f_α: giảm > 3 dB' : 'Dưới f_α', lx, H * 0.88, F.f >= F.fa ? C.err : C.c2, 10, 'left', 700);
+        const S = p.S, st = p.st;
+        const phiFp = VT_300 * Math.log(S.Na / NI_SI), phiTh = 2 * phiFp;
+        const xdT = Math.sqrt((4 * EPS_SI * phiFp) / (E_CHG * S.Na));
+        const xd = Math.sqrt((2 * EPS_SI * Math.min(S.phiS, phiTh)) / (E_CHG * S.Na));
+        const ns = (NI_SI * NI_SI / S.Na) * Math.exp(S.phiS / VT_300);
+        const invGlow = clamp((Math.log10(Math.max(1e6, ns)) - Math.log10(S.Na) + 2) / 4, 0, 1);
+
+        const padX = 16, rightLbl = 128, topY = 10, botY = H - 10;
+        const bw = W - padX - rightLbl, bh = botY - topY;
+        const oxH = 18, ySi = topY + oxH, siH = botY - ySi;
+        const maxDepPx = siH * 0.66, depPx = maxDepPx * clamp(xd / xdT, 0, 1);
+
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.save(); rr(ctx, padX, topY, bw, bh, 8); ctx.clip();
+        ctx.globalAlpha = 0.24; ctx.fillStyle = C.g; ctx.fillRect(padX, topY, bw, oxH);
+        ctx.globalAlpha = 0.18; ctx.fillStyle = C.c5; ctx.fillRect(padX, ySi, bw, depPx);
+        ctx.globalAlpha = 0.08; ctx.fillStyle = C.c4; ctx.fillRect(padX, ySi + depPx, bw, botY - (ySi + depPx));
+        if (invGlow > 0.04) {
+          const gh = 10 + invGlow * 18;
+          const grd = ctx.createLinearGradient(0, ySi, 0, ySi + gh);
+          grd.addColorStop(0, C.c2); grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.25 + invGlow * 0.55; ctx.fillStyle = grd; ctx.fillRect(padX, ySi, bw, gh);
+        }
+        ctx.restore();
+
+        ln(ctx, padX, ySi, padX + bw, ySi, C.ink, 1.8);
+        ln(ctx, padX, ySi + maxDepPx, padX + bw, ySi + maxDepPx, C.err, 1.8, [6, 4]);
+        if (depPx > 2) ln(ctx, padX, ySi + depPx, padX + bw, ySi + depPx, C.main, 2.4);
+
+        const cols = Math.max(6, Math.floor(bw / 34));
+        if (depPx > 14) {
+          const rows = Math.max(1, Math.round((depPx - 14) / 20));
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            drawIon(ctx, padX + (c + 0.5) * (bw / cols), ySi + 14 + (r + 0.5) * ((depPx - 16) / rows), '−', C.c5, 4.6);
+          }
+        }
+        const nE = Math.round(invGlow * 22);
+        for (let i = 0; i < nE; i++) {
+          const x = padX + ((i + 0.5) / Math.max(1, nE)) * bw;
+          const y = ySi + 6 + (i % 2) * 6 + Math.sin(t * 8 + i * 1.7) * 1.5;
+          dot(ctx, x, y, 4.3, C.c2); txt(ctx, '−', x, y + 0.5, C.bg, 8, 'center', 800);
+        }
+
+        if (!st.hs) st.hs = Array.from({ length: 16 }, () => ({ u: rnd(0.05, 0.95), v: rnd(0.12, 0.88), ph: rnd(0, TAU2) }));
+        const bT = ySi + depPx + 5, bH = Math.max(12, botY - bT);
+        st.hs.forEach(h => {
+          dot(ctx, padX + clamp(h.u * bw + Math.sin(t * 4.5 + h.ph) * 4, 6, bw - 6),
+            bT + clamp(h.v * bH + Math.cos(t * 4.1 + h.ph) * 3, 5, bH - 5), 4.2, C.c4);
+        });
+
+        const lx = padX + bw + 8;
+        txt(ctx, 'Oxit SiO₂', lx, topY + oxH / 2, C.mut, 10, 'left', 700);
+        txt(ctx, 'Màng e⁻: ' + sci(ns, 1), lx, ySi + 12, C.c2, 10, 'left', 700);
+        txt(ctx, 'Trần x_dT=' + fmtLen(xdT), lx, ySi + maxDepPx, C.err, 10, 'left', 700);
+        txt(ctx, 'Lõi p (Nₐ=' + pw(S.Na) + ')', lx, botY - 10, C.c4, 10, 'left', 600);
       }
     }
   ]
-}));
+});
 
-/* ---------- 11. MỤC 7.3 — CHUYỂN MẠCH ---------- */
-const SW_SPEED = 46;
-LABS.push(mkTab({
-  id: 'sw', tag: '7.3', name: 'Chuyển mạch', sec: 7, S: { k: 3, m: 0.5 },
-  title3: 'Thực tế 3D: BJT đóng cắt — điện tích tích trữ trong cơ sở (xanh dương), tràn sang collector khi bão hòa (xanh lá = Q_BX); bốn đèn pha (định tính)'
-}, (S, t) => {
-  const Z = swCalc(S), ph = (t * SW_SPEED) % Z.Ttot, q = Z.q(ph), ic = Math.min(1, q), ibN = Z.ib(ph), sat = q > 1;
-  const g = bgeom({ fB: 0.2, dCb: sat ? 0.004 : 0.03, dCc: sat ? 0.008 : 0.06 });
-  const phases = [['t_d', C.c1, ph >= Z.ton && ph < Z.ton + Z.td], ['t_r', C.c2, ph >= Z.ton + Z.td && ph < Z.ton + Z.td + Z.tr], ['t_s', C.c5, ph >= Z.toff && ph < Z.toff + Z.ts], ['t_f', C.c3, ph >= Z.toff + Z.ts && ph < Z.toff + Z.ts + Z.tf]];
-  const ibMax = Math.max(Z.k, Z.m, 1), xs = clamp((q - 1) / Math.max(1, Z.k - 1), 0, 1);
-  return {
-    g, so: { R: ic > 0.03 ? 0.5 + 2.5 * ic : 0, pR: 0.03, sat: sat ? 1 : 0, seq: ['C'], noTrk: ic < 0.03 },
-    sc: { extraB: Math.min(q, 1) * 0.85, extraC: xs * 0.9 }, st: { extraB: Math.min(q, 1) * 0.85, extraC: xs * 0.9 },
-    gs: [needle('I_B', (ibN >= 0 ? '+' : '−') + Math.abs(ibN).toFixed(1) + ' I_Bsat', 0.5 + 0.5 * ibN / ibMax, ibN < 0 ? C.c3 : C.c1), needle('I_C', (ic * 100).toFixed(0) + ' %', ic, C.main)],
-    over: (ctx, sc2) => phases.forEach((qq, i) => { const x = 22 + i * 56, y = 52; ctx.save(); ctx.globalAlpha = qq[2] ? 0.35 : 0; dot(ctx, x, y, 16, qq[1]); ctx.restore(); dot(ctx, x, y, 10, qq[2] ? qq[1] : C.tint); ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.3; ctx.stroke(); txt(ctx, qq[0], x, y + 21, qq[1], 10, 'center', 800); }),
-    chip: [Z.ts >= Z.tr && Z.ts >= Z.tf ? 'Thời gian tích trữ t_s đang chiếm ưu thế' : 'Quá kích càng sâu, t_s càng dài; rút ngược mạnh thì rút ngắn', Z.ts > 20 ? C.c5 : C.main],
-    line: ['t = ' + ph.toFixed(0) + ' ns · q = ' + q.toFixed(2) + (sat ? ' (B–C thuận: Q_BX dư)' : '') + ' · t_d=' + Z.td.toFixed(1) + ' t_r=' + Z.tr.toFixed(1) + ' t_s=' + Z.ts.toFixed(1) + ' t_f=' + Z.tf.toFixed(1) + ' ns', sat ? C.c5 : C.ink]
-  };
-}, [
-  { k: 'k', l: 'Quá kích I_B1/I_Bsat', min: 1, max: 10, step: 0.5, f: v => v.toFixed(1) + '×' },
-  { k: 'm', l: 'Rút ngược I_B2/I_Bsat', min: 0, max: 3, step: 0.1, f: v => v.toFixed(1) + '×' },
-  { btn: 'Vừa bão hòa', fn: p => { p.S.k = 1.2; p.S.m = 0; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Bão hòa sâu', fn: p => { p.S.k = 8; p.S.m = 0; p.syncCtrls(); p.dirty = true; } },
-  { btn: 'Rút mạnh', fn: p => { p.S.k = 8; p.S.m = 2.5; p.syncCtrls(); p.dirty = true; } }
-], null, 'Bên trong: cùng hạt — điện tích tích trữ trong cơ sở (xanh dương) và tràn sang collector (xanh lá) theo thời gian'));
+/* ==========================================================================
+   3. MỤC 2.7 — ĐIỆN ÁP NGƯỠNG V_T: XẾP LỚP 3D + LED (TRÊN) & NGÂN SÁCH 4 KHOẢN (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'vt', tag: '2.7', name: 'Điện áp V_T', sec: 2,
+  S: { sub: 'p', gate: 'Al', Na: 1e15, tox: 12, Qss: 1e10 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế 3D: Vật liệu cổng + độ dày kính SiO₂ + điện tích Q\'_ss & Đèn LED kiểm thử tại V_G = 0 V',
+      area: 'a',
+      ctrls: [
+        { k: 'gate', seg: [['Al', 'Al'], ['nPoly', 'n⁺-Poly'], ['pPoly', 'p⁺-Poly'], ['Au', 'Au']] },
+        { k: 'Na', l: 'Nₐ', min: 14.5, max: 17.5, step: 0.1, log: 1, f: v => pw(v) },
+        { k: 'tox', l: 't_ox', min: 4, max: 60, step: 1, f: v => v + ' nm' },
+        { k: 'Qss', l: 'Q\'_ss', min: 9.5, max: 12.2, step: 0.1, log: 1, f: v => pw(v) + '/cm²' },
+        { btn: 'Ví dụ 2.1', fn: p => { p.S.sub = 'p'; p.S.gate = 'Al'; p.S.Na = 1e15; p.S.tox = 12; p.S.Qss = 1e10; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S, m = mosCalc(S.sub, S.gate, S.Na, S.tox, S.Qss);
+        const isEnh = m.VT > 0;
+        const gateCol = S.gate === 'Au' ? C.main : S.gate === 'Al' ? C.sub : S.gate === 'nPoly' ? C.c2 : C.c5;
 
+        const bw = Math.min(310, W * 0.46), bd = Math.min(150, H * 0.38), subH = Math.min(106, H * 0.32);
+        const oxH = clamp(8 + (S.tox / 60) * 52, 8, 60), gH = 20;
+        const ox = W * 0.25, oy = H * 0.78;
+
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, subH * 0.42, bw, bd, subH * 0.58, C.c5, 0.16, C.c5);
+        if (!isEnh) isoBox(ctx, ox, oy, 0, 0, subH - 9, bw, bd, 9, C.c2, 0.76, C.c2);
+        isoBox(ctx, ox, oy, 0, 0, subH, bw, bd, oxH, C.c1, 0.28, C.c1);
+
+        const nQ = Math.round(clamp((Math.log10(S.Qss) - 9.4) * 3.2, 1, 10));
+        for (let i = 0; i < nQ; i++) {
+          const qp = isoP(ox, oy, 16 + ((i + 0.5) / nQ) * (bw - 32), bd - 4, subH + 3);
+          dot(ctx, qp[0], qp[1], 4.5, C.err);
+          txt(ctx, '+', qp[0], qp[1] + 0.5, C.bg, 8.5, 'center', 800);
+        }
+        isoBox(ctx, ox, oy, bw * 0.12, bd * 0.12, subH + oxH, bw * 0.76, bd * 0.76, gH, gateCol, 0.92, C.ink);
+
+        {
+          const st3 = p.st, isP = S.sub !== 'n';
+          ions3(ctx, ox, oy, 0, 0, bw, bd, subH * 0.42 + 3, subH * 0.58 - (isEnh ? 6 : 14), isP ? '−' : '+', isP ? C.c5 : C.c4, 5, 3);
+          swarm(st3, 'ho', 18, t, 0.22).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * Math.max(6, subH * 0.42 - 8), 4.2, isP ? C.c4 : C.c2, isP ? '+' : '−'));
+          if (!isEnh) swarm(st3, 'el', 14, t, 0.35).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), subH - 3 - q.w * 3, 4.4, isP ? C.c2 : C.c4, isP ? '−' : '+'));
+        }
+        // LED thử mạch + số đọc V_FB, V_TN không khung rườm rà ở vùng trống bên phải
+        const rx = W - 74, lcy = H * 0.30;
+        if (CAM) { ctx.save(); ctx.globalAlpha = 0.88; ctx.fillStyle = C.bg; rr(ctx, rx - 70, lcy - 46, 140, 138, 8); ctx.fill(); ctx.restore(); }
+        txt(ctx, 'THỬ TẠI V_G = 0 V', rx, lcy - 34, C.mut, 9.5, 'center', 700);
+        if (!isEnh) { ctx.save(); ctx.globalAlpha = 0.38; dot(ctx, rx, lcy, 27, C.err); ctx.restore(); }
+        dot(ctx, rx, lcy, 17, isEnh ? C.tint : C.err);
+        ctx.beginPath(); ctx.arc(rx, lcy, 17, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
+        txt(ctx, isEnh ? 'OFF' : 'ON!', rx, lcy + 0.5, isEnh ? C.mut : C.bg, 10.5, 'center', 800);
+        txt(ctx, isEnh ? 'LOẠI GIÀU (V_T>0)' : 'LOẠI NGHÈO (V_T≤0)', rx, lcy + 30, isEnh ? C.c2 : C.err, 11, 'center', 800);
+
+        // Số liệu gọn không khung ngay bên dưới LED
+        txt(ctx, 'V_FB = ' + (m.VFB >= 0 ? '+' : '−') + Math.abs(m.VFB).toFixed(3) + ' V', rx, lcy + 56, C.c1, 11, 'center', 700);
+        txt(ctx, 'V_TN = ' + (m.VT >= 0 ? '+' : '−') + Math.abs(m.VT).toFixed(3) + ' V', rx, lcy + 76, isEnh ? C.main : C.err, 13.5, 'center', 800);
+
+        const gLbl = isoP(ox, oy, bw * 0.5, 0, subH + oxH + gH + 12);
+        txt(ctx, 'Cổng ' + m.g.name + ' (φ\'_m=' + m.g.phiM + 'V)', gLbl[0], gLbl[1], gateCol, 11, 'center', 700);
+        const oxLbl = isoP(ox, oy, 0, bd, subH + oxH / 2);
+        txt(ctx, 'SiO₂: ' + S.tox + ' nm', oxLbl[0] - 8, oxLbl[1], C.c1, 10.5, 'right', 700);
+        chip(ctx, 'Cấu trúc vật liệu quyết định V_TN = ' + (m.VT >= 0 ? '+' : '−') + Math.abs(m.VT).toFixed(3) + ' V', W * 0.44, 15, isEnh ? C.main : C.err, 'center');
+      }
+    },
+    {
+      title: 'Bên trong: Mặt cắt dọc đồng bộ (trái) & 4 khoản ngân sách cộng thành V_TN (phải)',
+      area: 'c',
+      draw(p, ctx, W, H) {
+        const S = p.S, m = mosCalc(S.sub, S.gate, S.Na, S.tox, S.Qss);
+        const padX = 14, topY = 10, botY = H - 10, bh = botY - topY;
+
+        // Trái (26%): mặt cắt DỌC Cổng → SiO2 (dày theo t_ox + Q'_ss) → Vùng nghèo x_dT → Đế Si
+        const sw = Math.min(132, W * 0.25);
+        const gH = bh * 0.18, oxH = clamp(12 + (S.tox / 60) * bh * 0.24, 12, bh * 0.30);
+        const yOx = topY + gH, ySi = yOx + oxH;
+        rr(ctx, padX, topY, sw, bh, 7); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.g; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.save(); rr(ctx, padX, topY, sw, bh, 7); ctx.clip();
+        ctx.globalAlpha = 0.24; ctx.fillStyle = C.c1; ctx.fillRect(padX, topY, sw, gH);
+        ctx.globalAlpha = 0.25; ctx.fillStyle = C.g; ctx.fillRect(padX, yOx, sw, oxH);
+        ctx.globalAlpha = 0.18; ctx.fillStyle = C.c5; ctx.fillRect(padX, ySi, sw, (botY - ySi) * 0.65);
+        ctx.restore();
+        ln(ctx, padX, yOx, padX + sw, yOx, C.ink, 1.4);
+        ln(ctx, padX, ySi, padX + sw, ySi, C.ink, 1.4);
+        txt(ctx, m.g.name, padX + sw / 2, topY + gH / 2, C.c1, 10, 'center', 700);
+        txt(ctx, 'SiO₂ ' + S.tox + 'nm', padX + sw / 2, yOx + oxH * 0.42, C.ink, 9.5, 'center', 700);
+        const nQss = Math.round(clamp((Math.log10(S.Qss) - 9.4) * 2.4, 1, 6));
+        for (let i = 0; i < nQss; i++) {
+          const qx = padX + (i + 0.5) * (sw / nQss);
+          dot(ctx, qx, ySi - 4, 3.6, C.err); txt(ctx, '+', qx, ySi - 3.5, C.bg, 7.5, 'center', 800);
+        }
+        txt(ctx, 'x_dT=' + fmtLen(m.xdT), padX + sw / 2, ySi + (botY - ySi) * 0.36, C.c5, 9.8, 'center', 700);
+        txt(ctx, 'C_ox=' + (m.Cox * 1e9).toFixed(0) + 'nF', padX + sw / 2, botY - 10, C.mut, 9.5, 'center', 600);
+
+        // Phải (74%): 4 khoản cộng thành V_TN
+        const rx = padX + sw + 16, rw = W - rx - 14;
+        const items = [
+          { lbl: '1) Công thoát φ_ms', val: m.phiMS, col: C.c1 },
+          { lbl: '2) Oxit −Q\'_ss/C_ox', val: -m.Qss / m.Cox, col: C.err },
+          { lbl: '3) Nghèo |Q\'_SD|/C_ox', val: m.Vdep, col: C.c5 },
+          { lbl: '4) Uốn vùng 2φ_fp', val: 2 * m.phiF, col: C.c2 }
+        ];
+        const zeroX = rx + rw * 0.44, scalePx = (rw * 0.50) / 2.2, rowH = bh / 4;
+        ln(ctx, zeroX, topY, zeroX, botY, C.sub, 1.3);
+        items.forEach((it, i) => {
+          const y = topY + (i + 0.5) * rowH;
+          txt(ctx, it.lbl, rx, y, C.ink, 10.5, 'left', 600);
+          const w = clamp(it.val * scalePx, -rw * 0.34, rw * 0.48);
+          rr(ctx, w >= 0 ? zeroX : zeroX + w, y - 6, Math.max(3, Math.abs(w)), 12, 4);
+          ctx.fillStyle = it.col; ctx.fill();
+          txt(ctx, (it.val >= 0 ? '+' : '−') + Math.abs(it.val).toFixed(3) + 'V',
+            w >= 0 ? zeroX + Math.max(3, w) + 5 : zeroX + w - 5, y, it.col, 10.5, w >= 0 ? 'left' : 'right', 700);
+        });
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   4. MỤC 3.2 — ĐẶC TRƯNG C-V: TRẠM ĐO LCR 3D (TRÊN) & MÔ HÌNH 2 TỤ DỌC (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'moscv', tag: '3.2', name: 'Tụ MOS C-V', sec: 3,
+  S: { VG: 0.4, tox: 12, Na: 1e15, Qss: 1e10 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế 3D: Mâm kẹp wafer tụ MOS + Kim dò BNC nối Máy đo LCR',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'VG', l: 'V_G', min: -1.5, max: 2.0, step: 0.05, f: v => (v > 0 ? '+' : '') + v.toFixed(2) + ' V' },
+        { k: 'tox', l: 't_ox', min: 6, max: 40, step: 1, f: v => v + ' nm' },
+        { k: 'Na', l: 'Nₐ', min: 14.5, max: 17.0, step: 0.1, log: 1, f: v => pw(v) },
+        { btn: 'VD 3.1 (V_T)', fn: p => { p.S.tox = 12; p.S.Na = 1e15; p.S.Qss = 1e10; p.S.VG = 0.80; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S, m = mosCalc('p', 'Al', S.Na, S.tox, S.Qss);
+        const curSt = mosStateAtVg(m, 'p', S.VG);
+        const Cmeas = curSt.mode === 'inv' ? m.Cox : curSt.C;
+
+        // Phóng to mâm wafer + tụ MOS 3D
+        const bw = Math.min(250, W * 0.40), bd = Math.min(140, H * 0.36), siH = Math.min(84, H * 0.27), oxH = 13;
+        const ox = W * 0.21, oy = H * 0.72;
+        isoBox(ctx, ox, oy, -14, -12, -16, bw + 28, bd + 24, 16, C.c3, 0.45, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
+        if (curSt.mode === 'dep') {
+          const dH = siH * clamp(curSt.xd / m.xdT, 0.16, 0.74);
+          isoBox(ctx, ox, oy, bw * 0.18, bd * 0.18, siH - dH, bw * 0.64, bd * 0.64, dH, C.c5, 0.40, C.c5);
+        }
+        if (curSt.mode === 'inv' || curSt.mode === 'acc') {
+          const cl = curSt.mode === 'inv' ? C.c2 : C.c4;
+          isoBox(ctx, ox, oy, bw * 0.18, bd * 0.18, siH - 6, bw * 0.64, bd * 0.64, 6, cl, 0.72 + 0.2 * Math.sin(t * 5), cl);
+        }
+        isoBox(ctx, ox, oy, 0, 0, siH, bw, bd, oxH, C.c1, 0.25, C.g);
+        isoBox(ctx, ox, oy, bw * 0.18, bd * 0.18, siH + oxH, bw * 0.64, bd * 0.64, 12, C.main, 0.92, C.ink);
+
+        {
+          const st3 = p.st, dHp = curSt.mode === 'dep' ? siH * clamp(curSt.xd / m.xdT, 0.16, 0.74) : 0;
+          const px0 = bw * 0.18, py0 = bd * 0.18, pw0 = bw * 0.64, pd0 = bd * 0.64;
+          const qGate = S.VG > m.VFB + 0.03 ? '+' : S.VG < m.VFB - 0.03 ? '−' : '';
+          gateQ3(ctx, ox, oy, px0, py0, pw0, pd0, siH + oxH + 13, qGate, qGate === '+' ? C.c4 : C.c2, 4, 3);
+          if (dHp > 16) ions3(ctx, ox, oy, px0, py0, pw0, pd0, siH - dHp + 3, dHp - 6, '−', C.c5, 4, 3);
+          swarm(st3, 'ho', 20, t, 0.25).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * Math.max(6, siH - dHp - (curSt.mode === 'dep' ? 6 : 12)), 4.2, C.c4, '+'));
+          if (curSt.mode === 'inv' || curSt.mode === 'acc') {
+            const isInv = curSt.mode === 'inv';
+            swarm(st3, 'lay', 12, t, 0.35).forEach(q => p3(ctx, ox, oy, px0 + 4 + q.u * (pw0 - 8), py0 + 4 + q.v * (pd0 - 8), siH - 3.5, 4.4, isInv ? C.c2 : C.c4, isInv ? '−' : '+'));
+          }
+        }
+        const pTop = isoP(ox, oy, bw * 0.5, bd * 0.5, siH + oxH + 12);
+        const pChuck = isoP(ox, oy, bw + 14, bd * 0.5, -8);
+        drawProbe(ctx, pTop[0], pTop[1], 1, C.main, 'HI');
+
+        const uSig = (t * 0.85) % 1, cx0 = pTop[0] + 42, cy0 = pTop[1] - 54;
+        ln(ctx, cx0, cy0, cx0, Math.max(4, cy0 - 26), C.main, 2.5);
+        dot(ctx, cx0, cy0 - (cy0 - Math.max(4, cy0 - 26)) * uSig, 3.8, C.main);
+        const gx = W - 62, modeLbl = { acc: 'TÍCH LŨY', dep: 'NGHÈO', inv: 'ĐẢO NGƯỢC' }[curSt.mode], modeC = { acc: C.c4, dep: C.c5, inv: C.c2 }[curSt.mode];
+        drawMiniGauge(ctx, gx, H * 0.27, 23, 'Máy đo LCR · C\'', (Cmeas * 1e9).toFixed(1) + ' nF/cm²', Cmeas / m.Cox, curSt.mode === 'dep' ? C.c5 : C.main);
+        txt(ctx, Math.round((Cmeas / m.Cox) * 100) + '% C_ox', gx, H * 0.27 + 52, C.ink, 10, 'center', 700);
+        drawMiniGauge(ctx, gx, H * 0.72, 23, 'Điện áp cổng V_G', (S.VG >= 0 ? '+' : '−') + Math.abs(S.VG).toFixed(2) + ' V', clamp((S.VG + 1.5) / 3.5, 0, 1), modeC);
+        txt(ctx, modeLbl, gx, H * 0.72 + 52, modeC, 10.5, 'center', 800);
+        chip(ctx, 'Trạm đo C-V: quét V_G đo độ võng tụ MOS', W * 0.54, 15, C.main, 'center');
+      }
+    },
+    {
+      title: 'Bên trong (mô hình 2 tụ xếp DỌC đồng bộ khối 3D): Cổng (trên) → C_ox → C\'_SD nối tiếp (khi nghèo)',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t) {
+        const S = p.S, m = mosCalc('p', 'Al', S.Na, S.tox, S.Qss);
+        const curSt = mosStateAtVg(m, 'p', S.VG), Cmeas = curSt.mode === 'inv' ? m.Cox : curSt.C;
+
+        const padX = 18, rightInfo = Math.min(220, W * 0.38);
+        const areaW = W - padX - rightInfo, cx = padX + areaW * 0.5;
+        const pW = Math.min(200, areaW * 0.72), pH = 10;
+        const osc = Math.sin(t * 5.2) * 3.5;
+
+        const oxGap = clamp(18 + (S.tox / 40) * 26, 18, 44);
+        const depGap = curSt.mode === 'dep' ? clamp((curSt.xd / m.xdT) * (H * 0.42), 14, H * 0.44) : 0;
+        const totH = pH * 2 + oxGap + depGap;
+        const yTop = Math.max(12, (H - totH) / 2);
+        const yIface = yTop + pH + oxGap, yBot = yIface + depGap;
+
+        // Dây dẫn dọc nối hai bản cực (đồng bộ chiều dọc!)
+        ln(ctx, cx, 4, cx, yTop, C.sub, 2.5);
+        ln(ctx, cx, yBot + pH, cx, H - 4, C.sub, 2.5);
+
+        ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.g; ctx.fillRect(cx - pW / 2, yTop + pH, pW, oxGap); ctx.restore();
+        txt(ctx, 'Tụ oxit C_ox', cx, yTop + pH + oxGap / 2, C.ink, 10.5, 'center', 700);
+
+        if (depGap > 4) {
+          ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.c5; ctx.fillRect(cx - pW / 2, yIface, pW, depGap); ctx.restore();
+          ln(ctx, cx - pW / 2, yIface, cx + pW / 2, yIface, C.mut, 1.4, [4, 3]);
+          txt(ctx, 'C\'_SD nối tiếp (x_d=' + fmtLen(curSt.xd) + ')', cx, yIface + depGap / 2, C.c5, 10.5, 'center', 700);
+        }
+
+        // Bản tụ trên (Cổng) & bản tụ dưới (Bán dẫn)
+        rr(ctx, cx - pW / 2, yTop, pW, pH, 4); ctx.fillStyle = C.c1; ctx.fill();
+        rr(ctx, cx - pW / 2, yBot, pW, pH, 4); ctx.fillStyle = curSt.mode === 'inv' ? C.c2 : C.c4; ctx.fill();
+        ctx.save(); ctx.globalAlpha = 0.48; ctx.fillStyle = C.main;
+        ctx.fillRect(cx - pW / 2, yTop + pH - 2, pW, 4 + Math.max(0, osc));
+        ctx.fillRect(cx - pW / 2, yBot - 2 - Math.max(0, osc), pW, 4 + Math.max(0, osc));
+        ctx.restore();
+
+        txt(ctx, 'Cổng', cx - pW / 2 - 8, yTop + pH / 2, C.c1, 10, 'right', 700);
+        txt(ctx, curSt.mode === 'acc' ? 'Lớp lỗ (+)' : curSt.mode === 'inv' ? 'Lớp đảo (−)' : 'Mép x_d',
+          cx - pW / 2 - 8, yBot + pH / 2, curSt.mode === 'inv' ? C.c2 : C.c4, 10, 'right', 700);
+
+        // 3 mốc chuẩn không khung bên phải
+        const rx = W - rightInfo + 8;
+        txt(ctx, 'Ba mốc chuẩn tụ MOS:', rx, H * 0.20, C.mut, 10.5, 'left', 700);
+        txt(ctx, '• C_ox (Tích lũy): ' + (m.Cox * 1e9).toFixed(1) + ' nF/cm²', rx, H * 0.42, C.c2, 10.8, 'left', 700);
+        txt(ctx, '• C\'_FB (Phẳng):   ' + (m.CFB * 1e9).toFixed(1) + ' nF/cm²', rx, H * 0.62, C.c1, 10.8, 'left', 700);
+        txt(ctx, '• C\'_min (Ngưỡng): ' + (m.Cmin * 1e9).toFixed(1) + ' nF/cm²', rx, H * 0.82, C.c5, 10.8, 'left', 700);
+        void Cmeas;
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   5. MỤC 3.4 — TẦN SỐ THẤP VS CAO: BÀN MÁY PHÁT SÓNG AC (TRÊN) & MẶT CẮT DỌC (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'cvfreq', tag: '3.4', name: 'Tần số C-V', sec: 3,
+  S: { logF: 1.5 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế: Bàn máy phát sóng AC đo mẫu tụ MOS 3D đang đảo ngược nối máy đọc LCR',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'logF', l: 'Tần số', min: 0.7, max: 6.3, step: 0.1, f: v => fmtFreq(Math.pow(10, v)) },
+        { btn: '50 Hz', fn: p => { p.S.logF = 1.7; p.syncCtrls(); p.dirty = true; } },
+        { btn: '1 kHz', fn: p => { p.S.logF = 3.0; p.syncCtrls(); p.dirty = true; } },
+        { btn: '1 MHz', fn: p => { p.S.logF = 6.0; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S, freq = Math.pow(10, S.logF);
+        const follow = 1 / (1 + Math.pow(freq / 1200, 1.35));
+        const visOmega = 2.2 + (S.logF - 0.7) * 2.5;
+        const gateSig = Math.sin(t * visOmega);
+        const m = mosCalc('p', 'Al', 1e15, 12, 1e10);
+        const Cmeas = m.Cmin + (m.Cox - m.Cmin) * follow;
+
+        const midX = W * 0.5, my = H * 0.74;
+        const bw = Math.min(250, W * 0.38), bd = Math.min(140, H * 0.36), siH = Math.min(110, H * 0.32), mx = midX - bw * 0.36;
+
+        isoBox(ctx, mx, my, 0, 0, 0, bw, bd, siH, C.card, 1, C.sub);
+        isoBox(ctx, mx, my, 0, 0, 0, bw, bd, siH, C.c4, 0.42, C.sub);
+        const depH = siH * 0.56 + gateSig * 9 * (1 - follow);
+        isoBox(ctx, mx, my, 0, 0, siH - depH, bw, bd, depH, C.c5, 0.34, (1 - follow) > 0.4 ? C.err : C.c5);
+        isoBox(ctx, mx, my, 0, 0, siH - 8, bw, bd, 8, C.c2, clamp(0.45 + gateSig * 0.35 * follow, 0.2, 0.96), C.c2);
+        isoBox(ctx, mx, my, 0, 0, siH, bw, bd, 10, C.c1, 0.24, C.g);
+        isoBox(ctx, mx, my, bw * 0.14, bd * 0.14, siH + 10, bw * 0.72, bd * 0.72, 11, C.main, 0.92, C.ink);
+        {
+          const st3 = p.st, nEl = Math.round(2 + 12 * follow * (0.55 + 0.45 * gateSig));
+          if (depH > 18) ions3(ctx, mx, my, 0, 0, bw, bd, siH - depH + 3, depH - 12, '−', (1 - follow) > 0.4 ? C.err : C.c5, 5, 3);
+          swarm(st3, 'ho', 18, t, 0.22).forEach(q => p3(ctx, mx, my, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * Math.max(6, siH - depH - 8), 4.2, C.c4, '+'));
+          swarm(st3, 'el', 14, t, 0.4).slice(0, nEl).forEach(q => p3(ctx, mx, my, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), siH - 3 - q.w * 3, 4.4, C.c2, '−'));
+          gateQ3(ctx, mx, my, bw * 0.14, bd * 0.14, bw * 0.72, bd * 0.72, siH + 22, gateSig >= 0 ? '+' : '−', gateSig >= 0 ? C.c4 : C.c2, 4, 3);
+        }
+        const gp = isoP(mx, my, bw * 0.5, bd * 0.5, siH + 21 + 16);
+        ctx.save(); ctx.globalAlpha = 0.35 + 0.65 * Math.abs(gateSig);
+        txt(ctx, gateSig >= 0 ? '+' : '−', gp[0], gp[1], C.main, 22, 'center', 800); ctx.restore();
+
+        const gx = W - 62;
+        drawMiniGauge(ctx, gx, H * 0.19, 19, 'Máy phát AC', fmtFreq(freq), clamp((S.logF - 0.7) / 5.6, 0, 1), C.c1);
+        drawMiniGauge(ctx, gx, H * 0.50, 19, 'Lớp đảo bám kịp', Math.round(follow * 100) + '%', follow, follow < 0.2 ? C.err : C.c2);
+        drawMiniGauge(ctx, gx, H * 0.81, 19, 'Máy LCR · C\'', (Cmeas * 1e9).toFixed(1) + ' nF/cm²', (Cmeas - m.Cmin) / (m.Cox - m.Cmin), follow < 0.2 ? C.err : C.c2);
+
+
+        chip(ctx, 'Tần số cao (1 MHz) → lớp đảo không theo kịp AC, C\' giữ ở C\'_min', W / 2, 14, follow < 0.2 ? C.err : C.main, 'center');
+      }
+    },
+    {
+      title: 'Bên trong (chiều dọc trên → dưới đồng bộ tụ 3D): xem lớp đảo e⁻ theo kịp hay đóng băng nhường mép x_dT rung',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t) {
+        const S = p.S, freq = Math.pow(10, S.logF);
+        const follow = 1 / (1 + Math.pow(freq / 1200, 1.35));
+        const gateSig = Math.sin(t * (2.2 + (S.logF - 0.7) * 2.5));
+
+        const padX = 16, rightLbl = 148, topY = 10, botY = H - 10;
+        const bw = W - padX - rightLbl, bh = botY - topY;
+        const gH = bh * 0.16, oxH = bh * 0.14, yOx = topY + gH, ySi = yOx + oxH, siH = botY - ySi;
+        const invThick = 12 + gateSig * 6 * follow;
+        const depPx = siH * 0.62 + gateSig * 12 * (1 - follow);
+
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.save(); rr(ctx, padX, topY, bw, bh, 8); ctx.clip();
+        ctx.globalAlpha = 0.22; ctx.fillStyle = C.c1; ctx.fillRect(padX, topY, bw, gH);
+        ctx.globalAlpha = 0.24; ctx.fillStyle = C.g; ctx.fillRect(padX, yOx, bw, oxH);
+        ctx.globalAlpha = 0.18; ctx.fillStyle = C.c5; ctx.fillRect(padX, ySi, bw, depPx);
+        ctx.globalAlpha = 0.48; ctx.fillStyle = C.c2; ctx.fillRect(padX, ySi, bw, Math.max(7, invThick));
+        ctx.restore();
+
+        ln(ctx, padX, yOx, padX + bw, yOx, C.ink, 1.5);
+        ln(ctx, padX, ySi, padX + bw, ySi, C.ink, 1.5);
+        ln(ctx, padX, ySi + depPx, padX + bw, ySi + depPx, (1 - follow) > 0.4 ? C.err : C.c5, (1 - follow) > 0.4 ? 2.8 : 1.5, [4, 3]);
+
+        const nG = Math.round(7 + gateSig * 3);
+        for (let i = 0; i < nG; i++) txt(ctx, '+', padX + (i + 0.5) * (bw / nG), yOx - 7, C.c4, 12.5, 'center', 800);
+        const nInv = Math.round(8 + gateSig * 4 * follow);
+        for (let i = 0; i < nInv; i++) {
+          const x = padX + (i + 0.5) * (bw / nInv);
+          dot(ctx, x, ySi + 7, 4.3, C.c2); txt(ctx, '−', x, ySi + 7.5, C.bg, 8, 'center', 800);
+        }
+
+        const midX = padX + bw * 0.5;
+        if (follow > 0.25) {
+          if (gateSig > 0) arr(ctx, midX, ySi + depPx - 6, midX, ySi + 18, C.c2, 2.6);
+          else arr(ctx, midX, ySi + 18, midX, ySi + depPx - 6, C.c2, 2.6);
+        } else {
+          arr(ctx, midX, ySi + depPx - 12, midX, ySi + depPx + 14, C.err, 2.6);
+          arr(ctx, midX, ySi + depPx + 14, midX, ySi + depPx - 12, C.err, 2.6);
+        }
+
+        const lx = padX + bw + 8;
+        txt(ctx, 'Cổng AC (' + fmtFreq(freq) + ')', lx, topY + gH / 2, C.c1, 10, 'left', 700);
+        txt(ctx, follow > 0.25 ? 'Lớp e⁻ theo kịp!' : 'Lớp e⁻ ĐÓNG BĂNG', lx, ySi + 10, follow > 0.25 ? C.c2 : C.mut, 10, 'left', 700);
+        txt(ctx, follow > 0.25 ? 'Mép x_dT đứng yên' : 'Chỉ mép x_dT RUNG!', lx, ySi + depPx, follow > 0.25 ? C.mut : C.err, 10, 'left', 700);
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   6. MỤC 4.2 — KÊNH THẮT MOSFET: VỎ TO-220 + CHIP 3D (TRÊN) & MẶT CẮT KÊNH (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'pinch', tag: '4.2', name: 'Kênh thắt', sec: 4,
+  S: { VGS: 2.0, VDS: 0.6, VT: 0.80 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế 3D: Linh kiện vỏ TO-220 & Khối n-MOSFET phẳng trên chip phóng lớn',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'VGS', l: 'V_GS', min: 0.4, max: 3.0, step: 0.05, f: v => v.toFixed(2) + ' V' },
+        { k: 'VDS', l: 'V_DS', min: 0, max: 3.0, step: 0.05, f: v => v.toFixed(2) + ' V' },
+        { btn: 'Cắt', fn: p => { p.S.VGS = 0.5; p.S.VDS = 1.0; p.syncCtrls(); p.dirty = true; } },
+        { btn: 'Tuyến tính', fn: p => { p.S.VGS = 2.0; p.S.VDS = 0.3; p.syncCtrls(); p.dirty = true; } },
+        { btn: 'Điểm thắt', fn: p => { p.S.VGS = 2.0; p.S.VDS = 1.2; p.syncCtrls(); p.dirty = true; } },
+        { btn: 'Bão hòa', fn: p => { p.S.VGS = 2.0; p.S.VDS = 2.5; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S;
+        const Vov = S.VGS - S.VT, isCut = Vov <= 0.01, Vdsat = Math.max(0, Vov), isSat = !isCut && S.VDS >= Vdsat;
+        const Kn = 5.75e-4;
+        const ID = isCut ? 0 : isSat ? Kn * Vov * Vov : Kn * (2 * Vov * S.VDS - S.VDS * S.VDS);
+        const gd = isCut || isSat ? 0 : 2 * Kn * (Vov - S.VDS);
+
+        // Vỏ TO-220 thực tế ở góc trái
+        const pkgX = Math.min(58, W * 0.10), pkgY = H * 0.50;
+        drawTO220(ctx, pkgX, pkgY, 0.95, isCut ? C.mut : isSat ? C.err : C.c2, true);
+        txt(ctx, 'TO-220', pkgX, pkgY - 48, C.mut, 9.5, 'center', 700);
+
+        // Khối n-MOSFET 3D phóng to tối đa ở giữa!
+        const bw = Math.min(340, W * 0.52), bd = Math.min(150, H * 0.40), subH = Math.min(106, H * 0.36);
+        const ox = W * 0.30, oy = H * 0.78;
+        const sdW = bw * 0.22, chW = bw - sdW * 2, sdH = subH * 0.44;
+
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.38, C.c2);
+        isoBox(ctx, ox, oy, bw - sdW, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.38, C.c2);
+
+        if (!isCut) {
+          const hL = clamp((Vov / 2.2) * 32 + 6, 6, 34);
+          const hR = isSat ? 2.5 : hL * clamp(1 - S.VDS / Vdsat, 0.06, 1);
+          const xEnd = isSat ? bw - sdW - clamp((S.VDS - Vdsat) * 12, 0, chW * 0.18) : bw - sdW;
+          const cFront = [
+            isoP(ox, oy, sdW, bd, subH), isoP(ox, oy, xEnd, bd, subH),
+            isoP(ox, oy, xEnd, bd, subH - hR), isoP(ox, oy, sdW, bd, subH - hL)
+          ];
+          polyFill(ctx, cFront, C.c2, 0.78, C.c2, 1.5);
+          const sp = clamp(ID / 1.2e-3, 0.08, 1.8) * 1.1;
+          for (let k = 0; k < 10; k++) {
+            const u = ((t * sp + k * 0.1) % 1);
+            const pt = isoP(ox, oy, sdW + u * chW, bd * (0.18 + (k % 4) * 0.22), subH - 2);
+            dot(ctx, pt[0], pt[1], 4, C.main);
+          }
+          if (isSat) p3(ctx, ox, oy, xEnd, bd * 0.5, subH - 2, 5.5, C.err);
+        }
+        {
+          const st3 = p.st;
+          swarm(st3, 'sdL', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, 6 + q.u * (sdW - 12), 6 + q.v * (bd - 12), subH - sdH + 4 + q.w * (sdH - 8), 4, C.main, '−'));
+          swarm(st3, 'sdR', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, bw - sdW + 6 + q.u * (sdW - 12), 6 + q.v * (bd - 12), subH - sdH + 4 + q.w * (sdH - 8), 4, C.main, '−'));
+          swarm(st3, 'ho', 14, t, 0.22).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * Math.max(6, subH - sdH - 12), 4.2, C.c4, '+'));
+        }
+
+        isoBox(ctx, ox, oy, sdW - 4, 0, subH, chW + 8, bd, 10, C.c1, 0.25, C.g);
+        isoBox(ctx, ox, oy, sdW - 4, -4, subH + 10, chW + 8, bd + 8, 16, C.main, 0.92, C.ink);
+        isoBox(ctx, ox, oy, 6, 8, subH, sdW - 14, bd - 16, 11, C.c1, 0.85, C.ink);
+        isoBox(ctx, ox, oy, bw - sdW + 8, 8, subH, sdW - 14, bd - 16, 11, C.c1, 0.85, C.ink);
+
+        const pS = isoP(ox, oy, sdW * 0.5, bd * 0.5, subH + 24);
+        const pG = isoP(ox, oy, bw * 0.5, bd * 0.3, subH + 38);
+        const pD = isoP(ox, oy, bw - sdW * 0.5, bd * 0.5, subH + 24);
+        txt(ctx, 'Source (S)', pS[0], pS[1], C.c2, 10.5, 'center', 800);
+        txt(ctx, 'Gate (' + S.VGS.toFixed(1) + 'V)', pG[0], pG[1], C.main, 11, 'center', 800);
+        txt(ctx, 'Drain (+' + S.VDS.toFixed(1) + 'V)', pD[0], pD[1], C.c1, 10.5, 'center', 800);
+        ln(ctx, pkgX + 24, pkgY - 10, ox - bd * 0.45, oy - subH * 0.5, C.g, 1.1, [4, 3]);
+
+        // 2 đồng hồ mini không khung ở khoảng trống bên phải khối 3D
+        const gx = W - 62;
+        drawMiniGauge(ctx, gx, H * 0.30, 22, 'Dòng máng I_D', fmtCur(ID), clamp(ID / 2.6e-3, 0, 1), isSat ? C.err : C.main);
+        drawMiniGauge(ctx, gx, H * 0.72, 22, 'Độ dẫn g_d', isSat ? '0 (bão hòa)' : (gd * 1e3).toFixed(2) + ' mS', clamp(gd / 2.5e-3, 0, 1), C.c2);
+
+        chip(ctx, isCut ? 'TẮT: chưa có kênh dẫn' : isSat ? 'BÃO HÒA (V_DS ≥ V_GS − V_T): ĐÃ THẮT KÊNH!' : 'KHÔNG BÃO HÒA: kênh như điện trở',
+          W * 0.46, 15, isCut ? C.mut : isSat ? C.err : C.c2, 'center');
+      }
+    },
+    {
+      title: 'Bên trong (mặt cắt ngang đồng bộ trái → phải): Source n⁺ → Kênh hình nêm dưới Gate → Drain n⁺',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t, dt) {
+        const S = p.S, st = p.st;
+        const Vov = S.VGS - S.VT, isCut = Vov <= 0.01, Vdsat = Math.max(0, Vov), isSat = !isCut && S.VDS >= Vdsat;
+        const Kn = 5.75e-4;
+        const ID = isCut ? 0 : isSat ? Kn * Vov * Vov : Kn * (2 * Vov * S.VDS - S.VDS * S.VDS);
+
+        const padX = 16, topY = 34, botY = H - 10, bw = W - padX * 2, bh = botY - topY;
+        const sdW = bw * 0.17, xS = padX + sdW, xD = padX + bw - sdW, chW = xD - xS;
+        const oxH = 10, gateH = 14, sdH = bh * 0.46;
+
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.save(); rr(ctx, padX, topY, bw, bh, 8); ctx.clip();
+        ctx.globalAlpha = 0.08; ctx.fillStyle = C.c4; ctx.fillRect(padX, topY, bw, bh);
+        ctx.globalAlpha = 0.30; ctx.fillStyle = C.c2; ctx.fillRect(padX, topY, sdW, sdH); ctx.fillRect(xD, topY, sdW, sdH);
+
+        const dDep = 12 + S.VDS * 12;
+        ctx.globalAlpha = 0.14; ctx.fillStyle = C.c5;
+        ctx.beginPath();
+        ctx.moveTo(xS - 5, topY + sdH);
+        ctx.quadraticCurveTo(xS + chW * 0.5, topY + sdH + 10 + S.VDS * 10, xD + 5, topY + sdH + dDep);
+        ctx.lineTo(xD + sdW, topY + sdH + dDep); ctx.lineTo(xD + sdW, topY); ctx.lineTo(padX, topY);
+        ctx.closePath(); ctx.fill();
+
+        if (!isCut) {
+          const hLeft = clamp((Vov / 2.2) * 28 + 5, 5, 32);
+          const pinchX = isSat ? xD - clamp((S.VDS - Vdsat) * 14, 0, chW * 0.18) : xD;
+          const hRight = isSat ? 1.5 : hLeft * clamp(1 - S.VDS / Vdsat, 0.04, 1);
+          ctx.globalAlpha = 0.62; ctx.fillStyle = C.c2;
+          ctx.beginPath();
+          ctx.moveTo(xS, topY); ctx.lineTo(pinchX, topY); ctx.lineTo(pinchX, topY + hRight);
+          ctx.quadraticCurveTo((xS + pinchX) / 2, topY + (hLeft + hRight) * 0.56, xS, topY + hLeft);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+
+        ln(ctx, xS, topY, xS, topY + sdH, C.c2, 1.4); ln(ctx, padX, topY + sdH, xS, topY + sdH, C.c2, 1.4);
+        ln(ctx, xD, topY, xD, topY + sdH, C.c2, 1.4); ln(ctx, xD, topY + sdH, padX + bw, topY + sdH, C.c2, 1.4);
+
+        rr(ctx, xS - 4, topY - oxH, chW + 8, oxH, 3); ctx.fillStyle = C.tint; ctx.fill(); ctx.strokeStyle = C.g; ctx.lineWidth = 1; ctx.stroke();
+        rr(ctx, xS - 4, topY - oxH - gateH, chW + 8, gateH, 4); ctx.fillStyle = C.main; ctx.fill();
+        txt(ctx, 'Gate (V_GS=' + S.VGS.toFixed(2) + 'V)', xS + chW / 2, topY - oxH - gateH / 2, C.bg, 10, 'center', 800);
+        txt(ctx, 'Source (0V)', padX + sdW / 2, topY - 10, C.c2, 10, 'center', 700);
+        txt(ctx, 'Drain (+' + S.VDS.toFixed(2) + 'V)', xD + sdW / 2, topY - 10, C.c1, 10, 'center', 700);
+
+        if (!st.es || st.W !== W) {
+          st.W = W; st.es = Array.from({ length: 24 }, () => ({ u: Math.random(), v: Math.random() }));
+        }
+        if (!isCut) {
+          const speed = clamp(ID / 1.4e-3, 0.04, 1.5) * 0.95;
+          const nFlow = Math.round(clamp(Vov / 2.2, 0.2, 1) * 24);
+          const hLeft = clamp((Vov / 2.2) * 26 + 4, 4, 28);
+          st.es.forEach((e, i) => {
+            if (i >= nFlow) return;
+            e.u += speed * dt * (S.VDS > 0.02 ? 1 : 0);
+            if (e.u > 1) e.u -= 1;
+            const ex = xS + e.u * chW;
+            const localH = isSat ? Math.max(4, hLeft * (1 - e.u * 0.92)) : Math.max(4, hLeft * (1 - e.u * (S.VDS / Math.max(0.05, Vdsat))));
+            dot(ctx, ex, topY + 3 + e.v * (localH - 2), 4, C.main);
+          });
+          if (isSat) {
+            const pinchX = xD - clamp((S.VDS - Vdsat) * 14, 0, chW * 0.18);
+            dot(ctx, pinchX, topY + 3, 5, C.err);
+            chip(ctx, 'Điểm thắt kênh (Pinch-off!)', pinchX - 8, topY + 42, C.err, 'right');
+          }
+        }
+        txt(ctx, 'n⁺', padX + sdW / 2, topY + sdH / 2, C.c2, 12.5, 'center', 800);
+        txt(ctx, 'n⁺', xD + sdW / 2, topY + sdH / 2, C.c2, 12.5, 'center', 800);
+        txt(ctx, 'Đế loại p (V_T=' + S.VT.toFixed(2) + 'V)', W / 2, botY - 10, C.mut, 10.5, 'center', 600);
+        void t;
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   7. MỤC 4.5 — VAN DÒNG MOSFET: MẠCH TẢI ĐÈN + QUẠT (TRÊN) & 3 ỐNG BÌNH PHƯƠNG (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'ivlaw', tag: '4.5', name: 'Van dòng I_D', sec: 4,
+  S: { Vov: 1.2, WL: 10, mu: 400, tox: 12 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế: Mạch MOSFET TO-220 lái Bóng đèn & Quạt động cơ quay theo luật bình phương (V_GS − V_T)²',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'Vov', l: 'V_GS−V_T', min: 0.4, max: 2.0, step: 0.1, f: v => v.toFixed(1) + ' V' },
+        { k: 'WL', l: 'W/L', min: 2, max: 30, step: 1, f: v => v + '×' },
+        { k: 'mu', l: 'μₙ', min: 200, max: 800, step: 50, f: v => v + '' },
+        { k: 'tox', l: 't_ox', min: 6, max: 30, step: 2, f: v => v + ' nm' },
+        { btn: 'Ví dụ 4.1', fn: p => { p.S.Vov = 1.2; p.S.WL = 10; p.S.mu = 400; p.S.tox = 12; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t, dt) {
+        const S = p.S, st = p.st;
+        const Cox = EPS_OX / (S.tox * 1e-7), knP = S.mu * Cox, Kn = 0.5 * knP * S.WL;
+        const ID = Kn * S.Vov * S.Vov, gms = knP * S.WL * S.Vov;
+        const normI = clamp(ID / 3.2e-3, 0.04, 1);
+        if (st.ang == null) st.ang = 0;
+        st.ang += dt * (1.2 + normI * 19);
+
+        const padX = 24, topY = 34, botY = H - 20;
+        const mX = W * 0.28, mY = H * 0.60;
+        const lampX = W * 0.56, lampY = H * 0.42;
+        const fanX = W * 0.80, fanY = H * 0.44;
+
+        ln(ctx, lampX, topY + 12, fanX, topY + 12, C.c4, 2.8);
+        ln(ctx, lampX, topY + 12, lampX, lampY - 28, C.c4, 2.5);
+        ln(ctx, fanX, topY + 12, fanX, fanY - 36, C.c4, 2.5);
+        ln(ctx, lampX, lampY + 28, lampX, mY + 34, C.c1, 2.5);
+        ln(ctx, fanX, fanY + 36, fanX, mY + 34, C.c1, 2.5);
+        ln(ctx, mX, mY + 34, fanX, mY + 34, C.c1, 2.5);
+        ln(ctx, mX + 18, mY + 56, mX + 18, botY, C.c2, 2.5);
+        ln(ctx, mX + 6, botY, mX + 30, botY, C.c2, 2.5);
+        ln(ctx, mX + 11, botY + 5, mX + 25, botY + 5, C.c2, 2);
+
+        ln(ctx, padX + 68, mY + 50, mX - 18, mY + 50, C.main, 2.5);
+        rr(ctx, padX, mY + 32, 68, 36, 6); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.main; ctx.lineWidth = 1.4; ctx.stroke();
+        txt(ctx, 'V_GS−V_T', padX + 34, mY + 44, C.mut, 9, 'center', 700);
+        txt(ctx, S.Vov.toFixed(1) + ' V', padX + 34, mY + 58, C.main, 12, 'center', 800);
+
+        for (let k = 0; k < 6; k++) {
+          const u = ((t * (0.4 + normI * 2.2) + k * (1 / 6)) % 1);
+          dot(ctx, fanX - u * (fanX - mX), mY + 34, 4, C.main);
+        }
+
+        drawTO220(ctx, mX, mY, 1.32, C.main, true);
+
+        // Bóng đèn phóng lớn tỏa sáng rực rỡ
+        ctx.save(); ctx.globalAlpha = 0.14 + normI * 0.56; dot(ctx, lampX, lampY, 28 + normI * 34, C.main); ctx.restore();
+        dot(ctx, lampX, lampY, 26, normI > 0.12 ? C.main : C.tint);
+        ctx.beginPath(); ctx.arc(lampX, lampY, 26, 0, TAU2); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.7; ctx.stroke();
+        txt(ctx, 'Tải đèn', lampX, lampY + 40, C.ink, 11, 'center', 700);
+
+        // Quạt động cơ phóng lớn quay tít
+        ctx.beginPath(); ctx.arc(fanX, fanY, 36, 0, TAU2); ctx.fillStyle = C.card; ctx.fill();
+        ctx.strokeStyle = C.c2; ctx.lineWidth = 2.2; ctx.stroke();
+        for (let b = 0; b < 4; b++) {
+          const a = st.ang + b * (Math.PI / 2);
+          ctx.beginPath(); ctx.moveTo(fanX, fanY);
+          ctx.lineTo(fanX + Math.cos(a) * 30, fanY + Math.sin(a) * 30);
+          ctx.lineTo(fanX + Math.cos(a + 0.35) * 24, fanY + Math.sin(a + 0.35) * 24);
+          ctx.closePath(); ctx.fillStyle = C.c2; ctx.fill();
+        }
+        dot(ctx, fanX, fanY, 6, C.ink);
+        txt(ctx, 'Động cơ quạt', fanX, fanY + 50, C.c2, 11, 'center', 700);
+
+        // Đồng hồ mini không khung ở khoảng trống góc trên-trái (trên TO-220)
+        drawMiniGauge(ctx, padX + 58, 56, 22, 'I_D(sat)', fmtCur(ID), normI, C.main);
+        txt(ctx, 'g_ms = ' + (gms * 1e3).toFixed(2) + ' mS', padX + 58, 92, C.c2, 10.5, 'center', 700);
+
+        txt(ctx, '+V_DD (Nguồn tải)', (lampX + fanX) / 2, topY + 1, C.c4, 10.5, 'center', 700);
+        chip(ctx, 'Tăng 2× (V_GS−V_T) ⇒ Đèn & Quạt nhận dòng tăng GẤP 4×!', W * 0.56, 14, C.main, 'center');
+      }
+    },
+    {
+      title: 'Bên trong: So sánh trực quan 3 ống dòng đặt 0.5× · 1× · 2× (V_GS − V_T) → Tỉ lệ dòng 0.25× : 1× : 4×!',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t) {
+        const S = p.S, Cox = EPS_OX / (S.tox * 1e-7), knP = S.mu * Cox, Kn = 0.5 * knP * S.WL;
+        const cases = [
+          { lbl: '0.5×', v: S.Vov * 0.5, mul: '0.25×', col: C.c1 },
+          { lbl: '1.0×', v: S.Vov * 1.0, mul: '1.00×', col: C.main },
+          { lbl: '2.0×', v: S.Vov * 2.0, mul: '4.00×!', col: C.c2 }
+        ];
+        const padX = 14, topY = 18, gapY = 6, rowH = (H - topY - gapY * 2 - 8) / 3, bw = W - padX * 2;
+        const maxI = Math.max(1e-5, Kn * Math.pow(S.Vov * 2, 2));
+
+        txt(ctx, 'k\'ₙ = ' + sci(knP, 2) + ' A/V²   ·   Kₙ = ' + sci(Kn, 2) + ' A/V²   ·   Biên V_DS(sat) = ' + S.Vov.toFixed(1) + ' V', W / 2, 9, C.mut, 10.2, 'center', 700);
+        cases.forEach((cs, idx) => {
+          const y = topY + idx * (rowH + gapY);
+          const ID = Kn * cs.v * cs.v, frac = clamp(ID / maxI, 0.05, 1);
+          const pipeX = padX + 86, pipeW = bw - 224, pipeH = Math.max(7, (rowH - 6) * frac);
+          const py = y + rowH / 2 - pipeH / 2;
+
+          txt(ctx, cs.lbl + ' (' + cs.v.toFixed(1) + 'V)', padX, y + rowH / 2, cs.col, 11, 'left', 700);
+          rr(ctx, pipeX, y + 3, pipeW, rowH - 6, 4); ctx.fillStyle = C.tint; ctx.fill();
+          ctx.save(); rr(ctx, pipeX, py, pipeW, pipeH, 4); ctx.fillStyle = cs.col; ctx.globalAlpha = 0.28; ctx.fill(); ctx.restore();
+          rr(ctx, pipeX, py, pipeW, pipeH, 4); ctx.strokeStyle = cs.col; ctx.lineWidth = 1.5; ctx.stroke();
+
+          const nDots = Math.max(3, Math.round(3 + frac * 9)), sp = 45 + frac * 140;
+          for (let k = 0; k < nDots; k++) {
+            const dx = pipeX + 5 + ((t * sp + k * ((pipeW - 10) / nDots)) % (pipeW - 10));
+            const dy = py + ((k % 3 + 0.5) / 3) * pipeH;
+            dot(ctx, dx, dy, Math.min(3.8, pipeH * 0.35 + 1.2), cs.col);
+          }
+          txt(ctx, fmtCur(ID) + ' (' + cs.mul + ')', pipeX + pipeW + 10, y + rowH / 2, idx === 1 ? C.main : C.ink, 11, 'left', 700);
+        });
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   8. MỤC 5.5 — MILLER & f_T: CHỒNG LẤN 3D + SCOPE (TRÊN) & BÌNH TỤ MILLER (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'miller', tag: '5.5', name: 'Miller & f_T', sec: 5,
+  S: { L: 1.0, Vov: 1.2, RL: 2000, Cgdp: 4 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế 3D: Cận cảnh mép cổng chồng lấn đỏ C_gdp + Dao động ký RF thử nghiệm tại 2 GHz',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'L', l: 'L', min: 0.25, max: 3.0, step: 0.05, f: v => v.toFixed(2) + ' µm' },
+        { k: 'Vov', l: 'V_GS−V_T', min: 0.4, max: 2.0, step: 0.1, f: v => v.toFixed(1) + ' V' },
+        { k: 'RL', l: 'R_L', min: 0, max: 5000, step: 250, f: v => v >= 1000 ? (v / 1000).toFixed(2) + ' kΩ' : v + ' Ω' },
+        { k: 'Cgdp', l: 'C_gdp', min: 0, max: 20, step: 1, f: v => v + ' fF' },
+        { btn: 'VD 5.1', fn: p => { p.S.L = 1.0; p.S.Vov = 1.2; p.S.RL = 0; p.S.Cgdp = 0; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S;
+        const L_cm = S.L * 1e-4, W_cm = 10 * L_cm, Cox = EPS_OX / (12e-7);
+        const gms = (W_cm / L_cm) * 400 * Cox * S.Vov;
+        const Cgs = Cox * W_cm * L_cm, Cgdp = S.Cgdp * 1e-15, CM = Cgdp * (1 + gms * S.RL);
+        const CG = Cgs + CM, fT = gms / (TAU2 * CG);
+
+        // Phóng to khối MOSFET 3D bên trái
+        const bw = Math.min(320, W * 0.46), bd = Math.min(150, H * 0.40), subH = Math.min(104, H * 0.34);
+        const ox = W * 0.16, oy = H * 0.78;
+        const sdW = bw * 0.28, ovPx = clamp(S.Cgdp * 1.2, 0, 24);
+
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, subH - 28, sdW, bd, 28, C.c2, 0.36, C.c2);
+        isoBox(ctx, ox, oy, bw - sdW, 0, subH - 28, sdW, bd, 28, C.c2, 0.36, C.c2);
+        isoBox(ctx, ox, oy, sdW - ovPx, 0, subH, bw - sdW * 2 + ovPx * 2, bd, 10, C.c1, 0.28, C.g);
+        isoBox(ctx, ox, oy, sdW - ovPx, -3, subH + 10, bw - sdW * 2 + ovPx * 2, bd + 6, 15, C.main, 0.92, C.ink);
+
+        if (ovPx > 1) {
+          isoBox(ctx, ox, oy, bw - sdW, 0, subH, ovPx, bd, 10, C.err, 0.80, C.err);
+          const pOv = isoP(ox, oy, bw - sdW + ovPx * 0.5, bd, subH + 5);
+          arr(ctx, pOv[0] + 18, pOv[1] - 28, pOv[0] + 2, pOv[1] - 2, C.err, 2);
+          chip(ctx, 'C_gdp=' + S.Cgdp + 'fF', pOv[0] + 18, pOv[1] - 36, C.err, 'center');
+        }
+        {
+          const st3 = p.st, fillLvl = 0.5 + 0.42 * Math.sin(t * clamp(Math.log10(fT) - 6.5, 1.5, 5.5) * 1.4);
+          const cx0 = sdW - ovPx, cw = bw - sdW * 2 + ovPx * 2;
+          isoBox(ctx, ox, oy, sdW, 0, subH - 5, bw - sdW * 2, bd, 5, C.c2, 0.55, C.c2);
+          swarm(st3, 'sdL', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, 6 + q.u * (sdW - 12), 6 + q.v * (bd - 12), subH - 24 + q.w * 20, 4, C.main, '−'));
+          swarm(st3, 'sdR', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, bw - sdW + 6 + q.u * (sdW - 12), 6 + q.v * (bd - 12), subH - 24 + q.w * 20, 4, C.main, '−'));
+          const spd = clamp(1.0 / S.L, 0.4, 3.8) * 0.5;
+          for (let k = 0; k < 8; k++) {
+            const u = (t * spd + k / 8) % 1, xx = sdW + u * (bw - sdW * 2), yy = bd * (0.14 + (k % 4) * 0.24);
+            const a = isoP(ox, oy, Math.max(sdW, xx - 22), yy, subH - 3), b = isoP(ox, oy, xx, yy, subH - 3);
+            ln(ctx, a[0], a[1], b[0], b[1], C.c2, 2);
+            dot(ctx, b[0], b[1], 4.2, C.c2);
+          }
+          gateQ3(ctx, ox, oy, cx0, 0, cw, bd, subH + 26, '+', C.c4, Math.max(2, Math.round(2 + 4 * fillLvl)), 3);
+          if (ovPx > 1) {
+            const nM = Math.min(6, 1 + Math.round(clamp(CM / CG, 0, 1) * 5));
+            for (let i = 0; i < nM; i++) p3(ctx, ox, oy, bw - sdW + ovPx * 0.5, (i + 0.5) / nM * bd, subH + 5, 3.8, C.err, '+');
+          }
+        }
+        const pG = isoP(ox, oy, bw * 0.5, 0, subH + 34);
+        txt(ctx, 'L = ' + S.L.toFixed(2) + ' µm', pG[0], pG[1], C.main, 11, 'center', 700);
+
+        const ampRatio = clamp(fT / 2e9, 0.08, 2.4), gx = W - 62;
+        drawMiniGauge(ctx, gx, H * 0.19, 19, 'Tần số cắt f_T', fmtFreq(fT), clamp(Math.log10(fT / 1e8) / 3.2, 0, 1), C.main);
+        drawMiniGauge(ctx, gx, H * 0.50, 19, 'Khuếch đại tại 2 GHz', '×' + ampRatio.toFixed(2), clamp(ampRatio / 2.4, 0, 1), ampRatio >= 1 ? C.c2 : C.err, 0.42);
+        drawMiniGauge(ctx, gx, H * 0.81, 19, 'Miller / C_G', Math.round((CM / CG) * 100) + '%', CM / CG, CM > Cgs ? C.err : C.c1, 0.5);
+        chip(ctx, 'Mép chồng lấn nhỏ C_gdp bị nhân (1 + g_m R_L) làm sập băng thông RF!', W * 0.56, 14, CM > Cgs ? C.err : C.main, 'center');
+      }
+    },
+    {
+      title: 'Bên trong: Thời gian bay τ_t (trái → phải) vs Bình nạp điện dung cổng C_gs + Miller C_M',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t) {
+        const S = p.S, L_cm = S.L * 1e-4, W_cm = 10 * L_cm, Cox = EPS_OX / (12e-7);
+        const gms = (W_cm / L_cm) * 400 * Cox * S.Vov;
+        const Cgs = Cox * W_cm * L_cm, gain = gms * S.RL, CM = S.Cgdp * 1e-15 * (1 + gain);
+        const fT = gms / (TAU2 * (Cgs + CM)), tauT = L_cm / VSAT_SI;
+
+        const padX = 16, bw = W - padX * 2;
+        // Dải trên: Electron bay Source → Drain (τ_t = L/v_sat)
+        const trY = 26, trL = padX + 12, trR = padX + bw - 12;
+        txt(ctx, '1) Thời gian bay qua kênh: τ_t = ' + (tauT * 1e12).toFixed(1) + ' ps (~' + fmtFreq(1 / tauT) + ', rất nhanh)', padX, 11, C.c2, 10.5, 'left', 700);
+        ln(ctx, trL, trY, trR, trY, C.g, 3.5);
+        const ex = trL + ((t * clamp(1.0 / S.L, 0.4, 3.8) * 1.4) % 1) * (trR - trL);
+        ln(ctx, Math.max(trL, ex - 22), trY, ex, trY, C.c2, 2.6);
+        dot(ctx, ex, trY, 5, C.c2);
+
+        // Dải dưới: 2 bình tụ nạp điện C_gs và C_M
+        const tTop = 52, tBot = H - 20, tH = Math.max(28, tBot - tTop);
+        const maxTank = Math.max(Cgs, CM, 30e-15);
+        const w1 = clamp((Cgs / maxTank) * (bw * 0.36), 36, bw * 0.38);
+        const w2 = CM > 0 ? clamp((CM / maxTank) * (bw * 0.36), 24, bw * 0.38) : 16;
+        const fillLvl = 0.5 + 0.42 * Math.sin(t * clamp(Math.log10(fT) - 6.5, 1.5, 5.5) * 1.4);
+
+        txt(ctx, '2) Nút cổ chai thật — Nạp 2 bình tụ cổng (g_m R_L = ' + gain.toFixed(1) + '×):', padX, 42, C.main, 10.5, 'left', 700);
+        const x1 = padX + bw * 0.25 - w1 / 2;
+        rr(ctx, x1, tTop, w1, tH, 5); ctx.fillStyle = C.tint; ctx.fill();
+        ctx.save(); rr(ctx, x1, tTop, w1, tH, 5); ctx.clip();
+        ctx.fillStyle = C.c1; ctx.globalAlpha = 0.55; ctx.fillRect(x1, tBot - tH * fillLvl, w1, tH * fillLvl); ctx.restore();
+        rr(ctx, x1, tTop, w1, tH, 5); ctx.strokeStyle = C.c1; ctx.lineWidth = 1.5; ctx.stroke();
+        txt(ctx, 'C_gs = ' + (Cgs * 1e15).toFixed(1) + ' fF', x1 + w1 / 2, tBot + 10, C.c1, 10, 'center', 700);
+
+        const x2 = padX + bw * 0.73 - w2 / 2;
+        rr(ctx, x2, tTop, w2, tH, 5); ctx.fillStyle = C.tint; ctx.fill();
+        ctx.save(); rr(ctx, x2, tTop, w2, tH, 5); ctx.clip();
+        ctx.fillStyle = C.err; ctx.globalAlpha = 0.55; ctx.fillRect(x2, tBot - tH * fillLvl, w2, tH * fillLvl); ctx.restore();
+        rr(ctx, x2, tTop, w2, tH, 5); ctx.strokeStyle = CM > 0 ? C.err : C.g; ctx.lineWidth = 1.5; ctx.stroke();
+        txt(ctx, CM > 0 ? ('Miller C_M = ' + (CM * 1e15).toFixed(1) + ' fF (×' + (1 + gain).toFixed(1) + ')') : 'C_M = 0 fF',
+          x2 + w2 / 2, tBot + 10, CM > 0 ? C.err : C.mut, 10, 'center', 700);
+        txt(ctx, '+', padX + bw * 0.49, (tTop + tBot) / 2, C.mut, 16, 'center', 800);
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   9. MỤC 6.2 — DÒNG DƯỚI NGƯỠNG: CHIP CPU + PIN (TRÊN) & RÀO RÒ (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'subth', tag: '6.2', name: 'Dưới ngưỡng', sec: 6,
+  S: { VGS: 0.55, VDS: 0.15, SS: 75, VT: 0.80 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế: Chip 1 tỉ MOSFET đang "NGỦ" (ảnh nhiệt hồng ngoại & Pin tụt vì dòng rò tĩnh)',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'VGS', l: 'V_GS', min: 0.0, max: 0.90, step: 0.02, f: v => v.toFixed(2) + ' V' },
+        { k: 'VDS', l: 'V_DS', min: 0.0, max: 0.50, step: 0.02, f: v => v.toFixed(2) + ' V' },
+        { k: 'SS', l: 'SS', min: 60, max: 120, step: 5, f: v => v + ' mV/dec' }
+      ],
+      draw(p, ctx, W, H, t, dt) {
+        const S = p.S, st = p.st;
+        const Isub = 1e-7 * Math.pow(10, (S.VGS - S.VT) / (S.SS * 1e-3)) * (1 - Math.exp(-S.VDS / VT_300));
+        const chipLeakW = Isub * 1e9 * Math.max(0.1, S.VDS);
+        const heat = clamp((Math.log10(Math.max(1e-5, chipLeakW)) + 4) / 6, 0, 1);
+        if (st.bat == null) st.bat = 1;
+        st.bat -= dt * (0.01 + heat * 0.24);
+        if (st.bat < 0.08) st.bat = 1;
+
+        const cx = W * 0.30, cy = H * 0.55, chipSz = Math.min(164, H * 0.56);
+        rr(ctx, cx - chipSz * 0.82, cy - chipSz * 0.72, chipSz * 1.64, chipSz * 1.44, 12);
+        ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.g; ctx.lineWidth = 1.4; ctx.stroke();
+        for (let i = -3; i <= 3; i++) {
+          const off = i * (chipSz * 0.12);
+          ln(ctx, cx - chipSz * 0.66, cy + off, cx + chipSz * 0.66, cy + off, C.sub, 2.2);
+          ln(ctx, cx + off, cy - chipSz * 0.66, cx + off, cy + chipSz * 0.66, C.sub, 2.2);
+        }
+        rr(ctx, cx - chipSz / 2, cy - chipSz / 2, chipSz, chipSz, 9);
+        ctx.fillStyle = C.bg; ctx.fill(); ctx.strokeStyle = heat > 0.55 ? C.err : C.sub; ctx.lineWidth = 2; ctx.stroke();
+
+        const grd = ctx.createRadialGradient(cx, cy, 4, cx, cy, chipSz * 0.54);
+        grd.addColorStop(0, heat > 0.55 ? C.err : heat > 0.25 ? C.main : C.c1);
+        grd.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save(); ctx.globalAlpha = 0.18 + heat * 0.68 + Math.sin(t * 5) * 0.05;
+        ctx.fillStyle = grd; ctx.fillRect(cx - chipSz / 2, cy - chipSz / 2, chipSz, chipSz); ctx.restore();
+        txt(ctx, 'CPU / SoC', cx, cy - 14, C.ink, 14, 'center', 800);
+        txt(ctx, '1 tỉ MOSFET "TẮT"', cx, cy + 6, C.mut, 10.5, 'center', 700);
+        txt(ctx, '≈ ' + (28 + heat * 62).toFixed(0) + ' °C', cx, cy + 28, heat > 0.55 ? C.err : C.c2, 13.5, 'center', 800);
+
+        // Pin điện thoại phóng lớn ở giữa-phải
+        const bx = W * 0.60, bW = 78, bH = Math.min(144, H * 0.54), by = cy - bH / 2;
+        rr(ctx, bx + bW * 0.3, by - 9, bW * 0.4, 9, 3); ctx.fillStyle = C.sub; ctx.fill();
+        rr(ctx, bx, by, bW, bH, 8); ctx.fillStyle = C.card; ctx.fill();
+        ctx.strokeStyle = st.bat < 0.25 ? C.err : C.sub; ctx.lineWidth = 2; ctx.stroke();
+        const fillH = (bH - 12) * st.bat;
+        rr(ctx, bx + 6, by + bH - 6 - fillH, bW - 12, fillH, 5);
+        ctx.fillStyle = st.bat < 0.25 ? C.err : heat > 0.55 ? C.main : C.c2; ctx.fill();
+        txt(ctx, Math.round(st.bat * 100) + '%', bx + bW / 2, cy, C.ink, 14, 'center', 800);
+        txt(ctx, 'Pin chế độ ngủ', bx + bW / 2, by + bH + 15, C.mut, 10, 'center', 700);
+
+        ln(ctx, cx + chipSz * 0.82, cy, bx, cy, heat > 0.5 ? C.err : C.main, 2.4, [4, 3]);
+        if (heat > 0.1) {
+          const u = (t * (0.4 + heat * 2.5)) % 1;
+          dot(ctx, bx - u * (bx - (cx + chipSz * 0.82)), cy, 4.4, C.err);
+        }
+
+        // 2 đồng hồ mini không khung ở khoảng trống bên phải ngoài cùng
+        const gx = W - 62;
+        const pStr = chipLeakW >= 1 ? chipLeakW.toFixed(1) + ' W' : chipLeakW >= 1e-3 ? (chipLeakW * 1e3).toFixed(1) + ' mW' : sci(chipLeakW, 1) + ' W';
+        drawMiniGauge(ctx, gx, H * 0.32, 22, 'Rò 1 MOS', fmtCur(Isub), clamp((Math.log10(Math.max(1e-16, Isub)) + 15) / 9, 0, 1), C.err, 0.65);
+        drawMiniGauge(ctx, gx, H * 0.72, 22, 'Hao 1 tỉ MOS', pStr, clamp((Math.log10(Math.max(1e-6, chipLeakW)) + 5) / 7, 0, 1), C.main, 0.72);
+
+        chip(ctx, heat > 0.55 ? 'DÒNG RÒ LỚN: Chip nóng & tụt pin dù đang "TẮT"!' : 'Chế độ ngủ: dòng rò dưới ngưỡng nhỏ, chip mát',
+          W * 0.45, 14, heat > 0.55 ? C.err : C.c2, 'center');
+      }
+    },
+    {
+      title: 'Bên trong (Source → Rào thế đảo ngược yếu → Drain): Hạt nhiệt rò hàm mũ qua hàng rào dù V_GS < V_T',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t, dt) {
+        const S = p.S, st = p.st;
+        const Isub = 1e-7 * Math.pow(10, (S.VGS - S.VT) / (S.SS * 1e-3)) * (1 - Math.exp(-S.VDS / VT_300));
+        const leakLog = clamp((Math.log10(Math.max(1e-16, Isub)) + 15) / 9, 0, 1);
+
+        const padX = 16, topY = 14, botY = H - 10, bw = W - padX * 2, bh = botY - topY;
+        const wallL = padX + bw * 0.24, wallR = padX + bw * 0.76;
+        const barH = bh * clamp(0.84 - (S.VGS / 0.95) * 0.66, 0.16, 0.84);
+        const yPeak = botY - barH, yDrainFloor = botY - 8 + Math.min(7, S.VDS * 14);
+
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill();
+        ctx.strokeStyle = leakLog > 0.55 ? C.err : C.g; ctx.lineWidth = 1.3; ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(padX + 6, botY); ctx.lineTo(wallL - 20, botY);
+        ctx.quadraticCurveTo(wallL, yPeak, wallL + 24, yPeak);
+        ctx.lineTo(wallR - 24, yPeak);
+        ctx.quadraticCurveTo(wallR, yPeak, wallR + 20, yDrainFloor);
+        ctx.lineTo(padX + bw - 6, yDrainFloor); ctx.lineTo(padX + bw - 6, botY);
+        ctx.closePath();
+        ctx.save(); ctx.globalAlpha = 0.20; ctx.fillStyle = C.c5; ctx.fill(); ctx.restore();
+        ctx.strokeStyle = C.c5; ctx.lineWidth = 2.4; ctx.stroke();
+
+        if (!st.es) st.es = Array.from({ length: 24 }, (_, i) => ({ x: rnd(padX + 12, wallL - 10), y: rnd(yPeak + 6, botY - 8), vx: rnd(45, 110), leak: i < 4 }));
+        const nLeak = S.VDS < 0.01 ? 0 : Math.round(leakLog * 20);
+        st.es.forEach((e, i) => {
+          e.leak = i < nLeak;
+          e.x += e.vx * dt;
+          if (!e.leak && e.x > wallL - 8) { e.x = wallL - 8; e.vx = -Math.abs(e.vx); }
+          if (e.x < padX + 10) { e.x = padX + 10; e.vx = rnd(55, 120); }
+          if (e.leak && e.x > padX + bw - 10) { e.x = padX + 12; e.vx = rnd(70, 145); }
+          const ey = e.leak && e.x > wallL - 12 && e.x < wallR + 12 ? yPeak - 6 : clamp(e.y, yPeak + 6, botY - 7);
+          dot(ctx, e.x, ey, e.leak ? 4.8 : 4, e.leak ? C.err : C.c2);
+          txt(ctx, '−', e.x, ey + 0.5, C.bg, 8, 'center', 800);
+        });
+
+        txt(ctx, 'Source', padX + 12, botY - 12, C.c2, 10, 'left', 700);
+        txt(ctx, 'Drain (+' + S.VDS.toFixed(2) + 'V)', padX + bw - 12, botY - 12, C.c1, 10, 'right', 700);
+        txt(ctx, S.VGS <= S.VT ? 'Lý tưởng: I_D = 0 · Thực tế: rò ' + fmtCur(Isub) : 'Đã vượt ngưỡng V_T = 0.80V',
+          W / 2, topY + 11, S.VGS <= S.VT ? C.main : C.c2, 10.5, 'center', 700);
+        void t;
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   10. MỤC 6.4 — ĐIỀU BIẾN ĐỘ DÀI KÊNH: KHỐI 3D VÒM NGHÈO (TRÊN) & MẶT CẮT ΔL (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'clm', tag: '6.4', name: 'Điều biến L', sec: 6,
+  S: { L: 0.6, VDS: 2.5, Na: 5e15, Vov: 1.0 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế 3D: Vòm vùng nghèo đỏ của Drain phình to lấn ngang dưới cực cổng khi tăng V_DS',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'VDS', l: 'V_DS', min: 1.0, max: 6.0, step: 0.1, f: v => v.toFixed(1) + ' V' },
+        { k: 'L', l: 'L gốc', min: 0.3, max: 3.0, step: 0.1, f: v => v.toFixed(1) + ' µm' },
+        { k: 'Na', l: 'Nₐ', min: 15, max: 17, step: 0.1, log: 1, f: v => pw(v) }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S;
+        const phiFp = VT_300 * Math.log(S.Na / NI_SI);
+        const xp0 = Math.sqrt((2 * EPS_SI * (phiFp + S.Vov)) / (E_CHG * S.Na)) * 1e4;
+        const xpNow = Math.sqrt((2 * EPS_SI * (phiFp + S.VDS)) / (E_CHG * S.Na)) * 1e4;
+        const dL = clamp(Math.max(0, xpNow - xp0) * 0.55, 0, S.L * 0.62);
+        const Leff = Math.max(0.08, S.L - dL), boost = S.L / Leff;
+
+        // Phóng to khối 3D lệch trái để chừa chỗ trống gọn cho 2 đồng hồ mini bên phải
+        const sdW = 62, chW = clamp(80 + (S.L / 3.0) * Math.min(220, W * 0.36), 80, 260);
+        const bw = sdW * 2 + chW, bd = Math.min(144, H * 0.38), subH = Math.min(106, H * 0.35), sdH = subH * 0.44;
+        const ox = W * 0.24, oy = H * 0.78;
+        const eatPx = chW * (dL / S.L);
+
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, subH, C.c4, 0.42, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.36, C.c2);
+        isoBox(ctx, ox, oy, bw - sdW, 0, subH - sdH, sdW, bd, sdH, C.c2, 0.36, C.c2);
+        isoBox(ctx, ox, oy, bw - sdW - eatPx, 0, subH - sdH - 14, sdW + eatPx, bd, sdH + 14, C.err, 0.30, C.err);
+        isoBox(ctx, ox, oy, sdW, 0, subH - 16, Math.max(8, chW - eatPx), bd, 16, C.c2, 0.68, C.c2);
+        isoBox(ctx, ox, oy, sdW, -3, subH + 7, chW, bd + 6, 14, C.main, 0.78, C.ink);
+
+        for (let k = 0; k < 10; k++) {
+          const u = ((t * (0.6 * boost) + k * 0.1) % 1);
+          const pt = isoP(ox, oy, sdW + u * chW, bd * (0.2 + (k % 4) * 0.2), subH - 5);
+          dot(ctx, pt[0], pt[1], 4, u * chW > (chW - eatPx) ? C.err : C.main);
+        }
+
+        {
+          const st3 = p.st;
+          ions3(ctx, ox, oy, bw - sdW - eatPx, 0, sdW + eatPx, bd, subH - sdH - 12, sdH + 12, '−', C.err, 3, 3);
+          swarm(st3, 'sdL', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, 6 + q.u * (sdW - 12), 6 + q.v * (bd - 12), subH - sdH + 4 + q.w * (sdH - 8), 4, C.main, '−'));
+          swarm(st3, 'sdR', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, bw - sdW + 6 + q.u * (sdW - 12), 6 + q.v * (bd - 12), subH - sdH + 4 + q.w * (sdH - 8), 4, C.main, '−'));
+          swarm(st3, 'ho', 14, t, 0.22).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 5 + q.w * Math.max(6, subH - sdH - 28), 4.2, C.c4, '+'));
+        }
+        const pG = isoP(ox, oy, sdW + chW / 2, 0, subH + 30);
+        txt(ctx, 'L = ' + S.L.toFixed(1) + ' µm → L\' = ' + Leff.toFixed(2) + ' µm', pG[0], pG[1], C.main, 11, 'center', 700);
+
+        // 2 đồng hồ mini không khung ở cột trống bên phải
+        const gx = W - 62;
+        drawMiniGauge(ctx, gx, H * 0.30, 22, 'Kênh bị ăn ΔL/L', Math.round((dL / S.L) * 100) + '%', dL / S.L, C.c5, 0.30);
+        drawMiniGauge(ctx, gx, H * 0.72, 22, 'Dòng thực/lý tưởng', '×' + boost.toFixed(2), clamp((boost - 1) / 1.5, 0, 1), C.err, 0.35);
+
+        chip(ctx, 'Kênh càng ngắn, vòm nghèo Drain càng "nuốt" mạnh chiều dài cổng!', W * 0.44, 14, boost > 1.25 ? C.err : C.main, 'center');
+      }
+    },
+    {
+      title: 'Bên trong (mặt cắt ngang đồng bộ trái → phải): đo trực tiếp L\' = L − ΔL và dòng vọt lên ×L/L\'',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t, dt) {
+        const S = p.S, st = p.st;
+        const phiFp = VT_300 * Math.log(S.Na / NI_SI);
+        const xp0 = Math.sqrt((2 * EPS_SI * (phiFp + S.Vov)) / (E_CHG * S.Na)) * 1e4;
+        const xpNow = Math.sqrt((2 * EPS_SI * (phiFp + S.VDS)) / (E_CHG * S.Na)) * 1e4;
+        const dL = clamp(Math.max(0, xpNow - xp0) * 0.55, 0, S.L * 0.62);
+        const Leff = Math.max(0.08, S.L - dL), boost = S.L / Leff;
+
+        const padX = 16, topY = 30, botY = H - 14, bw = W - padX * 2, bh = botY - topY;
+        const sdW = bw * 0.16, xS = padX + sdW, xD = padX + bw - sdW, chW = xD - xS;
+        const oxH = 9, gateH = 13, sdH = bh * 0.44, eatPx = chW * (dL / S.L), xPinch = xD - eatPx;
+
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.save(); rr(ctx, padX, topY, bw, bh, 8); ctx.clip();
+        ctx.globalAlpha = 0.30; ctx.fillStyle = C.c2; ctx.fillRect(padX, topY, sdW, sdH); ctx.fillRect(xD, topY, sdW, sdH);
+        ctx.globalAlpha = 0.26; ctx.fillStyle = C.err;
+        ctx.beginPath(); ctx.ellipse(xD, topY + sdH * 0.45, Math.max(12, eatPx + 12), sdH * 0.85 + eatPx * 0.35, 0, 0, TAU2); ctx.fill();
+        ctx.globalAlpha = 0.62; ctx.fillStyle = C.c2;
+        ctx.beginPath(); ctx.moveTo(xS, topY); ctx.lineTo(xPinch, topY); ctx.lineTo(xPinch, topY + 3);
+        ctx.quadraticCurveTo((xS + xPinch) / 2, topY + 16, xS, topY + 24); ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        ln(ctx, xS, topY, xS, topY + sdH, C.c2, 1.4); ln(ctx, padX, topY + sdH, xS, topY + sdH, C.c2, 1.4);
+        ln(ctx, xD, topY, xD, topY + sdH, C.c2, 1.4); ln(ctx, xD, topY + sdH, padX + bw, topY + sdH, C.c2, 1.4);
+        ln(ctx, xPinch, topY, xPinch, topY + sdH + 10, C.err, 1.8, [4, 3]);
+
+        rr(ctx, xS - 4, topY - oxH, chW + 8, oxH, 3); ctx.fillStyle = C.tint; ctx.fill(); ctx.strokeStyle = C.g; ctx.stroke();
+        rr(ctx, xS - 4, topY - oxH - gateH, chW + 8, gateH, 4); ctx.fillStyle = C.main; ctx.fill();
+        txt(ctx, 'Gate (bão hòa)', xS + chW / 2, topY - oxH - gateH / 2, C.bg, 10, 'center', 800);
+
+        const dimY = topY + sdH + 18;
+        arr(ctx, xS, dimY, xPinch - 2, dimY, C.c2, 2);
+        arr(ctx, xPinch - 2, dimY, xS, dimY, C.c2, 2);
+        txt(ctx, 'L\' = ' + Leff.toFixed(2) + ' µm', (xS + xPinch) / 2, dimY + 13, C.c2, 10.5, 'center', 700);
+        if (eatPx > 10) {
+          arr(ctx, xPinch + 2, dimY, xD, dimY, C.err, 2);
+          txt(ctx, 'ΔL=' + dL.toFixed(2) + 'µm', (xPinch + xD) / 2, dimY + 13, C.err, 10.5, 'center', 700);
+        }
+
+        if (!st.es) st.es = Array.from({ length: 18 }, () => ({ u: Math.random(), v: Math.random() }));
+        st.es.forEach(e => {
+          e.u += (0.55 * boost) * dt; if (e.u > 1) e.u -= 1;
+          const ex = xS + e.u * chW;
+          const ey = topY + 3 + e.v * (ex < xPinch ? 18 * (1 - (ex - xS) / Math.max(10, xPinch - xS) * 0.85) : 3);
+          dot(ctx, ex, ey, 4, ex >= xPinch ? C.err : C.main);
+        });
+        txt(ctx, 'Source', padX + sdW / 2, topY + sdH / 2, C.c2, 10.5, 'center', 800);
+        txt(ctx, 'Drain (+' + S.VDS.toFixed(1) + 'V)', xD + sdW / 2, topY + sdH / 2, C.err, 10, 'center', 800);
+        void t;
+      }
+    }
+  ]
+});
+
+/* ==========================================================================
+   11. MỤC 6.7 — BÃO HÒA & ĐẠN ĐẠO: KIẾN TRÚC 3D THẬT (TRÊN) & ĐƯỜNG ĐUA HẠT (DƯỚI)
+   ========================================================================== */
+LABS.push({
+  id: 'velsat', tag: '6.7', name: 'Bão hòa & Đạn đạo', sec: 6,
+  S: { mode: 'sat', L: 0.4, Vov: 1.2 },
+  cols: '2.1fr 1fr', rows: '2.6fr 1fr', areas: '"a l" "c l"',
+  panels: [
+    {
+      title: 'Thực tế 3D: Tiến hóa hình dáng transistor theo L — Planar (nhám) → FinFET (v_sat) → GAA Nanosheet (đạn đạo)',
+      area: 'a', anim: true,
+      ctrls: [
+        { k: 'mode', seg: [['sat', 'Bão hòa v_sat'], ['surf', 'Nhám bề mặt'], ['ball', 'Đạn đạo <0.1µm']], set: { sat: { L: 0.4 }, surf: { L: 1.0 }, ball: { L: 0.08 } } },
+        { k: 'L', l: 'L', min: 0.05, max: 3.0, step: 0.05, f: v => v < 0.1 ? (v * 1000).toFixed(0) + ' nm' : v.toFixed(2) + ' µm' },
+        { k: 'Vov', l: 'V_GS−V_T', min: 0.4, max: 2.2, step: 0.1, f: v => v.toFixed(1) + ' V' },
+        { btn: 'VD 6.1', fn: p => { p.S.mode = 'sat'; p.S.L = 1.0; p.S.Vov = 1.2; p.syncCtrls(); p.dirty = true; } }
+      ],
+      draw(p, ctx, W, H, t) {
+        const S = p.S, L_cm = S.L * 1e-4, W_cm = 10e-4, Cox = EPS_OX / (12e-7);
+        const st3 = p.st, dt3 = clamp(t - (st3.t3 == null ? t : st3.t3), 0, 0.05); st3.t3 = t;
+        if (!st3.ev) { st3.ev = Array.from({ length: 10 }, (_, i) => ({ u: i / 10, v: (i % 4) / 4 + 0.1, vx: 0.4 })); st3.fl = []; }
+        st3.fl = st3.fl.filter(f => (f.a -= dt3 * 2.8) > 0);
+        const muEff = 450 * Math.pow(clamp(S.Vov / 0.6, 0.6, 4), -1 / 3);
+        const Ehoriz = S.Vov / L_cm;
+        const vDrift = (muEff / Math.sqrt(1 + Math.pow((muEff * Ehoriz) / VSAT_SI, 2))) * Ehoriz;
+        const isBall = S.mode === 'ball' || S.L <= 0.10;
+        const vActual = isBall ? VSAT_SI * (1.25 + (0.12 - Math.min(0.12, S.L)) * 6) : vDrift;
+        const fTSat = VSAT_SI / (TAU2 * L_cm);
+        const Ilong = (W_cm * muEff * Cox / (2 * L_cm)) * S.Vov * S.Vov;
+        const IsatVel = W_cm * Cox * S.Vov * VSAT_SI;
+
+        const arch = isBall ? 'gaa' : (S.mode === 'surf' || S.L >= 0.8 ? 'planar' : 'finfet');
+        const bw = Math.min(316, W * 0.50), bd = Math.min(144, H * 0.38);
+        const ox = W * 0.22, oy = H * 0.78;
+
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, 38, C.card, 1, C.sub);
+        isoBox(ctx, ox, oy, 0, 0, 0, bw, bd, 38, C.c4, 0.42, C.sub);
+
+        if (arch === 'planar') {
+          isoBox(ctx, ox, oy, 0, 0, 14, 66, bd, 24, C.c2, 0.38, C.c2);
+          isoBox(ctx, ox, oy, bw - 66, 0, 14, 66, bd, 24, C.c2, 0.38, C.c2);
+          isoBox(ctx, ox, oy, 64, 0, 38, bw - 128, bd, 10, C.c1, 0.25, C.g);
+          isoBox(ctx, ox, oy, 64, -4, 48, bw - 128, bd + 8, 20, C.main, 0.92, C.ink);
+          const rate = S.mode === 'surf' ? 2.5 + S.Vov * 3.5 : 1.2 + clamp(S.Vov / L_cm / 2e4, 0.5, 6);
+          st3.ev.slice(0, 8).forEach(q => {
+            if (Math.random() < dt3 * rate) { q.vx = 0.08; st3.fl.push({ x: 64 + q.u * (bw - 128), y: bd * q.v, z: 36, a: 1 }); }
+            q.vx = Math.min(S.mode === 'surf' ? 0.34 : 0.55, q.vx + 0.5 * dt3); q.u += q.vx * dt3; if (q.u > 1) q.u -= 1;
+            p3(ctx, ox, oy, 64 + q.u * (bw - 128), bd * q.v, 36, 4.2, C.c2, '−');
+          });
+          swarm(st3, 'sdL', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, 6 + q.u * 54, 6 + q.v * (bd - 12), 16 + q.w * 20, 4, C.c2, '−'));
+          swarm(st3, 'sdR', 8, t, 0.3).forEach(q => p3(ctx, ox, oy, bw - 60 + q.u * 54, 6 + q.v * (bd - 12), 16 + q.w * 20, 4, C.c2, '−'));
+          swarm(st3, 'ho', 12, t, 0.22).forEach(q => p3(ctx, ox, oy, 6 + q.u * (bw - 12), 6 + q.v * (bd - 12), 4 + q.w * 8, 4.2, C.c4, '+'));
+          if (S.mode === 'surf') for (let k = 1; k <= 5; k++) {
+            const a = isoP(ox, oy, 64 + (bw - 128) * k / 6, bd * 0.5, 16), b = isoP(ox, oy, 64 + (bw - 128) * k / 6, bd * 0.5, 33);
+            arr(ctx, a[0], a[1], b[0], b[1], C.c5, 1.6);
+          }
+          chip(ctx, 'Kiến trúc PLANAR (phẳng · L ≥ 0.8 µm): cổng phủ 1 mặt trên', W * 0.44, 14, C.c5, 'center');
+        } else if (arch === 'finfet') {
+          const finY = bd * 0.35, finD = bd * 0.30, finH = 66;
+          isoBox(ctx, ox, oy, 18, finY, 38, bw - 36, finD, finH, C.c2, 0.55, C.c2);
+          const gX = bw * 0.34, gW = bw * 0.32;
+          isoBox(ctx, ox, oy, gX, 6, 38, gW, finY - 6, finH + 16, C.main, 0.86, C.ink);
+          isoBox(ctx, ox, oy, gX, finY + finD, 38, gW, bd - (finY + finD) - 6, finH + 16, C.main, 0.86, C.ink);
+          isoBox(ctx, ox, oy, gX, 6, 38 + finH, gW, bd - 12, 16, C.main, 0.94, C.ink);
+          const vN = clamp(vActual / (VSAT_SI * 1.6), 0.12, 1.35), rateF = 1.2 + clamp(Ehoriz / 2e4, 0.5, 6);
+          st3.ev.forEach((q, k) => {
+            if (Math.random() < dt3 * rateF) { q.vx = 0.1; if (Ehoriz > 2e4) st3.fl.push({ x: 20 + q.u * (bw - 40), y: finY + finD * 0.5, z: 48 + (k % 3) * 18, a: 1 }); }
+            q.vx = Math.min(1.1 * vN, q.vx + 0.9 * dt3); q.u += q.vx * dt3; if (q.u > 1) q.u -= 1;
+            p3(ctx, ox, oy, 20 + q.u * (bw - 40), finY + finD * 0.5, 48 + (k % 3) * 18, 4.2, C.main, '−');
+          });
+          chip(ctx, 'Kiến trúc FinFET 3D (kênh ngắn · v_sat): cổng bọc ôm 3 mặt vây Si!', W * 0.44, 14, C.main, 'center');
+        } else {
+          const sY = bd * 0.27, sD = bd * 0.46;
+          isoBox(ctx, ox, oy, 8, sY - 4, 38, 48, sD + 8, 78, C.c1, 0.72, C.ink);
+          isoBox(ctx, ox, oy, bw - 56, sY - 4, 38, 48, sD + 8, 78, C.c1, 0.72, C.ink);
+          [46, 70, 94].forEach(z => isoBox(ctx, ox, oy, 54, sY, z, bw - 108, sD, 11, C.c2, 0.88, C.c2));
+          isoBox(ctx, ox, oy, bw * 0.34, sY - 12, 38, bw * 0.32, sD + 24, 78, C.main, 0.38, C.main);
+          for (let k = 0; k < 12; k++) {
+            const u = (t * 2.4 + k * 0.083) % 1;
+            const z = [51, 75, 99][k % 3];
+            const pt = isoP(ox, oy, 52 + u * (bw - 104), sY + sD * 0.5, z);
+            const ptPrev = isoP(ox, oy, Math.max(52, 52 + u * (bw - 104) - 26), sY + sD * 0.5, z);
+            ln(ctx, ptPrev[0], ptPrev[1], pt[0], pt[1], C.main, 2.4);
+            dot(ctx, pt[0], pt[1], 4, C.main);
+          }
+          chip(ctx, 'Kiến trúc GAA Nanosheet (<0.1 µm · ĐẠN ĐẠO): cổng bọc kín 4 mặt!', W * 0.44, 14, C.c2, 'center');
+        }
+
+        st3.fl.forEach(f => {
+          const q = isoP(ox, oy, f.x, f.y, f.z);
+          ctx.beginPath(); ctx.arc(q[0], q[1], 4 + (1 - f.a) * 12, 0, TAU2);
+          ctx.strokeStyle = C.err; ctx.globalAlpha = f.a; ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
+        });
+        // Đồng hồ mini f_T & 2 dòng so sánh I_long vs I_sat KHÔNG khung ở vùng trống bên phải!
+        const gx = W - 74;
+        drawMiniGauge(ctx, gx, H * 0.28, 22, 'f_T = v_sat/(2πL)', fmtFreq(fTSat), clamp(Math.log10(fTSat / 1e9) / 2.6, 0, 1), C.main);
+        txt(ctx, 'Kênh dài (∝V²):', gx, H * 0.58, C.mut, 9.5, 'center', 700);
+        txt(ctx, fmtCur(Ilong), gx, H * 0.67, C.c2, 11.5, 'center', 800);
+        txt(ctx, 'Bão hòa (∝V):', gx, H * 0.79, C.mut, 9.5, 'center', 700);
+        txt(ctx, fmtCur(IsatVel), gx, H * 0.88, C.c5, 11.5, 'center', 800);
+
+        txt(ctx, 'Source (trái)  →  L = ' + (S.L < 0.1 ? (S.L * 1000).toFixed(0) + ' nm' : S.L.toFixed(2) + ' µm') + '  ·  v = ' + sci(vActual, 2) + ' cm/s  →  Drain (phải)',
+          W * 0.42, H - 10, C.ink, 10.5, 'center', 700);
+      }
+    },
+    {
+      title: 'Bên trong (Source trái → Drain phải, trần SiO₂ ở trên đồng bộ 3D): Nhám bề mặt · Bão hòa v_sat · Đạn đạo',
+      area: 'c', anim: true,
+      draw(p, ctx, W, H, t, dt) {
+        const S = p.S, st = p.st;
+        const L_cm = S.L * 1e-4;
+        const muEff = 450 * Math.pow(clamp(S.Vov / 0.6, 0.6, 4), -1 / 3);
+        const Ehoriz = S.Vov / L_cm;
+        const vDrift = (muEff / Math.sqrt(1 + Math.pow((muEff * Ehoriz) / VSAT_SI, 2))) * Ehoriz;
+        const isBall = S.mode === 'ball' || S.L <= 0.10;
+        const vActual = isBall ? VSAT_SI * (1.25 + (0.12 - Math.min(0.12, S.L)) * 6) : vDrift;
+
+        const padX = 16, topY = 12, botY = H - 18, bw = W - padX * 2, bh = botY - topY;
+        rr(ctx, padX, topY, bw, bh, 8); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.sub; ctx.lineWidth = 1.3; ctx.stroke();
+
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const rx = padX + (bw * i) / 48;
+          const rough = (S.mode === 'surf' ? 6 : 2.5) * (i % 2 ? 1 : 0);
+          i ? ctx.lineTo(rx, topY + 12 + rough) : ctx.moveTo(rx, topY + 12 + rough);
+        }
+        ctx.strokeStyle = S.mode === 'surf' ? C.err : C.g; ctx.lineWidth = 2; ctx.stroke();
+        txt(ctx, 'Trần Si/SiO₂ nhám (E_eff ép hạt lên trần)', W / 2, topY + 8, S.mode === 'surf' ? C.err : C.mut, 9.5, 'center', 700);
+
+        if (S.mode === 'surf') {
+          for (let k = 1; k <= 5; k++) arr(ctx, padX + (bw * k) / 6, botY - 12, padX + (bw * k) / 6, topY + 24, C.c5, 1.6);
+        }
+
+        if (!st.ps || st.W !== W) {
+          st.W = W; st.fl = [];
+          st.ps = Array.from({ length: 16 }, (_, i) => ({ x: rnd(padX + 12, padX + bw - 12), y: topY + 24 + (i % 4) * ((bh - 34) / 4), vx: 120 }));
+        }
+        const vNorm = clamp(vActual / (VSAT_SI * 1.6), 0.12, 1.35);
+        st.ps.forEach((q, i) => {
+          if (isBall) {
+            q.vx = 290; q.x += q.vx * dt; q.y = topY + 24 + (i % 4) * ((bh - 34) / 4);
+          } else if (S.mode === 'surf') {
+            const targetY = topY + 20 + (i % 3) * 12 * clamp(1.4 - S.Vov * 0.4, 0.35, 1.2);
+            q.y += (targetY - q.y) * Math.min(1, dt * 4);
+            if (Math.random() < dt * (2.5 + S.Vov * 3.5)) { q.vx = 30; st.fl.push({ x: q.x, y: q.y, a: 1 }); }
+            q.vx = Math.min(155, q.vx + 110 * dt); q.x += q.vx * dt;
+          } else {
+            const scatRate = 1.2 + clamp(Ehoriz / 2e4, 0.5, 6);
+            if (Math.random() < dt * scatRate) { q.vx = 45; if (Ehoriz > 2e4) st.fl.push({ x: q.x, y: q.y, a: 1 }); }
+            q.vx = Math.min(210 * vNorm, q.vx + (120 + 180 * vNorm) * dt); q.x += q.vx * dt;
+          }
+          if (q.x > padX + bw - 10) q.x = padX + 10;
+          if (isBall) ln(ctx, Math.max(padX + 6, q.x - 26), q.y, q.x, q.y, C.main, 2.2);
+          dot(ctx, q.x, q.y, 4.6, isBall ? C.main : C.c2);
+          txt(ctx, '−', q.x, q.y + 0.5, C.bg, 8.5, 'center', 800);
+        });
+
+        st.fl = (st.fl || []).filter(f => (f.a -= dt * 2.8) > 0);
+        st.fl.forEach(f => {
+          ctx.beginPath(); ctx.arc(f.x, f.y, 4 + (1 - f.a) * 12, 0, TAU2);
+          ctx.strokeStyle = C.err; ctx.globalAlpha = f.a; ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
+        });
+
+        txt(ctx, isBall ? 'ĐẠN ĐẠO: không kịp va chạm → vượt trần v_sat!'
+          : S.mode === 'surf' ? 'Nhám bề mặt: μ_eff tụt còn ' + Math.round(muEff) + ' cm²/V·s'
+          : (vDrift > 0.78 * VSAT_SI ? 'ĐÃ BÃO HÒA v_sat (E=' + sci(Ehoriz, 1) + ' V/cm): I_D tuyến tính theo V_GS−V_T' : 'Kênh dài: vận tốc chưa chạm trần v_sat'),
+          W / 2, botY + 10, isBall ? C.main : S.mode === 'surf' ? C.err : C.c5, 10.5, 'center', 700);
+        void t;
+      }
+    }
+  ]
+});
 
 /* ==========================================================================
    NHẬT KÝ THÍ NGHIỆM CHO ĐỦ 11 MÔ HÌNH TƯƠNG TÁC BUỔI 12
    ========================================================================== */
 const LD = {};
-LD.base = {
+LD.mos = {
   intro: [
-    ['i', 'Ở chế độ thuận tích cực, tiếp giáp B–E thuận phun electron vào cơ sở p, còn B–C ngược nên nồng độ electron ở mép collector gần như bằng 0.'],
-    ['w', 'Nồng độ electron tại mép emitter là n_B(0) = n_B0·e^(V_BE/V_t): tăng ~60 mV là tăng ~10 lần.'],
-    ['w', 'Cơ sở mỏng (x_B ≪ L_B): dải sọc xanh dương nhạt dần đều, dòng khuếch tán tỉ lệ độ chênh sáng–tối — gần như không electron nào kịp tái hợp (theo dõi hạt có quầng sáng).'],
-    ['i', 'Cơ sở dài (x_B ≳ L_B): dải nhạt đi rất nhanh, nhiều electron tái hợp giữa đường (vòng loé), dòng tới collector giảm.'],
-    ['v', 'Kéo V_BE, V_BC rồi bấm "Cơ sở mỏng" / "Cơ sở dài" để so sánh hai dáng đường nồng độ.']
+    ['i', 'Tụ MOS (Cổng / Oxit SiO₂ / Đế bán dẫn) là trái tim của MOSFET: lớp oxit cách điện chặn hoàn toàn dòng một chiều qua cổng.'],
+    ['w', 'Đế loại p: V_G âm hút lỗ trống tụ sát oxit (Tích lũy); V_G dương nhỏ đẩy lỗ trống lộ ion âm (Nghèo).'],
+    ['w', 'Khi V_G đủ dương, điện trường mạnh hút electron về sát mặt oxit tạo LỚP ĐẢO NGƯỢC — đây chính là kênh dẫn của n-MOSFET!'],
+    ['i', 'Ở cân bằng nhiệt không có dòng qua oxit nên mức Fermi E_F phẳng; đổi sang đế n thì mọi dấu V_G đảo ngược.'],
+    ['v', 'Thử bấm 3 nút Tích lũy · Nghèo · Đảo ngược hoặc kéo V_G liên tục để xem hạt tải di chuyển!']
   ],
   react(S, k, P, say) {
-    const Pf = baseProf(S.VBE, S.VBC, S.xB, S.LB, 1e16), md = bjtMode(S.VBE, S.VBC);
-    say('v', `V_BE=${S.VBE.toFixed(2)} V, V_BC=${S.VBC.toFixed(2)} V (${md.label}) → n_B(0)=${sci(Pf.n(0), 1)} cm⁻³, I_C=${fmtCur(Pf.IC)}, α_T=${Pf.aT.toFixed(4)}.`);
-    if (S.xB / S.LB > 0.6) say('w', 'x_B/L_B đã lớn: phân bố cong, α_T tụt rõ — cơ sở không còn đủ mỏng.');
-    if (md.k === 'sat') say('w', 'B–C cũng thuận: electron cũng được phun từ collector, mép x_B không còn bằng 0 — đó là bão hòa.');
+    const m = mosCalc(S.sub, 'Al', 1e15, 12, 1e10);
+    const st = mosStateAtVg(m, S.sub, S.VG);
+    say('v', `Đế ${S.sub}, V_G = ${S.VG >= 0 ? '+' : ''}${S.VG.toFixed(2)} V → chế độ ${st.label}.`);
+    if (st.mode === 'inv') say('w', `Bề mặt đã đảo loại dẫn (E_Fi vượt qua E_F): hình thành lớp ${S.sub === 'p' ? 'electron' : 'lỗ trống'} sát oxit.`);
+    else if (st.mode === 'dep') say('w', `Hạt đa số bị đẩy sâu ${fmtLen(st.xd)}, lộ các ion cố định cân bằng điện tích cổng.`);
   }
 };
-LD.comp = {
+LD.inv = {
   intro: [
-    ['i', 'Tiếp giáp B–E thuận phun hai loại hạt: electron từ emitter vào cơ sở (i_E1) và lỗ trống từ cơ sở sang emitter (i_E2, không đóng góp vào collector).'],
-    ['w', 'Dòng cơ sở có hai phần: i_Ba chính là i_E2, và i_Bb bù cho lỗ trống tái hợp với electron trong cơ sở.'],
-    ['w', 'Cả bốn thành phần đều ∝ e^(V_BE/V_t) nên tỉ số i_C/i_E = α và i_C/i_B = β gần như hằng số khi quét V_BE.'],
-    ['v', 'Mặc định: i_C = 1 mA tại 0,65 V. Bấm "+60 mV" để thấy dòng hạt dày lên khoảng 10 lần và cả ba kim đo i_E, i_B, i_C nhảy theo.']
+    ['i', 'Điểm ngưỡng đảo ngược được định nghĩa khi thế bề mặt φ_s = 2φ_fp (nồng độ electron bề mặt bằng đúng nồng độ lỗ trống lõi Nₐ).'],
+    ['w', 'Khi φ_s < 2φ_fp, tăng φ_s làm bề rộng vùng nghèo x_d ăn sâu dần theo √φ_s.'],
+    ['w', 'Chạm đúng 2φ_fp, x_d đạt TRẦN CỰC ĐẠI x_dT = √(4ε_s φ_fp / eNₐ) và không rộng thêm nữa!'],
+    ['i', 'Vượt qua 2φ_fp, chỉ nhích thêm vài chục mV là mật độ electron bề mặt n_s bùng nổ theo hàm mũ exp(Δφ_s/V_t).'],
+    ['v', 'Bấm nút "Điểm ngưỡng 2φ_fp" rồi nhích φ_s cao hơn một chút để thấy đồng hồ n_s vọt qua Nₐ!']
   ],
   react(S, k, P, say) {
-    const K = compCalc(S);
-    say('v', `i_C=${fmtCur(K.IC)}, i_B=${fmtCur(K.iB)}, i_E=${fmtCur(K.iE)} → α=${K.alpha.toFixed(4)}, β=${K.beta.toFixed(1)}.`);
-    if (k === 'r2' || k === 'rb') say('w', 'Tăng lỗ trống phun ngược hoặc tái hợp đều làm i_B lớn hơn và β nhỏ đi — α chỉ nhích rất nhẹ.');
+    const pf = VT_300 * Math.log(S.Na / NI_SI), xdT = Math.sqrt((4 * EPS_SI * pf) / (E_CHG * S.Na));
+    const ns = (NI_SI * NI_SI / S.Na) * Math.exp(S.phiS / VT_300);
+    say('v', `φ_s = ${S.phiS.toFixed(2)} V (2φ_fp = ${(2 * pf).toFixed(3)} V) → x_dT = ${fmtLen(xdT)}, n_s = ${sci(ns, 1)} cm⁻³.`);
+    if (S.phiS >= 2 * pf) say('w', 'Vùng nghèo đã khóa ở trần x_dT — mọi điện tích cổng thêm vào nay chỉ dùng để bơm electron vào lớp đảo!');
   }
 };
-LD.mode = {
+LD.vt = {
   intro: [
-    ['i', 'Vòng collector–emitter cho đường tải: V_CE = V_CC − I_C·R_C. Điểm làm việc luôn nằm trên đường này.'],
-    ['w', 'Thuận tích cực: I_C = β·I_B và V_CE còn đủ lớn để B–C ngược.'],
-    ['w', 'Tăng I_B mãi thì V_R = I_C·R_C ăn hết V_CC, V_CE tụt về ~0,2 V, B–C chuyển sang thuận: bão hòa, I_C bị đường tải chặn.'],
-    ['i', 'I_B ≈ 0: không phun, I_C = 0 và V_CE = V_CC (ngắt).'],
-    ['v', 'Bấm "Ngắt", "Tích cực", "Bão hòa" hoặc kéo I_B; mặc định khớp Ví dụ 2.1 (I_B = 20 µA ⇒ V_CE = 6 V).']
+    ['i', 'Điện áp ngưỡng V_TN = φ_ms − Q\'_ss/C_ox + |Q\'_SD(max)|/C_ox + 2φ_fp là tổng của 4 khoản điện áp vật lý.'],
+    ['w', 'Điện tích oxit cố định Q\'_ss dương luôn kéo V_FB và V_TN xuống thấp hơn (âm hơn).'],
+    ['w', 'Tăng Nₐ hoặc tăng t_ox làm phần "đào vùng nghèo" |Q\'_SD|/C_ox lớn lên, đẩy V_TN tăng mạnh.'],
+    ['i', 'Nếu V_TN > 0: MOSFET loại giàu (thường tắt ở V_G=0). Nếu V_TN < 0: loại nghèo (đã có sẵn kênh dẫn ở V_G=0!).'],
+    ['v', 'Mặc định khớp Ví dụ 2.1 (Al, Nₐ=10¹⁵, t_ox=12 nm, Q\'_ss=10¹⁰): V_FB = +0,177 V, V_TN ≈ +0,80 V.']
   ],
   react(S, k, P, say) {
-    const M = modeCalc(S), tx = { cut: 'NGẮT', act: 'THUẬN TÍCH CỰC', sat: 'BÃO HÒA' }[M.k];
-    say('v', `I_B=${S.IB} µA → I_C=${fmtCur(M.IC)}, V_CE=${M.VCE.toFixed(2)} V (${tx}).`);
-    if (M.k === 'sat') say('w', `β·I_B = ${fmtCur(M.want)} vượt quá V_CC/R_C = ${fmtCur(M.ICmax)}: đường tải chặn dòng.`);
+    const m = mosCalc(S.sub, S.gate, S.Na, S.tox, S.Qss);
+    say('v', `${m.g.name}, Nₐ=${pw(S.Na)}, t_ox=${S.tox}nm, Q\'_ss=${pw(S.Qss)} → V_FB=${m.VFB.toFixed(3)}V, V_TN=${m.VT.toFixed(3)}V.`);
+    if (m.VT <= 0) say('w', 'V_TN ≤ 0: linh kiện trở thành LOẠI NGHÈO (depletion mode) — phải kéo cổng âm mới tắt được kênh!');
   }
 };
-LD.amp = {
+LD.moscv = {
   intro: [
-    ['i', 'Chồng một điện áp xoay chiều nhỏ v_i lên V_BE tĩnh: dòng cơ sở và dòng collector cũng có thành phần xoay chiều chồng lên giá trị tĩnh.'],
-    ['w', 'Vì i_C = β·i_B và i_C phụ thuộc hàm mũ vào v_BE, dòng collector biến thiên lớn hơn nhiều.'],
-    ['w', 'Dòng này chạy qua R_C tạo ra điện áp ra v_o lớn hơn v_i và ngược pha: đó là độ lợi điện áp A_v ≈ −g_m·R_C.'],
-    ['i', 'Điểm Q quá cao hoặc biên độ quá lớn thì i_C chạm trần V_CC/R_C: đỉnh v_o bị cắt (méo).'],
-    ['v', 'Bấm "Quá kích" để thấy méo, rồi "Điểm Q đẹp" để quay lại dòng hạt phun đều, ba kim chạy sạch.']
+    ['i', 'Phép đo C-V dùng tín hiệu AC nhỏ dV để thăm dò nơi điện tích thay đổi: C\' = dQ\'/dV.'],
+    ['w', 'Ở Tích lũy (và Đảo ngược tần số thấp), điện tích thay đổi ngay sát mặt oxit → chỉ có tụ oxit C_ox = ε_ox/t_ox.'],
+    ['w', 'Ở chế độ Nghèo, lớp điện tích AC nằm sâu ở mép x_d → tụ oxit C_ox mắc NỐI TIẾP với tụ vùng nghèo C\'_SD = ε_s/x_d, nên C\' giảm sâu xuống C\'_min!'],
+    ['v', 'Mặc định khớp Ví dụ 3.1 (t_ox=12 nm, Nₐ=10¹⁵): C_ox = 288, C\'_FB = 62,6, C\'_min = 11,5 nF/cm² (chỉ bằng 4% C_ox!).']
   ],
   react(S, k, P, say) {
-    const IQ = IS0 * Math.exp(S.VBEQ / VT_300), gm = IQ / VT_300;
-    say('v', `V_BEQ=${S.VBEQ.toFixed(3)} V → I_CQ=${fmtCur(IQ)}, g_m=${(gm * 1e3).toFixed(1)} mS, A_v ≈ −${(gm * S.RC * 1e3).toFixed(0)}.`);
-    if (IQ > (AMP_VCC - 0.2) / (S.RC * 1e3)) say('w', 'Điểm Q đã nằm trong vùng bão hòa của đường tải — hầu như không còn khuếch đại.');
+    const m = mosCalc('p', 'Al', S.Na, S.tox, S.Qss);
+    const st = mosStateAtVg(m, 'p', S.VG);
+    const Cmeas = st.mode === 'inv' ? m.Cox : st.C;
+    say('v', `V_G=${S.VG.toFixed(2)}V (${st.label}): C\' = ${(Cmeas * 1e9).toFixed(1)} nF/cm² (${Math.round((Cmeas / m.Cox) * 100)}% C_ox).`);
   }
 };
-LD.gain = {
+LD.cvfreq = {
   intro: [
-    ['i', 'Hệ số khuếch đại dòng cơ sở chung tách thành tích ba tỉ số: α = γ·α_T·δ, mỗi hệ số "ăn bớt" ở một nơi.'],
-    ['w', 'γ: tỉ lệ dòng emitter là electron — cần emitter pha nặng hơn cơ sở nhiều (N_E ≫ N_B).'],
-    ['w', 'α_T ≈ 1/cosh(x_B/L_B): cơ sở càng mỏng so với L_B thì electron càng ít tái hợp.'],
-    ['w', 'δ: tái hợp trong vùng nghèo B–E, nặng nhất khi dòng nhỏ (V_BE thấp).'],
-    ['v', 'Bấm "Ví dụ 3.1": N_E/N_B ≈ 302, x_B = 0,8 µm, L_B = 10 µm cho γ ≈ 0,9967, α_T ≈ 0,9968 (δ ≈ 1 ở V_BE cao).']
+    ['i', 'Trong vùng đảo ngược của tụ MOS, electron lớp đảo phải sinh ra từ phát sinh nhiệt hoặc khuếch tán thiểu số — các quá trình này tốn thời gian!'],
+    ['w', 'Ở tần số THẤP (5–100 Hz): electron kịp chảy ra/vào lớp đảo theo nhịp AC → điện dung đo quay trở lại C_ox.'],
+    ['w', 'Ở tần số CAO (~1 MHz, chuẩn công nghiệp): tín hiệu đảo chiều quá nhanh, lớp đảo ĐÓNG BĂNG không phản ứng → chỉ mép x_dT rung, điện dung giữ phẳng ở C\'_min!'],
+    ['v', 'Kéo thanh tần số từ 50 Hz lên 1 MHz và nhìn điểm rung AC nhảy từ sát oxit ra tận mép vùng nghèo x_dT.']
   ],
   react(S, k, P, say) {
-    const K = gainCalc(S);
-    say('v', `γ=${K.gamma.toFixed(4)}, α_T=${K.aT.toFixed(4)}, δ=${K.delta.toFixed(4)} → α=${K.alpha.toFixed(4)}, β=${K.beta.toFixed(0)}.`);
-    const big = K.l1 >= K.l2 && K.l1 >= K.l3 ? 'phun ngược (γ)' : K.l2 >= K.l3 ? 'tái hợp trong cơ sở (α_T)' : 'tái hợp vùng nghèo (δ)';
-    say('w', `Nguồn mất lớn nhất lúc này: ${big}.`);
+    const f = Math.pow(10, S.logF), follow = 1 / (1 + Math.pow(f / 1200, 1.35));
+    say('v', `f = ${fmtFreq(f)}: lớp đảo theo kịp ${Math.round(follow * 100)}% → ${follow > 0.7 ? 'C\' ≈ C_ox (tần số thấp)' : follow < 0.2 ? 'C\' ≈ C\'_min (tần số cao!)' : 'vùng chuyển tiếp'}.`);
   }
 };
-LD.early = {
+LD.pinch = {
   intro: [
-    ['i', 'Điện áp ngược B–C tăng làm vùng nghèo B–C rộng ra và lấn vào cơ sở: bề rộng cơ sở trung hòa x_B giảm.'],
-    ['w', 'x_B nhỏ hơn ⇒ gradient nồng độ electron lớn hơn ⇒ dòng khuếch tán I_C tăng — đó là hiệu ứng Early.'],
-    ['w', 'Hệ quả: dòng I_C không bão hòa phẳng mà còn tăng theo V_CE, g_o = I_C/(V_CE + V_A) và r_o = 1/g_o hữu hạn.'],
-    ['i', 'V_A càng lớn thì BJT càng giống nguồn dòng lý tưởng; cơ sở mỏng, pha tạp nhẹ làm V_A nhỏ đi.'],
-    ['v', 'Kéo V_CB; thử "Cơ sở mỏng" rồi "V_A lớn" và nhìn thước điện áp −V_A lùi xa.']
+    ['i', 'Đặt thêm 2 vùng n⁺ (Source và Drain) hai bên tụ MOS ta được n-MOSFET. Khi V_GS > V_T, lớp đảo nối thông S–D.'],
+    ['w', 'Khi V_DS nhỏ: kênh gần đều, MOSFET hoạt động như một điện trở có độ dẫn g_d = (W/L) μₙ C_ox (V_GS − V_T).'],
+    ['w', 'Tăng V_DS làm điện áp cổng–kênh ở đầu máng giảm xuống → kênh thon thành hình nêm và THẮT HẲN tại V_DS(sat) = V_GS − V_T!'],
+    ['i', 'Vượt qua điểm thắt (bão hòa), điện áp rơi dọc phần kênh dẫn giữ cố định bằng V_GS − V_T nên dòng I_D bão hòa phẳng.'],
+    ['v', 'Thử bấm 4 nút chế độ: Cắt · Tuyến tính · Đúng điểm thắt · Bão hòa sâu.']
   ],
   react(S, k, P, say) {
-    const E = earlyCalc(S);
-    say('v', `V_CB=${S.VCB.toFixed(1)} V → x_B=${fmtUm(E.xB)}, I_C ×${E.boost.toFixed(3)}, V_A≈${isFinite(E.VA) ? E.VA.toFixed(0) : '∞'} V, r_o=${fmtOhm(E.ro)}.`);
-    if (E.xB < 0.15) say('w', 'Cơ sở trung hòa gần cạn — đây là ngưỡng xuyên thấu.');
+    const Vov = Math.max(0, S.VGS - S.VT), Kn = 5.75e-4;
+    const isSat = Vov > 0 && S.VDS >= Vov;
+    const ID = Vov <= 0 ? 0 : isSat ? Kn * Vov * Vov : Kn * (2 * Vov * S.VDS - S.VDS * S.VDS);
+    say('v', `V_GS=${S.VGS.toFixed(2)}V, V_DS=${S.VDS.toFixed(2)}V (V_DS(sat)=${Vov.toFixed(2)}V) → ${Vov <= 0 ? 'TẮT' : isSat ? 'BÃO HÒA' : 'KHÔNG BÃO HÒA'}, I_D=${fmtCur(ID)}.`);
   }
 };
-LD.hl = {
+LD.ivlaw = {
   intro: [
-    ['i', 'Hệ số phun γ → 1 khi N_E/N_B tăng, nhưng ở pha tạp rất nặng mức donor tách thành dải rồi nhập vào vùng dẫn: vùng cấm hẹp lại ΔE_g.'],
-    ['w', 'Khi đó n_iE² = n_i²·e^(ΔE_g/kT) nên p′_E0 lớn hơn và dòng lỗ trống phun ngược tăng: γ thấp hơn so với không có hẹp vùng cấm.'],
-    ['w', 'Phun mức cao: khi n_B(0) vượt N_B, nồng độ lỗ trống cũng tăng theo nên n_B(0) ∝ e^(V_BE/2kT): hệ số mũ giảm một nửa và β tụt.'],
-    ['v', 'Chuyển bật/tắt "Hẹp vùng cấm" và kéo N_E; rồi kéo V_BE qua ngưỡng phun mức cao để thấy β rơi.']
+    ['i', 'Trong vùng bão hòa lý tưởng, dòng máng tuân theo LUẬT BÌNH PHƯƠNG: I_D(sat) = (W μₙ C_ox / 2L)(V_GS − V_T)².'],
+    ['w', 'Ba ống dòng phía trên đặt điện áp điều khiển theo tỉ lệ 0,5× : 1× : 2× — hãy nhìn dòng chảy tăng theo tỉ lệ 0,25× : 1× : 4×!'],
+    ['i', 'Tăng W/L hoặc làm oxit t_ox mỏng hơn làm tham số Kₙ tăng tuyến tính, đẩy dòng và độ truyền dẫn g_ms lên cao.'],
+    ['v', 'Mặc định khớp Ví dụ 4.1 (W/L=10, μₙ=400, t_ox=12 nm, V_GS−V_T=1,2 V): I_D(sat) = 0,83 mA, g_ms = 1,40 mS.']
   ],
   react(S, k, P, say) {
-    const K = hlCalc(S);
-    say('v', `ΔE_g=${(K.dEg * 1000).toFixed(0)} meV (×${K.fac.toFixed(1)}), γ=${K.gamma.toFixed(4)} (không hẹp: ${K.gamma0.toFixed(4)}); n_B(0)/N_B=${K.r.toFixed(2)}, β≈${K.beta.toFixed(0)}.`);
-    if (K.r > 1) say('w', 'Đã phun mức cao: dòng phun chỉ còn e^(V/2kT), β giảm khi tăng V_BE.');
+    const Cox = EPS_OX / (S.tox * 1e-7), knP = S.mu * Cox, Kn = 0.5 * knP * S.WL;
+    say('v', `V_GS−V_T=${S.Vov.toFixed(1)}V, W/L=${S.WL}, t_ox=${S.tox}nm → I_D(sat)=${fmtCur(Kn * S.Vov * S.Vov)}, g_ms=${(knP * S.WL * S.Vov * 1e3).toFixed(2)} mS.`);
   }
 };
-LD.crowd = {
+LD.miller = {
   intro: [
-    ['i', 'Cơ sở rất mỏng nên có điện trở cơ sở đáng kể; dòng cơ sở chạy ngang tạo chênh lệch điện thế dưới emitter.'],
-    ['w', 'Emitter gần đẳng thế nên điện áp B–E hiệu dụng ở mép lớn hơn ở giữa; vì dòng phun phụ thuộc hàm mũ vào V_BE, dòng dồn ra mép.'],
-    ['w', 'Mật độ dòng cao ở mép gây nóng cục bộ và phun mức cao cục bộ.'],
-    ['i', 'Cách chữa: chia emitter thành nhiều ngón hẹp song song, mỗi ngón có tiếp xúc cơ sở hai bên.'],
-    ['v', 'Tăng dòng tổng hoặc R_sb rồi bấm "2 ngón", "4 ngón" để thấy tỉ số J_mép/J_giữa giảm.']
+    ['i', 'Electron bay qua kênh 1 µm chỉ mất τ_t = L/v_sat = 10 ps (~100 GHz), nhưng tốc độ thực của MOSFET bị kìm bởi việc NẠP ĐIỆN DUNG CỔNG!'],
+    ['w', 'Hiệu ứng Miller: một tụ chồng lấn cực nhỏ C_gdp giữa cổng và máng bị nhân với độ lợi áp (1 + g_m R_L) thành bình tụ khổng lồ C_M!'],
+    ['i', 'Lý tưởng (C_gdp = 0): f_T = μₙ(V_GS − V_T) / (2πL²) ∝ 1/L² — thu nhỏ kênh tăng tốc độ cực mạnh.'],
+    ['v', 'Bấm nút "Ví dụ 5.1" để ra f_T = 7,64 GHz, rồi kéo R_L và C_gdp lên xem bình Miller C_M phình to kéo sập f_T!']
   ],
   react(S, k, P, say) {
-    const K = crowdSolve(S);
-    say('v', `${S.nf} ngón × ${(S.wE / S.nf).toFixed(1)} µm, I=${S.I.toFixed(0)} mA, R_sb=${S.Rsb / 1000} kΩ/□ → J_mép/J_giữa=×${K.ratio.toFixed(1)}, ΔV=${(K.dV * 1000).toFixed(0)} mV.`);
-    if (K.ratio > 5) say('w', 'Dồn dòng mạnh: phần giữa emitter gần như không làm việc.');
+    const L_cm = S.L * 1e-4, Cox = EPS_OX / (12e-7), gms = 10 * 400 * Cox * S.Vov;
+    const Cgs = Cox * 10 * L_cm * L_cm, CM = S.Cgdp * 1e-15 * (1 + gms * S.RL);
+    const fT = gms / (TAU2 * (Cgs + CM));
+    say('v', `L=${S.L.toFixed(2)}µm, C_gs=${(Cgs * 1e15).toFixed(1)}fF, C_M=${(CM * 1e15).toFixed(1)}fF → f_T = ${fmtFreq(fT)}.`);
+    if (CM > Cgs) say('w', 'Điện dung Miller C_M đã LỚN HƠN cả C_gs — đây là thủ phạm số một giới hạn băng thông mạch khuếch đại!');
   }
 };
-LD.brk = {
+LD.subth = {
   intro: [
-    ['i', 'Điện áp ngược B–C tăng làm vùng nghèo B–C rộng ra; nếu nó xuyên hết cơ sở và chạm vùng nghèo B–E thì hàng rào thế B–E bị hạ: xuyên thấu.'],
-    ['w', 'Điện áp xuyên thấu V_pt = (e·x_BO²/2ε_s)·N_B(N_C+N_B)/N_C: cơ sở mỏng, pha tạp nhẹ thì V_pt thấp.'],
-    ['w', 'Khi cơ sở hở, lỗ trống ngược I_CBO làm B dương hơn E, B–E phun electron và dòng được khuếch đại: I_CEO = I_CBO/(1−α) ≈ β·I_CBO.'],
-    ['i', 'Vì I_CEO lớn hơn I_CBO cỡ β lần nên thác lũ ở nối emitter chung xảy ra ở điện áp thấp hơn nối cơ sở chung.'],
-    ['v', 'Đổi giữa "Xuyên thấu" và "I_CEO (B hở)" rồi kéo V_CB.']
+    ['i', 'Lý thuyết lý tưởng coi I_D = 0 khi V_GS ≤ V_T, nhưng thực tế khi φ_fp < φ_s < 2φ_fp (đảo ngược yếu) vẫn có dòng rò dưới ngưỡng!'],
+    ['w', 'Cơ chế: electron nhiệt vẫn đủ năng lượng khuếch tán qua hàng rào giữa Source và Drain theo hàm mũ exp(eV_GS/kT).'],
+    ['w', 'Chỉ cần V_DS lớn hơn vài kT/e (~0,1 V) là dòng rò đạt mức bão hòa theo V_DS.'],
+    ['i', 'Với 1 tỉ transistor đang ở trạng thái "TẮT" trong một con chip, dòng rò dưới ngưỡng cộng dồn gây hao pin và tỏa nhiệt tĩnh đáng kể!'],
+    ['v', 'Thử kéo V_GS sát lên V_T = 0,80 V hoặc tăng độ dốc SS (nhiều trạng thái bề mặt) để xem đồng hồ hao pin vọt lên.']
   ],
   react(S, k, P, say) {
-    const B = brkCalc(S);
-    if (S.mode === 'pt') say('v', `V_CB=${S.VCB} V, x_d=${fmtUm(B.xd)}, x_BO=${S.xBO.toFixed(2)} µm → V_pt≈${B.Vpt.toFixed(0)} V, I=${fmtCur(B.Ipt)}.`);
-    else say('v', `V_CB=${S.VCB} V: I_CBO=${fmtCur(B.ICBO)}, I_CEO=${fmtCur(B.ICEO)} (β=${S.beta}); BV_CEO≈${B.BVceo.toFixed(0)} V.`);
-    if (S.mode === 'pt' && B.touch) say('w', 'Vùng nghèo B–C đã chạm B–E: dòng vọt lên rất nhanh khi điện áp nhích thêm chút.');
+    const Isub = 1e-7 * Math.pow(10, (S.VGS - S.VT) / (S.SS * 1e-3)) * (1 - Math.exp(-S.VDS / VT_300));
+    say('v', `V_GS=${S.VGS.toFixed(2)}V, V_DS=${S.VDS.toFixed(2)}V, SS=${S.SS} mV/dec → I_sub = ${fmtCur(Isub)}.`);
+    if (k === 'SS') say('w', 'Độ dốc SS lớn (mật độ trạng thái bề mặt cao) làm transistor tắt kém dứt khoát → dòng rò ở V_GS=0 tăng vọt!');
   }
 };
-LD.fa = {
+LD.clm = {
   intro: [
-    ['i', 'BJT là linh kiện thời gian bay: thời gian từ emitter đến collector gồm bốn chặng τ_ec = τ_e + τ_b + τ_d + τ_c.'],
-    ['w', 'Tần số cắt f_α = 1/(2π·τ_ec): tại đó độ lớn hệ số khuếch đại dòng giảm còn 1/√2 giá trị tần số thấp.'],
-    ['w', 'Tần số tăng, thời gian bay so sánh được với chu kỳ: dòng ra trễ pha và nhỏ dần so với dòng vào.'],
-    ['v', 'Bấm "Ví dụ 6.1 (20 ps)" ⇒ f_α ≈ 8 GHz; rồi "τ_b ÷ 2" để xem rút ngắn chặng dài nhất tăng f_α.']
+    ['i', 'Trong vùng bão hòa, tăng V_DS tiếp làm vùng nghèo tiếp giáp máng–đế mở rộng theo chiều ngang: x_p = √[2ε_s(φ_fp + V_DS)/(eNₐ)].'],
+    ['w', 'Vùng nghèo máng "ăn" lấn vào kênh một đoạn ΔL, khiến chiều dài kênh dẫn thực tế bị rút ngắn thành L\' = L − ΔL!'],
+    ['w', 'Kênh ngắn lại nên dòng bão hòa tăng theo tỉ lệ L / (L − ΔL) — không còn nằm ngang phẳng lì như lý tưởng.'],
+    ['v', 'Thử kéo L xuống ngắn (0,3–0,5 µm) rồi tăng V_DS để thấy ΔL/L lớn rõ rệt và dòng bão hòa vọt lên!']
   ],
   react(S, k, P, say) {
-    const F = faCalc(S);
-    say('v', `τ_ec=${F.tot.toFixed(1)} ps → f_α=${fmtFreq(F.fa)}; tại f=${fmtFreq(F.f)}: |α|/α₀=${F.mag.toFixed(2)}, trễ pha ${(F.ph * 180 / Math.PI).toFixed(0)}°.`);
+    const pf = VT_300 * Math.log(S.Na / NI_SI);
+    const xp0 = Math.sqrt((2 * EPS_SI * (pf + S.Vov)) / (E_CHG * S.Na)) * 1e4;
+    const xpNow = Math.sqrt((2 * EPS_SI * (pf + S.VDS)) / (E_CHG * S.Na)) * 1e4;
+    const dL = clamp(Math.max(0, xpNow - xp0) * 0.55, 0, S.L * 0.62);
+    say('v', `L=${S.L.toFixed(1)}µm, V_DS=${S.VDS.toFixed(1)}V → ΔL=${dL.toFixed(2)}µm (${Math.round(dL / S.L * 100)}%), dòng tăng ×${(S.L / Math.max(0.08, S.L - dL)).toFixed(2)}.`);
   }
 };
-LD.sw = {
+LD.velsat = {
   intro: [
-    ['i', 'Chuyển mạch đưa BJT giữa ngắt và bão hòa; một xung dòng cơ sở bật rồi tắt.'],
-    ['w', 'Bật: t_d (I_C lên 10 %) rồi t_r (10 % → 90 %). Cơ sở tiếp tục được cấp dòng, đẩy transistor vào bão hòa và tích điện tích dư Q_BX.'],
-    ['w', 'Tắt: t_s rút điện tích dư (I_C chưa đổi nhiều), rồi t_f (90 % → 10 %). t_s thường là thành phần chậm nhất.'],
-    ['i', 'Đây là minh họa định tính theo mô hình điều khiển điện tích — slide không cho công thức cho bốn thời gian này.'],
-    ['v', 'Bấm "Bão hòa sâu" rồi "Rút mạnh" để thấy t_s rút ngắn khi dòng cơ sở đảo chiều mạnh.']
+    ['i', 'Khi thu nhỏ MOSFET, xuất hiện 3 hiệu ứng vận chuyển phi lý tưởng quan trọng:'],
+    ['w', '1) Tán xạ bề mặt (6.5): điện trường dọc E_eff kéo electron ép sát trần Si/SiO₂ nhám → μ_eff ∝ E_eff^(−1/3) giảm mạnh.'],
+    ['w', '2) Bão hòa vận tốc (6.6): kênh ngắn có trường ngang lớn làm hạt chạm trần v_sat = 10⁷ cm/s → dòng I_D(sat) = W C_ox (V_GS − V_T) v_sat trở thành TUYẾN TÍNH (hết luật bình phương!) và f_T = v_sat/(2πL).'],
+    ['w', '3) Vận chuyển đạn đạo (6.8): khi L < 0,1 µm, electron bay xuyên kênh không kịp va chạm → vận tốc vượt cả v_sat!'],
+    ['v', 'Bấm nút "Ví dụ 6.1 (L=1 µm)" xem f_T ≈ 16 GHz, hoặc chuyển giữa 3 chế độ để nhìn trực tiếp chuyển động hạt.']
   ],
   react(S, k, P, say) {
-    const Z = swCalc(S);
-    say('v', `I_B1=${S.k.toFixed(1)}×, I_B2=${S.m.toFixed(1)}× → t_d=${Z.td.toFixed(1)} ns, t_r=${Z.tr.toFixed(1)} ns, t_s=${Z.ts.toFixed(1)} ns, t_f=${Z.tf.toFixed(1)} ns.`);
-    if (Z.ts > 25) say('w', 'Bão hòa sâu tích nhiều điện tích dư nên t_s dài — muốn đóng cắt nhanh thì đừng quá kích hoặc rút ngược mạnh.');
+    const fTSat = VSAT_SI / (TAU2 * S.L * 1e-4);
+    if (S.mode === 'ball' || S.L <= 0.1) say('w', `Đạn đạo (L=${(S.L * 1000).toFixed(0)} nm): quãng đường nhỏ hơn quãng đường tự do → hạt bay thẳng không va chạm, vượt trần v_sat!`);
+    else if (S.mode === 'surf') say('w', `Nhám bề mặt: V_GS−V_T càng lớn thì lực ép lên mặt oxit nhám càng mạnh → tán xạ liên tục làm tụt μ_eff.`);
+    else say('v', `Bão hòa vận tốc (L=${S.L.toFixed(2)}µm): cận trên f_T = v_sat/(2πL) = ${fmtFreq(fTSat)}, dòng bão hòa tỉ lệ tuyến tính với V_GS − V_T.`);
   }
 };
 LABS.forEach(l => { l.log = LD[l.id]; });
-const VIEW0 = {
-  base: { zoom: 3.6, fu: g => (g.d1 + g.c0) / 2 }, comp: { zoom: 3.0, fu: g => g.jE }, mode: { zoom: 3.0, fu: g => g.jx },
-  amp: { zoom: 3.0, fu: g => g.jE }, gain: { zoom: 3.0, fu: g => g.jE }, early: { zoom: 3.4, fu: g => (g.d1 + g.c0) / 2 },
-  hl: { zoom: 3.0, fu: g => g.jE }, crowd: { zoom: 2.4, sy: 0.6, fu: () => 0.5 }, brk: { zoom: 3.2, fu: g => g.jC },
-  fa: { zoom: 2.2, fu: g => g.jx }, sw: { zoom: 2.6, fu: g => g.jx }
-};
-const spdCtrl = { k: 'spd', l: 'Tốc độ', min: 0.1, max: 2, step: 0.05, f: v => '×' + v.toFixed(2) };
-const cntCtrl = { k: 'cnt', l: 'Số hạt', min: 0.05, max: 1, step: 0.05, f: v => Math.round(v * 100) + '%' };
-LABS.forEach(l => { l.panels.forEach(q => q.tid = l.id); l.view0 = VIEW0[l.id]; l.S.spd = 0.5; l.S.cnt = 0.3; l.panels[0].ctrls.push(spdCtrl, cntCtrl); });
 
 
+/* ---------- NÂNG CẤP: cận cảnh vùng cốt lõi ngay từ đầu, zoom ra ở bước cuối; thanh Tốc độ / Số hạt ---------- */
+const CORE = {"mos": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "inv": {"zoom": 1.9, "f": [0.5, 0.5, 0.85]}, "vt": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "moscv": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "cvfreq": {"zoom": 2.0, "f": [0.5, 0.5, 0.8]}, "pinch": {"zoom": 2.1, "f": [0.5, 0.5, 0.9]}, "miller": {"zoom": 2.1, "f": [0.5, 0.5, 0.9]}, "clm": {"zoom": 2.1, "f": [0.55, 0.5, 0.9]}, "velsat": {"zoom": 2.1, "f": [0.5, 0.5, 0.8]}};
+Object.keys(FILM).forEach(id => {
+  const c = CORE[id]; if (!c) return;
+  FILM[id].forEach(st => {
+    delete st.orbit; const v = st.v || (st.v = {});
+    if (v.yaw != null) v.yaw = Math.max(-8, Math.min(8, v.yaw));
+    v.zoom = Math.max(v.zoom || 1, c.zoom);
+    if (v.f === undefined) v.f = c.f;
+    if (st.mv == null) st.mv = 0.35;
+  });
+});
+LABS.forEach(l => {
+  const c = CORE[l.id]; if (c) l.view0 = { zoom: c.zoom, f: c.f };
+  if (!NOCAM.has(l.id)) {
+    l.S.spd = 0.6; l.S.cnt = 0.6;
+    l.panels[0].ctrls = (l.panels[0].ctrls || []).concat([
+      { k: 'spd', l: 'Tốc độ', min: 0.1, max: 1.5, step: 0.05, f: v => '×' + v.toFixed(2) },
+      { k: 'cnt', l: 'Số hạt', min: 0.1, max: 1, step: 0.05, f: v => Math.round(v * 100) + '%' }]);
+  }
+});
 /* ==========================================================================
    KHUNG POPUP (#lab12 — đồng bộ 100% phong cách & biến màu CSS của lab-b7.js)
    ========================================================================== */
@@ -1337,7 +2146,7 @@ sty.textContent = CSS;
 document.head.appendChild(sty);
 
 let timers = [], ros = [], logEl = null;
-let root, bodyEl, tabsEl, cur = null, curPanels = [], raf = 0, last = 0, tAcc = 0, opener = null, lastTab = 'base';
+let root, bodyEl, tabsEl, cur = null, curPanels = [], raf = 0, last = 0, tAcc = 0, opener = null, lastTab = 'mos';
 
 function ensureDom() {
   if (root) return;
@@ -1387,7 +2196,8 @@ const say = (kind, text) => {
 };
 const rt = {};
 function queueReact(tab, k) {
-  if (!tab.log || !tab.log.react || k === 'spd' || k === 'cnt') return;
+  if (k === 'spd' || k === 'cnt') return;
+  if (!tab.log || !tab.log.react) return;
   clearTimeout(rt[k]);
   rt[k] = setTimeout(() => {
     if (cur !== tab || !logEl) return;
@@ -1465,7 +2275,7 @@ const D2R = Math.PI / 180;
 const tiltOf = sy => (sy - 0.06) / 0.79 * 90;
 const syOf = tilt => 0.06 + clamp(tilt, 0, 90) / 90 * 0.79;
 
-function resetCam(c, tab) { const v = tab.view0 || { zoom: 1 }; Object.assign(c, { yaw: 0, sy: v.sy || 0.28, zoom: v.zoom, follow: (v.fu || v.f) ? 1 : 0, mx: 0, my: 0, auto: v.fu || null }); if (v.f) { c.fx = v.f[0]; c.fy = v.f[1]; c.fz = v.f[2]; } }
+function resetCam(c, tab) { const v = tab.view0 || { zoom: 1 }; Object.assign(c, { yaw: 0, sy: 0.28, zoom: v.zoom, follow: v.f ? 1 : 0, mx: 0, my: 0 }); if (v.f) { c.fx = v.f[0]; c.fy = v.f[1]; c.fz = v.f[2]; } }
 function setupCam(tab, p, el, cv) {
   const three = THREE.has(tab.id), c = p.cam = newCam(); resetCam(c, tab);
   p.three = three;
@@ -1513,10 +2323,10 @@ function camSnap(c) { return { yaw: c.yaw / D2R, tilt: tiltOf(c.sy), zoom: c.zoo
 
 function filmStart(tab, p, at) {
   if (!FILM[tab.id] || !p.cam) return;
-  filmStop(false, true); p.cam.auto = null;
+  filmStop(false, true);
   const home = Object.assign({}, tab.S), ctrl = {};
   const stepOf = {}; tab.panels.forEach(q => (q.ctrls || []).forEach(k => { if (k.k && k.step && !k.log) stepOf[k.k] = k.step; }));
-  const steps = FILM[tab.id].concat([{ d: 3, cap: 'Kết thúc phim — mọi thông số và góc nhìn đã trở về như ban đầu. Bạn có thể tự xoay, zoom và chỉnh thanh trượt để thử lại.', v: V(0, tiltOf(0.28), 1.0, [0.5, 0.5, 0.5]), set: home, slow: 1, mv: 0.8 }]);
+  const steps = FILM[tab.id].concat([{ d: 3, cap: 'Kết thúc phim — mọi thông số và góc nhìn đã trở về như ban đầu. Bạn có thể tự xoay, zoom và chỉnh thanh trượt để thử lại.', v: V(0, tiltOf(0.28), 1), set: home, slow: 1 }]);
   film = { tab, p, steps, stepOf, i: -1, t: 0, total: steps.reduce((s, q) => s + q.d, 0), done: 0, home, cam0: camSnap(p.cam), paused: false, quiet: false };
   root.classList.add('filming');
   if (p.filmBtn) { p.filmBtn.textContent = '■'; p.filmBtn.title = 'Dừng phim'; p.filmBtn.setAttribute('aria-label', 'Dừng phim'); p.filmBtn.classList.add('on'); }
@@ -1527,7 +2337,7 @@ function filmStart(tab, p, at) {
 function filmNext() {
   const f = film; f.i++;
   if (f.i >= f.steps.length) { filmStop(true); return; }
-  const st = f.steps[f.i], c = f.p.cam, S = f.tab.S; CALM = !!st.calm;
+  const st = f.steps[f.i], c = f.p.cam, S = f.tab.S;
   f.from = { cam: camSnap(c), S: {} };
   f.t = 0;
   if (st.set) Object.keys(st.set).forEach(k => {
@@ -1547,10 +2357,9 @@ function filmTick(dt) {
   c.zoom = Math.exp(lerp(Math.log(from.cam.zoom), Math.log(tZoom), sc));
   const tf = st.track ? st.track(clamp(f.t / st.d, 0, 1)) : v.f;
   if (tf) {
-    if (st.track && sc >= 1) { const kk = 1 - Math.exp(-dt * 1.3); c.fx += (tf[0] - c.fx) * kk; c.fy += (tf[1] - c.fy) * kk; if (tf[2] != null) c.fz += (tf[2] - c.fz) * kk; }
-    else { c.fx = lerp(from.cam.f[0], tf[0], sc); c.fy = lerp(from.cam.f[1], tf[1], sc); if (tf[2] != null) c.fz = lerp(from.cam.f[2], tf[2], sc); }
+    c.fx = lerp(from.cam.f[0], tf[0], sc); c.fy = lerp(from.cam.f[1], tf[1], sc); if (tf[2] != null) c.fz = lerp(from.cam.f[2], tf[2], sc);
     c.follow = lerp(from.cam.follow, 1, sc);
-  } else if (!st.track && v.f === undefined && (v.yaw != null || v.zoom != null)) c.follow = lerp(from.cam.follow, 0, sc);
+  } else if (v.f === undefined && (v.yaw != null || v.zoom != null)) c.follow = lerp(from.cam.follow, 0, sc);
   TSC = lerp(from.cam.slow, st.slow != null ? st.slow : from.cam.slow, sc);
   if (st.set) Object.keys(from.S).forEach(k => {
     const a = from.S[k], b = st.set[k];
@@ -1582,7 +2391,7 @@ document.addEventListener('keydown', e => {      // phím cách: tạm dừng / 
 }, true);
 function filmStop(done, silent) {
   const f = film; if (!f) return;
-  film = null; TSC = 1; CALM = false;
+  film = null; TSC = 1;
   root.classList.remove('filming');
   if (f.p.filmBtn) { f.p.filmBtn.textContent = '▶'; f.p.filmBtn.title = 'Phim tự động'; f.p.filmBtn.setAttribute('aria-label', 'Phim tự động'); f.p.filmBtn.classList.remove('on'); }
   if (f.p.cap) f.p.cap.style.display = 'none';
@@ -1674,7 +2483,7 @@ function show(id, panelIdx, patch) {
 function loop(ts) {
   if (!root || root.hidden) { raf = 0; return; }
   const dt = (film && film.paused) ? 0 : Math.min(0.04, (ts - last) / 1000);
-  last = ts; tAcc += dt; TT += dt * TSC;
+  last = ts; tAcc += dt; const SF = cur && cur.S && cur.S.spd != null ? cur.S.spd : 1; TT += dt * TSC * SF;
   if (film && !film.paused) filmTick(dt);
   curPanels.forEach(p => {
     if (!p.ctx || !p.W || !(p.spec.anim || p.dirty)) return;
@@ -1686,7 +2495,7 @@ function loop(ts) {
     ctx.save();
     const cm = p.cam;
     if (cm && p.three) { CAM = cm; beginCam(cm, p.W, p.H); }
-    GS = p.S; GT = p.spec.tid || ''; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC); } catch (err) { console.error('[LabB12]', err); }
+    GS = p.S; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB12]', err); }
     CAM = null;
     ctx.restore();
   });
@@ -1713,17 +2522,20 @@ function close() {
 }
 
 /* ---------- gắn biểu tượng bình thí nghiệm nhỏ cạnh tiêu đề Buổi 12 (1–1 cho đủ 11 mỏ neo) ---------- */
-const H2MAP = { 1: 'base', 2: 'mode', 3: 'gain', 4: 'early', 6: 'fa', 7: 'sw' };
+const H2MAP = { 1: 'mos', 2: 'inv', 3: 'moscv', 4: 'pinch', 5: 'miller', 6: 'subth' };
 const H3MAP = [
-  [/^1\.2/, 'base', 0],  [/^1\.3/, 'base', 0],  [/^1\.4/, 'comp', 0], [/^1\.5/, 'comp', 0],
-  [/^2\.2/, 'mode', 0],  [/^2\.3/, 'mode', 0],  [/^2\.4/, 'amp', 0],  [/^2\.5/, 'amp', 0],
-  [/^3\.3/, 'gain', 0],  [/^3\.4/, 'gain', 0],  [/^3\.5/, 'gain', 0],
-  [/^4\.1(?!\d)/, 'early', 0], [/^4\.2/, 'early', 0],
-  [/^4\.3/, 'hl', 0, { bgn: 'off' }], [/^4\.4/, 'hl', 0, { bgn: 'on' }], [/^4\.5/, 'hl', 0],
-  [/^4\.6/, 'crowd', 0], [/^4\.7/, 'crowd', 0],
-  [/^4\.8/, 'brk', 0, { mode: 'pt', VCB: 30 }], [/^4\.9/, 'brk', 0, { mode: 'ceo', VCB: 20 }], [/^4\.10/, 'brk', 0],
-  [/^6\.1/, 'fa', 0],    [/^6\.2/, 'fa', 0],
-  [/^7\.1/, 'sw', 0],    [/^7\.2/, 'sw', 0],    [/^7\.3/, 'sw', 0]
+  [/^1\.2/, 'mos', 0],    [/^1\.3/, 'mos', 0, { sub: 'n', VG: -1.2 }], [/^1\.4/, 'mos', 0],
+  [/^2\.2/, 'inv', 0],    [/^2\.3/, 'inv', 0],
+  [/^2\.5/, 'vt', 1],     [/^2\.6/, 'vt', 0],    [/^2\.7/, 'vt', 0],
+  [/^3\.1/, 'moscv', 0],  [/^3\.2/, 'moscv', 0],
+  [/^3\.3/, 'cvfreq', 0], [/^3\.4/, 'cvfreq', 0],
+  [/^4\.1/, 'pinch', 0, { VGS: 2.0, VDS: 0.3 }], [/^4\.2/, 'pinch', 0], [/^4\.3/, 'pinch', 0, { VGS: 2.0, VDS: 1.2 }],
+  [/^4\.4/, 'ivlaw', 0],  [/^4\.5/, 'ivlaw', 0],
+  [/^5\.2/, 'miller', 0], [/^5\.3/, 'miller', 0, { RL: 3000, Cgdp: 10 }], [/^5\.4/, 'miller', 1], [/^5\.5/, 'miller', 0],
+  [/^6\.1/, 'subth', 0],  [/^6\.2/, 'subth', 0],
+  [/^6\.3/, 'clm', 0],    [/^6\.4/, 'clm', 0],
+  [/^6\.5/, 'velsat', 0, { mode: 'surf' }], [/^6\.6/, 'velsat', 0, { mode: 'sat' }],
+  [/^6\.7/, 'velsat', 0], [/^6\.8/, 'velsat', 0, { mode: 'ball', L: 0.08 }]
 ];
 
 function addMark(h, id, pi, title, patch) {
