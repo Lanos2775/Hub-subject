@@ -21,7 +21,8 @@ const LESSON_META = [
     { id: 8, shortTitle: "Biến đổi Fourier ngược" },
     { id: 9, shortTitle: "Đáp ứng tần số của hệ thống LTI" },
     { id: 10, shortTitle: "Đồ thị phổ của tín hiệu" },
-    { id: 11, shortTitle: "Biến đổi Laplace" }
+    { id: 11, shortTitle: "Biến đổi Laplace" },
+    { id: 12, shortTitle: "Biến đổi Z" }
 ];
 
 // Parse Raw Verbatim Content into Structured Lessons
