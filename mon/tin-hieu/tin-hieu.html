@@ -5855,6 +5855,386 @@ $$X(j\omega)=X(s)\big|_{s=j\omega}\ \ \text{nếu }j\omega\in\mathrm{ROC},\qquad
 
 [BOX: analogy] **Câu thần chú**: *"Laplace = Fourier có thêm hệ số tắt dần. ROC kẹp giữa các cực; cực phải nhất ⇒ nhân quả; ROC chứa trục ảo ⇒ ổn định."*
 
+---
+
+# BÀI 12 (BẢN ĐẦY ĐỦ): BIẾN ĐỔI Z
+
+[SECTION: bai12-overview]
+
+[H2] LÝ THUYẾT CHI TIẾT: BIẾN ĐỔI Z
+
+[BOX] **Lộ trình Bài 12:** Sau khi học Biến đổi Laplace cho tín hiệu *liên tục* ở Bài 11, giờ ta sang **Biến đổi Z** — phiên bản tương ứng cho thế giới *rời rạc* $x[n]$. Bài này sẽ dẫn bạn từ bản chất trực quan ($z = r e^{j\Omega}$ là "DTFT có gắn thêm độ phóng đại/tắt dần"), cách đọc công thức không cần học vẹt, 7 quy tắc về miền hội tụ (ROC), bảng cặp & tính chất chuẩn, 3 cách giải Biến đổi Z ngược, cho tới cách dùng $H(z)$ kiểm tra nhân quả – ổn định, ghép nối hệ thống và giải phương trình sai phân có điều kiện đầu bằng Z một phía.
+
+---
+
+## Phần A: Tại sao phải có Biến đổi Z khi đã có DTFT?
+
+[BOX: analogy] **Hình dung siêu đơn giản (Van chỉnh độ tắt dần):** Ở Bài 7–9, **DTFT** dùng các sóng quay tròn đều đặn $e^{j\Omega n}$ có bán kính cố định đúng bằng $1$. Nhưng rất nhiều tín hiệu thực tế (như $u[n]$, $n u[n]$, hay $2^n u[n]$) không tự tắt dần về $0$, nên tổng $\sum |x[n]|$ bị phân kỳ (nổ thành $\infty$) — DTFT bó tay! **Biến đổi Z** sửa vấn đề này bằng cách thay $e^{j\Omega}$ thành số phức tổng quát $z = r e^{j\Omega}$. Khi đó $x[n] z^{-n} = \big(x[n] r^{-n}\big) e^{-j\Omega n}$: ta nhân thêm "lực kéo" $r^{-n}$. Nếu tín hiệu phình to như $2^n u[n]$, chỉ cần chọn bán kính $r > 2$ là $(2/r)^n \to 0$, tổng lập tức hội tụ! Nói cách khác: **Biến đổi Z chính là DTFT của dãy đã được nhân thêm hệ số điều chỉnh $r^{-n}$.**
+
+[BRIDGE] Ở Bài 11, Laplace tổng quát hoá Fourier liên tục bằng $s = \sigma + j\omega$. Khi lấy mẫu tín hiệu liên tục với chu kỳ $T$ ($t = nT$), đại lượng $e^{sT}$ tự nhiên trở thành biến $z$:
+$$z = e^{sT} = e^{(\sigma + j\omega)T} = \underbrace{e^{\sigma T}}_{r} \cdot e^{j\underbrace{\omega T}_{\Omega}} = r e^{j\Omega}$$
+
+[FIG: Z.1] Ánh xạ từ mặt phẳng $s$ sang mặt phẳng $z$: trục ảo $\sigma = 0$ biến thành đường tròn đơn vị $|z|=1$ (chính là DTFT); nửa mặt phẳng trái $\sigma < 0$ (ổn định liên tục) co vào bên trong đường tròn đơn vị $|z| < 1$.
+
+[BOX] **Từ hình ánh xạ rút ra 3 điểm neo không bao giờ quên:**
+1. **Trên mặt phẳng $s$**, hệ ổn định là cực nằm **bên trái trục ảo** ($\text{Re}[s] < 0$). Qua phép biến đổi $z = e^{sT}$, ranh giới trục ảo cuộn lại thành **đường tròn đơn vị $|z| = 1$**, còn vùng nửa trái co gọn vào **bên trong đường tròn đơn vị ($|z| < 1$)**.
+2. **DTFT sống ngay trên đường tròn đơn vị $|z| = 1$:** khi đặt $r = 1 \iff z = e^{j\Omega}$, công thức Biến đổi Z thu về đúng công thức DTFT (với điều kiện ROC chứa vòng tròn $|z| = 1$).
+3. Vì $e^{j(\Omega + 2\pi)} = e^{j\Omega}$, dải tần số rời rạc tuần hoàn theo chu kỳ $2\pi$ khi đi một vòng quanh gốc tọa độ trên mặt phẳng $z$.
+
+---
+
+## Phần B: Định nghĩa, "Đọc công thức bằng mắt" và Miền hội tụ (ROC)
+
+[FORMULA: key]
+**Biến đổi Z hai phía (Bilateral Z-transform):**
+$$X(z) = \mathcal{Z}\{x[n]\} = \sum_{n=-\infty}^{+\infty} x[n] \, z^{-n}$$
+**Biến đổi Z một phía (Unilateral Z-transform — dùng cho bài toán điều kiện đầu từ $n \ge 0$):**
+$$X_I(z) = \mathcal{Z}_I\{x[n]\} = \sum_{n=0}^{+\infty} x[n] \, z^{-n}$$
+Miền các giá trị phức $z$ làm cho chuỗi trên hội tụ tuyệt đối ($\sum_{n=-\infty}^{\infty} |x[n] z^{-n}| < \infty$) gọi là **Miền hội tụ (ROC — Region of Convergence)**.
+[/FORMULA]
+
+[BOX] **Đọc công thức để hiểu ngay — Mẹo "nhìn số mũ biết vị trí $n$":**
+- Đừng coi $\sum x[n] z^{-n}$ là công thức đáng sợ. Ở dạng khai triển, $z^{-n}$ chỉ đơn thuần là **cái nhãn gắn vào mẫu thứ $n$**:
+  $$X(z) = \dots + x[-2]z^2 + x[-1]z^1 + x[0] + x[1]z^{-1} + x[2]z^{-2} + \dots$$
+- **Số mũ của $z^{-1}$ chính là chỉ số thời gian $n$:** hễ thấy hạng tử $5z^{-3}$ nghĩa là ở $n = 3$ có mẫu biên độ $5$; thấy $4z^{+2} = 4z^{-(-2)}$ nghĩa là ở $n = -2$ (quá khứ) có mẫu biên độ $4$.
+- Nếu tín hiệu là dãy hữu hạn (ví dụ $x[n] = \{1, \underline{2}, 5, 0, 3\}$), bạn viết thẳng ra ngay không cần tra bảng: $X(z) = z + 2 + 5z^{-1} + 3z^{-3}$.
+
+### Tại sao Biến đổi Z BẮT BUỘC phải viết kèm ROC?
+
+Hãy thử tính trực tiếp hai tín hiệu đối ngược nhau bằng công thức tổng cấp số nhân lùi vô hạn $\sum_{k=0}^\infty q^k = \frac{1}{1-q}$ (hội tụ khi $|q| < 1$):
+
+[STEPS]
+1. **Tín hiệu bên phải $x_1[n] = a^n u[n]$:**
+   $X_1(z) = \sum_{n=0}^{\infty} a^n z^{-n} = \sum_{n=0}^{\infty} \left(a z^{-1}\right)^n$. Chuỗi hội tụ khi $|a z^{-1}| < 1 \iff \mathbf{|z| > |a|}$, cho kết quả $X_1(z) = \dfrac{1}{1 - a z^{-1}} = \dfrac{z}{z - a}$.
+2. **Tín hiệu bên trái $x_2[n] = -a^n u[-n-1]$** (khác $0$ khi $n \le -1$):
+   Đặt $m = -n \ge 1$:
+   $X_2(z) = -\sum_{n=-\infty}^{-1} a^n z^{-n} = -\sum_{m=1}^{\infty} (a^{-1} z)^m = 1 - \sum_{m=0}^{\infty} (a^{-1} z)^m$.
+   Chuỗi hội tụ khi $|a^{-1} z| < 1 \iff \mathbf{|z| < |a|}$, khi đó:
+   $X_2(z) = 1 - \dfrac{1}{1 - a^{-1} z} = \dfrac{-a^{-1} z}{1 - a^{-1} z} = \dfrac{1}{1 - a z^{-1}} = \dfrac{z}{z - a}$.
+[/STEPS]
+
+[FIG: Z.2] Cùng một biểu thức đại số $\frac{1}{1 - a z^{-1}}$: ROC lấy phần ngoài vòng tròn $|z| = |a|$ ứng với $a^n u[n]$ (bên phải), còn ROC lấy phần trong $|z| < |a|$ ứng với $-a^n u[-n-1]$ (bên trái).
+
+[BOX: warn] **Bài học xương máu:** $X_1(z)$ và $X_2(z)$ có biểu thức đại số **y hệt nhau**, chỉ khác mỗi dòng ghi chú $|z| > |a|$ hay $|z| < |a|$. Làm bài tự luận hoặc trắc nghiệm Z ngược mà không nhìn ROC là chắc chắn chọn nhầm chiều tín hiệu!
+
+---
+
+## Phần C: Điểm cực, Điểm không & 7 Quy tắc ROC làm trắc nghiệm cực nhanh
+
+Viết một hàm hữu tỷ theo biến $z$:
+$$X(z) = \frac{N(z)}{D(z)} = K \frac{(z - z_1)(z - z_2)\cdots(z - z_M)}{(z - p_1)(z - p_2)\cdots(z - p_N)}$$
+- **Điểm không (Zeros, ký hiệu $\circ$):** nghiệm của tử $N(z) = 0$ (làm $X(z) = 0$).
+- **Điểm cực (Poles, ký hiệu $\times$):** nghiệm của mẫu $D(z) = 0$ (làm $X(z) \to \infty$).
+- Đừng quên kiểm tra thêm điểm cực/không tại $z = 0$ và $z = \infty$ khi chuyển từ dạng $z^{-k}$ sang $z^k$!
+
+### Bảng 4 hình dáng tín hiệu và ROC tương ứng
+
+| Loại tín hiệu $x[n]$ | Điều kiện trên trục thời gian | Hình dáng ROC trên mặt phẳng $z$ | Ngoại lệ $z=0$ và $z=\infty$ |
+| :--- | :--- | :--- | :--- |
+| **Hữu hạn chiều dài** | Khác $0$ trên $[N_1, N_2]$ | Toàn mặt phẳng $\mathbb{C}$ | Có $n > 0 \Rightarrow$ loại $z=0$; có $n < 0 \Rightarrow$ loại $\infty$ |
+| **Bên phải (Right-sided)** | $x[n] = 0$ với $n < N_1$ | **Phía ngoài** cực lớn nhất: $\lvert z \rvert > r_{\max}$ | Có mẫu $n < 0 \Rightarrow$ loại $z = \infty$ |
+| **Bên trái (Left-sided)** | $x[n] = 0$ với $n > N_2$ | **Phía trong** cực nhỏ nhất: $\lvert z \rvert < r_{\min}$ | Có mẫu $n > 0 \Rightarrow$ loại $z = 0$ |
+| **Hai phía (Two-sided)** | Kéo dài cả $(-\infty, +\infty)$ | **Hình vành khuyên** $r_1 < \lvert z \rvert < r_2$ | Nếu có cực nào làm $r_1 \ge r_2$ thì ROC **rỗng**! |
+
+[FIG: Z.3] Minh họa 3 miền ROC hợp lệ của một $X(z)$ có 2 cực tại $z = 0.5$ và $z = 2$: chỉ một miền duy nhất (vành khuyên $0.5 < |z| < 2$) chứa vòng tròn đơn vị $|z|=1$.
+
+[BOX] **Tóm tắt 7 tính chất của ROC (dùng quét đáp án trắc nghiệm trong 3 giây):**
+1. Sự hội tụ chỉ phụ thuộc bán kính $r = |z| \implies$ biên của ROC luôn là **các vòng tròn tâm $O$**.
+2. **ROC KHÔNG BAO GIỜ chứa bất kỳ điểm cực nào** (vì tại cực thì $|X(z)| = \infty$, không thể hội tụ).
+3. Nếu $x[n]$ hữu hạn chiều dài, ROC là toàn mặt phẳng $z$ (trừ tối đa $z=0$ hoặc $z=\infty$).
+4. Dãy bên phải (nhất là **dãy nhân quả** $n \ge 0$) có ROC hướng **ra ngoài cùng**: $|z| > r_{\max}$.
+5. Dãy bên trái (như phản nhân quả $n \le -1$) có ROC hướng **vào trong cùng**: $|z| < r_{\min}$.
+6. Dãy hai phía có ROC là **hình vành khuyên** kẹp giữa hai vòng tròn cực kế tiếp $r_1 < |z| < r_2$.
+7. **ROC luôn là một miền liên thông** (một mảng liền nhau, không bị tách thành 2 mảnh rời; ít nhất là biên của nó chạm tới các cực gần nhất).
+
+---
+
+## Phần D: Bảng cặp Biến đổi Z chuẩn & Các tính chất vàng
+
+### 1. Bảng 10 cặp biến đổi Z phổ biến nhất
+
+| $x[n]$ | $X(z)$ (dạng $z^{-1}$) | $X(z)$ (dạng $z$) | Miền hội tụ (ROC) |
+| :--- | :--- | :--- | :--- |
+| $\delta[n]$ | $1$ | $1$ | Toàn mặt phẳng $\mathbb{C}$ |
+| $\delta[n - k]$ ($k > 0$) | $z^{-k}$ | $\dfrac{1}{z^k}$ | $\lvert z \rvert > 0$ (trừ $z=0$) |
+| $u[n]$ | $\dfrac{1}{1 - z^{-1}}$ | $\dfrac{z}{z - 1}$ | $\lvert z \rvert > 1$ |
+| $-u[-n-1]$ | $\dfrac{1}{1 - z^{-1}}$ | $\dfrac{z}{z - 1}$ | $\lvert z \rvert < 1$ |
+| $a^n u[n]$ | $\dfrac{1}{1 - a z^{-1}}$ | $\dfrac{z}{z - a}$ | $\lvert z \rvert > \lvert a \rvert$ |
+| $-a^n u[-n-1]$ | $\dfrac{1}{1 - a z^{-1}}$ | $\dfrac{z}{z - a}$ | $\lvert z \rvert < \lvert a \rvert$ |
+| $n a^n u[n]$ | $\dfrac{a z^{-1}}{(1 - a z^{-1})^2}$ | $\dfrac{az}{(z - a)^2}$ | $\lvert z \rvert > \lvert a \rvert$ |
+| $-n a^n u[-n-1]$ | $\dfrac{a z^{-1}}{(1 - a z^{-1})^2}$ | $\dfrac{az}{(z - a)^2}$ | $\lvert z \rvert < \lvert a \rvert$ |
+| $(n+1) a^n u[n]$ | $\dfrac{1}{(1 - a z^{-1})^2}$ | $\dfrac{z^2}{(z - a)^2}$ | $\lvert z \rvert > \lvert a \rvert$ |
+| $r^n \cos(\Omega_0 n)\, u[n]$ | $\dfrac{1 - r\cos\Omega_0\, z^{-1}}{1 - 2r\cos\Omega_0\, z^{-1} + r^2 z^{-2}}$ | $\dfrac{z(z - r\cos\Omega_0)}{z^2 - 2r\cos\Omega_0\, z + r^2}$ | $\lvert z \rvert > r$ |
+| $r^n \sin(\Omega_0 n)\, u[n]$ | $\dfrac{r\sin\Omega_0\, z^{-1}}{1 - 2r\cos\Omega_0\, z^{-1} + r^2 z^{-2}}$ | $\dfrac{r\sin\Omega_0\, z}{z^2 - 2r\cos\Omega_0\, z + r^2}$ | $\lvert z \rvert > r$ |
+| $a^n$ ($0 \le n \le N-1$) | $\dfrac{1 - a^N z^{-N}}{1 - a z^{-1}}$ | $\dfrac{z^N - a^N}{z^{N-1}(z - a)}$ | $\lvert z \rvert > 0$ (cực $a$ bị triệt tiêu!) |
+
+### 2. Bảng tính chất Biến đổi Z hai phía (và quy tắc đổi ROC)
+
+Giả sử $x[n] \leftrightarrow X(z)$ có ROC là $R_x$, $y[n] \leftrightarrow Y(z)$ có ROC là $R_y$:
+
+| Phép toán miền thời gian | Biến đổi Z mới | ROC mới | Ý nghĩa dễ nhớ |
+| :--- | :--- | :--- | :--- |
+| $a x[n] + b y[n]$ | $a X(z) + b Y(z)$ | Chứa $R_x \cap R_y$ (có thể rộng hơn nếu triệt tiêu cực) | Tuyến tính |
+| $x[n - n_0]$ | $z^{-n_0} X(z)$ | $R_x$ (trừ có thể thêm/bớt $0$ hoặc $\infty$) | Trễ $n_0 \iff$ nhân $z^{-n_0}$ |
+| $z_0^n x[n]$ | $X(z / z_0)$ | $\lvert z_0 \rvert R_x$ (nhân bán kính ROC với $\lvert z_0 \rvert$) | Co giãn / xoay mặt phẳng $z$ |
+| $e^{j\Omega_0 n} x[n]$ | $X(e^{-j\Omega_0} z)$ | $R_x$ (chỉ xoay góc $\Omega_0$, không đổi bán kính) | Dịch tần số (điều chế) |
+| $x[-n]$ | $X(1/z)$ | $1 / R_x$ (vd $r_1 < \lvert z \rvert < r_2 \to \frac{1}{r_2} < \lvert z \rvert < \frac{1}{r_1}$) | Lật thời gian $\iff$ nghịch đảo bán kính! |
+| $x^*[n]$ | $X^*(z^*)$ | $R_x$ | Liên hợp phức |
+| $n x[n]$ | $-z \dfrac{dX(z)}{dz}$ | $R_x$ (trừ khả năng ở $0$ hay $\infty$) | Nhân $n \iff$ lấy đạo hàm rồi nhân $-z$ |
+| $\sum_{k=-\infty}^{n} x[k]$ | $\dfrac{1}{1 - z^{-1}} X(z)$ | Chứa $R_x \cap \{\lvert z \rvert > 1\}$ | Tích lũy $\iff$ tích chập với $u[n]$ |
+| $x[n] * y[n]$ | $X(z) Y(z)$ | Chứa $R_x \cap R_y$ | Tích chập thời gian $\iff$ phép nhân đại số |
+| Chèn $k-1$ số $0$ ($x_{(k)}[n]$) | $X(z^k)$ | $R_x^{1/k}$ (lấy căn bậc $k$ bán kính ROC) | Giãn trục thời gian (upsampling) |
+
+[FORMULA: key]
+**Hai định lý kiểm tra nhanh (áp dụng cho tín hiệu nhân quả $x[n] = 0$ với $n < 0$):**
+- **Định lý Giá trị đầu (IVT):**
+  $$x[0] = \lim_{z \to \infty} X(z)$$
+- **Định lý Giá trị cuối (FVT):** Nếu $(1 - z^{-1}) X(z)$ có **mọi cực nằm gọn trong $|z| < 1$** (tức là $X(z)$ chỉ được phép có thêm tối đa một cực đơn ở $z=1$ và tất cả cực khác phải có $|p_k| < 1$), thì:
+  $$\lim_{n \to \infty} x[n] = \lim_{z \to 1} \big(1 - z^{-1}\big) X(z) = \lim_{z \to 1} \frac{z - 1}{z} X(z)$$
+[/FORMULA]
+
+[BOX: warn] **Cẩn thận bẫy FVT:** Không được tự động lấy $\lim_{z\to 1}(1-z^{-1})X(z)$ nếu $x[n]$ dao động mãi (như $\cos(\Omega_0 n) u[n]$, có cực trên vòng tròn đơn vị $|z|=1$) hoặc tăng ra vô cùng (như $2^n u[n]$, có cực $|z|=2 > 1$)! Khi đó giới hạn $\lim_{n\to\infty} x[n]$ không tồn tại dù phép tính $\lim_{z\to 1}$ cho ra một con số giả!
+
+---
+
+## Phần E: Hướng dẫn giải Dạng 1 & 2 — Tìm Biến đổi Z ngược
+
+Có 3 phương pháp chính. Tùy đề bài cho dạng biểu thức nào mà chọn vũ khí nhanh nhất:
+
+### Phương pháp 1: Nhìn trực tiếp & Khai triển chuỗi lũy thừa (Chia đa thức)
+- **Khi nào dùng:**
+  - $X(z)$ chỉ là đa thức hữu hạn theo $z, z^{-1}$ (đọc thẳng hệ số là xong!).
+  - Hoặc đề bài chỉ hỏi **3–4 mẫu đầu tiên** $x[0], x[1], x[2], x[3]$ của một phân thức dài.
+  - Hoặc $X(z)$ chứa $\ln(\cdot), e^{(\cdot)}$ (khai triển Maclaurin theo $z^{-1}$ hoặc $z$ tùy ROC).
+- **Quy tắc chia đa thức không bị ngược chiều:**
+  - Nếu ROC là **bên ngoài** $|z| > r_{\max}$ (dãy nhân quả $n \ge 0$): sắp xếp cả tử và mẫu theo **lũy thừa tăng của $z^{-1}$** (tức là giảm dần của $z$: $1, z^{-1}, z^{-2}\dots$) rồi chia $\to$ thương ra $c_0 + c_1 z^{-1} + c_2 z^{-2} + \dots \Rightarrow x[n] = c_n$.
+  - Nếu ROC là **bên trong** $|z| < r_{\min}$ (dãy phản nhân quả $n \le 0$): sắp xếp tử và mẫu theo **lũy thừa giảm của $z^{-1}$** (tức là tăng dần của $z$: $1, z, z^2\dots$) rồi chia $\to$ thương ra $d_0 + d_1 z + d_2 z^2 + \dots \Rightarrow x[-n] = d_n$.
+
+### Phương pháp 2: Phân tích phân thức thành phần (Partial Fraction Expansion — PFE)
+Đây là phương pháp **chủ lực cho mọi phân thức hữu tỷ $X(z) = N(z)/D(z)$** và xuất hiện nhiều nhất trong bài thi!
+
+[BOX] **Mẹo vàng "Tách $\dfrac{X(z)}{z}$ trước, nhân $z$ lại sau":**
+Trong bảng biến đổi chuẩn theo biến $z$, hầu hết các cặp đều có một chữ $z$ đứng ở trên tử: $\frac{z}{z-a} \leftrightarrow a^n u[n]$. Nếu bạn cố tách thẳng $X(z) = \frac{A}{z-a}$ thì lại phải dịch thời gian lằng nhằng!
+Thay vào đó, hãy luôn chia hai vế cho $z$ để tách $\dfrac{X(z)}{z}$, tìm hệ số $c_k$, rồi **nhân trả lại $z$** ở bước cuối để mỗi số hạng có đúng dạng $\dfrac{z}{z - p_k} = \dfrac{1}{1 - p_k z^{-1}}$!
+
+[STEPS]
+1. **Bước 1 — Đổi hết về lũy thừa dương của $z$ (hoặc giữ nguyên $z^{-1}$ nếu quen tay):**
+   Viết $X(z) = \dfrac{N(z)}{D(z)}$ với bậc tử $M$, bậc mẫu $N$. Nếu $M > N$ (phân thức không chính quy), chia đa thức trước để tách phần đa thức $\sum_{q=0}^{M-N} b_q z^q$ (chính là các xung dịch $\delta[n+q]$) + phần phân thức có bậc tử $\le N$.
+2. **Bước 2 — Lập $\dfrac{X(z)}{z}$ và phân tích cực:**
+   - **Trường hợp cực đơn phân biệt $p_1, p_2, \dots, p_N$** (với $N \ge M$, nếu có $c_0/z$ khi $X(z)$ có bậc $z$ cao ở mẫu):
+     $$\frac{X(z)}{z} = \frac{c_0}{z} + \sum_{k=1}^{N} \frac{c_k}{z - p_k}, \quad c_k = \left. (z - p_k)\frac{X(z)}{z} \right|_{z = p_k}, \quad c_0 = \left. X(z)\right|_{z=0}$$
+   - **Trường hợp có cực bội $r$ tại $p_i$:** thêm các số hạng $\dfrac{\lambda_1}{z-p_i} + \dfrac{\lambda_2}{(z-p_i)^2} + \dots + \dfrac{\lambda_r}{(z-p_i)^r}$ với:
+     $$\lambda_{r-k} = \frac{1}{k!} \left. \frac{d^k}{dz^k}\left[(z - p_i)^r \frac{X(z)}{z}\right] \right|_{z = p_i}$$
+     *(Mẹo giải nhanh trắc nghiệm cho cực kép $r=2$: tìm $\lambda_2$ bằng cách che $(z-p_i)^2$, rồi thay một giá trị $z$ bất kỳ như $z=0$ hoặc $z=1$ để suy ra $\lambda_1$ trong 10 giây, đỡ phải đạo hàm!)*
+3. **Bước 3 — Nhân ngược $z$ lên hai vế:**
+   $X(z) = c_0 + \sum_{k=1}^N c_k \dfrac{z}{z - p_k} = c_0 + \sum_{k=1}^N \dfrac{c_k}{1 - p_k z^{-1}}$.
+4. **Bước 4 — Đọc ROC để quyết định dãy bên phải hay bên trái cho TỪNG cực $p_k$:**
+   - Nếu ROC nằm **ngoài** cực $p_k$ (tức là ROC thỏa $|z| > |p_k|$) $\implies$ dùng nhánh **bên phải**: $+c_k p_k^n u[n]$.
+   - Nếu ROC nằm **trong** cực $p_k$ (tức là ROC thỏa $|z| < |p_k|$) $\implies$ dùng nhánh **bên trái**: $-c_k p_k^n u[-n-1]$.
+   *(Lưu ý: với số hạng cực bội $\frac{z}{(z-p_i)^2} = \frac{z^{-1}}{(1 - p_i z^{-1})^2}$: nhân thêm $p_i / p_i$ để ghép thành $\frac{1}{p_i}\cdot \frac{p_i z^{-1}}{(1-p_i z^{-1})^2} \leftrightarrow \frac{n}{p_i} p_i^n u[n] = n p_i^{n-1} u[n]$ nếu $|z| > |p_i|$!)*
+[/STEPS]
+
+---
+
+## Phần F: Hệ thống LTI rời rạc, Hàm truyền $H(z)$, Nhân quả, Ổn định & Ghép nối
+
+Với một hệ thống LTI có đáp ứng xung $h[n]$, ta định nghĩa **Hàm truyền (Transfer Function)** chính là Biến đổi Z của $h[n]$:
+$$Y(z) = H(z) X(z) \iff H(z) = \frac{Y(z)}{X(z)} = \mathcal{Z}\{h[n]\}$$
+
+Từ phương trình sai phân hệ số hằng $\sum_{k=0}^{N} a_k y[n - k] = \sum_{k=0}^{M} b_k x[n - k]$ (lấy Z hai phía):
+$$H(z) = \frac{\sum_{k=0}^{M} b_k z^{-k}}{\sum_{k=0}^{N} a_k z^{-k}}$$
+
+### Bảng tiêu chuẩn kiểm tra Nhân quả & Ổn định BIBO
+
+| Tính chất của hệ LTI | Điều kiện miền thời gian | Điều kiện trên mặt phẳng $z$ (ROC & Cực) |
+| :--- | :--- | :--- |
+| **Nhân quả (Causal)** | $h[n] = 0, \forall n < 0$ | **ROC là phần ngoài** cực ngoài cùng ($\lvert z \rvert > r_{\max}$) **VÀ** có điểm $z = \infty$ (tức là bậc tử $\le$ bậc mẫu theo $z$, $\lim_{z\to\infty} H(z)$ hữu hạn) |
+| **Ổn định BIBO (Stable)** | $\sum_{n=-\infty}^{\infty} \lvert h[n] \rvert < \infty$ | **ROC chứa đường tròn đơn vị $\lvert z \rvert = 1$** (vì khi đó tồn tại $H(e^{j\Omega})$) |
+| **Vừa Nhân quả VỪA Ổn định** | Cả hai điều kiện trên | **TẤT CẢ các cực nằm gọn BÊN TRONG đường tròn đơn vị ($\lvert p_k \rvert < 1$)** và $\lim_{z\to\infty} H(z)$ hữu hạn |
+
+[FIG: Z.4] Điều kiện "vừa nhân quả vừa ổn định" (mọi cực nằm gọn trong đĩa đơn vị $|z|<1$) và 3 sơ đồ ghép nối hệ thống cơ bản: nối tiếp, song song, hồi tiếp âm.
+
+### Ghép nối nhiều hệ thống LTI (Interconnections)
+- **Mắc nối tiếp (Cascade):** $h[n] = h_1[n] * h_2[n] \implies H(z) = H_1(z) H_2(z)$, ROC chứa $R_1 \cap R_2$.
+- **Mắc song song (Parallel):** $h[n] = h_1[n] + h_2[n] \implies H(z) = H_1(z) + H_2(z)$, ROC chứa $R_1 \cap R_2$.
+- **Mắc hồi tiếp âm (Negative Feedback):** nhánh thuận $H_1(z)$, nhánh hồi tiếp $H_2(z)$ trừ tại bộ cộng:
+  $$H(z) = \frac{H_1(z)}{1 + H_1(z) H_2(z)}$$
+  *(Nếu là hồi tiếp dương thì mẫu thành $1 - H_1(z)H_2(z)$).*
+- **Chú ý tinh tế:** Trong nối tiếp hoặc song song, một điểm **không** của hệ này có thể **triệt tiêu** đúng một điểm **cực** của hệ kia, làm ROC chung thực tế rộng hơn $R_1 \cap R_2$! (Tuy nhiên về mặt thực thi mạch thực tế, triệt tiêu cực không ổn định ngoài $|z|=1$ là điều cực kỳ nguy hiểm vì nhiễu làm cực không triệt tiêu hoàn toàn).
+
+---
+
+## Phần G: Biến đổi Z một phía (Điều kiện đầu) & Liên hệ với DTFT
+
+### 1. Khi nào PHẢI dùng Biến đổi Z một phía $X_I(z) = \sum_{n=0}^{\infty} x[n] z^{-n}$?
+Khi giải phương trình sai phân cho hệ thống đã tích trữ sẵn trạng thái tại các thời điểm âm ($y[-1], y[-2], \dots \neq 0$) từ trước lúc $n=0$ bật tín hiệu vào!
+
+[FORMULA: key]
+**Tính chất dịch thời gian của Z một phía (với $m \ge 0$):**
+$$x[n - m] \stackrel{\mathcal{Z}_I}{\longleftrightarrow} z^{-m} X_I(z) + z^{-m+1} x[-1] + z^{-m+2} x[-2] + \dots + x[-m]$$
+$$x[n + m] \stackrel{\mathcal{Z}_I}{\longleftrightarrow} z^{m} X_I(z) - z^{m} x[0] - z^{m-1} x[1] - \dots - z x[m-1]$$
+Các trường hợp gặp 95% trong bài tập:
+- $x[n-1] \stackrel{\mathcal{Z}_I}{\longleftrightarrow} z^{-1} X_I(z) + x[-1]$
+- $x[n-2] \stackrel{\mathcal{Z}_I}{\longleftrightarrow} z^{-2} X_I(z) + z^{-1} x[-1] + x[-2]$
+[/FORMULA]
+
+Khi chuyển cả phương trình sai phân qua miền $z$ và cô lập $Y_I(z)$, đáp ứng toàn phần tự động tách làm 2 phần rõ ràng:
+$$Y_I(z) = \underbrace{Y_{zi}(z)}_{\text{phần chứa } y[-1], y[-2]\dots} + \underbrace{Y_{zs}(z)}_{\text{phần chứa } X_I(z)}$$
+- $y_{zi}[n]$ (**đáp ứng đầu vào bằng $0$** — Zero-Input Response): do trạng thái ban đầu tạo ra.
+- $y_{zs}[n]$ (**đáp ứng trạng thái bằng $0$** — Zero-State Response): do tín hiệu vào $x[n]$ tạo ra khi điều kiện đầu $= 0$.
+
+### 2. Liên hệ Biến đổi Z $\leftrightarrow$ Biến đổi Fourier rời rạc thời gian (DTFT)
+$$X(\Omega) = \left. X(z) \right|_{z = e^{j\Omega}} \quad \Longleftrightarrow \quad \textbf{ROC của } X(z) \textbf{ CHỨA vòng tròn đơn vị } |z| = 1$$
+
+[BOX: warn] **Bẫy hay gặp nhất giữa $Z$ và DTFT:**
+- Với $x[n] = a^n u[n]$ khi $|a| < 1$: ROC là $|z| > |a|$ **có chứa** $|z|=1 \implies$ DTFT tồn tại và bằng đúng $X(e^{j\Omega}) = \dfrac{1}{1 - a e^{-j\Omega}}$.
+- Với $u[n]$ ($a = 1$): $X(z) = \dfrac{1}{1 - z^{-1}}$ có ROC là $|z| > 1$ (**không chứa** vòng tròn đơn vị $|z|=1$, vì cực $z=1$ nằm ngay trên vòng tròn đó!). Do đó $\text{DTFT}\{u[n]\} \neq \dfrac{1}{1 - e^{-j\Omega}}$; công thức đúng của DTFT là $\pi\delta(\Omega) + \dfrac{1}{1 - e^{-j\Omega}}$ ($|\Omega| \le \pi$).
+
+---
+
+## Cẩm Nang Công Thức Trọng Tâm Bài 12
+
+| Nhóm công thức | Công thức chuẩn | Ghi chú thực chiến |
+| :--- | :--- | :--- |
+| **Định nghĩa Z** | $X(z) = \sum_{n=-\infty}^{\infty} x[n] z^{-n}$ | $z = r e^{j\Omega} = e^{sT}$; ROC không chứa cực |
+| **Cặp nhân quả cơ bản** | $a^n u[n] \leftrightarrow \dfrac{1}{1 - az^{-1}} = \dfrac{z}{z-a}$ | ROC: $\lvert z \rvert > \lvert a \rvert$ |
+| **Cặp phản nhân quả** | $-a^n u[-n-1] \leftrightarrow \dfrac{1}{1 - az^{-1}} = \dfrac{z}{z-a}$ | ROC: $\lvert z \rvert < \lvert a \rvert$ |
+| **Cực bội hai** | $n a^n u[n] \leftrightarrow \dfrac{a z^{-1}}{(1 - a z^{-1})^2}$ | $(n+1)a^n u[n] \leftrightarrow \dfrac{1}{(1-az^{-1})^2}$, $\lvert z \rvert > \lvert a \rvert$ |
+| **Tính chất hay dùng** | $z_0^n x[n] \leftrightarrow X(z/z_0)$ ($\lvert z_0\rvert R$); $x[-n] \leftrightarrow X(1/z)$ ($1/R$) | $n x[n] \leftrightarrow -z X'(z)$; $x_1*x_2 \leftrightarrow X_1 X_2$ |
+| **IVT & FVT** ($n \ge 0$) | $x[0] = \lim_{z\to\infty} X(z)$; $x[\infty] = \lim_{z\to 1} (1-z^{-1})X(z)$ | FVT chỉ đúng nếu mọi cực của $(1-z^{-1})X(z)$ nằm trong $\lvert z\rvert < 1$ |
+| **Hệ LTI** | $H(z) = \dfrac{Y(z)}{X(z)} = \dfrac{\sum b_k z^{-k}}{\sum a_k z^{-k}}$ | Nhân quả + Ổn định $\iff$ mọi cực $\lvert p_k\rvert < 1$ |
+| **Z một phía** ($y[-k]$) | $y[n-1] \leftrightarrow z^{-1}Y_I(z) + y[-1]$ | $y[n-2] \leftrightarrow z^{-2}Y_I(z) + z^{-1}y[-1] + y[-2]$ |
+
+[SECTION: bai12-exercises]
+
+[H2] HƯỚNG DẪN TỪNG DẠNG BÀI & VÍ DỤ MẪU CÓ LỜI GIẢI CHI TIẾT
+
+[H3] Dạng 1 (Tìm $X(z)$ và ROC từ dãy $x[n]$): Tổng hai nhánh cùng chiều & ngược chiều
+
+**Đề bài:** Tìm biến đổi Z và miền hội tụ (ROC) của hai tín hiệu sau:
+a) $x_a[n] = \left(\dfrac{1}{2}\right)^n u[n] - \left(-\dfrac{1}{3}\right)^n u[-n-1]$
+b) $x_b[n] = 2^n u[n] + \left(\dfrac{1}{2}\right)^n u[-n-1]$
+
+[STEPS]
+1. **Cách làm chung:** Tách tín hiệu thành các số hạng chuẩn $a^n u[n]$ (lấy miền ngoài $|z|>|a|$) và $-a^n u[-n-1]$ (lấy miền trong $|z|<|a|$), rồi lấy **giao** $R_1 \cap R_2$.
+2. **Câu a:** Nhánh 1 $\left(\frac{1}{2}\right)^n u[n] \leftrightarrow \dfrac{1}{1 - \frac{1}{2}z^{-1}}$ ($R_1: |z| > \frac{1}{2}$). Nhánh 2 $-\left(-\frac{1}{3}\right)^n u[-n-1] \leftrightarrow \dfrac{1}{1 + \frac{1}{3}z^{-1}}$ ($R_2: |z| < \frac{1}{3}$). Giao $R_1 \cap R_2 = \emptyset$!
+3. **Câu b:** Nhánh 1 $2^n u[n] \leftrightarrow \dfrac{1}{1 - 2z^{-1}}$ ($R_1: |z| > 2$). Nhánh 2 $+\left(\frac{1}{2}\right)^n u[-n-1] = -\big[-\left(\frac{1}{2}\right)^n u[-n-1]\big] \leftrightarrow \dfrac{-1}{1 - \frac{1}{2}z^{-1}}$ ($R_2: |z| < \frac{1}{2}$). Giao $R_1 \cap R_2 = \emptyset$!
+4. **Thử đổi lại để có ROC vành khuyên (ví dụ chuẩn):** $x_c[n] = \left(\frac{1}{3}\right)^n u[n] + 2^n u[-n-1]$ cho $X_c(z) = \dfrac{1}{1 - \frac{1}{3}z^{-1}} - \dfrac{1}{1 - 2z^{-1}} = \dfrac{\frac{5}{3} z^{-1}}{\left(1 - \frac{1}{3}z^{-1}\right)(1 - 2z^{-1})}$, ROC giao $\dfrac{1}{3} < |z| < 2$.
+[/STEPS]
+
+[ANS] **Đáp số:** Cả a) và b) đều có giao ROC rỗng ($\emptyset$) nên **không tồn tại Biến đổi Z**; còn dạng ngược chiều $x_c[n] = (1/3)^n u[n] + 2^n u[-n-1]$ hội tụ trên vành khuyên $\frac{1}{3} < |z| < 2$ (chứa $|z|=1$).
+
+[H3] Dạng 2 (Tìm $X(z)$ bằng tính chất): Nhân $n$, dịch thời gian và đảo trục
+
+**Đề bài:** Dùng bảng và tính chất để tìm $X(z)$ và ROC của:
+a) $x_1[n] = n \left(\dfrac{1}{2}\right)^n u[n - 2]$
+b) $x_2[n] = \left(\dfrac{1}{3}\right)^{-n} u[-n - 1]$
+
+[STEPS]
+1. **Câu a — đưa về cùng biến trễ $(n-2)$:** Không được áp thẳng $n a^n u[n]$ vì hàm bước là $u[n-2]$! Tách $n = (n-2) + 2$:
+   $$x_1[n] = [(n - 2) + 2]\left(\frac{1}{2}\right)^{n-2}\left(\frac{1}{2}\right)^2 u[n - 2] = \frac{1}{4}(n-2)\left(\frac{1}{2}\right)^{n-2} u[n-2] + \frac{1}{2}\left(\frac{1}{2}\right)^{n-2} u[n-2]$$
+   Dùng tính chất trễ $2$ mẫu ($g[n-2] \leftrightarrow z^{-2} G(z)$):
+   $$X_1(z) = \frac{1}{4} z^{-2} \frac{\frac{1}{2} z^{-1}}{\left(1 - \frac{1}{2}z^{-1}\right)^2} + \frac{1}{2} z^{-2} \frac{1}{1 - \frac{1}{2}z^{-1}} = \frac{z^{-2}\left(\frac{1}{2} - \frac{1}{8}z^{-1}\right)}{\left(1 - \frac{1}{2}z^{-1}\right)^2}, \quad |z| > \frac{1}{2}$$
+2. **Câu b — viết gọn thành dạng $a^n u[-n-1]$:** Vì $\left(\frac{1}{3}\right)^{-n} = 3^n$ nên $x_2[n] = 3^n u[-n-1] = -\big[-3^n u[-n-1]\big]$.
+   Tra cặp phản nhân quả với $a = 3$ thu được $X_2(z) = -\dfrac{1}{1 - 3z^{-1}}$, ROC $|z| < 3$.
+[/STEPS]
+
+[ANS] **Đáp số:** a) $X_1(z) = \dfrac{z^{-2}(\frac{1}{2} - \frac{1}{8}z^{-1})}{(1 - \frac{1}{2}z^{-1})^2}$ ($|z| > \frac{1}{2}$, kiểm tra $x_1[2] = 2(1/2)^2 = 1/2$ khớp hệ số $z^{-2}$); b) $X_2(z) = -\dfrac{1}{1 - 3z^{-1}}$ ($|z| < 3$).
+
+[H3] Dạng 3 (Z ngược bằng Phân tích phân thức — PFE): Cực đơn, 3 miền ROC và cực kép
+
+**Đề bài:** Tìm biến đổi Z ngược $x[n]$ cho 3 trường hợp kinh điển sau:
+a) *(Ví dụ 8 bài giảng)* $X_a(z) = \dfrac{1}{\left(1 - \frac{1}{4}z^{-1}\right)\left(1 - \frac{1}{2}z^{-1}\right)}$, với ROC $|z| > \dfrac{1}{2}$.
+b) *(Ví dụ 10 bài giảng)* $X_b(z) = \dfrac{z^2 - 3z + 8}{(z - 2)(z + 2)(z + 3)}$, ứng với **miền ổn định** (ROC chứa $|z|=1$).
+c) *(Cực bội)* $X_c(z) = \dfrac{z^2 + 2z}{(z - 1)^2}$, với $x_c[n]$ là tín hiệu **nhân quả**.
+
+[STEPS]
+1. **Câu a — tách trực tiếp theo $z^{-1}$:** Đặt $X_a(z) = \dfrac{A}{1 - \frac{1}{4}z^{-1}} + \dfrac{B}{1 - \frac{1}{2}z^{-1}}$.
+   Che tại $z^{-1} = 4 \Rightarrow A = \frac{1}{1 - 2} = -1$; che tại $z^{-1} = 2 \Rightarrow B = \frac{1}{1 - 1/2} = 2$.
+   Vì $|z| > \frac{1}{2}$ nằm ngoài cả $2$ cực $\frac{1}{4}$ và $\frac{1}{2}$, cả hai lấy nhánh phải $u[n]$.
+2. **Câu b — xác định ROC trước rồi tách $X_b(z)/z$:** Các cực nằm ở $p_1 = 2$, $p_2 = -2$, $p_3 = -3$. Để chứa $|z|=1$ (ổn định), BẮT BUỘC chọn **ROC $|z| < 2$**.
+   Tách: $\dfrac{X_b(z)}{z} = \dfrac{z^2 - 3z + 8}{z(z-2)(z+2)(z+3)} = \dfrac{c_0}{z} + \dfrac{c_1}{z-2} + \dfrac{c_2}{z+2} + \dfrac{c_3}{z+3}$.
+   Dùng quy tắc che: $c_0 = \frac{8}{(-2)(2)(3)} = -\frac{2}{3}$, $c_1 = \frac{6}{40} = \frac{3}{20}$, $c_2 = \frac{18}{8} = \frac{9}{4}$, $c_3 = \frac{26}{-15} = -\frac{26}{15}$.
+   Nhân trả lại $z$: $X_b(z) = -\frac{2}{3} + \frac{3}{20}\frac{z}{z-2} + \frac{9}{4}\frac{z}{z+2} - \frac{26}{15}\frac{z}{z+3}$. Vì ROC $|z| < 2$ nằm trong cả 3 cực, cả 3 dùng nhánh trái $-p_k^n u[-n-1]$.
+3. **Câu c — cực kép $z = 1$:** Tách $\dfrac{X_c(z)}{z} = \dfrac{z + 2}{(z - 1)^2} = \dfrac{\lambda_1}{z - 1} + \dfrac{\lambda_2}{(z - 1)^2}$.
+   $\lambda_2 = (z+2)|_{z=1} = 3$; $\lambda_1 = \frac{d}{dz}(z+2)|_{z=1} = 1$.
+   Nhân trả $z$: $X_c(z) = \dfrac{z}{z-1} + 3\dfrac{z}{(z-1)^2} = \dfrac{1}{1-z^{-1}} + 3\dfrac{z^{-1}}{(1-z^{-1})^2}$, ROC $|z|>1$.
+[/STEPS]
+
+[ANS] **Đáp số:** a) $x_a[n] = \big[2(\frac{1}{2})^n - (\frac{1}{4})^n\big]u[n]$; b) $x_b[n] = -\frac{2}{3}\delta[n] + \big[-\frac{3}{20}(2)^n - \frac{9}{4}(-2)^n + \frac{26}{15}(-3)^n\big]u[-n-1]$; c) $x_c[n] = (3n + 1)u[n]$.
+
+[H3] Dạng 4 (Không cần PFE): Chia đa thức tìm giá trị đầu & Dùng IVT/FVT
+
+**Đề bài:** Cho tín hiệu nhân quả có $X(z) = \dfrac{1 + 2z^{-1}}{1 - z^{-1} + 0.5 z^{-2}}$.
+a) Tìm 3 mẫu đầu tiên $x[0], x[1], x[2]$ bằng phép chia đa thức.
+b) Dùng IVT kiểm tra $x[0]$ và kiểm tra xem FVT có áp dụng được để tìm $x[\infty]$ không?
+
+[STEPS]
+1. **Câu a — chia theo lũy thừa tăng của $z^{-1}$** (vì nhân quả $|z| > r_{\max}$):
+   - Bước 1: $1 / 1 = \mathbf{1} \implies x[0] = 1$. Dư: $(1+2z^{-1}) - (1 - z^{-1} + 0.5z^{-2}) = 3z^{-1} - 0.5z^{-2}$.
+   - Bước 2: $3z^{-1} / 1 = \mathbf{3z^{-1}} \implies x[1] = 3$. Dư mới: $2.5z^{-2} - 1.5z^{-3}$.
+   - Bước 3: $2.5z^{-2} / 1 = \mathbf{2.5z^{-2}} \implies x[2] = 2.5$.
+2. **Câu b — kiểm tra IVT & điều kiện FVT:**
+   - IVT: $x[0] = \lim_{z\to\infty} X(z) = \frac{1}{1} = 1$ (khớp hoàn toàn với phép chia).
+   - Mẫu $z^2 - z + 0.5 = 0$ có cực $p_{1,2} = 0.5 \pm j0.5$, bán kính $|p_{1,2}| = \sqrt{0.25+0.25} \approx 0.707 < 1$. Mọi cực nằm gọn trong $|z| < 1 \implies$ FVT hợp lệ: $x[\infty] = \lim_{z\to 1}(1-z^{-1})X(z) = 0 \cdot \frac{3}{0.5} = 0$.
+[/STEPS]
+
+[ANS] **Đáp số:** a) $x[0]=1,\; x[1]=3,\; x[2]=2.5$; b) $x[0]=1$ (khớp IVT), FVT hợp lệ và cho $\lim_{n\to\infty} x[n] = 0$.
+
+[H3] Dạng 5 (Hệ thống LTI): Phân loại Nhân quả – Ổn định & Điều kiện ổn định hệ hồi tiếp
+
+**Đề bài:**
+a) *(Ví dụ 13 bài giảng)* Hệ LTI có hàm truyền $H(z) = \dfrac{1}{1 - \frac{1}{2}z^{-1}} + \dfrac{1}{1 - 2z^{-1}}$. Liệt kê các khả năng ROC và xác định hệ nào nhân quả, hệ nào ổn định, hệ nào vừa nhân quả vừa ổn định?
+b) Hệ hồi tiếp âm có nhánh thuận $H_1(z) = \dfrac{K}{1 - 0.5 z^{-1}}$ ($K > 0$, nhân quả) và nhánh hồi tiếp $H_2(z) = 1$. Tìm khoảng giá trị $K$ để hệ kín **vừa nhân quả vừa ổn định**.
+
+[STEPS]
+1. **Câu a — 2 cực tại $z = \frac{1}{2}$ và $z = 2$ tạo ra 3 miền ROC hợp lệ:**
+   - **ROC 1 ($|z| > 2$):** Ngoài cực lớn nhất, $\lim_{z\to\infty} H(z)$ hữu hạn $\implies$ **Nhân quả**, nhưng **không ổn định** (không chứa $|z|=1$).
+   - **ROC 2 ($\frac{1}{2} < |z| < 2$):** Hình vành khuyên chứa $|z|=1 \implies$ **Ổn định**, nhưng là hệ hai phía nên **không nhân quả**.
+   - **ROC 3 ($|z| < \frac{1}{2}$):** Phản nhân quả $\implies$ **không nhân quả** và **không ổn định**.
+2. **Câu b — hàm truyền hệ kín hồi tiếp âm:**
+   $$H(z) = \frac{H_1(z)}{1 + H_1(z) H_2(z)} = \frac{\dfrac{K}{1 - 0.5z^{-1}}}{1 + \dfrac{K}{1 - 0.5z^{-1}}} = \frac{\frac{K}{1+K}}{1 - \frac{0.5}{1+K}z^{-1}}$$
+   Cực duy nhất ở $p = \dfrac{0.5}{1+K}$. Hệ kín nhân quả vừa ổn định khi $|p| < 1 \iff |1+K| > 0.5$. Với giả thiết $K > 0$, bất đẳng thức $1+K > 1 > 0.5$ luôn đúng! *(Nếu cho $K \in \mathbb{R}$ thì điều kiện là $K > -0.5$ hoặc $K < -1.5$).*
+[/STEPS]
+
+[ANS] **Đáp số:** a) Không có ROC nào giúp hệ vừa nhân quả vừa ổn định (vì cực $z=2$ nằm ngoài $|z|=1$); b) Hệ kín ổn định & nhân quả với mọi $K > 0$.
+
+[H3] Dạng 6 (Z một phía): Giải phương trình sai phân có điều kiện đầu
+
+**Đề bài:** Cho hệ thống nhân quả mô tả bởi phương trình sai phân:
+$$y[n] - \frac{1}{2} y[n - 1] = x[n]$$
+biết đầu vào $x[n] = \left(\dfrac{1}{4}\right)^n u[n]$ và điều kiện ban đầu $y[-1] = 2$. Tìm nghiệm $y[n]$ với $n \ge 0$, tách rõ đáp ứng đầu vào không $y_{zi}[n]$ và đáp ứng trạng thái không $y_{zs}[n]$.
+
+[STEPS]
+1. **Biến đổi Z một phía hai vế:**
+   $y[n] \to Y_I(z)$, $\;y[n-1] \to z^{-1}Y_I(z) + y[-1] = z^{-1}Y_I(z) + 2$, và $X_I(z) = \dfrac{1}{1 - \frac{1}{4}z^{-1}}$.
+   Thay vào phương trình:
+   $$Y_I(z) - \frac{1}{2}\big[z^{-1} Y_I(z) + 2\big] = \frac{1}{1 - \frac{1}{4}z^{-1}} \iff \left(1 - \frac{1}{2}z^{-1}\right) Y_I(z) - 1 = \frac{1}{1 - \frac{1}{4}z^{-1}}$$
+2. **Cô lập $Y_I(z)$ thành 2 phần $Y_{zi}(z)$ và $Y_{zs}(z)$:**
+   $$Y_I(z) = \underbrace{\frac{1}{1 - \frac{1}{2}z^{-1}}}_{Y_{zi}(z)} + \underbrace{\frac{1}{\left(1 - \frac{1}{2}z^{-1}\right)\left(1 - \frac{1}{4}z^{-1}\right)}}_{Y_{zs}(z)}$$
+3. **Biến đổi Z ngược từng phần (lấy nhánh $u[n]$ vì $n \ge 0$):**
+   $y_{zi}[n] = \left(\dfrac{1}{2}\right)^n u[n]$; tách $Y_{zs}(z) = \dfrac{2}{1 - \frac{1}{2}z^{-1}} - \dfrac{1}{1 - \frac{1}{4}z^{-1}} \implies y_{zs}[n] = \left[2\left(\dfrac{1}{2}\right)^n - \left(\dfrac{1}{4}\right)^n\right] u[n]$.
+4. **Cộng lại & Tự kiểm tra ở $n=0$:** $y[0] = \frac{1}{2}y[-1] + x[0] = \frac{1}{2}(2) + 1 = 2$, khớp đúng công thức $3(1) - 1 = 2$.
+[/STEPS]
+
+[ANS] **Đáp số:** $y_{zi}[n] = (\frac{1}{2})^n u[n]$, $y_{zs}[n] = [2(\frac{1}{2})^n - (\frac{1}{4})^n]u[n]$, nghiệm toàn phần $y[n] = \left[3\left(\dfrac{1}{2}\right)^n - \left(\dfrac{1}{4}\right)^n\right] u[n]$.
+
+[SECTION: bai12-summary]
+
+[H2] TỔNG KẾT BÀI 12 & 7 CÁI BẪY KINH ĐIỂN HAY MẤT ĐIỂM
+
+| Sai lầm hay gặp | Cách nhận biết & Né bẫy |
+| :--- | :--- |
+| **1. Quên dấu trừ của $-a^n u[-n-1]$** | Công thức thuận là $\mathbf{-}a^n u[-n-1] \leftrightarrow \frac{1}{1-az^{-1}}$ ($\lvert z\rvert < \lvert a\rvert$). Nếu đề không có dấu trừ phía trước, phải thêm dấu $-$ vào phân thức! |
+| **2. Ghi $X(z)$ mà bỏ sót ROC** | Cùng $\frac{1}{1-az^{-1}}$ nhưng $\lvert z\rvert > \lvert a\rvert$ là nhân quả, $\lvert z\rvert < \lvert a\rvert$ là phản nhân quả. Luôn gạch chân ROC! |
+| **3. Quên kiểm tra $z=0$ và $z=\infty$** | Chuỗi hữu hạn có số hạng $z^{+k}$ (thời gian âm) $\to$ loại $z=\infty$; có số hạng $z^{-k}$ (thời gian dương) $\to$ loại $z=0$. |
+| **4. Chia đa thức sai chiều khi tìm $x[n]$** | ROC bên ngoài $\lvert z\rvert > r_{\max}$: chia theo chiều tăng của $z^{-1}$. ROC bên trong $\lvert z\rvert < r_{\min}$: chia theo chiều giảm của $z^{-1}$ (tăng của $z$). |
+| **5. Thay $z = e^{j\Omega}$ bừa bãi để ra DTFT** | Chỉ được thay khi **ROC chứa đường tròn đơn vị $\lvert z\rvert = 1$**. Nếu ROC không chứa $\lvert z\rvert = 1$ (như $u[n]$ có $\lvert z\rvert > 1$), kết quả thay thẳng sẽ sai! |
+| **6. Dùng FVT khi có cực trên/ngoài $\lvert z\rvert = 1$** | Trước khi tính $\lim_{z\to 1}(1-z^{-1})X(z)$, kiểm tra mọi cực còn lại có nằm gọn trong $\lvert p_k\rvert < 1$ hay không. |
+| **7. Dùng Z hai phía cho bài có điều kiện đầu** | Hễ thấy $y[-1], y[-2] \neq 0$ là phải chuyển sang **Z một phía** ($y[n-1] \to z^{-1}Y_I(z) + y[-1]$). |
+
+[BOX: analogy] **Câu thần chú Bài 12:** *"Biến đổi Z là DTFT gắn van bán kính $r$. Bên phải lấy ngoài cực, bên trái lấy trong cực. Vòng tròn đơn vị $|z|=1$ là biên giới sinh tử: ROC chạm tới nó thì có DTFT & ổn định; mọi cực chui gọn vào trong nó thì vừa nhân quả vừa ổn định!"*
+
     </script>
 
 <script src="js/icons.js"></script>

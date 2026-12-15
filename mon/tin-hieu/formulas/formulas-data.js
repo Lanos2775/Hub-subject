@@ -116,4 +116,55 @@ Parseval :: $\frac{1}{N_0}\sum_{n=0}^{N_0-1} |x[n]|^2 = \sum_{k=0}^{N_0-1} |c_k|
 ## HỆ LTI / TẦN SỐ :: $H$ là biến đổi Fourier của $h$
 = $y(t) = x(t)*h(t) \iff Y(\omega) = X(\omega)H(\omega)$ <br> $y[n] = x[n]*h[n] \iff Y(\Omega) = X(\Omega)H(\Omega)$
 = $H(\Omega) = \dfrac{\sum_{m=0}^M b_m e^{-jm\Omega}}{\sum_{r=0}^R a_r e^{-jr\Omega}} \quad \text{nếu} \quad \sum_{r=0}^R a_r y[n-r] = \sum_{m=0}^M b_m x[n-m]$
+
+# BIẾN ĐỔI Z (RỜI RẠC)
+
+## ĐỊNH NGHĨA BIẾN ĐỔI Z :: $z = re^{j\Omega} = e^{sT}$
+= $X(z) = \sum_{n=-\infty}^{+\infty} x[n]\,z^{-n} \qquad \text{(Một phía: } X_I(z)=\sum_{n=0}^{\infty} x[n]\,z^{-n}\text{)}$
+
+## CÁC CẶP BIẾN ĐỔI Z CHUẨN :: kèm Miền hội tụ (ROC)
+widths: 32% 44% 24%
+head: Tín hiệu $x[n]$ :: $X(z)$ :: ROC
+$\delta[n]$ :: $1$ :: $\mathbb{C}$
+$\delta[n-k]$ ($k>0$) :: $z^{-k}$ :: $|z| > 0$
+$u[n]$ :: $\dfrac{1}{1-z^{-1}} = \dfrac{z}{z-1}$ :: $|z| > 1$
+$-u[-n-1]$ :: $\dfrac{1}{1-z^{-1}} = \dfrac{z}{z-1}$ :: $|z| < 1$
+$a^n u[n]$ :: $\dfrac{1}{1-az^{-1}} = \dfrac{z}{z-a}$ :: $|z| > |a|$
+$-a^n u[-n-1]$ :: $\dfrac{1}{1-az^{-1}} = \dfrac{z}{z-a}$ :: $|z| < |a|$
+$n a^n u[n]$ :: $\dfrac{az^{-1}}{(1-az^{-1})^2}$ :: $|z| > |a|$
+$(n+1) a^n u[n]$ :: $\dfrac{1}{(1-az^{-1})^2}$ :: $|z| > |a|$
+$r^n\cos(\Omega_0 n)u[n]$ :: $\dfrac{1 - r\cos\Omega_0\,z^{-1}}{1 - 2r\cos\Omega_0\,z^{-1} + r^2 z^{-2}}$ :: $|z| > r$
+$r^n\sin(\Omega_0 n)u[n]$ :: $\dfrac{r\sin\Omega_0\,z^{-1}}{1 - 2r\cos\Omega_0\,z^{-1} + r^2 z^{-2}}$ :: $|z| > r$
+
+## TÍNH CHẤT BIẾN ĐỔI Z :: $x[n] \leftrightarrow X(z)$, ROC $R$
+widths: 28% 36% 36%
+head: Miền thời gian :: Miền $z$ :: ROC mới
+$x[n - n_0]$ :: $z^{-n_0}X(z)$ :: $R$ (trừ $0, \infty$)
+$z_0^n x[n]$ :: $X(z / z_0)$ :: $|z_0|R$
+$e^{j\Omega_0 n} x[n]$ :: $X(e^{-j\Omega_0}z)$ :: $R$
+$x[-n]$ :: $X(1/z)$ :: $1/R$
+$n x[n]$ :: $-z\,\dfrac{dX(z)}{dz}$ :: $R$ (trừ $0, \infty$)
+$\sum_{k=-\infty}^n x[k]$ :: $\dfrac{1}{1-z^{-1}}X(z)$ :: $\supset R \cap \{|z|>1\}$
+$x_1[n] * x_2[n]$ :: $X_1(z)X_2(z)$ :: $\supset R_1 \cap R_2$
+
+# ỨNG DỤNG Z & PHƯƠNG TRÌNH SAI PHÂN
+
+## ĐỊNH LÝ GIÁ TRỊ ĐẦU & CUỐI :: dãy nhân quả ($n \ge 0$)
+= $x[0] = \lim_{z \to \infty} X(z) \qquad x[\infty] = \lim_{z \to 1} (1-z^{-1})X(z) \;\text{(cực trong } |z|<1\text{)}$
+
+## HÀM TRUYỀN LTI & PHÂN LOẠI :: $H(z) = Y(z)/X(z)$
+widths: 34% 66%
+head: Tính chất :: Điều kiện trên mặt phẳng $z$
+Nhân quả :: ROC bên ngoài cực lớn nhất ($|z| > r_{\max}$) và hữu hạn tại $\infty$
+Ổn định BIBO :: ROC chứa đường tròn đơn vị $|z| = 1 \iff H(\Omega) = H(e^{j\Omega})$
+Nhân quả & Ổn định :: Mọi cực đều nằm gọn bên trong $|z| = 1$ ($|p_k| < 1$)
+Ghép nối LTI :: Nối tiếp $H_1 H_2$; Song song $H_1 + H_2$; Hồi tiếp âm $\dfrac{H_1}{1+H_1 H_2}$
+
+## Z MỘT PHÍA (ĐIỀU KIỆN ĐẦU) :: giải PTTP khi $y[-k] \ne 0$
+widths: 34% 66%
+head: Dịch thời gian ($m \ge 0$) :: Biến đổi Z một phía $X_I(z)$
+$x[n-1]$ :: $z^{-1}X_I(z) + x[-1]$
+$x[n-2]$ :: $z^{-2}X_I(z) + z^{-1}x[-1] + x[-2]$
+$x[n-m]$ :: $z^{-m}X_I(z) + z^{-m+1}x[-1] + \dots + x[-m]$
+$x[n+m]$ :: $z^m X_I(z) - z^m x[0] - \dots - z x[m-1]$
 `;

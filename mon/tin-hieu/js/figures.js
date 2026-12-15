@@ -57,6 +57,120 @@ window.FIGS = (() => {
                 tx(130, 40, '× cực,  ○ không', { s: 14, c: MUT, w: 600, a: 'start' }));
         },
 
+        // BÀI 12 — Biến đổi Z
+        'Z.1': () => {
+            const sBand = pa(pts([[35, 28], [185, 28], [185, 196], [35, 196]], true), { c: 'none', f: C2, fo: .2 });
+            const zCirc = `<circle cx="575" cy="112" r="58" style="fill:${C2};fill-opacity:.22;stroke:${C1};stroke-width:3"/>`;
+            const dot1 = ci(633, 112, 4.5, { f: C1, c: C1 });
+            const pDot = ci(575 + 41, 112 - 41, 4.5, { f: C3, c: C3 });
+            return sv(760, 245,
+                sBand +
+                ax(30, 265, 112) + ay(185, 205, 18) +
+                ln(185, 28, 185, 196, { c: C1, w: 3 }) +
+                tx(255, 100, 'σ', { s: 14, c: MUT }) + tx(196, 28, 'jω', { s: 14, c: MUT, a: 'start' }) +
+                tx(110, 72, 'σ &lt; 0', { s: 14, c: C2, w: 700 }) + tx(110, 92, '(tắt dần)', { s: 12, c: C2, w: 600 }) +
+                tx(225, 72, 'σ &gt; 0', { s: 13, c: C4, w: 700 }) +
+                tx(150, 224, 'Mặt phẳng s = σ + jω', { s: 14, c: C1, w: 700 }) +
+                ln(285, 112, 425, 112, { c: C5, w: 2.8, m: 'ar' }) +
+                tx(355, 84, 'z = e^(sT) = r·e^(jΩ)', { s: 14, c: C5, w: 800 }) +
+                tx(355, 134, 'r = e^(σT),  Ω = ωT', { s: 13, c: MUT, w: 600 }) +
+                zCirc +
+                ax(455, 700, 112) + ay(575, 205, 18) +
+                ln(575, 112, 616, 71, { c: C3, d: '4 3', w: 2 }) +
+                dot1 + pDot +
+                tx(692, 100, 'Re(z)', { s: 13, c: MUT }) + tx(586, 28, 'Im(z)', { s: 13, c: MUT, a: 'start' }) +
+                tx(642, 128, '1', { s: 13, c: C1, w: 700, a: 'start' }) +
+                tx(623, 64, 'e^(jΩ)', { s: 13, c: C3, w: 700, a: 'start' }) +
+                tx(575, 142, '|z| &lt; 1', { s: 13, c: C2, w: 700 }) +
+                tx(668, 46, '|z| = 1 (DTFT)', { s: 12.5, c: C1, w: 700 }) +
+                tx(575, 224, 'Mặt phẳng z = r·e^(jΩ)', { s: 14, c: C1, w: 700 }));
+        },
+        'Z.2': () => {
+            const X = (x, y) => ln(x - 5, y - 5, x + 5, y + 5, { c: C4, w: 2.8 }) + ln(x - 5, y + 5, x + 5, y - 5, { c: C4, w: 2.8 });
+            const L = 190, R = 570, cy = 108, ra = 42, r1 = 68;
+            // Left: exterior |z| > |a| (rect minus inner circle simulated with evenodd path)
+            const outRing = `<path d="M 45 24 H 335 V 192 H 45 Z M ${L + ra} ${cy} A ${ra} ${ra} 0 1 0 ${L - ra} ${cy} A ${ra} ${ra} 0 1 0 ${L + ra} ${cy} Z" fill-rule="evenodd" style="fill:${C1};fill-opacity:.2;stroke:none"/>`;
+            const inDisk = `<circle cx="${R}" cy="${cy}" r="${ra}" style="fill:${C3};fill-opacity:.24;stroke:${C4};stroke-width:2.2;stroke-dasharray:5 4"/>`;
+            return sv(760, 245,
+                outRing +
+                `<circle cx="${L}" cy="${cy}" r="${r1}" style="fill:none;stroke:${C2};stroke-width:1.8;stroke-dasharray:4 4"/>` +
+                `<circle cx="${L}" cy="${cy}" r="${ra}" style="fill:var(--card);fill-opacity:1;stroke:${C4};stroke-width:2.2;stroke-dasharray:5 4"/>` +
+                ax(45, 335, cy) + ay(L, 198, 14) + X(L + ra, cy) +
+                tx(L + ra + 4, cy + 16, 'a', { s: 13, c: C4, w: 700, a: 'start' }) +
+                tx(L + r1 + 4, cy - 10, '1', { s: 12, c: C2, w: 700, a: 'start' }) +
+                tx(L + 84, 52, 'ROC', { s: 14, c: C1, w: 800 }) +
+                tx(L, 224, 'aⁿ u[n] (bên phải): |z| &gt; |a|', { s: 14, c: C1, w: 700 }) +
+                inDisk +
+                `<circle cx="${R}" cy="${cy}" r="${r1}" style="fill:none;stroke:${C2};stroke-width:1.8;stroke-dasharray:4 4"/>` +
+                ax(425, 715, cy) + ay(R, 198, 14) + X(R + ra, cy) +
+                tx(R + ra + 4, cy + 16, 'a', { s: 13, c: C4, w: 700, a: 'start' }) +
+                tx(R + r1 + 4, cy - 10, '1', { s: 12, c: C2, w: 700, a: 'start' }) +
+                tx(R, cy - 14, 'ROC', { s: 13, c: C3, w: 800 }) +
+                tx(R, 224, '−aⁿ u[−n−1] (bên trái): |z| &lt; |a|', { s: 14, c: C3, w: 700 }));
+        },
+        'Z.3': () => {
+            const X = (x, y) => ln(x - 4.5, y - 4.5, x + 4.5, y + 4.5, { c: C4, w: 2.6 }) + ln(x - 4.5, y + 4.5, x + 4.5, y - 4.5, { c: C4, w: 2.6 });
+            const cxs = [130, 380, 630], cy = 104, rIn = 22, rOne = 44, rOut = 66;
+            const boxes = [
+                { cx: cxs[0], col: C1, lbl: 'ROC 1: |z| &gt; 2', sub: 'Nhân quả (không ổn định)', mode: 'out' },
+                { cx: cxs[1], col: C2, lbl: 'ROC 2: 0.5 &lt; |z| &lt; 2', sub: '2 phía (ổn định, chứa |z|=1)', mode: 'ring' },
+                { cx: cxs[2], col: C3, lbl: 'ROC 3: |z| &lt; 0.5', sub: 'Phản nhân quả (không ổn định)', mode: 'in' }
+            ];
+            let s = '';
+            boxes.forEach(b => {
+                const { cx, col, lbl, sub, mode } = b;
+                const x0 = cx - 108, x1 = cx + 108, y0 = 20, y1 = 188;
+                if (mode === 'out') {
+                    s += `<path d="M ${x0} ${y0} H ${x1} V ${y1} H ${x0} Z M ${cx + rOut} ${cy} A ${rOut} ${rOut} 0 1 0 ${cx - rOut} ${cy} A ${rOut} ${rOut} 0 1 0 ${cx + rOut} ${cy} Z" fill-rule="evenodd" style="fill:${col};fill-opacity:.22"/>`;
+                } else if (mode === 'ring') {
+                    s += `<path d="M ${cx - rOut} ${cy} A ${rOut} ${rOut} 0 1 0 ${cx + rOut} ${cy} A ${rOut} ${rOut} 0 1 0 ${cx - rOut} ${cy} Z M ${cx + rIn} ${cy} A ${rIn} ${rIn} 0 1 0 ${cx - rIn} ${cy} A ${rIn} ${rIn} 0 1 0 ${cx + rIn} ${cy} Z" fill-rule="evenodd" style="fill:${col};fill-opacity:.26"/>`;
+                } else {
+                    s += `<circle cx="${cx}" cy="${cy}" r="${rIn}" style="fill:${col};fill-opacity:.28"/>`;
+                }
+                s += `<circle cx="${cx}" cy="${cy}" r="${rOut}" style="fill:none;stroke:${MUT};stroke-width:1.6;stroke-dasharray:4 4"/>` +
+                    `<circle cx="${cx}" cy="${cy}" r="${rOne}" style="fill:none;stroke:${C2};stroke-width:2;stroke-dasharray:3 3"/>` +
+                    `<circle cx="${cx}" cy="${cy}" r="${rIn}" style="fill:none;stroke:${MUT};stroke-width:1.6;stroke-dasharray:4 4"/>` +
+                    ax(x0, x1, cy) + ay(cx, y1 + 4, y0 - 6) +
+                    X(cx + rIn, cy) + X(cx + rOut, cy) +
+                    tx(cx + rIn, cy + 16, '0.5', { s: 11, c: C4, w: 700 }) +
+                    tx(cx + rOut + 2, cy + 16, '2', { s: 11, c: C4, w: 700 }) +
+                    tx(cx, 212, lbl, { s: 13.5, c: col, w: 800 }) +
+                    tx(cx, 232, sub, { s: 12, c: MUT, w: 600 });
+            });
+            return sv(760, 246, s);
+        },
+        'Z.4': () => {
+            const X = (x, y) => ln(x - 4.5, y - 4.5, x + 4.5, y + 4.5, { c: C4, w: 2.5 }) + ln(x - 4.5, y + 4.5, x + 4.5, y - 4.5, { c: C4, w: 2.5 });
+            const cx = 145, cy = 115, r1 = 72;
+            const stableLeft =
+                `<circle cx="${cx}" cy="${cy}" r="${r1}" style="fill:${C2};fill-opacity:.18;stroke:${C2};stroke-width:2.8"/>` +
+                ax(35, 260, cy) + ay(cx, 205, 22) +
+                X(cx + 34, cy - 26) + X(cx + 34, cy + 26) + X(cx - 28, cy) +
+                tx(cx, 54, 'Mọi cực |p_k| &lt; 1', { s: 13, c: C2, w: 800 }) +
+                tx(cx + 76, cy + 16, '1', { s: 12, c: C2, w: 700, a: 'start' }) +
+                tx(cx, 224, 'Nhân quả + Ổn định ⇔ cực trong |z|=1', { s: 13, c: C2, w: 700 });
+            // Right: Series, Parallel, Negative Feedback blocks
+            const ser = rc(395, 26, 76, 36, { c: C1, w: 2.2 }) + tx(433, 49, 'H₁(z)', { s: 14, c: C1, w: 800 }) +
+                ln(340, 44, 392, 44, { m: 'ar' }) + ln(473, 44, 515, 44, { m: 'ar' }) +
+                rc(518, 26, 76, 36, { c: C5, w: 2.2 }) + tx(556, 49, 'H₂(z)', { s: 14, c: C5, w: 800 }) +
+                ln(596, 44, 636, 44, { m: 'ar' }) + tx(646, 49, 'H = H₁·H₂', { s: 13.5, c: C1, w: 800, a: 'start' });
+            const par = ln(340, 118, 376, 118) + ln(376, 94, 376, 142) +
+                ln(376, 94, 412, 94, { m: 'ar' }) + ln(376, 142, 412, 142, { m: 'ar' }) +
+                rc(415, 78, 72, 32, { c: C1, w: 2.2 }) + tx(451, 99, 'H₁', { s: 14, c: C1, w: 800 }) +
+                rc(415, 126, 72, 32, { c: C5, w: 2.2 }) + tx(451, 147, 'H₂', { s: 14, c: C5, w: 800 }) +
+                ln(489, 94, 526, 94) + ln(489, 142, 526, 142) + ln(526, 94, 526, 118) + ln(526, 142, 526, 118) +
+                ci(550, 118, 12, { c: C2, w: 2.2 }) + tx(550, 123, '+', { s: 15, c: C2, w: 800 }) +
+                ln(526, 118, 536, 118, { m: 'ar' }) + ln(564, 118, 636, 118, { m: 'ar' }) +
+                tx(646, 123, 'H = H₁ + H₂', { s: 13.5, c: C2, w: 800, a: 'start' });
+            const fb = ln(340, 186, 392, 186, { m: 'ar' }) + ci(408, 186, 12, { c: C4, w: 2.2 }) + tx(408, 191, '+', { s: 14, c: C4, w: 800 }) +
+                ln(422, 186, 466, 186, { m: 'ar' }) + rc(469, 168, 74, 34, { c: C1, w: 2.2 }) + tx(506, 190, 'H₁(z)', { s: 14, c: C1, w: 800 }) +
+                ln(545, 186, 636, 186, { m: 'ar' }) + ln(582, 186, 582, 224) + ln(582, 224, 545, 224, { m: 'ar' }) +
+                rc(469, 208, 74, 30, { c: C3, w: 2.2 }) + tx(506, 228, 'H₂(z)', { s: 13.5, c: C3, w: 800 }) +
+                ln(469, 224, 408, 224) + ln(408, 224, 408, 200, { m: 'ar' }) + tx(394, 214, '−', { s: 15, c: C4, w: 800 }) +
+                tx(646, 191, 'H₁ / (1 + H₁H₂)', { s: 13.5, c: C4, w: 800, a: 'start' });
+            return sv(760, 248, stableLeft + ln(310, 20, 310, 232, { d: '4 4', op: .45 }) + ser + par + fb);
+        },
+
         // BÀI 5B — tích chập và đáp ứng xung
         'TC.1': () => {
             const X = u => 530 + u * 30, Y = v => 150 - v * 62;
