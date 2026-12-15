@@ -1,0 +1,112 @@
+/* Chỉ hiện nút trên danh sách môn, trong khoảng trống đối diện logo. */
+#themeToggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + .5rem);
+  right: calc(env(safe-area-inset-right, 0px) + var(--mt-pad));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mt-radius);
+  background: transparent;
+  color: var(--mt-main);
+}
+#themeToggle:is(:hover, :focus-visible) {
+  background: var(--mt-sub-alt);
+}
+#themeToggle[hidden],
+.gate-on #themeToggle,
+body.viewing #themeToggle,
+body:has(#hubGate.on, #fx:not([hidden])) #themeToggle {
+  display: none;
+}
+
+/* Giữ bảng màu gốc của từng trang cho logo và hình minh họa.
+   Cổng loading và các mô phỏng đọc trực tiếp các biến gốc trên :root. */
+:root[data-theme="github-dark"] {
+  --original-bg: var(--bg);
+  --original-card: var(--card);
+  --original-ink: var(--ink);
+  --original-mut: var(--mut);
+  --original-g: var(--g);
+  --original-tint: var(--tint);
+  --original-main: var(--main);
+  --original-sub: var(--sub);
+}
+
+/* GitHub Primer Dark. Serika Dark dùng nguyên CSS của dự án. */
+:root[data-theme="github-dark"] body {
+  --bg: #0d1117;
+  --card: #151b23;
+  --tint: #212830;
+  --ink: #f0f6fc;
+  --mut: #9198a1;
+  --g: #3d444d;
+  --main: #58a6ff;
+  --error: #f85149;
+  --error-extra: #8e1519;
+
+  --text: var(--ink);
+  --sub: var(--mut);
+  --sub-alt: var(--card);
+  --border: var(--g);
+  --err: var(--error);
+  --danger: var(--error);
+  --mt-bg: var(--bg);
+}
+
+/* Giới hạn màu của hub để logo và lớp chuyển cảnh giữ nguyên. */
+:root[data-theme="github-dark"] :is(.wrap, #viewer, #upd, dialog, #themeToggle) {
+  --accent: var(--main);
+  --mt-sub-alt: var(--card);
+  --mt-text: var(--ink);
+  --mt-main: var(--main);
+  --mt-sub: var(--mut);
+  --mt-error: var(--error);
+}
+
+:root[data-theme="github-dark"] #upd {
+  color: var(--ink);
+}
+:root[data-theme="github-dark"] :is(.logo-btn, .tb-logo),
+:root[data-theme="github-dark"] :is(#app-content, #lesson-container) :is(svg, img, button:has(> svg)) {
+  --bg: var(--original-bg);
+  --card: var(--original-card);
+  --sub-alt: var(--original-card);
+  --ink: var(--original-ink);
+  --text: var(--original-ink);
+  --mut: var(--original-mut);
+  --g: var(--original-g);
+  --border: var(--original-g);
+  --tint: var(--original-tint);
+  --main: var(--original-main);
+  --sub: var(--original-sub);
+}
+
+/* Một số nhãn có chữ trắng cố định trên nền đỏ. */
+:root[data-theme="github-dark"] .key::before,
+:root[data-theme="github-dark"] :is(.qrb.qbad, .qzp-close:hover, .fpop-close:hover, .lab-x:hover) {
+  color: var(--bg);
+}
+
+/* Quiz XSTK dùng màu nền cố định ngoài các biến chung. */
+:root[data-theme="github-dark"] dialog.quiz-overlay,
+:root[data-theme="github-dark"] dialog.quiz-overlay::backdrop {
+  background-color: var(--bg);
+}
+:root[data-theme="github-dark"] :is(.qz-ico:not(:hover), .qz-opt:not(:hover, .is-picked, .is-ok, .is-no), .qz-solution) {
+  background-color: var(--card);
+}
+:root[data-theme="github-dark"] :is(.qz-question, .qz-solution, .qz-sol-steps b, .qz-sol-note) {
+  color: var(--ink);
+}
+:root[data-theme="github-dark"] .qz-ico.on,
+:root[data-theme="github-dark"] .qz-opt:is(.is-picked, :hover:not(:disabled))::after {
+  border-color: var(--main);
+}
+:root[data-theme="github-dark"] :is(.qz-opt:hover:not(:disabled), .qz-opt.is-picked, .qz-sol-note, .mcq-opt:hover:not(.is-ok, .is-no)) {
+  background-color: color-mix(in srgb, var(--main) 12%, transparent);
+}
