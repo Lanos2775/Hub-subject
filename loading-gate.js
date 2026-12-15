@@ -29,7 +29,7 @@
     var seen=sessionStorage.getItem("hub-intro")==="1";
     var upd=sessionStorage.getItem("hub-updated")==="1";
     var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-    autoRun=!location.hash&&!rm&&(force||!seen||upd);
+    autoRun=!location.hash&&!rm&&force;
     if(autoRun){sessionStorage.setItem("hub-intro","1");sessionStorage.removeItem("hub-updated")}
   }catch(e){}
 

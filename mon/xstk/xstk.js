@@ -1596,7 +1596,24 @@ window.loadLesson = loadLesson;
     if (cur) cur.classList.add('on');
   }, { passive: true });
 
-  loadLesson('1');
+  const picker = $('lesson-picker');
+  if (picker) {
+    picker.innerHTML = `<div class="lp-grid">${XSTK_LESSONS.map((l, i) => {
+      const name = l.title.replace(/^Tuần\s+\d+:\s*/, '');
+      return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
+    }).join('')}</div>`;
+    picker.onclick = e => {
+      const b = e.target.closest('.lp-btn');
+      if (!b || picker.classList.contains('leaving')) return;
+      const id = b.dataset.id;
+      picker.classList.add('leaving');
+      loadLesson(id);
+      renderLS(id);
+      setTimeout(() => picker.remove(), 220);
+    };
+  } else {
+    loadLesson('1');
+  }
 })();
 
 /* ==========================================================================
