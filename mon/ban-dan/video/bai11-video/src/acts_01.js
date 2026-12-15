@@ -69,7 +69,7 @@ update(S,u,t){
 
 /* ===== ACT 1: Công thoát, ái lực, mức Fermi ===== */
 ACTS.push({id:'a1',from:'a1_1',to:'a1_5',
-cam(){return camT([['a1_1',0,[0,3.4,13],[0,2.4,0],40],['a1_2',0,[-3.2,3.2,8.5],[-3,2.3,0],40],['a1_3',0,[0,3.6,17],[0,2.6,0],42],['a1_4',0,[2.5,3,11],[2.6,2.1,0],40],['a1_5',0,[2.5,2.8,10],[2.4,1.7,0],38],['a1_5',1,[0,3.6,13],[0,2.2,0],42]]);},
+cam(){return camT([['a1_1',0,[0,3.4,13.5],[0,2.4,0],40],['a1_2',0,[-3.0,3.2,11.2],[-2.8,2.5,0],40],['a1_3',0,[0,3.6,17],[0,2.6,0],42],['a1_4',0,[2.5,3.2,12.2],[2.6,2.3,0],40],['a1_5',0,[2.5,3.0,11.5],[2.4,2.0,0],38],['a1_5',1,[0,3.6,13.5],[0,2.2,0],42]]);},
 build(g){const S={},HS=.9;S.HS=HS;
   S.lid=glass(14,.12,4,0xe2e8f0,.22);g.add(S.lid);const le=lineObj([V3(-7,0,2),V3(7,0,2),V3(7,0,-2),V3(-7,0,-2),V3(-7,0,2)],0xe2e8f0,.9);S.lid.add(le);
   S.metal=new THREE.Group();const mb=box(4.2,1.3,2.6,0xaab4c4,{metalness:.8,roughness:.28});mb.position.y=-.65;const sea=new THREE.Mesh(new THREE.BoxGeometry(4.14,.6,2.54),new THREE.MeshBasicMaterial({color:0x2a8fd6,transparent:true,opacity:.35,depthWrite:false}));sea.position.y=-.3;S.metal.add(mb,sea);

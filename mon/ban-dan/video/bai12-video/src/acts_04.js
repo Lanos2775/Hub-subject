@@ -24,7 +24,7 @@ update(S,u,t){const cur=curOf(['b12_1','b12_2','b12_3','b12_4']);S.A.visible=cur
 /* ===== b13: dưới ngưỡng, điều biến độ dài kênh ===== */
 ACTS.push({id:'b13',from:'b13_1',to:'b13_4',
 cam:CK([CF('b13_1',[0,3.6,11]),['b13_2',[0,3.4,11.5],[0,1.7,0],[0,3.4,11.5],[0,1.7,0]],CF('b13_3',[0,3.6,11]),CF('b13_4',[0,4,11],[0,2.2,0])]),
-build(g){const S={};S.F=FET(g);S.Sl=Slider(S.F,-3,3,-.8,'V_GS');S.Lb=bar(1,0xfbbf24,.09);S.Lb.rotation.z=-Math.PI/2;S.Lb.position.set(-3,3.6,1.5);S.Lb.scale.y=6;S.F.add(S.Lb);S.L2=bar(1,0x4ade80,.09);S.L2.rotation.z=-Math.PI/2;S.L2.position.set(-3,3.85,1.5);S.F.add(S.L2);S.l1=LB(S.F,'L','#fde047',.6,-3.5,3.6,1.5);S.l2=LB(S.F,'L − ΔL','#86efac',.6,-3.6,3.95,1.5);return S;},
+build(g){const S={};S.F=FET(g);S.Sl=Slider(S.F,-3,3,-.15,'V_GS');S.Sl.position.z=1.6;S.Lb=bar(1,0xfbbf24,.09);S.Lb.rotation.z=-Math.PI/2;S.Lb.position.set(-3,3.6,1.5);S.Lb.scale.y=6;S.F.add(S.Lb);S.L2=bar(1,0x4ade80,.09);S.L2.rotation.z=-Math.PI/2;S.L2.position.set(-3,3.85,1.5);S.F.add(S.L2);S.l1=LB(S.F,'L','#fde047',.6,-3.5,3.6,1.5);S.l2=LB(S.F,'L − ΔL','#86efac',.6,-3.6,3.95,1.5);return S;},
 update(S,u,t){const cur=curOf(['b13_1','b13_2','b13_3','b13_4']);const F=S.F;S.Sl.visible=cur==='b13_2';S.Lb.visible=S.L2.visible=S.l1.visible=S.l2.visible=cur==='b13_4';
  if(cur==='b13_1'){F.set({ov:-.2,vds:1,dep:true,leak:.45},t);stat('lý thuyết: V_GS ≤ V_T ⇒ I_D = 0  ·  thực tế: vẫn có dòng','dòng dưới ngưỡng · đảo ngược yếu: φ_fp < φ_s < 2φ_fp',NA('b13_1',.4,.55,.97,1));pin(0,V3(0,2.3,1.4),'electron vẫn lọt qua','dòng dưới ngưỡng','amber',NA('b13_1',.3,.45,.97,1),0,-80);}
  if(cur==='b13_2'){const k=K('b13_2',.05,.8);const i=Math.min(3,Math.floor(k*4));F.set({ov:-.2,vds:1,dep:true,leak:[.12,.3,.65,1][i]},t);S.Sl.set(i/3);stat('mỗi +60 mV ở cổng ⇒ dòng ×10','I_D(sub) ∝ exp(eV_GS/kT) · tắt vẫn rò, hao pin lúc đứng yên',NA('b13_2',.25,.4,.97,1));}
@@ -34,7 +34,7 @@ update(S,u,t){const cur=curOf(['b13_1','b13_2','b13_3','b13_4']);const F=S.F;S.S
 /* ===== b14: độ linh động, bão hòa vận tốc, đạn đạo ===== */
 ACTS.push({id:'b14',from:'b14_1',to:'b14_5',
 cam:CK([['b14_1',[0,4.2,9.6],[0,0,0],[0,4.2,9.6],[0,0,0]],['b14_2',[0,4,10.6],[0,1,0],[0,4,10.6],[0,1,0]],['b14_3',[-1.5,7.5,7.5],[-1,0,-.5],[-1.5,7.5,7.5],[-1,0,-.5]],['b14_4',[0,4.5,11],[0,.8,0],[0,4.5,11],[0,.8,0]],['b14_5',[0,5.2,9.5],[0,0,0],[0,5.2,9.5],[0,0,0]]]),
-build(g){const S={};S.G=Gravel(g,0);S.G2=Gravel(g,-1.6);S.G3=Gravel(g,1.6);S.G2.scale.z=.7;S.G3.scale.z=.7;S.sp=Sol(.8,1,.8,PC.gate,1,.3);S.sp.geometry.translate(0,.5,0);S.sp.position.set(4.7,0,0);g.add(S.sp);S.ce=Sol(1.4,.08,1.4,0xef4444,.8,.5);S.ce.position.set(4.7,2.4,0);g.add(S.ce);S.lc=LB(g,'trần v_sat','#fca5a5',.55,4.7,2.9,0);S.ar=Arrow(0xfbbf24);S.ar.position.set(-4.8,.9,0);g.add(S.ar);S.lE=LB(g,'điện trường E','#fde047',.55,-4,1.5,0);
+build(g){const S={};S.G=Gravel(g,0);S.G2=Gravel(g,-1.6);S.G3=Gravel(g,1.6);S.G2.scale.z=.7;S.G3.scale.z=.7;S.sp=Sol(.8,1,.8,PC.gate,1,.3);S.sp.geometry.translate(0,.5,0);S.sp.position.set(4.7,0,0);g.add(S.sp);S.ce=Sol(1.4,.08,1.4,0xef4444,.8,.5);S.ce.position.set(4.7,2.4,0);g.add(S.ce);S.lc=LB(g,'trần v_sat','#fca5a5',.55,4.7,2.9,0);S.ar=Arrow(0xfbbf24);S.ar.rotation.y=Math.PI;S.ar.position.set(-.8,1,0);g.add(S.ar);S.lE=LB(g,'điện trường E','#fde047',.55,-2.6,1.65,0);
  S.T=Tiles(g);S.T.ta=LB(S.T,'tuyến tính: chỉ còn CẠNH','#fde047',.55,2.3,.6,-.6);S.R=SUB(g);S.R.a=Lane(S.R,6,1.5,'16 GHz (v_sat, bỏ ký sinh)');S.R.b=Lane(S.R,6,-1.5,'7,6 GHz (Ví dụ 5.1)');return S;},
 update(S,u,t){const cur=curOf(['b14_1','b14_2','b14_3','b14_4','b14_5']);S.G.visible=cur==='b14_1'||cur==='b14_2';S.G2.visible=S.G3.visible=cur==='b14_5';S.sp.visible=S.ce.visible=S.lc.visible=S.ar.visible=S.lE.visible=cur==='b14_2';S.T.visible=cur==='b14_3';S.R.visible=cur==='b14_4';
  if(cur==='b14_1'){const k=K('b14_1',0,1);let o;if(k<.4)o={rough:.15,wob:.1,v:.12};else if(k<.7)o={rough:.9,wob:.9,v:.05};else o={rough:.9,wob:.35,v:.09,jit:.2};S.G.set(o,t);stat(k<.4?'mặt phân cách trơn: electron chạy thoáng':k<.7?'E dọc lớn → ép sát mặt gồ ghề → tán xạ':'hạ nhiệt độ → mạng bớt rung → μ tăng','μ_eff = μ₀ (E_eff / E₀)^(−1/3)',NA('b14_1',.1,.18,.97,1));}
@@ -45,7 +45,7 @@ update(S,u,t){const cur=curOf(['b14_1','b14_2','b14_3','b14_4','b14_5']);S.G.vis
 }});
 /* ===== b15: tổng kết ===== */
 ACTS.push({id:'b15',from:'b15_1',to:'b15_3',
-cam:CK([['b15_1',[0,4.2,13],[0,2,0],[0,4.2,13],[0,2,0]],['b15_2',[0,3.2,10.8],[0,2.6,0],[0,3.2,10.8],[0,2.6,0]],['b15_3',[0,4.4,12.5],[0,1.6,0],[2,3.6,11],[0,1.4,0]]]),
+cam:CK([['b15_1',[0,4.2,13],[0,2,0],[0,4.2,13],[0,2,0]],['b15_2',[0,3.2,12.6],[0,2.1,0],[0,3.2,12.6],[0,2.1,0]],['b15_3',[0,4.4,12.5],[0,1.6,0],[2,3.6,11],[0,1.4,0]]]),
 build(g){const S={};S.P=Pillars(g,['Vùng nghèo','V_FB · V_T','C – V','I_D','Miller · f_T','Phi lý tưởng']);S.M=StackX(g);S.C=Sluice(g);return S;},
 update(S,u,t){const cur=curOf(['b15_1','b15_2','b15_3']);S.P.visible=cur==='b15_1';S.M.visible=cur==='b15_2';S.C.visible=cur==='b15_3';
  if(S.P.visible){S.P.set(clamp2(K('b15_1',.15,.95)*6-.5,0,5));}

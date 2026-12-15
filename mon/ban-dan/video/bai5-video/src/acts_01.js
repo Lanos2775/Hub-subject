@@ -40,10 +40,10 @@ update(S,u,t){const cur=curOf(['b2_1','b2_2','b2_3','b2_4','b2_5','b2_6']);const
   if(cur==='b2_6'){pin(0,V3(0,B.yc,1.2),'E_c − E_F = 0,25 eV = 9,65 kT','e^(−9,65) ≈ 6,4×10⁻⁵','',NA('b2_6',.25,.4,.95,1),-60,-70);stat('n₀ ≈ 1,8×10¹⁵ cm⁻³  (≪ N_c = 2,8×10¹⁹)','Si · 300 K',NA('b2_6',.6,.75,.95,1));}}
 }});
 /* ===== b3: N_c, N_v, nhiệt độ ===== */
-function Tw(g,names,cols,xs){const S=SUB(g);S.t=[];names.forEach((n,i)=>{const a=tower(1,cols[0],.9),b=tower(1,cols[1],.9);a.position.set(xs[i]-.55,-1.3,0);b.position.set(xs[i]+.55,-1.3,0);S.add(a,b);S.t.push([a,b]);LB(S,n,'#e2e8f0',.65,xs[i],-1.9,0);});return S;}
+function Tw(g,names,cols,xs){const S=SUB(g);S.t=[];names.forEach((n,i)=>{const a=tower(1,cols[0],.9),b=tower(1,cols[1],.9);a.position.set(xs[i]-.55,-.9,0);b.position.set(xs[i]+.55,-.9,0);S.add(a,b);S.t.push([a,b]);LB(S,n,'#e2e8f0',.65,xs[i],-1.45,0);});return S;}
 ACTS.push({id:'b3',from:'b3_1',to:'b3_3',
-cam:CK([['b3_1',[0,3,12],[0,1,0],[0,3,12],[0,1,0]],['b3_2',[0,3,12],[0,1,0],[0,3,12],[0,1,0]],['b3_3',[0,3,12],[0,1,0],[0,3,12],[0,1,0]]]),
-build(g){const S={};S.W=Tw(g,['Si','GaAs','Ge'],[0x38bdf8,0xfb7185],[-4.5,0,4.5]);LB(S.W,'N_c (xanh) · N_v (hồng)','#e2e8f0',.55,0,5.4,0);S.dl=Dial(S.W,6.6,4,0);return S;},
+cam:CK([['b3_1',[0,3,13],[0,1,0],[0,3,13],[0,1,0]],['b3_2',[0,3,13],[0,1,0],[0,3,13],[0,1,0]],['b3_3',[0,3,13],[0,1,0],[0,3,13],[0,1,0]]]),
+build(g){const S={};S.W=Tw(g,['Si','GaAs','Ge'],[0x38bdf8,0xfb7185],[-4.5,0,4.5]);LB(S.W,'N_c (xanh) · N_v (hồng)','#e2e8f0',.55,0,4.6,0);S.dl=Dial(S.W,5.8,3.4,0);return S;},
 update(S,u,t){const cur=curOf(['b3_1','b3_2','b3_3']);const nc=[2.8,.047,1.04],nv=[1.04,.7,.6];let k=easeOut(K('b3_1',.2,.7));let sc=1,hand=1;if(cur==='b3_2'){k=1;sc=Math.pow(1+K('b3_2',.3,.8)*.5,1.5);hand=1-K('b3_2',.3,.8)*1.2;}if(cur==='b3_3'){k=1;sc=Math.pow(400/300,1.5);hand=-.2;}
  S.W.t.forEach((w,i)=>{w[0].scale.y=Math.max(.05,nc[i]/2.8*2.4*k*sc);w[1].scale.y=Math.max(.05,nv[i]/2.8*2.4*k*sc);});S.dl.visible=cur!=='b3_1';S.dl.hand.rotation.z=hand;
  if(cur==='b3_1')stat('N_c(Si) = 2,8×10¹⁹ · N_c(GaAs) = 4,7×10¹⁷','electron nhẹ → dải dẫn ít ghế',NA('b3_1',.6,.75,.95,1));

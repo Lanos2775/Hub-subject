@@ -4,7 +4,7 @@ cam:CK([['b4_1',[0,3.4,13],[0,1.8,0],[0,3.4,12.2],[0,1.8,0]],['b4_2',[0,3.6,12.5
 build(g){const S={};S.cb=mkTank(g,0,0,0,3,3,3,70,HOLE);S.fi=M(g,16,HOLE,.1);S.fo=M(g,16,HOLE,.1);
   const p1=glass(5.2,.5,.5,0xbfdbfe,.15);p1.position.set(-4.1,1.5,0);const p2=glass(5.2,.5,.5,0xbfdbfe,.15);p2.position.set(4.1,1.5,0);g.add(p1,p2);
   S.ai=HArrow(g,0x4ade80,-4.6,3.7);S.ao=HArrow(g,0xf43f5e,1.7,3.7);S.ag=VArrow(g,0xfbbf24,-.8,5.3);S.ag.rotation.z=-Math.PI/2;S.ar=VArrow(g,0xfb7185,.8,3.4);
-  S.lc=LB(g,'khối nhỏ dx·dy·dz','#bfdbfe',.5,0,-.55);return S;},
+  S.lc=LB(g,'khối nhỏ dx·dy·dz','#bfdbfe',.5,0,-.12,1.6);return S;},
 update(S,u,t){const c=id=>cue(id);let fi=.6,fo=.6,gg=0,rr=0,lv=.5;const k2=T>=c('b4_2').start;
   if(T>=c('b4_2').start&&T<c('b4_3').start){gg=K('b4_2',.45,.6);rr=K('b4_2',.6,.75);}
   if(T>=c('b4_3').start&&T<c('b4_4').start){fi=.95;fo=.45;lv=lerp(.25,.8,K('b4_3',.2,.9));}

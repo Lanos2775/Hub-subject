@@ -95,7 +95,7 @@ function MiniBarrier(g,x0,pinned){const M={g};M.grp=new THREE.Group();M.grp.posi
   M.metal=tower(1,COL.gold,1.6);M.metal.position.set(-2.2,0,0);M.grp.add(M.metal);M.ml=label('Au','#fff',.4);M.ml.visible=false;
   M.land=Land({x0:0,x1:3.2,n:60,zw:1.6,yb:-.8,color:0x0b5a80,opacity:.75,edge:0x7dd3fc});M.grp.add(M.land.group);M.cups=[];
   for(let i=0;i<8;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.1,.035,8,16),new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0xb45309,emissiveIntensity:.6}));c.rotation.x=Math.PI/2;c.userData.z=(i-3.5)*.19;M.grp.add(c);const m=marble(0xc4b5fd,.065,2.4);M.grp.add(m);M.cups.push([c,m]);}
-  M.set=function(phiMetal,nCups,t){const hMetal=phiMetal*.8;this.metal.scale.y=hMetal;const free=phiMetal-4.01,H=pinned?lerp(free,.55,nCups)*1.8+.3:free*1.8+.3;
+  M.set=function(phiMetal,nCups,t){const hMetal=phiMetal*.65;this.metal.scale.y=hMetal;const free=phiMetal-4.01,H=pinned?lerp(free,.55,nCups)*1.8+.3:free*1.8+.3;
     this.land.update(x=>x<.0?H:(.5+(H-.5)*Math.pow(Math.max(0,1-x/1.6),2)));this.H=H;
     this.cups.forEach(([c,m],i)=>{const a=nCups>0?1:0;c.visible=a>0;c.position.set(.12,H+.05,c.userData.z*1.0);m.position.set(.12,H+.1+Math.abs(Math.sin(t*3+i))*.03,c.userData.z);setMarble(m,nCups>.5?.9:0);});};
   return M;}
@@ -112,8 +112,8 @@ update(S,u,t){const names=[['Au',5.1,COL.gold],['Al',4.28,0xb6c2d1],['Pt',5.65,0
   const b1=t<cue('a6_3').start?(t<cue('a6_2').start?(()=>{S.B.set(5.1,0,t);return 0})():(()=>{S.B.set(5.1,1,t);return 0})()):mix(fB,1,S.B);
   // giai đoạn a6_1: hiện cốc ở A để minh họa
   if(t<cue('a6_2').start){S.A.set(5.1,1,t);S.B.set(5.1,1,t);S.A.cups.forEach(([c,m])=>{c.scale.setScalar(show1);setMarble(m,show1*.9);});}
-  S.A.grp.visible=true;S.B.grp.visible=t>=cue('a6_1').start;
-  S.ly.material.opacity=t>=cue('a6_2').start?1:0;S.lz.material.opacity=t>=cue('a6_3').start?1:0;S.ly.visible=t>=cue('a6_2').start;S.lz.visible=t>=cue('a6_3').start;
+  S.A.grp.visible=t<cue('a6_3').start||t>=cue('a6_4').start;S.B.grp.visible=t>=cue('a6_3').start;
+  S.ly.visible=t>=cue('a6_2').start&&S.A.grp.visible;S.lz.visible=t>=cue('a6_3').start;S.ly.material.opacity=S.ly.visible?1:0;S.lz.material.opacity=S.lz.visible?1:0;
   S.g2.visible=t>=cue('a6_4').start;S.g2.material.opacity=ease(K('a6_4',.1,.4));
   if(t>=cue('a6_2').start&&t<cue('a6_3').start){const [aa,bb,kk]=cyc(fA);stat(kk<.5?aa[0]:bb[0],'đổi kim loại',1);}
   if(t>=cue('a6_3').start&&t<cue('a6_4').start){const [aa,bb,kk]=cyc(fB);stat(kk<.5?aa[0]:bb[0],'đổi kim loại',1);}
