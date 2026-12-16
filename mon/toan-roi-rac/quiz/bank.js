@@ -31,7 +31,7 @@ window.TRR_QUIZ = (() => {
 // --- Tuần 1: Logic mệnh đề, Tương đương logic, Vị từ & Lượng từ (9 câu: 6 trắc nghiệm, 3 điền đáp án) ---
 
   add(1, 1,
-    String.raw`Cho các mệnh đề cơ sở: $p$ ("Gấu xám từng được nhìn thấy ở khu vực này"), $q$ ("Đi bộ trên đường mòn là an toàn") và $r$ ("Các loại quả mọng đã chín dọc đường mòn"). Biểu thức logic nào diễn đạt đúng câu: "Nếu các loại quả mọng đã chín dọc đường mòn thì đi bộ trên đường mòn là an toàn khi và chỉ khi gấu xám chưa từng được nhìn thấy ở khu vực này"?`,
+    String.raw`Cho các mệnh đề cơ sở: $p$ ("Gấu xám từng được nhìn thấy ở khu vực này"), $q$ ("Đi bộ trên đường mòn là an toàn") và $r$ ("Các loại quả mọng đã chín dọc đường mòn"). Biểu thức logic nào diễn đạt đúng câu: "Nếu các loại quả mọng đã chín dọc đường mòn, thì đi bộ trên đường mòn là an toàn khi và chỉ khi gấu xám chưa từng được nhìn thấy ở khu vực này"?`,
     [
       String.raw`$r \rightarrow (q \leftrightarrow \neg p)$`,
       String.raw`$(r \rightarrow q) \leftrightarrow \neg p$`,
@@ -71,7 +71,7 @@ window.TRR_QUIZ = (() => {
     String.raw`Với $(F, F)$: $p \lor q = F$ và $p \oplus q = F$, nên $F \rightarrow F = T$. Ghép 4 dòng theo thứ tự ta được chuỗi FTTT.`);
 
   add(1, 3,
-    String.raw`Xét mệnh đề phức $B = (p \leftrightarrow q) \oplus (\neg p \leftrightarrow q)$. Dựa vào bảng chân trị hoặc biến đổi tương đương, $B$ thuộc loại mệnh đề nào?`,
+    String.raw`Xét mệnh đề phức $B = (p \leftrightarrow q) \oplus (\neg p \leftrightarrow q)$ (với $\oplus$ là phép tuyển loại trừ XOR). Dựa vào bảng chân trị hoặc biến đổi tương đương, $B$ thuộc loại mệnh đề nào?`,
     [
       String.raw`Hằng đúng (Tautology) — luôn nhận giá trị $T$ ở cả 4 dòng của bảng chân trị`,
       String.raw`Mâu thuẫn (Contradiction) — luôn nhận giá trị $F$ vì hai vế đối nhau`,
@@ -349,7 +349,7 @@ window.TRR_QUIZ = (() => {
     String.raw`Tổng số phép so sánh qua cả 9 lượt là $9 + 8 + 7 + \dots + 1 = \frac{10 \times 9}{2} = 45$.`);
 
   add(3, 25,
-    String.raw`Với bộ mệnh giá tiền xu chỉ gồm $\{25, 10, 1\}$ xu (không có đồng $5$ xu), khi đổi số tiền $n = 33$ xu, thuật toán tham lam (luôn chọn tối đa mệnh giá lớn nhất trước) dùng bao nhiêu đồng xu và lời giải tối ưu thực sự dùng bao nhiêu đồng xu?`,
+    String.raw`Với bộ mệnh giá tiền xu chỉ gồm $\{25, 10, 1\}$ xu (không có đồng $5$ xu, số lượng mỗi mệnh giá không giới hạn), khi đổi số tiền $n = 33$ xu, thuật toán tham lam (luôn chọn tối đa mệnh giá lớn nhất trước) dùng bao nhiêu đồng xu và lời giải tối ưu (dùng ít đồng xu nhất) dùng bao nhiêu đồng xu?`,
     [
       String.raw`Tham lam dùng $9$ đồng ($1 \times 25 + 8 \times 1$), còn tối ưu chỉ cần $6$ đồng ($3 \times 10 + 3 \times 1$)`,
       String.raw`Tham lam dùng $6$ đồng ($3 \times 10 + 3 \times 1$), trùng với lời giải tối ưu`,
@@ -457,7 +457,7 @@ window.TRR_QUIZ = (() => {
     String.raw`Suy ra $3^{202} = (3^{10})^{20} \cdot 3^2 \equiv 1^{20} \cdot 9 = 9 \pmod{11}$. Vậy số dư là $9$.`);
 
   add(4, 6,
-    String.raw`Một bảng băm có $111$ ô nhớ đánh số $0..110$ dùng hàm băm $h(k) = k \bmod 111$ và xử lý đụng độ bằng thăm dò tuyến tính $h_i(k) = (k + i) \bmod 111$. Biết ô nhớ $14$ đang bị chiếm bởi mã số $064212848$ còn ô $15$ đang trống. Hồ sơ mới có mã $k = 107405723$ sẽ được gán vào ô nhớ nào và vì sao?`,
+    String.raw`Một bảng băm có $111$ ô nhớ đánh số $0..110$ dùng hàm băm $h(k) = k \bmod 111$ và xử lý đụng độ bằng thăm dò tuyến tính $h_i(k) = (k + i) \bmod 111$ (với $i = 0, 1, 2, \dots$ cho đến khi gặp ô trống). Biết ô nhớ $14$ đang bị chiếm bởi mã số $064212848$ còn ô $15$ đang trống. Hồ sơ mới có mã $k = 107405723$ sẽ được gán vào ô nhớ nào và vì sao?`,
     [
       String.raw`Gán vào ô $15$, vì $107405723 \bmod 111 = 14$ bị đụng độ với ô $14$ nên dịch sang ô trống kế tiếp là $15$`,
       String.raw`Gán vào ô $14$, vì phép băm $h(k) = k \bmod 111$ cho giá trị $14$ và ghi đè lên hồ sơ cũ`,
@@ -631,7 +631,7 @@ window.TRR_QUIZ = (() => {
     String.raw`Cộng số phép nhân khi trả kết quả ngược lên: $n = 1$ (2 phép), $n = 3$ (2 phép), $n = 6$ (1 phép), $n = 13$ (2 phép) $\Rightarrow 2 + 2 + 1 + 2 = 7$ phép nhân.`,
     String.raw`Tổng quát với mọi $n \ge 1$, thuật toán tốn không quá $2(\lfloor\log_2 n\rfloor + 1)$ phép nhân, nên độ phức tạp là $O(\log n)$.`);
 
-// --- Tuần 6: Phép đếm cơ bản, Bù trừ, Luật chia & Nguyên lý Dirichlet (10 câu: 6 điền số, 4 trắc nghiệm) ---
+// --- Tuần 6: Phép đếm cơ bản, Bù trừ, Luật chia & Nguyên lý Dirichlet (10 câu: 7 điền số, 3 trắc nghiệm) ---
   add(6, 1, 'Một mã định danh gồm đúng $3$ hoặc $4$ chữ số thập phân (từ $0$ đến $9$, các chữ số được phép lặp lại) và chữ số đầu tiên phải khác $0$. Có bao nhiêu mã định danh hợp lệ?', 9900,
     'Chia thành hai trường hợp rời nhau theo độ dài ($3$ chữ số hoặc $4$ chữ số), rồi đếm từng trường hợp theo từng vị trí.',
     'Khi công việc chia thành nhiều phương án rời nhau ta dùng quy tắc cộng; trong mỗi phương án gồm nhiều bước nối tiếp ta dùng quy tắc nhân.',
@@ -733,7 +733,7 @@ window.TRR_QUIZ = (() => {
     'Cùng với $3$ chữ cái rời $C, D, E$, ta có tổng cộng $2 + 3 = 5$ đối tượng phân biệt: $[BA], [FGH], C, D, E$.',
     'Số hoán vị của $5$ đối tượng là $5! = 120$.');
 
-  add(7, 2, 'Một câu lạc bộ có $25$ thành viên. So sánh hai bài toán: (a) Chọn $4$ thành viên vào ủy ban thường trực (vai trò như nhau); (b) Chọn $4$ thành viên giữ $4$ chức vụ khác nhau gồm Chủ tịch, Phó chủ tịch, Thư ký và Thủ quỹ. Cặp kết quả đúng cho (a) và (b) là:',
+  add(7, 2, 'Một câu lạc bộ có $25$ thành viên. So sánh hai bài toán: (a) Chọn $4$ thành viên vào ủy ban thường trực (vai trò như nhau); (b) Chọn $4$ thành viên giữ $4$ chức vụ khác nhau gồm Chủ tịch, Phó chủ tịch, Thư ký và Thủ quỹ (mỗi người giữ đúng một chức vụ). Cặp kết quả đúng cho (a) và (b) là:',
     ['(a) $C(25, 4) = 12650$ cách; (b) $P(25, 4) = 303600$ cách',
      '(a) $P(25, 4) = 303600$ cách; (b) $C(25, 4) = 12650$ cách',
      '(a) $C(25, 4) = 12650$ cách; (b) $25^4 = 390625$ cách',
@@ -833,7 +833,7 @@ window.TRR_QUIZ = (() => {
     'Nếu chữ số cuối là $0$ ($1$ cách), $n-1$ chữ số đầu phải có số lẻ chữ số $0$, tức $10^{n-1} - a_{n-1}$ cách.',
     'Cộng hai nhánh: $a_n = 9a_{n-1} + (10^{n-1} - a_{n-1}) = 8a_{n-1} + 10^{n-1}$. Với $a_1 = 9$: $a_2 = 8(9) + 10 = 82$, $a_3 = 8(82) + 100 = 756$.');
 
-  add(8, 3, 'Cho dãy số $\\{a_n\\}$ thỏa mãn hệ thức truy hồi tuyến tính thuần nhất $a_n = 5a_{n-1} - 6a_{n-2}$ với mọi $n \\ge 2$ và điều kiện đầu $a_0 = 2$, $a_1 = 5$. Tìm công thức tổng quát của $a_n$ và tính giá trị $a_5$.', 275,
+  add(8, 3, 'Cho dãy số $\\{a_n\\}$ thỏa mãn hệ thức truy hồi tuyến tính thuần nhất $a_n = 5a_{n-1} - 6a_{n-2}$ với mọi $n \\ge 2$ và điều kiện đầu $a_0 = 2$, $a_1 = 5$. Hãy tính giá trị $a_5$.', 275,
     'Giải phương trình đặc trưng $r^2 - 5r + 6 = 0$ để tìm hai nghiệm phân biệt $r_1, r_2$, rồi xác định hệ số từ $a_0, a_1$.',
     'Hệ thức $a_n = c_1 a_{n-1} + c_2 a_{n-2}$ có hai nghiệm đặc trưng phân biệt $r_1 \\neq r_2$ thì nghiệm tổng quát có dạng $a_n = \\alpha_1 r_1^n + \\alpha_2 r_2^n$.',
     ['1. Kĩ Thuật Truy Hồi', 'Tuần 8 · 1. Giải truy hồi tuyến tính bậc 2 (nghiệm phân biệt)'],
@@ -1124,7 +1124,7 @@ window.TRR_QUIZ = (() => {
     'Vì cây nhị phân độ cao $h$ có tối đa $2^h$ lá ($2^h \\ge 120$), mà $2^6 = 64 \\lt 120 \\le 128 = 2^7$, ta suy ra $h \\ge \\lceil \\log_2 120 \\rceil = 7$.',
     'Tổng quát, với $n$ phần tử, số phép so sánh trong trường hợp xấu nhất ít nhất là $\\lceil \\log_2(n!) \\rceil = \\Omega(n \\log n)$.');
 
-  add(11, 4, 'Dùng cân đĩa thăng bằng hai bên (mỗi lần cân cho $3$ kết quả: đĩa trái nhẹ hơn, thăng bằng, đĩa phải nhẹ hơn) để tìm đúng $1$ đồng xu giả (biết trước nó nhẹ hơn các đồng xu thật). Theo cận dưới cây quyết định $3$-phân, số lần cân ít nhất cần thiết cho trường hợp $6$ đồng xu (như trên slide) và trường hợp $10$ đồng xu lần lượt là:',
+  add(11, 4, 'Dùng cân đĩa thăng bằng hai bên (mỗi lần cân cho $3$ kết quả: đĩa trái nhẹ hơn, thăng bằng, đĩa phải nhẹ hơn) để tìm đúng $1$ đồng xu giả (biết trước nó nhẹ hơn các đồng xu thật). Theo cận dưới cây quyết định $3$-phân, số lần cân ít nhất cần thiết cho trường hợp $6$ đồng xu và trường hợp $10$ đồng xu lần lượt là:',
     ['$2$ lần cân cho $6$ đồng xu và $3$ lần cân cho $10$ đồng xu (vì $3^2 = 9 \\ge 6$ còn $3^2 = 9 \\lt 10 \\le 27 = 3^3$)',
      '$3$ lần cân cho $6$ đồng xu và $4$ lần cân cho $10$ đồng xu (dùng cận dưới nhị phân $\\lceil \\log_2 k \\rceil$)',
      '$2$ lần cân cho $6$ đồng xu và $2$ lần cân cho $10$ đồng xu (vì có thể chia làm $5$ cặp để cân)',
@@ -1136,7 +1136,7 @@ window.TRR_QUIZ = (() => {
     'Với $6$ đồng xu: $3^1 = 3 \\lt 6 \\le 9 = 3^2 \\implies$ cần ít nhất $2$ lần cân (lần 1 cân $2$ vs $2$, lần 2 cân $1$ vs $1$ trong nhóm $2$ xu nghi ngờ).',
     'Với $10$ đồng xu: $3^2 = 9 \\lt 10 \\le 27 = 3^3 \\implies$ $2$ lần cân không thể đủ ($9 \\lt 10$), cần tối thiểu $3$ lần cân.');
 
-  add(11, 5, 'Cho $6$ ký tự với tần suất xuất hiện (ví dụ chuẩn trên slide): $A: 0{,}08$, $B: 0{,}10$, $C: 0{,}12$, $D: 0{,}15$, $E: 0{,}20$, $F: 0{,}35$. Áp dụng thuật toán mã hóa Huffman, tính độ dài mã trung bình (số bit kỳ vọng trên mỗi ký tự) của bộ mã tiền tố tối ưu thu được.', 2.45,
+  add(11, 5, 'Cho $6$ ký tự với tần suất xuất hiện: $A: 0{,}08$, $B: 0{,}10$, $C: 0{,}12$, $D: 0{,}15$, $E: 0{,}20$, $F: 0{,}35$. Áp dụng thuật toán mã hóa Huffman, tính độ dài mã trung bình (số bit kỳ vọng trên mỗi ký tự) của bộ mã tiền tố tối ưu thu được.', 2.45,
     'Ở mỗi bước gộp đúng $2$ cây có tổng tần suất nhỏ nhất thành $1$ cây mới rồi cộng các tích (tần suất $\\times$ độ sâu của từng lá).',
     'Thuật toán Huffman tham lam gộp liên tiếp $2$ cây nhẹ nhất để tạo mã tiền tố có độ dài trung bình $L = \\sum w_i \\ell_i$ nhỏ nhất.',
     ['Mã Tiền Tố & Thuật Toán Nén Dữ Liệu Huffman', 'Tuần 11 · 2. Mã hóa Huffman & độ dài trung bình'],
@@ -1212,7 +1212,7 @@ add(12, 'Slide 12',
 );
 
 add(12, '12.4',
-  'Cho văn phạm $G_1 = (V, T, S, P)$ với $T = \\{0, 1\\}$ và $P = \\{S \\to 0S,\\; S \\to S1,\\; S \\to \\lambda\\}$ sinh ngôn ngữ $\\{0^m 1^n \\mid m, n \\ge 0\\}$. Cần chính xác bao nhiêu bước dẫn xuất trực tiếp ($\\Rightarrow$) để sinh xâu $001111$ từ $S$?',
+  'Cho văn phạm $G_1 = (V, T, S, P)$ với $V = \\{S, 0, 1\\}$, $T = \\{0, 1\\}$, ký hiệu bắt đầu $S$ và $P = \\{S \\to 0S,\\; S \\to S1,\\; S \\to \\lambda\\}$ ($\\lambda$ là xâu rỗng) sinh ngôn ngữ $\\{0^m 1^n \\mid m, n \\ge 0\\}$. Cần chính xác bao nhiêu bước dẫn xuất trực tiếp ($\\Rightarrow$) để sinh xâu $001111$ từ $S$?',
   7,
   'Mỗi lần áp dụng $S \\to 0S$ hoặc $S \\to S1$ sinh thêm bao nhiêu ký hiệu kết thúc, và bước cuối cùng để khử $S$ tốn thêm mấy bước?',
   'Mỗi luật sinh đệ quy $S \\to 0S$ hay $S \\to S1$ chỉ bổ sung đúng $1$ ký hiệu kết thúc vào xâu, cộng thêm đúng $1$ bước dừng $S \\to \\lambda$ để khử $S$.',
@@ -1271,7 +1271,7 @@ add(12, '12.7c',
 );
 
 add(12, '12.7i',
-  'Xét văn phạm $G = (V, T, S, P)$ với $V = \\{S, A, B, a, b\\}$, $T = \\{a, b\\}$ và $P = \\{S \\to aA,\\; A \\to bB,\\; B \\to b,\\; B \\to \\lambda\\}$. Theo quy ước định nghĩa Loại 3 trong Slide và Rosen, $G$ thuộc lớp nào?',
+  'Xét văn phạm $G = (V, T, S, P)$ với $V = \\{S, A, B, a, b\\}$, $T = \\{a, b\\}$, ký hiệu bắt đầu $S$ và $P = \\{S \\to aA,\\; A \\to bB,\\; B \\to b,\\; B \\to \\lambda\\}$ ($\\lambda$ là xâu rỗng). Theo định nghĩa văn phạm Loại 3 của giáo trình Rosen, $G$ thuộc lớp nào?',
   [
     'Loại 2 nhưng không phải Loại 3.',
     'Loại 3 (văn phạm chính quy).',
@@ -1303,7 +1303,7 @@ add(12, 'Slide 12',
 );
 
 add(12, '12.10',
-  'Cho văn phạm $G$ với $T = \\{a, b, c\\}$ và $P = \\{S \\to AB,\\; A \\to Ca,\\; B \\to Cb,\\; B \\to b,\\; C \\to cb,\\; C \\to b\\}$. Khi phân tích cú pháp từ trên xuống (Top-Down), lý do chính xác nhất khẳng định xâu $bbbcba$ KHÔNG thuộc $L(G)$ là gì?',
+  'Cho văn phạm $G = (V, T, S, P)$ với $V = \\{S, A, B, C, a, b, c\\}$, $T = \\{a, b, c\\}$, ký hiệu bắt đầu $S$ và $P = \\{S \\to AB,\\; A \\to Ca,\\; B \\to Cb,\\; B \\to b,\\; C \\to cb,\\; C \\to b\\}$. Khi phân tích cú pháp từ trên xuống (Top-Down), lý do chính xác nhất khẳng định xâu $bbbcba$ KHÔNG thuộc $L(G)$ là gì?',
   [
     'Mọi xâu kết thúc do $B$ sinh ra ($B \\to Cb$ hoặc $B \\to b$) đều buộc kết thúc bằng ký tự $b$, còn $bbbcba$ kết thúc bằng $a$.',
     'Ký hiệu $C$ không thể sinh ra chữ cái $c$ đứng ở giữa xâu.',
@@ -1315,7 +1315,7 @@ add(12, '12.10',
   ['Phân Tích Cú Pháp Từ Trên Xuống (Top-Down) & Từ Dưới Lên (Bottom-Up)', 'Phần 12 · Top-Down & Bottom-Up'],
   'Mọi dẫn xuất từ $S$ đều bắt đầu bằng $S \\Rightarrow AB$, do đó ký tự cuối cùng của mọi xâu trong $L(G)$ chính là ký tự cuối cùng do $B$ sinh ra.',
   'Hai luật sinh duy nhất của $B$ là $B \\to Cb$ và $B \\to b$; cả hai đều đặt ký tự kết thúc $b$ ở vị trí cuối cùng.',
-  'Vì xâu $bbbcba$ kết thúc bằng ký tự $a \\neq b$, chắc chắn $bbbcba \\notin L(G)$ (hơn nữa $L(G)$ chỉ gồm $4$ xâu: $bab, babb, cbab, cbabb$ đều có đúng $1$ chữ $a$ và kết thúc bằng $b$).'
+  'Vì xâu $bbbcba$ kết thúc bằng ký tự $a \\neq b$, chắc chắn $bbbcba \\notin L(G)$ (hơn nữa $L(G)$ gồm đúng $6$ xâu: $bab, babb, bacbb, cbab, cbabb, cbacbb$ đều có đúng $1$ chữ $a$ và kết thúc bằng $b$, trong đó $cbacbb$ có độ dài $6$).'
 );
 
 add(12, 'Slide 12',
@@ -1342,7 +1342,7 @@ add(13, 'Slide 13',
 );
 
 add(13, '13.BT1',
-  'Xét máy cộng nhị phân Mealy $2$ trạng thái: $s_0$ (nhớ $0$) và $s_1$ (nhớ $1$), bắt đầu ở $s_0$. Mỗi bước máy đọc cặp bit $(a_i, b_i)$, xuất bit tổng $(a_i + b_i + c) \\bmod 2$ và chuyển sang trạng thái nhớ mới $\\lfloor (a_i + b_i + c)/2 \\rfloor$. Cho dãy $5$ cặp bit đầu vào liên tiếp (từ bit thấp nhất đến cao nhất) là $(1,0), (1,1), (0,1), (1,0), (0,0)$. Nhập xâu $5$ bit đầu ra sinh ra theo đúng thứ tự $5$ bước:',
+  'Xét máy cộng nhị phân Mealy $2$ trạng thái: $s_0$ (nhớ $c = 0$) và $s_1$ (nhớ $c = 1$), bắt đầu ở $s_0$. Mỗi bước, từ trạng thái có bit nhớ hiện tại $c \\in \\{0, 1\\}$, máy đọc cặp bit $(a_i, b_i)$, xuất bit tổng $(a_i + b_i + c) \\bmod 2$ và chuyển sang trạng thái nhớ mới $\\lfloor (a_i + b_i + c)/2 \\rfloor$. Cho dãy $5$ cặp bit đầu vào liên tiếp (từ bit thấp nhất đến cao nhất) là $(1,0), (1,1), (0,1), (1,0), (0,0)$. Nhập xâu $5$ bit đầu ra sinh ra theo đúng thứ tự $5$ bước:',
   { text: '10001', accept: ['10001'] },
   'Hãy theo dõi cặp (trạng thái nhớ hiện tại, bit tổng xuất ra) qua từng bước từ $s_0$ với $c = 0$?',
   'Máy cộng nhị phân chỉ cần đúng $2$ trạng thái ($s_0$: nhớ $0$, $s_1$: nhớ $1$) để cộng hai số nguyên nhị phân có độ dài tùy ý từ phải sang trái.',
@@ -1353,7 +1353,7 @@ add(13, '13.BT1',
 );
 
 add(13, '13.2',
-  'Một máy bán nước tự động giá $35$ xu có các trạng thái $s_0, s_1, \\dots, s_7$ biểu diễn tổng số tiền đã nạp ($0, 5, 10, 15, 20, 25, 30, \\ge 35$ xu); khi tổng vượt quá $35$ xu máy dừng ở trạng thái đủ tiền $s_7$ và trả lại phần tiền thừa ngay bước đó. Nếu xuất phát từ $s_0$ và nạp liên tiếp hai đồng $10$ xu rồi một đồng $25$ xu, dãy trạng thái và đầu ra ở $3$ bước là gì?',
+  'Một máy bán nước tự động giá $35$ xu có các trạng thái $s_0, s_1, \\dots, s_7$ biểu diễn tổng số tiền đã nạp ($0, 5, 10, 15, 20, 25, 30, \\ge 35$ xu). Khi tổng chưa đủ $35$ xu máy không trả gì (ký hiệu $n$); khi tổng vượt quá $35$ xu máy dừng ở trạng thái đủ tiền $s_7$ (chờ người dùng bấm chọn nước) và trả lại phần tiền thừa ngay bước đó. Nếu xuất phát từ $s_0$ và nạp liên tiếp hai đồng $10$ xu rồi một đồng $25$ xu, dãy trạng thái và đầu ra ở $3$ bước là gì?',
   [
     'Trạng thái: $s_0 \\to s_2 \\to s_4 \\to s_7$; Đầu ra: không ($n$), không ($n$), trả thừa $10$ xu.',
     'Trạng thái: $s_0 \\to s_1 \\to s_2 \\to s_7$; Đầu ra: không ($n$), không ($n$), trả thừa $15$ xu.',
@@ -1380,7 +1380,7 @@ add(13, 'Slide 13',
 );
 
 add(13, 'Slide 13',
-  'Cho DFA $M$ với $S = \\{s_0, s_1, s_2\\}$, $I = \\{0, 1\\}$, $F = \\{s_2\\}$ và hàm chuyển: $f(s_0,0)=s_1, f(s_0,1)=s_0$; $f(s_1,0)=s_2, f(s_1,1)=s_0$; $f(s_2,0)=s_2, f(s_2,1)=s_0$. Ngôn ngữ $L(M)$ mà máy $M$ nhận dạng là gì?',
+  'Cho DFA $M = (S, I, f, s_0, F)$ với $S = \\{s_0, s_1, s_2\\}$, $I = \\{0, 1\\}$, trạng thái xuất phát $s_0$, $F = \\{s_2\\}$ và hàm chuyển: $f(s_0,0)=s_1, f(s_0,1)=s_0$; $f(s_1,0)=s_2, f(s_1,1)=s_0$; $f(s_2,0)=s_2, f(s_2,1)=s_0$. Ngôn ngữ $L(M)$ mà máy $M$ nhận dạng là gì?',
   [
     'Tập tất cả các xâu nhị phân kết thúc bằng hai bit $0$ liên tiếp (<code>00</code>).',
     'Tập tất cả các xâu nhị phân chứa ít nhất hai bit $0$ liên tiếp ở bất kỳ vị trí nào.',
@@ -1423,7 +1423,7 @@ add(13, 'Slide 13',
 );
 
 add(13, 'Slide 13',
-  'Xét NFA $M_0$ với $S = \\{s_0, s_1, s_2, s_3, s_4\\}$, $F_0 = \\{s_0, s_4\\}$ và hàm chuyển: $f(s_0,0)=\\{s_0,s_2\\}, f(s_0,1)=\\{s_1\\}$; $f(s_1,0)=\\{s_3\\}, f(s_1,1)=\\{s_4\\}$; $f(s_2,0)=\\emptyset, f(s_2,1)=\\{s_4\\}$; $f(s_3,0)=\\{s_3\\}, f(s_3,1)=\\emptyset$; $f(s_4,0)=\\{s_3\\}, f(s_4,1)=\\{s_3\\}$. Tập trạng thái $f(s_0, 01)$ và kết luận về xâu <code>01</code> là gì?',
+  'Xét NFA $M_0 = (S, I, f, s_0, F_0)$ với $S = \\{s_0, s_1, s_2, s_3, s_4\\}$, $I = \\{0, 1\\}$, trạng thái xuất phát $s_0$, $F_0 = \\{s_0, s_4\\}$ và hàm chuyển: $f(s_0,0)=\\{s_0,s_2\\}, f(s_0,1)=\\{s_1\\}$; $f(s_1,0)=\\{s_3\\}, f(s_1,1)=\\{s_4\\}$; $f(s_2,0)=\\emptyset, f(s_2,1)=\\{s_4\\}$; $f(s_3,0)=\\{s_3\\}, f(s_3,1)=\\emptyset$; $f(s_4,0)=\\{s_3\\}, f(s_4,1)=\\{s_3\\}$. Tập trạng thái $f(s_0, 01)$ và kết luận về xâu <code>01</code> là gì?',
   [
     '$f(s_0, 01) = \\{s_1, s_4\\}$; xâu <code>01</code> ĐƯỢC chấp nhận vì $s_4 \\in F_0$.',
     '$f(s_0, 01) = \\{s_1, s_4\\}$; xâu <code>01</code> KHÔNG được chấp nhận vì $s_1 \\notin F_0$.',
@@ -1542,7 +1542,7 @@ add(14, 'Slide 14',
 );
 
 add(14, '14.4b',
-  'Cho văn phạm chính quy $G$ với $P = \\{S \\to 1A,\\; S \\to 0,\\; S \\to \\lambda,\\; A \\to 0B,\\; B \\to 1B,\\; B \\to 1\\}$. Khi chuyển $G$ sang NFA $M = (S_M, I, f, s_0, F)$ theo đúng quy tắc trong Slide, tập trạng thái kết thúc $F$ và ngôn ngữ $L(G)$ là gì?',
+  'Cho văn phạm chính quy $G = (V, T, S, P)$ với $V = \\{S, A, B, 0, 1\\}$, $T = \\{0, 1\\}$, ký hiệu bắt đầu $S$ và $P = \\{S \\to 1A,\\; S \\to 0,\\; S \\to \\lambda,\\; A \\to 0B,\\; B \\to 1B,\\; B \\to 1\\}$ ($\\lambda$ là xâu rỗng). Khi chuyển $G$ sang NFA tương đương $M = (S_M, I, f, s_0, F)$ với $I = \\{0, 1\\}$ và tập trạng thái $S_M = \\{s_0, s_A, s_B, s_F\\}$ (trong đó $s_0, s_A, s_B$ lần lượt ứng với $S, A, B$ và $s_F$ là trạng thái kết thúc bổ sung), tập trạng thái kết thúc $F$ và ngôn ngữ $L(G)$ là gì?',
   [
     '$F = \\{s_0, s_F\\}$ và $L(G) = \\{\\lambda, 0\\} \\cup \\{101^n \\mid n \\ge 1\\}$.',
     '$F = \\{s_F\\}$ và $L(G) = \\{0\\} \\cup \\{101^n \\mid n \\ge 1\\}$.',
@@ -1607,7 +1607,7 @@ add(15, 'Slide 15',
 );
 
 add(15, '15.1',
-  'Cho Máy Turing $T$ gồm $6$ bộ năm: $(s_0, 0, s_0, 0, R)$, $(s_0, 1, s_1, 0, R)$, $(s_0, B, s_2, B, R)$, $(s_1, 0, s_1, 0, R)$, $(s_1, 1, s_0, 1, R)$, $(s_1, B, s_2, B, R)$. Xuất phát từ $s_0$ tại bit trái nhất của xâu đầu vào <code>11011</code>, hãy nhập xâu bit còn lại trên băng khi máy dừng:',
+  'Cho Máy Turing $T$ gồm $6$ bộ năm (với $B$ là ký hiệu khoảng trống trên các ô còn lại của băng): $(s_0, 0, s_0, 0, R)$, $(s_0, 1, s_1, 0, R)$, $(s_0, B, s_2, B, R)$, $(s_1, 0, s_1, 0, R)$, $(s_1, 1, s_0, 1, R)$, $(s_1, B, s_2, B, R)$. Xuất phát từ $s_0$ tại bit trái nhất của xâu đầu vào <code>11011</code>, hãy nhập xâu bit còn lại trên băng khi máy dừng:',
   { text: '01001', accept: ['01001'] },
   'Mỗi khi máy ở trạng thái $s_0$ và gặp bit <code>1</code> thì máy ghi gì và đổi sang trạng thái nào; còn khi ở $s_1$ gặp bit <code>1</code> thì máy làm gì?',
   'Trạng thái $s_0$ và $s_1$ đóng vai trò đếm chẵn/lẻ số bit <code>1</code> đã gặp: máy đổi các bit <code>1</code> ở vị trí xuất hiện lẻ (thứ 1, thứ 3, …) thành <code>0</code> và giữ nguyên các bit <code>1</code> chẵn cùng mọi bit <code>0</code>.',
@@ -1618,7 +1618,7 @@ add(15, '15.1',
 );
 
 add(15, 'Slide 15',
-  'Cho Máy Turing mẫu trong Slide gồm $7$ bộ năm: $(s_0,0,s_0,0,R)$, $(s_0,1,s_1,1,R)$, $(s_0,B,s_3,B,R)$, $(s_1,0,s_0,0,R)$, $(s_1,1,s_2,0,L)$, $(s_1,B,s_3,B,R)$, $(s_2,1,s_3,0,R)$. Xuất phát từ $s_0$ tại bit đầu tiên của xâu <code>01101</code>, nhập xâu bit còn lại trên băng khi máy dừng:',
+  'Cho Máy Turing gồm $7$ bộ năm (với $B$ là ký hiệu khoảng trống trên các ô còn lại của băng): $(s_0,0,s_0,0,R)$, $(s_0,1,s_1,1,R)$, $(s_0,B,s_3,B,R)$, $(s_1,0,s_0,0,R)$, $(s_1,1,s_2,0,L)$, $(s_1,B,s_3,B,R)$, $(s_2,1,s_3,0,R)$. Xuất phát từ $s_0$ tại bit đầu tiên của xâu <code>01101</code>, nhập xâu bit còn lại trên băng khi máy dừng:',
   { text: '00001', accept: ['00001'] },
   'Khi gặp cặp <code>11</code> đầu tiên ở trạng thái $s_1$, máy lùi đầu đọc sang trái ($L$) để làm gì với bit <code>1</code> đứng trước đó?',
   'Máy Turing này tìm cặp hai bit <code>11</code> liên tiếp đầu tiên trên băng, thay cả hai bit đó thành <code>00</code> nhờ bước lùi đầu đọc $(s_1, 1, s_2, 0, L)$, rồi lập tức dừng ở $s_3$.',
@@ -1645,7 +1645,7 @@ add(15, 'Slide 15',
 );
 
 add(15, 'Slide 15',
-  'Xét Máy Turing $12$ bộ năm trong Slide nhận dạng ngôn ngữ phi chính quy $\\{0^n 1^n \\mid n \\ge 1\\}$ với $I = \\{0, 1, M, B\\}$: $(s_0,0,s_1,M,R)$, $(s_1,0,s_1,0,R)$, $(s_1,1,s_1,1,R)$, $(s_1,M,s_2,M,L)$, $(s_1,B,s_2,B,L)$, $(s_2,1,s_3,M,L)$, $(s_3,1,s_3,1,L)$, $(s_3,0,s_4,0,L)$, $(s_3,M,s_5,M,R)$, $(s_4,0,s_4,0,L)$, $(s_4,M,s_0,M,R)$, $(s_5,M,s_6,M,R)$. Khi đầu vào là <code>01</code>, máy cần đúng bao nhiêu bước chuyển (áp dụng bộ năm) để dừng ở trạng thái kết thúc $s_6$?',
+  'Xét Máy Turing $12$ bộ năm nhận dạng ngôn ngữ phi chính quy $\\{0^n 1^n \\mid n \\ge 1\\}$ với $I = \\{0, 1, M, B\\}$ ($B$ là ký hiệu khoảng trống trên các ô còn lại của băng): $(s_0,0,s_1,M,R)$, $(s_1,0,s_1,0,R)$, $(s_1,1,s_1,1,R)$, $(s_1,M,s_2,M,L)$, $(s_1,B,s_2,B,L)$, $(s_2,1,s_3,M,L)$, $(s_3,1,s_3,1,L)$, $(s_3,0,s_4,0,L)$, $(s_3,M,s_5,M,R)$, $(s_4,0,s_4,0,L)$, $(s_4,M,s_0,M,R)$, $(s_5,M,s_6,M,R)$. Khi băng chứa đầu vào <code>01</code> và máy xuất phát từ trạng thái $s_0$ tại ký hiệu trái nhất, máy cần đúng bao nhiêu bước chuyển (áp dụng bộ năm) để dừng ở trạng thái kết thúc $s_6$?',
   6,
   'Hãy trace từng bước từ cấu hình đầu $(s_0, \\text{ô } 0 = 0)$ trên băng <code>01B</code> cho tới khi vào trạng thái kết thúc $s_6$?',
   'Máy Turing nhận dạng $\\{0^n 1^n\\}$ hoạt động bằng cách lặp đi lặp lại việc đánh dấu từng cặp gồm chữ số <code>0</code> trái nhất và chữ số <code>1</code> phải nhất thành ký hiệu <code>M</code> cho đến khi mọi ký hiệu đều đã ghép cặp.',
@@ -1656,7 +1656,7 @@ add(15, 'Slide 15',
 );
 
 add(15, 'Slide 15',
-  'Theo quy ước biểu diễn nhất phân (unary representation) trong Slide Tuần 15, mỗi số nguyên không âm $n$ được biểu diễn bởi xâu gồm $n + 1$ chữ số <code>1</code>, còn bộ các số nguyên được ngăn cách bằng ký hiệu <code>*</code>. Hãy nhập xâu trên băng biểu diễn cặp số $(2, 0)$:',
+  'Theo quy ước biểu diễn nhất phân (unary representation) trên Máy Turing, mỗi số nguyên không âm $n$ được biểu diễn bởi xâu gồm $n + 1$ chữ số <code>1</code>, còn bộ các số nguyên được ngăn cách bằng ký hiệu <code>*</code>. Hãy nhập xâu trên băng biểu diễn cặp số $(2, 0)$:',
   { text: '111*1', accept: ['111*1'] },
   'Số $2$ cần bao nhiêu chữ số <code>1</code>, và số $0$ cần bao nhiêu chữ số <code>1</code> theo quy tắc $n \\mapsto 1^{n+1}$?',
   'Biểu diễn nhất phân dùng $n+1$ ký tự <code>1</code> cho số nguyên không âm $n$ (để số $0$ vẫn có biểu diễn khác rỗng là <code>1</code>), ngăn cách các đối số bởi dấu <code>*</code>.',
@@ -1667,7 +1667,7 @@ add(15, 'Slide 15',
 );
 
 add(15, 'Slide 15',
-  'Xét Máy Turing tính tổng $f(n_1, n_2) = n_1 + n_2$ trong Slide gồm $5$ bộ năm: $(s_0,1,s_1,B,R)$, $(s_1,*,s_3,B,R)$, $(s_1,1,s_2,B,R)$, $(s_2,1,s_2,1,R)$, $(s_2,*,s_3,1,R)$. Khi băng ban đầu chứa biểu diễn của cặp $(3, 2)$ là <code>1111*111</code>, sau khi máy dừng trên băng còn lại bao nhiêu chữ số <code>1</code>?',
+  'Xét Máy Turing tính tổng $f(n_1, n_2) = n_1 + n_2$ gồm $5$ bộ năm (với $B$ là ký hiệu khoảng trống trên các ô còn lại của băng): $(s_0,1,s_1,B,R)$, $(s_1,*,s_3,B,R)$, $(s_1,1,s_2,B,R)$, $(s_2,1,s_2,1,R)$, $(s_2,*,s_3,1,R)$. Khi băng ban đầu chứa biểu diễn của cặp $(3, 2)$ là <code>1111*111</code> và máy xuất phát từ trạng thái $s_0$ tại ký hiệu trái nhất, sau khi máy dừng trên băng còn lại bao nhiêu chữ số <code>1</code>?',
   6,
   'Cặp $(3, 2)$ có tổng $n_1 + n_2 = 5$; theo biểu diễn nhất phân $1^{(n_1+n_2)+1}$, tổng $5$ cần mấy chữ số <code>1</code> (hoặc trace xem máy xóa mấy <code>1</code> và đổi <code>*</code> thành gì)?',
   'Để chuyển $1^{n_1+1}*1^{n_2+1}$ thành $1^{n_1+n_2+1}$, máy xóa hai chữ số <code>1</code> đầu tiên (bớt $2$) rồi ghi đè dấu <code>*</code> thành <code>1</code> (cộng $1$), tổng cộng giảm đúng $1$ chữ số <code>1</code> so với tổng số <code>1</code> ban đầu.',
@@ -1694,7 +1694,7 @@ add(15, 'Slide 15',
 );
 
 add(15, 'Slide 15',
-  'Theo định nghĩa dựa trên Máy Turing trong Slide Tuần 15, sự khác biệt chính xác giữa lớp độ phức tạp <b>$P$</b> và lớp độ phức tạp <b>$NP$</b> là gì?',
+  'Theo định nghĩa dựa trên Máy Turing, sự khác biệt chính xác giữa lớp độ phức tạp <b>$P$</b> và lớp độ phức tạp <b>$NP$</b> là gì?',
   [
     'Lớp $P$ gồm các bài toán quyết định giải được bởi Máy Turing <b>tất định</b> trong thời gian đa thức; lớp $NP$ gồm các bài toán quyết định giải được bởi Máy Turing <b>không tất định</b> trong thời gian đa thức.',
     'Lớp $NP$ là viết tắt của "Non-Polynomial" — tức tập hợp các bài toán chỉ giải được trong thời gian hàm mũ.',
