@@ -38,7 +38,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": false
     },
     {
-      "inlineStem": "Xét 4 phát biểu sau từ bộ dữ liệu máy chủ gồm <code>temperature_c</code>, <code>latency_ms</code>, <code>load</code>:<br>\n    (1) <i>\"Trong log tuần này, các thời điểm nhiệt độ cao thường đi kèm độ trễ cao hơn.\"</i><br>\n    (2) <i>\"Nếu chủ động tăng nhiệt độ phòng máy thêm 5°C, độ trễ sẽ tăng.\"</i><br>\n    (3) <i>\"Biết nhiệt độ và tải hiện tại, ta đoán độ trễ lần chạy kế tiếp là 42 ms.\"</i><br>\n    Thứ tự loại khẳng định chuẩn xác của (1), (2), (3) là:",
+      "inlineStem": "Xét 3 phát biểu sau từ bộ dữ liệu máy chủ gồm <code>temperature_c</code>, <code>latency_ms</code>, <code>load</code>:<br>\n    (1) <i>\"Trong log tuần này, các thời điểm nhiệt độ cao thường đi kèm độ trễ cao hơn.\"</i><br>\n    (2) <i>\"Nếu chủ động tăng nhiệt độ phòng máy thêm 5°C, độ trễ sẽ tăng.\"</i><br>\n    (3) <i>\"Biết nhiệt độ và tải hiện tại, ta đoán độ trễ lần chạy kế tiếp là 42 ms.\"</i><br>\n    Thứ tự loại khẳng định chuẩn xác của (1), (2), (3) là:",
       "inlineOpts": [
         {
           "html": "A. (1) Mối liên hệ; (2) Nhân quả; (3) Dự đoán.",
@@ -61,7 +61,7 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Sai ở (1)! Câu (1) giới hạn rõ \"Trong log tuần này\" nên không phải Tổng quát hóa."
         }
       ],
-      "q": "Xét 4 phát biểu sau từ bộ dữ liệu máy chủ gồm <code>temperature_c</code>, <code>latency_ms</code>, <code>load</code>:<br>\n    (1) <i>\"Trong log tuần này, các thời điểm nhiệt độ cao thường đi kèm độ trễ cao hơn.\"</i><br>\n    (2) <i>\"Nếu chủ động tăng nhiệt độ phòng máy thêm 5°C, độ trễ sẽ tăng.\"</i><br>\n    (3) <i>\"Biết nhiệt độ và tải hiện tại, ta đoán độ trễ lần chạy kế tiếp là 42 ms.\"</i><br>\n    Thứ tự loại khẳng định chuẩn xác của (1), (2), (3) là:",
+      "q": "Xét 3 phát biểu sau từ bộ dữ liệu máy chủ gồm <code>temperature_c</code>, <code>latency_ms</code>, <code>load</code>:<br>\n    (1) <i>\"Trong log tuần này, các thời điểm nhiệt độ cao thường đi kèm độ trễ cao hơn.\"</i><br>\n    (2) <i>\"Nếu chủ động tăng nhiệt độ phòng máy thêm 5°C, độ trễ sẽ tăng.\"</i><br>\n    (3) <i>\"Biết nhiệt độ và tải hiện tại, ta đoán độ trễ lần chạy kế tiếp là 42 ms.\"</i><br>\n    Thứ tự loại khẳng định chuẩn xác của (1), (2), (3) là:",
       "o": [
         "(1) Mối liên hệ; (2) Nhân quả; (3) Dự đoán.",
         "(1) Tóm tắt; (2) Khẳng định nhân quả; (3) Dự đoán.",
@@ -73,7 +73,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": false
     },
     {
-      "inlineStem": "Trong pandas, khi đọc bảng <code>email50</code> (mỗi hàng 1 thư điện tử) và một bảng khảo sát sinh viên, ta thấy:<br>\n    <code>spam</code> (giá trị 0/1) có dtype <code>int64</code>; <code>image</code> (số ảnh đính kèm: 0.0, 2.0) có dtype <code>float64</code>; <code>number</code> (giá trị <code>none</code>, <code>small</code>, <code>big</code>) có dtype <code>str</code>; <code>ma_sinh_vien</code> (24001234...) có dtype <code>int64</code>.<br>\n    Phân loại thống kê ĐÚNG lần lượt cho <code>spam</code>, <code>image</code>, <code>number</code>, <code>ma_sinh_vien</code> là:",
+      "inlineStem": "Trong pandas, khi đọc bảng <code>email50</code> (mỗi hàng 1 thư điện tử) và một bảng khảo sát sinh viên, ta thấy:<br>\n    <code>spam</code> (giá trị <code>0</code> = không phải spam, <code>1</code> = spam) có dtype <code>int64</code>; <code>image</code> (số ảnh đính kèm: 0.0, 2.0) có dtype <code>float64</code>; <code>number</code> (giá trị <code>none</code>, <code>small</code>, <code>big</code>) có dtype <code>str</code>; <code>ma_sinh_vien</code> (24001234...) có dtype <code>int64</code>.<br>\n    Phân loại thống kê ĐÚNG lần lượt cho <code>spam</code>, <code>image</code>, <code>number</code>, <code>ma_sinh_vien</code> là:",
       "inlineOpts": [
         {
           "html": "A. Số rời rạc; Số liên tục; Phân loại danh nghĩa; Số rời rạc.",
@@ -96,7 +96,7 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Sai ở ma_sinh_vien! Mã sinh viên không có thứ tự hơn kém hay phép cộng trừ có nghĩa."
         }
       ],
-      "q": "Trong pandas, khi đọc bảng <code>email50</code> (mỗi hàng 1 thư điện tử) và một bảng khảo sát sinh viên, ta thấy:<br>\n    <code>spam</code> (giá trị 0/1) có dtype <code>int64</code>; <code>image</code> (số ảnh đính kèm: 0.0, 2.0) có dtype <code>float64</code>; <code>number</code> (giá trị <code>none</code>, <code>small</code>, <code>big</code>) có dtype <code>str</code>; <code>ma_sinh_vien</code> (24001234...) có dtype <code>int64</code>.<br>\n    Phân loại thống kê ĐÚNG lần lượt cho <code>spam</code>, <code>image</code>, <code>number</code>, <code>ma_sinh_vien</code> là:",
+      "q": "Trong pandas, khi đọc bảng <code>email50</code> (mỗi hàng 1 thư điện tử) và một bảng khảo sát sinh viên, ta thấy:<br>\n    <code>spam</code> (giá trị <code>0</code> = không phải spam, <code>1</code> = spam) có dtype <code>int64</code>; <code>image</code> (số ảnh đính kèm: 0.0, 2.0) có dtype <code>float64</code>; <code>number</code> (giá trị <code>none</code>, <code>small</code>, <code>big</code>) có dtype <code>str</code>; <code>ma_sinh_vien</code> (24001234...) có dtype <code>int64</code>.<br>\n    Phân loại thống kê ĐÚNG lần lượt cho <code>spam</code>, <code>image</code>, <code>number</code>, <code>ma_sinh_vien</code> là:",
       "o": [
         "Số rời rạc; Số liên tục; Phân loại danh nghĩa; Số rời rạc.",
         "Phân loại danh nghĩa; Số rời rạc; Phân loại danh nghĩa; Phân loại danh nghĩa.",
@@ -143,7 +143,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": false
     },
     {
-      "inlineStem": "Bảng log ghi độ trễ của 5 máy chủ: <code>S1</code> (20 ms), <code>S2</code> (22 ms) mỗi máy được đo <b>1.000 lần</b>; <code>S3</code> (60 ms), <code>S4</code> (65 ms), <code>S5</code> (70 ms) mỗi máy được đo <b>100 lần</b>. So sánh <i>trung bình trên mọi lần đo gốc</i> ($\\bar{x}_{\\text{all}}$) và <i>trung bình của các trung bình máy chủ</i> ($\\bar{x}_{\\text{srv}}$):",
+      "inlineStem": "Bảng log ghi độ trễ trung bình của 5 máy chủ: <code>S1</code> (20 ms), <code>S2</code> (22 ms) mỗi máy được đo <b>1.000 lần</b>; <code>S3</code> (60 ms), <code>S4</code> (65 ms), <code>S5</code> (70 ms) mỗi máy được đo <b>100 lần</b>. So sánh <i>trung bình trên mọi lần đo gốc</i> ($\\bar{x}_{\\text{all}}$) và <i>trung bình của các trung bình máy chủ</i> ($\\bar{x}_{\\text{srv}}$):",
       "inlineOpts": [
         {
           "html": "A. Hai giá trị luôn bằng nhau vì cùng tính từ một dữ liệu gốc.",
@@ -151,9 +151,9 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Chưa đúng! Chỉ bằng nhau khi mọi máy có cùng số lần đo (hoặc cùng mức trễ)."
         },
         {
-          "html": "B. $\\bar{x}_{\\text{all}} \\approx 27{,}3\\text{ ms} &lt; \\bar{x}_{\\text{srv}} \\approx 47{,}4\\text{ ms}$, và mỗi số trả lời một câu hỏi khác nhau.",
+          "html": "B. $\\bar{x}_{\\text{all}} \\approx 26{,}7\\text{ ms} &lt; \\bar{x}_{\\text{srv}} \\approx 47{,}4\\text{ ms}$, và mỗi số trả lời một câu hỏi khác nhau.",
           "isCorrect": true,
-          "feedback": "Chính xác! Hai máy nhanh S1, S2 chiếm 2.000/2.300 lần đo nên kéo $\\bar{x}_{\\text{all}}$ xuống ~27.3 ms, trong khi $\\bar{x}_{\\text{srv}}$ chia đều cho 5 máy (~47.4 ms)."
+          "feedback": "Chính xác! Hai máy nhanh S1, S2 chiếm 2.000/2.300 lần đo nên kéo $\\bar{x}_{\\text{all}}$ xuống $61.500/2.300 \\approx 26,7$ ms, trong khi $\\bar{x}_{\\text{srv}}$ chia đều cho 5 máy ($47,4$ ms)."
         },
         {
           "html": "C. $\\bar{x}_{\\text{all}} &gt; \\bar{x}_{\\text{srv}}$ vì các máy đo nhiều lần làm tăng độ trễ tổng.",
@@ -166,15 +166,15 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Chưa đúng! Không có con số nào sai — chỉ là đơn vị quan sát đã đổi từ lần đo sang máy chủ."
         }
       ],
-      "q": "Bảng log ghi độ trễ của 5 máy chủ: <code>S1</code> (20 ms), <code>S2</code> (22 ms) mỗi máy được đo <b>1.000 lần</b>; <code>S3</code> (60 ms), <code>S4</code> (65 ms), <code>S5</code> (70 ms) mỗi máy được đo <b>100 lần</b>. So sánh <i>trung bình trên mọi lần đo gốc</i> ($\\bar{x}_{\\text{all}}$) và <i>trung bình của các trung bình máy chủ</i> ($\\bar{x}_{\\text{srv}}$):",
+      "q": "Bảng log ghi độ trễ trung bình của 5 máy chủ: <code>S1</code> (20 ms), <code>S2</code> (22 ms) mỗi máy được đo <b>1.000 lần</b>; <code>S3</code> (60 ms), <code>S4</code> (65 ms), <code>S5</code> (70 ms) mỗi máy được đo <b>100 lần</b>. So sánh <i>trung bình trên mọi lần đo gốc</i> ($\\bar{x}_{\\text{all}}$) và <i>trung bình của các trung bình máy chủ</i> ($\\bar{x}_{\\text{srv}}$):",
       "o": [
         "Hai giá trị luôn bằng nhau vì cùng tính từ một dữ liệu gốc.",
-        "$\\bar{x}_{\\text{all}} \\approx 27{,}3\\text{ ms} &lt; \\bar{x}_{\\text{srv}} \\approx 47{,}4\\text{ ms}$, và mỗi số trả lời một câu hỏi khác nhau.",
+        "$\\bar{x}_{\\text{all}} \\approx 26{,}7\\text{ ms} &lt; \\bar{x}_{\\text{srv}} \\approx 47{,}4\\text{ ms}$, và mỗi số trả lời một câu hỏi khác nhau.",
         "$\\bar{x}_{\\text{all}} &gt; \\bar{x}_{\\text{srv}}$ vì các máy đo nhiều lần làm tăng độ trễ tổng.",
         "Chỉ có $\\bar{x}_{\\text{all}}$ là đúng, còn $\\bar{x}_{\\text{srv}}$ là sai toán học."
       ],
       "a": 1,
-      "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Tính trung bình của các trung bình máy chủ ($\\bar{x}_{\\text{srv}}$):</b> Coi mỗi máy chủ là một đơn vị ngang nhau (trọng số đều nhau cho $5$ máy): $\\bar{x}_{\\text{srv}} = \\frac{20 + 22 + 60 + 65 + 70}{5} = \\frac{237}{5} = 47{,}4\\text{ ms}$.</li><li><b>Bước 2 — Phân tích trung bình trên mọi lần đo gốc ($\\bar{x}_{\\text{all}}$):</b> Tổng số lần đo là $1.000 + 1.000 + 100 + 100 + 100 = 2.300$. Hai máy nhanh <code>S1</code> ($20\\text{ ms}$) và <code>S2</code> ($22\\text{ ms}$) chiếm tới $2.000/2.300 \\approx 87\\%$ số lần đo, nên trung bình có trọng số theo số lần đo bị kéo mạnh xuống mức $\\bar{x}_{\\text{all}} \\approx 27{,}3\\text{ ms}$.</li><li><b>Bước 3 — So sánh và diễn giải ý nghĩa:</b> Ta có $\\bar{x}_{\\text{all}} \\approx 27{,}3\\text{ ms} &lt; \\bar{x}_{\\text{srv}} \\approx 47{,}4\\text{ ms}$. $\\bar{x}_{\\text{all}}$ phản ánh độ trễ trung bình <i>trên mỗi request/lần đo</i>, còn $\\bar{x}_{\\text{srv}}$ phản ánh hiệu năng trung bình <i>trên mỗi máy chủ</i>.</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> Không có giá trị nào \"sai toán học\" — hai chỉ số trả lời hai câu hỏi khác nhau. Các đáp án nhiễu nhầm rằng hai trung bình luôn bằng nhau, hoặc tưởng máy đo nhiều lần làm <i>tăng</i> độ trễ tổng (thực tế <code>S1</code>, <code>S2</code> có độ trễ thấp nên đo nhiều lần sẽ kéo trung bình gộp <i>xuống</i>).</div>",
+      "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Tính trung bình của các trung bình máy chủ ($\\bar{x}_{\\text{srv}}$):</b> Coi mỗi máy chủ là một đơn vị ngang nhau (trọng số đều nhau cho $5$ máy): $\\bar{x}_{\\text{srv}} = \\frac{20 + 22 + 60 + 65 + 70}{5} = \\frac{237}{5} = 47{,}4\\text{ ms}$.</li><li><b>Bước 2 — Tính trung bình trên mọi lần đo gốc ($\\bar{x}_{\\text{all}}$):</b> Tổng số lần đo là $1.000 + 1.000 + 100 + 100 + 100 = 2.300$. Tổng độ trễ là $1.000(20 + 22) + 100(60 + 65 + 70) = 42.000 + 19.500 = 61.500\\text{ ms}$, nên $\\bar{x}_{\\text{all}} = \\frac{61.500}{2.300} \\approx 26{,}74\\text{ ms} \\approx 26{,}7\\text{ ms}$.</li><li><b>Bước 3 — So sánh và diễn giải ý nghĩa:</b> Ta có $\\bar{x}_{\\text{all}} \\approx 26{,}7\\text{ ms} &lt; \\bar{x}_{\\text{srv}} \\approx 47{,}4\\text{ ms}$. $\\bar{x}_{\\text{all}}$ phản ánh độ trễ trung bình <i>trên mỗi request/lần đo</i>, còn $\\bar{x}_{\\text{srv}}$ phản ánh hiệu năng trung bình <i>trên mỗi máy chủ</i>.</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> Không có giá trị nào \"sai toán học\" — hai chỉ số trả lời hai câu hỏi khác nhau. Các đáp án nhiễu nhầm rằng hai trung bình luôn bằng nhau, hoặc tưởng máy đo nhiều lần làm <i>tăng</i> độ trễ tổng (thực tế <code>S1</code>, <code>S2</code> có độ trễ thấp nên đo nhiều lần sẽ kéo trung bình gộp <i>xuống</i>).</div>",
       "calc": true
     },
     {
@@ -602,7 +602,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": false
     },
     {
-      "inlineStem": "Xét hai pipeline trên <code>msleep</code> (83 loài):<br>\n    &bull; <code>P1: msleep.query(\"sleep_total &gt; 8\").groupby(\"vore\").size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    &bull; <code>P2: msleep.groupby(\"vore\", dropna=False).size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    Nhận xét nào chuẩn xác nhất?",
+      "inlineStem": "Xét hai pipeline trên <code>msleep</code> (83 loài động vật, gồm cột <code>sleep_total</code> là tổng số giờ ngủ và cột <code>vore</code> là chế độ ăn có một số loài bị thiếu giá trị <code>NaN</code>):<br>\n    &bull; <code>P1: msleep.query(\"sleep_total &gt; 8\").groupby(\"vore\").size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    &bull; <code>P2: msleep.groupby(\"vore\", dropna=False).size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    Nhận xét nào chuẩn xác nhất?",
       "inlineOpts": [
         {
           "html": "A. P1 và P2 luôn trả về cùng một bảng vì đều lọc điều kiện ở bước cuối.",
@@ -625,7 +625,7 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Sai! dropna=False giữ lại hàng NaN chứ không xóa các hàng thiếu."
         }
       ],
-      "q": "Xét hai pipeline trên <code>msleep</code> (83 loài):<br>\n    &bull; <code>P1: msleep.query(\"sleep_total &gt; 8\").groupby(\"vore\").size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    &bull; <code>P2: msleep.groupby(\"vore\", dropna=False).size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    Nhận xét nào chuẩn xác nhất?",
+      "q": "Xét hai pipeline trên <code>msleep</code> (83 loài động vật, gồm cột <code>sleep_total</code> là tổng số giờ ngủ và cột <code>vore</code> là chế độ ăn có một số loài bị thiếu giá trị <code>NaN</code>):<br>\n    &bull; <code>P1: msleep.query(\"sleep_total &gt; 8\").groupby(\"vore\").size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    &bull; <code>P2: msleep.groupby(\"vore\", dropna=False).size().reset_index(name=\"k\").query(\"k &gt; 18\")</code><br>\n    Nhận xét nào chuẩn xác nhất?",
       "o": [
         "P1 và P2 luôn trả về cùng một bảng vì đều lọc điều kiện ở bước cuối.",
         "P1 hỏi chế độ ăn nào có <i>hơn 18 loài ngủ trên 8 giờ</i> (và vô tình bỏ nhóm thiếu <code>vore</code>); P2 hỏi chế độ ăn nào có <i>hơn 18 loài nói chung</i> (giữ cả nhóm thiếu <code>vore</code>).",
@@ -829,7 +829,7 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "C. Nghiên cứu 2 cho thấy phần dư không thỏa $\\sum e_i = 0$.",
           "isCorrect": false,
-          "feedback": "Sai! Dạng chữ U trên phần dư là dấu hiệu phi tuyến, không phải dạng phễu (phương sai tăng theo x)."
+          "feedback": "Sai! Mô hình OLS có hệ số chặn luôn thỏa $\\sum e_i = 0$ dù quan hệ thật là phi tuyến; hình chữ U chỉ cho thấy đường thẳng bỏ sót cấu trúc phi tuyến."
         },
         {
           "html": "D. Nếu biểu đồ phần dư là đám mây ngẫu nhiên quanh 0 thì có thể kết luận $x$ gây ra $y$.",
@@ -849,7 +849,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": true
     },
     {
-      "inlineStem": "Chạy <code>smf.ols(\"weight ~ volume + C(cover)\", data=books).fit()</code> thu được:<br>\n    <code>Intercept = 197.96</code>, <code>volume = 0.72</code>, <code>C(cover)[T.pb] = -184.05</code> (biết <code>cover</code> gồm <code>hb</code> bìa cứng và <code>pb</code> bìa mềm). Mức tham chiếu là gì và giá trị đối chiếu cho cuốn sách <b>bìa mềm</b> thể tích $600\\,\\text{cm}^3$ bằng bao nhiêu?",
+      "inlineStem": "Chạy <code>smf.ols(\"weight ~ volume + C(cover)\", data=books).fit()</code> (<code>weight</code> tính bằng gam, <code>volume</code> tính bằng $\\text{cm}^3$) thu được:<br>\n    <code>Intercept = 197.96</code>, <code>volume = 0.72</code>, <code>C(cover)[T.pb] = -184.05</code> (biết <code>cover</code> gồm <code>hb</code> bìa cứng và <code>pb</code> bìa mềm). Mức tham chiếu là gì và giá trị đối chiếu cho cuốn sách <b>bìa mềm</b> thể tích $600\\,\\text{cm}^3$ bằng bao nhiêu?",
       "inlineOpts": [
         {
           "html": "A. Tham chiếu <code>pb</code>; giá trị đối chiếu $= 629{,}96\\text{ g}$.",
@@ -869,10 +869,10 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "D. Tham chiếu <code>pb</code>; giá trị đối chiếu $= 445{,}91\\text{ g}$.",
           "isCorrect": false,
-          "feedback": "Sai công thức: phải là $197.96 + 0.72(600) - 184.05 = 445.91$."
+          "feedback": "Sai mức tham chiếu! Con số $445,91$ g đúng, nhưng biến chỉ báo <code>[T.pb]</code> cho thấy <code>pb</code> là mức được mã hóa $D=1$, còn mức tham chiếu ($D=0$) là <code>hb</code>."
         }
       ],
-      "q": "Chạy <code>smf.ols(\"weight ~ volume + C(cover)\", data=books).fit()</code> thu được:<br>\n    <code>Intercept = 197.96</code>, <code>volume = 0.72</code>, <code>C(cover)[T.pb] = -184.05</code> (biết <code>cover</code> gồm <code>hb</code> bìa cứng và <code>pb</code> bìa mềm). Mức tham chiếu là gì và giá trị đối chiếu cho cuốn sách <b>bìa mềm</b> thể tích $600\\,\\text{cm}^3$ bằng bao nhiêu?",
+      "q": "Chạy <code>smf.ols(\"weight ~ volume + C(cover)\", data=books).fit()</code> (<code>weight</code> tính bằng gam, <code>volume</code> tính bằng $\\text{cm}^3$) thu được:<br>\n    <code>Intercept = 197.96</code>, <code>volume = 0.72</code>, <code>C(cover)[T.pb] = -184.05</code> (biết <code>cover</code> gồm <code>hb</code> bìa cứng và <code>pb</code> bìa mềm). Mức tham chiếu là gì và giá trị đối chiếu cho cuốn sách <b>bìa mềm</b> thể tích $600\\,\\text{cm}^3$ bằng bao nhiêu?",
       "o": [
         "Tham chiếu <code>pb</code>; giá trị đối chiếu $= 629{,}96\\text{ g}$.",
         "Tham chiếu <code>hb</code>; giá trị đối chiếu $= 445{,}91\\text{ g}$.",
@@ -884,7 +884,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": true
     },
     {
-      "inlineStem": "Trong mô hình Zagat: $\\widehat{\\text{price}} = -24{,}50 + 1{,}646\\,\\text{food} + 1{,}882\\,\\text{decor}$. Còn khi chạy hồi quy đơn <code>price ~ food</code> lại ra hệ số <code>food</code> là $2{,}939$. Vì sao hai con số này khác nhau và câu diễn giải nào đúng nhất cho $1{,}646$?",
+      "inlineStem": "Trong mô hình dữ liệu nhà hàng Zagat (<code>price</code> tính theo USD; <code>food</code> và <code>decor</code> là điểm đánh giá đồ ăn và trang trí): $\\widehat{\\text{price}} = -24{,}50 + 1{,}646\\,\\text{food} + 1{,}882\\,\\text{decor}$. Còn khi chạy hồi quy đơn <code>price ~ food</code> lại ra hệ số <code>food</code> là $2{,}939$. Vì sao hai con số này khác nhau và câu diễn giải nào đúng nhất cho $1{,}646$?",
       "inlineOpts": [
         {
           "html": "A. Mô hình đơn tính sai vì thiếu biến; $1{,}646$ nghĩa là tăng điểm <code>food</code> thêm 1 làm giá tăng $1{,}646\\text{ USD}$.",
@@ -907,7 +907,7 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Sai! Theo $\\beta = b_1 + b_2 d$, hai hệ số chỉ bằng nhau khi $b_2=0$ hoặc $d=0$ (food và decor không tương quan)."
         }
       ],
-      "q": "Trong mô hình Zagat: $\\widehat{\\text{price}} = -24{,}50 + 1{,}646\\,\\text{food} + 1{,}882\\,\\text{decor}$. Còn khi chạy hồi quy đơn <code>price ~ food</code> lại ra hệ số <code>food</code> là $2{,}939$. Vì sao hai con số này khác nhau và câu diễn giải nào đúng nhất cho $1{,}646$?",
+      "q": "Trong mô hình dữ liệu nhà hàng Zagat (<code>price</code> tính theo USD; <code>food</code> và <code>decor</code> là điểm đánh giá đồ ăn và trang trí): $\\widehat{\\text{price}} = -24{,}50 + 1{,}646\\,\\text{food} + 1{,}882\\,\\text{decor}$. Còn khi chạy hồi quy đơn <code>price ~ food</code> lại ra hệ số <code>food</code> là $2{,}939$. Vì sao hai con số này khác nhau và câu diễn giải nào đúng nhất cho $1{,}646$?",
       "o": [
         "Mô hình đơn tính sai vì thiếu biến; $1{,}646$ nghĩa là tăng điểm <code>food</code> thêm 1 làm giá tăng $1{,}646\\text{ USD}$.",
         "Hai mô hình trả lời hai câu hỏi khác nhau (mô hình đơn gộp cả phần liên hệ từ <code>decor</code> vì hai biến tương quan dương); so sánh các nhà hàng có cùng <code>decor</code>, nhà hàng có <code>food</code> cao hơn 1 điểm được dự báo giá cao hơn khoảng $1{,}65\\text{ USD}$.",
@@ -1153,7 +1153,7 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "D. Hai xúc xắc tung cùng lúc không thể độc lập với nhau.",
           "isCorrect": false,
-          "feedback": "Sai rồi! Nếu tính đúng theo $36$ cặp thì tổng xác suất mới bằng $1$, còn ở đây chỉ riêng $1/11$ là gán sai trọng số."
+          "feedback": "Sai rồi! Hai xúc xắc cân đối tung riêng biệt vẫn độc lập nhau; sai lầm ở đây là xem 11 giá trị tổng đồng khả năng như nhau."
         }
       ],
       "q": "Một bạn liệt kê 11 tổng có thể có khi gieo 2 xúc xắc cân đối là $\\{2,3,\\dots,12\\}$ rồi tính $P(S=7) = \\frac{1}{11}$. Sai lầm cốt lõi là gì?",
@@ -1328,7 +1328,7 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "D. $X \\ge 4$, với $X \\sim \\text{Bin}(10, 0.6)$",
           "isCorrect": false,
-          "feedback": "Chưa tính tới giới hạn $6$ chiếc loại B rồi!"
+          "feedback": "Chưa tính tới giới hạn $8$ chiếc loại A ($X \\le 8$) rồi! Nếu $X = 9$ hoặc $10$ thì kho không đủ linh kiện loại A."
         }
       ],
       "q": "Một kho chỉ còn $8$ linh kiện loại A và $6$ linh kiện loại B. Trong buổi sáng có $10$ khách độc lập lần lượt vào mua, mỗi người chọn loại A với xác suất $0.6$ (còn lại chọn loại B). Điều kiện để kho <strong>đáp ứng đủ cả 10 khách</strong> theo biến $X =$ số khách chọn loại A là:",
@@ -1572,12 +1572,12 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "C. Điểm ngoại lai luôn có phần dư lớn nhất dù đòn bẩy cao.",
           "isCorrect": false,
-          "feedback": "Sai! Tổng phần dư OLS luôn bằng $0$, không phản ánh độ bẻ cong của điểm đòn bẩy."
+          "feedback": "Sai! Điểm có đòn bẩy rất cao kéo đường hồi quy sát về phía mình nên phần dư của chính nó có thể nhỏ hơn các điểm khác."
         },
         {
           "html": "D. Chỉ $R^2$ đổi còn $b_1$ giữ nguyên.",
           "isCorrect": false,
-          "feedback": "Sai! Trung vị chỉ kháng ngoại lai khi mô tả 1 biến, không làm thay đổi hệ số OLS."
+          "feedback": "Sai! Một điểm đòn bẩy cao có $y$ lệch mạnh kéo xoay cả đường hồi quy nên độ dốc $b_1$ cũng thay đổi rất mạnh."
         }
       ],
       "q": "Một tập dữ liệu nhỏ gồm $5$ cặp $(x,y)$ nằm gần đường thẳng có $r=+0.99$, sau đó xuất hiện thêm $1$ điểm ngoại lai có giá trị $x$ rất xa tâm $\\bar{x}$ và $y$ kéo xuống thấp. Phát biểu nào ĐÚNG?",
@@ -1592,7 +1592,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": false
     },
     {
-      "inlineStem": "<strong>Câu 2 (Tuần 5).</strong> Tại một trường, tỷ lệ sinh viên đăng ký học nhóm là $60\\%$ ở khoa A và $40\\%$ ở khoa B. Biết rằng số sinh viên của khoa B đông gấp $3$ lần khoa A, và xác suất gặp <em>một sinh viên bất kỳ</em> đăng ký học nhóm khi bốc ngẫu nhiên từ cả hai khoa là bao nhiêu?",
+      "inlineStem": "<strong>Câu 2 (Tuần 5).</strong> Tại một trường, tỷ lệ sinh viên đăng ký học nhóm là $60\\%$ ở khoa A và $40\\%$ ở khoa B. Biết rằng số sinh viên của khoa B đông gấp $3$ lần khoa A, xác suất gặp <em>một sinh viên bất kỳ</em> đăng ký học nhóm khi bốc ngẫu nhiên từ cả hai khoa là bao nhiêu?",
       "inlineOpts": [
         {
           "html": "A. $50\\%$",
@@ -1615,7 +1615,7 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Sai! Chỉ cần tỷ lệ $P(A):P(B) = 1:3$ là đủ tính chính xác bằng công thức xác suất toàn phần."
         }
       ],
-      "q": "Tại một trường, tỷ lệ sinh viên đăng ký học nhóm là $60\\%$ ở khoa A và $40\\%$ ở khoa B. Biết rằng số sinh viên của khoa B đông gấp $3$ lần khoa A, và xác suất gặp <em>một sinh viên bất kỳ</em> đăng ký học nhóm khi bốc ngẫu nhiên từ cả hai khoa là bao nhiêu?",
+      "q": "Tại một trường, tỷ lệ sinh viên đăng ký học nhóm là $60\\%$ ở khoa A và $40\\%$ ở khoa B. Biết rằng số sinh viên của khoa B đông gấp $3$ lần khoa A, xác suất gặp <em>một sinh viên bất kỳ</em> đăng ký học nhóm khi bốc ngẫu nhiên từ cả hai khoa là bao nhiêu?",
       "o": [
         "$50\\%$",
         "$45\\%$",
@@ -1839,7 +1839,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": false
     },
     {
-      "inlineStem": "<strong>Câu 3.</strong> Khảo sát chiều cao $n=16$ nữ sinh viên chọn ngẫu nhiên (chưa biết $\\sigma$, giả sử phân phối chuẩn). Để lập CI 95% cho $\\mu$, ta phải chọn giá trị tới hạn nào?",
+      "inlineStem": "<strong>Câu 3.</strong> Khảo sát chiều cao $n=16$ nữ sinh viên chọn ngẫu nhiên (chưa biết $\\sigma$, giả sử phân phối chuẩn). Để lập CI hai phía 95% cho $\\mu$, ta phải chọn giá trị tới hạn nào?",
       "inlineOpts": [
         {
           "html": "A. $z_{0.025} = 1.960$",
@@ -1862,7 +1862,7 @@ window.XSTK_INLINE_QUIZZES = {
           "feedback": "Đây là phân vị cho mức tin cậy $90\\%$, không phải $95\\%$."
         }
       ],
-      "q": "Khảo sát chiều cao $n=16$ nữ sinh viên chọn ngẫu nhiên (chưa biết $\\sigma$, giả sử phân phối chuẩn). Để lập CI 95% cho $\\mu$, ta phải chọn giá trị tới hạn nào?",
+      "q": "Khảo sát chiều cao $n=16$ nữ sinh viên chọn ngẫu nhiên (chưa biết $\\sigma$, giả sử phân phối chuẩn). Để lập CI hai phía 95% cho $\\mu$, ta phải chọn giá trị tới hạn nào?",
       "o": [
         "$z_{0.025} = 1.960$",
         "$t_{0.025,\\, 15}$",
@@ -2265,7 +2265,7 @@ window.XSTK_INLINE_QUIZZES = {
       "calc": true
     },
     {
-      "inlineStem": "<strong>Câu 3.</strong> Hai nhóm bệnh nhân dùng thuốc A và thuốc B có trung bình tuổi, giới tính và chỉ số xét nghiệm đã đo giống hệt nhau. Đã đủ để kết luận thỏa mãn giả định Ignorability chưa?",
+      "inlineStem": "<strong>Câu 3.</strong> Trong một nghiên cứu quan sát, hai nhóm bệnh nhân dùng thuốc A và thuốc B có trung bình tuổi, giới tính và chỉ số xét nghiệm đã đo giống hệt nhau. Đã đủ để kết luận thỏa mãn giả định Ignorability chưa?",
       "inlineOpts": [
         {
           "html": "A. Đủ hoàn toàn vì các biến nền đã cân bằng.",
@@ -2285,10 +2285,10 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "D. Chỉ cần thêm giả định Positivity là đủ bỏ qua nhiễu ẩn.",
           "isCorrect": false,
-          "feedback": "SUTVA nói về giao thoa và phiên bản can thiệp, không thay cho Ignorability."
+          "feedback": "Positivity chỉ đảm bảo mọi nhóm đều có xác suất dương nhận mỗi phương pháp điều trị, không loại bỏ được biến nhiễu ẩn chưa đo."
         }
       ],
-      "q": "Hai nhóm bệnh nhân dùng thuốc A và thuốc B có trung bình tuổi, giới tính và chỉ số xét nghiệm đã đo giống hệt nhau. Đã đủ để kết luận thỏa mãn giả định Ignorability chưa?",
+      "q": "Trong một nghiên cứu quan sát, hai nhóm bệnh nhân dùng thuốc A và thuốc B có trung bình tuổi, giới tính và chỉ số xét nghiệm đã đo giống hệt nhau. Đã đủ để kết luận thỏa mãn giả định Ignorability chưa?",
       "o": [
         "Đủ hoàn toàn vì các biến nền đã cân bằng.",
         "Chưa đủ, vì vẫn có thể tồn tại các yếu tố nhiễu ẩn chưa đo được.",
@@ -2392,7 +2392,7 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "D. Chuỗi thời gian ngắt quãng.",
           "isCorrect": false,
-          "feedback": "DiD đòi hỏi chính sách tác động tại một mốc thời gian rõ ràng cùng nhóm đối chứng song song."
+          "feedback": "Chuỗi thời gian ngắt quãng đòi hỏi theo dõi một chỉ số lặp lại theo thời gian trước và sau một mốc can thiệp, không phải chọn ngược từ ca bệnh hiếm."
         }
       ],
       "q": "Để nghiên cứu nguyên nhân một bệnh hiếm chỉ gặp ở $0.5\\%$ dân số, thiết kế quan sát nào tiết kiệm cỡ mẫu nhất khi chọn thẳng người đã mắc bệnh rồi truy ngược lịch sử phơi nhiễm?",
@@ -2482,9 +2482,9 @@ window.XSTK_INLINE_QUIZZES = {
       "inlineStem": "<strong>Câu 3.</strong> Khi giữ nguyên điểm $x = 45$ mph (nằm xa đám mây $4\\text{–}25$ mph của `cars`) và thay đổi giá trị đo được $y$ ở điểm này từ khớp đúng đường cũ sang thấp hơn đường cũ $130$ feet, đại lượng nào sau đây KHÔNG thay đổi?",
       "inlineOpts": [
         {
-          "html": "A. Leverage ($0.3974$) của điểm $x=45$ mph.",
+          "html": "A. Leverage của điểm $x=45$ mph.",
           "isCorrect": true,
-          "feedback": "Xuất sắc! Leverage $h_i$ chỉ phụ thuộc vào tọa độ biến giải thích $x_i$ ($0.3974$ ở cả hai kịch bản), hoàn toàn không phụ thuộc $y_i$; ngược lại độ dốc mới và Cook distance sẽ đổi mạnh."
+          "feedback": "Xuất sắc! Leverage $h_i$ chỉ phụ thuộc vào tọa độ biến giải thích $x_i$ ($h_i \\approx 0.3974$ không đổi ở cả hai kịch bản), hoàn toàn không phụ thuộc $y_i$; ngược lại độ dốc mới và Cook distance sẽ đổi mạnh."
         },
         {
           "html": "B. Độ dốc $b_1$ của đường hồi quy mới.",
@@ -2504,7 +2504,7 @@ window.XSTK_INLINE_QUIZZES = {
       ],
       "q": "Khi giữ nguyên điểm $x = 45$ mph (nằm xa đám mây $4\\text{–}25$ mph của `cars`) và thay đổi giá trị đo được $y$ ở điểm này từ khớp đúng đường cũ sang thấp hơn đường cũ $130$ feet, đại lượng nào sau đây KHÔNG thay đổi?",
       "o": [
-        "Leverage ($0.3974$) của điểm $x=45$ mph.",
+        "Leverage của điểm $x=45$ mph.",
         "Độ dốc $b_1$ của đường hồi quy mới.",
         "Khoảng cách Cook của điểm đó.",
         "Tổng bình phương phần dư $\\text{RSS}$."
@@ -2566,7 +2566,7 @@ window.XSTK_INLINE_QUIZZES = {
         {
           "html": "C. Xác suất luôn giảm đúng $70\\%$ ở mọi giá trị $x_1$.",
           "isCorrect": false,
-          "feedback": "Odds không giảm đúng $120\\%$ hay cộng trừ tuyến tính $0.30$ vào xác suất."
+          "feedback": "Sai! Odds giảm khoảng $70\\%$, còn xác suất $\\hat{p} = \\frac{\\text{Odds}}{1+\\text{Odds}}$ là hàm phi tuyến nên mức giảm phần trăm của xác suất phụ thuộc vào giá trị ban đầu của $x_1$."
         },
         {
           "html": "D. Odds tăng $1.2$ lần.",
@@ -2926,11 +2926,11 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Nếu ta gộp 500 bảng điểm từng môn của 100 sinh viên thành bảng GPA mỗi sinh viên ($100$ hàng), rồi tính trung bình của cột GPA. Con số thu được bằng với:",
+      "q": "Giả sử mọi môn học có cùng số tín chỉ (GPA mỗi sinh viên là trung bình điểm các môn của người đó). Nếu ta gộp 500 bảng điểm từng môn của 100 sinh viên thành bảng GPA mỗi sinh viên ($100$ hàng), rồi tính trung bình của cột GPA, con số thu được có quan hệ nào với trung bình tất cả 500 điểm từng môn?",
       "o": [
         "Luôn lớn hơn trung bình từng môn",
         "Luôn đúng bằng trung vị của 500 điểm",
-        "Trung bình tất cả điểm từng môn nếu và chỉ nếu mỗi sinh viên học cùng số tín chỉ như nhau",
+        "Được bảo đảm bằng trung bình tất cả điểm từng môn nếu mỗi sinh viên học cùng số môn như nhau",
         "Luôn nhỏ hơn trung bình từng môn"
       ],
       "a": 2,
@@ -2938,7 +2938,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Khi bảng gồm 10 máy chủ, mỗi máy đo 500 lần độ trễ ($5.000$ hàng). Để biết trung bình của 10 giá trị trung bình máy chủ, ta tính:",
+      "q": "Một bảng <code>df</code> (gồm cột <code>may_chu</code> và <code>do_tre</code>) ghi nhận $5.000$ lần đo độ trễ của $10$ máy chủ, trong đó số lần đo giữa các máy chủ khác nhau. Để tính trung bình của $10$ giá trị trung bình máy chủ, ta dùng:",
       "o": [
         "<code>df['do_tre'].median()</code>",
         "Trung bình toàn bộ $5.000$ hàng",
@@ -3012,7 +3012,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Nếu một tập dữ liệu có $Q_1 = 20$ và $Q_3 = 36$, theo quy tắc $1{,}5\\,\\mathrm{IQR}$ của Boxplot thì ngưỡng hàng rào trên và hàng rào dưới là:",
+      "q": "Nếu một tập dữ liệu có $Q_1 = 20$ và $Q_3 = 36$, theo quy tắc $1{,}5\\,\\mathrm{IQR}$ của Boxplot thì ngưỡng hàng rào dưới và hàng rào trên lần lượt là:",
       "o": [
         "$[-10,\\; 66]$",
         "$[-4,\\; 60]$",
@@ -3204,7 +3204,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Biến nào sau đây cho râu trên của Boxplot dừng tại giá trị dữ liệu thực tế lớn nhất nằm trong $[Q_1 - 1{,}5\\,\\mathrm{IQR},\\; Q_3 + 1{,}5\\,\\mathrm{IQR}]$ thay vì dừng đúng tại $Q_3 + 1{,}5\\,\\mathrm{IQR}$?",
+      "q": "Quy ước nào sau đây cho râu trên của Boxplot dừng tại giá trị dữ liệu thực tế lớn nhất nằm trong $[Q_1 - 1{,}5\\,\\mathrm{IQR},\\; Q_3 + 1{,}5\\,\\mathrm{IQR}]$ thay vì dừng đúng tại $Q_3 + 1{,}5\\,\\mathrm{IQR}$?",
       "o": [
         "Chỉ áp dụng khi không có ngoại lai",
         "Quy ước biểu đồ thanh",
@@ -3626,7 +3626,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Với biến <code>do_sau_mo</code> theo loài chim, lệnh <code>df.groupby('species')['bill_depth_mm'].mean()</code> khác gì với <code>df['bill_depth_mm'].mean()</code>?",
+      "q": "Với biến độ sâu mỏ (<code>bill_depth_mm</code>) theo loài chim (<code>species</code>), lệnh <code>df.groupby('species')['bill_depth_mm'].mean()</code> khác gì với <code>df['bill_depth_mm'].mean()</code>?",
       "o": [
         "Giống hệt nhau",
         "Lệnh đầu tính trung bình có điều kiện cho TỪNG loài; lệnh sau tính trung bình biên gộp chung cả đàn",
@@ -3736,7 +3736,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Cho mô hình $\\widehat{\\text{weight}} = 120 + 0{,}5\\,\\text{volume} - 80\\,\\text{cover\\_pb}$ với <code>cover_pb = 1</code> nếu bìa mềm và <code>0</code> nếu bìa cứng. Độ chênh trọng lượng dự đoán giữa sách bìa mềm và bìa cứng CÓ CÙNG thể tích là:",
+      "q": "Cho mô hình $\\widehat{\\text{weight}} = 120 + 0{,}5\\,\\text{volume} - 80\\,\\text{cover\\_pb}$ (<code>weight</code> tính bằng gam, <code>cover_pb = 1</code> nếu bìa mềm và <code>0</code> nếu bìa cứng). Độ chênh trọng lượng dự đoán giữa sách bìa mềm và bìa cứng CÓ CÙNG thể tích là:",
       "o": [
         "Bìa mềm nhẹ hơn bìa cứng trung bình $80\\text{ g}$",
         "Bìa mềm nặng hơn $120\\text{ g}$",
@@ -4062,7 +4062,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Nghịch lý De Méré: Gieo $1$ xúc xắc $4$ lần, xác suất có ít nhất một lần ra mặt 6 là:",
+      "q": "Nghịch lý De Méré: Gieo $1$ xúc xắc cân đối $4$ lần độc lập, xác suất có ít nhất một lần ra mặt 6 là:",
       "o": [
         "$1 - (5/6)^4 \\approx 0{,}5177$",
         "$4/6 \\approx 0{,}667$",
@@ -4074,7 +4074,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Còn trong trò thứ hai của De Méré: gieo ĐÔI xúc xắc $24$ lần, xác suất có ít nhất một lần ra đôi 6 (<code>6-6</code>) là:",
+      "q": "Trong trò thứ hai của De Méré: gieo đồng thời $2$ xúc xắc cân đối $24$ lần độc lập, xác suất có ít nhất một lần ra đôi 6 (<code>6-6</code>) là:",
       "o": [
         "$0{,}5177$",
         "$24/36 \\approx 0{,}6667$",
@@ -4158,7 +4158,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Với dữ kiện ở xưởng trên (Máy I: $60\\%$, lỗi $2\\%$; Máy II: $40\\%$, lỗi $5\\%$), nếu bốc ngẫu nhiên được 1 sản phẩm LỖI, xác suất nó do Máy II làm ra là:",
+      "q": "Tại một xưởng có 2 máy sản xuất (Máy I chiếm $60\\%$ sản lượng với tỉ lệ lỗi $2\\%$; Máy II chiếm $40\\%$ sản lượng với tỉ lệ lỗi $5\\%$), nếu bốc ngẫu nhiên được 1 sản phẩm LỖI, xác suất nó do Máy II làm ra là:",
       "o": [
         "$37{,}5\\%$",
         "$62{,}5\\%$",
@@ -4206,7 +4206,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Gieo một đồng xu 3 lần độc lập. Xác suất để mặt Ngửa xuất hiện ít nhất một lần là:",
+      "q": "Gieo một đồng xu cân đối 3 lần độc lập. Xác suất để mặt Ngửa xuất hiện ít nhất một lần là:",
       "o": [
         "$3/4$",
         "$3/8$",
@@ -4230,7 +4230,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Cho sơ đồ Venn: phần nằm trong $A$ nhưng KHÔNG thuộc $B$ có xác suất bằng bao nhiêu nếu $P(A)=0{,}55$ và $P(A \\cap B)=0{,}20$?",
+      "q": "Xét hai biến cố $A, B$: phần nằm trong $A$ nhưng KHÔNG thuộc $B$ có xác suất bằng bao nhiêu nếu $P(A)=0{,}55$ và $P(A \\cap B)=0{,}20$?",
       "o": [
         "$0{,}75$",
         "$0{,}35$",
@@ -4290,7 +4290,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Còn nếu 3 linh kiện đó mắc SONG SONG (hệ thống chỉ hỏng khi cả 3 cùng hỏng, mỗi chiếc hỏng xác suất $0{,}1$ độc lập), xác suất hệ thống chạy là:",
+      "q": "Một hệ thống gồm 3 linh kiện mắc SONG SONG (hệ thống chỉ hỏng khi cả 3 cùng hỏng, mỗi chiếc hỏng xác suất $0{,}1$ độc lập), xác suất hệ thống chạy là:",
       "o": [
         "$0{,}999$",
         "$0{,}3$",
@@ -4451,7 +4451,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "q": "Cho $X \\sim \\text{Binom}(n = 6,\\; p = 0{,}2)$. Xác suất $P(X = 2)$ bằng bao nhiêu?",
       "o": [
         "$0{,}15\\cdot 0{,}04$",
-        "$0.2458$",
+        "$0{,}2458$",
         "$0{,}4000$",
         "$0{,}2^2 \\cdot 0{,}8^4$"
       ],
@@ -4489,7 +4489,7 @@ window.XSTK_EXTRA_QUIZZES = {
         "$0{,}5000$",
         "$(14/20)^3 = 0{,}3430$",
         "$6/20 = 0{,}3000$",
-        "$0.3193$"
+        "$0{,}3193$"
       ],
       "a": 3,
       "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Nhận diện phân phối Siêu bội:</b> Hộp $M=20$ sản phẩm gồm $K=6$ phế phẩm và $14$ sản phẩm tốt; rút không hoàn lại $N=3$ chiếc. Gọi $X$ là số phế phẩm rút được.</li><li><b>Bước 2 — Áp dụng công thức PMF Siêu bội cho $X=0$:</b> $P(X=0) = \\frac{\\binom{6}{0}\\binom{14}{3}}{\\binom{20}{3}} = \\frac{1 \\times 364}{1140} \\approx 0.3193$ (hoặc nhân tuần tự $\\frac{14}{20}\\cdot\\frac{13}{19}\\cdot\\frac{12}{18} \\approx 0.3193$; SciPy: <code>stats.hypergeom(M=20, n=6, N=3).pmf(0)</code>).</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> Không dùng xấp xỉ Nhị thức $(14/20)^3 = 0{,}3430$ vì rút không hoàn lại với tỷ lệ mẫu $3/20 = 15\\%$ làm xác suất thay đổi đáng kể sau mỗi lần rút.</div>",
@@ -4537,7 +4537,7 @@ window.XSTK_EXTRA_QUIZZES = {
         "$3e^{-3}$",
         "$1 - e^{-3}$",
         "$0$",
-        "$e^{-3} \\approx 0.0498$"
+        "$e^{-3} \\approx 0{,}0498$"
       ],
       "a": 3,
       "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Xác định phân phối và công thức PMF:</b> Số yêu cầu trong $1$ giây là $X \\sim \\text{Pois}(\\lambda = 3)$, với $P(X=k) = \\frac{e^{-\\lambda}\\lambda^k}{k!}$.</li><li><b>Bước 2 — Thay $k = 0$ và tính giá trị:</b> $P(X=0) = \\frac{e^{-3}\\cdot 3^0}{0!} = e^{-3} \\approx 0.0498$ (SciPy: <code>stats.poisson(3).pmf(0)</code>).</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> $3e^{-3}$ là $P(X=1)$, còn $1 - e^{-3}$ là $P(X \\ge 1)$ (có ít nhất $1$ yêu cầu). Quy ước $0! = 1$ và $3^0 = 1$ nên $P(X=0)$ khác $0$.</div>",
@@ -4546,7 +4546,7 @@ window.XSTK_EXTRA_QUIZZES = {
     {
       "q": "Tổng đài nhận trung bình $2$ cuộc gọi mỗi phút (Poisson). Để tính xác suất có TỐI ĐA 1 cuộc gọi trong khoảng thời gian $2$ phút, ta dùng tham số $\\lambda_{\\text{mới}}$ nào và kết quả gần nhất là:",
       "o": [
-        "$\\lambda=4$, kết quả $P(Y\\le 1)=5e^{-4} \\approx 0.0916$",
+        "$\\lambda=4$, kết quả $P(Y\\le 1)=5e^{-4} \\approx 0{,}0916$",
         "$\\lambda=4$, kết quả $4e^{-4}$",
         "$\\lambda=1$, kết quả $2e^{-1}$",
         "$\\lambda=2$, kết quả $3e^{-2}$"
@@ -4640,7 +4640,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Trong một bài thi trắc nghiệm gồm 20 câu, mỗi câu 4 lựa chọn, bạn khoanh bừa ngẫu nhiên hoàn toàn. Số câu đúng kỳ vọng và độ lệch chuẩn là:",
+      "q": "Trong một bài thi trắc nghiệm gồm 20 câu, mỗi câu 4 lựa chọn (chỉ có 1 đáp án đúng), bạn khoanh bừa ngẫu nhiên và độc lập ở mỗi câu. Số câu đúng kỳ vọng và độ lệch chuẩn là:",
       "o": [
         "$E[X]=5,\\; \\text{SD}(X) = \\sqrt{3{,}75} \\approx 1{,}94$",
         "$E[X]=5,\\; \\text{SD}(X) = 3{,}75$",
@@ -4688,7 +4688,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Gieo $n=10$ đồng xu cân đối, gọi $X$ là số mặt Ngửa. Giá trị nào của $X$ có xác suất xảy ra lớn nhất và xác suất $P(X=0)$ bằng:",
+      "q": "Gieo độc lập $n=10$ đồng xu cân đối, gọi $X$ là số mặt Ngửa. Giá trị nào của $X$ có xác suất xảy ra lớn nhất và xác suất $P(X=0)$ bằng:",
       "o": [
         "$X=0$; $P(X=0) = 0{,}5$",
         "$X=5$; $P(X=0) = 1/20$",
@@ -4714,7 +4714,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Với cùng phân phối $X \\in \\{0, 2, 6\\}$ (xác suất $0{,}5;\\; 0{,}3;\\; 0{,}2$, $E[X]=1{,}8$), giá trị $E[X^2]$ và $\\text{Var}(X)$ là:",
+      "q": "Cho biến ngẫu nhiên rời rạc $X \\in \\{0, 2, 6\\}$ với xác suất tương ứng $0{,}5;\\; 0{,}3;\\; 0{,}2$ (biết $E[X]=1{,}8$), giá trị $E[X^2]$ và $\\text{Var}(X)$ là:",
       "o": [
         "$E[X^2] = 3{,}24,\\; \\text{Var}(X) = 1{,}44$",
         "$E[X^2] = 4{,}0,\\; \\text{Var}(X) = 0{,}76$",
@@ -4738,7 +4738,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Còn đối với phương sai $\\text{Var}(aX - bY + c)$ khi $X$ và $Y$ ĐỘC LẬP nhau, đẳng thức ĐÚNG là:",
+      "q": "Đối với phương sai $\\text{Var}(aX - bY + c)$ khi $X$ và $Y$ ĐỘC LẬP nhau, đẳng thức ĐÚNG là:",
       "o": [
         "$a\\text{Var}(X) + b\\text{Var}(Y) + c$",
         "$(a-b)^2[\\text{Var}(X) + \\text{Var}(Y)]$",
@@ -4885,7 +4885,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "q": "Biết $\\Phi(1) \\approx 0{,}8413$. Cho $X \\sim N(50, 10^2)$. Xác suất $P(X > 60)$ xấp xỉ:",
       "o": [
         "$0{,}3413$",
-        "$0.1587$",
+        "$0{,}1587$",
         "$0{,}0228$",
         "$0{,}8413$"
       ],
@@ -5100,7 +5100,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Một tập dữ liệu có $Q_1 = 30$, $Q_3 = 50$, $\\min = 5$, $\\max = 90$. Theo quy tắc $1{,}5\\,\\mathrm{IQR}$, hàng rào trên và số ngoại lai ít nhất tại hai biên ($5$ và $90$) là:",
+      "q": "Một tập dữ liệu có $Q_1 = 30$, $Q_3 = 50$, $\\min = 5$, $\\max = 90$. Theo quy tắc $1{,}5\\,\\mathrm{IQR}$, hai ngưỡng hàng rào và nhận xét về hai giá trị biên ($5$ và $90$) là:",
       "o": [
         "Hàng rào $[20, 60]$; không có ngoại lai",
         "Hàng rào $[10, 70]$; cả $5$ và $90$ đều ngoại lai",
@@ -5340,7 +5340,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Cho phân phối tổng thể có $\\mu = 500$, $\\sigma = 60$. Chọn mẫu ngẫu nhiên cỡ $n = 36$. Xác suất để trung bình mẫu $\\overline{X}_{36}$ vượt quá $520$ xấp xỉ (biết $\\Phi(2) \\approx 0{,}9772$):",
+      "q": "Cho phân phối tổng thể có $\\mu = 500$, $\\sigma = 60$. Chọn mẫu ngẫu nhiên gồm $n = 36$ quan sát độc lập. Xác suất để trung bình mẫu $\\overline{X}_{36}$ vượt quá $520$ xấp xỉ (theo xấp xỉ chuẩn CLT, biết $\\Phi(2) \\approx 0{,}9772$):",
       "o": [
         "$0{,}3707$",
         "$0{,}9772$",
@@ -5500,13 +5500,13 @@ window.XSTK_EXTRA_QUIZZES = {
     {
       "q": "Mẫu ngẫu nhiên $n=36$ từ tổng thể có ĐỘ LỆCH CHUẨN TỔNG THỂ ĐÃ BIẾT $\\sigma = 12$, trung bình mẫu $\\bar{x} = 72$. Khoảng tin cậy $95\\%$ ($z = 1{,}96$) cho $\\mu$ là:",
       "o": [
-        "$[68.08,\\; 75.92]$",
         "$[68{,}08,\\; 75{,}92]$",
+        "$[64{,}16,\\; 79{,}84]$",
         "$[48{,}48,\\; 95{,}52]$",
         "$[70{,}04,\\; 73{,}96]$"
       ],
       "a": 0,
-      "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Tính sai số chuẩn ($\\text{SE}$):</b> Vì đã biết $\\sigma = 12$ và $n = 36$, ta có $\\text{SE} = \\frac{\\sigma}{\\sqrt{n}} = \\frac{12}{\\sqrt{36}} = \\frac{12}{6} = 2$.</li><li><b>Bước 2 — Tính biên sai số $E$:</b> Với mức tin cậy $95\\%$ ($z = 1{,}96$), $E = z \\cdot \\text{SE} = 1{,}96 \\times 2 = 3{,}92$.</li><li><b>Bước 3 — Lập khoảng tin cậy:</b> $\\bar{x} \\pm E = 72 \\pm 3{,}92 = [68.08,\\; 75.92]$.</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> Đừng quên chia $\\sigma$ cho $\\sqrt{n} = 6$ (nếu không chia sẽ ra $72 \\pm 1{,}96\\cdot 12 = [48{,}48;\\; 95{,}52]$), và cũng đừng quên nhân $\\text{SE}=2$ mà chỉ lấy $72 \\pm 1{,}96$ (ra $[70{,}04;\\; 73{,}96]$).</div>",
+      "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Tính sai số chuẩn ($\\text{SE}$):</b> Vì đã biết $\\sigma = 12$ và $n = 36$, ta có $\\text{SE} = \\frac{\\sigma}{\\sqrt{n}} = \\frac{12}{\\sqrt{36}} = \\frac{12}{6} = 2$.</li><li><b>Bước 2 — Tính biên sai số $E$:</b> Với mức tin cậy $95\\%$ ($z = 1{,}96$), $E = z \\cdot \\text{SE} = 1{,}96 \\times 2 = 3{,}92$.</li><li><b>Bước 3 — Lập khoảng tin cậy:</b> $\\bar{x} \\pm E = 72 \\pm 3{,}92 = [68{,}08,\\; 75{,}92]$.</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> Đừng quên chia $\\sigma$ cho $\\sqrt{n} = 6$ (nếu không chia sẽ ra $72 \\pm 1{,}96\\cdot 12 = [48{,}48;\\; 95{,}52]$), và cũng đừng quên nhân $\\text{SE}=2$ mà chỉ lấy $72 \\pm 1{,}96$ (ra $[70{,}04;\\; 73{,}96]$).</div>",
       "calc": true
     },
     {
@@ -5539,7 +5539,7 @@ window.XSTK_EXTRA_QUIZZES = {
         "$0{,}0400$",
         "$0{,}40$",
         "$0{,}0024$",
-        "$0.0490$"
+        "$0{,}0490$"
       ],
       "a": 3,
       "s": "<div class=\"qz-sol-head\">Lời giải chi tiết</div><ol class=\"qz-sol-steps\"><li><b>Bước 1 — Viết công thức sai số chuẩn ước lượng cho tỷ lệ:</b> $\\widehat{\\text{SE}}(\\hat{p}) = \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$.</li><li><b>Bước 2 — Thay số vào công thức:</b> Với $\\hat{p} = 0{,}40$, $1 - \\hat{p} = 0{,}60$ và $n = 100$: $\\widehat{\\text{SE}}(\\hat{p}) = \\sqrt{\\frac{0{,}40 \\cdot 0{,}60}{100}} = \\sqrt{0{,}0024}$.</li><li><b>Bước 3 — Lấy căn bậc hai:</b> $\\sqrt{0{,}0024} = \\frac{\\sqrt{0{,}24}}{10} \\approx 0.0490$.</li></ol><div class=\"qz-sol-note\"><b>Lưu ý &amp; tránh bẫy:</b> Các bẫy thường gặp là quên lấy căn bậc hai (ra phương sai $0{,}0024$), quên mẫu số $n = 100$ (ra $\\approx 0{,}49$), hoặc tính nhầm $\\hat{p}/\\sqrt{n} = 0{,}40/10 = 0{,}0400$.</div>",
@@ -5932,7 +5932,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Trong thí nghiệm có $12$ cảm biến: $6$ chiếc gắn ở phòng A, $6$ chiếc gắn ở phòng B. Khi làm kiểm định hoán vị để kiểm tra phòng A vs B khác biệt, ta xáo nhãn nào?",
+      "q": "Trong thí nghiệm có $12$ cảm biến: $6$ chiếc gắn ở phòng A, $6$ chiếc gắn ở phòng B, mỗi cảm biến ghi nhận $50$ phép đo lặp theo từng phút (tổng cộng $600$ hàng dữ liệu). Khi làm kiểm định hoán vị để kiểm tra phòng A vs B khác biệt, ta xáo nhãn nào?",
       "o": [
         "Bootstrap 12 cảm biến rồi nhân 50",
         "Hoán vị nhãn nhóm ở đúng cấp ĐƠN VỊ ĐỘC LẬP là $12$ cảm biến (chọn $6$ cảm biến vào nhóm A, $6$ vào B), tổng $\\binom{12}{6} = 924$ phép gán",
@@ -5968,7 +5968,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Trong bài học về vụ án Kristen Gilbert (y tá và các ca tử vong theo ca trực từ bảng 2×2), kiểm định hoán vị cho thấy $p$-value rất nhỏ. Tuy nhiên từ dữ liệu quan sát đó ta KHÔNG thể tự kết luận nhân quả 100% vì sao?",
+      "q": "Trong vụ án Kristen Gilbert (y tá và các ca tử vong theo ca trực từ bảng 2×2 gồm $1.641$ ca trực), kiểm định hoán vị cho thấy $p$-value rất nhỏ. Tuy nhiên từ dữ liệu quan sát đó ta KHÔNG thể tự kết luận nhân quả 100% vì sao?",
       "o": [
         "Vì cỡ mẫu $1.641$ quá nhỏ",
         "Vì $p$-value nhỏ chỉ cho thấy sự trùng hợp ngẫu nhiên thuần túy rất khó xảy ra, nhưng chưa loại trừ biến ẩn quan sát (như phân ca trực nặng/nhẹ hay yếu tố bệnh viện)",
@@ -5992,7 +5992,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Dùng kết quả ở câu trên ($\\hat{p} = 0{,}34,\\; p_0 = 0{,}25,\\; SE_{H_0} \\approx 0{,}0433$), giá trị thống kê kiểm định $z$ xấp xỉ:",
+      "q": "Trong kiểm định tỷ lệ một mẫu với $\\hat{p} = 0{,}34,\\; p_0 = 0{,}25$ và $SE_{H_0} \\approx 0{,}0433$, giá trị thống kê kiểm định $z$ xấp xỉ:",
       "o": [
         "$+0{,}90$",
         "$+2{,}08$",
@@ -6274,7 +6274,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "o": [
         "$0{,}4800$",
         "$0{,}0490$",
-        "$0.0693$",
+        "$0{,}0693$",
         "$0{,}0240$"
       ],
       "a": 2,
@@ -6426,7 +6426,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Cho kiểm định một cặp dữ liệu gồm $16$ người trước và sau khóa học: hiệu trung bình $\\bar{d} = +4{,}0$, độ lệch chuẩn của hiệu $s_d = 8{,}0$. Thống kê $t$ kiểm định cặp bằng:",
+      "q": "Cho kiểm định một cặp dữ liệu gồm $16$ người trước và sau khóa học: hiệu trung bình $\\bar{d} = +4{,}0$, độ lệch chuẩn của hiệu $s_d = 8{,}0$. Thống kê $t$ kiểm định cặp cho giả thuyết $H_0: \\mu_d = 0$ bằng:",
       "o": [
         "$+1{,}0$",
         "$+2{,}0$",
@@ -6546,7 +6546,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Sai số chuẩn của thống kê $F = s_1^2 / s_2^2$ dưới $H_0: \\sigma_1^2 = \\sigma_2^2$ tương ứng với giá trị kỳ vọng của $F$ xấp xỉ bao nhiêu?",
+      "q": "Dưới giả thuyết $H_0: \\sigma_1^2 = \\sigma_2^2$ (hai mẫu độc lập từ hai tổng thể chuẩn có cỡ mẫu đủ lớn), giá trị kỳ vọng của thống kê $F = s_1^2 / s_2^2$ xấp xỉ bao nhiêu?",
       "o": [
         "$2$",
         "$0$",
@@ -6644,7 +6644,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Với bảng 4 người trên ($\\tau = [4, 2, 0, 2]$), giả sử chỉ A và B được điều trị ($T=1$), còn C và D ở nhóm đối chứng ($T=0$). Khi đó $\\text{ATT}$ và $\\text{ATC}$ lần lượt bằng:",
+      "q": "Xét $4$ người có tác động nhân quả cá nhân lần lượt là $\\tau_A = 4,\\; \\tau_B = 2,\\; \\tau_C = 0,\\; \\tau_D = 2$. Giả sử chỉ A và B được điều trị ($T=1$), còn C và D ở nhóm đối chứng ($T=0$). Khi đó $\\text{ATT}$ và $\\text{ATC}$ lần lượt bằng:",
       "o": [
         "$\\text{ATT} = +2{,}0$ và $\\text{ATC} = +2{,}0$",
         "$\\text{ATT} = +4{,}0$ và $\\text{ATC} = 0$",
@@ -6656,7 +6656,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Với dữ liệu quan sát ở câu trên (A, B ở nhóm $T=1$ cho $Y=10, 8$; C, D ở nhóm $T=0$ cho $Y=5, 7$), hiệu trung bình thô (Naive SDO) bằng:",
+      "q": "Xét dữ liệu quan sát gồm $4$ người: A, B ở nhóm điều trị ($T=1$) có $Y=10, 8$; C, D ở nhóm đối chứng ($T=0$) có $Y=5, 7$. Hiệu trung bình thô (Naive SDO) bằng:",
       "o": [
         "$9 - 6 = +3{,}0$",
         "$+1{,}0$",
@@ -6884,12 +6884,12 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Trong trường hợp nào sau đây có thể tồn tại chệch chọn ÂM (nhóm nhận điều trị vốn có nền $E[Y(0) \\mid T=1] < E[Y(0) \\mid T=0]$)?",
+      "q": "Trong trường hợp nào sau đây có thể tồn tại chệch chọn ÂM (với kết cục $Y$ càng lớn càng tốt như sức khỏe/khả năng sống sót/điểm số, nhóm nhận điều trị vốn có nền $E[Y(0) \\mid T=1] < E[Y(0) \\mid T=0]$)?",
       "o": [
         "Gán ngẫu nhiên bằng tung đồng xu",
         "Người khỏe mạnh tự nguyện đăng ký tập gym",
         "Học sinh giỏi chọn lớp nâng cao",
-        "Bệnh nhân nặng nhất thường được ưu tiên nhập viện ICU ($T=1$), nên dù ICU có ích, tỷ lệ tử vong thô ở ICU vẫn cao hơn phòng thường"
+        "Bệnh nhân nặng nhất thường được ưu tiên nhập viện ICU ($T=1$), nên dù ICU có ích, tỷ lệ sống sót thô ở ICU vẫn thấp hơn (tử vong cao hơn) phòng thường"
       ],
       "a": 3,
       "s": "",
@@ -7620,7 +7620,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Nếu biết $R^2_{\\text{train}} = 0{,}92$ nhưng $\\text{RMSE}$ trên tập Train lại rất nhỏ so với một mô hình khác có $\\text{RMSE}$ trên tập Test thấp hơn hẳn. Ta nên chọn mô hình nào cho mục tiêu dự đoán?",
+      "q": "Nếu một mô hình có $R^2_{\\text{train}} = 0{,}92$ và $\\text{RMSE}$ trên tập Train rất nhỏ, trong khi một mô hình khác có $\\text{RMSE}$ trên tập Test thấp hơn hẳn, ta nên chọn mô hình nào cho mục tiêu dự đoán?",
       "o": [
         "Lấy trung bình $R^2_{\\text{train}}$",
         "Luôn chọn mô hình có $R^2_{\\text{train}}$ cao hơn",
@@ -7838,11 +7838,11 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": true
     },
     {
-      "q": "Nếu mô hình logistic cho $z = +2{,}0$, giá trị xác suất $\\sigma(2) = \\frac{1}{1 + e^{-2}}$ xấp xỉ:",
+      "q": "Nếu mô hình logistic cho $z = +2{,}0$, giá trị xác suất $\\sigma(2) = \\frac{1}{1 + e^{-2}}$ (biết $e^{-2} \\approx 0{,}1353$) xấp xỉ:",
       "o": [
         "$0{,}950$",
         "$0{,}500$",
-        "$0.881$",
+        "$0{,}881$",
         "$0{,}269$"
       ],
       "a": 2,
@@ -7900,7 +7900,7 @@ window.XSTK_EXTRA_QUIZZES = {
     {
       "q": "Nếu một mô hình phân loại có $\\text{Precision} = 0{,}8$ và $\\text{Recall} = 0{,}6$, điểm $F_1 = \\frac{2 \\cdot P \\cdot R}{P + R}$ bằng:",
       "o": [
-        "$0.686$",
+        "$0{,}686$",
         "$0{,}480$",
         "$0{,}640$",
         "$0{,}700$"
@@ -8030,7 +8030,7 @@ window.XSTK_EXTRA_QUIZZES = {
       "calc": false
     },
     {
-      "q": "Ngược lại, trong sàng lọc sơ bộ bệnh nguy hiểm (bỏ sót ca bệnh $FN$ gây chết người, còn nghi ngờ sai $FP$ chỉ tốn thêm xét nghiệm kỹ), ta nên ưu tiên:",
+      "q": "Trong sàng lọc sơ bộ bệnh nguy hiểm (bỏ sót ca bệnh $FN$ gây chết người, còn nghi ngờ sai $FP$ chỉ tốn thêm xét nghiệm kỹ), ta nên ưu tiên:",
       "o": [
         "Precision $= 100\\%$ bất kể Recall $= 5\\%$",
         "Giữ nguyên ngưỡng $0{,}99$",
