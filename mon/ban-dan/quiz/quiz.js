@@ -176,15 +176,50 @@
     typesetVisible();
   }
 
+  function jumpToLesson(lesson) {
+    if (!lesson?.id) return;
+    if (dialog.open) dialog.close();
+    document.getElementById('lesson-picker')?.remove();
+    if (typeof window.loadLesson === 'function') window.loadLesson(String(lesson.id));
+    if (typeof window.renderLS === 'function') window.renderLS(String(lesson.id));
+    const scrollTarget = () => {
+      const root = document.getElementById('app-content');
+      if (!root) return;
+      const needle = (lesson.heading || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const heads = [...root.querySelectorAll('h2, h3')];
+      const match = needle && heads.find(el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes(needle));
+      const target = match ? (match.tagName === 'H2' ? (match.closest('section') || match) : match) : root;
+      target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      const flashEl = match || target;
+      flashEl.classList.remove('qm-jump-flash');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('qm-jump-flash');
+      setTimeout(() => flashEl.classList.remove('qm-jump-flash'), 2400);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      scrollTarget();
+      const root = document.getElementById('app-content');
+      if (window.MathJax?.typesetPromise && root) {
+        MathJax.typesetPromise([root]).then(() => requestAnimationFrame(scrollTarget)).catch(() => {});
+      }
+    }));
+  }
+
   function populateSolution(entry) {
     if (entry.solEl.innerHTML) return;
     const { key, task } = entry;
+    const refBtn = task.lesson
+      ? `<button type="button" class="qm-lesson-link" data-jump-lesson>📖 Xem bài học: ${task.lesson.label} →</button>`
+      : '';
     entry.solEl.innerHTML = `
       <h3>Bản chất</h3>
       <p>${wrapMath(task.idea)}</p>
+      ${refBtn}
       <h3>Giải</h3>
       <ol>${task.steps.map(step => '<li>' + wrapMath(step) + '</li>').join('')}</ol>
       ${key === '15-1' ? '<img src="quiz/profile.svg" alt="Phân bố hạt thiểu số qua ba vùng emitter, base và collector">' : ''}`;
+    const btn = entry.solEl.querySelector('[data-jump-lesson]');
+    if (btn) btn.onclick = () => jumpToLesson(task.lesson);
   }
 
   function setSolutionVisible(entry, show) {
@@ -501,13 +536,15 @@
             return;
           }
           setCurrent(key);
-          if (card.hidden) {
-            activeWeek = 'all';
+          activeWeek = String(w);
+          if (activeKind && activeKind !== (task.choices ? 'choice' : 'number')) {
             activeKind = '';
             kindSelect.value = '';
-            onlyUnsolved = false;
-            applyFilters(false);
           }
+          if (onlyUnsolved && saved[key]?.submitted && saved[key]?.right) {
+            onlyUnsolved = false;
+          }
+          applyFilters(false);
           setMenu(false);
           card.focus({ preventScroll: true });
           card.scrollIntoView({ block: 'start' });

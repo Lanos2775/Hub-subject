@@ -445,6 +445,28 @@ body:has(#qm[open]) { overflow: hidden; }
 .qm-solution h3 + h3,
 .qm-solution p + h3 { margin-top: 10px; }
 .qm-solution p { margin: 0 0 6px; overflow-x: auto; }
+#qm .qm-lesson-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 5px 11px;
+  border: 1px solid var(--main);
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--main);
+  font: 600 12.5px/1.4 var(--font-ui);
+  text-align: left;
+}
+#qm .qm-lesson-link:hover {
+  background: var(--main);
+  color: var(--bg);
+}
+@keyframes qmJumpFlash {
+  0%, 20% { box-shadow: 0 0 0 3px var(--main); background: rgba(226, 183, 20, .14); border-radius: 6px; }
+  100% { box-shadow: none; background: transparent; }
+}
+.qm-jump-flash { animation: qmJumpFlash 2.2s ease-out; }
 .qm-solution ol {
   margin: 4px 0 0;
   padding-left: 22px;
