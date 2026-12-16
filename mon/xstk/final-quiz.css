@@ -88,6 +88,17 @@ body:has(#final-quiz[open]) { overflow:hidden }
 .fq-ex b { display:block; margin-top:6px }
 .fq-ex ol { margin:2px 0 4px; padding-left:22px }
 .fq-ex li { margin:4px 0 }
+#final-quiz .fq-lesson-link {
+  display:inline-flex; align-items:center; gap:6px; margin:6px 0 4px;
+  padding:4px 10px; border:1px solid var(--main); border-radius:6px;
+  background:var(--bg); color:var(--main); font:600 12.5px/1.4 var(--font-ui); text-align:left;
+}
+#final-quiz .fq-lesson-link:hover { background:var(--main); color:var(--bg) }
+@keyframes fqJumpFlash {
+  0%, 20% { box-shadow:0 0 0 3px var(--main); background:rgba(88,166,255,.14); border-radius:6px }
+  100% { box-shadow:none; background:transparent }
+}
+.fq-jump-flash { animation:fqJumpFlash 2.2s ease-out }
 @media(max-width:680px) {
   #fq-menu { display:block }
   #final-quiz[data-mode="popup"] .fq-pop-menu {
