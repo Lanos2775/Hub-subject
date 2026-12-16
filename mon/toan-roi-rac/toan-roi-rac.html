@@ -15,8 +15,8 @@
 <script>
 window.MathJax = {
   tex: {
-    inlineMath: [['$', '$'], ['\(', '\)']],
-    displayMath: [['$$', '$$'], ['\[', '\]']]
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
   },
   svg: { fontCache: 'global' }
 };
@@ -24,6 +24,7 @@ window.MathJax = {
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 <link rel="stylesheet" href="toan-roi-rac.css">
+<link rel="stylesheet" href="quiz/quiz.css">
 <link rel="stylesheet" href="../../themes.css">
 </head>
 <body>
@@ -43,6 +44,7 @@ window.MathJax = {
       <span class="k" id="lesson-chip">Phần 8</span>
       <h1 class="topbar-title" id="lesson-title">Đếm nâng cao, Truy hồi &amp; Hàm sinh</h1>
     </div>
+    <button id="tb-quiz" class="tb-quiz-btn" type="button" aria-haspopup="dialog" title="Mở Quiz Toán Rời Rạc (M)">Quiz M</button>
   </div>
 </header>
 
@@ -64,6 +66,10 @@ window.MathJax = {
     <option value="9">Phần 9: Đồ thị, Bậc, Euler &amp; Hamilton</option>
     <option value="10">Phần 10: Đường đi ngắn nhất, Đồ thị phẳng &amp; Tô màu</option>
     <option value="11">Phần 11: Cây, Huffman, Duyệt cây &amp; Cây khung</option>
+    <option value="12">Phần 12: Văn phạm &amp; Ngôn ngữ hình thức</option>
+    <option value="13">Phần 13: Automat hữu hạn (FSM, DFA &amp; NFA)</option>
+    <option value="14">Phần 14: Tập chính quy &amp; Đoán nhận ngôn ngữ</option>
+    <option value="15">Phần 15: Nhận dạng ngôn ngữ &amp; Máy Turing</option>
   </select>
   <div class="toc-title">Mục lục bài đang mở</div>
   <div id="toc-links"></div>
@@ -4543,13 +4549,2777 @@ window.MathJax = {
   </ul>
   <div class="btn-group">
     <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='9';loadLesson('9')">← Ôn lại Bài 9 (Lý thuyết đồ thị cơ bản)</button>
-    <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='10';loadLesson('10')">Ôn lại Bài 10 (Đường đi ngắn nhất &amp; Tô màu)</button>
+    <button type="button" class="btn btn-sol" onclick="loadLesson('12')">Học tiếp Phần 12 · Văn phạm →</button>
   </div>
 </section>
 </template>
 
 
 
+<template id="tpl-buoi-12">
+<header>
+  <span class="k b1">TOÁN RỜI RẠC · PHẦN 12 (VĂN PHẠM &amp; NGÔN NGỮ HÌNH THỨC)</span>
+  <h1>Văn Phạm Cấu Trúc Đoạn, Phân Cấp Chomsky, Cây Dẫn Xuất &amp; Dạng Backus–Naur (BNF)</h1>
+  <p class="mut">Nội dung toàn diện Tuần 12: ngôn ngữ hình thức và văn phạm cấu trúc đoạn $G=(V,T,S,P)$, suy dẫn trực tiếp ($\Rightarrow$) và suy dẫn ($\Rightarrow^*$), ngôn ngữ sinh bởi văn phạm $L(G)$, phân loại 4 cấp bậc văn phạm Chomsky (Loại 0, 1, 2, 3), cây dẫn xuất (Parse Tree), phân tích cú pháp Top-Down / Bottom-Up và ký pháp Backus–Naur (BNF) dùng trong đặc tả ngôn ngữ lập trình.</p>
+</header>
+
+<section>
+  <h2>1. Ngôn Ngữ Hình Thức &amp; Văn Phạm Cấu Trúc Đoạn</h2>
+
+  <div class="box analogy">
+    <b>Ẩn dụ Cú pháp vs Ngữ nghĩa (Noam Chomsky, 1957):</b> Câu tiếng Anh nổi tiếng <i>"Colorless green ideas sleep furiously"</i> ("Những ý tưởng màu xanh không màu ngủ một cách giận dữ") hoàn toàn <b>vô nghĩa về mặt ngữ nghĩa (semantic)</b>, nhưng lại <b>đúng tuyệt đối về cú pháp (syntax)</b>! Trong Khoa học Máy tính, một trình biên dịch (compiler) trước hết cần kiểm tra cú pháp theo một bộ quy tắc chặt chẽ — đó chính là thế giới của <b>Ngôn ngữ hình thức (Formal Language)</b>.
+  </div>
+
+  <p>Khác với ngôn ngữ tự nhiên rất phức tạp và nhiều ngoại lệ, một <b>ngôn ngữ hình thức</b> được xác định bởi một tập quy tắc cú pháp hoàn toàn tường minh, xoay quanh 2 bài toán cốt lõi:</p>
+  <ul>
+    <li><b>Bài toán nhận dạng (Recognition / Parsing):</b> Làm thế nào để kiểm tra một tổ hợp ký hiệu có phải là câu hợp lệ của ngôn ngữ hay không?</li>
+    <li><b>Bài toán sinh câu (Generation):</b> Làm thế nào để sinh ra tất cả các câu hợp lệ thuộc ngôn ngữ đó?</li>
+  </ul>
+
+  <h3>Từ Vựng, Xâu &amp; Bộ 4 Thành Phần Của Văn Phạm</h3>
+  <ul>
+    <li><b>Từ vựng / Bảng chữ cái (Vocabulary) $V$:</b> Một tập hữu hạn, khác rỗng gồm các phần tử gọi là <i>ký hiệu (symbol)</i>.</li>
+    <li><b>Từ / Xâu (Word / String) trên $V$:</b> Một dãy hữu hạn các ký hiệu lấy từ $V$. <b>Xâu rỗng (empty string)</b> ký hiệu là $\lambda$, là xâu có độ dài $0$ (không chứa ký hiệu nào).</li>
+    <li><b>Tập tất cả các xâu $V^*$:</b> Tập hợp mọi xâu hữu hạn trên $V$ (bao gồm cả xâu rỗng $\lambda$). Một <b>ngôn ngữ</b> trên $V$ đơn giản là một tập con $L \subseteq V^*$.</li>
+  </ul>
+
+  <div class="f key">
+    $$G = (V,\ T,\ S,\ P) \qquad \text{với } T \subseteq V,\ N = V - T,\ S \in N$$
+    <small><b>Định nghĩa Văn phạm cấu trúc đoạn (Phrase-Structure Grammar):</b><br/>
+    • $V$: từ vựng (tập toàn bộ ký hiệu). &nbsp;• $T \subseteq V$: tập <b>ký hiệu kết thúc (terminals)</b> — không thể thay thế tiếp.<br/>
+    • $N = V - T$: tập <b>ký hiệu không kết thúc (nonterminals)</b> — đóng vai trò biến trung gian cần được thay thế.<br/>
+    • $S \in N$: <b>ký hiệu xuất phát (start symbol)</b> — luôn bắt đầu quá trình sinh từ $S$.<br/>
+    • $P$: tập hữu hạn các <b>luật sinh (productions)</b> dạng $w_0 \to w_1$, trong đó vế trái $w_0 \in V^*$ <i>bắt buộc chứa ít nhất một ký hiệu không kết thúc thuộc $N$</i>, và $w_1 \in V^*$.</small>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Thành Phần</th>
+          <th>Vai Trò Trực Quan</th>
+          <th>Minh Họa 1: Câu Tiếng Anh Rút Gọn (Slide)</th>
+          <th>Minh Họa 2: Văn Phạm Ký Hiệu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>$T$ (Kết thúc)</b></td>
+          <td>Các "từ thật" xuất hiện ở câu cuối cùng</td>
+          <td><code>a, the, large, hungry, rabbit, mathematician, eats, hops, quickly, wildly</code></td>
+          <td>$\{a, b\}$</td>
+        </tr>
+        <tr>
+          <td><b>$N = V - T$ (Chưa kết thúc)</b></td>
+          <td>Các "khung ngữ pháp" sẽ được bung tiếp</td>
+          <td><code>câu, cụm_danh_từ, cụm_động_từ, mạo_từ, tính_từ, danh_từ, động_từ, trạng_từ</code></td>
+          <td>$\{S, A, B\}$</td>
+        </tr>
+        <tr>
+          <td><b>$S$ (Xuất phát)</b></td>
+          <td>Điểm khởi đầu duy nhất của mọi dẫn xuất</td>
+          <td><code>câu</code></td>
+          <td>$S$</td>
+        </tr>
+        <tr>
+          <td><b>$P$ (Luật sinh)</b></td>
+          <td>Quy tắc cho phép thay vế trái bằng vế phải</td>
+          <td><code>câu</code> $\to$ <code>cụm_danh_từ cụm_động_từ</code>; <code>mạo_từ</code> $\to$ <code>the</code>; ... (15 luật)</td>
+          <td>$\{S \to ABa,\ A \to BB,\ B \to ab,\ AB \to B\}$</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Suy Dẫn Trực Tiếp, Suy Dẫn &amp; Ngôn Ngữ L(G)</h3>
+  <p>Cho văn phạm cấu trúc đoạn $G = (V, T, S, P)$ và hai xâu trên $V$ có dạng $w_0 = l z_0 r$ và $w_1 = l z_1 r$ (ghép nối của tiền tố $l$, phần giữa $z_i$ và hậu tố $r$):</p>
+
+  <div class="f key">
+    $$z_0 \to z_1 \in P \implies w_0 \Rightarrow w_1 \qquad\text{và}\qquad L(G) = \{\, w \in T^* \mid S \Rightarrow^* w \,\}$$
+    <small><b>Đọc ký hiệu chuẩn:</b><br/>
+    • <b>Dẫn xuất trực tiếp ($w_0 \Rightarrow w_1$):</b> Áp dụng đúng <b>1 luật sinh</b> $z_0 \to z_1 \in P$ để thay thế xâu con $z_0$ trong $w_0$.<br/>
+    • <b>Dẫn xuất ($w_0 \Rightarrow^* w_n$):</b> Tồn tại dãy $n \ge 0$ bước dẫn xuất trực tiếp $w_0 \Rightarrow w_1 \Rightarrow \dots \Rightarrow w_n$ (khi $n=0$ ta có $w_0 \Rightarrow^* w_0$).<br/>
+    • <b>Ngôn ngữ sinh bởi $G$ — ký hiệu $L(G)$:</b> Tập hợp <b>tất cả các xâu chỉ gồm ký hiệu kết thúc ($w \in T^*$)</b> dẫn xuất được từ $S$.</small>
+  </div>
+
+  <p><b>Ví dụ minh họa từ Slide:</b> Với $P = \{S \to ABa,\ A \to BB,\ B \to ab,\ AB \to B\}$:</p>
+  <ul>
+    <li>Xâu $Aaba$ là <b>dẫn xuất trực tiếp</b> từ $ABa$ nhờ áp dụng $B \to ab$: $ABa \Rightarrow Aaba$.</li>
+    <li>Xâu $abababa$ là <b>dẫn xuất</b> từ $ABa$: $ABa \Rightarrow BBBa \Rightarrow abBBa \Rightarrow ababBa \Rightarrow abababa$ (viết gọn $ABa \Rightarrow^* abababa$).</li>
+    <li>Trong văn phạm tiếng Anh 15 luật: <code>câu</code> $\Rightarrow$ <code>cụm_danh_từ cụm_động_từ</code> $\Rightarrow$ <code>mạo_từ tính_từ danh_từ cụm_động_từ</code> $\Rightarrow^*$ <code>the large rabbit hops quickly</code>.</li>
+  </ul>
+
+  <div class="box warn">
+    <b>2 Lưu ý cực quan trọng khi tìm $L(G)$:</b><br/>
+    1. <b>Chỉ lấy xâu thuộc $T^*$:</b> Các xâu trung gian vẫn còn chữ in hoa như $aA$, $0S1$ <i>không</i> nằm trong $L(G)$! Nếu một nhánh sinh không thể khử hết ký hiệu không kết thúc thì nhánh đó không đóng góp từ nào vào $L(G)$.<br/>
+    2. <b>Một ngôn ngữ có thể sinh bởi nhiều văn phạm khác nhau:</b> Ví dụ ngôn ngữ $\{0^m 1^n \mid m, n \ge 0\}$ vừa được sinh bởi $G_1$ ($S \to 0S,\ S \to S1,\ S \to \lambda$) vừa được sinh bởi $G_2$ ($S \to 0S,\ S \to 1A,\ S \to 1,\ A \to 1A,\ A \to 1,\ S \to \lambda$). Hai văn phạm $G_1, G_2$ gọi là <b>tương đương</b> khi $L(G_1) = L(G_2)$.
+  </div>
+
+  <h3>5 Mẫu Văn Phạm &amp; Ngôn Ngữ Kinh Điển Trong Slide</h3>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Tập Luật Sinh $P$</th>
+          <th>Ngôn Ngữ Sinh Ra $L(G)$</th>
+          <th>Cơ Chế Hoạt Động &amp; Điểm Cần Nhớ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$S \to aA,\ S \to b,\ A \to aa$</td>
+          <td>$\{b,\ aaa\}$</td>
+          <td>Ngôn ngữ hữu hạn: $S \Rightarrow b$ hoặc $S \Rightarrow aA \Rightarrow aaa$. Không còn luật nào áp dụng được nữa.</td>
+        </tr>
+        <tr>
+          <td>$S \to 11S,\ S \to 0$</td>
+          <td>$\{1^{2k}0 \mid k \ge 0\} = \{0, 110, 11110, \dots\}$</td>
+          <td>Mỗi lần dùng $S \to 11S$ thêm đúng <b>2 bit $1$</b> ở đầu, cuối cùng dừng bằng $S \to 0$. Tập mọi xâu gồm <b>số chẵn bit $1$</b> (kể cả $0$ bit $1$) theo sau bởi một bit $0$.</td>
+        </tr>
+        <tr>
+          <td>$S \to 0S1,\ S \to \lambda$</td>
+          <td>$\{0^n 1^n \mid n \ge 0\}$</td>
+          <td>Mỗi bước đệ quy bọc thêm đồng thời một số $0$ ở trái và một số $1$ ở phải, đảm bảo số bit $0$ luôn bằng đúng số bit $1$.</td>
+        </tr>
+        <tr>
+          <td>$G_1$: $S \to 0S,\ S \to S1,\ S \to \lambda$<br/>$G_2$: $S \to 0S,\ S \to 1A,\ S \to 1,\ S \to \lambda,\ A \to 1A,\ A \to 1$</td>
+          <td>$\{0^m 1^n \mid m, n \ge 0\}$</td>
+          <td>Số bit $0$ và số bit $1$ độc lập nhau. $G_1$ gọn hơn (Loại 2), còn $G_2$ tách pha sinh $0$ rồi chuyển sang $A$ sinh $1$ nên đạt <b>Loại 3 (chính quy)</b>!</td>
+        </tr>
+        <tr>
+          <td>$S \to C,\ S \to \lambda,\ C \to 0CAB,\ C \to 0AB,$<br/>$BA \to AB,\ 0A \to 01,\ 1A \to 11,\ 1B \to 12,\ 2B \to 22$</td>
+          <td>$\{0^n 1^n 2^n \mid n \ge 0\}$</td>
+          <td>Dùng luật hoán vị $BA \to AB$ để dồn mọi $A$ sang trái, mọi $B$ sang phải (ví dụ $00ABAB \Rightarrow 00AABB$), rồi đổi dần $A \to 1$, $B \to 2$ theo ngữ cảnh bên trái.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>2. Phân Loại Văn Phạm Theo Hệ Thống Phân Cấp Chomsky</h2>
+
+  <div class="box analogy">
+    <b>Ẩn dụ 4 vòng tròn đồng tâm về "độ chặt của luật chơi":</b> Noam Chomsky phân toàn bộ văn phạm thành 4 cấp từ <b>Loại 0</b> (tự do hoàn toàn) đến <b>Loại 3</b> (siết chặt nhất). Luật sinh càng bị ràng buộc chặt thì ngôn ngữ sinh ra càng đơn giản, nhưng đổi lại máy tính cần ít bộ nhớ hơn để nhận dạng nó!
+  </div>
+
+  <figure style="margin:18px auto;max-width:760px">
+    <svg viewBox="0 0 740 310" role="img" aria-label="Sơ đồ phân cấp 4 loại văn phạm Chomsky">
+      <!-- Loai 0 -->
+      <rect x="20" y="14" width="700" height="282" rx="16" fill="var(--card)" stroke="var(--c4)" stroke-width="2.5"/>
+      <text x="36" y="42" font-size="13" font-weight="800" fill="var(--c4)">LOẠI 0 — Không hạn chế (Unrestricted)</text>
+      <text x="704" y="42" text-anchor="end" font-size="12" font-weight="600" fill="var(--mut)">w₁ → w₂ tự do · Máy Turing</text>
+
+      <!-- Loai 1 -->
+      <rect x="52" y="60" width="636" height="220" rx="14" fill="var(--bg)" stroke="var(--c3)" stroke-width="2.5"/>
+      <text x="68" y="88" font-size="13" font-weight="800" fill="var(--c3)">LOẠI 1 — Cảm ngữ cảnh (Context-Sensitive)</text>
+      <text x="672" y="88" text-anchor="end" font-size="12" font-weight="600" fill="var(--mut)">lAr → lwr (w ≠ λ) · {0ⁿ1ⁿ2ⁿ}</text>
+
+      <!-- Loai 2 -->
+      <rect x="84" y="106" width="572" height="158" rx="12" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+      <text x="100" y="134" font-size="13" font-weight="800" fill="var(--c1)">LOẠI 2 — Phi ngữ cảnh (Context-Free / CFG)</text>
+      <text x="640" y="134" text-anchor="end" font-size="12" font-weight="600" fill="var(--mut)">A → w₂ · {0ⁿ1ⁿ} · BNF &amp; PDA</text>
+
+      <!-- Loai 3 -->
+      <rect x="116" y="152" width="508" height="96" rx="10" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.5"/>
+      <text x="370" y="180" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--c2)">LOẠI 3 — Văn phạm Chính quy (Regular Grammar)</text>
+      <text x="370" y="205" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Luật chuẩn: A → aB  hoặc  A → a  hoặc  S → λ</text>
+      <text x="370" y="230" text-anchor="middle" font-size="12" fill="var(--mut)">Ví dụ: {0ᵐ1ⁿ | m,n ≥ 0}  ·  Tương đương Automat hữu hạn (DFA / NFA)</text>
+    </svg>
+    <figcaption>Hình 12.1: Hệ thống phân cấp ngôn ngữ Chomsky: $\text{Loại 3} \subsetneq \text{Loại 2} \subsetneq \text{Loại 1} \subsetneq \text{Loại 0}$ cùng ví dụ tách lớp và mô hình máy nhận dạng tương ứng.</figcaption>
+  </figure>
+
+  <h3>Bảng So Sánh 4 Loại Văn Phạm Theo Quy Ước Slide &amp; Rosen</h3>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Loại</th>
+          <th>Tên Gọi</th>
+          <th>Hạn Chế Đối Với Mọi Luật Sinh $w_1 \to w_2$</th>
+          <th>Ngôn Ngữ Đặc Trưng</th>
+          <th>Máy Tương Ứng</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="k b4">Loại 0</span></td>
+          <td><b>Văn phạm cấu trúc đoạn không hạn chế</b> (Unrestricted)</td>
+          <td>Không có hạn chế nào (ngoài quy ước chung $w_1$ chứa ít nhất một ký hiệu thuộc $N$).</td>
+          <td>Mọi ngôn ngữ đếm được đệ quy</td>
+          <td>Máy Turing (TM)</td>
+        </tr>
+        <tr>
+          <td><span class="k b3">Loại 1</span></td>
+          <td><b>Văn phạm cảm ngữ cảnh</b> (Context-Sensitive)</td>
+          <td>$w_1 = lAr$ và $w_2 = lwr$ với $A \in N$, $l, r, w \in (N \cup T)^*$ và $w \ne \lambda$; <b>hoặc</b> $S \to \lambda$ miễn $S$ <i>không xuất hiện ở vế phải</i> của bất kỳ luật nào khác.<br/><i>(Tương đương về lớp ngôn ngữ với văn phạm đơn điệu / không co rút: $|w_1| \le |w_2|$).</i></td>
+          <td>$\{0^n 1^n 2^n \mid n \ge 0\}$</td>
+          <td>Máy Turing bị chặn tuyến tính (LBA)</td>
+        </tr>
+        <tr>
+          <td><span class="k b1">Loại 2</span></td>
+          <td><b>Văn phạm phi ngữ cảnh</b> (Context-Free — CFG)</td>
+          <td>$w_1 = A$ với $A \in N$ (vế trái chỉ gồm <b>duy nhất một ký hiệu không kết thúc</b>, vế phải $w_2 \in (N \cup T)^*$ bất kỳ).</td>
+          <td>$\{0^n 1^n \mid n \ge 0\}$, cú pháp ngôn ngữ lập trình</td>
+          <td>Automat đẩy xuống (PDA)</td>
+        </tr>
+        <tr>
+          <td><span class="k b2">Loại 3</span></td>
+          <td><b>Văn phạm chính quy</b> (Regular)</td>
+          <td>$w_1 = A$ và $w_2 = aB$ hoặc $w_2 = a$ (với $A, B \in N,\ a \in T$); <b>hoặc</b> $w_1 = S$ và $w_2 = \lambda$.</td>
+          <td>$\{0^m 1^n \mid m, n \ge 0\}$, biểu thức chính quy</td>
+          <td>Automat hữu hạn (DFA / NFA)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Những Quy Ước &amp; Bẫy Cần Chú Ý Khi Phân Loại Văn Phạm</h3>
+  <div class="box key">
+    <b>Quy trình phân loại nhanh (kiểm tra từ HẸP ra RỘNG: Loại 3 $\to$ Loại 2 $\to$ Loại 1 $\to$ Loại 0) &amp; 5 bẫy kinh điển:</b>
+    <ol>
+      <li><b>Bẫy luật đơn vị $A \to B$ (chỉ gồm nonterminal):</b> Vế trái là $A \in N$ nên đạt Loại 2, nhưng <b>KHÔNG đạt Loại 3</b> vì Loại 3 bắt buộc có ký hiệu kết thúc $a$ đứng trước ($A \to aB$ hoặc $A \to a$)!</li>
+      <li><b>Bẫy luật rỗng $B \to \lambda$ với $B \ne S$:</b> Loại 3 chỉ cho phép $S \to \lambda$, nên có $B \to \lambda$ ($B \ne S$) sẽ rơi ra <b>Loại 2 (không phải Loại 3)</b>. <i>Lưu ý quy ước Rosen:</i> về mặt <b>hình thức luật sinh</b>, $B \to \lambda$ làm giảm độ dài nên không thỏa dạng không co rút chặt của Loại 1, nhưng về mặt <b>lớp ngôn ngữ</b>, mọi ngôn ngữ Loại 2 đều khử được $\lambda$-production nên vẫn nằm gọn trong lớp ngôn ngữ Loại 1 ($\mathcal{L}_3 \subsetneq \mathcal{L}_2 \subsetneq \mathcal{L}_1 \subsetneq \mathcal{L}_0$).</li>
+      <li><b>Bẫy $S$ ở vế phải khi có $S \to \lambda$:</b> Trong định nghĩa chặt Loại 1, nếu đã dùng $S \to \lambda$ thì $S$ không được xuất hiện ở vế phải của bất kỳ luật nào khác.</li>
+      <li><b>Bẫy vế trái nhiều ký hiệu &amp; co rút độ dài:</b> Nếu có luật dạng $AB \to a$ hoặc $aA \to B$ (vế trái có $\ge 2$ ký hiệu và $|w_1| &gt; |w_2|$), chắc chắn vi phạm cả Loại 2 lẫn Loại 1 $\implies$ <b>Loại 0 nhưng không phải Loại 1</b>!</li>
+      <li><b>Bẫy trộn tuyến tính trái và tuyến tính phải:</b> Trong cùng một văn phạm, không được trộn $S \to 0S$ (tuyến tính phải) với $S \to S1$ (tuyến tính trái) — văn phạm $G_1$ đó là <b>Loại 2</b>, dù ngôn ngữ $\{0^m1^n\}$ là ngôn ngữ chính quy (vì có $G_2$ Loại 3 sinh ra nó).</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>3. Cây Dẫn Xuất &amp; Phân Tích Cú Pháp (Top-Down / Bottom-Up)</h2>
+
+  <p>Đối với mọi <b>văn phạm phi ngữ cảnh (Loại 2 — CFG)</b>, mỗi phép dẫn xuất một xâu từ $S$ có thể được biểu diễn trực quan bằng một cây có gốc có thứ tự gọi là <b>Cây dẫn xuất (Derivation Tree)</b> hay <b>Cây phân tích cú pháp (Syntax Parse Tree)</b>:</p>
+  <ul>
+    <li><b>Gốc (Root):</b> Gắn nhãn là ký hiệu xuất phát $S$.</li>
+    <li><b>Các đỉnh trong (Internal vertices):</b> Gắn nhãn là các ký hiệu không kết thúc ($N$) xuất hiện trong dẫn xuất. Nếu đỉnh cha $A$ có các con từ trái sang phải là $X_1, X_2, \dots, X_k$, thì $A \to X_1 X_2 \dots X_k$ phải là một luật sinh thuộc $P$.</li>
+    <li><b>Các lá (Leaves):</b> Gắn nhãn là các ký hiệu kết thúc ($T$) (hoặc $\lambda$). Khi đọc tất cả các lá từ <b>trái sang phải</b>, ta thu được chính xác xâu kết quả $w$!</li>
+  </ul>
+
+  <figure style="margin:18px auto;max-width:760px">
+    <svg viewBox="0 0 740 310" role="img" aria-label="Cây dẫn xuất câu the hungry rabbit eats quickly">
+      <!-- Canh noi tu Level 0 -> Level 1 -->
+      <line x1="370" y1="49" x2="220" y2="87" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="370" y1="49" x2="540" y2="87" stroke="var(--ink)" stroke-width="2"/>
+
+      <!-- Canh noi tu cum_danh_tu -> 3 con -->
+      <line x1="220" y1="117" x2="90" y2="161" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="220" y1="117" x2="220" y2="161" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="220" y1="117" x2="350" y2="161" stroke="var(--ink)" stroke-width="2"/>
+
+      <!-- Canh noi tu cum_dong_tu -> 2 con -->
+      <line x1="540" y1="117" x2="475" y2="161" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="540" y1="117" x2="605" y2="161" stroke="var(--ink)" stroke-width="2"/>
+
+      <!-- Canh noi xuong 5 la -->
+      <line x1="90" y1="191" x2="90" y2="233" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="220" y1="191" x2="220" y2="233" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="350" y1="191" x2="350" y2="233" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="475" y1="191" x2="475" y2="233" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="605" y1="191" x2="605" y2="233" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+
+      <!-- Level 0: Goc -->
+      <rect x="326" y="19" width="88" height="30" rx="8" fill="var(--card)" stroke="var(--c4)" stroke-width="2.5"/>
+      <text x="370" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">câu (S)</text>
+
+      <!-- Level 1: Dinh trong -->
+      <rect x="154" y="87" width="132" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2.2"/>
+      <text x="220" y="107" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">cụm_danh_từ</text>
+
+      <rect x="474" y="87" width="132" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2.2"/>
+      <text x="540" y="107" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">cụm_động_từ</text>
+
+      <!-- Level 2: Dinh trong -->
+      <rect x="46" y="161" width="88" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="90" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">mạo_từ</text>
+
+      <rect x="176" y="161" width="88" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="220" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">tính_từ</text>
+
+      <rect x="306" y="161" width="88" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="350" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">danh_từ</text>
+
+      <rect x="431" y="161" width="88" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="475" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">động_từ</text>
+
+      <rect x="559" y="161" width="92" height="30" rx="8" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="605" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">trạng_từ</text>
+
+      <!-- Level 3: La (Terminals) -->
+      <rect x="52" y="233" width="76" height="30" rx="15" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="90" y="253" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c2)">the</text>
+
+      <rect x="178" y="233" width="84" height="30" rx="15" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="220" y="253" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c2)">hungry</text>
+
+      <rect x="310" y="233" width="80" height="30" rx="15" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="350" y="253" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c2)">rabbit</text>
+
+      <rect x="437" y="233" width="76" height="30" rx="15" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="475" y="253" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c2)">eats</text>
+
+      <rect x="561" y="233" width="88" height="30" rx="15" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="605" y="253" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c2)">quickly</text>
+
+      <!-- Chu thich mau & ket qua -->
+      <text x="370" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c2)">Đọc các lá từ trái sang phải → "the hungry rabbit eats quickly"</text>
+    </svg>
+    <figcaption>Hình 12.2: Cây dẫn xuất câu <code>the hungry rabbit eats quickly</code> (Hình 1 Slide): Gốc màu đỏ (ký hiệu xuất phát), đỉnh trong màu xanh dương (nonterminals), nút lá bo tròn màu xanh ngọc (terminals).</figcaption>
+  </figure>
+
+  <h3>Phân Tích Cú Pháp Từ Trên Xuống (Top-Down) &amp; Từ Dưới Lên (Bottom-Up)</h3>
+  <p>Để kiểm tra một xâu $w \in T^*$ có thuộc $L(G)$ hay không (ví dụ kiểm tra <code>cbab</code> trong Slide với $P = \{S \to AB,\ A \to Ca,\ B \to Ba,\ B \to Cb,\ B \to b,\ C \to cb,\ C \to b\}$), ta có hai chiến lược kinh điển:</p>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Phương Pháp</th>
+          <th>Chiều Thực Hiện</th>
+          <th>Minh Họa Kiểm Tra Xâu <code>cbab</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Top-Down Parsing</b><br/>(Từ trên xuống)</td>
+          <td>Xuất phát từ $S$, mở rộng dần các ký hiệu không kết thúc sao cho khớp với tiền tố của $w$; loại bỏ nhánh nào sinh ra ký hiệu mâu thuẫn.</td>
+          <td>$S \Rightarrow AB \Rightarrow CaB \Rightarrow cbaB$ (chọn $C \to cb$ để khớp <code>cb</code>, loại $C \to b$) $\Rightarrow cbab$ (chọn $B \to b$). <b>Khớp!</b></td>
+        </tr>
+        <tr>
+          <td><b>Bottom-Up Parsing</b><br/>(Từ dưới lên)</td>
+          <td>Xuất phát từ xâu $w$, tìm các xâu con trùng vế phải của một luật sinh rồi thu gọn ngược (reduce) dần về $S$.</td>
+          <td><code>cbab</code> $\leftarrow Ca\text{b}$ (rút <code>cb</code> về $C$) $\leftarrow Ab$ (rút $Ca$ về $A$) $\leftarrow AB$ (rút <code>b</code> về $B$) $\leftarrow S$. <b>Khớp!</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>4. Dạng Backus–Naur (BNF)</h2>
+
+  <div class="box analogy">
+    <b>Nguồn gốc thú vị (Slide):</b> Ký pháp <b>Backus–Naur Form (BNF)</b> được John Backus phát minh và Peter Naur cải tiến để đặc tả cú pháp ngôn ngữ lập trình ALGOL (1960), ngày nay dùng rộng rãi để mô tả cú pháp Java, C, SQL, JSON... Đáng kinh ngạc là khoảng 2500 năm trước, nhà ngữ pháp Ấn Độ Pāṇini đã dùng ý tưởng tương tự để hệ thống hóa tiếng Phạn!
+  </div>
+
+  <p>BNF là cách viết siêu gọn, chuẩn mực của <b>Văn phạm phi ngữ cảnh (Loại 2)</b> dựa trên đúng 4 quy ước:</p>
+  <div class="box key">
+    <b>4 Quy tắc chuyển Văn phạm Loại 2 sang dạng BNF:</b>
+    <ol>
+      <li>Gộp tất cả các luật sinh có <b>cùng ký hiệu không kết thúc ở vế trái</b> thành một mệnh đề duy nhất.</li>
+      <li>Thay dấu mũi tên $\to$ bằng ký hiệu <code>::=</code> (đọc là "được định nghĩa là").</li>
+      <li>Đặt mọi ký hiệu không kết thúc bên trong cặp dấu ngoặc nhọn <code>&lt;...&gt;</code> (ký hiệu kết thúc giữ nguyên).</li>
+      <li>Liệt kê các vế phải phân tách nhau bằng dấu gạch đứng <code>|</code> (đọc là "hoặc").</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Ví dụ nhanh:</b> Ba luật $A \to Aa,\ A \to a,\ A \to AB$ gộp thành một dòng duy nhất: <code>&lt;A&gt; ::= &lt;A&gt;a | a | &lt;A&gt;&lt;B&gt;</code>.</p>
+  </div>
+
+  <h3>Hai Ứng Dụng BNF Kinh Điển Trong Slide</h3>
+  <div class="pseudo">
+<b>1. Số nguyên có dấu trong hệ thập phân:</b><br/>
+&lt;signed integer&gt; ::= &lt;sign&gt;&lt;integer&gt;<br/>
+&lt;sign&gt;           ::= + | -<br/>
+&lt;integer&gt;        ::= &lt;digit&gt; | &lt;digit&gt;&lt;integer&gt;<br/>
+&lt;digit&gt;          ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9<br/><br/>
+<b>2. Biểu thức số học trung tố với hai biến x, y:</b><br/>
+&lt;expression&gt; ::= (&lt;expression&gt;) | &lt;expression&gt; + &lt;expression&gt; | &lt;expression&gt; * &lt;expression&gt; | &lt;variable&gt;<br/>
+&lt;variable&gt;   ::= x | y
+  </div>
+
+  <figure style="margin:18px auto;max-width:760px">
+    <svg viewBox="0 0 740 342" role="img" aria-label="Cây dẫn xuất biểu thức (x * y) + x theo văn phạm BNF">
+      <!-- Canh noi Level 0 -> Level 1 -->
+      <line x1="390" y1="44" x2="235" y2="70" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="390" y1="44" x2="415" y2="70" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="390" y1="44" x2="575" y2="70" stroke="var(--ink)" stroke-width="2"/>
+
+      <!-- Canh noi Level 1 -> Level 2 -->
+      <line x1="235" y1="98" x2="90" y2="124" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="235" y1="98" x2="235" y2="124" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="235" y1="98" x2="380" y2="124" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="575" y1="98" x2="575" y2="124" stroke="var(--ink)" stroke-width="2"/>
+
+      <!-- Canh noi Level 2 -> Level 3 -->
+      <line x1="235" y1="152" x2="145" y2="178" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="235" y1="152" x2="235" y2="178" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="235" y1="152" x2="325" y2="178" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="575" y1="152" x2="575" y2="178" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+
+      <!-- Canh noi Level 3 -> Level 4 -> Level 5 -->
+      <line x1="145" y1="206" x2="145" y2="232" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="325" y1="206" x2="325" y2="232" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="145" y1="260" x2="145" y2="282" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="325" y1="260" x2="325" y2="282" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>
+
+      <!-- Level 0 -->
+      <rect x="350" y="16" width="80" height="28" rx="7" fill="var(--card)" stroke="var(--c4)" stroke-width="2.5"/>
+      <text x="390" y="35" text-anchor="middle" font-size="12" font-weight="800" fill="var(--c4)">&lt;expr&gt;</text>
+
+      <!-- Level 1 -->
+      <rect x="195" y="70" width="80" height="28" rx="7" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="235" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;expr&gt;</text>
+
+      <circle cx="415" cy="84" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="415" y="89" text-anchor="middle" font-size="14" font-weight="800" fill="var(--c2)">+</text>
+
+      <rect x="535" y="70" width="80" height="28" rx="7" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="575" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;expr&gt;</text>
+
+      <!-- Level 2 -->
+      <circle cx="90" cy="138" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="90" y="143" text-anchor="middle" font-size="14" font-weight="800" fill="var(--c2)">(</text>
+
+      <rect x="195" y="124" width="80" height="28" rx="7" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="235" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;expr&gt;</text>
+
+      <circle cx="380" cy="138" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="380" y="143" text-anchor="middle" font-size="14" font-weight="800" fill="var(--c2)">)</text>
+
+      <rect x="539" y="124" width="72" height="28" rx="7" fill="var(--card)" stroke="var(--c3)" stroke-width="2"/>
+      <text x="575" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;var&gt;</text>
+
+      <!-- Level 3 -->
+      <rect x="107" y="178" width="76" height="28" rx="7" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="145" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;expr&gt;</text>
+
+      <circle cx="235" cy="192" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="235" y="198" text-anchor="middle" font-size="15" font-weight="800" fill="var(--c2)">*</text>
+
+      <rect x="287" y="178" width="76" height="28" rx="7" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="325" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;expr&gt;</text>
+
+      <circle cx="575" cy="192" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="575" y="197" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--c2)">x</text>
+
+      <!-- Level 4 -->
+      <rect x="109" y="232" width="72" height="28" rx="7" fill="var(--card)" stroke="var(--c3)" stroke-width="2"/>
+      <text x="145" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;var&gt;</text>
+
+      <rect x="289" y="232" width="72" height="28" rx="7" fill="var(--card)" stroke="var(--c3)" stroke-width="2"/>
+      <text x="325" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">&lt;var&gt;</text>
+
+      <!-- Level 5: Leaves -->
+      <circle cx="145" cy="296" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="145" y="301" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--c2)">x</text>
+
+      <circle cx="325" cy="296" r="14" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="325" y="301" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--c2)">y</text>
+
+      <text x="370" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c2)">Đọc toàn bộ nút lá (vòng tròn xanh ngọc) từ trái sang phải → ( x * y ) + x</text>
+    </svg>
+    <figcaption>Hình 12.3: Cây dẫn xuất của biểu thức <code>(x * y) + x</code> theo văn phạm BNF trên Slide (viết gọn <code>&lt;expression&gt;</code> là <code>&lt;expr&gt;</code> và <code>&lt;variable&gt;</code> là <code>&lt;var&gt;</code>).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>5. Hệ Thống Bài Tập Áp Dụng Có Lời Giải Chi Tiết</h2>
+
+  <div class="formula-card">
+    <h3>Bài Tập 1: Dẫn Xuất Xâu &amp; Tìm Ngôn Ngữ L(G)</h3>
+    <p><b>Đề bài (BTVN Tuần 12 — Rosen 13.1.5):</b> Cho văn phạm $G = (V, T, S, P)$ với $V = \{0, 1, A, B, S\}$, $T = \{0, 1\}$, ký hiệu bắt đầu $S$ và tập luật sinh:
+    $$P = \{S \to 0A,\ S \to 1A,\ A \to 0B,\ B \to 1A,\ B \to 1\}$$
+    (a) Chứng minh $10101 \in L(G)$.<br/>
+    (b) Chứng minh $10110 \notin L(G)$.<br/>
+    (c) Mô tả chính xác ngôn ngữ $L(G)$ được sinh bởi văn phạm $G$.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-1')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-1')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-12-1" class="panel">
+      Hãy nhìn thứ tự luân phiên giữa $A$ và $B$: từ $S$ chỉ sinh ra 1 bit đầu ($0$ hoặc $1$) theo sau là $A$; từ $A$ bắt buộc sinh $0B$; từ $B$ hoặc dừng bằng $1$, hoặc lặp lại $1A$ để sinh thêm cặp $01$!
+    </div>
+    <div id="s-12-1" class="panel">
+      <div class="step"><b>(a) Chứng minh $10101 \in L(G)$:</b>
+        <span class="cmt">// Thực hiện dãy dẫn xuất trực tiếp từ S tạo ra đúng xâu 10101:</span>
+        $$S \Rightarrow 1A \Rightarrow 10B \Rightarrow 101A \Rightarrow 1010B \Rightarrow 10101$$
+        Vì $S \Rightarrow^* 10101$ và $10101 \in \{0, 1\}^* = T^*$, nên $10101 \in L(G)$.
+      </div>
+      <div class="step"><b>(b) Chứng minh $10110 \notin L(G)$:</b>
+        Quan sát tập luật sinh $P$: luật duy nhất làm mất ký hiệu không kết thúc (dừng quá trình dẫn xuất) là $B \to 1$. Vì mọi luật đều thay thế ở cuối bên phải (tuyến tính phải), ký hiệu cuối cùng của mọi xâu trong $L(G)$ <b>bắt buộc phải là bit $1$</b>.<br/>
+        Xâu $10110$ kết thúc bằng bit $0$ (ngoài ra còn có hai bit $1$ liên tiếp sau vị trí đầu) $\implies$ không thể dẫn xuất từ $S$, nên $10110 \notin L(G)$.
+      </div>
+      <div class="step"><b>(c) Xác định ngôn ngữ $L(G)$:</b>
+        <ul>
+          <li>Bước 1 từ $S$: tạo ra bit đầu là $0$ hoặc $1$, kèm $A$ ở cuối ($0A$ hoặc $1A$).</li>
+          <li>Từ $A$: bắt buộc áp dụng $A \to 0B$, rồi từ $B$ có thể lặp $B \to 1A \Rightarrow 10B$ bao nhiêu lần tùy ý ($k \ge 0$ lần), trước khi kết thúc bằng $B \to 1$.</li>
+          <li>Như vậy phần sinh ra từ $A$ có dạng $(01)^n$ với $n \ge 1$ (tức $01,\ 0101,\ 010101,\ \dots$).</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> $L(G) = \{0(01)^n,\ 1(01)^n \mid n \ge 1\}$, tức tập các xâu bắt đầu bằng $0$ hoặc $1$, theo sau bởi ít nhất một cặp $01$ lặp liên tiếp.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 2: Phân Loại Văn Phạm Theo Cấp Bậc Chomsky (Bẫy Đề Thi)</h3>
+    <p><b>Đề bài (Slide &amp; BTVN Tuần 12 — Rosen 13.1.19):</b> Cho $V = \{S, A, B, a, b\}$ và $T = \{a, b\}$. Hãy phân loại (Loại 3 / Loại 2 không phải Loại 3 / Loại 1 không phải Loại 2 / Loại 0 không phải Loại 1) cho 5 tập luật sinh sau:</p>
+    <ol>
+      <li>$P_1 = \{S \to bA,\ A \to b,\ S \to \lambda\}$</li>
+      <li>$P_2 = \{S \to bA,\ A \to B,\ B \to a\}$</li>
+      <li>$P_3 = \{S \to aA,\ A \to bB,\ B \to b,\ B \to \lambda\}$</li>
+      <li>$P_4 = \{S \to aB,\ aB \to abB,\ B \to b\}$</li>
+      <li>$P_5 = \{S \to aA,\ aA \to B,\ B \to aA,\ A \to b\}$</li>
+    </ol>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-2')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-2')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-12-2" class="panel">
+      Kiểm tra từng luật từ hẹp ra rộng: mọi vế trái có phải 1 chữ hoa đơn không? Nếu có, kiểm tra xem có bị dính luật đơn vị ($A \to B$) hay luật xóa ($B \to \lambda$ với $B \ne S$) phá vỡ Loại 3 không! Nếu vế trái có $\ge 2$ ký hiệu, kiểm tra xem độ dài có bị co rút ($|w_1| &gt; |w_2|$) hay có dạng $lAr \to lwr$ ($w \ne \lambda$) không!
+    </div>
+    <div id="s-12-2" class="panel">
+      <div class="step"><b>1. $P_1 = \{S \to bA,\ A \to b,\ S \to \lambda\}$:</b>
+        $S \to bA$ (dạng $A \to aB$), $A \to b$ (dạng $A \to a$), $S \to \lambda$ (và $S$ không xuất hiện ở vế phải). Thỏa mãn trọn vẹn tiêu chuẩn <b>Loại 3 (Văn phạm chính quy)</b>.
+      </div>
+      <div class="step"><b>2. $P_2 = \{S \to bA,\ A \to B,\ B \to a\}$:</b>
+        Mọi vế trái là một ký hiệu không kết thúc đơn $\implies$ thuộc Loại 2. Tuy nhiên luật đơn vị $A \to B$ <b>không có ký hiệu kết thúc $a$</b> đi kèm nên không phải dạng $A \to aB$ hay $A \to a$. $\implies$ <b>Loại 2 nhưng không phải Loại 3</b>.
+      </div>
+      <div class="step"><b>3. $P_3 = \{S \to aA,\ A \to bB,\ B \to b,\ B \to \lambda\}$:</b>
+        Mọi vế trái là nonterminal đơn $\implies$ thuộc Loại 2. Luật $B \to \lambda$ có $B \ne S$ nên <b>vi phạm Loại 3</b> (Loại 3 chỉ cho phép $S \to \lambda$). $\implies$ <b>Loại 2 nhưng không phải Loại 3</b>.
+      </div>
+      <div class="step"><b>4. $P_4 = \{S \to aB,\ aB \to abB,\ B \to b\}$:</b>
+        Luật $aB \to abB$ có vế trái gồm 2 ký hiệu nên <b>không phải Loại 2</b>. Xét dạng Loại 1: viết $aB \to a(bB)$ có đúng dạng $lAr \to lwr$ với $l = a,\ A = B,\ r = \lambda,\ w = bB \ne \lambda$; hai luật kia cũng thỏa ($|w_1| \le |w_2|$). $\implies$ <b>Loại 1 nhưng không phải Loại 2</b>.
+      </div>
+      <div class="step"><b>5. $P_5 = \{S \to aA,\ aA \to B,\ B \to aA,\ A \to b\}$:</b>
+        Luật $aA \to B$ có $|aA| = 2 &gt; |B| = 1$ (co rút độ dài, không viết được dạng $lAr \to lwr$ với $w \ne \lambda$). $\implies$ <b>Loại 0 nhưng không phải Loại 1</b>.
+      </div>
+      <div class="ans"><b>Tổng hợp đáp án:</b> (1) Loại 3 &nbsp;|&nbsp; (2) Loại 2 (không phải Loại 3) &nbsp;|&nbsp; (3) Loại 2 (không phải Loại 3) &nbsp;|&nbsp; (4) Loại 1 (không phải Loại 2) &nbsp;|&nbsp; (5) Loại 0 (không phải Loại 1).</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 3: Phân Tích Cú Pháp Top-Down &amp; Chứng Minh Xâu Không Hợp Lệ</h3>
+    <p><b>Đề bài (Slide &amp; BTVN Tuần 12 — Rosen 13.1.25):</b> Cho văn phạm $G = (V, T, S, P)$ với $V = \{a, b, c, A, B, C, S\}$, $T = \{a, b, c\}$ và các luật sinh:
+    $$P = \{S \to AB,\ A \to Ca,\ B \to Cb,\ B \to b,\ C \to cb,\ C \to b\}$$
+    Dùng phương pháp <b>Top-Down Parsing</b> để kiểm tra hai xâu sau có thuộc $L(G)$ hay không:<br/>
+    (a) <code>cbab</code> &nbsp;&nbsp;&nbsp;&nbsp; (b) <code>bbbcba</code></p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-3')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-3')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-12-3" class="panel">
+      Bắt đầu từ $S \Rightarrow AB \Rightarrow CaB$. Hãy liệt kê toàn bộ các xâu mà $A$ có thể sinh ra và toàn bộ các xâu mà $B$ có thể sinh ra — bạn sẽ thấy ngay ký tự cuối cùng của mọi xâu thuộc $L(G)$ là gì!
+    </div>
+    <div id="s-12-3" class="panel">
+      <div class="step"><b>(a) Kiểm tra Top-Down cho xâu <code>cbab</code>:</b>
+        <ul>
+          <li>Bước 1: Chỉ có một luật cho $S$: $S \Rightarrow AB$.</li>
+          <li>Bước 2: Chỉ có một luật cho $A$: $AB \Rightarrow CaB$.</li>
+          <li>Bước 3: Mở rộng $C$ có 2 lựa chọn:
+            <br/>– Nhánh 1 ($C \to b$): cho $baB$ (ký tự đầu là <code>b</code> $\ne$ <code>c</code> $\implies$ <b>Loại</b>).
+            <br/>– Nhánh 2 ($C \to cb$): cho $cbaB$ (khớp tiền tố <code>cba</code> $\implies$ <b>Giữ lại</b>).
+          </li>
+          <li>Bước 4: Mở rộng $B$ để sinh thêm đúng 1 ký tự <code>b</code> ở cuối:
+            <br/>– Chọn $B \to b$: $cbaB \Rightarrow cbab$ (<b>Khớp hoàn toàn!</b>).
+          </li>
+        </ul>
+        Dãy dẫn xuất hoàn chỉnh: $S \Rightarrow AB \Rightarrow CaB \Rightarrow cbaB \Rightarrow cbab \implies$ <b><code>cbab</code> $\in L(G)$</b>.
+      </div>
+      <div class="step"><b>(b) Kiểm tra Top-Down cho xâu <code>bbbcba</code>:</b>
+        <span class="cmt">// Khai triển tất cả các nhánh có thể từ S:</span>
+        <ul>
+          <li>$S \Rightarrow AB \Rightarrow CaB$.</li>
+          <li>Từ $C \in \{cb, b\}$, nhánh $A = Ca$ chỉ sinh ra đúng 2 tiền tố kết thúc: <code>cba</code> hoặc <code>ba</code>.</li>
+          <li>Xâu <code>bbbcba</code> bắt đầu bằng <code>bbb...</code> — <b>không khớp</b> với cả <code>cba</code> lẫn <code>ba</code>!</li>
+          <li>Hơn nữa, từ $B$ ($B \to b$ hoặc $B \to Cb$), mọi xâu sinh ra từ $B$ đều thuộc $\{b,\ bb,\ cbb\}$, nghĩa là <b>mọi xâu trong $L(G)$ bắt buộc kết thúc bằng <code>b</code></b>, trong khi <code>bbbcba</code> kết thúc bằng <code>a</code>.</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> Xâu <code>cbab</code> <b>thuộc $L(G)$</b>; xâu <code>bbbcba</code> <b>không thuộc $L(G)$</b> (toàn bộ ngôn ngữ chỉ gồm 6 từ: $\{bab, babb, bacbb, cbab, cbabb, cbacbb\}$).</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 4: Biểu Diễn Dạng Backus–Naur (BNF) Cho Phân Số &amp; Biểu Thức Hậu Tố</h3>
+    <p><b>Đề bài (Thực hành cuối Slide):</b><br/>
+    (a) Viết các luật sinh dạng <b>BNF</b> cho tập các phân số dạng <code>a/b</code>, trong đó <code>a</code> là số nguyên có dấu trong hệ thập phân và <code>b</code> là số nguyên dương (không bắt đầu bằng chữ số $0$). Viết các bước dẫn xuất cho <code>+311/17</code>.<br/>
+    (b) Viết dạng <b>BNF</b> mô tả biểu thức hậu tố (RPN) với toán hạng $a,b,c,x,y$ và toán tử $+, -, *, /$; rồi kiểm tra <code>abc*+</code> và <code>xy++</code> có hợp lệ hay không.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-4')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-4')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-12-4" class="panel">
+      (a) Để mẫu số <code>b</code> là số nguyên dương (khác $0$ và không có số $0$ vô nghĩa ở đầu), hãy tách chữ số đầu tiên thành <code>&lt;nonzero&gt;</code> ($1 \dots 9$), theo sau bởi 0 hoặc nhiều chữ số <code>&lt;digit&gt;</code>!<br/>
+      (b) Trong ký pháp Ba Lan ngược (RPN), mỗi phép toán hai ngôi luôn đặt 2 biểu thức trước rồi mới tới toán tử: <code>&lt;expr&gt; ::= &lt;operand&gt; | &lt;expr&gt;&lt;expr&gt;&lt;op&gt;</code>. Đếm nhanh: số toán hạng phải luôn lớn hơn số toán tử đúng $1$!
+    </div>
+    <div id="s-12-4" class="panel">
+      <div class="step"><b>(a) BNF cho phân số có dấu <code>a/b</code> (mẫu nguyên dương):</b>
+        <div class="pseudo" style="margin:8px 0">
+&lt;fraction&gt;       ::= &lt;signed integer&gt;/&lt;pos integer&gt;<br/>
+&lt;signed integer&gt; ::= &lt;sign&gt;&lt;integer&gt;<br/>
+&lt;sign&gt;           ::= + | -<br/>
+&lt;integer&gt;        ::= &lt;digit&gt; | &lt;digit&gt;&lt;integer&gt;<br/>
+&lt;pos integer&gt;    ::= &lt;nonzero&gt; | &lt;nonzero&gt;&lt;integer&gt;<br/>
+&lt;nonzero&gt;        ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9<br/>
+&lt;digit&gt;          ::= 0 | &lt;nonzero&gt;
+        </div>
+        <b>Dẫn xuất <code>+311/17</code>:</b><br/>
+        <code>&lt;fraction&gt;</code> $\Rightarrow$ <code>&lt;signed integer&gt;/&lt;pos integer&gt;</code> $\Rightarrow$ <code>&lt;sign&gt;&lt;integer&gt;/&lt;nonzero&gt;&lt;integer&gt;</code> $\Rightarrow$ <code>+&lt;digit&gt;&lt;digit&gt;&lt;digit&gt;/1&lt;digit&gt;</code> $\Rightarrow^*$ <code>+311/17</code>.
+      </div>
+      <div class="step"><b>(b) BNF cho biểu thức hậu tố (RPN):</b>
+        <div class="pseudo" style="margin:8px 0">
+&lt;expr&gt;    ::= &lt;operand&gt; | &lt;expr&gt;&lt;expr&gt;&lt;op&gt;<br/>
+&lt;operand&gt; ::= a | b | c | x | y<br/>
+&lt;op&gt;      ::= + | - | * | /
+        </div>
+        <ul>
+          <li><b>Kiểm tra <code>abc*+</code> (Hợp lệ):</b><br/>
+            <code>&lt;expr&gt;</code> $\Rightarrow$ <code>&lt;expr&gt;&lt;expr&gt;&lt;op&gt;</code> $\Rightarrow$ <code>a&lt;expr&gt;&lt;expr&gt;&lt;op&gt;+</code> $\Rightarrow^*$ <code>abc*+</code> (ứng với $a + (b * c)$).</li>
+          <li><b>Kiểm tra <code>xy++</code> (KHÔNG hợp lệ):</b><br/>
+            Mỗi lần dùng luật <code>&lt;expr&gt;</code> $\to$ <code>&lt;expr&gt;&lt;expr&gt;&lt;op&gt;</code> làm tăng thêm 1 <code>&lt;expr&gt;</code> và 1 <code>&lt;op&gt;</code>, do đó trong mọi biểu thức hợp lệ luôn có: <b>số toán hạng $=$ số toán tử $+ 1$</b>. Xâu <code>xy++</code> có 2 toán hạng và 2 toán tử ($2 \ne 2 + 1$) $\implies$ không sinh được!</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> <code>+311/17</code> và <code>abc*+</code> đều <b>hợp lệ</b>; <code>xy++</code> <b>không hợp lệ</b> vì thiếu 1 toán hạng cho dấu <code>+</code> thứ hai.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sum">
+  <h2>Tổng Kết Phần 12 (Văn Phạm &amp; Ngôn Ngữ Hình Thức)</h2>
+  <ul>
+    <li><b>Văn phạm cấu trúc đoạn $G=(V,T,S,P)$:</b> Phân biệt rõ ký hiệu kết thúc $T$, không kết thúc $N=V-T$, ký hiệu xuất phát $S$ và luật sinh $P$.</li>
+    <li><b>Ngôn ngữ $L(G)$:</b> Chỉ gồm các xâu thuần ký hiệu kết thúc ($w \in T^*$) dẫn xuất được từ $S$ ($S \Rightarrow^* w$).</li>
+    <li><b>Phân cấp Chomsky ($\text{Loại 3} \subsetneq \text{Loại 2} \subsetneq \text{Loại 1} \subsetneq \text{Loại 0}$):</b> Nắm chắc điều kiện luật sinh theo Bảng 1 Slide/Rosen và tránh các bẫy $A \to B$, $B \to \lambda$, $AB \to a$.</li>
+    <li><b>Cây dẫn xuất &amp; Phân tích cú pháp:</b> Dùng cho văn phạm Loại 2 (CFG); gốc là $S$, đỉnh trong thuộc $N$, đọc lá từ trái sang phải ra xâu $w$. Có hai hướng phân tích: Top-Down và Bottom-Up.</li>
+    <li><b>Dạng Backus–Naur (BNF):</b> Cách viết chuẩn cho văn phạm Loại 2 dùng <code>&lt;...&gt;</code>, <code>::=</code> và <code>|</code>.</li>
+  </ul>
+  <div class="btn-group">
+    <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='11';loadLesson('11')">← Ôn lại Phần 11 (Cây, Huffman &amp; Cây khung)</button>
+    <button type="button" class="btn btn-sol" onclick="document.getElementById('lesson-select').value='13';loadLesson('13')">Học tiếp Phần 13 (Automat hữu hạn: Mealy, DFA &amp; NFA) →</button>
+  </div>
+</section>
+</template>
+
+<template id="tpl-buoi-13">
+<header>
+  <span class="k b1">TOÁN RỜI RẠC · PHẦN 13 (AUTOMAT HỮU HẠN)</span>
+  <h1>Máy Hữu Hạn Trạng Thái Có Đầu Ra (Mealy), DFA, NFA &amp; Thuật Toán Tập Con</h1>
+  <p class="mut">Nội dung toàn diện Tuần 13: máy hữu hạn trạng thái có đầu ra $M=(S,I,O,f,g,s_0)$ (máy bán hàng tự động, máy trễ đơn vị, máy cộng nhị phân), phép toán ngôn ngữ và biểu thức chính quy, automat hữu hạn tất định DFA $M=(S,I,f,s_0,F)$, automat không tất định NFA, thuật toán tập con (Subset Construction) chuyển NFA $\to$ DFA, và tối tiểu hóa DFA theo quan hệ $k$-tương đương.</p>
+</header>
+
+<section>
+  <h2>1. Máy Hữu Hạn Trạng Thái Có Đầu Ra (Máy Mealy)</h2>
+
+  <div class="box analogy">
+    <b>Ẩn dụ Chiếc Máy Bán Nước Tự Động:</b> Máy không cần ghi nhớ chi tiết bạn đã đút đồng xu nào theo thứ tự nào — nó chỉ cần nhớ <b>một trạng thái hữu hạn</b> là tổng số tiền hiện có ($0, 5, 10, \dots, 30$ xu). Mỗi khi bạn cho thêm xu hoặc bấm nút chọn nước (<i>đầu vào</i>), máy vừa <b>nhảy sang trạng thái mới</b> vừa <b>thực hiện hành động trả nước / thối tiền</b> (<i>đầu ra</i>). Đó chính là bản chất của Máy hữu hạn trạng thái!
+  </div>
+
+  <p>Trong Khoa học Máy tính, máy hữu hạn trạng thái (Automat) được ứng dụng rộng rãi: thiết kế mạch số trong CPU, kiểm tra chính tả và ngữ pháp, tìm kiếm mẫu văn bản, phân tích XML/HTML, nhận dạng giọng nói và điều khiển các giao thức mạng (TCP/IP).</p>
+
+  <h3>Định Nghĩa Bộ 6 Thành Phần &amp; Hai Cách Biểu Diễn</h3>
+  <div class="f key">
+    $$M = (S,\ I,\ O,\ f,\ g,\ s_0) \qquad \text{với } f: S \times I \to S,\quad g: S \times I \to O$$
+    <small><b>Máy hữu hạn trạng thái có đầu ra (Finite-State Machine with Output — Máy Mealy):</b><br/>
+    • $S$: tập hữu hạn các <b>trạng thái</b>. &nbsp;• $s_0 \in S$: <b>trạng thái ban đầu</b> (có mũi tên <i>Start</i> trỏ vào).<br/>
+    • $I$: bảng chữ cái <b>đầu vào</b> hữu hạn. &nbsp;• $O$: bảng chữ cái <b>đầu ra</b> hữu hạn.<br/>
+    • $f: S \times I \to S$: <b>hàm chuyển trạng thái</b> (từ trạng thái hiện tại + đầu vào $\to$ trạng thái tiếp theo).<br/>
+    • $g: S \times I \to O$: <b>hàm đầu ra</b> (vì phụ thuộc cả trạng thái lẫn đầu vào nên mô hình này gọi là <b>Máy Mealy</b>).</small>
+  </div>
+
+  <p>Khi đưa xâu đầu vào $x = x_1 x_2 \dots x_k \in I^*$ vào máy $M$, máy lần lượt đi qua dãy trạng thái $s_0, s_1, \dots, s_k$ với $s_j = f(s_{j-1}, x_j)$ và sinh ra xâu đầu ra $y = y_1 y_2 \dots y_k \in O^*$ với $y_j = g(s_{j-1}, x_j)$.</p>
+
+  <div class="box tip">
+    <b>Tiêu chuẩn nhận dạng ngôn ngữ bằng máy có đầu ra (Slide):</b> Với ngôn ngữ $L \subseteq I^*$ và bảng đầu ra nhị phân $O = \{0, 1\}$, ta nói máy $M$ <b>chấp nhận (nhận dạng) $L$</b> nếu một xâu đầu vào $x$ thuộc $L$ khi và chỉ khi <b>bit đầu ra cuối cùng</b> do $M$ sinh ra khi đọc $x$ bằng $1$.
+  </div>
+
+  <h3>Các Mô Hình Máy Có Đầu Ra Kinh Điển Trong Slide</h3>
+  <p><b>1. Máy bán hàng tự động 30 xu (Bảng 1 Slide):</b> Giá nước cam (<code>O</code> $\to$ <code>OJ</code>) hoặc nước táo (<code>R</code> $\to$ <code>AJ</code>) là 30 xu; chấp nhận xu $5, 10, 25$ và hoàn lại tiền thừa ngay nếu vượt 30 xu (<code>n</code> nghĩa là không xuất gì). Trạng thái $s_k$ biểu diễn tổng số tiền $5k$ xu đang có ($k = 0 \dots 6$):</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2">Trạng thái</th>
+          <th colspan="5" style="text-align:center">Trạng thái tiếp theo $f(s, i)$</th>
+          <th colspan="5" style="text-align:center">Đầu ra $g(s, i)$</th>
+        </tr>
+        <tr>
+          <th>5</th><th>10</th><th>25</th><th>O</th><th>R</th>
+          <th>5</th><th>10</th><th>25</th><th>O</th><th>R</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>$s_0$ (0 xu)</b></td><td>$s_1$</td><td>$s_2$</td><td>$s_5$</td><td>$s_0$</td><td>$s_0$</td><td>n</td><td>n</td><td>n</td><td>n</td><td>n</td></tr>
+        <tr><td><b>$s_1$ (5 xu)</b></td><td>$s_2$</td><td>$s_3$</td><td>$s_6$</td><td>$s_1$</td><td>$s_1$</td><td>n</td><td>n</td><td>n</td><td>n</td><td>n</td></tr>
+        <tr><td><b>$s_2$ (10 xu)</b></td><td>$s_3$</td><td>$s_4$</td><td>$s_6$</td><td>$s_2$</td><td>$s_2$</td><td>n</td><td>n</td><td>5</td><td>n</td><td>n</td></tr>
+        <tr><td><b>$s_3$ (15 xu)</b></td><td>$s_4$</td><td>$s_5$</td><td>$s_6$</td><td>$s_3$</td><td>$s_3$</td><td>n</td><td>n</td><td>10</td><td>n</td><td>n</td></tr>
+        <tr><td><b>$s_4$ (20 xu)</b></td><td>$s_5$</td><td>$s_6$</td><td>$s_6$</td><td>$s_4$</td><td>$s_4$</td><td>n</td><td>n</td><td>15</td><td>n</td><td>n</td></tr>
+        <tr><td><b>$s_5$ (25 xu)</b></td><td>$s_6$</td><td>$s_6$</td><td>$s_6$</td><td>$s_5$</td><td>$s_5$</td><td>n</td><td>5</td><td>20</td><td>n</td><td>n</td></tr>
+        <tr><td><b>$s_6$ (30 xu)</b></td><td>$s_6$</td><td>$s_6$</td><td>$s_6$</td><td>$s_0$</td><td>$s_0$</td><td>5</td><td>10</td><td>25</td><td><b>OJ</b></td><td><b>AJ</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>2. Máy cộng nhị phân (Binary Adder — Slide):</b> Cộng hai số nguyên dương $(x_n \dots x_1 x_0)_2$ và $(y_n \dots y_1 y_0)_2$ bằng cách đưa lần lượt từng cặp bit $(x_i, y_i)$ từ <b>phải sang trái (LSB $\to$ MSB)</b> và nối thêm một cặp $(0,0)$ ở cuối để xả bit nhớ cuối cùng. Điều tuyệt vời là toàn bộ bộ cộng chỉ cần đúng <b>2 trạng thái</b>:</p>
+  <ul>
+    <li><b>$s_0$:</b> Không có nhớ ($\text{carry} = 0$). &nbsp;• <b>$s_1$:</b> Đang nhớ $1$ ($\text{carry} = 1$).</li>
+  </ul>
+
+  <figure style="margin:18px auto;max-width:760px">
+    <svg viewBox="0 0 740 248" role="img" aria-label="Sơ đồ chuyển trạng thái Máy cộng nhị phân Mealy">
+      <defs>
+        <marker id="arr-13-c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c1)"/>
+        </marker>
+        <marker id="arr-13-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c2)"/>
+        </marker>
+        <marker id="arr-13-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c3)"/>
+        </marker>
+        <marker id="arr-13-c4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c4)"/>
+        </marker>
+      </defs>
+
+      <!-- Mui ten Start vao s0 -->
+      <line x1="72" y1="126" x2="154" y2="126" stroke="var(--c1)" stroke-width="2.5" marker-end="url(#arr-13-c1)"/>
+      <text x="110" y="114" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c1)">Start</text>
+
+      <!-- Khuyen tu lap tren s0 -->
+      <path d="M 173 97 C 142 42, 238 42, 207 95" fill="none" stroke="var(--c2)" stroke-width="2.3" marker-end="url(#arr-13-c2)"/>
+      <text x="190" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c2)">00/0, 01/1, 10/1</text>
+
+      <!-- Khuyen tu lap tren s1 -->
+      <path d="M 523 97 C 492 42, 588 42, 557 95" fill="none" stroke="var(--c3)" stroke-width="2.3" marker-end="url(#arr-13-c3)"/>
+      <text x="540" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c3)">01/0, 10/0, 11/1</text>
+
+      <!-- Cung s0 -> s1 (tren) -->
+      <path d="M 222 113 Q 365 56 504 111" fill="none" stroke="var(--c4)" stroke-width="2.5" marker-end="url(#arr-13-c4)"/>
+      <text x="365" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">11 / 0</text>
+
+      <!-- Cung s1 -> s0 (duoi) -->
+      <path d="M 508 139 Q 365 196 226 141" fill="none" stroke="var(--c1)" stroke-width="2.5" marker-end="url(#arr-13-c1)"/>
+      <text x="365" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c1)">00 / 1</text>
+
+      <!-- Trang thai s0 -->
+      <circle cx="190" cy="126" r="33" fill="var(--card)" stroke="var(--c1)" stroke-width="3"/>
+      <text x="190" y="122" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">s₀</text>
+      <text x="190" y="140" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mut)">nhớ = 0</text>
+
+      <!-- Trang thai s1 -->
+      <circle cx="540" cy="126" r="33" fill="var(--card)" stroke="var(--c4)" stroke-width="3"/>
+      <text x="540" y="122" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">s₁</text>
+      <text x="540" y="140" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mut)">nhớ = 1</text>
+
+      <text x="370" y="232" text-anchor="middle" font-size="12" fill="var(--mut)">Nhãn cung dạng (xᵢyᵢ / zᵢ): nhập cặp bit từ phải sang trái (LSB → MSB) và thêm cặp 00 ở cuối</text>
+    </svg>
+    <figcaption>Hình 13.1: Sơ đồ chuyển trạng thái của <b>Máy cộng nhị phân (Máy Mealy)</b> — chỉ dùng đúng 2 trạng thái để nhớ bit nhớ (carry = 0 hoặc 1).</figcaption>
+  </figure>
+
+  <p><b>3. Hai máy Mealy gọn nhẹ hay gặp khác trong Slide:</b></p>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Mô Hình Máy</th>
+          <th>Ý Nghĩa Trạng Thái</th>
+          <th>Quy Tắc Chuyển &amp; Xuất ($i / o$)</th>
+          <th>Ví Dụ Chạy Thử</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Máy trễ 1 đơn vị</b><br/>($x_1 \dots x_k \mapsto 0x_1 \dots x_{k-1}$)</td>
+          <td>$s_0$: khởi đầu (chưa có bit trước)<br/>$s_1$: bit vừa đọc là $1$<br/>$s_2$: bit vừa đọc là $0$</td>
+          <td>$s_0$: $0 \to s_2/0,\ 1 \to s_1/0$<br/>$s_1$: $0 \to s_2/1,\ 1 \to s_1/1$<br/>$s_2$: $0 \to s_2/0,\ 1 \to s_1/0$</td>
+          <td>Nhập <code>10110</code> $\implies$<br/>$s_0 \xrightarrow{1/0} s_1 \xrightarrow{0/1} s_2 \xrightarrow{1/0} s_1 \xrightarrow{1/1} s_1 \xrightarrow{0/1} s_2$<br/>Đầu ra: <code>01011</code></td>
+        </tr>
+        <tr>
+          <td><b>Máy nhận dạng đuôi <code>111</code></b><br/>(xuất 1 $\iff$ đuôi là <code>111</code>)</td>
+          <td>$s_0$: 0 bit 1 ở cuối<br/>$s_1$: 1 bit 1 ở cuối<br/>$s_2$: $\ge 2$ bit 1 liên tiếp ở cuối</td>
+          <td>$s_0$: $0 \to s_0/0,\ 1 \to s_1/0$<br/>$s_1$: $0 \to s_0/0,\ 1 \to s_2/0$<br/>$s_2$: $0 \to s_0/0,\ 1 \to s_2/\mathbf{1}$</td>
+          <td>Nhập <code>011110</code> $\implies$<br/>Đầu ra: <code>000110</code> (chỉ xuất <code>1</code> đúng các nhịp kết thúc bởi <code>111</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>2. Phép Toán Ngôn Ngữ &amp; Biểu Thức Chính Quy</h2>
+
+  <p>Trước khi bước sang máy đoán nhận ngôn ngữ (DFA / NFA), ta cần nắm chắc các phép toán tập hợp trên xâu (trọng tâm BTVN Tuần 13):</p>
+  <ul>
+    <li><b>Phép nối (Concatenation):</b> Với hai ngôn ngữ $A, B \subseteq I^*$, tích nối là $AB = \{xy \mid x \in A,\ y \in B\}$. Lũy thừa: $A^0 = \{\lambda\}$ và $A^n = A^{n-1}A$ ($n \ge 1$).</li>
+    <li><b>Bao đóng Kleene (Kleene Closure):</b> $A^* = \bigcup_{k=0}^\infty A^k = \{\lambda\} \cup A \cup A^2 \cup A^3 \cup \dots$ (ghép $0, 1, 2, \dots$ xâu tùy ý lấy từ $A$; <i>chú ý $A^*$ luôn chứa xâu rỗng $\lambda$</i>).</li>
+    <li><b>Biểu thức chính quy (Regular Expression):</b> Được xây dựng đệ quy từ $\emptyset$, $\lambda$, ký hiệu đơn $a \in I$ bằng 3 phép toán: <b>hợp</b> ($A \cup B$), <b>nối</b> ($AB$), và <b>lặp Kleene</b> ($A^*$).</li>
+  </ul>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Biểu Thức Chính Quy</th>
+          <th>Ngôn Ngữ Biểu Diễn</th>
+          <th>Ví Dụ Xâu Thuộc Ngôn Ngữ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>1*0</code></td><td>Tập mọi xâu gồm $0$ hoặc nhiều bit $1$ theo sau bởi đúng một bit $0$: $\{1^n 0 \mid n \ge 0\}$.</td><td><code>0</code>, <code>10</code>, <code>1110</code></td></tr>
+        <tr><td><code>0(0∪1)*1</code></td><td>Tập mọi xâu bit bắt đầu bằng $0$ và kết thúc bằng $1$.</td><td><code>01</code>, <code>001</code>, <code>01011</code></td></tr>
+        <tr><td><code>(0∪1)(0∪1)*00</code></td><td>Tập mọi xâu bit có độ dài $\ge 3$ và kết thúc bằng <code>00</code>.</td><td><code>000</code>, <code>100</code>, <code>10100</code></td></tr>
+        <tr><td><code>(0∪1)*00(0∪1)*</code></td><td>Tập mọi xâu bit có chứa ít nhất một cặp <code>00</code> liên tiếp.</td><td><code>00</code>, <code>1001</code>, <code>000</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="f key">
+    $$\text{Ngôn ngữ sinh bởi Văn phạm Loại 3} \iff \text{Tập Chính Quy (Regex)} \iff \text{Đoán nhận bởi DFA / NFA}$$
+    <small><b>Định lý Kleene (Kleene's Theorem):</b> Ba góc nhìn hoàn toàn khác nhau — Văn phạm chính quy (Phần 12), Biểu thức chính quy và Automat hữu hạn (Phần 13) — xác định <b>cùng một lớp ngôn ngữ duy nhất</b>!</small>
+  </div>
+</section>
+
+<section>
+  <h2>3. Automat Hữu Hạn Tất Định Không Có Đầu Ra (DFA)</h2>
+
+  <h3>Định Nghĩa DFA, Hàm Chuyển Mở Rộng &amp; Ngôn Ngữ L(M)</h3>
+  <p>Để chuyên biệt hóa nhiệm vụ <b>đoán nhận ngôn ngữ</b> (chỉ cần trả lời <i>Chấp nhận / Từ chối</i> thay vì xuất xâu đầu ra), ta bỏ hàm $g$ và thay bằng tập các <b>trạng thái kết thúc $F$</b>:</p>
+
+  <div class="f key">
+    $$M = (S,\ I,\ f,\ s_0,\ F) \qquad\text{và}\qquad L(M) = \{\, x \in I^* \mid f(s_0, x) \in F \,\}$$
+    <small><b>Automat hữu hạn tất định (Deterministic Finite-State Automaton — DFA):</b><br/>
+    • $S$: tập hữu hạn trạng thái; &nbsp;$I$: bộ chữ cái đầu vào; &nbsp;$s_0 \in S$: trạng thái xuất phát; &nbsp;$F \subseteq S$: tập trạng thái kết thúc (vẽ bằng <b>vòng tròn đôi</b>).<br/>
+    • <b>Hàm chuyển $f: S \times I \to S$ (tất định):</b> Từ mỗi trạng thái, ứng với mỗi ký hiệu $a \in I$, có <b>đúng 1 mũi tên duy nhất</b> đi ra.<br/>
+    • <b>Hàm chuyển mở rộng $f: S \times I^* \to S$ (định nghĩa đệ quy trên Slide):</b><br/>
+    &nbsp;&nbsp;(i) $f(s, \lambda) = s$ với mọi $s \in S$; &nbsp;&nbsp;(ii) $f(s, xa) = f(f(s, x), a)$ với mọi $s \in S,\ x \in I^*,\ a \in I$.</small>
+  </div>
+
+  <h3>Cách Đọc Bảng Trạng Thái &amp; Thiết Kế DFA</h3>
+  <p><b>Ví dụ 1 (Bảng trạng thái trong Slide):</b> Cho DFA $M = (S, I, f, s_0, F)$ với $S = \{s_0, s_1, s_2, s_3\}$, $I = \{0, 1\}$, $F = \{s_0, s_3\}$ và bảng chuyển tiếp:</p>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Trạng thái</th>
+          <th>Đầu vào $0$</th>
+          <th>Đầu vào $1$</th>
+          <th>Ghi chú khi dựng giản đồ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>$\to s_0$ (vòng đôi $\in F$)</b></td><td>$s_0$</td><td>$s_1$</td><td>Khởi đầu &amp; chấp nhận cả xâu rỗng $\lambda$</td></tr>
+        <tr><td><b>$s_1$</b></td><td>$s_0$</td><td>$s_2$</td><td>Vừa đọc 1 bit $1$ sau trạng thái $s_0$</td></tr>
+        <tr><td><b>$s_2$</b></td><td>$s_0$</td><td>$s_0$</td><td>Đọc thêm $0$ hay $1$ đều quay về $s_0 \in F$</td></tr>
+        <tr><td><b>$s_3$ (vòng đôi $\in F$)</b></td><td>$s_2$</td><td>$s_1$</td><td>Trạng thái <i>không đạt tới được</i> từ $s_0$ (không có mũi tên đi vào $s_3$)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>Ví dụ 2 (Thiết kế DFA chuẩn từ mô tả ngôn ngữ):</b> Dựng DFA nhận dạng tập tất cả các xâu bit <b>kết thúc bằng hai số 0 liên tiếp</b> (<code>...00</code>). Ta gán ý nghĩa rõ ràng cho 3 trạng thái:</p>
+  <ul>
+    <li><b>$s_0$ (Start):</b> Xâu đang đọc <i>không kết thúc bằng 0</i> (rỗng hoặc vừa đọc bit $1$).</li>
+    <li><b>$s_1$:</b> Xâu đang đọc kết thúc bằng <i>đúng một bit $0$</i>.</li>
+    <li><b>$s_2 \in F$ (vòng tròn đôi):</b> Xâu đang đọc kết thúc bằng <i>ít nhất hai bit $0$ liên tiếp</i> (<code>00</code>).</li>
+  </ul>
+
+  <figure style="margin:18px auto;max-width:760px">
+    <svg viewBox="0 0 740 252" role="img" aria-label="Sơ đồ DFA nhận dạng xâu bit kết thúc bằng 00">
+      <defs>
+        <marker id="arr-13-dfa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c1)"/>
+        </marker>
+        <marker id="arr-13-dfa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c2)"/>
+        </marker>
+        <marker id="arr-13-dfa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c4)"/>
+        </marker>
+      </defs>
+
+      <!-- Mui ten Start -->
+      <line x1="68" y1="120" x2="138" y2="120" stroke="var(--c1)" stroke-width="2.5" marker-end="url(#arr-13-dfa1)"/>
+      <text x="100" y="109" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c1)">Start</text>
+
+      <!-- Khuyen s0: nhan 1 -->
+      <path d="M 155 95 C 130 44, 210 44, 185 93" fill="none" stroke="var(--c4)" stroke-width="2.2" marker-end="url(#arr-13-dfa4)"/>
+      <text x="170" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">1</text>
+
+      <!-- Khuyen s2: nhan 0 -->
+      <path d="M 575 95 C 550 44, 630 44, 605 93" fill="none" stroke="var(--c2)" stroke-width="2.2" marker-end="url(#arr-13-dfa2)"/>
+      <text x="590" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c2)">0</text>
+
+      <!-- s0 -> s1: nhan 0 -->
+      <path d="M 198 110 Q 275 84 350 109" fill="none" stroke="var(--c2)" stroke-width="2.4" marker-end="url(#arr-13-dfa2)"/>
+      <text x="275" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c2)">0</text>
+
+      <!-- s1 -> s0: nhan 1 -->
+      <path d="M 352 130 Q 275 156 200 131" fill="none" stroke="var(--c4)" stroke-width="2.2" marker-end="url(#arr-13-dfa4)"/>
+      <text x="275" y="160" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">1</text>
+
+      <!-- s1 -> s2: nhan 0 -->
+      <line x1="408" y1="120" x2="558" y2="120" stroke="var(--c2)" stroke-width="2.4" marker-end="url(#arr-13-dfa2)"/>
+      <text x="483" y="109" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c2)">0</text>
+
+      <!-- s2 -> s0: nhan 1 (vong duoi rong) -->
+      <path d="M 575 146 Q 380 232 185 148" fill="none" stroke="var(--c4)" stroke-width="2.2" marker-end="url(#arr-13-dfa4)"/>
+      <text x="380" y="206" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">1</text>
+
+      <!-- Trang thai s0 -->
+      <circle cx="170" cy="120" r="28" fill="var(--card)" stroke="var(--c1)" stroke-width="2.8"/>
+      <text x="170" y="125" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">s₀</text>
+
+      <!-- Trang thai s1 -->
+      <circle cx="380" cy="120" r="28" fill="var(--card)" stroke="var(--c3)" stroke-width="2.8"/>
+      <text x="380" y="125" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">s₁</text>
+
+      <!-- Trang thai s2 (vong tron doi - Accepting) -->
+      <circle cx="590" cy="120" r="28" fill="var(--card)" stroke="var(--c2)" stroke-width="2.8"/>
+      <circle cx="590" cy="120" r="22" fill="none" stroke="var(--c2)" stroke-width="2"/>
+      <text x="590" y="125" text-anchor="middle" font-size="15" font-weight="800" fill="var(--c2)">s₂</text>
+
+      <text x="370" y="236" text-anchor="middle" font-size="12" fill="var(--mut)">s₀: đuôi không là 0  |  s₁: đuôi đúng một 0  |  s₂ (vòng tròn đôi ∈ F): đuôi 00</text>
+    </svg>
+    <figcaption>Hình 13.2: Giản đồ trạng thái DFA nhận dạng tập xâu bit kết thúc bằng <code>00</code>. Lưu ý mỗi trạng thái đều có đúng 2 cung ra (nhãn <code>0</code> và nhãn <code>1</code>).</figcaption>
+  </figure>
+
+  <div class="box tip">
+    <b>Mẹo thiết kế nhanh DFA cho 4 ngôn ngữ phổ biến trên Slide:</b>
+    <ul>
+      <li><b>Chứa <code>00</code> liên tiếp:</b> Giống Hình 13.2 nhưng khi đã vào $s_2 \in F$ thì <b>cả $0$ lẫn $1$ đều tự lặp tại $s_2$</b> (đã đạt điều kiện thì không bao giờ mất!).</li>
+      <li><b>KHÔNG chứa <code>00</code> liên tiếp (phần bù):</b> Lấy đúng DFA "chứa <code>00</code>" rồi <b>đảo tập kết thúc $F \leftrightarrow S - F$</b> (chọn $F = \{s_0, s_1\}$, còn $s_2$ trở thành <b>trạng thái bẫy / dead state</b>!).</li>
+      <li><b>Bắt đầu bằng <code>00</code>:</b> Cần 4 trạng thái ($s_0 \xrightarrow{0} s_1 \xrightarrow{0} s_2 \in F$ tự lặp $0,1$; nếu gặp $1$ từ $s_0$ hoặc $s_1$ thì đẩy thẳng sang trạng thái bẫy $s_3 \notin F$ tự lặp $0,1$).</li>
+      <li><b>Chứa ít nhất hai số $0$ (không cần liên tiếp):</b> 3 trạng thái đếm số $0$ ($s_0 \xrightarrow{0} s_1 \xrightarrow{0} s_2 \in F$); mọi bit $1$ đều tự lặp tại chỗ.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>4. Automat Hữu Hạn Không Tất Định (NFA) &amp; Thuật Toán Tập Con</h2>
+
+  <h3>Định Nghĩa NFA &amp; So Sánh Với DFA</h3>
+  <p>Khi thiết kế máy nhận dạng một ngôn ngữ phức tạp, đôi lúc tại một trạng thái ta muốn máy được phép <i>"đoán và thử song song nhiều nhánh"</i> hoặc <i>"cho nhánh sai tự dừng luôn"</i>. Đó là lý do ra đời của <b>Automat hữu hạn không tất định (NFA)</b>:</p>
+
+  <div class="f key">
+    $$M = (S,\ I,\ f,\ s_0,\ F) \qquad\text{với } f: S \times I \to \mathcal{P}(S)$$
+    <small><b>Automat hữu hạn không tất định (Nondeterministic Finite-State Automaton — NFA):</b><br/>
+    • Hàm chuyển $f$ gán cho mỗi cặp $(s, a)$ một <b>tập con các trạng thái</b> (có thể rỗng $\emptyset$, có 1 phần tử, hoặc nhiều phần tử).<br/>
+    • Mở rộng trên tập trạng thái $A \subseteq S$: $f(A, a) = \bigcup_{s \in A} f(s, a)$.<br/>
+    • Xâu $x \in I^*$ được NFA chấp nhận $\iff f(\{s_0\}, x) \cap F \ne \emptyset$ (chỉ cần tồn tại <b>ít nhất một đường đi</b> theo $x$ kết thúc trong $F$).</small>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Tiêu Chí</th>
+          <th>DFA (Tất định)</th>
+          <th>NFA (Không tất định)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Hàm chuyển $f$</b></td>
+          <td>$f: S \times I \to S$ (đúng 1 trạng thái đích)</td>
+          <td>$f: S \times I \to \mathcal{P}(S)$ (0, 1 hoặc nhiều trạng thái đích)</td>
+        </tr>
+        <tr>
+          <td><b>Số cung ra cho mỗi $a \in I$</b></td>
+          <td>Bắt buộc <b>đúng 1 cung</b> từ mọi trạng thái</td>
+          <td>Có thể <b>không vẽ cung</b> (nhánh chết $\emptyset$) hoặc vẽ <b>nhiều cung trùng nhãn</b></td>
+        </tr>
+        <tr>
+          <td><b>Điều kiện chấp nhận $x$</b></td>
+          <td>Trạng thái đích duy nhất $f(s_0, x) \in F$</td>
+          <td>Tồn tại ít nhất 1 nhánh dừng ở trạng thái thuộc $F$</td>
+        </tr>
+        <tr>
+          <td><b>Sức mạnh biểu diễn</b></td>
+          <td colspan="2"><b>Tương đương hoàn toàn!</b> Mọi ngôn ngữ NFA nhận dạng được đều có DFA nhận dạng được (và ngược lại).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ví Dụ NFA Chuẩn Trong Slide &amp; Giản Đồ Trạng Thái</h3>
+  <p>Xét NFA $M_0$ trong Slide có $S = \{s_0, s_1, s_2, s_3, s_4\}$, $I = \{0, 1\}$, $F_0 = \{s_0, s_4\}$ nhận dạng ngôn ngữ $L(M_0) = \{0^n,\ 0^n 01,\ 0^n 11 \mid n \ge 0\}$:</p>
+
+  <figure style="margin:18px auto;max-width:760px">
+    <svg viewBox="0 0 740 296" role="img" aria-label="Sơ đồ NFA 5 trạng thái nhận dạng 0^n, 0^n01, 0^n11">
+      <defs>
+        <marker id="arr-13-nfa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c1)"/>
+        </marker>
+        <marker id="arr-13-nfa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c4)"/>
+        </marker>
+        <marker id="arr-13-nfam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mut)"/>
+        </marker>
+      </defs>
+
+      <!-- Mui ten Start vao s0 -->
+      <line x1="48" y1="150" x2="115" y2="150" stroke="var(--c1)" stroke-width="2.5" marker-end="url(#arr-13-nfa1)"/>
+      <text x="79" y="139" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--c1)">Start</text>
+
+      <!-- Khuyen s0: 0 (khong tat dinh - mau do) -->
+      <path d="M 131 127 C 108 76, 182 76, 159 125" fill="none" stroke="var(--c4)" stroke-width="2.4" marker-end="url(#arr-13-nfa4)"/>
+      <text x="145" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">0</text>
+
+      <!-- s0 -> s2: 0 (khong tat dinh - mau do) -->
+      <line x1="169" y1="159" x2="303" y2="203" stroke="var(--c4)" stroke-width="2.4" marker-end="url(#arr-13-nfa4)"/>
+      <text x="230" y="198" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c4)">0</text>
+
+      <!-- s0 -> s1: 1 -->
+      <line x1="169" y1="141" x2="303" y2="97" stroke="var(--c1)" stroke-width="2.3" marker-end="url(#arr-13-nfa1)"/>
+      <text x="230" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c1)">1</text>
+
+      <!-- s1 -> s3: 0 -->
+      <line x1="354" y1="88" x2="567" y2="88" stroke="var(--c1)" stroke-width="2.2" marker-end="url(#arr-13-nfa1)"/>
+      <text x="460" y="77" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c1)">0</text>
+
+      <!-- s1 -> s4: 1 -->
+      <line x1="350" y1="102" x2="481" y2="195" stroke="var(--c1)" stroke-width="2.3" marker-end="url(#arr-13-nfa1)"/>
+      <text x="404" y="164" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c1)">1</text>
+
+      <!-- s2 -> s4: 1 -->
+      <line x1="354" y1="212" x2="475" y2="212" stroke="var(--c1)" stroke-width="2.3" marker-end="url(#arr-13-nfa1)"/>
+      <text x="415" y="231" text-anchor="middle" font-size="13" font-weight="800" fill="var(--c1)">1</text>
+
+      <!-- s4 -> s3: 0, 1 -->
+      <line x1="521" y1="190" x2="579" y2="110" stroke="var(--mut)" stroke-width="2.2" marker-end="url(#arr-13-nfam)"/>
+      <text x="572" y="160" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--mut)">0, 1</text>
+
+      <!-- Khuyen s3: 0 (ben phai) -->
+      <path d="M 616 76 C 670 54, 670 122, 618 100" fill="none" stroke="var(--mut)" stroke-width="2.2" marker-end="url(#arr-13-nfam)"/>
+      <text x="668" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mut)">0</text>
+
+      <!-- Trang thai s0 (vong doi) -->
+      <circle cx="145" cy="150" r="26" fill="var(--card)" stroke="var(--c2)" stroke-width="2.8"/>
+      <circle cx="145" cy="150" r="20" fill="none" stroke="var(--c2)" stroke-width="2"/>
+      <text x="145" y="155" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--c2)">s₀</text>
+
+      <!-- Trang thai s1 -->
+      <circle cx="330" cy="88" r="24" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+      <text x="330" y="93" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--ink)">s₁</text>
+
+      <!-- Trang thai s2 -->
+      <circle cx="330" cy="212" r="24" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+      <text x="330" y="217" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--ink)">s₂</text>
+
+      <!-- Trang thai s3 (dead state) -->
+      <circle cx="595" cy="88" r="24" fill="var(--card)" stroke="var(--mut)" stroke-width="2.5"/>
+      <text x="595" y="93" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--mut)">s₃</text>
+
+      <!-- Trang thai s4 (vong doi) -->
+      <circle cx="505" cy="212" r="26" fill="var(--card)" stroke="var(--c2)" stroke-width="2.8"/>
+      <circle cx="505" cy="212" r="20" fill="none" stroke="var(--c2)" stroke-width="2"/>
+      <text x="505" y="217" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--c2)">s₄</text>
+
+      <text x="370" y="278" text-anchor="middle" font-size="12" fill="var(--mut)">Nhánh đỏ (s₀ trên đầu vào 0) tách song song tới {s₀, s₂}; s₂ thiếu cung 0 và s₃ thiếu cung 1 (nhánh chết ∅)</text>
+    </svg>
+    <figcaption>Hình 13.3: Giản đồ trạng thái NFA $M_0$ trong Slide nhận dạng $L(M_0) = \{0^n,\ 0^n 01,\ 0^n 11 \mid n \ge 0\}$ với tập kết thúc $F_0 = \{s_0, s_4\}$.</figcaption>
+  </figure>
+
+  <h3>Định Lý Tương Đương NFA–DFA &amp; Thuật Toán Xây Dựng Tập Con</h3>
+  <div class="f key">
+    $$\text{Định lý 1 (Slide): } L \text{ được nhận dạng bởi NFA } M_0 \implies \exists\text{ DFA } M \text{ sao cho } L(M) = L(M_0)$$
+    <small><b>Ý tưởng Thuật toán Xây dựng Tập con (Subset Construction):</b> Mỗi trạng thái của DFA mới là một <b>tập con các trạng thái</b> mà NFA có thể đồng thời đang đứng ở đó. Trong trường hợp xấu nhất DFA có tối đa $2^{|S|}$ trạng thái, nhưng thực tế ta chỉ sinh các tập con <i>đạt tới được</i> từ $\{s_0\}$.</small>
+  </div>
+
+  <ol class="steps">
+    <li><b>Khởi tạo:</b> Đặt trạng thái xuất phát của DFA là tập đơn $\{s_0\}$.</li>
+    <li><b>Tính hàm chuyển cho tập trạng thái $A$:</b> Với mỗi ký hiệu $a \in I$, tính hợp các đích đến: $f_{\text{DFA}}(A, a) = \bigcup_{s \in A} f_0(s, a)$.</li>
+    <li><b>Mở rộng dần:</b> Mỗi khi xuất hiện một tập con mới chưa từng duyệt (kể cả tập rỗng $\emptyset$, đóng vai trò trạng thái bẫy với $f(\emptyset, a) = \emptyset$), thêm vào bảng và tiếp tục tính cho tới khi không sinh thêm tập mới nào.</li>
+    <li><b>Xác định trạng thái kết thúc $F_{\text{DFA}}$:</b> Một tập $A$ thuộc $F_{\text{DFA}}$ khi và chỉ khi $A \cap F_0 \ne \emptyset$ (chứa <b>ít nhất một</b> trạng thái kết thúc của NFA).</li>
+  </ol>
+
+  <p><b>Áp dụng ngay trên NFA Hình 13.3 ($F_0 = \{s_0, s_4\}$):</b> Các trạng thái có dấu $*$ là trạng thái kết thúc của DFA mới:</p>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Trạng thái DFA (Tập con của $S$)</th>
+          <th>Đầu vào $0$</th>
+          <th>Đầu vào $1$</th>
+          <th>Trạng thái kết thúc?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>$\to \{s_0\}^*$</b></td><td>$\{s_0, s_2\}$</td><td>$\{s_1\}$</td><td><b>Có</b> (chứa $s_0 \in F_0$)</td></tr>
+        <tr><td><b>$\{s_0, s_2\}^*$</b></td><td>$\{s_0, s_2\} \cup \emptyset = \{s_0, s_2\}$</td><td>$\{s_1\} \cup \{s_4\} = \{s_1, s_4\}$</td><td><b>Có</b> (chứa $s_0 \in F_0$)</td></tr>
+        <tr><td><b>$\{s_1\}$</b></td><td>$\{s_3\}$</td><td>$\{s_4\}$</td><td>Không</td></tr>
+        <tr><td><b>$\{s_1, s_4\}^*$</b></td><td>$\{s_3\} \cup \{s_3\} = \{s_3\}$</td><td>$\{s_4\} \cup \{s_3\} = \{s_3, s_4\}$</td><td><b>Có</b> (chứa $s_4 \in F_0$)</td></tr>
+        <tr><td><b>$\{s_4\}^*$</b></td><td>$\{s_3\}$</td><td>$\{s_3\}$</td><td><b>Có</b> (chứa $s_4 \in F_0$)</td></tr>
+        <tr><td><b>$\{s_3, s_4\}^*$</b></td><td>$\{s_3\} \cup \{s_3\} = \{s_3\}$</td><td>$\emptyset \cup \{s_3\} = \{s_3\}$</td><td><b>Có</b> (chứa $s_4 \in F_0$)</td></tr>
+        <tr><td><b>$\{s_3\}$</b></td><td>$\{s_3\}$</td><td>$\emptyset$</td><td>Không</td></tr>
+        <tr><td><b>$\emptyset$ (trạng thái bẫy)</b></td><td>$\emptyset$</td><td>$\emptyset$</td><td>Không</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>5. Máy Tương Đương &amp; Tối Tiểu Hóa DFA (Quan Hệ k-Tương Đương)</h2>
+
+  <p>Hai automat hữu hạn $M_1$ và $M_2$ được gọi là <b>tương đương</b> nếu chúng nhận dạng cùng một ngôn ngữ: $L(M_1) = L(M_2)$. Như thấy ở bảng tập con phía trên, DFA thu được từ NFA thường còn chứa các trạng thái dư thừa có hành vi giống hệt nhau. Ta tối giản DFA bằng quan hệ tương đương trạng thái:</p>
+
+  <div class="f key">
+    $$s \mathrel{R_0} t \iff (s \in F \Leftrightarrow t \in F) \qquad\text{và}\qquad s \mathrel{R_k} t \iff \big(s \mathrel{R_{k-1}} t\ \land\ \forall a \in I:\ f(s,a) \mathrel{R_{k-1}} f(t,a)\big)$$
+    <small><b>Quan hệ $k$-tương đương ($R_k$) &amp; $*$-tương đương ($R_*$):</b><br/>
+    • Hai trạng thái $s, t$ là <b>$k$-tương đương</b> ($s \mathrel{R_k} t$) nếu mọi xâu độ dài $\le k$ đều đưa $s$ và $t$ về cùng kết quả (cùng chấp nhận hoặc cùng từ chối).<br/>
+    • Chia nhỏ dần phân hoạch $R_0 \to R_1 \to R_2 \to \dots$ cho đến khi <b>$R_{k+1} = R_k$</b> thì dừng; đó chính là phân hoạch $*$-tương đương $R_*$.<br/>
+    • Bỏ mọi trạng thái không đạt tới được từ $s_0$ và gộp mỗi lớp tương đương của $R_*$ thành 1 đỉnh duy nhất $\implies$ thu được <b>DFA tối tiểu (Quotient Automaton $\overline{M}$)</b> có số trạng thái ít nhất!</small>
+  </div>
+
+  <div class="box tip">
+    <b>Nhìn nhanh áp dụng trên bảng DFA 8 trạng thái ở Mục 4:</b><br/>
+    • Cặp $\{s_3\}$ và $\emptyset$ đều không nằm trong $F_{\text{DFA}}$ và với mọi đầu vào $0, 1$ chỉ luẩn quẩn giữa hai trạng thái không kết thúc này $\implies$ chúng $*$-tương đương, gộp làm <b>1 trạng thái bẫy duy nhất</b>!<br/>
+    • Cặp $\{s_4\}$ và $\{s_3, s_4\}$ đều thuộc $F_{\text{DFA}}$ và đọc $0$ hay $1$ đều rơi thẳng về trạng thái bẫy $\{s_3\}$ $\implies$ chúng $*$-tương đương, gộp làm <b>1 trạng thái duy nhất</b>!<br/>
+    $\implies$ DFA 8 trạng thái rút gọn ngay còn <b>6 trạng thái tối tiểu</b>!
+  </div>
+</section>
+
+<section>
+  <h2>6. Hệ Thống Bài Tập Áp Dụng Có Lời Giải Chi Tiết</h2>
+
+  <div class="formula-card">
+    <h3>Bài Tập 1: Trace Máy Cộng Nhị Phân &amp; Thiết Kế Máy Mealy Chia Hết Cho 3</h3>
+    <p><b>Đề bài (Slide):</b><br/>
+    (a) Dùng Máy cộng nhị phân (Hình 13.1) để cộng hai số nhị phân $x = 1011_2$ (11) và $y = 0111_2$ (7). Lập bảng trace từng nhịp trạng thái và đọc kết quả.<br/>
+    (b) Xây dựng máy hữu hạn trạng thái có đầu ra (Mealy) trên bảng chữ cái $I = \{0, 1\}$ sao cho máy xuất ra $1$ nếu tổng số ký tự đã đọc tính đến hiện tại <b>chia hết cho $3$</b>, và xuất $0$ trong mọi trường hợp còn lại.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-1')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-1')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-13-1" class="panel">
+      (a) Nhớ đảo ngược thứ tự bit đọc từ phải sang trái (LSB $\to$ MSB) và <b>đệm thêm cặp <code>00</code></b> ở cuối để lấy bit nhớ cuối cùng!<br/>
+      (b) Số ký tự đã đọc chia cho 3 chỉ có 3 số dư: $0, 1, 2$ $\implies$ dùng đúng 3 trạng thái $s_0, s_1, s_2$ quay vòng theo chu trình $s_0 \to s_1 \to s_2 \to s_0$; chỉ cung quay về $s_0$ mới xuất bit $1$!
+    </div>
+    <div id="s-13-1" class="panel">
+      <div class="step"><b>(a) Trace Máy cộng nhị phân cho $1011_2 + 0111_2$:</b>
+        <span class="cmt">// Ghép từng cặp bit (xᵢ, yᵢ) từ phải sang trái rồi nối thêm 00 ở cuối: (11), (11), (01), (10), (00).</span>
+        <div class="tw" style="margin:8px 0">
+          <table>
+            <thead>
+              <tr><th>Nhịp</th><th>Trạng thái hiện tại</th><th>Cặp bit vào $(x_i, y_i)$</th><th>Trạng thái kế $f$</th><th>Bit tổng ra $g$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1 (LSB)</td><td>$s_0$ (nhớ 0)</td><td><code>11</code></td><td>$s_1$ (nhớ 1)</td><td><b>0</b></td></tr>
+              <tr><td>2</td><td>$s_1$ (nhớ 1)</td><td><code>11</code></td><td>$s_1$ (nhớ 1)</td><td><b>1</b></td></tr>
+              <tr><td>3</td><td>$s_1$ (nhớ 1)</td><td><code>01</code></td><td>$s_1$ (nhớ 1)</td><td><b>0</b></td></tr>
+              <tr><td>4</td><td>$s_1$ (nhớ 1)</td><td><code>10</code></td><td>$s_1$ (nhớ 1)</td><td><b>0</b></td></tr>
+              <tr><td>5 (đệm)</td><td>$s_1$ (nhớ 1)</td><td><code>00</code></td><td>$s_0$ (nhớ 0)</td><td><b>1</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        Đọc các bit tổng từ dưới lên (MSB $\to$ LSB): $10010_2 = 16 + 2 = 18 = 11 + 7$ (Chính xác tuyệt đối!).
+      </div>
+      <div class="step"><b>(b) Thiết kế Máy Mealy kiểm tra độ dài xâu chia hết cho 3:</b>
+        Chọn $S = \{s_0, s_1, s_2\}$ với $s_k$ là trạng thái đã đọc số ký tự $\equiv k \pmod 3$, trạng thái đầu $s_0$:
+        <ul>
+          <li>Từ $s_0$ (dư 0): đọc bất kỳ bit $0$ hay $1$ $\to$ sang $s_1$ (dư 1), xuất <b>$0$</b>.</li>
+          <li>Từ $s_1$ (dư 1): đọc $0$ hay $1$ $\to$ sang $s_2$ (dư 2), xuất <b>$0$</b>.</li>
+          <li>Từ $s_2$ (dư 2): đọc $0$ hay $1$ $\to$ về $s_0$ (đủ bội của 3!), xuất <b>$1$</b>.</li>
+        </ul>
+        Kiểm tra xâu <code>101110</code> (6 bit): đầu ra là <code>001001</code> — bit $1$ xuất hiện đúng tại vị trí thứ 3 và thứ 6!
+      </div>
+      <div class="ans"><b>Kết quả:</b> (a) $1011_2 + 0111_2 = \mathbf{10010_2}$. &nbsp;(b) Máy Mealy 3 trạng thái vòng tròn $s_0 \xrightarrow{0,1/0} s_1 \xrightarrow{0,1/0} s_2 \xrightarrow{0,1/1} s_0$.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 2: Thiết Kế DFA Với Hai Điều Kiện Đồng Thời (Chẵn 0 &amp; Lẻ 1)</h3>
+    <p><b>Đề bài (Thực hành Slide):</b> Xây dựng một automat hữu hạn tất định (DFA) nhận dạng tập tất cả các xâu bit trên $I = \{0, 1\}$ chứa <b>một số chẵn chữ số $0$</b> và <b>một số lẻ chữ số $1$</b>. Kiểm tra hoạt động của máy trên hai xâu <code>01011</code> và <code>1001</code>.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-2')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-2')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-13-2" class="panel">
+      Có 2 trạng thái tính chẵn lẻ của số bit $0$ (Chẵn / Lẻ) và 2 trạng thái tính chẵn lẻ của số bit $1$ (Chẵn / Lẻ). Hãy ghép tích Đề-các thành $2 \times 2 = 4$ trạng thái: $(C_0, C_1)$, $(C_0, L_1)$, $(L_0, C_1)$, $(L_0, L_1)$!
+    </div>
+    <div id="s-13-2" class="panel">
+      <div class="step"><b>Bước 1: Đặt 4 trạng thái theo cặp (số bit $0$, số bit $1$):</b>
+        <ul>
+          <li>$s_0 = (\text{Chẵn } 0,\ \text{Chẵn } 1)$ — <b>Trạng thái xuất phát</b> (vì xâu rỗng $\lambda$ có $0$ bit $0$ và $0$ bit $1$, đều là số chẵn).</li>
+          <li>$s_1 = (\text{Chẵn } 0,\ \text{Lẻ } 1)$ — <b>Trạng thái kết thúc duy nhất ($F = \{s_1\}$)</b>.</li>
+          <li>$s_2 = (\text{Lẻ } 0,\ \text{Chẵn } 1)$.</li>
+          <li>$s_3 = (\text{Lẻ } 0,\ \text{Lẻ } 1)$.</li>
+        </ul>
+      </div>
+      <div class="step"><b>Bước 2: Lập bảng hàm chuyển trạng thái $f$:</b>
+        <span class="cmt">// Đọc bit 0 làm đảo tính chẵn/lẻ của thành phần thứ nhất; đọc bit 1 làm đảo thành phần thứ hai.</span>
+        <div class="tw" style="margin:8px 0">
+          <table>
+            <thead>
+              <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Đọc $0$</th><th>Đọc $1$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>$\to s_0$</b></td><td>(Chẵn 0, Chẵn 1)</td><td>$s_2$</td><td>$s_1$</td></tr>
+              <tr><td><b>$s_1 \in F$</b></td><td>(Chẵn 0, Lẻ 1)</td><td>$s_3$</td><td>$s_0$</td></tr>
+              <tr><td><b>$s_2$</b></td><td>(Lẻ 0, Chẵn 1)</td><td>$s_0$</td><td>$s_3$</td></tr>
+              <tr><td><b>$s_3$</b></td><td>(Lẻ 0, Lẻ 1)</td><td>$s_1$</td><td>$s_2$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="step"><b>Bước 3: Kiểm tra hai xâu đầu vào:</b>
+        <ul>
+          <li>Với <code>01011</code>: $s_0 \xrightarrow{0} s_2 \xrightarrow{1} s_3 \xrightarrow{0} s_1 \xrightarrow{1} s_0 \xrightarrow{1} s_1 \in F \implies$ <b>Chấp nhận</b> (đúng: hai bit $0$, ba bit $1$).</li>
+          <li>Với <code>1001</code>: $s_0 \xrightarrow{1} s_1 \xrightarrow{0} s_3 \xrightarrow{0} s_1 \xrightarrow{1} s_0 \notin F \implies$ <b>Từ chối</b> (hai bit $0$ nhưng hai bit $1$ — chẵn!).</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> DFA cần đúng 4 trạng thái với $s_0$ là xuất phát, $F = \{s_1\}$. Chấp nhận <code>01011</code> và từ chối <code>1001</code>.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 3: Phép Toán Ngôn Ngữ &amp; Biểu Thức Chính Quy</h3>
+    <p><b>Đề bài (BTVN Tuần 13 — Rosen 11.3 &amp; 11.4):</b><br/>
+    (a) Cho hai tập xâu $A = \{0, 11\}$ và $B = \{00, 01\}$. Hãy tìm $AB$, $BA$ và $A^2$.<br/>
+    (b) Xâu <code>11101</code> có thuộc tập $\{111\}^*\{0\}^*\{1\}$ hay không? Giải thích.<br/>
+    (c) Viết biểu thức chính quy cho: (i) tập các xâu bit bắt đầu bằng $0$ và kết thúc bằng $1$; (ii) tập các xâu bit độ dài ít nhất $3$ và kết thúc bằng <code>00</code>.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-3')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-3')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-13-3" class="panel">
+      (a) Phép nối tập <b>không giao hoán</b> ($AB \ne BA$): lần lượt ghép từng phần tử tập đứng trước với từng phần tử tập đứng sau.<br/>
+      (b) Nhớ tách xâu thành 3 khối: một số lần lặp của khối <code>111</code>, một số lần lặp của <code>0</code>, và cuối cùng là đúng một <code>1</code>.
+    </div>
+    <div id="s-13-3" class="panel">
+      <div class="step"><b>(a) Tính $AB$, $BA$ và $A^2$:</b>
+        <ul>
+          <li>$AB = \{000,\ 001,\ 1100,\ 1101\}$.</li>
+          <li>$BA = \{000,\ 0011,\ 010,\ 0111\}$. (Rõ ràng $AB \ne BA$!).</li>
+          <li>$A^2 = AA = \{00,\ 011,\ 110,\ 1111\}$.</li>
+        </ul>
+      </div>
+      <div class="step"><b>(b) Kiểm tra <code>11101</code> $\in \{111\}^*\{0\}^*\{1\}$:</b>
+        Phân tách: $\texttt{11101} = (\texttt{111})^1 \cdot (\texttt{0})^1 \cdot (\texttt{1})$.<br/>
+        Trong đó $\texttt{111} \in \{111\}^*$ (lặp 1 lần), $\texttt{0} \in \{0\}^*$ (lặp 1 lần), $\texttt{1} \in \{1\}$. Do đó <b>Có, <code>11101</code> thuộc tập đã cho</b>.
+      </div>
+      <div class="step"><b>(c) Biểu thức chính quy:</b>
+        <ul>
+          <li>(i) Bắt đầu bằng $0$, ở giữa bất kỳ ($0$ hoặc nhiều ký tự $0,1$), kết thúc bằng $1$: $\mathbf{0(0 \cup 1)^*1}$.</li>
+          <li>(ii) Độ dài $\ge 3$ và kết thúc bằng <code>00</code> $\implies$ trước đuôi <code>00</code> phải có ít nhất $1$ bit bất kỳ: $\mathbf{(0 \cup 1)(0 \cup 1)^*00}$ (hay viết gọn $(0 \cup 1)^+00$).</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> $AB = \{000,001,1100,1101\}$, $BA = \{000,0011,010,0111\}$, $A^2 = \{00,011,110,1111\}$; <code>11101</code> thuộc tập; hai biểu thức chính quy là $0(0 \cup 1)^*1$ và $(0 \cup 1)(0 \cup 1)^*00$.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 4: Chuyển Đổi NFA Sang DFA Bằng Thuật Toán Tập Con</h3>
+    <p><b>Đề bài (BTVN Tuần 13 — Subset Construction):</b> Cho NFA $M_0 = (S, I, f_0, s_0, F_0)$ với $S = \{s_0, s_1, s_2\}$, $I = \{0, 1\}$, $F_0 = \{s_2\}$ nhận dạng mọi xâu bit kết thúc bằng <code>01</code>, có bảng hàm chuyển:</p>
+    <ul>
+      <li>$f_0(s_0, 0) = \{s_0, s_1\}$, &nbsp;$f_0(s_0, 1) = \{s_0\}$</li>
+      <li>$f_0(s_1, 0) = \emptyset$, &nbsp;$f_0(s_1, 1) = \{s_2\}$</li>
+      <li>$f_0(s_2, 0) = \emptyset$, &nbsp;$f_0(s_2, 1) = \emptyset$</li>
+    </ul>
+    <p>Hãy chuyển đổi $M_0$ thành một <b>DFA tương đương</b> bằng Thuật toán Xây dựng Tập con và kiểm chứng DFA mới trên hai xâu <code>1001</code> và <code>010</code>.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-4')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-4')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-13-4" class="panel">
+      Bắt đầu từ tập $A_0 = \{s_0\}$, tính lần lượt với đầu vào $0$ và $1$. Mỗi khi gặp tập con mới thì thêm một dòng vào bảng. Nhớ rằng tập nào chứa $s_2 \in F_0$ sẽ trở thành trạng thái kết thúc của DFA!
+    </div>
+    <div id="s-13-4" class="panel">
+      <div class="step"><b>Bước 1: Sinh dần các tập trạng thái đạt tới được từ $\{s_0\}$:</b>
+        <ul>
+          <li>Từ $A_0 = \{s_0\}$:
+            <br/>– Đọc $0$: $f_0(s_0, 0) = \{s_0, s_1\} \implies$ đặt là trạng thái mới $A_1$.
+            <br/>– Đọc $1$: $f_0(s_0, 1) = \{s_0\} = A_0$.
+          </li>
+          <li>Từ $A_1 = \{s_0, s_1\}$:
+            <br/>– Đọc $0$: $f_0(s_0, 0) \cup f_0(s_1, 0) = \{s_0, s_1\} \cup \emptyset = \{s_0, s_1\} = A_1$.
+            <br/>– Đọc $1$: $f_0(s_0, 1) \cup f_0(s_1, 1) = \{s_0\} \cup \{s_2\} = \{s_0, s_2\} \implies$ đặt là trạng thái mới $A_2$.
+          </li>
+          <li>Từ $A_2 = \{s_0, s_2\}$:
+            <br/>– Đọc $0$: $f_0(s_0, 0) \cup f_0(s_2, 0) = \{s_0, s_1\} \cup \emptyset = \{s_0, s_1\} = A_1$.
+            <br/>– Đọc $1$: $f_0(s_0, 1) \cup f_0(s_2, 1) = \{s_0\} \cup \emptyset = \{s_0\} = A_0$.
+          </li>
+        </ul>
+        Không còn tập trạng thái mới nào sinh ra $\implies$ Thuật toán dừng (chỉ cần đúng 3 trạng thái thay vì $2^3 = 8$!).
+      </div>
+      <div class="step"><b>Bước 2: Xác định tập trạng thái kết thúc &amp; Bảng DFA hoàn chỉnh:</b>
+        Chỉ có $A_2 = \{s_0, s_2\}$ chứa $s_2 \in F_0 \implies F_{\text{DFA}} = \{A_2\}$.
+        <div class="tw" style="margin:8px 0">
+          <table>
+            <thead>
+              <tr><th>Trạng thái DFA</th><th>Tập con tương ứng</th><th>Đọc $0$</th><th>Đọc $1$</th><th>Kết thúc?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>$\to A_0$</b></td><td>$\{s_0\}$</td><td>$A_1$</td><td>$A_0$</td><td>Không</td></tr>
+              <tr><td><b>$A_1$</b></td><td>$\{s_0, s_1\}$</td><td>$A_1$</td><td>$A_2$</td><td>Không</td></tr>
+              <tr><td><b>$A_2 \in F_{\text{DFA}}$</b></td><td>$\{s_0, s_2\}$</td><td>$A_1$</td><td>$A_0$</td><td><b>Có</b> (chứa $s_2$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="step"><b>Bước 3: Kiểm chứng DFA trên 2 xâu mẫu:</b>
+        <ul>
+          <li><code>1001</code>: $A_0 \xrightarrow{1} A_0 \xrightarrow{0} A_1 \xrightarrow{0} A_1 \xrightarrow{1} A_2 \in F_{\text{DFA}} \implies$ <b>Chấp nhận</b> (kết thúc bằng <code>01</code>).</li>
+          <li><code>010</code>: $A_0 \xrightarrow{0} A_1 \xrightarrow{1} A_2 \xrightarrow{0} A_1 \notin F_{\text{DFA}} \implies$ <b>Từ chối</b> (kết thúc bằng <code>10</code>).</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> DFA tương đương gồm 3 trạng thái $\{A_0, A_1, A_2\}$ với trạng thái đầu $A_0 = \{s_0\}$ và trạng thái kết thúc $F_{\text{DFA}} = \{A_2 = \{s_0, s_2\}\}$.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sum">
+  <h2>Tổng Kết Phần 13 (Automat Hữu Hạn)</h2>
+  <ul>
+    <li><b>Máy Mealy có đầu ra $M=(S,I,O,f,g,s_0)$:</b> Nhãn cung dạng <code>vào / ra</code>. Nắm chắc 3 mô hình mẫu: máy bán hàng tự động, máy trễ 1 đơn vị và máy cộng nhị phân 2 trạng thái.</li>
+    <li><b>Định lý Kleene:</b> Ngôn ngữ Chính quy (Regex) $\iff$ Văn phạm Loại 3 $\iff$ Automat hữu hạn (DFA / NFA).</li>
+    <li><b>DFA $M=(S,I,f,s_0,F)$:</b> Mỗi cặp $(s, a)$ có đúng 1 đích đến; chấp nhận $x \iff f(s_0, x) \in F$ (vẽ bằng vòng tròn đôi).</li>
+    <li><b>NFA &amp; Thuật toán Tập con:</b> Cho phép $f: S \times I \to \mathcal{P}(S)$; luôn chuyển được sang DFA tương đương bằng cách lấy tập trạng thái là các tập con đạt tới được từ $\{s_0\}$ và đánh dấu kết thúc khi $A \cap F_0 \ne \emptyset$.</li>
+    <li><b>Tối tiểu hóa DFA:</b> Bỏ trạng thái không đạt tới được và gộp các trạng thái $*$-tương đương ($R_0 \to R_1 \to \dots \to R_*$) để được DFA ít trạng thái nhất.</li>
+  </ul>
+  <div class="btn-group">
+    <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='12';loadLesson('12')">← Ôn lại Phần 12 (Văn phạm &amp; Ngôn ngữ hình thức)</button>
+    <button type="button" class="btn btn-sol" onclick="loadLesson('14')">Học tiếp Phần 14 · Tập chính quy →</button>
+  </div>
+</section>
+</template>
+
+<!-- ==========================================================================
+     PHẦN 14 (TUẦN 14 — CHƯƠNG 13.4): TẬP CHÍNH QUY & ĐOÁN NHẬN NGÔN NGỮ
+     ========================================================================== -->
+<template id="tpl-buoi-14">
+<header>
+  <span class="k b1">TOÁN RỜI RẠC · PHẦN 14 (TẬP CHÍNH QUY &amp; ĐOÁN NHẬN NGÔN NGỮ)</span>
+  <h1>Tập Chính Quy, Biểu Thức Chính Quy, Định Lý Kleene &amp; Ngôn Ngữ Không Chính Quy</h1>
+  <p class="mut">Nội dung trọng tâm Tuần 14 (Rosen 13.4): các phép toán ghép và bao đóng Kleene trên tập các xâu, định nghĩa đệ quy biểu thức chính quy, Định lý Kleene nối tập chính quy với automat hữu hạn, chuyển đổi hai chiều giữa văn phạm chính quy và máy hữu hạn, cùng phương pháp phản chứng bằng Nguyên lý Dirichlet để chứng minh một ngôn ngữ không chính quy.</p>
+</header>
+
+<section>
+  <h2>1. Phép Toán Trên Tập Các Xâu &amp; Bao Đóng Kleene</h2>
+
+  <div class="box analogy">
+    <b>Ẩn dụ "Xếp khối Lego ngôn ngữ":</b> Hãy xem mỗi xâu ký tự là một viên gạch Lego, còn một <i>tập các xâu</i> là một rổ gạch. <b>Phép ghép $AB$</b> là lấy 1 viên ở rổ $A$ lắp ngay trước 1 viên ở rổ $B$; còn <b>bao đóng Kleene $A^*$</b> là tất cả các tòa tháp có thể lắp ra bằng cách xếp chồng tùy ý $0, 1, 2, \dots$ viên lấy từ rổ $A$ (kể cả không xếp viên nào — ứng với xâu rỗng $\lambda$!).
+  </div>
+
+  <h3>Phép Ghép, Lũy Thừa và Bao Đóng Kleene A*</h3>
+  <p>Cho $V$ là một bảng chữ cái (từ vựng) và $A, B \subseteq V^*$ là hai tập các xâu trên $V$. Ta định nghĩa ba phép toán cơ bản:</p>
+
+  <div class="f key">
+    $$AB = \{xy \mid x \in A,\ y \in B\}$$
+    $$A^0 = \{\lambda\}, \qquad A^{n+1} = A^n A \quad (n \ge 0)$$
+    $$A^* = \bigcup_{n=0}^{\infty} A^n = A^0 \cup A^1 \cup A^2 \cup \cdots$$
+    <small><b>Chú ý quan trọng:</b> Phép ghép <b>không có tính giao hoán</b> ($AB \neq BA$ nói chung). Bao đóng Kleene $A^*$ <b>luôn chứa xâu rỗng $\lambda$</b> vì hợp chạy từ $n = 0$ (ngay cả khi $A = \emptyset$ thì $\emptyset^* = \emptyset^0 = \{\lambda\}$).</small>
+  </div>
+
+  <ul>
+    <li><b>Ví dụ phép ghép (Slide):</b> Cho $A = \{0, 11\}$ và $B = \{1, 10, 110\}$. Khi đó:
+      <ul>
+        <li>$AB = \{01,\ 010,\ 0110,\ 111,\ 1110,\ 11110\}$.</li>
+        <li>$BA = \{10,\ 111,\ 100,\ 1011,\ 1100,\ 11011\} \neq AB$.</li>
+      </ul>
+    </li>
+    <li><b>Ví dụ lũy thừa (Slide):</b> Cho $A = \{1, 00\}$. Ta có:
+      $A^0 = \{\lambda\}$, $A^1 = \{1, 00\}$, $A^2 = \{11, 100, 001, 0000\}$,
+      $A^3 = \{111, 1100, 1001, 10000, 0011, 00100, 00001, 000000\}$.
+    </li>
+    <li><b>Ví dụ bao đóng Kleene (Slide):</b>
+      <ul>
+        <li>$A = \{0\} \implies A^* = \{0^n \mid n \in \mathbb{N}\} = \{\lambda, 0, 00, 000, \dots\}$.</li>
+        <li>$B = \{0, 1\} \implies B^* = V^*$ (tập tất cả các xâu nhị phân, kể cả $\lambda$).</li>
+        <li>$C = \{11\} \implies C^* = \{1^{2n} \mid n \in \mathbb{N}\}$ (các xâu gồm một số chẵn chữ số <code>1</code>).</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>Các Đẳng Thức &amp; Bẫy Đúng/Sai Kinh Điển Về Tập Xâu</h3>
+  <p>Trong các câu hỏi trắc nghiệm và tự luận chứng minh/bác bỏ ở slide, sinh viên rất dễ nhầm giữa tập xâu với đại số thông thường. Hãy nắm chắc bảng tổng hợp sau:</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Phát biểu</th>
+          <th>Đúng / Sai</th>
+          <th>Chứng minh ngắn hoặc Phản ví dụ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$\{\lambda\}^* = \{\lambda\}$ và $A\{\lambda\} = A$</td>
+          <td><span class="k b2">ĐÚNG</span></td>
+          <td>Ghép xâu rỗng $\lambda$ bao nhiêu lần vẫn ra $\lambda$, và $x\lambda = x$ với mọi $x \in A$.</td>
+        </tr>
+        <tr>
+          <td>$(A^*)^* = A^*$ với mọi $A \subseteq V^*$</td>
+          <td><span class="k b2">ĐÚNG</span></td>
+          <td>Rõ ràng $A^* \subseteq (A^*)^*$. Ngược lại, ghép tùy ý các xâu thuộc $A^*$ vẫn chỉ là ghép hữu hạn các xâu thuộc $A$, nên thuộc $A^*$.</td>
+        </tr>
+        <tr>
+          <td>$|AB| \le |A|\cdot|B|$</td>
+          <td><span class="k b2">ĐÚNG</span></td>
+          <td>Mỗi cặp $(x, y) \in A \times B$ sinh tối đa 1 xâu $xy$; có thể trùng nhau (vd $A = B = \{0, 00\}$ có $0\cdot 00 = 00\cdot 0 = 000$, nên $|AB| = 3 &lt; 4$).</td>
+        </tr>
+        <tr>
+          <td>$|A^n| = |A|^n$</td>
+          <td><span class="k b4">SAI</span></td>
+          <td>Chỉ đúng dấu $\le$. Phản ví dụ: $A = \{\lambda, 0\}$ có $|A|=2$, nhưng $A^2 = \{\lambda, 0, 00\}$ chỉ có $|A^2| = 3 &lt; 2^2 = 4$.</td>
+        </tr>
+        <tr>
+          <td>$A \subseteq A^2$</td>
+          <td><span class="k b4">SAI</span></td>
+          <td>Phản ví dụ: $A = \{0\} \implies A^2 = \{00\}$, rõ ràng $0 \notin A^2$.</td>
+        </tr>
+        <tr>
+          <td>$A^* A = A^*$</td>
+          <td><span class="k b4">SAI</span></td>
+          <td>Phản ví dụ: $A = \{0\} \implies A^* A = \{0^n \mid n \ge 1\}$ không chứa $\lambda$, còn $A^*$ chứa $\lambda$.</td>
+        </tr>
+        <tr>
+          <td>Nếu $A = A^2$ thì $\lambda \in A$</td>
+          <td><span class="k b4">SAI</span></td>
+          <td><b>Bẫy cực hay!</b> Nếu $A = \emptyset$ thì $\emptyset^2 = \emptyset = A$ nhưng $\lambda \notin \emptyset$. (Phát biểu chỉ đúng nếu thêm điều kiện $A \neq \emptyset$!).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>2. Biểu Thức Chính Quy &amp; Tập Chính Quy</h2>
+
+  <h3>Định Nghĩa Đệ Quy Biểu Thức Chính Quy</h3>
+  <p>Để mô tả ngắn gọn các lớp ngôn ngữ mà máy hữu hạn nhận dạng được, ta dùng <b>biểu thức chính quy (regular expression)</b> xây dựng theo cấu trúc đệ quy trên bảng chữ cái $I$:</p>
+
+  <div class="f key">
+    $$\begin{aligned}
+    &\textbf{Bước cơ sở:} \quad \emptyset,\ \lambda,\ \text{và } x\ (\forall x \in I) \text{ là các biểu thức chính quy.}\\
+    &\textbf{Bước đệ quy:} \quad \text{Nếu } \mathbf{A}, \mathbf{B} \text{ là biểu thức chính quy thì } (\mathbf{A}\mathbf{B}),\ (\mathbf{A} \cup \mathbf{B}),\ \mathbf{A}^* \text{ cũng là biểu thức chính quy.}
+    \end{aligned}$$
+    <small><b>Quy ước tương ứng tập hợp:</b> $\emptyset \leftrightarrow \emptyset$ (tập không có xâu nào); $\lambda \leftrightarrow \{\lambda\}$ (tập gồm đúng 1 xâu rỗng); $x \leftrightarrow \{x\}$; $(\mathbf{A}\mathbf{B}) \leftrightarrow AB$; $(\mathbf{A} \cup \mathbf{B}) \leftrightarrow A \cup B$; $\mathbf{A}^* \leftrightarrow A^*$.<br/>
+    <b>Thứ tự ưu tiên toán tử (giảm dần):</b> Bao đóng Kleene ($^*$) $\to$ Phép ghép (nối) $\to$ Phép hợp ($\cup$). Tập hợp các xâu biểu diễn bởi một biểu thức chính quy được gọi là <b>tập chính quy (regular set)</b>.</small>
+  </div>
+
+  <div class="box warn">
+    <b>Hai cạm bẫy ký hiệu hay mất điểm nhất:</b><br/>
+    1. <b>Đừng nhầm $\emptyset$ với $\lambda$:</b> $\emptyset$ là tập rỗng (không chứa phần tử nào, nên $\emptyset A = A \emptyset = \emptyset$), còn $\lambda$ đại diện cho $\{\lambda\}$ chứa xâu có độ dài $0$ (nên $\lambda A = A \lambda = A$).<br/>
+    2. <b>Phân biệt $(0^*1)^*$ với $(0 \cup 1)^*1$:</b> Biểu thức $(0 \cup 1)^*1$ là tập <i>mọi xâu bit kết thúc bằng <code>1</code></i> (không chứa $\lambda$). Còn $(0^*1)^*$ gồm 0 hoặc nhiều khối dạng $0^k 1$, tức là <b>xâu rỗng $\lambda$ hoặc mọi xâu bit kết thúc bằng <code>1</code></b>!
+  </div>
+
+  <h3>Đọc Hiểu &amp; Chuyển Đổi Hai Chiều (Ngôn Ngữ Tự Nhiên ↔ Biểu Thức Chính Quy)</h3>
+  <p>Kỹ năng cốt lõi trong đề thi là dịch trôi chảy giữa mô tả bằng lời và biểu thức chính quy (trên bảng chữ cái $I = \{0, 1\}$):</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Biểu thức chính quy</th>
+          <th>Mô tả ngôn ngữ tự nhiên tương ứng</th>
+          <th>Ví dụ xâu thuộc / không thuộc</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$10^*$</td>
+          <td>Một chữ số <code>1</code> theo sau bởi số lượng bất kỳ ($\ge 0$) chữ số <code>0</code>.</td>
+          <td>Thuộc: <code>1, 10, 1000</code> · Không: <code>0, 11</code></td>
+        </tr>
+        <tr>
+          <td>$(10)^*$</td>
+          <td>Số lượng bất kỳ ($\ge 0$) cặp <code>10</code> liên tiếp (kể cả xâu rỗng $\lambda$).</td>
+          <td>Thuộc: $\lambda$, <code>10, 1010</code> · Không: <code>1, 100</code></td>
+        </tr>
+        <tr>
+          <td>$0(0 \cup 1)^*$</td>
+          <td>Mọi xâu bit bất kỳ bắt đầu bằng <code>0</code>.</td>
+          <td>Thuộc: <code>0, 01, 0110</code> · Không: $\lambda$, <code>10</code></td>
+        </tr>
+        <tr>
+          <td>$(00 \cup 01 \cup 10 \cup 11)^*$</td>
+          <td>Tập tất cả các xâu bit có <b>độ dài chẵn</b> (tương đương $((0\cup 1)(0\cup 1))^*$).</td>
+          <td>Thuộc: $\lambda$, <code>01, 1011</code> · Không: <code>0, 101</code></td>
+        </tr>
+        <tr>
+          <td>$(0 \cup 10)^*(0 \cup 10)$</td>
+          <td>Tập các xâu bit <b>kết thúc bằng <code>0</code> và không chứa xâu con <code>11</code></b>.</td>
+          <td>Thuộc: <code>0, 10, 0100</code> · Không: $\lambda$, <code>101, 110</code></td>
+        </tr>
+        <tr>
+          <td>$1^*01^*(01^*01^*)^*$</td>
+          <td>Tập các xâu bit chứa một <b>số lẻ chữ số <code>0</code></b> (1 số <code>0</code> cộng thêm các cặp hai số <code>0</code>).</td>
+          <td>Thuộc: <code>0, 101, 000</code> · Không: $\lambda$, <code>11, 010</code></td>
+        </tr>
+        <tr>
+          <td>$0^*(10^*10^*)^*$</td>
+          <td>Tập các xâu bit chứa một <b>số chẵn chữ số <code>1</code></b> (tương đương $(0 \cup 10^*1)^*$).</td>
+          <td>Thuộc: $\lambda$, <code>00, 101</code> · Không: <code>1, 111</code></td>
+        </tr>
+        <tr>
+          <td>$(0 \cup 100)^*$</td>
+          <td>Tập các xâu bit mà <b>mỗi chữ số <code>1</code> đều được theo sau bởi hai chữ số <code>0</code></b>.</td>
+          <td>Thuộc: $\lambda$, <code>0, 1000100</code> · Không: <code>10, 10100</code></td>
+        </tr>
+        <tr>
+          <td>$(0 \cup 10)^*(00 \cup 100)$</td>
+          <td>Tập các xâu bit <b>kết thúc bằng <code>00</code> và không chứa <code>11</code></b>.</td>
+          <td>Thuộc: <code>00, 100, 10100</code> · Không: <code>0, 1100</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>3. Định Lý Kleene: Tập Chính Quy ↔ Automat Hữu Hạn</h2>
+
+  <div class="box key">
+    <b>Định lý Kleene (Stephen Kleene, 1956):</b> Một tập hợp các xâu $A \subseteq I^*$ là một <b>tập chính quy</b> khi và chỉ khi nó được <b>đoán nhận (chấp nhận) bởi một máy trạng thái hữu hạn</b> (DFA hoặc tương đương là NFA).
+  </div>
+
+  <p>Chiều thuận của định lý được chứng minh bằng <b>quy nạp cấu trúc</b> theo định nghĩa đệ quy của biểu thức chính quy: ta dựng được NFA cho 3 trường hợp cơ sở ($\emptyset$, $\{\lambda\}$, $\{a\}$), rồi chỉ ra cách ghép hai NFA $M_A, M_B$ thành NFA mới cho $A \cup B$, $AB$ và $A^*$. Sau khi có NFA, ta luôn chuyển được về DFA tương đương bằng phương pháp xây dựng tập con (đã học ở Phần 13).</p>
+
+  <figure>
+    <svg viewBox="0 0 780 355" role="img" aria-label="Sơ đồ xây dựng NFA cho các trường hợp cơ sở và 3 phép toán của Định lý Kleene">
+      <defs>
+        <marker id="ar14-1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/>
+        </marker>
+        <marker id="ar14-1y" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--c3)"/>
+        </marker>
+        <marker id="ar14-1r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--c4)"/>
+        </marker>
+      </defs>
+
+      <!-- HÀNG TRÊN: 3 MÁY CƠ SỞ -->
+      <rect x="15" y="12" width="235" height="92" rx="10" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="132" y="31" text-anchor="middle" style="font-weight:800;fill:var(--c1);font-size:12.5px">Cơ sở 1: Tập rỗng ∅</text>
+      <line x1="64" y1="62" x2="106" y2="62" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-1)"/>
+      <circle cx="128" cy="62" r="18" fill="var(--bg)" stroke="var(--c1)" stroke-width="2.5"/>
+      <text x="128" y="67" text-anchor="middle" style="font-weight:700">s₀</text>
+      <text x="132" y="96" text-anchor="middle" style="font-size:11px;fill:var(--mut)">F = ∅ (không nhận xâu nào)</text>
+
+      <rect x="268" y="12" width="244" height="92" rx="10" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="390" y="31" text-anchor="middle" style="font-weight:800;fill:var(--c2);font-size:12.5px">Cơ sở 2: Xâu rỗng {λ}</text>
+      <line x1="322" y1="62" x2="364" y2="62" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-1)"/>
+      <circle cx="386" cy="62" r="18" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.5"/>
+      <circle cx="386" cy="62" r="13" fill="none" stroke="var(--c2)" stroke-width="1.8"/>
+      <text x="386" y="67" text-anchor="middle" style="font-weight:700;fill:var(--c2)">s₀</text>
+      <text x="390" y="96" text-anchor="middle" style="font-size:11px;fill:var(--mut)">F = {s₀} (chỉ nhận λ)</text>
+
+      <rect x="530" y="12" width="235" height="92" rx="10" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="647" y="31" text-anchor="middle" style="font-weight:800;fill:var(--c3);font-size:12.5px">Cơ sở 3: Ký tự đơn {a}</text>
+      <line x1="550" y1="62" x2="578" y2="62" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-1)"/>
+      <circle cx="598" cy="62" r="16" fill="var(--bg)" stroke="var(--c1)" stroke-width="2.2"/>
+      <text x="598" y="67" text-anchor="middle" style="font-weight:700">s₀</text>
+      <line x1="614" y1="62" x2="676" y2="62" stroke="var(--c3)" stroke-width="2.2" marker-end="url(#ar14-1y)"/>
+      <text x="645" y="54" text-anchor="middle" style="font-weight:800;fill:var(--c3)">a</text>
+      <circle cx="698" cy="62" r="18" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.5"/>
+      <circle cx="698" cy="62" r="13" fill="none" stroke="var(--c2)" stroke-width="1.8"/>
+      <text x="698" y="67" text-anchor="middle" style="font-weight:700;fill:var(--c2)">s₁</text>
+      <text x="647" y="96" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Đọc đúng 1 ký tự a ∈ I → s₁ ∈ F</text>
+
+      <!-- HÀNG DƯỚI: 3 PHÉP TOÁN ĐÓNG KLEENE -->
+      <!-- 1. HỢP A U B -->
+      <rect x="15" y="118" width="240" height="225" rx="10" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="135" y="139" text-anchor="middle" style="font-weight:800;fill:var(--c1);font-size:13px">1. Phép Hợp: A ∪ B</text>
+
+      <line x1="22" y1="230" x2="42" y2="230" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-1)"/>
+      <circle cx="58" cy="230" r="15" fill="var(--bg)" stroke="var(--c3)" stroke-width="2.5"/>
+      <text x="58" y="234" text-anchor="middle" style="font-weight:800;fill:var(--c3);font-size:12px">s₀</text>
+
+      <!-- Khối M_A -->
+      <rect x="114" y="156" width="128" height="62" rx="8" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.8" stroke-dasharray="5,3"/>
+      <text x="178" y="172" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">NFA M_A</text>
+      <circle cx="136" cy="195" r="11" fill="var(--card)" stroke="var(--c1)" stroke-width="1.8"/>
+      <text x="176" y="199" text-anchor="middle" style="fill:var(--mut);font-weight:700">···</text>
+      <circle cx="218" cy="195" r="13" fill="var(--card)" stroke="var(--c2)" stroke-width="2"/>
+      <circle cx="218" cy="195" r="9" fill="none" stroke="var(--c2)" stroke-width="1.4"/>
+
+      <!-- Khối M_B -->
+      <rect x="114" y="242" width="128" height="62" rx="8" fill="var(--bg)" stroke="var(--c2)" stroke-width="1.8" stroke-dasharray="5,3"/>
+      <text x="178" y="258" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c2)">NFA M_B</text>
+      <circle cx="136" cy="281" r="11" fill="var(--card)" stroke="var(--c2)" stroke-width="1.8"/>
+      <text x="176" y="285" text-anchor="middle" style="fill:var(--mut);font-weight:700">···</text>
+      <circle cx="218" cy="281" r="13" fill="var(--card)" stroke="var(--c2)" stroke-width="2"/>
+      <circle cx="218" cy="281" r="9" fill="none" stroke="var(--c2)" stroke-width="1.4"/>
+
+      <!-- Mũi tên rẽ nhánh -->
+      <path d="M71,222 L123,196" fill="none" stroke="var(--c3)" stroke-width="2" marker-end="url(#ar14-1y)"/>
+      <text x="90" y="201" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c3)">λ</text>
+      <path d="M71,238 L123,279" fill="none" stroke="var(--c3)" stroke-width="2" marker-end="url(#ar14-1y)"/>
+      <text x="90" y="272" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c3)">λ</text>
+
+      <text x="135" y="328" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Rẽ song song sang M_A hoặc M_B</text>
+
+      <!-- 2. NỐI AB -->
+      <rect x="270" y="118" width="240" height="225" rx="10" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="390" y="139" text-anchor="middle" style="font-weight:800;fill:var(--c3);font-size:13px">2. Phép Nối: AB</text>
+
+      <!-- Khối M_A -->
+      <rect x="284" y="176" width="96" height="98" rx="8" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.8" stroke-dasharray="5,3"/>
+      <text x="332" y="195" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">NFA M_A</text>
+      <line x1="274" y1="230" x2="293" y2="230" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-1)"/>
+      <circle cx="307" cy="230" r="11" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="334" y="234" text-anchor="middle" style="fill:var(--mut);font-weight:700">··</text>
+      <circle cx="360" cy="230" r="11" fill="var(--card)" stroke="var(--c3)" stroke-width="2"/>
+      <text x="360" y="256" text-anchor="middle" style="font-size:10px;fill:var(--mut)">F_A cũ</text>
+
+      <!-- Khối M_B -->
+      <rect x="408" y="176" width="92" height="98" rx="8" fill="var(--bg)" stroke="var(--c2)" stroke-width="1.8" stroke-dasharray="5,3"/>
+      <text x="454" y="195" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c2)">NFA M_B</text>
+      <circle cx="428" cy="230" r="11" fill="var(--card)" stroke="var(--c2)" stroke-width="2"/>
+      <text x="453" y="234" text-anchor="middle" style="fill:var(--mut);font-weight:700">··</text>
+      <circle cx="479" cy="230" r="13" fill="var(--card)" stroke="var(--c2)" stroke-width="2"/>
+      <circle cx="479" cy="230" r="9" fill="none" stroke="var(--c2)" stroke-width="1.4"/>
+      <text x="479" y="256" text-anchor="middle" style="font-size:10px;fill:var(--c2)">F_B</text>
+
+      <!-- Cầu nối M_A -> M_B -->
+      <line x1="371" y1="230" x2="415" y2="230" stroke="var(--c3)" stroke-width="2.5" marker-end="url(#ar14-1y)"/>
+      <text x="394" y="220" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--c3)">λ</text>
+
+      <text x="390" y="305" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Nối F_A vào đầu M_B (bỏ kết thúc F_A)</text>
+      <text x="390" y="328" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Tập kết thúc mới: F = F_B</text>
+
+      <!-- 3. BAO ĐÓNG KLEENE A* -->
+      <rect x="525" y="118" width="240" height="225" rx="10" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="645" y="139" text-anchor="middle" style="font-weight:800;fill:var(--c4);font-size:13px">3. Bao Đóng Kleene: A*</text>
+
+      <line x1="531" y1="238" x2="549" y2="238" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-1)"/>
+      <circle cx="569" cy="238" r="17" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.5"/>
+      <circle cx="569" cy="238" r="12" fill="none" stroke="var(--c2)" stroke-width="1.6"/>
+      <text x="569" y="242" text-anchor="middle" style="font-weight:800;fill:var(--c2);font-size:12px">s₀</text>
+
+      <!-- Khối M_A -->
+      <rect x="616" y="198" width="138" height="84" rx="8" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.8" stroke-dasharray="5,3"/>
+      <text x="685" y="216" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">NFA M_A</text>
+      <circle cx="640" cy="242" r="11" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="682" y="246" text-anchor="middle" style="fill:var(--mut);font-weight:700">···</text>
+      <circle cx="726" cy="242" r="13" fill="var(--card)" stroke="var(--c2)" stroke-width="2"/>
+      <circle cx="726" cy="242" r="9" fill="none" stroke="var(--c2)" stroke-width="1.4"/>
+
+      <!-- Mũi tên từ s0 vào M_A -->
+      <line x1="586" y1="238" x2="627" y2="241" stroke="var(--c3)" stroke-width="2.2" marker-end="url(#ar14-1y)"/>
+      <text x="604" y="231" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c3)">λ</text>
+
+      <!-- Cung vòng lặp ngược F_A -> đầu M_A -->
+      <path d="M726,227 C726,158 640,158 640,229" fill="none" stroke="var(--c4)" stroke-width="2.4" marker-end="url(#ar14-1r)"/>
+      <text x="683" y="167" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c4)">λ (lặp lại ≥ 0 lần)</text>
+
+      <text x="645" y="305" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Thêm s₀ ∈ F (nhận λ)</text>
+      <text x="645" y="328" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Mọi đỉnh F_A vòng về đầu M_A</text>
+    </svg>
+    <figcaption>Xây dựng NFA trong chứng minh Định lý Kleene: từ 3 máy cơ sở và 3 phép toán hợp, nối, sao Kleene. (Trong sách Rosen không dùng cung $\lambda$, mỗi cung $\lambda$ được khử trực tiếp bằng cách sao chép cung đi ra từ trạng thái đích sang trạng thái nguồn.)</figcaption>
+  </figure>
+
+  <h3>Ví Dụ Trọng Tâm Slide: Xây Dựng Máy Tất Định Nhận Dạng 1* ∪ 01</h3>
+  <p>Xét tập chính quy $L = 1^* \cup 01 = \{\lambda, 1, 11, 111, \dots\} \cup \{01\}$. Khi xây dựng DFA bằng Định lý Kleene, ta tách riêng trạng thái khởi đầu $s_0$ (nhận $\lambda$) và trạng thái $s_1$ (đã đọc ít nhất một số <code>1</code>):</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Trạng thái</th>
+          <th>Ý nghĩa khi đang ở trạng thái</th>
+          <th>Đọc <code>0</code></th>
+          <th>Đọc <code>1</code></th>
+          <th>Kết thúc?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>$s_0$ (khởi đầu)</b></td>
+          <td>Chưa đọc ký tự nào (xâu rỗng $\lambda$)</td>
+          <td>$s_2$</td>
+          <td>$s_1$</td>
+          <td><span class="k b2">Có</span></td>
+        </tr>
+        <tr>
+          <td><b>$s_1$</b></td>
+          <td>Đã đọc dãy $1^+$ (chỉ toàn số <code>1</code>)</td>
+          <td>$s_4$</td>
+          <td>$s_1$</td>
+          <td><span class="k b2">Có</span></td>
+        </tr>
+        <tr>
+          <td><b>$s_2$</b></td>
+          <td>Ký tự đầu tiên là <code>0</code> (đang chờ <code>1</code>)</td>
+          <td>$s_4$</td>
+          <td>$s_3$</td>
+          <td>Không</td>
+        </tr>
+        <tr>
+          <td><b>$s_3$</b></td>
+          <td>Đã đọc chính xác xâu <code>01</code></td>
+          <td>$s_4$</td>
+          <td>$s_4$</td>
+          <td><span class="k b2">Có</span></td>
+        </tr>
+        <tr>
+          <td><b>$s_4$ (bẫy / trap)</b></td>
+          <td>Xâu đã vi phạm mẫu $1^* \cup 01$</td>
+          <td>$s_4$</td>
+          <td>$s_4$</td>
+          <td>Không</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box warn">
+    <b>Bẫy kinh điển khi vẽ DFA cho $1^* \cup 01$:</b> Nếu bạn cho trạng thái đầu $s_0$ <b>tự vòng về chính nó</b> khi đọc <code>1</code> (thay vì rẽ sang $s_1$), thì xâu <code>101</code> sẽ đi $s_0 \xrightarrow{1} s_0 \xrightarrow{0} s_2 \xrightarrow{1} s_3 \in F$ — tức máy nhận nhầm cả $1^*01$! Đó chính là lý do trong chứng minh Định lý Kleene ta luôn giữ trạng thái khởi đầu <i>không có cung quay ngược vào nó</i> trước khi lấy hợp!
+  </div>
+</section>
+
+<section>
+  <h2>4. Tương Đương Giữa Văn Phạm Chính Quy &amp; Automat Hữu Hạn</h2>
+
+  <p>Nhắc lại <b>Văn phạm chính quy (Văn phạm loại 3)</b> là văn phạm $G = (V, T, S, P)$ mà mọi luật sinh chỉ có một trong ba dạng: $S \to \lambda$, $A \to a$, hoặc $A \to aB$ (với $A, B \in V \setminus T$, $a \in T$).</p>
+
+  <div class="box key">
+    <b>Định lý tương đương ba đỉnh:</b> Với mọi ngôn ngữ $L \subseteq I^*$, ba phát biểu sau là tương đương nhau:<br/>
+    (1) $L$ là một <b>tập chính quy</b> (biểu diễn được bằng biểu thức chính quy) $\iff$ (2) $L$ được <b>đoán nhận bởi một automat hữu hạn</b> (DFA/NFA) $\iff$ (3) $L$ được <b>sinh ra bởi một văn phạm chính quy</b> (Loại 3).
+  </div>
+
+  <h3>Quy Tắc Chuyển Đổi Hai Chiều (Văn Phạm ↔ Máy Hữu Hạn)</h3>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Thành phần</th>
+          <th>Chiều 1: Văn phạm chính quy $G \longrightarrow$ NFA $M$</th>
+          <th>Chiều 2: Automat hữu hạn $M \longrightarrow$ Văn phạm $G$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Bảng chữ cái</b></td>
+          <td>$I = T$ (tập ký hiệu kết thúc)</td>
+          <td>$T = I$ (bảng chữ cái đầu vào)</td>
+        </tr>
+        <tr>
+          <td><b>Trạng thái ↔ Ký hiệu</b></td>
+          <td>Mỗi ký hiệu không kết thúc $A$ tạo trạng thái $s_A$ ($S \leftrightarrow s_0$). Thêm 1 trạng thái kết thúc mới $s_F \in F$.</td>
+          <td>Mỗi trạng thái $s \in S_M$ tạo ký hiệu không kết thúc $A_s$. Ký hiệu bắt đầu là $S = A_{s_0}$.</td>
+        </tr>
+        <tr>
+          <td><b>Chuyển tiếp nội bộ</b></td>
+          <td>Luật $A \to aB \implies$ thêm cung $s_A \xrightarrow{a} s_B$ ($s_B \in f(s_A, a)$).</td>
+          <td>Mỗi cung $s \xrightarrow{a} t \implies$ thêm luật $A_s \to aA_t$.</td>
+        </tr>
+        <tr>
+          <td><b>Kết thúc xâu</b></td>
+          <td>Luật $A \to a \implies$ thêm cung $s_A \xrightarrow{a} s_F$ ($s_F \in f(s_A, a)$).</td>
+          <td>Nếu $s \xrightarrow{a} t$ mà <b>$t \in F$</b> $\implies$ thêm <b>cả</b> luật $A_s \to a$!</td>
+        </tr>
+        <tr>
+          <td><b>Xâu rỗng $\lambda$</b></td>
+          <td>Nếu có luật $S \to \lambda \implies$ đánh dấu thêm $s_0 \in F$.</td>
+          <td>Nếu $s_0 \in F$ (tức $\lambda \in L(M)$) $\implies$ thêm luật $S \to \lambda$.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box tip">
+    <b>Mẹo kiểm tra nhanh khi đổi DFA $\to$ Văn phạm chính quy:</b> Lỗi quên phổ biến nhất là khi thấy cung $s \xrightarrow{a} t$ với $t \in F$ mà chỉ viết $A_s \to aA_t$ rồi quên mất luật kết thúc $A_s \to a$! Hãy nhớ: nếu không có luật $A_s \to a$, quá trình dẫn xuất không thể dừng lại để triệt tiêu ký hiệu không kết thúc $A_t$ (trừ khi xâu rỗng)!
+  </div>
+</section>
+
+<section>
+  <h2>5. Ngôn Ngữ Không Chính Quy, Nguyên Lý Dirichlet &amp; Các Máy Mạnh Hơn</h2>
+
+  <h3>Chứng Minh {0ⁿ1ⁿ | n ≥ 0} Không Phải Tập Chính Quy</h3>
+  <div class="box analogy">
+    <b>Tại sao automat hữu hạn lại "bó tay" trước $L = \{0^n 1^n \mid n \ge 0\}$?</b><br/>
+    Để kiểm tra xem số lượng chữ số <code>1</code> phía sau có khớp tuyệt đối với số lượng chữ số <code>0</code> phía trước hay không, máy buộc phải <b>đếm và ghi nhớ $n$</b>. Nhưng một DFA chỉ có hữu hạn $N = |S|$ trạng thái (bộ nhớ hữu hạn!). Khi số lượng chữ số <code>0</code> vượt quá $N$, máy chắc chắn bị "tràn trí nhớ" và rơi vào một vòng lặp trạng thái — từ đó mất khả năng phân biệt hai số lượng chữ số <code>0</code> khác nhau!
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 780 285" role="img" aria-label="Minh họa phản chứng ngôn ngữ 0^n 1^n không chính quy bằng Nguyên lý Dirichlet">
+      <defs>
+        <marker id="ar14-2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/>
+        </marker>
+        <marker id="ar14-2r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--c4)"/>
+        </marker>
+        <marker id="ar14-2g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--c2)"/>
+        </marker>
+      </defs>
+
+      <text x="390" y="24" text-anchor="middle" style="font-weight:800;fill:var(--c3);font-size:13.5px">PHẢN CHỨNG: Giả sử tồn tại DFA M có đúng N = |S| trạng thái nhận dạng {0ⁿ1ⁿ}</text>
+
+      <!-- Trạng thái khởi đầu s0 -->
+      <line x1="20" y1="132" x2="48" y2="132" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-2)"/>
+      <circle cx="70" cy="132" r="20" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+      <text x="70" y="137" text-anchor="middle" style="font-weight:800;fill:var(--c1)">s₀</text>
+      <text x="70" y="168" text-anchor="middle" style="font-size:11px;fill:var(--mut)">đọc 0⁰</text>
+
+      <!-- s0 -> s1 -->
+      <line x1="90" y1="132" x2="148" y2="132" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar14-2)"/>
+      <text x="119" y="123" text-anchor="middle" style="font-weight:700">0</text>
+      <circle cx="168" cy="132" r="18" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="168" y="137" text-anchor="middle" style="font-weight:700">s₁</text>
+      <text x="168" y="168" text-anchor="middle" style="font-size:11px;fill:var(--mut)">đọc 0¹</text>
+
+      <!-- s1 -> s* -->
+      <line x1="186" y1="132" x2="256" y2="132" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ar14-2)"/>
+      <text x="221" y="122" text-anchor="middle" style="font-size:12px;fill:var(--mut)">0 ··· 0</text>
+
+      <!-- Trạng thái lặp s* (tâm vòng lặp Dirichlet) -->
+      <circle cx="282" cy="132" r="24" fill="var(--card)" stroke="var(--c4)" stroke-width="3"/>
+      <text x="282" y="137" text-anchor="middle" style="font-weight:800;fill:var(--c4);font-size:15px">s*</text>
+      <text x="282" y="172" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c4)">f(s₀, 0ⁱ) = f(s₀, 0ʲ)</text>
+
+      <!-- VÒNG LẶP DIRICHLET PHÍA TRÊN s* -->
+      <path d="M272,109 C252,44 374,40 374,78 C374,108 326,120 307,122" fill="none" stroke="var(--c4)" stroke-width="2.6" marker-end="url(#ar14-2r)"/>
+      <circle cx="374" cy="76" r="13" fill="var(--bg)" stroke="var(--c4)" stroke-width="2" stroke-dasharray="3,2"/>
+      <text x="374" y="80" text-anchor="middle" style="font-size:11px;fill:var(--c4)">···</text>
+      <text x="328" y="45" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--c4)">Vòng lặp 0^(j−i) (k = j − i ≥ 1)</text>
+
+      <!-- Từ s* đọc 1^i tới trạng thái kết thúc s_f -->
+      <line x1="306" y1="132" x2="498" y2="132" stroke="var(--c2)" stroke-width="2.6" marker-end="url(#ar14-2g)"/>
+      <text x="408" y="122" text-anchor="middle" style="font-size:12.5px;font-weight:800;fill:var(--c2)">đọc tiếp hậu tố 1ⁱ</text>
+
+      <circle cx="526" cy="132" r="24" fill="var(--card)" stroke="var(--c2)" stroke-width="3"/>
+      <circle cx="526" cy="132" r="18" fill="none" stroke="var(--c2)" stroke-width="1.8"/>
+      <text x="526" y="137" text-anchor="middle" style="font-weight:800;fill:var(--c2);font-size:13px">s_f ∈ F</text>
+      <text x="526" y="172" text-anchor="middle" style="font-size:11px;fill:var(--c2)">Trạng thái chấp nhận</text>
+
+      <!-- Hộp kết luận mâu thuẫn bên phải -->
+      <rect x="576" y="72" width="186" height="114" rx="10" fill="var(--card)" stroke="var(--c4)" stroke-width="2"/>
+      <text x="669" y="95" text-anchor="middle" style="font-weight:800;fill:var(--c4);font-size:12.5px">MÁY BỊ ĐÁNH LỪA!</text>
+      <text x="669" y="118" text-anchor="middle" style="font-size:12px;fill:var(--c2)">• 0ⁱ 1ⁱ → s_f (Đúng)</text>
+      <text x="669" y="140" text-anchor="middle" style="font-size:12px;fill:var(--c4)">• 0ʲ 1ⁱ → s_f (SAI!)</text>
+      <text x="669" y="162" text-anchor="middle" style="font-size:11px;fill:var(--mut)">vì j &gt; i ⇒ 0ʲ1ⁱ ∉ L</text>
+
+      <!-- Hộp giải thích Dirichlet ở đáy -->
+      <rect x="20" y="204" width="740" height="66" rx="10" fill="var(--card)" stroke="var(--c3)" stroke-width="1.8"/>
+      <text x="390" y="227" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:var(--c3)">Nguyên lý Dirichlet (Bổ đề bơm trực giác): N + 1 tiền tố (0⁰, 0¹, ..., 0ᴺ) nhốt vào N trạng thái</text>
+      <text x="390" y="252" text-anchor="middle" style="font-size:12px;fill:var(--ink)">⇒ Phải có 0 ≤ i &lt; j ≤ N cùng rơi vào s*. Khi bơm vòng lặp 0^(j−i), mọi xâu 0^(i + m(j−i))1ⁱ đều bị nhận nhầm!</text>
+    </svg>
+    <figcaption>Cơ chế phản chứng bằng Nguyên lý Dirichlet: vòng lặp trên $k = j - i \ge 1$ ký tự <code>0</code> khiến DFA buộc phải chấp nhận các xâu $0^j 1^i \notin \{0^n 1^n\}$.</figcaption>
+  </figure>
+
+  <p><b>Trình bày chứng minh chuẩn (để viết trọn điểm trong bài thi):</b></p>
+  <ol class="steps">
+    <li><b>Giả sử phản chứng:</b> Giả sử $L = \{0^n 1^n \mid n \ge 0\}$ là tập chính quy. Theo Định lý Kleene, tồn tại một DFA $M = (S, I, f, s_0, F)$ nhận dạng đúng tập $L$. Đặt $N = |S|$ là số trạng thái hữu hạn của $M$.</li>
+    <li><b>Áp dụng Nguyên lý Dirichlet:</b> Xét $N + 1$ tiền tố gồm toàn chữ số <code>0</code>: $0^0 = \lambda, 0^1, 0^2, \dots, 0^N$. Khi đọc các tiền tố này, $M$ đi tới $N + 1$ trạng thái $f(s_0, 0^0), f(s_0, 0^1), \dots, f(s_0, 0^N)$. Vì chỉ có $N$ trạng thái trong $S$, theo Nguyên lý Dirichlet tồn tại hai chỉ số $0 \le i &lt; j \le N$ sao cho:
+      $$f(s_0, 0^i) = f(s_0, 0^j) = s^*.$$
+    </li>
+    <li><b>Đọc tiếp hậu tố $1^i$ để suy ra mâu thuẫn:</b> Vì $0^i 1^i \in L$ nên $M$ phải chấp nhận $0^i 1^i$, tức $f(s_0, 0^i 1^i) \in F$. Thế nhưng khi cho $M$ đọc xâu $0^j 1^i$, ta có:
+      $$f(s_0, 0^j 1^i) = f\big(f(s_0, 0^j), 1^i\big) = f\big(f(s_0, 0^i), 1^i\big) = f(s_0, 0^i 1^i) \in F.$$
+      Điều này chứng tỏ $M$ cũng chấp nhận $0^j 1^i$. Nhưng $i &lt; j \implies 0^j 1^i \notin L$ — <b>mâu thuẫn!</b> Vậy $L$ không phải là tập chính quy. $\blacksquare$
+    </li>
+  </ol>
+
+  <h3>Vượt Ra Ngoài Tập Chính Quy: Automat Đẩy Xuống (PDA) &amp; Phân Cấp Chomsky</h3>
+  <p>Vì automat hữu hạn không thể nhận dạng $\{0^n 1^n\}$, khoa học máy tính xây dựng các mô hình tính toán mạnh dần theo <b>Phân cấp Chomsky</b>:</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Cấp độ Chomsky</th>
+          <th>Lớp ngôn ngữ / Văn phạm</th>
+          <th>Mô hình máy nhận dạng</th>
+          <th>Bộ nhớ bổ sung &amp; Ví dụ điển hình</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Loại 3</b></td>
+          <td>Ngôn ngữ chính quy (Regular)</td>
+          <td><b>Automat hữu hạn (DFA / NFA)</b></td>
+          <td>Không có bộ nhớ ngoài (chỉ có $N$ trạng thái). VD: $1^* \cup 01$, số chẵn bit <code>1</code>.</td>
+        </tr>
+        <tr>
+          <td><b>Loại 2</b></td>
+          <td>Ngôn ngữ phi ngữ cảnh (CFG)</td>
+          <td><b>Automat đẩy xuống (PDA)</b></td>
+          <td>Thêm <b>1 ngăn xếp (Stack) vô hạn</b>. Nhận dạng $\{0^n 1^n \mid n \ge 0\}$ (gặp <code>0</code> đẩy vào Stack, gặp <code>1</code> lấy ra) theo 2 cách: <i>ngăn xếp rỗng</i> hoặc <i>trạng thái kết thúc</i>.</td>
+        </tr>
+        <tr>
+          <td><b>Loại 1</b></td>
+          <td>Ngôn ngữ có ngữ cảnh (CSG)</td>
+          <td><b>Máy có giới hạn tuyến tính (LBA)</b></td>
+          <td>Băng đọc/ghi có kích thước tỷ lệ tuyến tính với độ dài đầu vào. Nhận dạng $\{0^n 1^n 2^n \mid n \ge 0\}$ (mà PDA bó tay!).</td>
+        </tr>
+        <tr>
+          <td><b>Loại 0</b></td>
+          <td>Văn phạm cấu trúc câu (Tổng quát)</td>
+          <td><b>Máy Turing (Turing Machine)</b></td>
+          <td><b>Dải băng vô hạn hai phía</b> đọc/ghi tự do — mô hình tính toán tổng quát nhất (trọng tâm của <b>Phần 15</b>!).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>6. Bài Tập Mẫu Giải Chi Tiết Từng Bước</h2>
+
+  <div class="formula-card">
+    <h3>Bài Tập 1: Kiểm Tra Xâu &amp; Viết Biểu Thức Chính Quy (BTVN Tuần 14)</h3>
+    <p><b>Đề bài:</b> Trên bảng chữ cái $I = \{0, 1\}$:<br/>
+    (a) Kiểm tra xem xâu <code>1011</code> có thuộc các tập chính quy sau không: $10^*1^*$, $0^*(10 \cup 11)^*$, $1(01)^*1^*$, $(1 \cup 00)(01 \cup 0)1^*$.<br/>
+    (b) Viết biểu thức chính quy cho hai tập sau: (i) Tập các xâu có $0, 1$ hoặc $2$ bit; (ii) Tập các xâu kết thúc bằng <code>00</code> và không chứa xâu con <code>11</code>.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-1')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-1')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-14-1" class="panel">
+      • Ở câu (a), thử tách xâu <code>1011</code> thành các mảnh khớp với từng phần trong biểu thức (nhớ rằng $A^*$ có thể lấy 0 lần, tức $\lambda$).<br/>
+      • Ở câu (b-ii), mọi xâu <i>không chứa <code>11</code></i> đều có dạng $(0 \cup 10)^*(\lambda \cup 1)$, sau đó ghép thêm đuôi <code>00</code>!
+    </div>
+    <div id="s-14-1" class="panel">
+      <div class="step"><b>(a) Kiểm tra xâu <code>1011</code>:</b>
+        <ul>
+          <li>$10^*1^*$: Chọn <code>1</code> + một số <code>0</code> + hai số <code>1</code> $\implies \mathbf{1} \cdot \mathbf{0} \cdot \mathbf{11} = \texttt{1011}$ $\implies$ <b>CÓ thuộc</b>.</li>
+          <li>$0^*(10 \cup 11)^*$: Chọn $0^0 = \lambda$, rồi ghép khối <code>10</code> với khối <code>11</code> $\implies \lambda \cdot \mathbf{10} \cdot \mathbf{11} = \texttt{1011}$ $\implies$ <b>CÓ thuộc</b>.</li>
+          <li>$1(01)^*1^*$: Chọn <code>1</code> + một cặp <code>01</code> + một số <code>1</code> $\implies \mathbf{1} \cdot \mathbf{01} \cdot \mathbf{1} = \texttt{1011}$ $\implies$ <b>CÓ thuộc</b>.</li>
+          <li>$(1 \cup 00)(01 \cup 0)1^*$: Chọn nhánh <code>1</code>, nhánh <code>01</code>, rồi một số <code>1</code> $\implies \mathbf{1} \cdot \mathbf{01} \cdot \mathbf{1} = \texttt{1011}$ $\implies$ <b>CÓ thuộc</b>.</li>
+        </ul>
+      </div>
+      <div class="step"><b>(b) Lập biểu thức chính quy:</b>
+        <ul>
+          <li><b>(i) Xâu có 0, 1 hoặc 2 bit:</b> Ta có thể liệt kê trực tiếp hoặc viết gọn bằng tích của hai vị trí tùy chọn:
+            $$\lambda \cup 0 \cup 1 \cup 00 \cup 01 \cup 10 \cup 11 \equiv (\lambda \cup 0 \cup 1)(\lambda \cup 0 \cup 1).$$
+          </li>
+          <li><b>(ii) Kết thúc bằng <code>00</code> và không chứa <code>11</code>:</b> Trước đuôi <code>00</code> có thể là một xâu $x$ bất kỳ không chứa <code>11</code> (lưu ý $x$ <i>được phép</i> kết thúc bằng <code>1</code> vì nối với <code>00</code> tạo thành <code>...100</code> vẫn không tạo ra <code>11</code>!). Tập mọi xâu không chứa <code>11</code> là $(0 \cup 10)^*(\lambda \cup 1)$. Ghép thêm <code>00</code> ta được:
+            $$(0 \cup 10)^*(\lambda \cup 1)00 \equiv (0 \cup 10)^*(00 \cup 100).$$
+            <i>Kiểm thử nhanh:</i> Sinh được <code>00</code>, <code>100</code>, <code>0100</code>, <code>10100</code>; không bao giờ sinh <code>11</code> vì trước mỗi <code>1</code> đều là <code>0</code> hoặc đầu xâu.
+          </li>
+        </ul>
+      </div>
+      <div class="ans"><b>Đáp án:</b> (a) Cả 4 biểu thức đều chứa <code>1011</code>. (b) (i) $(\lambda \cup 0 \cup 1)(\lambda \cup 0 \cup 1)$; (ii) $(0 \cup 10)^*(00 \cup 100)$.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 2: Xây Dựng NFA Bằng Định Lý Kleene Cho 00(1* ∪ 10)</h3>
+    <p><b>Đề bài (Rosen 13.4.12c — BTVN Tuần 14):</b> Sử dụng Định lý Kleene, hãy xây dựng một máy hữu hạn không đơn định (NFA không có chuyển $\lambda$) nhận dạng tập chính quy $L = 00(1^* \cup 10)$.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-2')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-2')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-14-2" class="panel">
+      Tách làm hai giai đoạn nối tiếp nhau: đầu tiên đọc tiền tố bắt buộc <code>00</code> ($s_0 \xrightarrow{0} s_1 \xrightarrow{0} s_2$); từ $s_2$, vì $1^*$ chứa $\lambda$ nên bản thân $s_2$ đã là trạng thái kết thúc, đồng thời từ $s_2$ rẽ hai nhánh cho $1^+$ và $10$!
+    </div>
+    <div id="s-14-2" class="panel">
+      <div class="step"><b>Bước 1: Phân tích cấu trúc ngôn ngữ:</b>
+        $$00(1^* \cup 10) = \{00\} \cup \{001^k \mid k \ge 1\} \cup \{0010\}.$$
+        Xâu ngắn nhất là <code>00</code> (ứng với $\lambda \in 1^*$). Sau khi đọc xong <code>00</code>, máy có thể dừng ngay, hoặc đọc thêm một dãy bất kỳ chữ số <code>1</code>, hoặc đọc đúng cặp <code>10</code>.
+      </div>
+      <div class="step"><b>Bước 2: Xây dựng tập trạng thái và hàm chuyển NFA $M = (S, I, f, s_0, F)$:</b>
+        Chọn $S = \{s_0, s_1, s_2, s_3, s_4, s_5\}$, $I = \{0, 1\}$, tập kết thúc $F = \{s_2, s_3, s_5\}$:
+        <ul>
+          <li><b>Nhánh tiền tố <code>00</code>:</b> $f(s_0, 0) = \{s_1\}$, $f(s_1, 0) = \{s_2\}$. Vì $s_2 \in F$, xâu <code>00</code> được chấp nhận ngay!</li>
+          <li><b>Nhánh $1^+$ (từ $s_2$):</b> Đọc <code>1</code> sang $s_3 \in F$, và tại $s_3$ tự lặp khi đọc <code>1</code>: $f(s_3, 1) = \{s_3\}$.</li>
+          <li><b>Nhánh $10$ (từ $s_2$):</b> Đọc <code>1</code> sang $s_4$, rồi tại $s_4$ đọc <code>0</code> sang $s_5 \in F$: $f(s_4, 0) = \{s_5\}$.</li>
+          <li><b>Gộp hai nhánh không đơn định tại $s_2$:</b> $f(s_2, 1) = \{s_3, s_4\}$. Các cặp $(s, a)$ còn lại chuyển về $\emptyset$.</li>
+        </ul>
+      </div>
+      <div class="step"><b>Bước 3: Kiểm chứng:</b>
+        • <code>00</code>: $s_0 \xrightarrow{0} s_1 \xrightarrow{0} s_2 \in F$ (Chấp nhận ✓).<br/>
+        • <code>00111</code>: $s_0 \to s_1 \to s_2 \xrightarrow{1} s_3 \xrightarrow{1} s_3 \xrightarrow{1} s_3 \in F$ (Chấp nhận ✓).<br/>
+        • <code>0010</code>: $s_0 \to s_1 \to s_2 \xrightarrow{1} s_4 \xrightarrow{0} s_5 \in F$ (Chấp nhận ✓).<br/>
+        • <code>00110</code>: Sau hai số <code>1</code> chỉ có thể ở $s_3$, mà $f(s_3, 0) = \emptyset$ (Từ chối ✓).
+      </div>
+      <div class="ans"><b>Kết luận:</b> NFA 6 trạng thái $S = \{s_0, \dots, s_5\}$, $F = \{s_2, s_3, s_5\}$ với $f(s_0,0)=\{s_1\}$, $f(s_1,0)=\{s_2\}$, $f(s_2,1)=\{s_3, s_4\}$, $f(s_3,1)=\{s_3\}$, $f(s_4,0)=\{s_5\}$ nhận dạng chính xác $00(1^* \cup 10)$.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 3: Chuyển Đổi Hai Chiều Văn Phạm Chính Quy ↔ Automat Hữu Hạn</h3>
+    <p><b>Đề bài (BTVN Tuần 14 Bài 4b &amp; Ví dụ Slide):</b><br/>
+    (a) Xây dựng NFA nhận dạng ngôn ngữ sinh bởi văn phạm chính quy $G = (V, T, S, P)$ với $V = \{0, 1, S, A, B\}$, $T = \{0, 1\}$ và:
+    $$P = \{S \to 1A,\ S \to 0,\ S \to \lambda,\ A \to 0B,\ B \to 1B,\ B \to 1\}.$$
+    (b) Cho DFA $M$ gồm 3 trạng thái $\{s_0, s_1, s_2\}$, $F = \{s_0, s_2\}$, hàm chuyển: với mọi $s \in \{s_0, s_1, s_2\}$ thì $f(s, 0) = s_1$ và $f(s, 1) = s_2$. Hãy xây dựng văn phạm chính quy sinh ra $L(M)$.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-3')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-3')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-14-3" class="panel">
+      • Câu (a): Gán $S \to s_0, A \to s_A, B \to s_B$, thêm $s_F \in F$. Vì có $S \to \lambda$ nên $s_0$ cũng thuộc $F$!<br/>
+      • Câu (b): Gán $s_0 \to S, s_1 \to A, s_2 \to B$. Mọi cung đi tới $s_2 \in F$ phải sinh <b>hai luật</b>: một luật chuyển sang $B$ và một luật kết thúc chỉ còn <code>1</code>!
+    </div>
+    <div id="s-14-3" class="panel">
+      <div class="step"><b>(a) Chuyển Văn phạm $G \to$ NFA $M$:</b>
+        <ul>
+          <li>Tập trạng thái: $S_M = \{s_0, s_A, s_B, s_F\}$, bảng chữ cái $I = \{0, 1\}$.</li>
+          <li>Tập kết thúc: Luôn có $s_F \in F$. Vì có luật $S \to \lambda$ nên thêm $s_0 \in F \implies F = \{s_0, s_F\}$.</li>
+          <li>Chuyển từng luật sinh sang cung:
+            <ul>
+              <li>$S \to 1A \implies s_A \in f(s_0, 1)$</li>
+              <li>$S \to 0 \implies s_F \in f(s_0, 0)$</li>
+              <li>$A \to 0B \implies s_B \in f(s_A, 0)$</li>
+              <li>$B \to 1B$ và $B \to 1 \implies f(s_B, 1) = \{s_B, s_F\}$.</li>
+            </ul>
+          </li>
+          <li><i>Nhận xét ngôn ngữ:</i> $L(G) = \{\lambda, 0\} \cup \{101^k \mid k \ge 1\} = \lambda \cup 0 \cup 1011^*$.</li>
+        </ul>
+      </div>
+      <div class="step"><b>(b) Chuyển DFA $M \to$ Văn phạm chính quy $G$:</b>
+        Đặt $V = \{S, A, B, 0, 1\}$, $T = \{0, 1\}$, với $S \leftrightarrow s_0$, $A \leftrightarrow s_1$, $B \leftrightarrow s_2$:
+        <ul>
+          <li>Từ trạng thái $s_0$: $f(s_0, 0) = s_1 \notin F \implies S \to 0A$; $f(s_0, 1) = s_2 \in F \implies S \to 1B$ và $S \to 1$. Vì $s_0 \in F \implies$ thêm $S \to \lambda$.</li>
+          <li>Từ trạng thái $s_1$: $f(s_1, 0) = s_1 \notin F \implies A \to 0A$; $f(s_1, 1) = s_2 \in F \implies A \to 1B$ và $A \to 1$.</li>
+          <li>Từ trạng thái $s_2$: $f(s_2, 0) = s_1 \notin F \implies B \to 0A$; $f(s_2, 1) = s_2 \in F \implies B \to 1B$ và $B \to 1$.</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Đáp án:</b> (a) NFA có $F = \{s_0, s_F\}$ và các chuyển $f(s_0,0)=\{s_F\}$, $f(s_0,1)=\{s_A\}$, $f(s_A,0)=\{s_B\}$, $f(s_B,1)=\{s_B,s_F\}$. (b) $P = \{S \to 0A, S \to 1B, S \to 1, S \to \lambda, A \to 0A, A \to 1B, A \to 1, B \to 0A, B \to 1B, B \to 1\}$ (sinh tập $\{\lambda\} \cup (0\cup 1)^*1$).</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 4: Chứng Minh Ngôn Ngữ {0ⁿ1²ⁿ | n ≥ 0} Không Chính Quy</h3>
+    <p><b>Đề bài:</b> Chứng minh rằng tập hợp $L = \{0^n 1^{2n} \mid n = 0, 1, 2, \dots\}$ không phải là một tập chính quy.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-4')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-4')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-14-4" class="panel">
+      Bắt chước đúng khung phản chứng của $\{0^n 1^n\}$: giả sử có DFA $M$ gồm $N = |S|$ trạng thái, xét $N + 1$ tiền tố $0^0, 0^1, \dots, 0^N$, tìm $i &lt; j$ sao cho $f(s_0, 0^i) = f(s_0, 0^j)$, rồi cho máy đọc tiếp hậu tố $1^{2i}$!
+    </div>
+    <div id="s-14-4" class="panel">
+      <div class="step"><b>Bước 1: Giả sử phản chứng:</b>
+        Giả sử $L = \{0^n 1^{2n} \mid n \ge 0\}$ là tập chính quy. Theo Định lý Kleene, tồn tại DFA $M = (S, \{0, 1\}, f, s_0, F)$ nhận dạng đúng tập $L$. Đặt $N = |S|$.
+      </div>
+      <div class="step"><b>Bước 2: Áp dụng Nguyên lý Dirichlet trên chuỗi số <code>0</code>:</b>
+        Xét $N + 1$ xâu $0^0, 0^1, 0^2, \dots, 0^N$. Vì $M$ chỉ có $N$ trạng thái nên tồn tại hai số nguyên $0 \le i &lt; j \le N$ thỏa mãn:
+        $$f(s_0, 0^i) = f(s_0, 0^j).$$
+      </div>
+      <div class="step"><b>Bước 3: Ghép hậu tố $1^{2i}$ để rút ra mâu thuẫn:</b>
+        Vì $0^i 1^{2i} \in L$ nên $f(s_0, 0^i 1^{2i}) \in F$. Ta tính trạng thái của $M$ khi đọc xâu $0^j 1^{2i}$:
+        $$f(s_0, 0^j 1^{2i}) = f\big(f(s_0, 0^j), 1^{2i}\big) = f\big(f(s_0, 0^i), 1^{2i}\big) = f(s_0, 0^i 1^{2i}) \in F.$$
+        Suy ra $M$ chấp nhận xâu $0^j 1^{2i}$. Tuy nhiên, vì $j &gt; i$ nên $2j \neq 2i$, dẫn tới $0^j 1^{2i} \notin L$ — <b>mâu thuẫn!</b>
+      </div>
+      <div class="ans"><b>Kết luận:</b> Không tồn tại automat hữu hạn nào nhận dạng được $L$, do đó $L = \{0^n 1^{2n} \mid n \ge 0\}$ <b>không phải là tập chính quy</b>. $\blacksquare$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sum">
+  <h2>Tổng Kết Phần 14 (Tập Chính Quy &amp; Đoán Nhận Ngôn Ngữ)</h2>
+  <ul>
+    <li><b>Tập các xâu &amp; Bao đóng Kleene:</b> $A^* = \bigcup_{n=0}^{\infty} A^n$ luôn chứa $\lambda$; $(A^*)^* = A^*$; $|AB| \le |A||B|$; cẩn thận các bẫy $A \subseteq A^2$ (sai), $A^*A = A^*$ (sai), $A=A^2 \Rightarrow \lambda \in A$ (sai khi $A = \emptyset$).</li>
+    <li><b>Biểu thức chính quy:</b> Xây dựng đệ quy từ $\emptyset, \lambda, x \in I$ bằng 3 phép toán nối, hợp ($\cup$), sao Kleene ($^*$). Thứ tự ưu tiên: $^* \to \text{nối} \to \cup$.</li>
+    <li><b>Định lý Kleene &amp; Văn phạm chính quy:</b> Tập chính quy $\iff$ được nhận dạng bởi automat hữu hạn (DFA/NFA) $\iff$ được sinh bởi văn phạm chính quy (Loại 3).</li>
+    <li><b>Chứng minh ngôn ngữ không chính quy:</b> Dùng Nguyên lý Dirichlet trên $N+1$ tiền tố vào $N = |S|$ trạng thái để tìm vòng lặp $f(s_0, 0^i) = f(s_0, 0^j)$, rồi ghép hậu tố dẫn đến mâu thuẫn (như $\{0^n 1^n\}$).</li>
+    <li><b>Vượt qua giới hạn DFA:</b> Automat đẩy xuống (PDA + ngăn xếp) nhận ngôn ngữ phi ngữ cảnh $\{0^n 1^n\}$; LBA nhận $\{0^n 1^n 2^n\}$; và Máy Turing nhận mọi ngôn ngữ cấu trúc câu.</li>
+  </ul>
+  <div class="btn-group">
+    <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='13';loadLesson('13')">← Ôn lại Phần 13</button>
+    <button type="button" class="btn btn-sol" onclick="document.getElementById('lesson-select').value='15';loadLesson('15')">Học tiếp Phần 15: Máy Turing &amp; Lớp P/NP →</button>
+  </div>
+</section>
+</template>
+
+
+<!-- ==========================================================================
+     PHẦN 15 (TUẦN 15 — CHƯƠNG 13.5): NHẬN DẠNG NGÔN NGỮ & MÁY TURING
+     ========================================================================== -->
+<template id="tpl-buoi-15">
+<header>
+  <span class="k b1">TOÁN RỜI RẠC · PHẦN 15 (NHẬN DẠNG NGÔN NGỮ &amp; MÁY TURING)</span>
+  <h1>Máy Turing, Nhận Dạng Ngôn Ngữ, Tính Hàm Số Học, Bài Toán Dừng &amp; Lớp P/NP</h1>
+  <p class="mut">Nội dung trọng tâm Tuần 15 (Rosen 13.5): định nghĩa hình thức Máy Turing $T = (S, I, f, s_0)$ với quy ước bộ năm $(s, x, s', x', d)$, kỹ thuật chạy trace từng bước, dùng Máy Turing để nhận dạng ngôn ngữ (như $\{0^n 1^n\}$) và tính hàm số học trên biểu diễn nhất phân, Luận đề Church–Turing, Bài toán Dừng không quyết định được, cùng tổng quan độ phức tạp thời gian lớp $P$, lớp $NP$ và $NP$-đầy đủ.</p>
+</header>
+
+<section>
+  <h2>1. Kiến Trúc &amp; Định Nghĩa Hình Thức Của Máy Turing</h2>
+
+  <div class="box analogy">
+    <b>Ẩn dụ "Nhân viên kế toán và cuộn giấy vô hạn":</b> Hãy tưởng tượng một nhân viên kế toán (<i>Đơn vị điều khiển</i>) chỉ nhớ một số hữu hạn trạng thái trong đầu, cầm bút chì + cục tẩy (<i>Đầu đọc/ghi</i>) ngồi trước một cuộn băng giấy chia ô dài vô hạn hai đầu (<i>Dải băng từ</i>). Ở mỗi bước, anh ta nhìn ký tự trong ô trước mặt, tra bảng quy tắc để: (1) đổi trạng thái trong đầu, (2) tẩy và viết ký tự mới vào ô đó, rồi (3) dịch sang ô bên trái hoặc bên phải 1 bước. Tuy tối giản đến vậy, Alan Turing (1936) đã chứng minh cỗ máy này mô phỏng được <b>mọi máy tính hiện đại</b>!
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 780 268" role="img" aria-label="Sơ đồ kiến trúc Máy Turing với dải băng vô hạn hai phía, đầu đọc ghi và đơn vị điều khiển hữu hạn">
+      <defs>
+        <marker id="ar15-1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--c3)"/>
+        </marker>
+        <marker id="ar15-1b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--c1)"/>
+        </marker>
+        <marker id="ar15-1g" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--c2)"/>
+        </marker>
+      </defs>
+
+      <text x="390" y="21" text-anchor="middle" style="font-weight:800;fill:var(--c1);font-size:12.5px">DẢI BĂNG TỪ VÔ HẠN HAI PHÍA (Chỉ có hữu hạn ô khác khoảng trống B tại mỗi thời điểm)</text>
+
+      <!-- Dấu ... hai đầu băng -->
+      <text x="54" y="64" text-anchor="middle" style="font-size:20px;font-weight:800;fill:var(--mut)">···</text>
+      <text x="726" y="64" text-anchor="middle" style="font-size:20px;font-weight:800;fill:var(--mut)">···</text>
+
+      <!-- 11 ô nhớ băng từ (rộng 54, cao 50, x = 93..687) -->
+      <rect x="93" y="34" width="54" height="50" fill="var(--bg)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="120" y="65" text-anchor="middle" style="fill:var(--mut);font-weight:700;font-size:16px">B</text>
+
+      <rect x="147" y="34" width="54" height="50" fill="var(--bg)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="174" y="65" text-anchor="middle" style="fill:var(--mut);font-weight:700;font-size:16px">B</text>
+
+      <rect x="201" y="34" width="54" height="50" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="228" y="65" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:17px">0</text>
+
+      <rect x="255" y="34" width="54" height="50" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="282" y="65" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:17px">0</text>
+
+      <!-- Ô HIỆN TẠI ĐƯỢC ĐẦU ĐỌC TRỎ TỚI -->
+      <rect x="309" y="32" width="54" height="54" rx="4" fill="var(--card)" stroke="var(--c3)" stroke-width="3"/>
+      <text x="336" y="66" text-anchor="middle" style="fill:var(--c3);font-weight:800;font-size:19px">1</text>
+
+      <rect x="363" y="34" width="54" height="50" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="390" y="65" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:17px">0</text>
+
+      <rect x="417" y="34" width="54" height="50" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="444" y="65" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:17px">1</text>
+
+      <rect x="471" y="34" width="54" height="50" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="498" y="65" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:17px">1</text>
+
+      <rect x="525" y="34" width="54" height="50" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="552" y="65" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:17px">0</text>
+
+      <rect x="579" y="34" width="54" height="50" fill="var(--bg)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="606" y="65" text-anchor="middle" style="fill:var(--mut);font-weight:700;font-size:16px">B</text>
+
+      <rect x="633" y="34" width="54" height="50" fill="var(--bg)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="660" y="65" text-anchor="middle" style="fill:var(--mut);font-weight:700;font-size:16px">B</text>
+
+      <!-- ĐẦU ĐỌC/GHI & MŨI TÊN L/R -->
+      <line x1="336" y1="150" x2="336" y2="91" stroke="var(--c3)" stroke-width="3" marker-end="url(#ar15-1)"/>
+      <line x1="322" y1="118" x2="274" y2="118" stroke="var(--c1)" stroke-width="2.2" marker-end="url(#ar15-1b)"/>
+      <text x="234" y="122" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--c1)">L (Sang trái)</text>
+
+      <line x1="350" y1="118" x2="398" y2="118" stroke="var(--c2)" stroke-width="2.2" marker-end="url(#ar15-1g)"/>
+      <text x="444" y="122" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--c2)">R (Sang phải)</text>
+
+      <text x="598" y="122" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--c3)">Đầu đọc/ghi: đọc x, ghi x'</text>
+
+      <!-- ĐƠN VỊ ĐIỀU KHIỂN HỮU HẠN -->
+      <rect x="115" y="152" width="550" height="100" rx="12" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+      <circle cx="200" cy="202" r="30" fill="var(--bg)" stroke="var(--c2)" stroke-width="2.5"/>
+      <text x="200" y="199" text-anchor="middle" style="font-weight:800;fill:var(--c2);font-size:15px">s ∈ S</text>
+      <text x="200" y="216" text-anchor="middle" style="font-size:10.5px;fill:var(--mut)">Trạng thái</text>
+
+      <line x1="255" y1="168" x2="255" y2="236" stroke="var(--g)" stroke-width="1.5"/>
+
+      <text x="458" y="176" text-anchor="middle" style="font-weight:800;fill:var(--c3);font-size:13px">ĐƠN VỊ ĐIỀU KHIỂN HỮU HẠN — QUY TẮC 5-BỘ (s, x, s', x', d)</text>
+      <text x="280" y="200" style="font-size:12.5px;fill:var(--ink)">1. Đổi sang trạng thái mới <tspan style="font-weight:800;fill:var(--c2)">s'</tspan> (từ cặp hiện tại (s, x))</text>
+      <text x="280" y="220" style="font-size:12.5px;fill:var(--ink)">2. Xóa x và ghi ký hiệu mới <tspan style="font-weight:800;fill:var(--c3)">x'</tspan> vào ô đang đứng</text>
+      <text x="280" y="240" style="font-size:12.5px;fill:var(--ink)">3. Dịch đầu đọc 1 ô theo hướng <tspan style="font-weight:800;fill:var(--c1)">d ∈ {L, R}</tspan> (nếu f(s,x) rỗng → DỪNG)</text>
+    </svg>
+    <figcaption>Cấu tạo Máy Turing chuẩn (Hình 1 trong Slide): dải băng vô hạn hai chiều chứa bộ chữ cái $I$ (gồm ký hiệu trống $B$), đầu đọc/ghi dịch trái/phải và đơn vị điều khiển hữu hạn.</figcaption>
+  </figure>
+
+  <h3>Bộ Tứ T = (S, I, f, s₀) và Quy Ước Bộ Năm (s, x, s', x', d)</h3>
+  <div class="f key">
+    $$T = (S,\ I,\ f,\ s_0), \qquad f : S \times I \rightharpoonup S \times I \times \{R, L\}$$
+    <small><b>Ý nghĩa 4 thành phần:</b> $S$ là tập hữu hạn trạng thái; $I$ là bảng chữ cái băng (luôn chứa ký hiệu khoảng trống $B$); $s_0 \in S$ là trạng thái khởi đầu; $f$ là <b>hàm chuyển riêng phần</b> biểu diễn bằng tập các <b>bộ năm (five-tuples)</b> $(s, x, s', x', d)$.<br/>
+    <b>Điều kiện dừng (Halting):</b> Nếu tại bước đang xét không có bộ năm nào bắt đầu bằng cặp $(s, x)$, tức $f(s, x)$ không được định nghĩa, thì Máy Turing <b>dừng lại</b>. Ban đầu, xâu đầu vào nằm trên các ô liên tiếp (hai bên toàn $B$), máy ở $s_0$ và đầu đọc đặt tại <b>ký tự đầu tiên ngoài cùng bên trái</b>.</small>
+  </div>
+
+  <h3>Trace Từng Bước Máy Turing Mẫu Trong Slide</h3>
+  <p>Xét máy Turing $T$ trong slide gồm 7 bộ năm:
+  <code>(s0, 0, s0, 0, R)</code>, <code>(s0, 1, s1, 1, R)</code>, <code>(s0, B, s3, B, R)</code>, <code>(s1, 0, s0, 0, R)</code>, <code>(s1, 1, s2, 0, L)</code>, <code>(s1, B, s3, B, R)</code>, <code>(s2, 1, s3, 0, R)</code>. Ta chạy trace trên băng đầu vào <code>00101101</code> (ký tự trong dấu <code>[·]</code> là ô đầu đọc đang trỏ tới):</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Bước</th>
+          <th>Trạng thái</th>
+          <th>Cấu hình băng (ô đang đọc trong <code>[ ]</code>)</th>
+          <th>Bộ năm áp dụng</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>0</b></td>
+          <td>$s_0$</td>
+          <td><code>...B [0] 0 1 0 1 1 0 1 B...</code></td>
+          <td><code>(s0, 0, s0, 0, R)</code></td>
+        </tr>
+        <tr>
+          <td><b>1</b></td>
+          <td>$s_0$</td>
+          <td><code>...B 0 [0] 1 0 1 1 0 1 B...</code></td>
+          <td><code>(s0, 0, s0, 0, R)</code></td>
+        </tr>
+        <tr>
+          <td><b>2</b></td>
+          <td>$s_0$</td>
+          <td><code>...B 0 0 [1] 0 1 1 0 1 B...</code></td>
+          <td><code>(s0, 1, s1, 1, R)</code></td>
+        </tr>
+        <tr>
+          <td><b>3</b></td>
+          <td>$s_1$</td>
+          <td><code>...B 0 0 1 [0] 1 1 0 1 B...</code></td>
+          <td><code>(s1, 0, s0, 0, R)</code></td>
+        </tr>
+        <tr>
+          <td><b>4</b></td>
+          <td>$s_0$</td>
+          <td><code>...B 0 0 1 0 [1] 1 0 1 B...</code></td>
+          <td><code>(s0, 1, s1, 1, R)</code></td>
+        </tr>
+        <tr>
+          <td><b>5</b></td>
+          <td>$s_1$</td>
+          <td><code>...B 0 0 1 0 1 [1] 0 1 B...</code></td>
+          <td><code>(s1, 1, s2, 0, L)</code> — gặp <code>11</code>, ghi <code>0</code> và lùi trái!</td>
+        </tr>
+        <tr>
+          <td><b>6</b></td>
+          <td>$s_2$</td>
+          <td><code>...B 0 0 1 0 [1] 0 0 1 B...</code></td>
+          <td><code>(s2, 1, s3, 0, R)</code> — ghi tiếp <code>0</code> rồi sang $s_3$</td>
+        </tr>
+        <tr>
+          <td><b>7</b></td>
+          <td>$s_3$</td>
+          <td><code>...B 0 0 1 0 0 [0] 0 1 B...</code></td>
+          <td>Không có bộ năm cho $(s_3, 0) \implies$ <b>DỪNG!</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>Ý nghĩa của máy $T$:</b> Tìm <i>cặp <code>11</code> đầu tiên</i> trên băng và đổi nó thành <code>00</code> rồi dừng (kết quả <code>00100001</code>); nếu xâu không chứa <code>11</code> thì giữ nguyên xâu và dừng ở $s_3$.</p>
+</section>
+
+<section>
+  <h2>2. Máy Turing Nhận Dạng Ngôn Ngữ</h2>
+
+  <h3>Trạng Thái Kết Thúc &amp; Điều Kiện Chấp Nhận Xâu</h3>
+  <div class="box key">
+    <b>Định nghĩa chuẩn trong Rosen &amp; Slide:</b><br/>
+    • Một trạng thái $s \in S$ là <b>trạng thái kết thúc (final state)</b> của máy Turing $T$ nếu $s$ <b>không phải là trạng thái đầu tiên</b> trong bất kỳ bộ năm nào của hàm chuyển $f$.<br/>
+    • Cho $V \subseteq I \setminus \{B\}$. Máy $T$ <b>chấp nhận (nhận dạng)</b> xâu $x \in V^*$ khi và chỉ khi xuất phát từ $s_0$ tại ký tự đầu tiên của $x$, máy <b>dừng lại ở một trạng thái kết thúc</b>.
+  </div>
+
+  <div class="box warn">
+    <b>Chú ý cực quan trọng về quy ước trạng thái kết thúc của Rosen:</b><br/>
+    Một xâu $x$ bị <b>TỪ CHỐI</b> trong hai trường hợp: (1) máy chạy lặp vô hạn không dừng, HOẶC (2) máy dừng lại tại một trạng thái <b>không phải trạng thái kết thúc</b>.<br/>
+    Vì thế, khi thiết kế một trạng thái từ chối (vd $s_2$), <b>bắt buộc phải có ít nhất 1 bộ năm bắt đầu bằng $s_2$</b> (chẳng hạn bộ năm "giả" <code>(s2, 0, s2, 0, R)</code>), nếu không thì $s_2$ sẽ tự động trở thành trạng thái kết thúc mất!
+  </div>
+
+  <h3>Ví Dụ 1 (Slide): Nhận Dạng (0 ∪ 1)1(0 ∪ 1)*</h3>
+  <p>Xây dựng máy Turing nhận dạng tập các xâu bit có <b>ký tự thứ hai là <code>1</code></b>. Theo đúng đáp án slide:</p>
+  <div class="pseudo">
+    (s0, 0, s1, 0, R), (s0, 1, s1, 1, R)   // Đọc ký tự thứ 1 bất kỳ → sang s1<br/>
+    (s1, 1, s3, 1, R)                      // Ký tự thứ 2 là 1 → sang s3 (trạng thái kết thúc duy nhất!)<br/>
+    (s1, 0, s2, 0, R)                      // Ký tự thứ 2 là 0 → sang s2 (từ chối)<br/>
+    (s0, B, s2, 0, R), (s1, B, s2, 0, R)   // Xâu độ dài 0 hoặc 1 → sang s2 (từ chối)<br/>
+    (s2, 0, s2, 0, R)                      // Giữ cho s2 có mặt đầu bộ năm ⇒ s2 KHÔNG phải trạng thái kết thúc!
+  </div>
+  <p>Kiểm tra nhanh: Chỉ có duy nhất $s_3$ không xuất hiện ở đầu bộ năm nào, nên $s_3$ là trạng thái kết thúc duy nhất. Với <code>01</code> $\to s_0 \to s_1 \to s_3$ (Chấp nhận); với <code>001</code> $\to s_0 \to s_1 \to s_2$ gặp <code>1</code> thì dừng ở $s_2$ (Từ chối); với $\lambda$ $\to (s_0, B) \to s_2$ gặp $B$ dừng ở $s_2$ (Từ chối).</p>
+
+  <h3>Ví Dụ 2 (Slide): Nhận Dạng Ngôn Ngữ Phi Chính Quy {0ⁿ1ⁿ | n ≥ 1}</h3>
+  <p>Ở Phần 14 ta đã chứng minh DFA không thể nhận dạng $\{0^n 1^n\}$. Với Máy Turing, ta dùng thêm ký hiệu đánh dấu <code>M</code> ($I = \{0, 1, M, B\}$) để thực hiện chiến lược <b>"xóa từng cặp đối xứng"</b>: đổi <code>0</code> ngoài cùng bên trái thành <code>M</code> $\to$ chạy sang tận cùng bên phải tìm và đổi <code>1</code> ngoài cùng bên phải thành <code>M</code> $\to$ quay ngược về trái lặp lại cho đến khi toàn bộ xâu đều trở thành <code>M</code>!</p>
+
+  <figure>
+    <svg viewBox="0 0 780 355" role="img" aria-label="Sơ đồ trạng thái và quá trình chạy trace trên băng của Máy Turing nhận dạng ngôn ngữ 0^n 1^n">
+      <defs>
+        <marker id="ar15-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--ink)"/>
+        </marker>
+        <marker id="ar15-2c" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--c1)"/>
+        </marker>
+        <marker id="ar15-2g" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--c2)"/>
+        </marker>
+        <marker id="ar15-2y" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--c3)"/>
+        </marker>
+      </defs>
+
+      <text x="390" y="20" text-anchor="middle" style="font-weight:800;fill:var(--c3);font-size:13px">SƠ ĐỒ 12 BỘ NĂM NHẬN DẠNG {0ⁿ1ⁿ | n ≥ 1} (Nhãn cung: đọc / ghi, hướng)</text>
+
+      <!-- Trạng thái s0..s6 -->
+      <line x1="18" y1="84" x2="46" y2="84" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar15-2)"/>
+      <circle cx="68" cy="84" r="20" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+      <text x="68" y="89" text-anchor="middle" style="font-weight:800;fill:var(--c1)">s₀</text>
+
+      <!-- s0 -> s1 -->
+      <line x1="88" y1="84" x2="188" y2="84" stroke="var(--c3)" stroke-width="2.2" marker-end="url(#ar15-2y)"/>
+      <text x="138" y="75" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c3)">0/M, R</text>
+
+      <circle cx="210" cy="84" r="20" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="210" y="89" text-anchor="middle" style="font-weight:700">s₁</text>
+      <!-- Self-loop s1 -->
+      <path d="M198,66 C182,28 238,28 222,66" fill="none" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#ar15-2)"/>
+      <text x="210" y="34" text-anchor="middle" style="font-size:11px;fill:var(--ink)">0/0,R | 1/1,R</text>
+
+      <!-- s1 -> s2 -->
+      <line x1="230" y1="84" x2="360" y2="84" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar15-2)"/>
+      <text x="295" y="75" text-anchor="middle" style="font-size:11px">M/M,L | B/B,L</text>
+
+      <circle cx="382" cy="84" r="20" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="382" y="89" text-anchor="middle" style="font-weight:700">s₂</text>
+
+      <!-- s2 -> s3 -->
+      <line x1="402" y1="84" x2="508" y2="84" stroke="var(--c3)" stroke-width="2.2" marker-end="url(#ar15-2y)"/>
+      <text x="455" y="75" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c3)">1/M, L</text>
+
+      <circle cx="530" cy="84" r="20" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="530" y="89" text-anchor="middle" style="font-weight:700">s₃</text>
+      <!-- Self-loop s3 -->
+      <path d="M518,66 C502,28 558,28 542,66" fill="none" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#ar15-2)"/>
+      <text x="530" y="34" text-anchor="middle" style="font-size:11px;fill:var(--ink)">1/1, L</text>
+
+      <!-- s3 -> s4 (còn 0 chưa xóa) -->
+      <path d="M516,99 Q435,160 326,158" fill="none" stroke="var(--c1)" stroke-width="2" marker-end="url(#ar15-2c)"/>
+      <text x="445" y="156" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">0/0, L (còn 0)</text>
+
+      <circle cx="304" cy="156" r="20" fill="var(--card)" stroke="var(--c1)" stroke-width="2"/>
+      <text x="304" y="161" text-anchor="middle" style="font-weight:700">s₄</text>
+      <!-- Self-loop s4 -->
+      <path d="M292,174 C278,205 330,205 316,174" fill="none" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#ar15-2)"/>
+      <text x="360" y="198" text-anchor="middle" style="font-size:11px;fill:var(--ink)">0/0, L</text>
+
+      <!-- s4 -> s0 (quay lại chu trình) -->
+      <path d="M284,156 Q142,158 76,104" fill="none" stroke="var(--c1)" stroke-width="2" marker-end="url(#ar15-2c)"/>
+      <text x="155" y="158" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">M/M, R (vòng mới)</text>
+
+      <!-- s3 -> s5 -> s6 (hết 0, kiểm tra hết 1) -->
+      <line x1="546" y1="96" x2="606" y2="142" stroke="var(--c2)" stroke-width="2.2" marker-end="url(#ar15-2g)"/>
+      <text x="606" y="112" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--c2)">M/M, R</text>
+
+      <circle cx="624" cy="156" r="20" fill="var(--card)" stroke="var(--c2)" stroke-width="2"/>
+      <text x="624" y="161" text-anchor="middle" style="font-weight:700;fill:var(--c2)">s₅</text>
+
+      <line x1="644" y1="156" x2="704" y2="156" stroke="var(--c2)" stroke-width="2.4" marker-end="url(#ar15-2g)"/>
+      <text x="674" y="146" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--c2)">M/M, R</text>
+
+      <circle cx="728" cy="156" r="22" fill="var(--card)" stroke="var(--c2)" stroke-width="2.8"/>
+      <circle cx="728" cy="156" r="16" fill="none" stroke="var(--c2)" stroke-width="1.8"/>
+      <text x="728" y="161" text-anchor="middle" style="font-weight:800;fill:var(--c2)">s₆</text>
+
+      <!-- ĐƯỜNG PHÂN CÁCH TRACE BĂNG -->
+      <line x1="20" y1="216" x2="760" y2="216" stroke="var(--g)" stroke-width="1.5" stroke-dasharray="4,4"/>
+      <text x="390" y="236" text-anchor="middle" style="font-weight:800;fill:var(--ink);font-size:12.5px">MINH HỌA TRACE BĂNG VỚI XÂU ĐẦU VÀO 0011 (Ô viền vàng = vị trí đầu đọc)</text>
+
+      <!-- Trace Box 1 -->
+      <rect x="18" y="248" width="166" height="92" rx="8" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="101" y="268" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">1. Khởi đầu (s₀)</text>
+      <rect x="33" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c3)" stroke-width="2.4"/><text x="46.5" y="297" text-anchor="middle" style="font-weight:800;fill:var(--c3)">0</text>
+      <rect x="60" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="73.5" y="297" text-anchor="middle">0</text>
+      <rect x="87" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="100.5" y="297" text-anchor="middle">1</text>
+      <rect x="114" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="127.5" y="297" text-anchor="middle">1</text>
+      <rect x="141" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="154.5" y="297" text-anchor="middle" style="fill:var(--mut)">B</text>
+      <text x="101" y="328" text-anchor="middle" style="font-size:10.5px;fill:var(--mut)">Đổi 0 đầu → M, chạy phải</text>
+
+      <line x1="186" y1="294" x2="205" y2="294" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar15-2)"/>
+
+      <!-- Trace Box 2 -->
+      <rect x="208" y="248" width="166" height="92" rx="8" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="291" y="268" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">2. Chạm biên phải (s₂)</text>
+      <rect x="223" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="236.5" y="297" text-anchor="middle" style="fill:var(--c2);font-weight:700">M</text>
+      <rect x="250" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="263.5" y="297" text-anchor="middle">0</text>
+      <rect x="277" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="290.5" y="297" text-anchor="middle">1</text>
+      <rect x="304" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c3)" stroke-width="2.4"/><text x="317.5" y="297" text-anchor="middle" style="font-weight:800;fill:var(--c3)">1</text>
+      <rect x="331" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="344.5" y="297" text-anchor="middle" style="fill:var(--mut)">B</text>
+      <text x="291" y="328" text-anchor="middle" style="font-size:10.5px;fill:var(--mut)">Đổi 1 cuối → M, quay trái</text>
+
+      <line x1="376" y1="294" x2="395" y2="294" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar15-2)"/>
+
+      <!-- Trace Box 3 -->
+      <rect x="398" y="248" width="166" height="92" rx="8" fill="var(--card)" stroke="var(--g)" stroke-width="1.5"/>
+      <text x="481" y="268" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--c1)">3. Sang vòng 2 (s₀)</text>
+      <rect x="413" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="426.5" y="297" text-anchor="middle" style="fill:var(--c2);font-weight:700">M</text>
+      <rect x="440" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c3)" stroke-width="2.4"/><text x="453.5" y="297" text-anchor="middle" style="font-weight:800;fill:var(--c3)">0</text>
+      <rect x="467" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="480.5" y="297" text-anchor="middle">1</text>
+      <rect x="494" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="507.5" y="297" text-anchor="middle" style="fill:var(--c2);font-weight:700">M</text>
+      <rect x="521" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="534.5" y="297" text-anchor="middle" style="fill:var(--mut)">B</text>
+      <text x="481" y="328" text-anchor="middle" style="font-size:10.5px;fill:var(--mut)">Tiếp tục xóa cặp (0, 1) thứ 2</text>
+
+      <line x1="566" y1="294" x2="585" y2="294" stroke="var(--c2)" stroke-width="2.2" marker-end="url(#ar15-2g)"/>
+
+      <!-- Trace Box 4 -->
+      <rect x="588" y="248" width="174" height="92" rx="8" fill="var(--card)" stroke="var(--c2)" stroke-width="2.2"/>
+      <text x="675" y="268" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--c2)">4. Hết sạch (s₅ → s₆)</text>
+      <rect x="607" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c2)"/><text x="620.5" y="297" text-anchor="middle" style="fill:var(--c2);font-weight:700">M</text>
+      <rect x="634" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c2)"/><text x="647.5" y="297" text-anchor="middle" style="fill:var(--c2);font-weight:700">M</text>
+      <rect x="661" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c3)" stroke-width="2.4"/><text x="674.5" y="297" text-anchor="middle" style="fill:var(--c3);font-weight:800">M</text>
+      <rect x="688" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--c2)"/><text x="701.5" y="297" text-anchor="middle" style="fill:var(--c2);font-weight:700">M</text>
+      <rect x="715" y="278" width="27" height="28" fill="var(--bg)" stroke="var(--g)"/><text x="728.5" y="297" text-anchor="middle" style="fill:var(--mut)">B</text>
+      <text x="675" y="328" text-anchor="middle" style="font-size:11px;font-weight:800;fill:var(--c2)">Dừng tại s₆ ∈ F → CHẤP NHẬN!</text>
+    </svg>
+    <figcaption>Máy Turing 12 bộ năm nhận dạng tập $\{0^n 1^n \mid n \ge 1\}$: xóa từng cặp <code>(0, 1)</code> ở hai đầu bằng ký tự <code>M</code> rồi kiểm tra ở $s_5 \to s_6$.</figcaption>
+  </figure>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Nhóm trạng thái</th>
+          <th>Các bộ năm trong Slide</th>
+          <th>Chức năng từng giai đoạn</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>$s_0 \to s_1$</b></td>
+          <td><code>(s0,0,s1,M,R)</code>, <code>(s1,0,s1,0,R)</code>, <code>(s1,1,s1,1,R)</code></td>
+          <td>Xóa <code>0</code> đầu tiên chưa đánh dấu thành <code>M</code>, rồi chạy hết sang phải qua mọi <code>0, 1</code>.</td>
+        </tr>
+        <tr>
+          <td><b>$s_1 \to s_2 \to s_3$</b></td>
+          <td><code>(s1,M,s2,M,L)</code>, <code>(s1,B,s2,B,L)</code>, <code>(s2,1,s3,M,L)</code></td>
+          <td>Chạm biên phải (<code>M</code> hoặc <code>B</code>), lùi lại 1 ô; nếu là <code>1</code> thì xóa thành <code>M</code> và quay về trái.</td>
+        </tr>
+        <tr>
+          <td><b>$s_3 \to s_4 \to s_0$</b></td>
+          <td><code>(s3,1,s3,1,L)</code>, <code>(s3,0,s4,0,L)</code>, <code>(s4,0,s4,0,L)</code>, <code>(s4,M,s0,M,R)</code></td>
+          <td>Bỏ qua các số <code>1</code>; nếu vẫn gặp <code>0</code> (còn <code>0</code> chưa xóa) thì đi tới biên trái <code>M</code> rồi quay lại $s_0$. (Nếu xen kẽ kiểu <code>0101</code>, gặp <code>1</code> ở $s_4$ sẽ dừng và từ chối!).</td>
+        </tr>
+        <tr>
+          <td><b>$s_3 \to s_5 \to s_6$</b></td>
+          <td><code>(s3,M,s5,M,R)</code>, <code>(s5,M,s6,M,R)</code></td>
+          <td>Gặp ngay biên trái <code>M</code> (đã hết sạch <code>0</code>): bước phải kiểm tra nếu gặp ngay <code>M</code> (không dư số <code>1</code> nào!) thì sang trạng thái kết thúc $s_6$ và chấp nhận.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>3. Máy Turing Tính Toán Hàm Số Học (Biểu Diễn Nhất Phân)</h2>
+
+  <p>Ngoài việc trả lời Có/Không, nếu máy Turing $T$ bắt đầu với xâu đầu vào $x$ và dừng lại để lại xâu $y$ trên băng, ta xem $T$ tính giá trị hàm $T(x) = y$.</p>
+
+  <h3>Biểu Diễn Nhất Phân Số Nguyên &amp; Bộ k Số Nguyên</h3>
+  <div class="f key">
+    $$n \in \mathbb{N} \;\longleftrightarrow\; \underbrace{11\cdots 1}_{n+1\text{ chữ số }1} = 1^{n+1}$$
+    $$(n_1, n_2, \dots, n_k) \;\longleftrightarrow\; 1^{n_1+1} * 1^{n_2+1} * \cdots * 1^{n_k+1}$$
+    <small><b>Ví dụ:</b> $0 \leftrightarrow \texttt{1}$, $1 \leftrightarrow \texttt{11}$, $5 \leftrightarrow \texttt{111111}$; cặp số $(2, 3)$ ghi trên băng là <code>111*1111</code> (dấu sao <code>*</code> làm ký tự phân cách).</small>
+  </div>
+
+  <div class="box tip">
+    <b>Tại sao biểu diễn $n$ bằng $n + 1$ chữ số <code>1</code> chứ không phải $n$?</b><br/>
+    Nhờ cộng thêm $1$, số $0$ được biểu diễn là <code>1</code> — phân biệt rõ ràng với khoảng trống $B$ trên băng! Nhờ đó máy luôn nhận diện được đầu vào $n = 0$ hay cặp $(0, 0) \leftrightarrow \texttt{1*1}$.
+  </div>
+
+  <h3>Ví Dụ Trọng Tâm Slide: Máy Turing Tính Tổng f(n₁, n₂) = n₁ + n₂</h3>
+  <p>Đầu vào trên băng là $1^{n_1+1} * 1^{n_2+1}$, chứa tổng cộng $(n_1 + 1) + (n_2 + 1) = n_1 + n_2 + 2$ chữ số <code>1</code> và 1 dấu <code>*</code>. Kết quả $n_1 + n_2$ cần đúng $n_1 + n_2 + 1$ chữ số <code>1</code> liên tiếp (bớt đúng 1 số <code>1</code> và xóa dấu <code>*</code>!). Bộ 5 quy tắc trong slide xử lý gọn cả hai trường hợp $n_1 = 0$ và $n_1 \ge 1$:</p>
+
+  <div class="pseudo">
+    (s0, 1, s1, B, R)   // Xóa chữ số 1 đầu tiên của n₁<br/>
+    (s1, *, s3, B, R)   // Nếu kế tiếp là * (tức n₁ = 0): xóa luôn * và DỪNG ở s3 (còn đúng n₂ + 1 số 1)!<br/>
+    (s1, 1, s2, B, R)   // Nếu n₁ ≥ 1: xóa thêm chữ số 1 thứ hai<br/>
+    (s2, 1, s2, 1, R)   // Chạy qua tất cả các số 1 còn lại của n₁<br/>
+    (s2, *, s3, 1, R)   // Thay dấu * thành số 1 để nối liền 2 khối, rồi DỪNG ở s3!
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Phép tính</th>
+          <th>Băng đầu vào</th>
+          <th>Quá trình biến đổi trên băng</th>
+          <th>Kết quả đầu ra</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$0 + 2$</td>
+          <td><code>1*111</code></td>
+          <td><code>[1]*111</code> ($s_0$) $\to$ <code>B[*]111</code> ($s_1$) $\to$ <code>BB[1]11</code> ($s_3$ dừng)</td>
+          <td><code>111</code> ($= 2$ ✓)</td>
+        </tr>
+        <tr>
+          <td>$2 + 3$</td>
+          <td><code>111*1111</code></td>
+          <td><code>[1]11*1111</code> ($s_0$) $\to$ <code>B[1]1*1111</code> ($s_1$) $\to$ <code>BB1[*]1111</code> ($s_2$) $\to$ <code>BB11[1]111</code> ($s_3$ dừng)</td>
+          <td><code>111111</code> ($= 5$ ✓)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>Mở rộng nhanh:</b> Để tính hàm kế tiếp $f(n) = n + 1$, chỉ cần 2 bộ năm: <code>(s0, 1, s0, 1, R)</code> và <code>(s0, B, s1, 1, R)</code> (chạy hết dãy <code>1</code> rồi viết thêm 1 chữ số <code>1</code> vào ô $B$ đầu tiên và dừng ở $s_1$). Để tính $f(n) = n + k$, chỉ cần nối tiếp $k$ bước ghi thêm <code>1</code> vào cuối dãy!</p>
+</section>
+
+<section>
+  <h2>4. Các Biến Thể Máy Turing &amp; Luận Đề Church–Turing</h2>
+
+  <p>Dù ta mở rộng hay thu hẹp kiến trúc phần cứng của Máy Turing theo nhiều cách khác nhau, <b>mọi biến thể dưới đây đều có sức mạnh tính toán tương đương nhau</b> (bài toán nào giải được trên máy biến thể đều mô phỏng được trên Máy Turing cơ sở 1 băng):</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Biến thể Máy Turing</th>
+          <th>Đặc điểm cấu trúc</th>
+          <th>Ghi chú kỹ thuật</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Cho phép đứng yên</b></td>
+          <td>Hướng dịch $d \in \{L, R, S\}$ (Stay)</td>
+          <td>Mô phỏng dễ dàng bằng 1 bước $R$ rồi 1 bước $L$.</td>
+        </tr>
+        <tr>
+          <td><b>Nhiều dải băng ($n$ băng)</b></td>
+          <td>$n$ đầu đọc/ghi song song trên $n$ băng</td>
+          <td>Hàm chuyển biểu diễn bằng bộ $(2 + 3n)$ phần tử. Có thể nén $n$ băng vào 1 băng duy nhất!</td>
+        </tr>
+        <tr>
+          <td><b>Băng hai chiều (lưới 2D)</b></td>
+          <td>Đầu đọc dịch Lên / Xuống / Trái / Phải</td>
+          <td>Ánh xạ tọa độ 2D thành băng 1D theo thứ tự xoắn ốc.</td>
+        </tr>
+        <tr>
+          <td><b>Nhiều đầu đọc / Không tất định</b></td>
+          <td>Nhiều đầu đọc đồng thời, hoặc rẽ nhánh đoán trạng thái</td>
+          <td>Máy Turing không tất định (NTM) vẫn chỉ nhận dạng đúng lớp ngôn ngữ như DTM (chỉ khác tốc độ!).</td>
+        </tr>
+        <tr>
+          <td><b>Băng vô hạn 1 phía / 2 ký hiệu</b></td>
+          <td>Băng chỉ kéo dài về bên phải, hoặc $I = \{1, B\}$</td>
+          <td>Vẫn giữ nguyên toàn bộ sức mạnh tính toán của Máy Turing đầy đủ!</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box key">
+    <b>Luận đề Church–Turing (Church–Turing Thesis):</b><br/>
+    <i>"Đối với một bài toán đã cho bất kỳ có thể giải được bằng một thuật toán hiệu quả, thì sẽ tồn tại một máy Turing có thể giải được bài toán đó."</i><br/>
+    <b>Lưu ý:</b> Đây là một <i>luận đề</i> (không thể chứng minh như định lý toán học) vì khái niệm "thuật toán hiệu quả" mang tính trực giác và cho phép bộ nhớ không hạn chế — khác với máy tính vật lý thực tế luôn có dung lượng bộ nhớ hữu hạn.
+  </div>
+</section>
+
+<section>
+  <h2>5. Khả Năng Quyết Định, Bài Toán Dừng &amp; Lớp Độ Phức Tạp P, NP</h2>
+
+  <h3>Bài Toán Quyết Định &amp; Bài Toán Dừng (Halting Problem)</h3>
+  <p>Một <b>bài toán ra quyết định (decision problem)</b> yêu cầu câu trả lời <b>Có / Không (Yes / No)</b> cho mỗi thể hiện đầu vào (vd: <i>"$n$ có phải số nguyên tố không?"</i>). Giải bài toán quyết định tương đương với <b>đoán nhận ngôn ngữ</b> chứa tất cả các xâu mã hóa đầu vào cho câu trả lời "Có" (hoặc tính hàm đặc trưng trả về $1$ nếu "Có", $0$ nếu "Không").</p>
+  <ul>
+    <li><b>Quyết định được / Giải được (Decidable / Solvable):</b> Tồn tại thuật toán (máy Turing luôn dừng) trả lời đúng Có/Không cho mọi đầu vào. Tương ứng với <b>hàm khả tính (computable function)</b>.</li>
+    <li><b>Không quyết định được / Không giải được (Undecidable / Unsolvable):</b> <i>Không tồn tại</i> bất kỳ thuật toán (máy Turing) nào giải đúng cho mọi trường hợp!</li>
+  </ul>
+
+  <div class="box warn">
+    <b>Bài Toán Dừng (Halting Problem — Alan Turing, 1936):</b><br/>
+    • <b>Phát biểu:</b> Cho trước một máy Turing $T$ (chương trình) và một xâu đầu vào $x$, hãy quyết định xem $T$ rút cuộc có <b>dừng lại</b> khi chạy trên $x$ hay không?<br/>
+    • <b>Định lý:</b> Bài toán Dừng là <b>không giải được (undecidable)</b> — không tồn tại máy Turing $H$ nào xác định được câu trả lời cho mọi cặp $(T, x)$.<br/>
+    • <b>Trực giác chứng minh phản chứng (tự quy chiếu):</b> Giả sử tồn tại máy $H(P, x)$ luôn dừng và báo <code>DỪNG</code> hoặc <code>LẶP</code>. Ta lập chương trình $K(P)$: gọi $H(P, P)$; nếu $H$ báo <code>DỪNG</code> thì $K$ cố tình rơi vào vòng lặp vô hạn, còn nếu $H$ báo <code>LẶP</code> thì $K$ lập tức dừng! Bây giờ cho $K$ chạy trên chính mã nguồn của mình là $K(K)$: nếu $K(K)$ dừng $\implies K(K)$ phải lặp vô hạn; nếu $K(K)$ lặp vô hạn $\implies K(K)$ phải dừng $\implies$ <b>Mâu thuẫn tuyệt đối!</b>
+  </div>
+
+  <p><b>Ba bài toán không giải được nổi tiếng khác trong Slide:</b></p>
+  <ul>
+    <li>Hai văn phạm phi ngữ cảnh bất kỳ có sinh ra cùng một tập các xâu hay không?</li>
+    <li><b>Bài toán lát gạch (Tiling problem):</b> Với một tập hữu hạn các mẫu gạch màu (được phép dùng lặp lại), có thể lát kín toàn bộ mặt phẳng không chồng chéo và khớp cạnh hay không?</li>
+    <li><b>Bài toán Hilbert thứ 10 (1900):</b> Cho phương trình đa thức nhiều biến hệ số nguyên bất kỳ $P(x_1, \dots, x_k) = 0$, hỏi nó có nghiệm nguyên hay không? (Năm 1970, Yuri Matiyasevich đã chứng minh là <b>không có thuật toán</b> giải tổng quát!)</li>
+  </ul>
+
+  <h3>Máy Turing Tất Định vs Không Tất Định — Lớp P, Lớp NP &amp; NP-Đầy Đủ</h3>
+  <p>Nhờ Luận đề Church–Turing, ta dùng số bước chuyển của Máy Turing để định nghĩa chính xác độ phức tạp thời gian tính toán (không phụ thuộc loại CPU hay phép toán cụ thể):</p>
+  <ul>
+    <li><b>Máy Turing tất định (DTM):</b> Không có hai bộ năm nào bắt đầu bởi cùng một cặp $(s, x)$ — mỗi bước chỉ có tối đa 1 hành động duy nhất.</li>
+    <li><b>Máy Turing không tất định (NTM):</b> Cho phép nhiều bộ năm cùng bắt đầu bởi cặp $(s, x)$ — ở mỗi bước máy có thể "đoán" (rẽ nhánh song song) nhiều khả năng chuyển tiếp khác nhau.</li>
+  </ul>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Lớp độ phức tạp</th>
+          <th>Định nghĩa hình thức (theo Slide)</th>
+          <th>Trực giác &amp; Ví dụ điển hình</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Lớp $P$</b><br/><small>(Polynomial)</small></td>
+          <td>Bài toán quyết định giải được bởi <b>DTM</b> trong thời gian đa thức: tồn tại đa thức $p(n)$ sao cho với mọi đầu vào độ dài $n$, máy dừng sau $\le p(n)$ phép chuyển.</td>
+          <td>Các bài toán <b>"tìm lời giải nhanh"</b>.<br/>VD: Kiểm tra số nguyên tố, kiểm tra đồ thị liên thông, tìm đường đi ngắn nhất, bài toán quy hoạch tuyến tính.</td>
+        </tr>
+        <tr>
+          <td><b>Lớp $NP$</b><br/><small>(Nondeterministic Polynomial)</small></td>
+          <td>Bài toán quyết định giải được bởi <b>NTM</b> trong thời gian đa thức: tồn tại đa thức $p(n)$ sao cho với mọi đầu vào độ dài $n$, mọi nhánh lựa chọn đều dừng sau $\le p(n)$ bước.</td>
+          <td>Các bài toán <b>"kiểm chứng lời giải nhanh"</b> (nếu ai đó đưa sẵn đáp án gợi ý, ta kiểm tra đúng/sai trong thời gian đa thức!).<br/>Luôn có $P \subseteq NP$.</td>
+        </tr>
+        <tr>
+          <td><b>$NP$-đầy đủ</b><br/><small>(NP-Complete)</small></td>
+          <td>Bài toán thuộc $NP$ và mọi bài toán khác trong $NP$ đều quy dẫn thời gian đa thức về được nó ("khó nhất trong $NP$").</td>
+          <td>VD: Thỏa mãn công thức logic (SAT), Chu trình Hamilton, Tô màu đồ thị bằng $k \ge 3$ màu, Người bán hàng (TSP dạng quyết định).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box tip">
+    <b>Câu hỏi thiên niên kỷ $P \stackrel{?}{=} NP$:</b> Nếu ai đó tìm được thuật toán thời gian đa thức cho dù chỉ <b>một</b> bài toán $NP$-đầy đủ (như bài toán chu trình Hamilton hay SAT), thì toàn bộ $NP$ sẽ sụp đổ về $P$ ($P = NP$). Hầu hết các nhà khoa học máy tính tin rằng $P \neq NP$, nhưng cho đến nay vẫn chưa có chứng minh!
+  </div>
+</section>
+
+<section>
+  <h2>6. Bài Tập Mẫu Giải Chi Tiết Từng Bước</h2>
+
+  <div class="formula-card">
+    <h3>Bài Tập 1: Trace &amp; Tìm Quy Luật Máy Turing (BTVN Tuần 15 — Bài 1)</h3>
+    <p><b>Đề bài (Rosen 13.5.3):</b> Cho máy Turing $T$ gồm 6 bộ năm:
+    <code>(s0, 0, s0, 0, R)</code>, <code>(s0, 1, s1, 0, R)</code>, <code>(s0, B, s2, B, R)</code>,
+    <code>(s1, 0, s1, 0, R)</code>, <code>(s1, 1, s0, 1, R)</code>, <code>(s1, B, s2, B, R)</code>.<br/>
+    Máy Turing sẽ làm gì khi nhận: (a) đầu vào <code>11</code>; (b) đầu vào là một xâu bit bất kỳ?</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-1')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-1')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-15-1" class="panel">
+      Quan sát sự luân phiên giữa $s_0$ và $s_1$ mỗi khi gặp chữ số <code>1</code>: ở $s_0$ (gặp <code>1</code> thứ lẻ) máy ghi gì, còn ở $s_1$ (gặp <code>1</code> thứ chẵn) máy ghi gì? Chữ số <code>0</code> có làm đổi trạng thái không?
+    </div>
+    <div id="s-15-1" class="panel">
+      <div class="step"><b>(a) Trace từng bước với đầu vào <code>11</code>:</b>
+        <ol>
+          <li>Khởi đầu: $s_0$, băng <code>[1]1B</code> $\xrightarrow{(s_0, 1, s_1, 0, R)}$ ghi <code>0</code>, dịch phải, sang $s_1$: băng <code>0[1]B</code>.</li>
+          <li>Trạng thái $s_1$, băng <code>0[1]B</code> $\xrightarrow{(s_1, 1, s_0, 1, R)}$ giữ nguyên <code>1</code>, dịch phải, về $s_0$: băng <code>01[B]</code>.</li>
+          <li>Trạng thái $s_0$, băng <code>01[B]</code> $\xrightarrow{(s_0, B, s_2, B, R)}$ giữ <code>B</code>, dịch phải, sang $s_2$: băng <code>01B[B]</code>.</li>
+          <li>Tại $s_2$, không có bộ năm nào bắt đầu bằng $s_2 \implies$ <b>DỪNG!</b> Kết quả trên băng là <code>01</code>.</li>
+        </ol>
+      </div>
+      <div class="step"><b>(b) Phân tích hoạt động trên xâu bit bất kỳ:</b>
+        <ul>
+          <li>Cả $s_0$ và $s_1$ khi gặp <code>0</code> đều giữ nguyên <code>0</code>, đi sang phải và không đổi trạng thái.</li>
+          <li>Máy bắt đầu ở $s_0$ (ứng với đã thấy số <b>chẵn</b> chữ số <code>1</code>). Khi gặp chữ số <code>1</code> tiếp theo (tức số <code>1</code> thứ 1, 3, 5, ...), máy áp dụng <code>(s0, 1, s1, 0, R)</code>: <b>đổi nó thành <code>0</code></b> và chuyển sang $s_1$.</li>
+          <li>Ở $s_1$ (ứng với đã thấy số <b>lẻ</b> chữ số <code>1</code>), khi gặp chữ số <code>1</code> tiếp theo (tức số <code>1</code> thứ 2, 4, 6, ...), máy áp dụng <code>(s1, 1, s0, 1, R)</code>: <b>giữ nguyên <code>1</code></b> và quay lại $s_0$.</li>
+          <li>Khi đọc hết xâu gặp $B$, máy chuyển sang $s_2$ và dừng lại.</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> (a) Đầu vào <code>11</code> cho kết quả <code>01</code>. (b) Với xâu bit bất kỳ, máy <b>thay mọi chữ số <code>1</code> xuất hiện ở vị trí thứ lẻ (lần thứ 1, 3, 5, ...) bằng <code>0</code></b>, đồng thời giữ nguyên tất cả các số <code>0</code> và các số <code>1</code> ở lần xuất hiện thứ chẵn (vd <code>101101</code> $\to$ <code>001001</code>).</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 2: Thiết Kế Máy Turing Biến Đổi Xâu (BTVN Tuần 15 — Bài 4)</h3>
+    <p><b>Đề bài (Rosen 13.5.9):</b> Hãy xây dựng một máy Turing với bộ chữ cái $I = \{0, 1, B\}$ sao cho khi nhận một xâu bit bất kỳ làm đầu vào, máy sẽ <b>thay tất cả chữ số <code>1</code> bằng <code>0</code> ngoại trừ chữ số <code>1</code> ngoài cùng bên trái</b> và không thay đổi các ký hiệu khác trên băng.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-2')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-2')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-15-2" class="panel">
+      Chỉ cần 2 trạng thái làm việc: $s_0$ ("chưa thấy chữ số <code>1</code> nào") và $s_1$ ("đã đi qua chữ số <code>1</code> đầu tiên"). Tại $s_0$, gặp <code>1</code> thì giữ nguyên và nhảy sang $s_1$; tại $s_1$, mọi chữ số <code>1</code> gặp sau đó đều bị đổi thành <code>0</code>!
+    </div>
+    <div id="s-15-2" class="panel">
+      <div class="step"><b>Bước 1: Quy ước ý nghĩa trạng thái:</b>
+        <ul>
+          <li>$s_0$: Đang quét từ trái sang phải, <i>chưa gặp</i> chữ số <code>1</code> nào.</li>
+          <li>$s_1$: <i>Đã giữ lại</i> chữ số <code>1</code> ngoài cùng bên trái; từ đây về cuối xâu, gặp <code>1</code> nào cũng đổi thành <code>0</code>.</li>
+          <li>$s_2$: Trạng thái dừng khi gặp khoảng trống $B$.</li>
+        </ul>
+      </div>
+      <div class="step"><b>Bước 2: Liệt kê 6 bộ năm của máy $T$:</b>
+        <div class="pseudo">
+          (s0, 0, s0, 0, R)   // Chưa thấy 1: giữ nguyên 0, đi tiếp<br/>
+          (s0, 1, s1, 1, R)   // Gặp số 1 đầu tiên: GIỮ NGUYÊN 1 và chuyển sang s1<br/>
+          (s0, B, s2, B, R)   // Xâu toàn 0 hoặc rỗng: dừng ở s2<br/>
+          (s1, 0, s1, 0, R)   // Đã qua số 1 đầu: giữ nguyên 0<br/>
+          (s1, 1, s1, 0, R)   // Đã qua số 1 đầu: đổi mọi số 1 sau đó thành 0!<br/>
+          (s1, B, s2, B, R)   // Hết xâu: dừng ở s2
+        </div>
+      </div>
+      <div class="step"><b>Bước 3: Kiểm thử trên mẫu <code>0010110</code>:</b>
+        $s_0$ bỏ qua <code>00</code> $\to$ gặp <code>1</code> đầu giữ nguyên <code>1</code> và sang $s_1$ $\to$ bỏ qua <code>0</code> $\to$ đổi hai số <code>11</code> thành <code>00</code> $\to$ bỏ qua <code>0</code> $\to$ gặp $B$ dừng ở $s_2$. Băng kết quả: <code>0010000</code> ✓.
+      </div>
+      <div class="ans"><b>Kết luận:</b> Máy Turing $T$ gồm 6 bộ năm như trên biến đổi chính xác mọi xâu bit (kể cả xâu không có số <code>1</code> nào hoặc xâu rỗng).</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 3: Thiết Kế Máy Turing Nhận Dạng Ngôn Ngữ (BTVN Tuần 15 — Bài 6)</h3>
+    <p><b>Đề bài (Rosen 13.5.13):</b> Xây dựng một máy Turing nhận dạng tập hợp tất cả các xâu bit chứa <b>một số chẵn chữ số <code>1</code></b> (kể cả xâu có $0$ chữ số <code>1</code>).</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-3')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-3')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-15-3" class="panel">
+      Dùng $s_0$ (chẵn số <code>1</code>) và $s_1$ (lẻ số <code>1</code>). Khi gặp $B$ ở $s_0$ thì chuyển sang trạng thái kết thúc $s_2$; còn khi gặp $B$ ở $s_1$ thì <b>không định nghĩa chuyển tiếp</b> để máy dừng ngay tại $s_1$ (và vì $s_1$ đã đứng đầu các bộ năm đọc <code>0, 1</code> nên $s_1$ tự động là trạng thái <i>không kết thúc</i>!).
+    </div>
+    <div id="s-15-3" class="panel">
+      <div class="step"><b>Bước 1: Ý tưởng &amp; Cấu trúc trạng thái:</b>
+        Đặt $S = \{s_0, s_1, s_2\}$, $I = \{0, 1, B\}$, trong đó $s_0$ ghi nhận đã đọc số <b>chẵn</b> ký tự <code>1</code>, $s_1$ ghi nhận đã đọc số <b>lẻ</b> ký tự <code>1</code>, và $s_2$ là <b>trạng thái kết thúc duy nhất</b>.
+      </div>
+      <div class="step"><b>Bước 2: Tập 5 bộ năm đầy đủ:</b>
+        <div class="pseudo">
+          (s0, 0, s0, 0, R)   // Chẵn số 1, gặp 0 → vẫn chẵn (s0)<br/>
+          (s0, 1, s1, 1, R)   // Chẵn số 1, gặp 1 → thành lẻ (s1)<br/>
+          (s1, 0, s1, 0, R)   // Lẻ số 1, gặp 0 → vẫn lẻ (s1)<br/>
+          (s1, 1, s0, 1, R)   // Lẻ số 1, gặp 1 → thành chẵn (s0)<br/>
+          (s0, B, s2, B, R)   // Hết xâu ở s0 (chẵn số 1) → sang s2 và CHẤP NHẬN!
+        </div>
+      </div>
+      <div class="step"><b>Bước 3: Kiểm tra điều kiện trạng thái kết thúc:</b>
+        <ul>
+          <li>$s_0$ và $s_1$ đều đứng ở vị trí đầu tiên của ít nhất một bộ năm $\implies s_0, s_1$ <b>không</b> phải trạng thái kết thúc.</li>
+          <li>$s_2$ không đứng đầu bộ năm nào $\implies s_2$ là <b>trạng thái kết thúc duy nhất</b>.</li>
+          <li>Với xâu có số chẵn chữ số <code>1</code> (như $\lambda$, <code>00</code>, <code>101</code>): khi hết xâu gặp $B$ máy đang ở $s_0 \to$ sang $s_2$ và dừng $\implies$ <b>Chấp nhận ✓</b>.</li>
+          <li>Với xâu có số lẻ chữ số <code>1</code> (như <code>1</code>, <code>100</code>): khi gặp $B$ máy đang ở $s_1$; vì $(s_1, B)$ không định nghĩa nên máy dừng tại $s_1 \notin F \implies$ <b>Từ chối ✓</b>.</li>
+        </ul>
+      </div>
+      <div class="ans"><b>Đáp án:</b> 5 bộ năm <code>(s0,0,s0,0,R)</code>, <code>(s0,1,s1,1,R)</code>, <code>(s1,0,s1,0,R)</code>, <code>(s1,1,s0,1,R)</code>, <code>(s0,B,s2,B,R)</code> nhận dạng chính xác tập các xâu bit chứa số chẵn chữ số <code>1</code>.</div>
+    </div>
+  </div>
+
+  <div class="formula-card">
+    <h3>Bài Tập 4: Thiết Kế Máy Turing Tính Hàm Số Học f(n) = max(0, n − 3) (BTVN Tuần 15 — Bài 7)</h3>
+    <p><b>Đề bài (Rosen 13.5.19):</b> Dùng biểu diễn nhất phân ($n \leftrightarrow 1^{n+1}$), hãy xây dựng một máy Turing tính hàm:
+    $$f(n) = \begin{cases} n - 3 & \text{nếu } n \ge 3,\\ 0 & \text{nếu } n \in \{0, 1, 2\} \end{cases}$$
+    với mọi số nguyên không âm $n$.</p>
+    <div class="btn-group">
+      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-4')">Xem Gợi ý</button>
+      <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-4')">Xem Lời giải chi tiết</button>
+    </div>
+    <div id="h-15-4" class="panel">
+      Số $n$ được ghi bằng $n + 1$ chữ số <code>1</code>. Ta cần xóa đi 3 chữ số <code>1</code> đầu tiên (còn $n - 2 = (n-3)+1$ chữ số <code>1</code>); nhưng nếu trong quá trình xóa 3 số <code>1</code> mà đã chạm khoảng trống $B$ (tức ban đầu chỉ có $1, 2$ hoặc $3$ số <code>1</code>, ứng với $n \in \{0,1,2\}$), ta lập tức <b>ghi lại một số <code>1</code> duy nhất</b> (biểu diễn của $0$) rồi dừng!
+    </div>
+    <div id="s-15-4" class="panel">
+      <div class="step"><b>Bước 1: Thiết kế 7 bộ năm (với $S = \{s_0, s_1, s_2, s_3, s_4\}$, $I = \{1, B\}$):</b>
+        <div class="pseudo">
+          (s0, 1, s1, B, R)   // Xóa số 1 thứ nhất<br/>
+          (s1, B, s4, 1, R)   // Gặp B ngay (n = 0, ban đầu có 1 số 1) → ghi lại 1 (= 0) và DỪNG<br/>
+          (s1, 1, s2, B, R)   // Xóa số 1 thứ hai<br/>
+          (s2, B, s4, 1, R)   // Gặp B (n = 1, ban đầu có 2 số 1) → ghi lại 1 (= 0) và DỪNG<br/>
+          (s2, 1, s3, B, R)   // Xóa số 1 thứ ba<br/>
+          (s3, B, s4, 1, R)   // Gặp B (n = 2, ban đầu có 3 số 1) → ghi lại 1 (= 0) và DỪNG<br/>
+          (s3, 1, s4, 1, R)   // Còn ít nhất 1 số 1 (n ≥ 3) → giữ nguyên phần còn lại và DỪNG!
+        </div>
+      </div>
+      <div class="step"><b>Bước 2: Kiểm chứng bằng Trace:</b>
+        <ul>
+          <li><b>Trường hợp $n = 1$ (băng <code>11</code>):</b>
+            <code>[1]1B</code> ($s_0$) $\to$ <code>B[1]B</code> ($s_1$) $\to$ <code>BB[B]</code> ($s_2$) $\xrightarrow{(s_2,B,s_4,1,R)}$ <code>BB1[B]</code> ($s_4$ dừng). Còn lại đúng 1 số <code>1</code> $\leftrightarrow 0 = f(1)$ ✓.
+          </li>
+          <li><b>Trường hợp $n = 3$ (băng <code>1111</code>):</b>
+            <code>[1]111</code> ($s_0$) $\to$ <code>B[1]11</code> ($s_1$) $\to$ <code>BB[1]1</code> ($s_2$) $\to$ <code>BBB[1]</code> ($s_3$) $\xrightarrow{(s_3,1,s_4,1,R)}$ <code>BBB1[B]</code> ($s_4$ dừng). Còn đúng 1 số <code>1</code> $\leftrightarrow 0 = 3 - 3 = f(3)$ ✓.
+          </li>
+          <li><b>Trường hợp $n = 5$ (băng <code>111111</code>):</b>
+            Sau 3 bước xóa còn <code>BBB[1]11</code> ở $s_3$ $\xrightarrow{(s_3,1,s_4,1,R)}$ <code>BBB1[1]1</code> ($s_4$ dừng). Còn 3 số <code>1</code> liên tiếp $\leftrightarrow 2 = 5 - 3 = f(5)$ ✓.
+          </li>
+        </ul>
+      </div>
+      <div class="ans"><b>Kết luận:</b> Máy Turing 7 bộ năm trên tính chính xác hàm $f(n) = \max(0, n - 3)$ cho mọi $n \ge 0$ trên biểu diễn nhất phân.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sum">
+  <h2>Tổng Kết Phần 15 (Nhận Dạng Ngôn Ngữ &amp; Máy Turing)</h2>
+  <ul>
+    <li><b>Định nghĩa Máy Turing:</b> $T = (S, I, f, s_0)$ gồm dải băng vô hạn 2 phía (có ký hiệu trống $B$), hàm chuyển riêng phần biểu diễn bằng bộ năm $(s, x, s', x', d)$ với $d \in \{L, R\}$. Không có bộ năm cho $(s, x)$ thì máy dừng.</li>
+    <li><b>Nhận dạng ngôn ngữ:</b> Trạng thái kết thúc là trạng thái <i>không xuất hiện ở vị trí đầu tiên</i> của bất kỳ bộ năm nào. Xâu $x$ được chấp nhận $\iff$ máy dừng ở trạng thái kết thúc (vượt qua giới hạn DFA, nhận dạng được $\{0^n 1^n \mid n \ge 1\}$ nhờ ký tự đánh dấu <code>M</code>).</li>
+    <li><b>Tính hàm số học:</b> Biểu diễn nhất phân $n \leftrightarrow 1^{n+1}$, bộ $k$ số phân tách bởi <code>*</code>. Phép cộng $n_1 + n_2$ chỉ cần 5 bộ năm (xóa 2 số <code>1</code> và đổi <code>*</code> thành <code>1</code>, xử lý riêng $n_1 = 0$).</li>
+    <li><b>Luận đề Church–Turing &amp; Khả năng quyết định:</b> Mọi biến thể Máy Turing đều tương đương sức mạnh. <b>Bài toán Dừng (Halting Problem)</b>, bài toán tương đương CFG, bài toán lát gạch và Bài toán Hilbert thứ 10 là những bài toán <b>không giải được</b>.</li>
+    <li><b>Độ phức tạp tính toán:</b> Lớp $P$ (DTM giải trong thời gian đa thức $p(n)$) $\subseteq$ Lớp $NP$ (NTM giải trong thời gian đa thức / kiểm chứng nhanh); $NP$-đầy đủ là những bài toán khó nhất trong $NP$.</li>
+  </ul>
+  <div class="btn-group">
+    <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='14';loadLesson('14')">← Ôn lại Phần 14: Tập Chính Quy &amp; Kleene</button>
+  </div>
+</section>
+</template>
+
+<dialog id="qm" aria-label="Quiz Toán Rời Rạc"></dialog>
 <script src="toan-roi-rac.js"></script>
+<script src="quiz/bank.js"></script>
+<script src="quiz/quiz.js"></script>
 </body>
 </html>
