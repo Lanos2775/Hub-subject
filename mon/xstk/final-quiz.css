@@ -1,0 +1,39 @@
+#tb-final { color:var(--main); font:700 15px var(--font-ui) }
+#lesson-picker #pick-final { border-color:var(--main); color:var(--main) }
+body:has(#final-quiz[open]) { overflow:hidden }
+#final-quiz {
+  width:min(680px,94vw); max-height:90dvh; padding:0 clamp(16px,4vw,32px) 24px;
+  box-sizing:border-box; border:1px solid var(--g); border-radius:16px;
+  color:var(--ink); background:var(--card); font:16px/1.6 var(--font-svg);
+  overscroll-behavior:contain; overflow-wrap:anywhere; color-scheme:dark;
+}
+#final-quiz::backdrop { background:rgb(0 0 0 / 68%) }
+#final-quiz header, .fq-filters, .fq-meta, .fq-actions {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+}
+#final-quiz header { position:sticky; top:0; background:var(--card); padding:14px 0; z-index:1 }
+#final-title { font:600 22px var(--font-logo); margin:0 }
+#final-quiz :where(select,button,input[type=text],label) {
+  font:inherit; border-radius:9px; background:var(--bg); color:inherit;
+  border:1px solid var(--g); padding:9px 12px; cursor:pointer;
+}
+#final-quiz select { flex:1; min-width:0; font-size:14px; padding:8px }
+.fq-meta { margin-top:18px; color:var(--mut); font:13px var(--font-ui) }
+#final-quiz progress { width:100%; height:6px; accent-color:var(--main) }
+#final-quiz fieldset { margin:0; padding:0; min-width:0; border:0 }
+#final-quiz legend { font-weight:600; font-size:18px; padding:12px 0 }
+#final-quiz label { display:flex; align-items:baseline; gap:8px; margin:7px 0 }
+#final-quiz label:has(:checked), #final-quiz :is(label,button):hover { border-color:var(--main) }
+#final-quiz input { accent-color:var(--main) }
+#final-quiz input[type=text] { width:100%; box-sizing:border-box; cursor:text }
+#final-quiz small { display:block; margin-top:6px; color:var(--mut) }
+#final-quiz details { margin:12px 0; padding:8px 0 }
+#final-quiz summary { color:var(--main); cursor:pointer }
+#final-quiz .fq-main { background:var(--main); color:var(--bg); font-weight:700; padding-inline:20px }
+#fq-result:not(:empty) { outline:none; border-top:1px solid var(--g); padding-top:16px; scroll-margin-top:72px }
+#final-quiz h3 { color:var(--ink); font-size:17px; margin:16px 0 4px }
+#final-quiz ol { padding-left:24px; margin-top:4px }
+#final-quiz li { margin-bottom:8px }
+.fq-ok { color:var(--c2) }
+.fq-miss { color:var(--c4) }
+@media (max-width:380px) { #final-quiz select { flex-basis:100% } }

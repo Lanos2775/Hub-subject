@@ -7,6 +7,11 @@ window.XSTK_FINAL = (() => {
       hint, principle, steps });
   }
 
+  function code(...args) {
+    add(...args);
+    bank[bank.length - 1].code = true;
+  }
+
   add(1, 1, 'Trong tháng, 48/2.400 máy A và 21/700 máy B gặp sự cố. Tỉ lệ sự cố của B gấp mấy lần A?', 1.5,
     'Mỗi nhóm có bao nhiêu máy có nguy cơ gặp sự cố?',
     'So sánh rủi ro bằng tỉ số hai tỉ lệ có cùng thời gian theo dõi.',
@@ -17,13 +22,13 @@ window.XSTK_FINAL = (() => {
     'Các phép đo lặp thuộc cùng một bộ pin. Mỗi pin đóng góp một trung bình.',
     'Ba trung bình là (10 + 14)/2 = 12, 80/4 = 20 và 30.',
     'Trung bình cần tìm là (12 + 20 + 30)/3 = 62/3 ≈ 20,6667 °C.');
-  add(1, 9, 'Trong pandas, penguins.shape trả về (344, 8). Điều gì chắc chắn đúng?',
+  code(1, 9, 'Trong pandas, penguins.shape trả về (344, 8). Điều gì chắc chắn đúng?',
     ['Bảng có 344 hàng và 8 cột', 'Có 344 cá thể độc lập', 'Mỗi cột có đủ 344 giá trị', 'Bảng có 8 hàng và 344 cột'],
     'Thuộc tính shape mô tả cấu trúc hay quá trình thu thập dữ liệu?',
     'Kích thước bảng chỉ mô tả hai trục dữ liệu.',
     'Phần tử thứ nhất đếm hàng, phần tử thứ hai đếm cột. Vậy có 344 hàng và 8 cột.',
     'Muốn đếm cá thể độc lập cần kiểm tra mã cá thể và thiết kế lấy mẫu. Giá trị thiếu vẫn chiếm ô trong bảng.');
-  add(1, 8, 'Cột mã lớp có các giá trị 101, 102, 203. df.dtypes báo int64. Xét về thống kê đây là biến gì?',
+  code(1, 8, 'Cột mã lớp có các giá trị 101, 102, 203. df.dtypes báo int64. Xét về thống kê đây là biến gì?',
     ['Định danh', 'Định lượng liên tục', 'Định lượng rời rạc', 'Thứ bậc'],
     'Hiệu giữa hai mã lớp có ý nghĩa gì?',
     'Loại biến phụ thuộc vào ý nghĩa của phép đo.',
@@ -40,25 +45,25 @@ window.XSTK_FINAL = (() => {
     'IQR đo độ rộng của phần giữa phân phối.',
     'Q₁ = (72 + 73)/2 = 72,5. Q₃ = (82 + 83)/2 = 82,5.',
     'IQR = Q₃ − Q₁ = 10 điểm. Hai hàng rào là 57,5 và 97,5 nên 57 là ngoại lệ theo quy tắc 1,5 IQR.');
-  add(2, 5, 'Trong pandas, s chứa các giá trị 2, NaN, 4, 6. s.dropna().std() cho kết quả nào?',
+  code(2, 5, 'Trong pandas, s chứa các giá trị 2, NaN, 4, 6. s.dropna().std() cho kết quả nào?',
     ['2', '√(8/3)', '4', 'NaN'],
     'Sau khi loại giá trị thiếu, mẫu có bao nhiêu bậc tự do?',
     'Series.std() mặc định tính độ lệch chuẩn mẫu với ddof = 1.',
     'Còn n = 3 số có trung bình 4. Tổng bình phương độ lệch là 4 + 0 + 4 = 8.',
     's² = 8/(3 − 1) = 4 nên s = 2.');
-  add(2, 8, 'Muốn so sánh tỉ lệ trễ theo hãng trên các chuyến biết cả hãng lẫn độ trễ. Trong pandas, nên lọc bảng flights thế nào trước khi tính?',
+  code(2, 8, 'Muốn so sánh tỉ lệ trễ theo hãng trên các chuyến biết cả hãng lẫn độ trễ. Trong pandas, nên lọc bảng flights thế nào trước khi tính?',
     ['flights.dropna(subset=["carrier", "arr_delay"])', 'flights.fillna(0)', 'flights.dropna(subset=["carrier"])', 'flights.dropna(axis=1)'],
     'Hai trường nào cần có để xác định nhóm và trạng thái trễ?',
     'Mẫu số của mỗi hãng gồm các chuyến xác định được trạng thái trễ.',
     'Thiếu carrier thì không gán được hãng. Thiếu arr_delay thì không biết chuyến có trễ hay không.',
     'Dùng dropna với subset gồm hai cột trên để loại hàng thiếu ít nhất một trường cần thiết. Điền 0 sẽ coi chuyến chưa rõ là đúng giờ.');
 
-  add(3, 1, 'Bốn dòng Gentoo trong df có body_mass_g lần lượt là 4500, 5700, 4450, 5700. Tính df.loc[df["species"] == "Gentoo", "body_mass_g"].mean() theo gam.', 5087.5,
+  code(3, 1, 'Bốn dòng Gentoo trong df có body_mass_g lần lượt là 4500, 5700, 4450, 5700. Tính df.loc[df["species"] == "Gentoo", "body_mass_g"].mean() theo gam.', 5087.5,
     'Sau bước lọc, hai cá thể trùng khối lượng được tính mấy lần?',
     'Lọc giữ từng quan sát thỏa điều kiện rồi tính trung bình trên cột đã chọn.',
     'Bốn dòng Gentoo đóng góp 4500 + 5700 + 4450 + 5700 = 20350 g.',
     'Trung bình là 20350/4 = 5087,5 g.');
-  add(3, 1, 'Mỗi hàng là một cá thể có species hợp lệ. Lệnh pandas nào đếm số hàng theo loài kể cả khi body_mass_g bị thiếu?',
+  code(3, 1, 'Mỗi hàng là một cá thể có species hợp lệ. Lệnh pandas nào đếm số hàng theo loài kể cả khi body_mass_g bị thiếu?',
     ['df.groupby("species").size()', 'df.groupby("species")["body_mass_g"].count()', 'df["species"].nunique()', 'df.groupby("species")["body_mass_g"].mean()'],
     'Đếm hàng trong nhóm khác đếm số khối lượng quan sát được ở đâu?',
     'Khóa nhóm xác định các hàng cùng loài. Phép tổng hợp quyết định đại lượng được đếm.',

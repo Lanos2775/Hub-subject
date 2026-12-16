@@ -1543,6 +1543,7 @@ window.loadLesson = loadLesson;
     if (!nav.hidden && !nav.contains(e.target) && !btn.contains(e.target)) setOpen(false);
   });
   document.addEventListener('keydown', e => {
+    if ($('final-quiz').open) return;
     if (e.key === 'Escape') {
       const videoOverlay = $('video-modal-overlay');
       if (videoOverlay && !videoOverlay.hidden) {
@@ -1571,6 +1572,7 @@ window.loadLesson = loadLesson;
 
   // Phím tắt 'v' / 'V' (Video) và 'q' / 'Q' (Quizz)
   document.addEventListener('keydown', e => {
+    if ($('final-quiz').open) return;
     const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
     if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
       if (e.key === 'v' || e.key === 'V') {
@@ -1602,8 +1604,10 @@ window.loadLesson = loadLesson;
       const name = l.title.replace(/^Tuần\s+\d+:\s*/, '');
       return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
     }).join('')}</div>`;
+    picker.querySelector('.lp-grid').insertAdjacentHTML('afterbegin',
+      '<button type="button" id="pick-final" class="lp-btn" aria-haspopup="dialog" style="--i:0"><span class="lp-num">M</span>Quiz cuối kỳ</button>');
     picker.onclick = e => {
-      const b = e.target.closest('.lp-btn');
+      const b = e.target.closest('.lp-btn[data-id]');
       if (!b || picker.classList.contains('leaving')) return;
       const id = b.dataset.id;
       picker.classList.add('leaving');
