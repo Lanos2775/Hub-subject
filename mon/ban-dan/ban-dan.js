@@ -876,10 +876,14 @@ function renderLS(curId) {
     picker.innerHTML = `<div class="lp-grid">${BAN_DAN_LESSONS.map((l, i) => {
       const name = l.title.replace(/^Buổi\s+[\d.]+:\s*/, '');
       return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
-    }).join('')}</div>`;
+    }).join('')}
+      <button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:13">
+        <span class="lp-num">M</span><span class="lp-txt">Quiz M · Bài tập tuần 9–15</span>
+      </button></div>`;
     picker.onclick = e => {
       const b = e.target.closest('.lp-btn');
       if (!b || picker.classList.contains('leaving')) return;
+      if (b.hasAttribute('data-quiz')) return $('tb-quiz').click();
       const id = b.dataset.id;
       picker.classList.add('leaving');
       loadLesson(id);

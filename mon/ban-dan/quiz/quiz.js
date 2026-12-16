@@ -1,0 +1,551 @@
+(() => {
+  const dialog = document.querySelector('#qm');
+  const openButton = document.querySelector('#tb-quiz');
+  const weeks = window.QuizM;
+  if (!dialog || !openButton || !weeks) return;
+
+  const storageKey = 'ban-dan.quiz-m.v1';
+  const letters = 'ABCD';
+  const weekIds = Object.keys(weeks).map(Number);
+
+  let saved = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey));
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) saved = raw;
+  } catch {}
+
+  const save = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
+  };
+
+  function postVbar(state) {
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ hubVbar: state }, '*'); } catch {}
+    }
+  }
+
+  function parseNumber(text) {
+    const s = String(text ?? '').trim().replace(/−/g, '-').replace(',', '.')
+      .replace(/\s*[×x*]\s*10\s*\^\s*/i, 'e');
+    return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
+  }
+
+  // Let long substitutions wrap between equalities without splitting TeX groups.
+  function wrapMath(text) {
+    return text.replace(/\$([^$]+)\$/g, (whole, expr) => {
+      if (expr.length < 22 || /[{}][^{}]*=[^{}]*}/.test(expr)) return whole;
+      return '$' + expr.split('=').join('$ <wbr>$={}') + '$';
+    });
+  }
+
+  function formatLabel(label) {
+    return label.replace(/_([A-Za-z0-9,]+)/g, '<sub>$1</sub>');
+  }
+
+  function formatExpected(value) {
+    return String(value).replace('.', ',');
+  }
+
+  function typeset(nodes) {
+    const list = (Array.isArray(nodes) ? nodes : [nodes]).filter(Boolean);
+    if (!list.length) return;
+    if (window.MathJax?.typesetPromise) {
+      if (window.MathJax.startup?.document) {
+        try { MathJax.typesetClear(list); } catch {}
+      }
+      MathJax.startup.promise = MathJax.startup.promise
+        .then(() => MathJax.typesetPromise(list))
+        .catch(() => {});
+    } else {
+      const sc = document.getElementById('MathJax-script');
+      if (sc && !sc.dataset.qmBound) {
+        sc.dataset.qmBound = '1';
+        sc.addEventListener('load', () => typesetVisible(), { once: true });
+      }
+    }
+  }
+
+  let built = false;
+  let activeWeek = 'all';
+  let activeKind = '';
+  let onlyUnsolved = false;
+  let currentKey = null;
+
+  const entries = new Map();
+  let rail, page, tabs, kindSelect, scoreEl, unsolvedBtn, listEl, emptyEl, menuBtn;
+
+  function setMenu(open) {
+    rail.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  function inGroup(entry) {
+    const weekMatch = activeWeek === 'all' || entry.week === Number(activeWeek);
+    const kindMatch = !activeKind || activeKind === (entry.task.choices ? 'choice' : 'number');
+    return weekMatch && kindMatch;
+  }
+
+  function updateScore() {
+    let total = 0, done = 0, right = 0;
+    for (const [key, entry] of entries) {
+      if (!inGroup(entry)) continue;
+      total++;
+      const st = saved[key];
+      if (st?.submitted) {
+        done++;
+        if (st.right) right++;
+      }
+    }
+    scoreEl.innerHTML = `<b>${right}</b>/${done} · ${total}`;
+  }
+
+  function syncRailButton(key) {
+    const entry = entries.get(key);
+    const st = saved[key];
+    const btn = entry.jump;
+    btn.classList.toggle('qm-ok', !!(st?.submitted && st.right));
+    btn.classList.toggle('qm-bad', !!(st?.submitted && !st.right));
+    btn.classList.toggle('qm-cur', key === currentKey);
+    const status = st?.submitted ? (st.right ? 'Đúng' : 'Sai') : 'Chưa nộp';
+    btn.title = `Bài ${entry.code} · ${entry.task.title} · ${status}`;
+  }
+
+  function setCurrent(key) {
+    const prev = currentKey;
+    currentKey = key;
+    if (prev && prev !== key && entries.has(prev)) syncRailButton(prev);
+    if (key && entries.has(key)) syncRailButton(key);
+  }
+
+  function typesetVisible() {
+    const todo = [];
+    for (const entry of entries.values()) {
+      if (entry.card.hidden) continue;
+      if (!entry.mjBase) {
+        entry.mjBase = true;
+        todo.push(entry.promptEl);
+        if (entry.choicesEl) todo.push(entry.choicesEl);
+      }
+      if (entry.refEl.open && !entry.mjRef) {
+        entry.mjRef = true;
+        todo.push(entry.refEl);
+      }
+      if (!entry.solEl.hidden && entry.solEl.innerHTML && !entry.mjSol) {
+        entry.mjSol = true;
+        todo.push(entry.solEl);
+      }
+    }
+    if (todo.length) typeset(todo);
+  }
+
+  function applyFilters(resetScroll = true) {
+    for (const btn of tabs.children) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.week === String(activeWeek)));
+    }
+    unsolvedBtn.setAttribute('aria-pressed', String(onlyUnsolved));
+    let visible = 0;
+    for (const [key, entry] of entries) {
+      const st = saved[key];
+      const hide = !inGroup(entry) || (onlyUnsolved && !!(st?.submitted && st.right));
+      entry.card.hidden = hide;
+      if (!hide) visible++;
+    }
+    emptyEl.hidden = visible > 0;
+    updateScore();
+    if (resetScroll) page.scrollTop = 0;
+    typesetVisible();
+  }
+
+  function populateSolution(entry) {
+    if (entry.solEl.innerHTML) return;
+    const { key, task } = entry;
+    entry.solEl.innerHTML = `
+      <h3>Bản chất</h3>
+      <p>${wrapMath(task.idea)}</p>
+      <h3>Giải</h3>
+      <ol>${task.steps.map(step => '<li>' + wrapMath(step) + '</li>').join('')}</ol>
+      ${key === '15-1' ? '<img src="quiz/profile.svg" alt="Phân bố hạt thiểu số qua ba vùng emitter, base và collector">' : ''}`;
+  }
+
+  function setSolutionVisible(entry, show) {
+    if (show) {
+      populateSolution(entry);
+      entry.solEl.hidden = false;
+      if (!entry.mjSol) {
+        entry.mjSol = true;
+        typeset(entry.solEl);
+      }
+    } else {
+      entry.solEl.hidden = true;
+    }
+    entry.explainBtn.setAttribute('aria-expanded', String(show));
+  }
+
+  function syncCard(entry, revealSolution = false) {
+    const { key, task, card } = entry;
+    const st = saved[key];
+    const submitted = !!st?.submitted;
+
+    entry.retryBtn.hidden = !submitted;
+    entry.errEl.textContent = '';
+
+    if (task.choices) {
+      const picked = st?.values?.[0];
+      entry.choiceBtns.forEach((btn, i) => {
+        btn.disabled = submitted;
+        const isAnswer = i === task.answer;
+        const isPicked = picked === String(i);
+        btn.classList.toggle('qm-good', submitted && isAnswer);
+        btn.classList.toggle('qm-bad', submitted && isPicked && !isAnswer);
+      });
+    } else {
+      let correctCount = 0;
+      entry.inputs.forEach((input, i) => {
+        const valStr = st?.values?.[i] ?? '';
+        input.value = valStr;
+        input.disabled = submitted;
+        input.classList.remove('qm-invalid');
+        const wrap = input.closest('.qm-field');
+        const note = wrap.querySelector('.qm-fnote');
+        if (submitted) {
+          const expected = task.fields[i].value;
+          const tol = Math.max(Math.abs(expected) * 0.01, 1e-12);
+          const ok = Math.abs(parseNumber(valStr) - expected) <= tol;
+          wrap.classList.toggle('qm-good', ok);
+          wrap.classList.toggle('qm-bad', !ok);
+          note.textContent = (ok ? '✓ ' : '✗ Đáp án · ') + formatExpected(expected);
+          if (ok) correctCount++;
+        } else {
+          wrap.classList.remove('qm-good', 'qm-bad');
+          note.textContent = '';
+        }
+      });
+      entry.checkRow.hidden = submitted;
+      entry.correctCount = correctCount;
+    }
+
+    entry.resultRow.hidden = !submitted;
+    if (submitted) {
+      entry.statusEl.className = 'qm-status ' + (st.right ? 'qm-ok' : 'qm-bad');
+      entry.statusEl.textContent = (st.right ? '✓ Chính xác' : '✗ Chưa đúng') +
+        (task.fields ? ` · ${entry.correctCount}/${task.fields.length} ô đúng` : ` · Đáp án ${letters[task.answer]}`);
+      setSolutionVisible(entry, revealSolution);
+    } else {
+      entry.statusEl.textContent = '';
+      setSolutionVisible(entry, false);
+    }
+
+    card.dataset.submitted = submitted ? 'true' : 'false';
+    syncRailButton(key);
+  }
+
+  function gradeChoice(entry, choiceIndex) {
+    if (saved[entry.key]?.submitted) return;
+    setCurrent(entry.key);
+    saved[entry.key] = {
+      values: [String(choiceIndex)],
+      submitted: true,
+      right: choiceIndex === entry.task.answer,
+    };
+    save();
+    syncCard(entry, true);
+    updateScore();
+  }
+
+  function gradeNumeric(entry) {
+    if (saved[entry.key]?.submitted) return;
+    const values = entry.inputs.map(input => input.value);
+    let firstInvalid = null;
+    entry.inputs.forEach((input, i) => {
+      const valid = Number.isFinite(parseNumber(values[i]));
+      input.classList.toggle('qm-invalid', !valid);
+      if (!valid && !firstInvalid) firstInvalid = { input, label: entry.task.fields[i].label };
+    });
+    if (firstInvalid) {
+      entry.errEl.textContent = `Nhập số hợp lệ cho "${firstInvalid.label}" (vd: 0,0259 hoặc 1.5e10).`;
+      firstInvalid.input.focus();
+      return;
+    }
+    let rightCount = 0;
+    entry.task.fields.forEach((f, i) => {
+      const tol = Math.max(Math.abs(f.value) * 0.01, 1e-12);
+      if (Math.abs(parseNumber(values[i]) - f.value) <= tol) rightCount++;
+    });
+    setCurrent(entry.key);
+    saved[entry.key] = {
+      values,
+      submitted: true,
+      right: rightCount === entry.task.fields.length,
+    };
+    save();
+    syncCard(entry, true);
+    updateScore();
+  }
+
+  function resetQuestion(entry, focusInput = true) {
+    delete saved[entry.key];
+    save();
+    syncCard(entry, false);
+    updateScore();
+    if (focusInput) {
+      const target = entry.inputs?.[0] || entry.choiceBtns?.[0];
+      target?.focus({ preventScroll: true });
+    }
+  }
+
+  function build() {
+    built = true;
+    dialog.innerHTML = `
+      <header class="qm-head">
+        <button type="button" class="qm-menu" aria-controls="qm-rail" aria-expanded="false" aria-label="Danh sách bài">☰</button>
+        <span class="tb-badge">Quiz M</span>
+        <h2 class="qm-title">Bán dẫn · Tuần 9–15</h2>
+        <a class="qm-a4" href="quiz/formulas.html" target="_blank" rel="noopener">Công thức A4 ↗</a>
+        <button type="button" class="qm-close" data-close title="Đóng Quiz M (M hoặc Esc)" aria-label="Đóng Quiz M">✕</button>
+      </header>
+      <div class="qm-layout">
+        <nav id="qm-rail" class="qm-rail" aria-label="Đi tới bài tập"></nav>
+        <div class="qm-page">
+          <div class="qm-tabs" aria-label="Lọc theo tuần"></div>
+          <div class="qm-tools">
+            <select class="qm-kind" aria-label="Dạng bài">
+              <option value="">Cả hai dạng</option>
+              <option value="choice">Trắc nghiệm</option>
+              <option value="number">Điền số</option>
+            </select>
+            <output class="qm-score" aria-live="polite"></output>
+            <button type="button" class="qm-unsolved" aria-pressed="false" title="Chỉ hiện bài chưa làm hoặc làm sai">Chưa đúng</button>
+            <button type="button" class="qm-clear" title="Xoá toàn bộ kết quả đã lưu">↺ Xoá</button>
+          </div>
+          <details class="qm-consts">
+            <summary>Hằng số &amp; quy ước đơn vị (300 K)</summary>
+            <div>
+              300 K · q = 1,6 × 10⁻¹⁹ C · V<sub>T</sub> = 0,0259 V · ε₀ = 8,85 × 10⁻¹⁴ F/cm<br>
+              Si / GaAs · ε<sub>r</sub> = 11,7 / 13,1 · n<sub>i</sub> = 1,5 × 10¹⁰ / 1,8 × 10⁶ cm⁻³ · Si có N<sub>c</sub> = 2,8 × 10¹⁹ cm⁻³ và χ = 4,01 V.<br>
+              Nồng độ tính theo cm⁻³, độ linh động theo cm²/(V·s). Sai số chấm số cho phép 1%.
+            </div>
+          </details>
+          <div class="qm-list"></div>
+          <p class="qm-empty" hidden>Không có bài nào khớp bộ lọc hiện tại.</p>
+        </div>
+      </div>`;
+
+    rail = dialog.querySelector('#qm-rail');
+    page = dialog.querySelector('.qm-page');
+    tabs = dialog.querySelector('.qm-tabs');
+    kindSelect = dialog.querySelector('.qm-kind');
+    scoreEl = dialog.querySelector('.qm-score');
+    unsolvedBtn = dialog.querySelector('.qm-unsolved');
+    listEl = dialog.querySelector('.qm-list');
+    emptyEl = dialog.querySelector('.qm-empty');
+    menuBtn = dialog.querySelector('.qm-menu');
+
+    tabs.innerHTML = `<button type="button" data-week="all" aria-pressed="true">Tất cả</button>` +
+      weekIds.map(w => `<button type="button" data-week="${w}" aria-pressed="false">${w}. ${weeks[w].name}</button>`).join('');
+
+    for (const w of weekIds) {
+      rail.insertAdjacentHTML('beforeend', `<div class="qm-rgrp">Tuần ${w}</div>`);
+      weeks[w].items.forEach((task, i) => {
+        const key = `${w}-${i}`;
+        const code = `${w}.${i + 1}`;
+
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.className = 'qm-rb';
+        jump.dataset.jump = key;
+        jump.textContent = String(i + 1);
+        jump.setAttribute('aria-label', `Bài ${code}`);
+        rail.append(jump);
+
+        const card = document.createElement('article');
+        card.className = 'qm-card';
+        card.dataset.key = key;
+        card.tabIndex = -1;
+
+        const formulaHtml = task.formulas.map(fid => {
+          const f = window.QuizMFormulas[fid];
+          const label = f.title.slice(f.title.indexOf('·') + 1).trim();
+          return `<div class="qm-ref-item">
+            <b>${label}</b>
+            <p>${f.formula.split(' • ').join('<br>')}</p>
+            <a target="_blank" rel="noopener" href="quiz/formulas.html#${fid}">${fid === 'sat' ? 'Cơ sở mô hình' : 'Xem chứng minh'} ↗</a>
+          </div>`;
+        }).join('');
+
+        const controlsHtml = task.choices
+          ? `<div class="qm-choices" role="group" aria-label="Phương án bài ${code}">
+              ${task.choices.map((c, idx) => `<button type="button" class="qm-choice" data-choice="${idx}">
+                <span class="qm-letter">${letters[idx]}</span>
+                <span class="qm-choice-text">${wrapMath(c)}</span>
+              </button>`).join('')}
+            </div>`
+          : `<div class="qm-fields">
+              ${task.fields.map((f, idx) => `<label class="qm-field">
+                <span class="qm-flabel">${formatLabel(f.label)}</span>
+                <input type="text" data-field="${idx}" maxlength="60" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="Nhập số">
+                <small class="qm-fnote"></small>
+              </label>`).join('')}
+            </div>
+            <div class="qm-check-row">
+              <button type="button" class="qm-primary" data-check>Kiểm tra</button>
+              <span class="qm-tip">Nhập số như 1,25 hoặc 2.5e-6 · Sai số 1%</span>
+            </div>`;
+
+        card.innerHTML = `
+          <div class="qm-card-head">
+            <span class="qm-code">${code}</span>
+            <span class="qm-card-title">${task.title}</span>
+            <span class="qm-tag">${task.choices ? 'Trắc nghiệm' : `Điền số · ${task.fields.length} ô`}</span>
+            <button type="button" class="qm-retry" data-retry title="Làm lại bài ${code}" aria-label="Làm lại bài ${code}" hidden>↺</button>
+          </div>
+          <p class="qm-prompt">${wrapMath(task.prompt)}</p>
+          ${controlsHtml}
+          <div class="qm-error" role="alert"></div>
+          <details class="qm-reference">
+            <summary>Công thức</summary>
+            ${formulaHtml}
+          </details>
+          <div class="qm-result-row" hidden>
+            <span class="qm-status" role="status"></span>
+            <button type="button" class="qm-explain" data-explain aria-expanded="false">Giải thích</button>
+          </div>
+          <div class="qm-solution" hidden></div>`;
+
+        listEl.append(card);
+
+        const entry = {
+          key, week: w, index: i, code, task, card, jump,
+          promptEl: card.querySelector('.qm-prompt'),
+          choicesEl: card.querySelector('.qm-choices'),
+          choiceBtns: [...card.querySelectorAll('[data-choice]')],
+          inputs: [...card.querySelectorAll('input[data-field]')],
+          checkRow: card.querySelector('.qm-check-row'),
+          checkBtn: card.querySelector('[data-check]'),
+          errEl: card.querySelector('.qm-error'),
+          refEl: card.querySelector('.qm-reference'),
+          resultRow: card.querySelector('.qm-result-row'),
+          statusEl: card.querySelector('.qm-status'),
+          explainBtn: card.querySelector('[data-explain]'),
+          retryBtn: card.querySelector('[data-retry]'),
+          solEl: card.querySelector('.qm-solution'),
+          mjBase: false, mjRef: false, mjSol: false,
+        };
+        entries.set(key, entry);
+
+        entry.choiceBtns.forEach((btn, idx) => {
+          btn.onclick = () => gradeChoice(entry, idx);
+        });
+
+        if (entry.checkBtn) {
+          entry.checkBtn.onclick = () => gradeNumeric(entry);
+        }
+
+        entry.inputs.forEach(input => {
+          input.addEventListener('input', () => {
+            input.classList.remove('qm-invalid');
+            entry.errEl.textContent = '';
+            const st = saved[key] ||= { values: [] };
+            st.values = entry.inputs.map(el => el.value);
+            save();
+          });
+          input.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.isComposing) {
+              e.preventDefault();
+              gradeNumeric(entry);
+            }
+          });
+        });
+
+        entry.retryBtn.onclick = () => resetQuestion(entry, true);
+
+        entry.explainBtn.onclick = () => {
+          setSolutionVisible(entry, entry.solEl.hidden);
+        };
+
+        entry.refEl.addEventListener('toggle', () => {
+          if (entry.refEl.open && !entry.mjRef) {
+            entry.mjRef = true;
+            typeset(entry.refEl);
+          }
+        });
+
+        jump.onclick = () => {
+          setCurrent(key);
+          if (card.hidden) {
+            activeWeek = 'all';
+            activeKind = '';
+            kindSelect.value = '';
+            onlyUnsolved = false;
+            applyFilters(false);
+          }
+          setMenu(false);
+          card.focus({ preventScroll: true });
+          card.scrollIntoView({ block: 'start' });
+        };
+
+        syncCard(entry, false);
+      });
+    }
+
+    dialog.querySelector('[data-close]').onclick = () => dialog.close();
+    menuBtn.onclick = () => setMenu(!rail.classList.contains('open'));
+    page.addEventListener('click', () => {
+      if (rail.classList.contains('open')) setMenu(false);
+    });
+
+    tabs.onclick = e => {
+      const btn = e.target.closest('[data-week]');
+      if (!btn) return;
+      activeWeek = btn.dataset.week;
+      applyFilters(true);
+    };
+
+    kindSelect.onchange = () => {
+      activeKind = kindSelect.value;
+      applyFilters(true);
+    };
+
+    unsolvedBtn.onclick = () => {
+      onlyUnsolved = !onlyUnsolved;
+      applyFilters(true);
+    };
+
+    dialog.querySelector('.qm-clear').onclick = () => {
+      if (!confirm('Xoá toàn bộ kết quả và bài đang nhập của Quiz M?')) return;
+      saved = {};
+      currentKey = null;
+      save();
+      for (const entry of entries.values()) syncCard(entry, false);
+      applyFilters(true);
+    };
+
+    dialog.addEventListener('close', () => {
+      setMenu(false);
+      postVbar('show');
+    });
+
+    applyFilters(true);
+  }
+
+  function openQuiz() {
+    if (dialog.open) return;
+    if (!built) build();
+    else typesetVisible();
+    dialog.showModal();
+    postVbar('hide');
+    dialog.querySelector('[data-close]')?.focus();
+  }
+
+  openButton.onclick = () => {
+    if (dialog.open) dialog.close();
+    else openQuiz();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
+    if (e.key?.toLowerCase() !== 'm' || e.target.closest('input,textarea,select,[contenteditable]')) return;
+    e.preventDefault();
+    if (dialog.open) dialog.close();
+    else openQuiz();
+  });
+})();
