@@ -1709,5 +1709,42 @@ add(15, 'Slide 15',
   'Lưu ý bẫy kinh điển: $NP$ KHÔNG phải "không đa thức" mà là "đa thức không tất định", và luôn có $P \\subseteq NP$.'
 );
 
+  // Gắn hình minh họa SVG chính xác 1-1 cho các câu vẽ mạch, đồ thị, cây, automat và máy Turing
+  const DIAGRAMS = {
+    '3-2': ['t3-23-1.svg', 'Bìa Karnaugh 3 biến rút gọn thành y + x¬z'],
+    '3-3': ['t3-21-1.svg', 'Mạch bộ bán cộng (Half Adder)'],
+    '9-6': ['q9-7-1.svg', 'So sánh đồ thị G (có tam giác) và H (không có tam giác)'],
+    '9-8': ['q9-9-1.svg', 'Đồ thị 5 đỉnh 8 cạnh có đường đi Euler từ a tới b'],
+    '9-9': ['q9-10-1.svg', 'Chu trình Hamilton trên đồ thị 6 đỉnh bậc 3'],
+    '10-0': ['q10-1-1.svg', 'Đường đi ngắn nhất Dijkstra từ a đến z bằng 10'],
+    '10-5': ['10-3-1.svg', 'Biểu diễn phẳng của đồ thị K₅ xóa 1 cạnh'],
+    '10-7': ['t10-BT11-1.svg', 'Đồ thị xung đột 6 ủy ban tô 5 màu'],
+    '10-8': ['q10-3-1.svg', 'Đồ thị bánh xe W₅ tô tối thiểu 4 màu'],
+    '11-4': ['q11-3-1.svg', 'Cây Huffman 6 ký tự (A..F), độ dài trung bình 2,45 bit'],
+    '11-5': ['q11-2-1.svg', 'Cây nhị phân 8 đỉnh duyệt hậu tự d g h e b f c a'],
+    '11-7': ['q11-8-1.svg', 'Cây khung DFS từ gốc a theo thứ tự chữ cái'],
+    '11-8': ['q11-4-1.svg', 'Cây khung nhỏ nhất (MST) có tổng trọng số 15'],
+    '12-2': ['12-1-1.svg', 'Cây dẫn xuất của xâu 10101 trong văn phạm BTTT 3'],
+    '13-0': ['t13-8-1.svg', 'Máy Mealy làm trễ 1 đơn vị thời gian'],
+    '13-1': ['13-1-1.svg', 'Máy Mealy cộng nhị phân 2 trạng thái'],
+    '13-3': ['t13-16-1.svg', 'Giản đồ DFA 4 trạng thái từ bảng hàm chuyển Slide 16'],
+    '13-4': ['t13-19-4.svg', 'DFA 3 trạng thái nhận các xâu kết thúc bằng 00'],
+    '13-5': ['13-2-1.svg', 'DFA tối thiểu 4 trạng thái nhận xâu chẵn 0, lẻ 1'],
+    '13-7': ['t13-27-1.svg', 'NFA 5 trạng thái nhận {0ⁿ, 0ⁿ01, 0ⁿ11}'],
+    '14-3': ['t14-16-3.svg', 'DFA nhận các xâu mà mọi bit 1 theo sau bởi 00'],
+    '14-4': ['t14-16-5.svg', 'DFA 2 trạng thái nhận các xâu có số chẵn bit 1'],
+    '14-6': ['14-3-1.svg', 'NFA chuyển từ văn phạm chính quy S → 1A | 0 | λ, A → 0B, B → 1B | 1'],
+    '15-1': ['15-1-1.svg', 'Máy Turing đổi các bit 1 ở lượt xuất hiện lẻ thành 0'],
+    '15-4': ['t15-15-1.svg', 'Máy Turing 12 bộ năm nhận dạng {0ⁿ1ⁿ | n ≥ 1}'],
+    '15-6': ['t15-19-1.svg', 'Máy Turing cộng hai số nguyên không âm biểu diễn nhất phân'],
+  };
+  const weekCounts = {};
+  for (const q of bank) {
+    const idx = weekCounts[q.week] || 0;
+    weekCounts[q.week] = idx + 1;
+    const hit = DIAGRAMS[`${q.week}-${idx}`];
+    if (hit) q.diagram = { file: hit[0], alt: hit[1] };
+  }
+
   return bank;
 })();
