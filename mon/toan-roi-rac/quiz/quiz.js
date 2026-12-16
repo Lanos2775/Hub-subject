@@ -4,7 +4,7 @@
   const bank = window.TRR_QUIZ;
   if (!dialog || !openButton || !Array.isArray(bank) || !bank.length) return;
 
-  const storageKey = 'trr.quiz-m.v1';
+  const storageKey = 'trr.quiz-m.v2';
   const letters = 'ABCD';
   const weekIds = [...new Set(bank.map(q => q.week))].sort((a, b) => a - b);
 
@@ -86,9 +86,17 @@
     const scrollTarget = () => {
       const root = document.getElementById('app-content');
       if (!root) return;
-      const match = [...root.querySelectorAll('h2')].find(el =>
-        el.textContent.trim().startsWith(`${lesson.section}.`));
-      const target = match?.closest('section') || match || root;
+      const needle = (lesson.heading || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      let match = null;
+      if (needle) {
+        match = [...root.querySelectorAll('h2, h3')].find(el =>
+          el.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes(needle));
+      }
+      if (!match && lesson.section != null) {
+        match = [...root.querySelectorAll('h2')].find(el =>
+          el.textContent.trim().startsWith(`${lesson.section}.`));
+      }
+      const target = match ? (match.tagName === 'H2' ? (match.closest('section') || match) : match) : root;
       target.scrollIntoView({ behavior: 'auto', block: 'start' });
       const flashEl = match || target;
       flashEl.classList.remove('qm-jump-flash');
