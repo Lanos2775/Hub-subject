@@ -1411,7 +1411,7 @@ window.toggleVideo = toggleVideo;
 function renderLS(curId) {
   const lsEl = $('ls');
   if (!lsEl) return;
-  lsEl.innerHTML = XSTK_LESSONS.map(l =>
+  lsEl.innerHTML = '<button type="button" data-id="0" title="Quiz cuối kỳ (M)">0</button>' + XSTK_LESSONS.map(l =>
     `<button type="button" data-id="${l.id}" title="${l.title}" aria-label="${l.title}" class="${String(l.id) === String(curId) ? 'on' : ''}">${l.id}</button>`
   ).join('');
   if (window.updateTaskbar) window.updateTaskbar(curId);
@@ -1533,6 +1533,11 @@ window.loadLesson = loadLesson;
     const b = e.target.closest('#ls button');
     if (b) {
       const id = b.dataset.id;
+      if (id === '0') {
+        setOpen(false);
+        $('tb-final').click();
+        return;
+      }
       loadLesson(id);
       renderLS(id);
       return;
@@ -1605,7 +1610,7 @@ window.loadLesson = loadLesson;
       return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
     }).join('')}</div>`;
     picker.querySelector('.lp-grid').insertAdjacentHTML('afterbegin',
-      '<button type="button" id="pick-final" class="lp-btn" aria-haspopup="dialog" style="--i:0"><span class="lp-num">M</span>Quiz cuối kỳ</button>');
+      '<button type="button" id="pick-final" class="lp-btn" aria-haspopup="dialog" style="--i:0"><span class="lp-num">0</span>Quiz cuối kỳ (M)</button>');
     picker.onclick = e => {
       const b = e.target.closest('.lp-btn[data-id]');
       if (!b || picker.classList.contains('leaving')) return;
