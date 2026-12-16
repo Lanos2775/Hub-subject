@@ -42,9 +42,29 @@
 
   const weeks = [...new Set(bank.map(q => q.week))];
   const questions = new Map();
+  const allIds = [];
+  let mode = 'list'; // 'list' (Bài 0) | 'popup' (phím M giống THHT)
   let topic = 'all';
+  let currentId = null;
+  let popupId = null;
   const inGroup = q => (topic === 'all' || (topic === 'code' ? q.code : q.week === +topic)) &&
     (!kind.value || kind.value === (q.choices ? 'choice' : 'number'));
+
+  function syncRailButton(id) {
+    const q = questions.get(id);
+    if (!q) return;
+    const result = answers[id];
+    const status = !result ? '' : result.correct ? 'ok' : 'bad';
+    q.jump.className = status + (id === currentId ? (status ? ' cur' : 'cur') : '');
+    q.jump.title = 'Câu ' + id + (result ? result.correct ? ' · Đúng' : ' · Sai' : '');
+  }
+
+  function setCurrent(id) {
+    const prev = currentId;
+    currentId = id;
+    if (prev && prev !== id) syncRailButton(prev);
+    if (id) syncRailButton(id);
+  }
 
   function updateScore() {
     let total = 0, done = 0, right = 0;
@@ -58,6 +78,21 @@
   }
 
   function applyFilters() {
+    dialog.dataset.mode = mode;
+    if (mode === 'popup') {
+      if (!popupId || !questions.has(popupId)) {
+        popupId = allIds.find(id => !answers[id]) || allIds[0];
+      }
+      for (const [id, q] of questions) {
+        q.card.hidden = id !== popupId;
+      }
+      byId('fq-empty').hidden = true;
+      setCurrent(popupId);
+      questions.get(popupId)?.jump.scrollIntoView({ block: 'nearest' });
+      updateScore();
+      page.scrollTop = 0;
+      return;
+    }
     for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab.dataset.topic === topic);
     let count = 0;
     for (const [id, q] of questions) {
@@ -70,11 +105,10 @@
   }
 
   function renderQuestion(id, reveal = false) {
-    const { card, jump, question, choices, answer, exercise, hint, principle, steps } = questions.get(id);
+    const { card, choices, answer, exercise, hint, principle, steps, question } = questions.get(id);
     const result = answers[id];
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
-    jump.className = status;
-    jump.title = 'Câu ' + id + (result ? result.correct ? ' · Đúng' : ' · Sai' : '');
+    syncRailButton(id);
     const options = choices;
     const fields = options ? options.map((option, i) => {
       const mark = !result ? '' : option === answer ? 'ok' : option === result.value ? 'bad' : '';
@@ -145,6 +179,7 @@
   function setMenu(open) {
     rail.classList.toggle('open', open);
     byId('fq-menu').setAttribute('aria-expanded', open);
+    byId('fq-pop-menu')?.setAttribute('aria-expanded', open);
   }
   function build() {
     tabs.innerHTML = '<button data-topic="all">Tất cả</button><button data-topic="code">Code · Tuần 1–3</button>';
@@ -158,12 +193,21 @@
         card.tabIndex = -1;
         body.append(card);
         const jump = document.createElement('button');
+        jump.type = 'button';
         jump.textContent = index + 1;
         jump.setAttribute('aria-label', 'Câu ' + id);
         rail.append(jump);
         questions.set(id, {...q, choices: q.choices && shuffle(q.choices), card, jump});
+        allIds.push(id);
         renderQuestion(id);
         jump.onclick = () => {
+          if (mode === 'popup') {
+            popupId = id;
+            setMenu(false);
+            applyFilters();
+            return;
+          }
+          setCurrent(id);
           if (card.hidden) {
             topic = 'all';
             kind.value = '';
@@ -192,33 +236,62 @@
   byId('fq-clear').onclick = () => {
     if (!confirm('Xóa kết quả và câu đang nhập của toàn bộ quiz cuối kỳ?')) return;
     answers = {};
+    currentId = null;
+    popupId = null;
     save();
     for (const id of questions.keys()) renderQuestion(id);
     applyFilters();
   };
   byId('fq-menu').onclick = () => setMenu(!rail.classList.contains('open'));
+  byId('fq-pop-menu').onclick = () => setMenu(!rail.classList.contains('open'));
   page.addEventListener('click', () => setMenu(false));
-  function toggle() {
-    if (dialog.open) return dialog.close();
+  function openMode(targetMode) {
+    mode = targetMode;
     if (byId('quiz-overlay')?.open) window.closeQuiz();
     if (!byId('video-modal-overlay').hidden) closeVideo();
     if (!questions.size) build();
-    dialog.showModal();
+    applyFilters();
+    if (!dialog.open) dialog.showModal();
     postVbar('hide');
+    byId(mode === 'popup' ? 'fq-pop-close' : 'final-close')?.focus();
   }
+  function togglePopup() {
+    if (dialog.open) return dialog.close();
+    openMode('popup');
+  }
+  window.XstkFinalQuiz = {
+    openList: () => openMode('list'),
+    openPopup: () => openMode('popup'),
+    close: () => { if (dialog.open) dialog.close(); },
+  };
   dialog.addEventListener('close', () => {
     setMenu(false);
     postVbar('show');
   });
-  byId('tb-final').onclick = toggle;
-  byId('pick-final').onclick = toggle;
+  byId('tb-final').onclick = togglePopup;
+  byId('pick-final').onclick = () => openMode('list');
   byId('final-close').onclick = () => dialog.close();
+  byId('fq-pop-close').onclick = () => dialog.close();
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
-        event.target.closest?.('input,textarea,select,[contenteditable]')) return;
-    if (event.key.toLowerCase() === 'm') {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    const typing = !!event.target.closest?.('input,textarea,select,[contenteditable]');
+    if (!typing && event.key.toLowerCase() === 'm') {
       event.preventDefault();
-      if (!event.repeat) toggle();
+      if (!event.repeat) togglePopup();
+      return;
+    }
+    if (!dialog.open || mode !== 'popup' || typing) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const idx = Math.max(0, allIds.indexOf(popupId));
+      popupId = allIds[(idx + (event.key === 'ArrowRight' ? 1 : -1) + allIds.length) % allIds.length];
+      applyFilters();
+    } else if (/^[1-4]$/.test(event.key) && !event.repeat) {
+      const q = questions.get(popupId);
+      if (q?.choices && !answers[popupId]) {
+        event.preventDefault();
+        q.card.querySelectorAll('[data-controls] button')[Number(event.key) - 1]?.click();
+      }
     }
   });
 })();
