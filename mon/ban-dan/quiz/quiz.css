@@ -62,12 +62,12 @@ body:has(#qm[open]) { overflow: hidden; }
   color: #fff;
 }
 #qm[data-mode="popup"] .qm-rail {
-  width: 118px;
-  padding: 7px 6px 20px;
+  width: 140px;
+  padding: 8px 8px 24px;
 }
 #qm[data-mode="popup"] .qm-rb {
-  height: 24px;
-  font-size: 10.5px;
+  height: 26px;
+  font-size: 11px;
 }
 #qm[data-mode="popup"] .qm-page {
   padding: calc(14px + env(safe-area-inset-top, 0px)) 56px calc(28px + env(safe-area-inset-bottom, 0px)) 26px;
@@ -149,18 +149,21 @@ body:has(#qm[open]) { overflow: hidden; }
 /* Left question rail */
 .qm-rail {
   flex: none;
-  width: 108px;
+  width: 140px;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
   align-content: start;
-  padding: 7px 6px 20px;
+  padding: 8px 8px 24px;
   background: var(--card);
   border-right: 1px solid var(--g);
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+.qm-rail::-webkit-scrollbar { width: 5px; height: 0; }
 .qm-rgrp {
   grid-column: 1 / -1;
   font: 700 10.5px/1.3 var(--font-ui);
@@ -169,8 +172,9 @@ body:has(#qm[open]) { overflow: hidden; }
 }
 .qm-rgrp:first-child { margin-top: 1px; }
 #qm .qm-rb {
+  min-width: 0;
   padding: 0;
-  height: 22px;
+  height: 26px;
   font: 600 11px/1 var(--font-ui);
   color: var(--mut);
   background: var(--bg);
