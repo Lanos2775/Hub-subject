@@ -503,7 +503,20 @@ function loadLesson(lessonId, opts = {}) {
   const tpl = $('tpl-buoi-' + lessonId);
 
   if (tpl) {
+    window.MathJax?.typesetClear?.([mainEl]);
     mainEl.innerHTML = tpl.innerHTML;
+    const drawings = mainEl.querySelector('.slide-solutions');
+    if (drawings) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-sol show-diagrams';
+      button.textContent = 'Xem lời giải bằng hình theo slide ↓';
+      button.onclick = () => {
+        drawings.querySelectorAll('details').forEach(item => { item.open = true; });
+        drawings.scrollIntoView({ block: 'start' });
+      };
+      (mainEl.querySelector('h1') || mainEl.firstElementChild).after(button);
+    }
     if (lessonId === '3') {
       renderBoolSim();
     } else if (lessonId === '4') {
@@ -558,6 +571,7 @@ window.loadLesson = loadLesson;
         else $('tb-quiz')?.click();
         return;
       }
+      setOpen(false);
       loadLesson(b.dataset.id);
       return;
     }
@@ -585,6 +599,12 @@ window.loadLesson = loadLesson;
   }, { passive: true });
 
   const picker = $('lesson-picker');
+  const requested = new URLSearchParams(location.search).get('bai');
+  if (TRR_LESSONS.some(lesson => lesson.id === requested)) {
+    picker?.remove();
+    loadLesson(requested);
+    return;
+  }
   if (picker) {
     const quizCard = `<button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:0"><span class="lp-num">0</span><span class="lp-txt">Quiz · Tuần 1–15</span></button>`;
     picker.innerHTML = `<div class="lp-grid">${quizCard}${TRR_LESSONS.map((l, i) => {

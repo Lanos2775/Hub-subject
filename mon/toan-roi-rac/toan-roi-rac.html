@@ -23,8 +23,8 @@ window.MathJax = {
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
-<link rel="stylesheet" href="toan-roi-rac.css">
-<link rel="stylesheet" href="quiz/quiz.css">
+<link rel="stylesheet" href="toan-roi-rac.css?v=drawings-1">
+<link rel="stylesheet" href="quiz/quiz.css?v=drawings-1">
 <link rel="stylesheet" href="../../themes.css">
 </head>
 <body>
@@ -189,11 +189,7 @@ window.MathJax = {
       <h3 id="bt-b1-1">Bài tập mẫu (Bài 1 & 2): Chứng minh tương đương không dùng bảng chân trị</h3>
       <p><b>Đề bài:</b> Dùng chuỗi các tương đương logic để chứng minh rằng $\neg(p \lor (\neg p \land q)) \equiv \neg p \land \neg q$ (Ví dụ trang 16-19 File Bài 1.pdf).</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b1-1')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b1-1')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b1-1" class="panel">
-        Đưa dấu $\neg$ bên ngoài vào trong ngoặc bằng luật De Morgan, sau đó áp dụng luật phân phối và luật phủ định!
       </div>
       <div id="s-b1-1" class="panel">
         <div class="step">
@@ -213,6 +209,19 @@ window.MathJax = {
       <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='4';loadLesson('4')">Đến thẳng Bài 6 (Chuyên sâu RSA)</button>
     </div>
   </section>
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 1</h2>
+  <h3>Slide 18 · Bảng chân trị của (p → q) ∧ (¬p ↔ q) · Slide 18–22</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Tách mệnh đề thành ba cột trung gian</strong></figcaption>
+        <a href="hinh/t1-18-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t1-18-1.svg" alt="Tách mệnh đề thành ba cột trung gian" width="655" height="301"></a>
+        <p>1 là đúng, 0 là sai. Chỉ khi p sai và q đúng thì cả phép kéo theo lẫn tương đương đều đúng.</p>
+      </figure>
+  </details>
+</section>
 </template>
 
 <!-- ==========================================================================
@@ -312,6 +321,19 @@ window.MathJax = {
       <button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='4';loadLesson('4')">Chuyển sang Phần 4 (Bài 6 - Chuyên sâu RSA)</button>
     </div>
   </section>
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 2</h2>
+  <h3>Slide 10 · Suy luận từ các giả thiết về thời tiết</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Vì sao sẽ về trước hoàng hôn?</strong></figcaption>
+        <a href="hinh/t2-10-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t2-10-1.svg" alt="Vì sao sẽ về trước hoàng hôn?" width="345" height="384"></a>
+        <p>Từ “đi bơi thì trời nắng” và “không nắng”, dùng modus tollens để loại đi bơi. Hai lần dùng modus ponens cho kết luận cần chứng minh.</p>
+      </figure>
+  </details>
+</section>
 </template>
 
 <!-- ==========================================================================
@@ -550,11 +572,7 @@ window.MathJax = {
       <h3 id="bt-b5-1">Câu 1: Tìm khai triển Tổng-Các-Tích (TCT) bằng 2 cách</h3>
       <p><b>Đề bài:</b> Tìm biểu diễn Tổng-các-Tích (sum-of-products expansion) của hàm Bool $F(x, y, z) = (x + y)\overline{z}$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b5-1')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b5-1')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b5-1" class="panel">
-        Nhân phá ngoặc biểu thức $(x+y)\overline{z} = x\overline{z} + y\overline{z}$. Hạng tử nào thiếu biến gì thì nhân thêm $(u + \overline{u}) = 1$ vào để tạo đủ 3 biến $x, y, z$!
       </div>
       <div id="s-b5-1" class="panel">
         <div class="step">
@@ -578,11 +596,7 @@ window.MathJax = {
       <h3 id="bt-b5-2">Câu 2: Ước lượng Big-O cho hàm hỗn hợp (Ví dụ trang 42 Slide)</h3>
       <p><b>Đề bài:</b> Tìm ước lượng $O$-lớn tốt nhất cho hàm số: $f(n) = 3n\log(n!) + (n^2 + 3)\log n$, với $n$ là số nguyên dương.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b5-2')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b5-2')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b5-2" class="panel">
-        Tách hàm $f(n)$ thành tổng của hai cụm: Cụm 1 là $3n\log(n!)$ và Cụm 2 là $(n^2+3)\log n$. Đánh giá Big-O cho từng cụm rồi lấy $\max$ hai bậc!
       </div>
       <div id="s-b5-2" class="panel">
         <div class="step">
@@ -609,11 +623,7 @@ window.MathJax = {
       <h3 id="bt-b5-3">Câu 3: Thực hành Thuật toán Euclid (Ví dụ trang 76 Slide)</h3>
       <p><b>Đề bài:</b> Sử dụng thuật toán Euclid để tìm $\gcd(286, 503)$ và cho biết hai số này có nguyên tố cùng nhau không?</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b5-3')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b5-3')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b5-3" class="panel">
-        Thực hiện phép chia có dư liên tiếp bắt đầu từ $503$ chia cho $286$.
       </div>
       <div id="s-b5-3" class="panel">
         <div class="step">
@@ -636,7 +646,72 @@ window.MathJax = {
     </div>
   </section>
 
-  <section class="sum">
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 3</h2>
+  <h3>Slide 15 · Thiết kế mạch chỉ dùng NAND</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Phủ định và phép OR</strong></figcaption>
+        <a href="hinh/t3-15-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-15-1.svg" alt="Phủ định và phép OR" width="478" height="178"></a>
+        <p>Nối cùng một tín hiệu vào cả hai chân NAND để đảo nó. NAND hai đầu ra đảo cho x + y theo De Morgan.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>F = xy + ¬x¬y</strong></figcaption>
+        <a href="hinh/t3-15-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-15-2.svg" alt="F = xy + ¬x¬y" width="577" height="261"></a>
+        <p>Hai nhánh tạo ¬(xy) và ¬(¬x¬y). NAND cuối bằng 1 khi hai bit đầu vào giống nhau.</p>
+      </figure>
+  </details>
+  <h3>Slide 17 · Đọc ba mạch logic theo từng cổng</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>a · (x + y)¬x</strong></figcaption>
+        <a href="hinh/t3-17-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-17-1.svg" alt="a · (x + y)¬x" width="422" height="178"></a>
+        <p>Đầu ra bằng 1 khi x = 0 và y = 1.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>b · ¬x · ¬(y + ¬z)</strong></figcaption>
+        <a href="hinh/t3-17-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-17-2.svg" alt="b · ¬x · ¬(y + ¬z)" width="635" height="219"></a>
+        <p>Đảo z trước khi OR với y. Đảo kết quả rồi AND với ¬x. Mạch rút gọn thành ¬x · ¬y · z.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>c · (x + y + z)¬x¬y¬z</strong></figcaption>
+        <a href="hinh/t3-17-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-17-3.svg" alt="c · (x + y + z)¬x¬y¬z" width="535" height="345"></a>
+        <p>Nhánh dưới chỉ bằng 1 khi cả ba đầu vào bằng 0. Khi đó nhánh trên bằng 0, nên F luôn bằng 0.</p>
+      </figure>
+  </details>
+  <h3>Slide 18 · Mạch biểu quyết và điều khiển đèn · Slide 18–20</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ít nhất hai phiếu thuận</strong></figcaption>
+        <a href="hinh/t3-18-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-18-1.svg" alt="Ít nhất hai phiếu thuận" width="436" height="286"></a>
+        <p>Mỗi AND kiểm tra một cặp người đồng ý. OR ba kết quả cho xy + xz + yz.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Hai hoặc ba công tắc</strong></figcaption>
+        <a href="hinh/t3-18-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-18-2.svg" alt="Hai hoặc ba công tắc" width="425" height="219"></a>
+        <p>Nếu chỉ có hai công tắc, lấy ngay đầu ra L2. Thêm XOR với z cho L3. Đảo một công tắc bất kỳ sẽ đảo trạng thái đèn.</p>
+      </figure>
+  </details>
+  <h3>Slide 21 · Bộ bán cộng và bộ cộng đầy đủ · Slide 21–22</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Bán cộng</strong></figcaption>
+        <a href="hinh/t3-21-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-21-1.svg" alt="Bán cộng" width="330" height="178"></a>
+        <p>Với x = y = 1, XOR trả về tổng 0 và AND trả về nhớ 1.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Cộng đủ</strong></figcaption>
+        <a href="hinh/t3-21-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t3-21-2.svg" alt="Cộng đủ" width="573" height="285"></a>
+        <p>Đặt p = x XOR y. Tổng là p XOR cᵢ. Nhớ ra bằng xy + p·cᵢ.</p>
+      </figure>
+  </details>
+</section>
+<section class="sum">
     <h2>Tổng Kết Bài 5: Những Điểm Cốt Lõi Cần Nhớ</h2>
     <ul>
       <li><b>Đại số Bool:</b> Với mỗi dòng bảng chân trị có $F=1$, tạo tiểu hạng bằng cách giữ nguyên biến bằng $1$ ($x$) và gạch đầu biến bằng $0$ ($\overline{x}$), sau đó cộng tất cả lại để được dạng TCT.</li>
@@ -918,7 +993,7 @@ window.MathJax = {
       <div class="btn-group">
         <button type="button" class="btn btn-sol" onclick="togglePanel('walkthrough-644')">Bấm vào đây để xem Giải Phẫu Chi Tiết Phép Tính Của Từng Dòng ($i = 0 \to 9$)</button>
       </div>
-      <div id="walkthrough-644" class="panel open">
+      <div id="walkthrough-644" class="panel">
         <b>Giải thích cặn kẽ từng con số trong bảng sinh ra như thế nào:</b>
         <div class="step">
           <b>• Dòng $i = 0$ (Bit $a_0 = 0$, ứng với $3^{2^0} = 3^1$):</b><br>
@@ -1177,7 +1252,7 @@ window.MathJax = {
     </div>
   </section>
 
-  <!-- MỤC 9: BÀI TẬP TRỌNG TÂM BÀI 6 (CÓ GỢI Ý & LỜI GIẢI CHI TIẾT) -->
+  <!-- MỤC 9: BÀI TẬP TRỌNG TÂM BÀI 6 (CÓ LỜI GIẢI CHI TIẾT) -->
   <section>
     <h2>9. Bài Tập Trọng Tâm Bài 6 (Luyện Thi Thực Chiến Giải Chi Tiết — 13 Câu)</h2>
 
@@ -1185,12 +1260,7 @@ window.MathJax = {
       <h3 id="bt-b6-1">Câu 1: Tìm Nghịch đảo Modulo bằng Định lý Bézout</h3>
       <p><b>Đề bài:</b> Tìm nghịch đảo của $a = 19$ theo mô-đu-lô $m = 141$ (tức tìm $\overline{a} \in \{1, \dots, 140\}$ sao cho $19\overline{a} \equiv 1 \pmod{141}$). Từ đó giải phương trình đồng dư: $19x \equiv 4 \pmod{141}$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-1')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-1')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b6-1" class="panel">
-        Bước 1: Dùng thuật toán Euclid chia xuôi $141$ cho $19$ đến khi dư $1$.<br>
-        Bước 2: Thế ngược từ dưới lên để viết $1 = s \cdot 19 + t \cdot 141$. Khi có $\overline{a}$, nhân cả 2 vế của $19x \equiv 4 \pmod{141}$ với $\overline{a}$ để tìm $x$.
       </div>
       <div id="s-b6-1" class="panel">
         <div class="step">
@@ -1229,13 +1299,7 @@ window.MathJax = {
       b) Tìm khóa giải mã bí mật $d$.<br>
       c) Mã hóa bản rõ số $M = 9$ để tìm bản mã $C$, sau đó kiểm tra lại bằng cách giải mã $C$ về $M$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-2')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-2')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b6-2" class="panel">
-        a) $n = 11 \times 13 = 143$; $\varphi(n) = 10 \times 12 = 120$.<br>
-        b) Tìm $d$ sao cho $7d \equiv 1 \pmod{120}$ bằng thuật toán Euclid.<br>
-        c) Tính $C = 9^7 \bmod 143$ bằng cách tách $7 = 4 + 2 + 1 = (111)_2$.
       </div>
       <div id="s-b6-2" class="panel">
         <div class="step">
@@ -1270,11 +1334,7 @@ window.MathJax = {
       <h3 id="bt-b6-3">Câu 3: Trao đổi khóa Diffie-Hellman</h3>
       <p><b>Đề bài:</b> Alice và Bob thống nhất sử dụng số nguyên tố công khai $p = 23$ và căn nguyên thủy $a = 5$. Alice chọn số bí mật $k_1 = 6$, Bob chọn số bí mật $k_2 = 15$. Hãy tính giá trị công khai mà mỗi người gửi cho nhau và khóa bí mật chung cuối cùng mà hai người thiết lập được.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-3')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-3')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-b6-3" class="panel">
-        Alice gửi $Y_A = 5^6 \bmod 23$. Bob gửi $Y_B = 5^{15} \bmod 23$. Sau đó Alice tính $(Y_B)^6 \bmod 23$ và Bob tính $(Y_A)^{15} \bmod 23$.
       </div>
       <div id="s-b6-3" class="panel">
         <div class="step">
@@ -1301,80 +1361,70 @@ window.MathJax = {
     <div class="formula-card">
       <h3 id="bt-b6-4">Câu 4: Tính nhanh số dư (kể cả số âm)</h3>
       <p><b>Đề bài:</b> Tính: a) $(-127) \bmod 12$; b) $(98\cdot 76)\bmod 11$; c) $(2^{10}+3^{5})\bmod 7$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-4')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-4')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-4" class="panel">Số âm: cộng thêm bội của $m$ cho đến khi không âm. Với tích/tổng: lấy dư từng số trước.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-4')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-4" class="panel"><div class="step"><b>a)</b> $-127+12\cdot 11=5$ ⇒ $(-127)\bmod 12=\mathbf{5}$.</div><div class="step"><b>b)</b> $98\equiv 10$, $76\equiv 10 \pmod{11}$ ⇒ $10\cdot10=100\equiv \mathbf{1}$.</div><div class="step"><b>c)</b> $2^{10}=1024\equiv 2$, $3^5=243\equiv 5 \pmod 7$ ⇒ $2+5=7\equiv \mathbf{0}$.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-5">Câu 5: Số dư của lũy thừa lớn nhờ chu kỳ</h3>
       <p><b>Đề bài:</b> Tìm a) $2^{100}\bmod 7$; b) chữ số tận cùng của $3^{2026}$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-5')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-5')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-5" class="panel">Tìm số mũ nhỏ nhất làm lũy thừa $\equiv 1$ (hoặc quay về giá trị ban đầu) rồi chia số mũ cho chu kỳ.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-5')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-5" class="panel"><div class="step"><b>a)</b> $2^3=8\equiv1 \pmod 7$. $100=3\cdot33+1$ ⇒ $2^{100}=(2^3)^{33}\cdot2\equiv \mathbf{2}$.</div><div class="step"><b>b)</b> Chữ số tận cùng là $3^{2026}\bmod 10$. Các lũy thừa của 3: $3,9,7,1$ rồi lặp (chu kỳ 4). $2026=4\cdot506+2$ ⇒ giống $3^2=9$ ⇒ chữ số tận cùng là $\mathbf{9}$.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-6">Câu 6: Giải phương trình đồng dư $ax\equiv b$</h3>
       <p><b>Đề bài:</b> Giải $7x\equiv 3 \pmod{26}$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-6')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-6')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-6" class="panel">Tìm nghịch đảo của $7$ modulo $26$ rồi nhân hai vế.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-6')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-6" class="panel"><div class="step">$\gcd(7,26)=1$ nên có nghịch đảo. $26=3\cdot7+5$; $7=1\cdot5+2$; $5=2\cdot2+1$ ⇒ $1=5-2\cdot2=5-2(7-5)=3\cdot5-2\cdot7=3(26-3\cdot7)-2\cdot7=3\cdot26-11\cdot7$.</div><div class="step">Suy ra $-11\cdot7\equiv1$ ⇒ nghịch đảo của $7$ là $-11\equiv\mathbf{15} \pmod{26}$ (kiểm tra: $7\cdot15=105=4\cdot26+1$).</div><div class="step">Nhân hai vế với $15$: $x\equiv 45\equiv \mathbf{19} \pmod{26}$. Thử lại: $7\cdot19=133=5\cdot26+3$ ✓.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-7">Câu 7: Phương trình đồng dư khi $\gcd>1$</h3>
       <p><b>Đề bài:</b> Giải: a) $12x\equiv 18\pmod{30}$; b) $6x\equiv 5\pmod 9$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-7')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-7')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-7" class="panel">Tính $d=\gcd(a,m)$. Nếu $d\nmid b$ thì vô nghiệm; nếu $d\mid b$ thì chia cả phương trình cho $d$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-7')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-7" class="panel"><div class="step"><b>a)</b> $\gcd(12,30)=6$ và $6\mid18$ nên có nghiệm. Chia cho $6$: $2x\equiv3 \pmod 5$. Nghịch đảo của $2$ mod $5$ là $3$ ⇒ $x\equiv9\equiv4 \pmod 5$.</div><div class="step">Trong $\mathbb{Z}_{30}$: $x\in\{\mathbf{4,9,14,19,24,29}\}$ (6 nghiệm, vì $x\equiv4 \pmod 5$).</div><div class="step"><b>b)</b> $\gcd(6,9)=3$ nhưng $3\nmid5$ ⇒ <b>vô nghiệm</b>.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-8">Câu 8: Nghịch đảo bằng Bézout</h3>
       <p><b>Đề bài:</b> Tìm nghịch đảo của $25$ modulo $63$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-8')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-8')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-8" class="panel">Euclid xuôi cho $63$ và $25$, sau đó thế ngược.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-8')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-8" class="panel"><div class="step">$63=2\cdot25+13$; $25=1\cdot13+12$; $13=1\cdot12+1$ ⇒ $\gcd=1$.</div><div class="step">Thế ngược: $1=13-12=13-(25-13)=2\cdot13-25=2(63-2\cdot25)-25=2\cdot63-5\cdot25$.</div><div class="step">Vậy $-5\cdot25\equiv1 \pmod{63}$ ⇒ nghịch đảo là $-5\equiv\mathbf{58}$. Kiểm tra: $25\cdot58=1450=23\cdot63+1$ ✓.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-9">Câu 9: Lũy thừa mô-đu-lô nhanh</h3>
       <p><b>Đề bài:</b> Tính $7^{43}\bmod 13$ bằng phương pháp bình phương liên tiếp.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-9')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-9')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-9" class="panel">Viết $43=32+8+2+1=(101011)_2$ rồi tính $7^1,7^2,7^4,7^8,7^{16},7^{32}$ mod $13$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-9')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-9" class="panel"><div class="step">$7^1\equiv7$; $7^2=49\equiv10$; $7^4\equiv10^2=100\equiv9$; $7^8\equiv9^2=81\equiv3$; $7^{16}\equiv3^2=9$; $7^{32}\equiv9^2\equiv3$.</div><div class="step">$7^{43}=7^{32}\cdot7^{8}\cdot7^{2}\cdot7^{1}\equiv3\cdot3\cdot10\cdot7=630$.</div><div class="step">$630=48\cdot13+6$ ⇒ $7^{43}\bmod13=\mathbf{6}$.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-10">Câu 10: RSA: tạo khóa, mã hóa, giải mã</h3>
       <p><b>Đề bài:</b> RSA với $p=7$, $q=17$, $e=5$. a) Tính $n$, $\varphi(n)$ và khóa bí mật $d$. b) Mã hóa $M=19$. c) Giải mã lại bản mã.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-10')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-10')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-10" class="panel">$d$ là nghịch đảo của $e$ modulo $\varphi(n)$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-10')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-10" class="panel"><div class="step"><b>a)</b> $n=7\cdot17=119$, $\varphi=6\cdot16=96$, $\gcd(5,96)=1$ ✓. $5d\equiv1 \pmod{96}$: $96=19\cdot5+1$ ⇒ $1=96-19\cdot5$ ⇒ $d\equiv-19\equiv\mathbf{77}$.</div><div class="step"><b>b)</b> $C=19^5\bmod119$: $19^2=361\equiv4$, $19^4\equiv16$, $19^5\equiv16\cdot19=304=2\cdot119+66$ ⇒ $C=\mathbf{66}$.</div><div class="step"><b>c)</b> $M=66^{77}\bmod119$ tính bằng bình phương liên tiếp ra đúng $\mathbf{19}$ ✓ (vì $5\cdot77=385=4\cdot96+1$).</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-11">Câu 11: RSA: giải mã khi biết khóa công khai</h3>
       <p><b>Đề bài:</b> Khóa công khai $(n,e)=(33,7)$ với $33=3\cdot11$. Bản mã $C=5$. Tìm bản rõ $M$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-11')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-11')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-11" class="panel">Tìm $\varphi(33)$, rồi $d$, rồi $M=C^d\bmod n$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-11')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-11" class="panel"><div class="step">$\varphi(33)=2\cdot10=20$. $7d\equiv1 \pmod{20}$: $7\cdot3=21\equiv1$ ⇒ $d=\mathbf{3}$.</div><div class="step">$M=5^3\bmod33=125\bmod33=\mathbf{26}$ (vì $125=3\cdot33+26$).</div><div class="step">Kiểm tra: $26^7\bmod33=5$ ✓.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-12">Câu 12: Mật mã Caesar</h3>
       <p><b>Đề bài:</b> Mật mã Caesar dịch $k=7$ (A=0,…,Z=25): $C=(M+7)\bmod26$. a) Mã hóa "MATH". b) Giải mã "AVHU".</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-12')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-12')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-12" class="panel">Giải mã là $M=(C-7)\bmod26$; nhớ cộng $26$ khi ra số âm.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-12')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-12" class="panel"><div class="step"><b>a)</b> M(12)→19=T; A(0)→7=H; T(19)→26 mod 26=0=A; H(7)→14=O ⇒ <b>THAO</b>.</div><div class="step"><b>b)</b> A(0)→−7+26=19=T; V(21)→14=O; H(7)→0=A; U(20)→13=N ⇒ <b>TOAN</b>.</div></div>
     </div>
 
     <div class="formula-card">
       <h3 id="bt-b6-13">Câu 13: Trao đổi khóa Diffie-Hellman</h3>
       <p><b>Đề bài:</b> Alice và Bob dùng $p=19$, $a=2$. Khóa riêng của Alice $k_1=5$, của Bob $k_2=7$. Tìm các giá trị công khai và khóa chung $K$.</p>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b6-13')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-13')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b6-13" class="panel">Alice gửi $a^{k_1}\bmod p$, Bob gửi $a^{k_2}\bmod p$; khóa chung $K=a^{k_1k_2}\bmod p$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b6-13')">Xem Lời giải chi tiết</button></div>
       <div id="s-b6-13" class="panel"><div class="step">Alice gửi $Y_A=2^5=32\equiv\mathbf{13}\pmod{19}$. Bob gửi $Y_B=2^7=128=6\cdot19+14$ ⇒ $\mathbf{14}$.</div><div class="step">Alice tính $K=Y_B^{5}\bmod19=14^5\bmod19$; Bob tính $K=Y_A^{7}\bmod19=13^7\bmod19$. Cả hai ra cùng khóa <b>$K=\mathbf{10}$</b>, và đó cũng chính là $2^{35}\bmod19$.</div></div>
     </div>
   </section>
@@ -1432,7 +1482,25 @@ window.MathJax = {
     <div class="box warn"><b>Lưu ý:</b> Alice muốn trả lời Bob thì Bob phải tự tạo cặp khóa riêng (Pha 1) và công bố khóa công khai của Bob. Không bao giờ gửi d.</div>
   </section>
 
-  <section class="sum">
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 4</h2>
+  <h3>Slide 12 · Kiểm tra căn nguyên thủy modulo 11</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Nhân 2 rồi lấy dư modulo 11</strong></figcaption>
+        <a href="hinh/t4-12-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t4-12-1.svg" alt="Nhân 2 rồi lấy dư modulo 11" width="475" height="475"></a>
+        <p>Bắt đầu từ 1, sau 10 bước mới trở lại 1. Đi qua đủ 10 số dư khác 0 nên 2 là căn nguyên thủy.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Nhân 3 rồi lấy dư modulo 11</strong></figcaption>
+        <a href="hinh/t4-12-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t4-12-2.svg" alt="Nhân 3 rồi lấy dư modulo 11" width="475" height="475"></a>
+        <p>Bắt đầu từ 1, sau 5 bước mới trở lại 1. Chỉ qua 5 giá trị nên 3 không phải căn nguyên thủy.</p>
+      </figure>
+  </details>
+</section>
+<section class="sum">
     <h2>Tổng Kết Bài 6: Bản Đồ Tư Duy Mật Mã Học Cần Nhớ</h2>
     <ul>
       <li><b>Đồng dư & Nghịch đảo:</b> $a \equiv b \pmod m \iff (a-b) \vdots m$. Muốn tìm nghịch đảo $\overline{a}$ của $a \pmod m$ (khi $\gcd(a,m)=1$), dùng thuật toán Euclid chia xuôi rồi thế ngược Bézout để tìm hệ số $s$ trong $sa + tm = 1$.</li>
@@ -1508,12 +1576,7 @@ window.MathJax = {
       a) <b>Ví dụ 1:</b> Tổng của $n$ số nguyên dương lẻ đầu tiên bằng $n^2$: $1 + 3 + 5 + \dots + (2n - 1) = n^2$.<br>
       b) <b>Ví dụ 2:</b> Bất đẳng thức $n < 2^n$ với mọi số nguyên dương $n$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-32-1')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-32-1')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-32-1" class="panel">
-        • Câu a: Ở bước $k+1$, số lẻ thứ $k+1$ là $2(k+1)-1 = 2k+1$. Tách tổng $k+1$ số lẻ thành (Tổng $k$ số lẻ đầu) $+ (2k+1)$ rồi thay $k^2$ vào!<br>
-        • Câu b: Từ giả thiết $k < 2^k$, cộng thêm $1$ vào vế trái: $k + 1 < 2^k + 1 \le 2^k + 2^k = 2^{k+1}$.
       </div>
       <div id="s-32-1" class="panel">
         <div class="step">
@@ -1549,12 +1612,7 @@ window.MathJax = {
       b) <b>Ví dụ 6 (Bất đẳng thức với các số điều hòa):</b> Cho $H_n = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n}$. Hãy chứng minh rằng với mọi số nguyên không âm $n \ge 0$, ta có:
       $$H_{2^n} \ge 1 + \frac{n}{2}$$</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-32-2')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-32-2')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-32-2" class="panel">
-        • Câu a: Khai triển $(k+1)^3 - (k+1) = (k^3 - k) + 3(k^2 + k)$.<br>
-        • Câu b: Viết $H_{2^{k+1}} = H_{2^k} + \left(\frac{1}{2^k + 1} + \frac{1}{2^k + 2} + \dots + \frac{1}{2^k + 2^k}\right)$. Trong ngoặc có đúng $2^k$ phân số, và mỗi phân số đều $\ge \frac{1}{2^k + 2^k} = \frac{1}{2^{k+1}}$!
       </div>
       <div id="s-32-2" class="panel">
         <div class="step">
@@ -1584,11 +1642,7 @@ window.MathJax = {
       $$H_1 + H_2 + \dots + H_n = (n + 1)H_n - n$$
       trong đó $H_k = 1 + \frac{1}{2} + \dots + \frac{1}{k}$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-32-3')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-32-3')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-32-3" class="panel">
-        Ở bước $k+1$, sau khi thay giả thiết quy nạp vào $H_1 + \dots + H_k$, hãy chú ý mối liên hệ giữa hai số điều hòa liên tiếp: $\mathbf{H_k = H_{k+1} - \frac{1}{k+1}}$!
       </div>
       <div id="s-32-3" class="panel">
         <div class="step">
@@ -1657,12 +1711,7 @@ window.MathJax = {
       a) <b>Bài 1 trang 273:</b> Hãy tìm $f(1), f(2), f(3), f(4)$ với $f(n)$ được định nghĩa đệ quy bởi: $f(0) = 1$ và $f(n+1) = f(n) + 2$ với $n = 0, 1, 2, \dots$<br>
       b) <b>Kiểm tra Định lý Lamé trong file:</b> Cho $a = 595321$ và $b = 1053$. Hãy chạy từng bước thuật toán Euclid để tìm $\gcd(a, b)$, đếm số phép chia thực tế và kiểm chứng với cận trên của Định lý Lamé.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-33-1')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-33-1')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-33-1" class="panel">
-        • Câu a: Thay lần lượt $n = 0, 1, 2, 3$ vào công thức $f(n+1) = f(n) + 2$.<br>
-        • Câu b: Số nhỏ hơn là $b = 1053$ có $4$ chữ số thập phân $\Rightarrow$ Theo Định lý Lamé, số phép chia không vượt quá $5 \times 4 = 20$ lần.
       </div>
       <div id="s-33-1" class="panel">
         <div class="step">
@@ -1700,12 +1749,7 @@ window.MathJax = {
       b) <b>Bài tập 12 trang 273 (Hệ thức Cassini):</b> Chứng minh rằng với mọi số nguyên dương $n \ge 1$:
       $$f_{n+1} f_{n-1} - f_n^2 = (-1)^n$$</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-33-2')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-33-2')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-33-2" class="panel">
-        • Câu a (Quy nạp mạnh): Lưu ý $\alpha = \frac{1+\sqrt{5}}{2}$ là nghiệm của phương trình $\alpha^2 = \alpha + 1$. Khi đó $\alpha^{k-1} = \alpha^2 \cdot \alpha^{k-3} = (\alpha + 1)\alpha^{k-3} = \alpha^{k-2} + \alpha^{k-3}$.<br>
-        • Câu b: Ở bước $k+1$, ta cần tính $f_{k+2}f_k - f_{k+1}^2$. Hãy thay $f_{k+2} = f_{k+1} + f_k$ rồi đặt nhân tử chung!
       </div>
       <div id="s-33-2" class="panel">
         <div class="step">
@@ -1758,15 +1802,10 @@ window.MathJax = {
     <div class="formula-card">
       <h3 id="bt-34-1">Bài tập 16 & Bài tập 17 (File 3.4): Thuật toán đệ quy tính $a^{2^n}$ & So sánh số phép nhân</h3>
       <p><b>Đề bài (Từ ảnh chụp trong File 3.4):</b><br>
-      • <b>Bài 16:</b> Hãy nghĩ ra thuật toán đệ quy tính $a^{2^n}$, trong đó $a$ là một số thực và $n$ là một số nguyên dương. <i>(Gợi ý: Dùng đẳng thức $a^{2^{n+1}} = (a^{2^n})^2$)</i>.<br>
+      • <b>Bài 16:</b> Hãy nghĩ ra thuật toán đệ quy tính $a^{2^n}$, trong đó $a$ là một số thực và $n$ là một số nguyên dương. .<br>
       • <b>Bài 17:</b> Hãy so sánh số các phép nhân dùng trong thuật toán ở Bài tập 16 với số phép nhân dùng trong Thuật toán 1 để tính $a^{2^n}$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-34-1')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-34-1')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-34-1" class="panel">
-        • Bài 16: Lưu kết quả gọi đệ quy $t := \text{expPower}(a, n-1) = a^{2^{n-1}}$ vào một biến tạm rồi trả về $t \cdot t$ để chỉ tốn $1$ phép nhân ở mỗi bước!<br>
-        • Bài 17: Thuật toán Bài 16 chỉ tốn $n$ phép nhân, còn Thuật toán 1 tốn tới $2^n$ phép nhân!
       </div>
       <div id="s-34-1" class="panel">
         <div class="step">
@@ -1792,14 +1831,10 @@ window.MathJax = {
     <div class="formula-card">
       <h3 id="bt-34-2">Bài tập 18* & Bài tập 19* (File 3.4): Thuật toán Đệ quy Chia để trị tính $a^n$ bất kỳ</h3>
       <p><b>Đề bài (Từ ảnh chụp trong File 3.4):</b><br>
-      • <b>Bài 18*:</b> Dùng thuật toán ở Bài tập 16 để nghĩ ra một thuật toán đệ quy tính $a^n$, với $n$ là số nguyên không âm. <i>(Gợi ý: Sử dụng biểu diễn nhị phân / tính chẵn lẻ của $n$)</i>.<br>
+      • <b>Bài 18*:</b> Dùng thuật toán ở Bài tập 16 để nghĩ ra một thuật toán đệ quy tính $a^n$, với $n$ là số nguyên không âm. .<br>
       • <b>Bài 19*:</b> Hãy so sánh số các phép nhân dùng trong thuật toán ở Bài tập 18* với số phép nhân dùng trong Thuật toán 1 để tính $a^n$.</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-34-2')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-34-2')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-34-2" class="panel">
-        Chia $n$ cho $2$: Nếu $n$ chẵn ($n = 2m$, bit cuối nhị phân là $0$) thì $a^n = (a^m)^2$. Nếu $n$ lẻ ($n = 2m+1$, bit cuối nhị phân là $1$) thì $a^n = (a^m)^2 \cdot a$!
       </div>
       <div id="s-34-2" class="panel">
         <div class="step">
@@ -1828,13 +1863,9 @@ window.MathJax = {
     <div class="formula-card">
       <h3 id="bt-34-3">Bài tập 44* (File 3.4): Chứng minh $\log(n!) > \frac{n \log n}{4}$ với $n > 4$</h3>
       <p><b>Đề bài (Từ ảnh chụp cuối File 3.4):</b> Chứng minh rằng $\log(n!) > \frac{n \log n}{4}$ với mọi $n > 4$.<br>
-      <i>(Gợi ý trong sách: Hãy bắt đầu từ bất đẳng thức $n! > n(n-1)(n-2)\dots \lceil n/2 \rceil$)</i>.</p>
+      .</p>
       <div class="btn-group">
-        <button type="button" class="btn btn-hint" onclick="togglePanel('h-34-3')">Xem Gợi ý</button>
         <button type="button" class="btn btn-sol" onclick="togglePanel('s-34-3')">Xem Lời giải chi tiết</button>
-      </div>
-      <div id="h-34-3" class="panel">
-        Trong tích $n(n-1)(n-2)\dots \lceil n/2 \rceil$, có ít nhất $\frac{n}{2}$ thừa số, và mỗi thừa số đều $\ge \frac{n}{2}$. Ngoài ra khi $n > 4$ thì $\frac{n}{2} > \sqrt{n} = n^{1/2}$!
       </div>
       <div id="s-34-3" class="panel">
         <div class="step">
@@ -1894,7 +1925,20 @@ window.MathJax = {
     </div>
   </section>
 
-  <section class="sum">
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 5</h2>
+  <h3>Slide 23 · Dựng cây có gốc bằng đệ quy</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ghép ba cây con vào gốc r</strong></figcaption>
+        <a href="hinh/t5-23-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t5-23-1.svg" alt="Ghép ba cây con vào gốc r" width="337" height="308"></a>
+        <p>Một nút đơn đã là cây. Nối r với đúng một gốc của mỗi cây con rời nhau để có một cây liên thông không chu trình.</p>
+      </figure>
+  </details>
+</section>
+<section class="sum">
     <h2>Tổng Kết Phần 5 (Mục 3.2, 3.3, 3.4): Bí Quyết Làm Bài Thi Quy Nạp & Đệ Quy</h2>
     <ul>
       <li><b>Quy nạp toán học (3.2):</b> Luôn gồm 2 bước bắt buộc: (1) Kiểm tra Bước cơ sở $P(k_0)$ đúng; (2) Giả sử $P(k)$ đúng, tách biểu thức ở bước $k+1$ để xuất hiện cụm $P(k)$ rồi thế giả thiết quy nạp vào.</li>
@@ -1997,8 +2041,7 @@ window.MathJax = {
       <h3>Câu 1: Hai số nguyên tố cùng nhau</h3>
       <p><b>Đề bài:</b> Chứng tỏ rằng trong $n+1$ số nguyên dương đôi một khác nhau không vượt quá $2n$ luôn có hai số nguyên tố cùng nhau.</p>
       <div class="box analogy"><b>Đề bài muốn nói gì?</b><br>Có sẵn các số $1,2,\dots,2n$. Em <i>tự do</i> chọn ra $n+1$ số khác nhau trong đó (hơn một nửa). Đề khẳng định: dù em chọn kiểu gì, trong các số vừa chọn <b>luôn có ít nhất một cặp</b> mà ước chung lớn nhất bằng $1$. Mình không phải tìm cặp đó, chỉ cần chứng minh nó <b>chắc chắn tồn tại</b>.</div><div class="box tip"><b>Ví dụ cụ thể minh họa đúng đề:</b><br>Lấy $n=5$: dãy $1,2,\dots,10$, chọn $6$ số, ví dụ $\{2,4,6,7,8,10\}$. Cặp $(6,7)$ có $\gcd=1$ ✓. Thử "né": chọn toàn số chẵn $\{2,4,6,8,10\}$ thì không có cặp nào nguyên tố cùng nhau, nhưng đó mới là $5$ số. Cứ thêm một số thứ $6$ (số lẻ nào cũng được) là lập tức có cặp $\gcd=1$, ví dụ thêm $3$ thì $(3,4)$, thêm $5$ thì $(5,2)$.</div>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b7-1')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-1')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b7-1" class="panel">Hai số <b>liên tiếp</b> luôn nguyên tố cùng nhau. Hãy gom $\{1,\dots,2n\}$ thành các cặp số liền nhau.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-1')">Xem Lời giải chi tiết</button></div>
       <div id="s-b7-1" class="panel"><div class="box tip"><b>Cách nghĩ ra ý tưởng:</b><br>Đề nói "luôn có hai số…" ⇒ dấu hiệu của Dirichlet. Ta có $n+1$ số được chọn (làm <b>bồ câu</b>), nên cần đúng $n$ "chuồng". Câu hỏi then chốt: <i>hai số thế nào thì chắc chắn $\gcd=1$ mà ta chưa biết giá trị cụ thể?</i> Đáp án: hai số liên tiếp $m, m+1$. Từ $2n$ số xếp thành các cặp liên tiếp ta được đúng $n$ cặp, khớp với số chuồng cần tìm.</div><div class="step"><b>Bước 1 — Lập chuồng:</b><br>$n$ cặp $\{1,2\},\{3,4\},\dots,\{2n-1,2n\}$. <span class="cmt">// Mỗi số từ $1$ đến $2n$ nằm trong đúng một cặp, nên số nào được chọn cũng "chui" vào được đúng một chuồng.</span></div><div class="step"><b>Bước 2 — Áp dụng Dirichlet:</b><br>Có $n+1$ số được chọn nhưng chỉ có $n$ cặp ⇒ có một cặp chứa <b>hai</b> số được chọn. Vì các số được chọn đôi một khác nhau, hai số đó chính là hai phần tử của cặp, tức $m$ và $m+1$.</div><div class="step"><b>Bước 3 — Chứng minh $\gcd(m,m+1)=1$:</b><br>Gọi $d$ là ước chung. Khi đó $d\mid m$ và $d\mid m+1$ nên $d\mid (m+1)-m=1$ ⇒ $d=1$ (đpcm).</div><div class="box warn"><b>Vì sao cần đúng $n+1$ số?</b> Với $n=4$ chọn $\{2,4,6,8\}$ (4 số) thì không có hai số nào nguyên tố cùng nhau. Chọn thêm bất kỳ số nào thứ 5, nó rơi vào cặp đã có đại diện, ví dụ thêm $3$ thì $\{3,4\}$ cùng cặp ⇒ $\gcd(3,4)=1$.</div></div>
     </div>
 
@@ -2006,8 +2049,7 @@ window.MathJax = {
       <h3>Câu 2: Hai số chia hết cho nhau</h3>
       <p><b>Đề bài:</b> Chứng tỏ rằng trong $n+1$ số nguyên dương không vượt quá $2n$ luôn có hai số mà số này chia hết cho số kia.</p>
       <div class="box analogy"><b>Đề bài muốn nói gì?</b><br>Cũng chọn $n+1$ số trong $1,2,\dots,2n$, nhưng lần này đề khẳng định: luôn có <b>hai số mà số bé là ước của số lớn</b> (số này chia hết cho số kia). Vẫn chỉ cần chứng minh sự tồn tại.</div><div class="box tip"><b>Ví dụ cụ thể minh họa đúng đề:</b><br>Lấy $n=5$, chọn $\{4,6,7,8,9,10\}$: có $4\mid8$ ✓. Thử "né": $\{6,7,8,9,10\}$ (5 số) không có cặp nào chia hết nhau. Nhưng thêm số thứ $6$ bất kỳ trong $1..5$ là hỏng: thêm $5$ thì $5\mid10$, thêm $4$ thì $4\mid8$, thêm $3$ hoặc $2$ thì $\mid6$, thêm $1$ thì $1$ chia hết mọi số.</div>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b7-2')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-2')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b7-2" class="panel">Tách hết thừa số $2$ khỏi mỗi số: $a=2^{k}\cdot q$ với $q$ lẻ. Có bao nhiêu giá trị $q$ lẻ có thể xảy ra?</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-2')">Xem Lời giải chi tiết</button></div>
       <div id="s-b7-2" class="panel"><div class="box tip"><b>Cách nghĩ ra ý tưởng:</b><br>Cặp liên tiếp không giúp được chuyện chia hết. Ta cần "cái chung" của hai số mà số nhỏ chia hết số lớn. Hai số chỉ khác nhau ở lũy thừa của $2$, ví dụ $5$ và $40=2^3\cdot5$, thì số nhỏ chia hết số lớn. Vậy <b>chuồng = phần lẻ $q$</b> của số đó.</div><div class="step"><b>Bước 1 — Phân tích mỗi số:</b><br>Mọi số nguyên dương viết được duy nhất dạng $a=2^k\cdot q$ ($k\ge0$, $q$ lẻ) bằng cách chia liên tục cho $2$ đến khi ra số lẻ. Ví dụ $12=2^2\cdot3$, $40=2^3\cdot5$, $7=2^0\cdot7$.</div><div class="step"><b>Bước 2 — Đếm chuồng:</b><br>Vì $a\le2n$ nên $q\le a\le 2n$. Các số lẻ trong $[1,2n]$ là $1,3,\dots,2n-1$ ⇒ có đúng <b>$n$ chuồng</b>.</div><div class="step"><b>Bước 3 — Áp dụng Dirichlet:</b><br>$n+1$ số được chọn, mỗi số có một phần lẻ ⇒ có hai số $a_i\ne a_j$ cùng phần lẻ $q$: $a_i=2^{k_i}q$, $a_j=2^{k_j}q$.</div><div class="step"><b>Bước 4 — Kết luận chia hết:</b><br>Vì $a_i\ne a_j$ nên $k_i\ne k_j$, giả sử $k_i<k_j$. Khi đó $\dfrac{a_j}{a_i}=2^{k_j-k_i}$ là số nguyên ⇒ $a_i\mid a_j$ (đpcm).</div><div class="box analogy"><b>Kiểm tra bằng số:</b> $n=5$, chọn $6$ số của $\{1..10\}$: $\{5,6,7,8,9,10\}$ có phần lẻ $5,3,7,1,9,5$. Hai số $5$ và $10$ cùng $q=5$ ⇒ $5\mid10$.</div></div>
     </div>
 
@@ -2015,8 +2057,7 @@ window.MathJax = {
       <h3>Câu 3: Bội của $n$ chỉ gồm chữ số 0 và 1</h3>
       <p><b>Đề bài:</b> CMR với mọi số nguyên dương $n$ tồn tại một bội của $n$ mà biểu diễn thập phân chỉ toàn chữ số 0 và 1.</p>
       <div class="box analogy"><b>Đề bài muốn nói gì?</b><br>Cho <b>một số $n$ bất kỳ</b> (ví dụ $n=7$). Đề khẳng định: luôn có một số nguyên dương chia hết cho $n$ mà khi viết ra chỉ gồm chữ số $0$ và $1$ (như $101$, $1100$, $11010$,...). Đề <b>không</b> bắt tìm số nhỏ nhất, chỉ cần chứng minh có tồn tại.</div><div class="box tip"><b>Ví dụ cụ thể minh họa đúng đề:</b><br>$n=3$: $111=3\times37$ ✓. $n=7$: $1001=7\times143$ ✓. $n=4$: $100=4\times25$ ✓. Em thấy với mỗi $n$ đều có một số như vậy, bài toán hỏi: <i>tại sao lúc nào cũng có?</i></div>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b7-3')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-3')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b7-3" class="panel">"Bội của $n$" nghĩa là số dư bằng $0$. Hãy xét dãy $1,11,111,\dots$ và <b>số dư</b> khi chia cho $n$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-3')">Xem Lời giải chi tiết</button></div>
       <div id="s-b7-3" class="panel"><div class="box tip"><b>Cách nghĩ ra ý tưởng:</b><br>Bài toán nói về chia hết ⇒ nghĩ tới <b>số dư</b>: chuồng là $n$ giá trị dư $0,1,\dots,n-1$. Cần $n+1$ bồ câu <i>có cấu trúc 0,1</i> để lúc lấy hiệu hai số cùng dư vẫn chỉ ra chữ số 0 và 1. Dãy $1,11,111,\dots$ làm được việc này vì hiệu hai số dạng toàn chữ số 1 chỉ chứa 0 và 1.</div><div class="step"><b>Bước 1 — Lập bồ câu:</b><br>$a_1=1,\ a_2=11,\ a_3=111,\ \dots,\ a_{n+1}=\underbrace{11\dots1}_{n+1\text{ chữ số }1}$ ⇒ $n+1$ số.</div><div class="step"><b>Bước 2 — Lập chuồng & áp dụng:</b><br>Số dư khi chia cho $n$ chỉ có $n$ giá trị ⇒ có hai số $a_p>a_q$ cùng số dư ⇒ $n\mid a_p-a_q$.</div><div class="step"><b>Bước 3 — Tính hiệu:</b><br>$a_p-a_q=\underbrace{1\dots1}_{p-q}\underbrace{0\dots0}_{q}$. Ví dụ $11111-111=11000$. Số này chỉ có chữ số 0 và 1 và là bội của $n$ (đpcm).</div><div class="box analogy"><b>Kiểm tra bằng số:</b> $n=3$: $1,11,111,1111$ có dư $1,2,0,1$. $a_1$ và $a_4$ cùng dư $1$ ⇒ $1111-1=1110=3\cdot370$ ✓.</div></div>
     </div>
 
@@ -2024,8 +2065,7 @@ window.MathJax = {
       <h3>Câu 4: Đội bóng chơi đúng 14 trận</h3>
       <p><b>Đề bài:</b> Trong 30 ngày, mỗi ngày đội bóng chơi ít nhất 1 trận, tổng cộng không quá 45 trận. CMR có một khoảng ngày liên tục mà đội chơi đúng 14 trận.</p>
       <div class="box analogy"><b>Đề bài muốn nói gì?</b><br>Trong 30 ngày liên tiếp, mỗi ngày đội đá ít nhất 1 trận và cả tháng đá tối đa 45 trận. Đề khẳng định: dù lịch cụ thể ra sao, luôn tìm được <b>một dãy ngày liền nhau</b> (ví dụ từ ngày 5 đến ngày 9) mà <b>tổng số trận của những ngày đó đúng bằng 14</b>.</div><div class="box tip"><b>Ví dụ cụ thể minh họa đúng đề:</b><br>Một lịch cụ thể (số trận ngày 1 đến ngày 30): <b>2, 1, 1, 3, 1, 2, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1, 1, 1, 2</b> (tổng 43 ≤ 45). Các ngày từ <b>1</b> đến <b>9</b> cộng lại: 2 + 1 + 1 + 3 + 1 + 2 + 1 + 1 + 2 = 14 ✓. Đổi lịch khác thì khoảng ngày thay đổi, nhưng đề khẳng định luôn tìm được một khoảng như vậy.</div>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b7-4')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-4')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b7-4" class="panel">"Khoảng liên tục" = hiệu của hai <b>tổng tích lũy</b>. Hãy so sánh $a_i$ với $a_j+14$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-4')">Xem Lời giải chi tiết</button></div>
       <div id="s-b7-4" class="panel"><div class="box tip"><b>Cách nghĩ ra ý tưởng:</b><br>Số trận trong các ngày $j+1..i$ liên tiếp bằng $a_i-a_j$ (với $a_j$ là tổng số trận tới hết ngày $j$). Ta muốn $a_i-a_j=14$, tức $a_i=a_j+14$. Dirichlet chứng minh được "có hai số bằng nhau" khi bồ câu nhiều hơn chuồng, nên ta gom <b>cả hai dãy</b> $a_j$ và $a_j+14$ làm bồ câu.</div><div class="step"><b>Bước 1 — Đặt dãy tích lũy:</b><br>$a_j$ = số trận từ ngày 1 đến hết ngày $j$. Mỗi ngày ≥ 1 trận nên $1\le a_1<a_2<\dots<a_{30}\le45$ (tăng <b>ngặt</b> ⇒ các số đôi một khác nhau).</div><div class="step"><b>Bước 2 — Dãy thứ hai:</b><br>$a_1+14<\dots<a_{30}+14$ cũng đôi một khác nhau, và $15\le a_j+14\le59$.</div><div class="step"><b>Bước 3 — Dirichlet:</b><br>Gộp cả hai dãy ta có $30+30=60$ số, đều nằm trong $[1,59]$ (chỉ $59$ giá trị — chuồng). Vì $60>59$ nên có hai số bằng nhau.</div><div class="step"><b>Bước 4 — Hai số bằng nhau thuộc dãy nào?</b><br>Trong cùng một dãy các số khác nhau, nên một số thuộc dãy 1, số kia thuộc dãy 2: $a_i=a_j+14$. Vì $14>0$ nên $a_i>a_j$ ⇒ $i>j$.</div><div class="step"><b>Bước 5 — Ý nghĩa:</b><br>$a_i-a_j=14$ là tổng số trận của các ngày $j+1,\dots,i$ ⇒ đúng 14 trận (đpcm).</div><div class="box warn"><b>Vì sao đúng con số 45?</b> $45+14=59$ cho $59$ chuồng; còn $60$ bồ câu. Nếu tổng ≤ $46$ trận thì có $60$ chuồng, lập luận không còn chắc chắn.</div></div>
     </div>
 
@@ -2033,8 +2073,7 @@ window.MathJax = {
       <h3>Câu 5: Phòng thí nghiệm 15 máy trạm, 10 máy chủ</h3>
       <p><b>Đề bài:</b> Mỗi máy chủ chỉ có 1 kết nối hoạt động tại 1 thời điểm. Cần tối thiểu bao nhiêu dây để mọi nhóm $\le 10$ máy trạm luôn truy cập được các máy chủ khác nhau?</p>
       <div class="box analogy"><b>Đề bài muốn nói gì?</b><br>Phòng máy có 15 máy trạm $W_1..W_{15}$ và 10 máy chủ $S_1..S_{10}$; mỗi sợi cáp nối một máy trạm với một máy chủ. Nếu nối đủ mọi cặp thì cần $15\times10=150$ dây (quá tốn). Yêu cầu: lúc nào cũng có thể cho <b>bất kỳ nhóm tối đa 10 máy trạm</b> dùng <b>10 máy chủ khác nhau</b> cùng lúc (mỗi máy chủ chỉ phục vụ 1 máy tại một thời điểm). Hỏi số dây <b>ít nhất</b> cần mua là bao nhiêu?</div><div class="box tip"><b>Ví dụ cụ thể minh họa đúng đề:</b><br>Giả sử đã nối theo cách 60 dây. Ngày hôm nay nhóm 10 máy $\{W_1,W_2,W_3,W_4,W_7,W_{11},W_{12},W_{13},W_{14},W_{15}\}$ cần vào mạng. Phân công: $W_1\to S_1$, $W_2\to S_2$, $W_3\to S_3$, $W_4\to S_4$, $W_7\to S_7$ (dây riêng), còn $W_{11}\to S_5$, $W_{12}\to S_6$, $W_{13}\to S_8$, $W_{14}\to S_9$, $W_{15}\to S_{10}$ (nối đủ 10 máy chủ nên chọn được máy chủ còn trống). Cả 10 máy dùng 10 máy chủ khác nhau ✓.</div><figure class="fl"><svg viewBox="0 0 680 228" role="img"><rect x="30" y="25" width="170" height="60" rx="12" fill="var(--card)" stroke="var(--c2)" stroke-width="2.5"/><text x="115" y="61" text-anchor="middle" style="font-weight:800;">W1 … W10</text><rect x="30" y="135" width="170" height="60" rx="12" fill="var(--card)" stroke="var(--c4)" stroke-width="2.5"/><text x="115" y="171" text-anchor="middle" style="font-weight:800;">W11 … W15</text><rect x="480" y="80" width="170" height="60" rx="12" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/><text x="565" y="116" text-anchor="middle" style="font-weight:800;">S1 … S10</text><line x1="200" y1="38" x2="480" y2="92" stroke="var(--c2)" stroke-width="2"/><line x1="200" y1="148" x2="480" y2="128" stroke="var(--c4)" stroke-width="2"/><line x1="200" y1="50" x2="480" y2="104" stroke="var(--c2)" stroke-width="2"/><line x1="200" y1="162" x2="480" y2="116" stroke="var(--c4)" stroke-width="2"/><line x1="200" y1="62" x2="480" y2="116" stroke="var(--c2)" stroke-width="2"/><line x1="200" y1="176" x2="480" y2="104" stroke="var(--c4)" stroke-width="2"/><text x="290" y="52" text-anchor="middle" style="fill:var(--c2);font-size:12.5px">mỗi Wk nối đúng Sk: 10 dây</text><text x="290" y="214" text-anchor="middle" style="fill:var(--c4);font-size:12.5px">mỗi máy nối đủ 10 server: 5×10 = 50 dây</text><text x="565" y="168" text-anchor="middle" style="font-weight:800;fill:var(--c5);font-size:15px">Tổng 60 dây</text></svg><figcaption>Cách nối tối thiểu: 10 + 50 = 60 kết nối.</figcaption></figure>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b7-5')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-5')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b7-5" class="panel">Bài "tối thiểu" cần 2 phần: (1) chỉ ra một cách nối đạt được, (2) chứng minh ít hơn thì không được. Với (2) hãy thử một máy chủ chỉ có $\le5$ dây.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-5')">Xem Lời giải chi tiết</button></div>
       <div id="s-b7-5" class="panel"><div class="box tip"><b>Cách nghĩ ra ý tưởng:</b><br>Chữ "tối thiểu $N$" luôn gồm hai nửa: <b>cận trên</b> (có cách làm với $N$) và <b>cận dưới</b> (không thể làm với ít hơn $N$). Cận dưới thường dùng phản chứng + Dirichlet: một máy chủ ít dây sẽ "bỏ rơi" quá nhiều máy trạm.</div><div class="step"><b>Bước 1 — Cách nối 60 dây:</b><br>$W_k$ nối $S_k$ ($k=1..10$): $10$ dây. Mỗi máy $W_{11},\dots,W_{15}$ nối đủ $10$ máy chủ: $5\cdot10=50$ dây. Tổng $60$.</div><div class="step"><b>Bước 2 — Kiểm tra cách nối hợp lệ:</b><br>Nhóm có $u$ máy trong $W_{1..10}$ và $v$ máy trong $W_{11..15}$, $u+v\le10$. Các máy loại 1 dùng $u$ máy chủ riêng; còn $10-u\ge v$ máy chủ trống cho $v$ máy loại 2 (vì chúng nối được với mọi máy chủ).</div><div class="step"><b>Bước 3 — Cận dưới — phản chứng:</b><br>Giả sử có máy chủ $S$ với $\le5$ dây. Khi đó có $\ge15-5=10$ máy trạm <b>không</b> nối với $S$. Chọn đúng 10 máy đó: họ chỉ dùng được $9$ máy chủ còn lại ⇒ $10$ máy vào $9$ máy chủ, theo Dirichlet có $2$ máy phải dùng chung ⇒ vi phạm yêu cầu.</div><div class="step"><b>Bước 4 — Kết luận:</b><br>Mỗi máy chủ cần $\ge6$ dây ⇒ tổng $\ge10\cdot6=60$. Cận trên $=$ cận dưới nên đáp số là $\mathbf{60}$.</div></div>
     </div>
 
@@ -2042,13 +2081,30 @@ window.MathJax = {
       <h3>Câu 6: Nhóm 6 người: 3 bạn hoặc 3 thù</h3>
       <p><b>Đề bài:</b> Nhóm 6 người, mỗi cặp là bạn hoặc kẻ thù của nhau. CMR có 3 người đôi một là bạn hoặc 3 người đôi một là thù. (Đề trên slide diễn đạt hơi lủng củng, ý chuẩn là như vậy.)</p>
       <div class="box analogy"><b>Đề bài muốn nói gì?</b><br>Một nhóm 6 người, <b>mỗi cặp</b> hoặc là bạn hoặc là kẻ thù (không có quan hệ thứ ba). Đề khẳng định: luôn có <b>3 người đôi một là bạn</b> hoặc <b>3 người đôi một là kẻ thù</b>. Hiểu "đôi một" là: cả 3 cặp trong 3 người đó đều cùng một loại quan hệ.</div><div class="box tip"><b>Ví dụ cụ thể minh họa đúng đề:</b><br>6 người: An, Bình, Chi, Dũng, Em, Phúc. Giả sử chỉ có các cặp giữa nhóm $\{$An, Bình, Chi$\}$ và nhóm $\{$Dũng, Em, Phúc$\}$ là bạn (9 cặp bạn), còn lại là thù. Không có 3 người đôi một là bạn, nhưng An, Bình, Chi đôi một là thù ✓ (3 cặp An–Bình, Bình–Chi, An–Chi đều là thù). Đề nói: kiểu quan hệ nào cũng sẽ có 3 người như vậy.</div><figure class="fl"><svg viewBox="0 0 680 205" role="img"><line x1="150" y1="100" x2="400" y2="45" stroke="var(--c2)" stroke-width="3"/><line x1="150" y1="100" x2="560" y2="100" stroke="var(--c2)" stroke-width="3"/><line x1="150" y1="100" x2="400" y2="155" stroke="var(--c2)" stroke-width="3"/><line x1="400" y1="45" x2="560" y2="100" stroke="var(--c4)" stroke-width="2.5" stroke-dasharray="7 5"/><line x1="560" y1="100" x2="400" y2="155" stroke="var(--c4)" stroke-width="2.5" stroke-dasharray="7 5"/><line x1="400" y1="45" x2="400" y2="155" stroke="var(--c4)" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="150" cy="100" r="20" fill="var(--c5)"/><text x="150" y="105" text-anchor="middle" style="fill:#fff;font-weight:800">A</text><circle cx="400" cy="45" r="20" fill="var(--c5)"/><text x="400" y="50" text-anchor="middle" style="fill:#fff;font-weight:800">B</text><circle cx="560" cy="100" r="20" fill="var(--c5)"/><text x="560" y="105" text-anchor="middle" style="fill:#fff;font-weight:800">C</text><circle cx="400" cy="155" r="20" fill="var(--c5)"/><text x="400" y="160" text-anchor="middle" style="fill:#fff;font-weight:800">D</text><text x="250" y="58" text-anchor="middle" style="fill:var(--c2);font-weight:800">bạn</text><text x="150" y="150" text-anchor="middle" style="font-size:12.5px">A có ít nhất 3 bạn B, C, D</text><text x="500" y="190" text-anchor="middle" style="font-size:11.5px;fill:var(--mut)">nét đứt: nếu có 1 cặp bạn ⇒ tam giác bạn với A; nếu cả 3 cặp đều là thù ⇒ tam giác thù</text></svg><figcaption>Chọn người A: 5 người còn lại chia 2 nhóm (bạn/thù) ⇒ một nhóm có ít nhất ⌈5/2⌉ = 3 người.</figcaption></figure>
-      <div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b7-6')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-6')">Xem Lời giải chi tiết</button></div>
-      <div id="h-b7-6" class="panel">Chọn một người $A$ làm mốc rồi chia 5 người còn lại thành 2 nhóm theo quan hệ với $A$.</div>
+      <div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b7-6')">Xem Lời giải chi tiết</button></div>
       <div id="s-b7-6" class="panel"><div class="box tip"><b>Cách nghĩ ra ý tưởng:</b><br>Có 2 loại quan hệ (bạn/thù) nên nghĩ ngay tới "2 chuồng". Nhưng quan hệ là giữa <i>cặp</i> người, nên ta cố định một người $A$ để mỗi người còn lại có đúng 1 quan hệ với $A$: được $5$ bồ câu vào $2$ chuồng. Định lý 2: $\lceil5/2\rceil=3$.</div><div class="step"><b>Bước 1 — Chọn mốc và chia chuồng:</b><br>Chọn $A$. Chuồng 1 = bạn của $A$, chuồng 2 = thù của $A$. Có $5$ người, nếu mỗi chuồng $\le2$ người thì tổng $\le4<5$ ⇒ một chuồng có $\ge3$ người.</div><div class="step"><b>Bước 2 — Xét trường hợp 3 bạn của $A$:</b><br>Gọi họ là $B,C,D$. Xét 3 cặp $BC,CD,BD$.</div><div class="step"><b>Bước 3 — Hai khả năng:</b><br>(i) Có một cặp là bạn, ví dụ $B,C$: $A$ bạn $B$, $A$ bạn $C$, $B$ bạn $C$ ⇒ $A,B,C$ đôi một bạn. (ii) Không cặp nào là bạn ⇒ $B,C,D$ đôi một là thù.</div><div class="step"><b>Bước 4 — Trường hợp còn lại:</b><br>Nếu chuồng thù có $\ge3$ người thì lập luận y hệt, chỉ đổi vai "bạn" ↔ "thù" (đpcm).</div><div class="box warn"><b>Vì sao cần 6 người?</b> Với 5 người, ví dụ ngũ giác (mỗi người chỉ là bạn của 2 người kề bên, thù với 2 người còn lại) thì không có nhóm 3 người nào cùng bạn hoặc cùng thù. Nên 6 là số nhỏ nhất.</div></div>
     </div>
   </section>
 
-  <section class="sum">
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 6</h2>
+  <h3>Slide 10 · Bù trừ bằng sơ đồ Venn</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Các bội của 6 hoặc 9 trong đoạn 1 đến 1000</strong></figcaption>
+        <a href="hinh/t6-10-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t6-10-1.svg" alt="Các bội của 6 hoặc 9 trong đoạn 1 đến 1000" width="541" height="277"></a>
+        <p>Có 166 bội của 6, 111 bội của 9. Phần giao là 55 bội của 18. Cộng ba miền được 222.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Xâu 8 bit bắt đầu bằng 1 hoặc kết thúc bằng 00</strong></figcaption>
+        <a href="hinh/t6-10-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t6-10-2.svg" alt="Xâu 8 bit bắt đầu bằng 1 hoặc kết thúc bằng 00" width="541" height="277"></a>
+        <p>Hai nhóm có 128 và 64 xâu. Giao cố định 3 bit nên có 32 xâu. Cộng ba miền được 160.</p>
+      </figure>
+  </details>
+</section>
+<section class="sum">
     <h2>Tổng Kết Bài 7: Những Điều Cốt Lõi Cần Nhớ</h2>
     <ul>
       <li><b>Cộng / Nhân:</b> "hoặc" (các nhóm rời nhau) ⇒ cộng; "và" (các bước nối tiếp) ⇒ nhân. Số hàm $m\to n$ là $n^m$, số tập con là $2^{|S|}$.</li>
@@ -2076,14 +2132,19 @@ window.MathJax = {
     <div class="f key">$$P(n,r)=n(n-1)\cdots(n-r+1)=\dfrac{n!}{(n-r)!},\qquad P(n,n)=n!$$<small><b>Chỉnh hợp chập $r$</b> của $n$ phần tử = số cách xếp có thứ tự $r$ phần tử trong $n$. <b>Hoán vị</b> là trường hợp $r=n$.</small></div>
     <p>Ví dụ slide: $S=\{1,2,3\}$. $(3,1,2)$ dùng hết 3 phần tử ⇒ <b>hoán vị</b>. $(3,1)$ chỉ lấy 2 phần tử có thứ tự ⇒ <b>chỉnh hợp chập 2</b>, và có $P(3,2)=3\cdot2=6$ cách như vậy.</p>
     <div class="box warn"><b>Mẹo nhận dạng:</b> thấy "xếp", "chức vụ khác nhau", "huy chương vàng/bạc/đồng", "mật khẩu không lặp" ⇒ <b>chỉnh hợp</b>. Hai đáp án chỉ khác nhau về thứ tự mà vẫn tính khác ⇒ có thứ tự.</div>
-<div class="formula-card"><h3>Câu 1: Bàn tròn 8 người</h3><p><b>Đề bài:</b> Có bao nhiêu cách xếp 8 người quanh một bàn tròn, hai cách là giống nhau nếu xoay bàn thì thu được nhau?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-1')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-1')">Xem Lời giải chi tiết</button></div><div id="h-b8-1" class="panel">Xếp 8 người thành hàng thẳng trước, rồi hỏi mỗi cách tròn bị đếm mấy lần.</div><div id="s-b8-1" class="panel"><div class="box tip"><b>Ý tưởng:</b> Bàn tròn không có "ghế số 1" cố định, nên xếp hàng thẳng ($8!$ cách) là đếm <b>thừa</b>. Đây là <b>Luật chia</b> của Bài 7.</div><div class="step"><b>Bước 1:</b> Xếp thẳng hàng: $8!=40320$ cách.</div><div class="step"><b>Bước 2:</b> Một cách ngồi tròn xoay được $8$ vị trí (xoay 0, 1, …, 7 ghế) và cả 8 kiểu đều là cùng một cách tròn ⇒ mỗi cách tròn bị đếm $d=8$ lần.</div><div class="step"><b>Bước 3:</b> $8!/8=7!$. Cách nghĩ khác: ghim 1 người cố định làm mốc, 7 người còn lại xếp vào 7 ghế còn lại ⇒ $7!$.</div><div class="ans"><b>Đáp án:</b> $7!=\mathbf{5040}$ cách (tổng quát $(n-1)!$).</div></div></div><div class="formula-card"><h3>Câu 2: Huy chương cuộc thi chạy</h3><p><b>Đề bài:</b> 8 người chạy; nhất, nhì, ba nhận huy chương vàng, bạc, đồng. Có bao nhiêu cách trao huy chương?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-2')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-2')">Xem Lời giải chi tiết</button></div><div id="h-b8-2" class="panel">Vàng, bạc, đồng khác nhau ⇒ thứ tự có ý nghĩa.</div><div id="s-b8-2" class="panel"><div class="box tip"><b>Ý tưởng:</b> Chọn 3 trong 8 người <b>và</b> gán vị trí vàng/bạc/đồng ⇒ chỉnh hợp chập 3 của 8.</div><div class="step"><b>Bước 1:</b> Vàng: 8 người. <b>Bước 2:</b> Bạc: còn 7. <b>Bước 3:</b> Đồng: còn 6.</div><div class="step">Nhân lại: $8\cdot7\cdot6$.</div><div class="ans"><b>Đáp án:</b> $P(8,3)=\dfrac{8!}{5!}=\mathbf{336}$.</div></div></div><figure class="fl"><svg viewBox="0 0 680 200" role="img"><rect x="30" y="50" width="60" height="56" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="60.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">A</text><rect x="102" y="50" width="60" height="56" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="132.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">B</text><rect x="174" y="50" width="60" height="56" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="204.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">C</text><rect x="246" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="276.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">D</text><rect x="318" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="348.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">E</text><rect x="390" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="420.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">F</text><rect x="462" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="492.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">G</text><rect x="534" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="564.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">H</text><rect x="22" y="40" width="226" height="76" rx="14" fill="none" stroke="var(--c4)" stroke-width="3" stroke-dasharray="7 5"/><text x="135" y="140" text-anchor="middle" style="font-weight:800;fill:var(--c4)">dán keo ABC thành 1 khối</text><text x="340" y="178" text-anchor="middle" style="font-weight:800;font-size:15px">Khối [ABC] + D,E,F,G,H = 6 vật ⇒ 6! = 720</text></svg><figcaption>Đếm hoán vị chứa xâu ABC = đếm hoán vị của 6 "vật" khi coi ABC là một.</figcaption></figure><div class="formula-card"><h3>Câu 3: Hoán vị ABCDEFGH chứa xâu ABC</h3><p><b>Đề bài:</b> Có bao nhiêu hoán vị của 8 chữ cái A..H mà chứa xâu con ABC (A, B, C đứng liền nhau đúng thứ tự)?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-3')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-3')">Xem Lời giải chi tiết</button></div><div id="h-b8-3" class="panel">Coi ABC là một chữ cái duy nhất.</div><div id="s-b8-3" class="panel"><div class="box tip"><b>Ý tưởng:</b> Ràng buộc "phải liền nhau theo thứ tự" ⇒ <b>dán keo</b> thành một khối. Cách xếp khối vào trong ABC là cố định (chỉ 1 cách).</div><div class="step"><b>Bước 1:</b> Gom thành 6 vật: [ABC], D, E, F, G, H.</div><div class="step"><b>Bước 2:</b> Hoán vị 6 vật: $6!=720$.</div><div class="step"><b>Kiểm tra:</b> mỗi hoán vị này, khi "mở" khối ra, cho đúng 1 xâu 8 chữ cái chứa ABC, và ngược lại.</div><div class="ans"><b>Đáp án:</b> $\mathbf{720}$ (đừng nhầm với $3!\cdot5!$: ABC phải đúng thứ tự).</div></div></div>
+<div class="formula-card"><h3>Câu 1: Bàn tròn 8 người</h3><p><b>Đề bài:</b> Có bao nhiêu cách xếp 8 người quanh một bàn tròn, hai cách là giống nhau nếu xoay bàn thì thu được nhau?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-1')">Xem Lời giải chi tiết</button></div><div id="s-b8-1" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cố định người số 1</strong></figcaption>
+        <a href="hinh/b8-1-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/b8-1-1.svg" alt="Cố định người số 1" width="449" height="436"></a>
+        <p>Giữ người 1 ở đỉnh trên cùng. Bảy người khác có 7! cách ngồi theo chiều kim đồng hồ.</p>
+      </figure><div class="box tip"><b>Ý tưởng:</b> Bàn tròn không có "ghế số 1" cố định, nên xếp hàng thẳng ($8!$ cách) là đếm <b>thừa</b>. Đây là <b>Luật chia</b> của Bài 7.</div><div class="step"><b>Bước 1:</b> Xếp thẳng hàng: $8!=40320$ cách.</div><div class="step"><b>Bước 2:</b> Một cách ngồi tròn xoay được $8$ vị trí (xoay 0, 1, …, 7 ghế) và cả 8 kiểu đều là cùng một cách tròn ⇒ mỗi cách tròn bị đếm $d=8$ lần.</div><div class="step"><b>Bước 3:</b> $8!/8=7!$. Cách nghĩ khác: ghim 1 người cố định làm mốc, 7 người còn lại xếp vào 7 ghế còn lại ⇒ $7!$.</div><div class="ans"><b>Đáp án:</b> $7!=\mathbf{5040}$ cách (tổng quát $(n-1)!$).</div></div></div><div class="formula-card"><h3>Câu 2: Huy chương cuộc thi chạy</h3><p><b>Đề bài:</b> 8 người chạy; nhất, nhì, ba nhận huy chương vàng, bạc, đồng. Có bao nhiêu cách trao huy chương?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-2')">Xem Lời giải chi tiết</button></div><div id="s-b8-2" class="panel"><div class="box tip"><b>Ý tưởng:</b> Chọn 3 trong 8 người <b>và</b> gán vị trí vàng/bạc/đồng ⇒ chỉnh hợp chập 3 của 8.</div><div class="step"><b>Bước 1:</b> Vàng: 8 người. <b>Bước 2:</b> Bạc: còn 7. <b>Bước 3:</b> Đồng: còn 6.</div><div class="step">Nhân lại: $8\cdot7\cdot6$.</div><div class="ans"><b>Đáp án:</b> $P(8,3)=\dfrac{8!}{5!}=\mathbf{336}$.</div></div></div><figure class="fl"><svg viewBox="0 0 680 200" role="img"><rect x="30" y="50" width="60" height="56" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="60.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">A</text><rect x="102" y="50" width="60" height="56" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="132.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">B</text><rect x="174" y="50" width="60" height="56" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="204.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">C</text><rect x="246" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="276.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">D</text><rect x="318" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="348.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">E</text><rect x="390" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="420.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">F</text><rect x="462" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="492.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">G</text><rect x="534" y="50" width="60" height="56" rx="10" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2.5"/><text x="564.0" y="83.0" text-anchor="middle" style="font-weight:800;font-size:20px">H</text><rect x="22" y="40" width="226" height="76" rx="14" fill="none" stroke="var(--c4)" stroke-width="3" stroke-dasharray="7 5"/><text x="135" y="140" text-anchor="middle" style="font-weight:800;fill:var(--c4)">dán keo ABC thành 1 khối</text><text x="340" y="178" text-anchor="middle" style="font-weight:800;font-size:15px">Khối [ABC] + D,E,F,G,H = 6 vật ⇒ 6! = 720</text></svg><figcaption>Đếm hoán vị chứa xâu ABC = đếm hoán vị của 6 "vật" khi coi ABC là một.</figcaption></figure><div class="formula-card"><h3>Câu 3: Hoán vị ABCDEFGH chứa xâu ABC</h3><p><b>Đề bài:</b> Có bao nhiêu hoán vị của 8 chữ cái A..H mà chứa xâu con ABC (A, B, C đứng liền nhau đúng thứ tự)?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-3')">Xem Lời giải chi tiết</button></div><div id="s-b8-3" class="panel"><div class="box tip"><b>Ý tưởng:</b> Ràng buộc "phải liền nhau theo thứ tự" ⇒ <b>dán keo</b> thành một khối. Cách xếp khối vào trong ABC là cố định (chỉ 1 cách).</div><div class="step"><b>Bước 1:</b> Gom thành 6 vật: [ABC], D, E, F, G, H.</div><div class="step"><b>Bước 2:</b> Hoán vị 6 vật: $6!=720$.</div><div class="step"><b>Kiểm tra:</b> mỗi hoán vị này, khi "mở" khối ra, cho đúng 1 xâu 8 chữ cái chứa ABC, và ngược lại.</div><div class="ans"><b>Đáp án:</b> $\mathbf{720}$ (đừng nhầm với $3!\cdot5!$: ABC phải đúng thứ tự).</div></div></div>
   </section>
 
   <section>
     <h2>2. Tổ Hợp — Chọn Mà Không Quan Tâm Thứ Tự</h2>
     <div class="box analogy"><b>Ẩn dụ "Chọn đội":</b> Chọn 2 người trong A, B, C làm <b>nhóm</b>: AB và BA là cùng một nhóm. Nếu xếp có thứ tự thì có $P(3,2)=6$ cách, mà mỗi nhóm bị đếm $2!=2$ lần ⇒ $6/2=3$ nhóm: AB, AC, BC.</div>
     <div class="f key">$$C(n,r)=\dfrac{P(n,r)}{r!}=\dfrac{n!}{r!\,(n-r)!},\qquad C(n,r)=C(n,n-r)$$<small>Tính chất đối xứng: chọn $r$ người vào đội cũng là chọn $n-r$ người ở ngoài. Mẹo bấm máy: tính $C(n,r)$ với $r$ nhỏ hơn trong hai số $r$, $n-r$.</small></div>
-<div class="formula-card"><h3>Câu 4: 3 Át và 2 quân 10</h3><p><b>Đề bài:</b> Lấy 5 quân từ bộ bài 52 quân sao cho có đúng 3 Át và 2 quân 10. Có bao nhiêu cách?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-4')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-4')">Xem Lời giải chi tiết</button></div><div id="h-b8-4" class="panel">Hai việc: chọn Át, chọn quân 10. Hai việc nối tiếp ⇒ nhân.</div><div id="s-b8-4" class="panel"><div class="box tip"><b>Ý tưởng:</b> 5 quân bài là <b>tập</b> (không thứ tự). Trong bộ bài có 4 Át và 4 quân 10 — chia thành hai "nhóm" độc lập.</div><div class="step"><b>Chọn 3 Át trong 4:</b> $C(4,3)=4$.</div><div class="step"><b>Chọn 2 quân 10 trong 4:</b> $C(4,2)=6$.</div><div class="step"><b>Nhân (quy tắc nhân):</b> $4\cdot6$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{24}$ cách.</div></div></div><figure class="fl"><svg viewBox="0 0 680 240" role="img"><line x1="40" y1="29" x2="40" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="102" y1="29" x2="102" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="164" y1="29" x2="164" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="226" y1="29" x2="226" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="288" y1="29" x2="288" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="215" x2="288" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="153" x2="288" y2="153" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="91" x2="288" y2="91" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="29" x2="288" y2="29" stroke="var(--g)" stroke-width="2"/><polyline points="40,215 40,153 102,153 102,91 164,91 226,91 226,29 288,29" fill="none" stroke="var(--c4)" stroke-width="4"/><circle cx="164" cy="91" r="9" fill="var(--c1)"/><circle cx="40" cy="215" r="6" fill="var(--c2)"/><circle cx="288" cy="29" r="6" fill="var(--c5)"/><text x="34" y="235" style="font-size:12px">Xuất phát (0,0)</text><text x="258" y="17" style="font-size:12px">Đích (4,3)</text><text x="176" y="81" style="font-size:12px;fill:var(--c1);font-weight:800">điểm tròn (2,2)</text><text x="320" y="70" style="font-weight:800">Mỗi đường đi = 4 bước R (phải) + 3 bước U (lên)</text><text x="320" y="104" style="font-weight:800;fill:var(--c4)">Tất cả: C(7,3) = 35</text><text x="320" y="138" style="font-weight:800;fill:var(--c1)">Qua điểm tròn: C(4,2) × C(3,1) = 6 × 3 = 18</text><text x="320" y="170" style="font-size:12.5px;fill:var(--mut)">đường đỏ mẫu: U R U R R U R</text></svg><figcaption>Lưới 4×3 ô (đọc từ hình trên slide). Đường đỏ là một trong 35 đường đi.</figcaption></figure><div class="formula-card"><h3>Câu 5: Đường đi trên lưới</h3><p><b>Đề bài:</b> Đếm số đường đi từ góc trái dưới lên góc phải trên, mỗi bước chỉ đi lên hoặc sang phải. Rồi đếm tiếp các đường phải đi qua điểm tròn.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-5')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-5')">Xem Lời giải chi tiết</button></div><div id="h-b8-5" class="panel">Mỗi đường đi là một dãy các chữ R và U. Chỉ cần chọn xem bước nào là U.</div><div id="s-b8-5" class="panel"><div class="box tip"><b>Ý tưởng:</b> Đừng vẽ từng đường! Mã hoá đường đi thành <b>xâu ký tự</b>: R = sang phải, U = lên. Đếm xâu thay cho đếm đường.</div><div class="step"><b>Bước 1 — Đọc hình:</b> lưới rộng 4 ô, cao 3 ô ⇒ cần đúng 4 bước R và 3 bước U, tổng 7 bước. (Nếu hình của em khác, thay $4,3$ bằng số cột, số hàng của em.)</div><div class="step"><b>Bước 2 — Đếm tất cả:</b> trong 7 vị trí, chọn 3 vị trí đặt chữ U (4 vị trí còn lại tự là R) ⇒ $C(7,3)=\dfrac{7\cdot6\cdot5}{3!}=35$ (cũng $=C(7,4)$).</div><div class="step"><b>Bước 3 — Qua điểm tròn $(2,2)$:</b> đường đi chia hai đoạn nối tiếp. Đoạn $(0,0)\to(2,2)$: 2R + 2U ⇒ $C(4,2)=6$. Đoạn $(2,2)\to(4,3)$: 2R + 1U ⇒ $C(3,1)=3$.</div><div class="step"><b>Bước 4:</b> hai đoạn nối tiếp ⇒ nhân: $6\cdot3$.</div><div class="ans"><b>Đáp án:</b> Tất cả: $\mathbf{35}$ đường. Qua điểm tròn: $\mathbf{18}$ đường.</div></div></div><div class="formula-card"><h3>Câu 6: Câu lạc bộ 25 thành viên</h3><p><b>Đề bài:</b> (a) Chọn 4 thành viên vào ủy ban thường trực. (b) Chọn 4 thành viên làm chủ tịch, phó chủ tịch, thư ký, thủ quỹ.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-6')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-6')">Xem Lời giải chi tiết</button></div><div id="h-b8-6" class="panel">Hỏi: bốn người đó có phân biệt vai trò không?</div><div id="s-b8-6" class="panel"><div class="box tip"><b>Ý tưởng:</b> Cùng 25 người, cùng chọn 4 người, nhưng (a) 4 người <b>bình đẳng</b> ⇒ tổ hợp; (b) 4 người <b>vai khác nhau</b> ⇒ chỉnh hợp.</div><div class="step"><b>(a)</b> $C(25,4)=\dfrac{25\cdot24\cdot23\cdot22}{4!}=\dfrac{303600}{24}=12650$.</div><div class="step"><b>(b)</b> $P(25,4)=25\cdot24\cdot23\cdot22=303600$.</div><div class="step"><b>Quan hệ:</b> $P=C\cdot4!$ vì mỗi nhóm 4 người có $4!=24$ cách phân chức vụ.</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{12650}$; (b) $\mathbf{303600}$.</div></div></div>
+<div class="formula-card"><h3>Câu 4: 3 Át và 2 quân 10</h3><p><b>Đề bài:</b> Lấy 5 quân từ bộ bài 52 quân sao cho có đúng 3 Át và 2 quân 10. Có bao nhiêu cách?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-4')">Xem Lời giải chi tiết</button></div><div id="s-b8-4" class="panel"><div class="box tip"><b>Ý tưởng:</b> 5 quân bài là <b>tập</b> (không thứ tự). Trong bộ bài có 4 Át và 4 quân 10 — chia thành hai "nhóm" độc lập.</div><div class="step"><b>Chọn 3 Át trong 4:</b> $C(4,3)=4$.</div><div class="step"><b>Chọn 2 quân 10 trong 4:</b> $C(4,2)=6$.</div><div class="step"><b>Nhân (quy tắc nhân):</b> $4\cdot6$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{24}$ cách.</div></div></div><figure class="fl"><svg viewBox="0 0 680 240" role="img"><line x1="40" y1="29" x2="40" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="102" y1="29" x2="102" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="164" y1="29" x2="164" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="226" y1="29" x2="226" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="288" y1="29" x2="288" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="215" x2="288" y2="215" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="153" x2="288" y2="153" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="91" x2="288" y2="91" stroke="var(--g)" stroke-width="2"/><line x1="40" y1="29" x2="288" y2="29" stroke="var(--g)" stroke-width="2"/><polyline points="40,215 40,153 102,153 102,91 164,91 226,91 226,29 288,29" fill="none" stroke="var(--c4)" stroke-width="4"/><circle cx="164" cy="91" r="9" fill="var(--c1)"/><circle cx="40" cy="215" r="6" fill="var(--c2)"/><circle cx="288" cy="29" r="6" fill="var(--c5)"/><text x="34" y="235" style="font-size:12px">Xuất phát (0,0)</text><text x="258" y="17" style="font-size:12px">Đích (4,3)</text><text x="176" y="81" style="font-size:12px;fill:var(--c1);font-weight:800">điểm tròn (2,2)</text><text x="320" y="70" style="font-weight:800">Mỗi đường đi = 4 bước R (phải) + 3 bước U (lên)</text><text x="320" y="104" style="font-weight:800;fill:var(--c4)">Tất cả: C(7,3) = 35</text><text x="320" y="138" style="font-weight:800;fill:var(--c1)">Qua điểm tròn: C(4,2) × C(3,1) = 6 × 3 = 18</text><text x="320" y="170" style="font-size:12.5px;fill:var(--mut)">đường đỏ mẫu: U R U R R U R</text></svg><figcaption>Lưới 4×3 ô (đọc từ hình trên slide). Đường đỏ là một trong 35 đường đi.</figcaption></figure><div class="formula-card"><h3>Câu 5: Đường đi trên lưới</h3><p><b>Đề bài:</b> Đếm số đường đi từ góc trái dưới lên góc phải trên, mỗi bước chỉ đi lên hoặc sang phải. Rồi đếm tiếp các đường phải đi qua điểm tròn.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-5')">Xem Lời giải chi tiết</button></div><div id="s-b8-5" class="panel"><div class="box tip"><b>Ý tưởng:</b> Đừng vẽ từng đường! Mã hoá đường đi thành <b>xâu ký tự</b>: R = sang phải, U = lên. Đếm xâu thay cho đếm đường.</div><div class="step"><b>Bước 1 — Đọc hình:</b> lưới rộng 4 ô, cao 3 ô ⇒ cần đúng 4 bước R và 3 bước U, tổng 7 bước. (Nếu hình của em khác, thay $4,3$ bằng số cột, số hàng của em.)</div><div class="step"><b>Bước 2 — Đếm tất cả:</b> trong 7 vị trí, chọn 3 vị trí đặt chữ U (4 vị trí còn lại tự là R) ⇒ $C(7,3)=\dfrac{7\cdot6\cdot5}{3!}=35$ (cũng $=C(7,4)$).</div><div class="step"><b>Bước 3 — Qua điểm tròn $(2,2)$:</b> đường đi chia hai đoạn nối tiếp. Đoạn $(0,0)\to(2,2)$: 2R + 2U ⇒ $C(4,2)=6$. Đoạn $(2,2)\to(4,3)$: 2R + 1U ⇒ $C(3,1)=3$.</div><div class="step"><b>Bước 4:</b> hai đoạn nối tiếp ⇒ nhân: $6\cdot3$.</div><div class="ans"><b>Đáp án:</b> Tất cả: $\mathbf{35}$ đường. Qua điểm tròn: $\mathbf{18}$ đường.</div></div></div><div class="formula-card"><h3>Câu 6: Câu lạc bộ 25 thành viên</h3><p><b>Đề bài:</b> (a) Chọn 4 thành viên vào ủy ban thường trực. (b) Chọn 4 thành viên làm chủ tịch, phó chủ tịch, thư ký, thủ quỹ.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-6')">Xem Lời giải chi tiết</button></div><div id="s-b8-6" class="panel"><div class="box tip"><b>Ý tưởng:</b> Cùng 25 người, cùng chọn 4 người, nhưng (a) 4 người <b>bình đẳng</b> ⇒ tổ hợp; (b) 4 người <b>vai khác nhau</b> ⇒ chỉnh hợp.</div><div class="step"><b>(a)</b> $C(25,4)=\dfrac{25\cdot24\cdot23\cdot22}{4!}=\dfrac{303600}{24}=12650$.</div><div class="step"><b>(b)</b> $P(25,4)=25\cdot24\cdot23\cdot22=303600$.</div><div class="step"><b>Quan hệ:</b> $P=C\cdot4!$ vì mỗi nhóm 4 người có $4!=24$ cách phân chức vụ.</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{12650}$; (b) $\mathbf{303600}$.</div></div></div>
   </section>
 
   <section>
@@ -2092,14 +2153,14 @@ window.MathJax = {
     <p><b>Bóng trong bình (slide):</b> 5 đỏ + 7 xanh = 12 quả, lấy 3 lần có hoàn lại, có thứ tự: mỗi lần 12 lựa chọn ⇒ $12^3=\mathbf{1728}$ (màu không quan trọng, quả bóng cụ thể mới quan trọng).</p>
 <figure class="fl"><svg viewBox="0 0 680 190" role="img"><rect x="40" y="40" width="58" height="58" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="69.0" y="74.0" text-anchor="middle" style="font-weight:800;font-size:22px">★</text><rect x="110" y="40" width="58" height="58" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="139.0" y="74.0" text-anchor="middle" style="font-weight:800;font-size:22px">★</text><rect x="180" y="40" width="58" height="58" rx="10" fill="var(--c5)" fill-opacity=".22" stroke="var(--c5)" stroke-width="2.5"/><text x="209.0" y="74.0" text-anchor="middle" style="font-weight:800;font-size:22px">|</text><rect x="250" y="40" width="58" height="58" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="279.0" y="74.0" text-anchor="middle" style="font-weight:800;font-size:22px">★</text><rect x="320" y="40" width="58" height="58" rx="10" fill="var(--c5)" fill-opacity=".22" stroke="var(--c5)" stroke-width="2.5"/><text x="349.0" y="74.0" text-anchor="middle" style="font-weight:800;font-size:22px">|</text><rect x="390" y="40" width="58" height="58" rx="10" fill="var(--c3)" fill-opacity=".22" stroke="var(--c3)" stroke-width="2.5"/><text x="419.0" y="74.0" text-anchor="middle" style="font-weight:800;font-size:22px">★</text><text x="40" y="26" style="font-weight:800">4 quả (★) + 2 vách ngăn (|) = 6 ô</text><text x="40" y="132" style="font-size:13px">2 táo | 1 cam | 1 lê</text><text x="40" y="168" style="font-weight:800;fill:var(--c4)">Chọn 2 ô làm vách trong 6 ô: C(6,2) = 15</text></svg><figcaption>Phương pháp "ngôi sao – vách ngăn": mỗi cách lấy 4 quả từ 3 loại ứng với một dãy ★ và |.</figcaption></figure>
     <div class="box analogy"><b>Ẩn dụ "Ngôi sao – vách ngăn":</b> Lấy 4 quả từ 3 loại (táo, cam, lê). Xếp 4 ngôi sao ★ thành hàng, chèn $3-1=2$ vách | để chia thành 3 nhóm: nhóm 1 = số táo, nhóm 2 = số cam, nhóm 3 = số lê. Mỗi cách lấy ↔ đúng một dãy 6 ký hiệu (4★ + 2|), nên số cách = chọn vị trí cho 2 vách (hoặc 4 sao) trong 6 ô: $C(6,4)=C(6,2)$. Tổng quát $r$ sao + $(n-1)$ vách $=n+r-1$ ô.</div>
-<div class="formula-card"><h3>Câu 7: Đĩa hoa quả táo, cam, lê</h3><p><b>Đề bài:</b> Mỗi loại có ít nhất 4 quả. Có bao nhiêu cách lấy 4 quả nếu không quan trọng thứ tự và quả cùng loại không phân biệt?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-7')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-7')">Xem Lời giải chi tiết</button></div><div id="h-b8-7" class="panel">Chỉ quan tâm "mỗi loại lấy mấy quả".</div><div id="s-b8-7" class="panel"><div class="box tip"><b>Ý tưởng:</b> Ghi lại $(x_1,x_2,x_3)$ = số táo, cam, lê, với $x_i\ge0$ và $x_1+x_2+x_3=4$. Điều kiện "mỗi loại ≥ 4 quả" chỉ để chắc chắn không thiếu quả khi lấy.</div><div class="step">Tổ hợp lặp: $n=3$ loại, $r=4$ quả.</div><div class="step">$C(3+4-1,4)=C(6,4)=\dfrac{6\cdot5}{2}=15$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{15}$ cách (ví dụ: $(4,0,0)$, $(2,1,1)$, $(0,2,2)$…).</div></div></div><div class="formula-card"><h3>Câu 8: Bánh quy & phương trình $x_1+x_2+x_3=11$</h3><p><b>Đề bài:</b> (a) Cửa hàng có 4 loại bánh, chọn 6 hộp, chỉ quan tâm loại. (b) Phương trình $x_1+x_2+x_3=11$ có bao nhiêu nghiệm nguyên không âm?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-8')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-8')">Xem Lời giải chi tiết</button></div><div id="h-b8-8" class="panel">Chuyển cả hai về "chia $r$ vật cho $n$ nhóm".</div><div id="s-b8-8" class="panel"><div class="box tip"><b>Ý tưởng:</b> Nghiệm nguyên không âm của $x_1+\dots+x_n=r$ chính là cách chia $r$ ngôi sao vào $n$ nhóm ⇒ $C(n+r-1,r)$. Đây là hai bài <b>cùng một mô hình</b>.</div><div class="step"><b>(a)</b> $n=4$ loại, $r=6$ hộp: $C(4+6-1,6)=C(9,6)=C(9,3)=84$.</div><div class="step"><b>(b)</b> $n=3$ biến, $r=11$: $C(3+11-1,11)=C(13,11)=C(13,2)=78$.</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{84}$; (b) $\mathbf{78}$.</div></div></div><div class="formula-card"><h3>Câu 9: Giá trị k của đoạn mã giả</h3><p><b>Đề bài:</b> for $i_1:=1$ to $n$; for $i_2:=1$ to $i_1$; …; for $i_m:=1$ to $i_{m-1}$; $k:=k+1$. Hỏi $k$ cuối cùng.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-9')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-9')">Xem Lời giải chi tiết</button></div><div id="h-b8-9" class="panel">$k$ tăng đúng một lần cho mỗi bộ $(i_1,\dots,i_m)$ chạy qua được các vòng lặp. Bộ nào vậy?</div><div id="s-b8-9" class="panel"><div class="box tip"><b>Ý tưởng:</b> Đếm số lần chạy dòng trong cùng = đếm số bộ $(i_1,\dots,i_m)$ thoả $n\ge i_1\ge i_2\ge\dots\ge i_m\ge1$. Dãy <b>không tăng</b> ⇒ mỗi dãy là một tổ hợp lặp (chọn $m$ giá trị từ $\{1..n\}$, được lặp, chỉ có một cách sắp theo thứ tự giảm).</div><div class="step"><b>Kiểm tra nhỏ</b> $n=2,m=2$: các cặp $(1,1),(2,1),(2,2)$ ⇒ 3.</div><div class="step">Công thức: $C(n+m-1,m)=C(3,2)=3$ ✓.</div><div class="ans"><b>Đáp án:</b> $k=\mathbf{C(n+m-1,\,m)}$.</div></div></div>
+<div class="formula-card"><h3>Câu 7: Đĩa hoa quả táo, cam, lê</h3><p><b>Đề bài:</b> Mỗi loại có ít nhất 4 quả. Có bao nhiêu cách lấy 4 quả nếu không quan trọng thứ tự và quả cùng loại không phân biệt?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-7')">Xem Lời giải chi tiết</button></div><div id="s-b8-7" class="panel"><div class="box tip"><b>Ý tưởng:</b> Ghi lại $(x_1,x_2,x_3)$ = số táo, cam, lê, với $x_i\ge0$ và $x_1+x_2+x_3=4$. Điều kiện "mỗi loại ≥ 4 quả" chỉ để chắc chắn không thiếu quả khi lấy.</div><div class="step">Tổ hợp lặp: $n=3$ loại, $r=4$ quả.</div><div class="step">$C(3+4-1,4)=C(6,4)=\dfrac{6\cdot5}{2}=15$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{15}$ cách (ví dụ: $(4,0,0)$, $(2,1,1)$, $(0,2,2)$…).</div></div></div><div class="formula-card"><h3>Câu 8: Bánh quy & phương trình $x_1+x_2+x_3=11$</h3><p><b>Đề bài:</b> (a) Cửa hàng có 4 loại bánh, chọn 6 hộp, chỉ quan tâm loại. (b) Phương trình $x_1+x_2+x_3=11$ có bao nhiêu nghiệm nguyên không âm?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-8')">Xem Lời giải chi tiết</button></div><div id="s-b8-8" class="panel"><div class="box tip"><b>Ý tưởng:</b> Nghiệm nguyên không âm của $x_1+\dots+x_n=r$ chính là cách chia $r$ ngôi sao vào $n$ nhóm ⇒ $C(n+r-1,r)$. Đây là hai bài <b>cùng một mô hình</b>.</div><div class="step"><b>(a)</b> $n=4$ loại, $r=6$ hộp: $C(4+6-1,6)=C(9,6)=C(9,3)=84$.</div><div class="step"><b>(b)</b> $n=3$ biến, $r=11$: $C(3+11-1,11)=C(13,11)=C(13,2)=78$.</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{84}$; (b) $\mathbf{78}$.</div></div></div><div class="formula-card"><h3>Câu 9: Giá trị k của đoạn mã giả</h3><p><b>Đề bài:</b> for $i_1:=1$ to $n$; for $i_2:=1$ to $i_1$; …; for $i_m:=1$ to $i_{m-1}$; $k:=k+1$. Hỏi $k$ cuối cùng.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-9')">Xem Lời giải chi tiết</button></div><div id="s-b8-9" class="panel"><div class="box tip"><b>Ý tưởng:</b> Đếm số lần chạy dòng trong cùng = đếm số bộ $(i_1,\dots,i_m)$ thoả $n\ge i_1\ge i_2\ge\dots\ge i_m\ge1$. Dãy <b>không tăng</b> ⇒ mỗi dãy là một tổ hợp lặp (chọn $m$ giá trị từ $\{1..n\}$, được lặp, chỉ có một cách sắp theo thứ tự giảm).</div><div class="step"><b>Kiểm tra nhỏ</b> $n=2,m=2$: các cặp $(1,1),(2,1),(2,2)$ ⇒ 3.</div><div class="step">Công thức: $C(n+m-1,m)=C(3,2)=3$ ✓.</div><div class="ans"><b>Đáp án:</b> $k=\mathbf{C(n+m-1,\,m)}$.</div></div></div>
   </section>
 
   <section>
     <h2>4. Hoán Vị Lặp — Xếp Khi Có Các Phần Tử Giống Nhau</h2>
     <div class="f key">$$\dfrac{n!}{n_1!\,n_2!\cdots n_k!}\qquad (n_1+n_2+\dots+n_k=n)$$<small>Xếp $n$ vật có $n_1$ vật loại 1 giống nhau, $n_2$ vật loại 2 giống nhau,… Nhân đổi chỗ các vật giống nhau không tạo cách mới nên chia $n_i!$ cho mỗi loại (Luật chia).</small></div>
     <p><b>ABBA (slide):</b> $4!/(2!\,2!)=24/4=\mathbf6$ xâu: AABB, ABAB, ABBA, BAAB, BABA, BBAA. Cách nghĩ khác: chọn 2 trong 4 vị trí cho chữ A ⇒ $C(4,2)=6$ (hai cách nghĩ luôn ra cùng kết quả).</p>
-<div class="formula-card"><h3>Câu 10: Nghiệm có điều kiện của $x_1+\dots+x_6=29$</h3><p><b>Đề bài:</b> Đếm nghiệm nguyên không âm thoả: (a) $x_i\ge1$ với $i=1..5$; (b) $x_i\ge i$ với $i=1..6$.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-10')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-10')">Xem Lời giải chi tiết</button></div><div id="h-b8-10" class="panel">Đặt $y_i=x_i-(\text{cận dưới})$ để đưa về điều kiện $y_i\ge0$.</div><div id="s-b8-10" class="panel"><div class="box tip"><b>Ý tưởng:</b> Công thức tổ hợp lặp chỉ dùng cho biến $\ge0$. Gặp cận dưới ⇒ <b>"trả trước"</b>: giao sẵn mỗi biến đúng phần tối thiểu, phần còn lại chia tự do.</div><div class="step"><b>(a)</b> $x_1..x_5\ge1$, $x_6\ge0$ (đề không ràng buộc $x_6$). Đặt $y_i=x_i-1$ ($i\le5$), $y_6=x_6$. Tổng mới: $29-5=24$, 6 biến ⇒ $C(24+6-1,24)=C(29,5)=\mathbf{118755}$.</div><div class="step"><b>(b)</b> Tổng cận dưới $1+2+\dots+6=21$. Đặt $y_i=x_i-i$. Tổng mới $29-21=8$, 6 biến ⇒ $C(8+5,8)=C(13,5)=\mathbf{1287}$.</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{118755}$; (b) $\mathbf{1287}$.</div></div></div><div class="formula-card"><h3>Câu 11: Bất đẳng thức $x_1+x_2+x_3\le11$</h3><p><b>Đề bài:</b> Có bao nhiêu nghiệm nguyên không âm?</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-11')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-11')">Xem Lời giải chi tiết</button></div><div id="h-b8-11" class="panel">Biến "phần thiếu" để đưa bất đẳng thức về phương trình.</div><div id="s-b8-11" class="panel"><div class="box tip"><b>Ý tưởng:</b> Thêm <b>biến bù</b> $x_4\ge0$ = phần còn thiếu để đủ 11: $x_1+x_2+x_3+x_4=11$. Mỗi nghiệm của bất đẳng thức ↔ đúng một nghiệm của phương trình mới.</div><div class="step">4 biến, tổng 11: $C(4+11-1,11)=C(14,11)=C(14,3)=\dfrac{14\cdot13\cdot12}{6}$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{364}$ nghiệm.</div></div></div>
+<div class="formula-card"><h3>Câu 10: Nghiệm có điều kiện của $x_1+\dots+x_6=29$</h3><p><b>Đề bài:</b> Đếm nghiệm nguyên không âm thoả: (a) $x_i\ge1$ với $i=1..5$; (b) $x_i\ge i$ với $i=1..6$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-10')">Xem Lời giải chi tiết</button></div><div id="s-b8-10" class="panel"><div class="box tip"><b>Ý tưởng:</b> Công thức tổ hợp lặp chỉ dùng cho biến $\ge0$. Gặp cận dưới ⇒ <b>"trả trước"</b>: giao sẵn mỗi biến đúng phần tối thiểu, phần còn lại chia tự do.</div><div class="step"><b>(a)</b> $x_1..x_5\ge1$, $x_6\ge0$ (đề không ràng buộc $x_6$). Đặt $y_i=x_i-1$ ($i\le5$), $y_6=x_6$. Tổng mới: $29-5=24$, 6 biến ⇒ $C(24+6-1,24)=C(29,5)=\mathbf{118755}$.</div><div class="step"><b>(b)</b> Tổng cận dưới $1+2+\dots+6=21$. Đặt $y_i=x_i-i$. Tổng mới $29-21=8$, 6 biến ⇒ $C(8+5,8)=C(13,5)=\mathbf{1287}$.</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{118755}$; (b) $\mathbf{1287}$.</div></div></div><div class="formula-card"><h3>Câu 11: Bất đẳng thức $x_1+x_2+x_3\le11$</h3><p><b>Đề bài:</b> Có bao nhiêu nghiệm nguyên không âm?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-11')">Xem Lời giải chi tiết</button></div><div id="s-b8-11" class="panel"><div class="box tip"><b>Ý tưởng:</b> Thêm <b>biến bù</b> $x_4\ge0$ = phần còn thiếu để đủ 11: $x_1+x_2+x_3+x_4=11$. Mỗi nghiệm của bất đẳng thức ↔ đúng một nghiệm của phương trình mới.</div><div class="step">4 biến, tổng 11: $C(4+11-1,11)=C(14,11)=C(14,3)=\dfrac{14\cdot13\cdot12}{6}$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{364}$ nghiệm.</div></div></div>
   </section>
 
   <section>
@@ -2113,10 +2174,28 @@ window.MathJax = {
       <tr><td>3</td><td>$\sum_{k=0}^n2^kC(n,k)=3^n$</td><td>$x=1,\ y=2$ ⇒ $(1+2)^n$</td></tr></table></div>
     <div class="f key">$$\text{Vandermonde: } C(m+n,r)=\sum_{k=0}^{r}C(m,r-k)\,C(n,k)\qquad\qquad \text{Định lý 4: } C(n+1,r+1)=\sum_{j=r}^{n}C(j,r)$$<small><b>Vandermonde:</b> chọn $r$ người từ 2 nhóm ($m$ nam, $n$ nữ): $k$ nữ và $r-k$ nam, cộng theo $k$. <b>Định lý 4</b> ("gậy khúc côn cầu"): kiểm tra $r=1$: $1+2+\dots+n=C(n+1,2)$ ✓.</small></div>
     <div class="box warn"><b>⚠ Hệ quả 4 trên slide viết sai:</b> bản chuẩn là $C(2n,n)=\sum_{k=0}^{n}C(n,k)^{\mathbf 2}$ (số mũ <b>2</b>, slide gõ thành mũ $n$). Chứng minh ở Câu 13.</div>
-<div class="formula-card"><h3>Câu 12: Hệ số trong khai triển</h3><p><b>Đề bài:</b> (a) Hệ số của $x^5y^8$ trong $(x+y)^{15}$. (b) Hệ số của $x^8$ trong $(x+1)^{10}$.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-12')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-12')">Xem Lời giải chi tiết</button></div><div id="h-b8-12" class="panel">Với (a): cộng số mũ của $x$ và $y$ rồi so với 15.</div><div id="s-b8-12" class="panel"><div class="box tip"><b>Ý tưởng:</b> Số hạng tổng quát là $C(n,j)x^{n-j}y^{j}$: tổng số mũ <b>luôn bằng $n$</b>.</div><div class="step"><b>(a)</b> $5+8=13\ne15$ ⇒ không có số hạng $x^5y^8$ trong $(x+y)^{15}$, hệ số là $\mathbf0$. ⚠ Nhiều khả năng slide muốn $(x+y)^{13}$: khi đó hệ số $=C(13,5)=\dfrac{13\cdot12\cdot11\cdot10\cdot9}{120}=\mathbf{1287}$.</div><div class="step"><b>(b)</b> $(x+1)^{10}=\sum C(10,j)x^{10-j}1^j$; cần $10-j=8\Rightarrow j=2$: $C(10,2)=\mathbf{45}$ (cũng $=C(10,8)$).</div><div class="ans"><b>Đáp án:</b> (a) $0$ (hoặc $1287$ nếu đề là $(x+y)^{13}$); (b) $\mathbf{45}$.</div></div></div><div class="formula-card"><h3>Câu 13: Chứng minh $C(2n,n)=\sum C(n,k)^2$</h3><p><b>Đề bài:</b> Slide viết $C(n,2n)=\sum_{k=0}^nC(k,n)^2$ (⚠ viết ngược chỉ số: $C(n,2n)=0$). Ý đúng: $C(2n,n)=\sum_{k=0}^{n}C(n,k)^2$.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-13')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-13')">Xem Lời giải chi tiết</button></div><div id="h-b8-13" class="panel">Áp dụng Vandermonde với $m=n$ và $r=n$.</div><div id="s-b8-13" class="panel"><div class="box tip"><b>Ý tưởng:</b> Vế phải là tổng các tích hai tổ hợp ⇒ nghĩ ngay Vandermonde.</div><div class="step">Vandermonde: $C(m+n,r)=\sum_kC(m,r-k)C(n,k)$. Thế $m=n,\ r=n$: $C(2n,n)=\sum_{k=0}^{n}C(n,n-k)\,C(n,k)$.</div><div class="step">Tính đối xứng $C(n,n-k)=C(n,k)$ ⇒ $C(2n,n)=\sum_{k=0}^nC(n,k)^2$ (đpcm).</div><div class="step"><b>Kiểm tra $n=2$:</b> $C(4,2)=6$; $C(2,0)^2+C(2,1)^2+C(2,2)^2=1+4+1=6$ ✓.</div><div class="ans"><b>Đáp án:</b> Đúng với số mũ $\mathbf2$.</div></div></div><div class="formula-card"><h3>Câu 14: Hệ số của $x^k$ trong $\left(x+\dfrac1x\right)^n$</h3><p><b>Đề bài:</b> Tìm công thức hệ số của $x^k$.</p><div class="btn-group"><button type="button" class="btn btn-hint" onclick="togglePanel('h-b8-14')">Xem Gợi ý</button><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-14')">Xem Lời giải chi tiết</button></div><div id="h-b8-14" class="panel">Viết số hạng tổng quát rồi gộp số mũ của $x$.</div><div id="s-b8-14" class="panel"><div class="box tip"><b>Ý tưởng:</b> Số hạng tổng quát: chọn $\tfrac1x$ ở $j$ thừa số, $x$ ở $n-j$ thừa số.</div><div class="step">$T_j=C(n,j)\,x^{n-j}\left(\tfrac1x\right)^j=C(n,j)\,x^{n-2j}$.</div><div class="step">Cần $n-2j=k\Rightarrow j=\dfrac{n-k}{2}$. $j$ phải là số nguyên trong $[0,n]$ ⇒ cần $n-k$ <b>chẵn</b> và $|k|\le n$.</div><div class="step"><b>Ví dụ</b> $n=4$: $x^0$: $j=2$ ⇒ $C(4,2)=6$; $x^1$: $n-k=3$ lẻ ⇒ hệ số $0$.</div><div class="ans"><b>Đáp án:</b> Hệ số $=C\!\left(n,\dfrac{n-k}{2}\right)$ nếu $n-k$ chẵn và $|k|\le n$; ngược lại bằng $0$.</div></div></div>
+<div class="formula-card"><h3>Câu 12: Hệ số trong khai triển</h3><p><b>Đề bài:</b> (a) Hệ số của $x^5y^8$ trong $(x+y)^{15}$. (b) Hệ số của $x^8$ trong $(x+1)^{10}$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-12')">Xem Lời giải chi tiết</button></div><div id="s-b8-12" class="panel"><div class="box tip"><b>Ý tưởng:</b> Số hạng tổng quát là $C(n,j)x^{n-j}y^{j}$: tổng số mũ <b>luôn bằng $n$</b>.</div><div class="step"><b>(a)</b> $5+8=13\ne15$ ⇒ không có số hạng $x^5y^8$ trong $(x+y)^{15}$, hệ số là $\mathbf0$. ⚠ Nhiều khả năng slide muốn $(x+y)^{13}$: khi đó hệ số $=C(13,5)=\dfrac{13\cdot12\cdot11\cdot10\cdot9}{120}=\mathbf{1287}$.</div><div class="step"><b>(b)</b> $(x+1)^{10}=\sum C(10,j)x^{10-j}1^j$; cần $10-j=8\Rightarrow j=2$: $C(10,2)=\mathbf{45}$ (cũng $=C(10,8)$).</div><div class="ans"><b>Đáp án:</b> (a) $0$ (hoặc $1287$ nếu đề là $(x+y)^{13}$); (b) $\mathbf{45}$.</div></div></div><div class="formula-card"><h3>Câu 13: Chứng minh $C(2n,n)=\sum C(n,k)^2$</h3><p><b>Đề bài:</b> Slide viết $C(n,2n)=\sum_{k=0}^nC(k,n)^2$ (⚠ viết ngược chỉ số: $C(n,2n)=0$). Ý đúng: $C(2n,n)=\sum_{k=0}^{n}C(n,k)^2$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-13')">Xem Lời giải chi tiết</button></div><div id="s-b8-13" class="panel"><div class="box tip"><b>Ý tưởng:</b> Vế phải là tổng các tích hai tổ hợp ⇒ nghĩ ngay Vandermonde.</div><div class="step">Vandermonde: $C(m+n,r)=\sum_kC(m,r-k)C(n,k)$. Thế $m=n,\ r=n$: $C(2n,n)=\sum_{k=0}^{n}C(n,n-k)\,C(n,k)$.</div><div class="step">Tính đối xứng $C(n,n-k)=C(n,k)$ ⇒ $C(2n,n)=\sum_{k=0}^nC(n,k)^2$ (đpcm).</div><div class="step"><b>Kiểm tra $n=2$:</b> $C(4,2)=6$; $C(2,0)^2+C(2,1)^2+C(2,2)^2=1+4+1=6$ ✓.</div><div class="ans"><b>Đáp án:</b> Đúng với số mũ $\mathbf2$.</div></div></div><div class="formula-card"><h3>Câu 14: Hệ số của $x^k$ trong $\left(x+\dfrac1x\right)^n$</h3><p><b>Đề bài:</b> Tìm công thức hệ số của $x^k$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b8-14')">Xem Lời giải chi tiết</button></div><div id="s-b8-14" class="panel"><div class="box tip"><b>Ý tưởng:</b> Số hạng tổng quát: chọn $\tfrac1x$ ở $j$ thừa số, $x$ ở $n-j$ thừa số.</div><div class="step">$T_j=C(n,j)\,x^{n-j}\left(\tfrac1x\right)^j=C(n,j)\,x^{n-2j}$.</div><div class="step">Cần $n-2j=k\Rightarrow j=\dfrac{n-k}{2}$. $j$ phải là số nguyên trong $[0,n]$ ⇒ cần $n-k$ <b>chẵn</b> và $|k|\le n$.</div><div class="step"><b>Ví dụ</b> $n=4$: $x^0$: $j=2$ ⇒ $C(4,2)=6$; $x^1$: $n-k=3$ lẻ ⇒ hệ số $0$.</div><div class="ans"><b>Đáp án:</b> Hệ số $=C\!\left(n,\dfrac{n-k}{2}\right)$ nếu $n-k$ chẵn và $|k|\le n$; ngược lại bằng $0$.</div></div></div>
   </section>
 
-  <section class="sum">
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 7</h2>
+  <h3>Slide 10 · Tổ hợp lặp bằng sao và vạch ngăn</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Sáu hộp bánh thuộc bốn loại</strong></figcaption>
+        <a href="hinh/t7-10-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t7-10-1.svg" alt="Sáu hộp bánh thuộc bốn loại" width="409" height="114"></a>
+        <p>Ví dụ lấy 2, 1, 0, 3 hộp. Đặt ba vạch trong chín vị trí được C(9,3) = 84 cách.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Nghiệm không âm của x₁ + x₂ + x₃ = 11</strong></figcaption>
+        <a href="hinh/t7-10-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t7-10-2.svg" alt="Nghiệm không âm của x₁ + x₂ + x₃ = 11" width="568" height="114"></a>
+        <p>Ví dụ (3, 6, 2). Hai vạch chia 11 sao thành ba nhóm. Có C(13,2) = 78 nghiệm.</p>
+      </figure>
+  </details>
+</section>
+<section class="sum">
     <h2>Tổng Kết Bài 8: Những Điều Cốt Lõi Cần Nhớ</h2>
     <ul>
       <li><b>Có thứ tự?</b> Có ⇒ $P(n,r)=\dfrac{n!}{(n-r)!}$; không ⇒ $C(n,r)=\dfrac{n!}{r!(n-r)!}$. Mỗi tổ hợp tương ứng $r!$ chỉnh hợp.</li>
@@ -2131,7 +2210,47 @@ window.MathJax = {
 </template>
 
 <template id="tpl-buoi-8">
-<header><span class="k b3">TOÁN RỜI RẠC · BÀI 12 (ĐẾM NÂNG CAO)</span><h1>Kĩ Thuật Truy Hồi, Chia Để Trị, Quy Hoạch Động & Hàm Sinh</h1><p class="mut"><b>Lưu ý:</b> Bài 10 (Định nghĩa đệ quy) và Bài 11 (Thuật toán đệ quy) chính là Mục 3.3 và 3.4 nên đã có đầy đủ ở <b>Phần 5</b>, không lặp lại ở đây. Mỗi câu hỏi trên slide Bài 12 đều có lời giải từng bước.</p></header><section><h2>1. Kĩ Thuật Truy Hồi — Đếm Bằng Cách Quy Về Bài Toán Nhỏ Hơn</h2><div class="box analogy"><b>Ẩn dụ "Xếp domino":</b> Gọi $f(n)$ là đáp số với cỡ $n$. Thay vì tính trực tiếp, ta chỉ cần (i) biết vài giá trị đầu và (ii) tìm quy luật nối $f(n)$ với các giá trị nhỏ hơn.</div><figure class="fl"><svg viewBox="0 0 680 170" role="img"><rect x="20" y="40" width="190" height="70" rx="10" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/><text x="115" y="71" text-anchor="middle" style="font-weight:800;fill:var(--c1);font-size:13px">Chuyển(n−1, A→B)</text><text x="115" y="89" text-anchor="middle" style="font-size:12px">f(n−1) lần</text><rect x="250" y="40" width="190" height="70" rx="10" fill="var(--card)" stroke="var(--c4)" stroke-width="2.5"/><text x="345" y="71" text-anchor="middle" style="font-weight:800;fill:var(--c4);font-size:13px">Chuyển(1, A→C)</text><text x="345" y="89" text-anchor="middle" style="font-size:12px">1 lần</text><rect x="480" y="40" width="180" height="70" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="2.5"/><text x="570" y="71" text-anchor="middle" style="font-weight:800;fill:var(--c2);font-size:13px">Chuyển(n−1, B→C)</text><text x="570" y="89" text-anchor="middle" style="font-size:12px">f(n−1) lần</text><text x="340" y="145" text-anchor="middle" style="fill:var(--c5);font-size:15px;font-weight:800">f(n) = 2·f(n−1) + 1 , f(1) = 1 ⇒ f(n) = 2ⁿ − 1</text></svg><figcaption>Tháp Hà Nội: dời $n-1$ đĩa sang cọc phụ, dời đĩa lớn nhất, rồi dời $n-1$ đĩa về chồng lên.</figcaption></figure><div class="tw"><table><tr><th>Bài toán (slide)</th><th>Truy hồi</th><th>Giá trị đầu & kết quả</th></tr><tr><td>Nuôi thỏ (sinh sau 2 tháng)</td><td>$f(n)=f(n-1)+f(n-2)$</td><td>$f(1)=f(2)=1$ ⇒ dãy Fibonacci 1, 1, 2, 3, 5, 8…</td></tr><tr><td>Nuôi thỏ 2 (sinh sau 3 tháng)</td><td>$f(n)=f(n-1)+f(n-3)$</td><td>$f(1)=f(2)=f(3)=1$ ⇒ 1, 1, 1, 2, 3, 4, 6…</td></tr><tr><td>Tháp Hà Nội</td><td>$f(n)=2f(n-1)+1$</td><td>$f(1)=1$ ⇒ $f(n)=2^n-1$</td></tr><tr><td>Xâu nhị phân không có hai bit 1 kề nhau</td><td>$a_n=a_{n-1}+a_{n-2}$</td><td>$a_1=2,\ a_2=3$ ⇒ 2, 3, 5, 8, 13…</td></tr><tr><td>Từ mã thập phân có số chẵn chữ số 0</td><td>$a_n=8a_{n-1}+10^{n-1}$</td><td>$a_1=9$</td></tr><tr><td>Đặt ngoặc $x_0x_1\cdots x_n$ (số Catalan)</td><td>$C_n=\sum_{k=0}^{n-1}C_kC_{n-1-k}$</td><td>$C_0=1,\ C_1=1,\ C_2=2,\ C_3=5$</td></tr></table></div><div class="box tip"><b>Vì sao thỏ ra Fibonacci?</b> Tháng $n+2$ có $f(n+1)$ cặp của tháng trước (không ai chết) cộng thêm số cặp mới sinh, đúng bằng số cặp đã đủ 2 tháng tuổi là $f(n)$. Với 3 tháng, cặp mới sinh ở tháng $n$ là các cặp đã có từ tháng $n-3$ nên số hạng cộng thêm là $f(n-3)$.</div><div class="box tip"><b>Vì sao xâu nhị phân ra Fibonacci?</b> Xâu hợp lệ dài $n$ hoặc kết thúc bằng 0 (phần trước là xâu hợp lệ dài $n-1$: $a_{n-1}$ cách) hoặc kết thúc bằng 10 (bit cuối 0 bắt buộc, phần trước dài $n-2$: $a_{n-2}$ cách).</div><div class="formula-card"><h3>Câu 1: Đếm xâu nhị phân dài 5</h3><p><b>Đề bài:</b> Đếm xâu nhị phân dài 5 không có hai bit 1 nào đứng cạnh nhau.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-1')">Xem Lời giải chi tiết</button></div><div id="s-b12-1" class="panel"><div class="box tip"><b>Ý tưởng:</b> Lập truy hồi rồi tính tiếp từ giá trị đầu, đỡ phải liệt kê.</div><div class="step">Từ slide: $a_1=2$ (0, 1), $a_2=3$ (00, 01, 10), $a_3=5$ (kiểm tra bằng 5 xâu liệt kê trên slide).</div><div class="step">$a_4=a_3+a_2=5+3=8$.</div><div class="step">$a_5=a_4+a_3=8+5=13$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{13}$ xâu.</div></div></div><div class="formula-card"><h3>Câu 2: Từ mã hợp lệ</h3><p><b>Đề bài:</b> Từ mã là xâu chữ số thập phân có số chẵn chữ số 0. Tìm truy hồi cho $a_n$ rồi tính $a_2,a_3$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-2')">Xem Lời giải chi tiết</button></div><div id="s-b12-2" class="panel"><div class="box tip"><b>Ý tưởng:</b> Xét chữ số cuối: nếu khác 0 thì phần đầu phải hợp lệ; nếu bằng 0 thì phần đầu phải có số lẻ chữ số 0.</div><div class="step">Chữ số cuối khác 0 (9 cách): phần đầu hợp lệ ⇒ $9a_{n-1}$.</div><div class="step">Chữ số cuối là 0: phần đầu có số lẻ chữ số 0, tức <b>không</b> hợp lệ. Tổng xâu dài $n-1$ là $10^{n-1}$ nên có $10^{n-1}-a_{n-1}$ cách.</div><div class="step">Cộng: $a_n=9a_{n-1}+10^{n-1}-a_{n-1}=8a_{n-1}+10^{n-1}$, $a_1=9$.</div><div class="step">$a_2=8\cdot9+10=82$ (kiểm tra: 81 xâu không có số 0 cộng xâu 00 = 82 ✓). $a_3=8\cdot82+100=756$.</div><div class="ans"><b>Đáp án:</b> $a_n=8a_{n-1}+10^{n-1}$; $a_2=\mathbf{82}$, $a_3=\mathbf{756}$.</div></div></div><div class="formula-card"><h3>Câu 3: Thỏ 2 và Tháp Hà Nội</h3><p><b>Đề bài:</b> Tính số cặp thỏ ở tháng thứ 7 (bài thỏ 2) và số lần chuyển đĩa tối thiểu của tháp Hà Nội 4 đĩa.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-3')">Xem Lời giải chi tiết</button></div><div id="s-b12-3" class="panel"><div class="step">Thỏ 2: $f(4)=f(3)+f(1)=2$; $f(5)=f(4)+f(2)=3$; $f(6)=f(5)+f(3)=4$; $f(7)=f(6)+f(4)=6$.</div><div class="step">Hà Nội: $f(1)=1,\ f(2)=3,\ f(3)=7,\ f(4)=2\cdot7+1=15=2^4-1$.</div><div class="ans"><b>Đáp án:</b> Tháng 7 có $\mathbf{6}$ cặp; tháp 4 đĩa cần $\mathbf{15}$ lần chuyển.</div></div></div></section><section><h2>2. Chia Để Trị & Quy Hoạch Động — Truy Hồi Dùng Để Đánh Giá Thuật Toán</h2><div class="tw"><table><tr><th></th><th>Chia để trị</th><th>Quy hoạch động</th></tr><tr><td>Bài toán con</td><td>cùng dạng, <b>không</b> chồng lấn</td><td>cùng dạng, <b>chồng lấn</b></td></tr><tr><td>Cách làm</td><td>giải từng phần rồi ghép</td><td>lưu kết quả vào bảng, gặp lại thì tra bảng</td></tr></table></div><p><b>Tính $A^N$:</b> $B=A^{N/2}$, $C=B\times B\times A^{N\%2}$ ⇒ $f(n)=f(n/2)+1$ ⇒ độ phức tạp $O(\log n)$. <b>Lát gạch thước thợ:</b> sàn $2^N\times2^N$ khuyết 1 ô: chia 4 góc, đặt 1 viên chữ L vào tâm phủ 3 góc không chứa ô khuyết, mỗi góc lại thành bài toán cùng dạng cỡ $2^{N-1}$ (tổng $(4^N-1)/3$ viên). <b>Xếp lịch giảng đường:</b> sắp theo giờ kết thúc, $f(j)=\max\{f(j-1),\ w_j+f(p(j))\}$ với $p(j)$ là bài giảng cuối kết thúc trước giờ bắt đầu của bài $j$.</p><div class="formula-card"><h3>Câu 4: Trò chơi lò cò</h3><p><b>Đề bài:</b> Đoạn đường dài $n$ mét, mỗi bước nhảy 1, 2 hoặc 3 mét. Đếm số cách nhảy có tổng đúng bằng $n=5$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-4')">Xem Lời giải chi tiết</button></div><div id="s-b12-4" class="panel"><div class="box tip"><b>Ý tưởng:</b> Bước nhảy <b>cuối cùng</b> là 1, 2 hoặc 3 mét, nên $f(n)$ gom từ ba bài toán con.</div><div class="step">$f(n)=f(n-1)+f(n-2)+f(n-3)$, với $f(0)=1$ (không nhảy), $f(1)=1$, $f(2)=2$ (1+1, 2).</div><div class="step">$f(3)=1+2+1=4$; $f(4)=4+2+1=7$; $f(5)=7+4+2=13$. Lưu từng giá trị vào bảng nên mỗi giá trị chỉ tính một lần.</div><div class="ans"><b>Đáp án:</b> $\mathbf{13}$ cách.</div></div></div></section><section><h2>3. Hàm Sinh (Chuỗi) — Đóng Gói Cả Dãy Số Vào Một Hàm</h2><div class="f key">$$G(x)=a_0+a_1x+a_2x^2+\cdots=\sum_{k=0}^{\infty}a_kx^k$$<small>Hàm sinh của dãy $\{a_k\}$: hệ số của $x^k$ chính là $a_k$. Cộng hàm sinh = cộng từng hệ số; <b>nhân</b> hàm sinh ra hệ số $\sum_{j=0}^k a_jb_{k-j}$.</small></div><div class="tw"><table><tr><th>Dãy $a_k$</th><th>Hàm sinh</th></tr><tr><td>$3,3,3,\dots$ ($a_k=3$)</td><td>$\dfrac{3}{1-x}$</td></tr><tr><td>$k+1$ (1, 2, 3, …)</td><td>$\dfrac{1}{(1-x)^2}$</td></tr><tr><td>$2^k$ (và tổng quát $a^k$)</td><td>$\dfrac{1}{1-2x}$ (và $\dfrac{1}{1-ax}$)</td></tr><tr><td>$1,1,1,1,1,1$ (6 số 1)</td><td>$\dfrac{1-x^6}{1-x}=1+x+\dots+x^5$</td></tr><tr><td>$C(m,k)$, $k=0..m$</td><td>$(1+x)^m$</td></tr><tr><td>$1,1,1,\dots$</td><td>$\dfrac{1}{1-x}$ ($|x|<1$)</td></tr></table></div><p><b>Nhị thức mở rộng:</b> $C(u,k)=\dfrac{u(u-1)\cdots(u-k+1)}{k!}$ ($C(u,0)=1$) và $(1+x)^u=\sum C(u,k)x^k$. Hệ quả: $(1+x)^{-n}=\sum(-1)^rC(n+r-1,r)x^r$ và $(1-x)^{-n}=\sum C(n+r-1,r)x^r$. ⚠ Slide ghi $C(u,k)$ ở vế trái dòng "CMR"; ý đúng là $C(-n,r)=(-1)^rC(n+r-1,r)$.</p><div class="formula-card"><h3>Câu 5: Tính $C(-2,3)$ và $C(1/2,3)$</h3><p><b>Đề bài:</b> Dùng định nghĩa nhị thức mở rộng.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-5')">Xem Lời giải chi tiết</button></div><div id="s-b12-5" class="panel"><div class="step">$C(-2,3)=\dfrac{(-2)(-3)(-4)}{3!}=\dfrac{-24}{6}=-4$. Khớp công thức $(-1)^3C(2+3-1,3)=-C(4,3)=-4$ ✓.</div><div class="step">$C(\tfrac12,3)=\dfrac{\tfrac12\cdot(-\tfrac12)\cdot(-\tfrac32)}{6}=\dfrac{3/8}{6}=\dfrac{1}{16}$.</div><div class="ans"><b>Đáp án:</b> $C(-2,3)=\mathbf{-4}$; $C(1/2,3)=\mathbf{1/16}$.</div></div></div><div class="formula-card"><h3>Câu 6: Đếm bằng hàm sinh</h3><p><b>Đề bài:</b> (a) $e_1+e_2+e_3=17$ có bao nhiêu nghiệm nguyên với $2\le e_1\le5$, $3\le e_2\le6$, $4\le e_3\le7$? (b) Chia 8 bánh quy cho 3 cháu, mỗi cháu từ 2 đến 4 cái: bao nhiêu cách?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-6')">Xem Lời giải chi tiết</button></div><div id="s-b12-6" class="panel"><div class="box tip"><b>Ý tưởng:</b> Số nghiệm = hệ số của $x^{17}$ trong tích ba đa thức. Dời cận dưới để mỗi biến chạy từ 0.</div><div class="step"><b>(a)</b> Đặt $y_1=e_1-2,\ y_2=e_2-3,\ y_3=e_3-4$: mỗi $y_i\in[0,3]$, $y_1+y_2+y_3=17-9=8$. Hệ số $x^8$ trong $\left(\dfrac{1-x^4}{1-x}\right)^3$.</div><div class="step">Không hạn chế: $C(8+2,2)=45$. Trừ trường hợp một biến $\ge4$: $3\cdot C(4+2,2)=45$. Cộng lại trường hợp hai biến $\ge4$: $3\cdot C(0+2,2)=3$. Vậy $45-45+3=3$. (Kiểm tra: tổng tối đa $9$, thiếu 1 ⇒ $(3,3,2)$ và hoán vị: 3 nghiệm ✓.)</div><div class="step"><b>(b)</b> $y_i=e_i-2\in[0,2]$, $\sum y_i=8-6=2$. Không biến nào vượt 2 nên đếm tự do: $C(2+2,2)=6$ (3 nghiệm dạng $(2,0,0)$ và 3 nghiệm dạng $(1,1,0)$).</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{3}$; (b) $\mathbf{6}$.</div></div></div><div class="box warn"><b>Các hàm sinh đáng nhớ của slide:</b> tổ hợp lặp chập $r$ từ $n$ loại: $\dfrac{1}{(1-x)^n}$ ⇒ $C(n+r-1,r)$. Mỗi loại có ít nhất 1: $\left(\dfrac{x}{1-x}\right)^n$ ⇒ $C(r-1,n-1)$. Cho đồng xu 1 đô, 2 đô, 5 đô vào máy: thứ tự không quan trọng $\dfrac{1}{(1-x)(1-x^2)(1-x^5)}$; thứ tự quan trọng $\dfrac{1}{1-(x+x^2+x^5)}$ (với $r=3$: 2 cách và 3 cách như slide).</div></section><section class="sum"><h2>Tổng Kết Bài 12</h2><ul><li><b>Truy hồi:</b> tìm giá trị đầu + quy luật $f(n)$ theo các giá trị nhỏ hơn (thỏ, Hà Nội $2^n-1$, xâu nhị phân, Catalan).</li><li><b>Chia để trị</b> ($f(n)=f(n/2)+1\Rightarrow O(\log n)$) khác <b>quy hoạch động</b> ở chỗ bài toán con chồng lấn nên phải lưu bảng.</li><li><b>Hàm sinh:</b> $\dfrac1{1-x}=\sum x^k$, $\dfrac1{(1-x)^2}=\sum(k+1)x^k$; bài đếm có cận ⇒ dời cận về 0 rồi lấy hệ số.</li></ul><div class="btn-group"><button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='5';loadLesson('5')">Quay lại Phần 5 (Quy nạp & Đệ quy)</button><button type="button" class="btn btn-sol" onclick="document.getElementById('lesson-select').value='9';loadLesson('9')">Chuyển tiếp sang Phần 9 (Bài 13): Lý thuyết đồ thị</button></div></section>
+<header><span class="k b3">TOÁN RỜI RẠC · BÀI 12 (ĐẾM NÂNG CAO)</span><h1>Kĩ Thuật Truy Hồi, Chia Để Trị, Quy Hoạch Động & Hàm Sinh</h1><p class="mut"><b>Lưu ý:</b> Bài 10 (Định nghĩa đệ quy) và Bài 11 (Thuật toán đệ quy) chính là Mục 3.3 và 3.4 nên đã có đầy đủ ở <b>Phần 5</b>, không lặp lại ở đây. Mỗi câu hỏi trên slide Bài 12 đều có lời giải từng bước.</p></header><section><h2>1. Kĩ Thuật Truy Hồi — Đếm Bằng Cách Quy Về Bài Toán Nhỏ Hơn</h2><div class="box analogy"><b>Ẩn dụ "Xếp domino":</b> Gọi $f(n)$ là đáp số với cỡ $n$. Thay vì tính trực tiếp, ta chỉ cần (i) biết vài giá trị đầu và (ii) tìm quy luật nối $f(n)$ với các giá trị nhỏ hơn.</div><figure class="fl"><svg viewBox="0 0 680 170" role="img"><rect x="20" y="40" width="190" height="70" rx="10" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/><text x="115" y="71" text-anchor="middle" style="font-weight:800;fill:var(--c1);font-size:13px">Chuyển(n−1, A→B)</text><text x="115" y="89" text-anchor="middle" style="font-size:12px">f(n−1) lần</text><rect x="250" y="40" width="190" height="70" rx="10" fill="var(--card)" stroke="var(--c4)" stroke-width="2.5"/><text x="345" y="71" text-anchor="middle" style="font-weight:800;fill:var(--c4);font-size:13px">Chuyển(1, A→C)</text><text x="345" y="89" text-anchor="middle" style="font-size:12px">1 lần</text><rect x="480" y="40" width="180" height="70" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="2.5"/><text x="570" y="71" text-anchor="middle" style="font-weight:800;fill:var(--c2);font-size:13px">Chuyển(n−1, B→C)</text><text x="570" y="89" text-anchor="middle" style="font-size:12px">f(n−1) lần</text><text x="340" y="145" text-anchor="middle" style="fill:var(--c5);font-size:15px;font-weight:800">f(n) = 2·f(n−1) + 1 , f(1) = 1 ⇒ f(n) = 2ⁿ − 1</text></svg><figcaption>Tháp Hà Nội: dời $n-1$ đĩa sang cọc phụ, dời đĩa lớn nhất, rồi dời $n-1$ đĩa về chồng lên.</figcaption></figure><div class="tw"><table><tr><th>Bài toán (slide)</th><th>Truy hồi</th><th>Giá trị đầu & kết quả</th></tr><tr><td>Nuôi thỏ (sinh sau 2 tháng)</td><td>$f(n)=f(n-1)+f(n-2)$</td><td>$f(1)=f(2)=1$ ⇒ dãy Fibonacci 1, 1, 2, 3, 5, 8…</td></tr><tr><td>Nuôi thỏ 2 (sinh sau 3 tháng)</td><td>$f(n)=f(n-1)+f(n-3)$</td><td>$f(1)=f(2)=f(3)=1$ ⇒ 1, 1, 1, 2, 3, 4, 6…</td></tr><tr><td>Tháp Hà Nội</td><td>$f(n)=2f(n-1)+1$</td><td>$f(1)=1$ ⇒ $f(n)=2^n-1$</td></tr><tr><td>Xâu nhị phân không có hai bit 1 kề nhau</td><td>$a_n=a_{n-1}+a_{n-2}$</td><td>$a_1=2,\ a_2=3$ ⇒ 2, 3, 5, 8, 13…</td></tr><tr><td>Từ mã thập phân có số chẵn chữ số 0</td><td>$a_n=8a_{n-1}+10^{n-1}$</td><td>$a_1=9$</td></tr><tr><td>Đặt ngoặc $x_0x_1\cdots x_n$ (số Catalan)</td><td>$C_n=\sum_{k=0}^{n-1}C_kC_{n-1-k}$</td><td>$C_0=1,\ C_1=1,\ C_2=2,\ C_3=5$</td></tr></table></div><div class="box tip"><b>Vì sao thỏ ra Fibonacci?</b> Tháng $n+2$ có $f(n+1)$ cặp của tháng trước (không ai chết) cộng thêm số cặp mới sinh, đúng bằng số cặp đã đủ 2 tháng tuổi là $f(n)$. Với 3 tháng, cặp mới sinh ở tháng $n$ là các cặp đã có từ tháng $n-3$ nên số hạng cộng thêm là $f(n-3)$.</div><div class="box tip"><b>Vì sao xâu nhị phân ra Fibonacci?</b> Xâu hợp lệ dài $n$ hoặc kết thúc bằng 0 (phần trước là xâu hợp lệ dài $n-1$: $a_{n-1}$ cách) hoặc kết thúc bằng 10 (bit cuối 0 bắt buộc, phần trước dài $n-2$: $a_{n-2}$ cách).</div><div class="formula-card"><h3>Câu 1: Đếm xâu nhị phân dài 5</h3><p><b>Đề bài:</b> Đếm xâu nhị phân dài 5 không có hai bit 1 nào đứng cạnh nhau.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-1')">Xem Lời giải chi tiết</button></div><div id="s-b12-1" class="panel"><div class="box tip"><b>Ý tưởng:</b> Lập truy hồi rồi tính tiếp từ giá trị đầu, đỡ phải liệt kê.</div><div class="step">Từ slide: $a_1=2$ (0, 1), $a_2=3$ (00, 01, 10), $a_3=5$ (kiểm tra bằng 5 xâu liệt kê trên slide).</div><div class="step">$a_4=a_3+a_2=5+3=8$.</div><div class="step">$a_5=a_4+a_3=8+5=13$.</div><div class="ans"><b>Đáp án:</b> $\mathbf{13}$ xâu.</div></div></div><div class="formula-card"><h3>Câu 2: Từ mã hợp lệ</h3><p><b>Đề bài:</b> Từ mã là xâu chữ số thập phân có số chẵn chữ số 0. Tìm truy hồi cho $a_n$ rồi tính $a_2,a_3$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-2')">Xem Lời giải chi tiết</button></div><div id="s-b12-2" class="panel"><div class="box tip"><b>Ý tưởng:</b> Xét chữ số cuối: nếu khác 0 thì phần đầu phải hợp lệ; nếu bằng 0 thì phần đầu phải có số lẻ chữ số 0.</div><div class="step">Chữ số cuối khác 0 (9 cách): phần đầu hợp lệ ⇒ $9a_{n-1}$.</div><div class="step">Chữ số cuối là 0: phần đầu có số lẻ chữ số 0, tức <b>không</b> hợp lệ. Tổng xâu dài $n-1$ là $10^{n-1}$ nên có $10^{n-1}-a_{n-1}$ cách.</div><div class="step">Cộng: $a_n=9a_{n-1}+10^{n-1}-a_{n-1}=8a_{n-1}+10^{n-1}$, $a_1=9$.</div><div class="step">$a_2=8\cdot9+10=82$ (kiểm tra: 81 xâu không có số 0 cộng xâu 00 = 82 ✓). $a_3=8\cdot82+100=756$.</div><div class="ans"><b>Đáp án:</b> $a_n=8a_{n-1}+10^{n-1}$; $a_2=\mathbf{82}$, $a_3=\mathbf{756}$.</div></div></div><div class="formula-card"><h3>Câu 3: Thỏ 2 và Tháp Hà Nội</h3><p><b>Đề bài:</b> Tính số cặp thỏ ở tháng thứ 7 (bài thỏ 2) và số lần chuyển đĩa tối thiểu của tháp Hà Nội 4 đĩa.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-3')">Xem Lời giải chi tiết</button></div><div id="s-b12-3" class="panel"><div class="step">Thỏ 2: $f(4)=f(3)+f(1)=2$; $f(5)=f(4)+f(2)=3$; $f(6)=f(5)+f(3)=4$; $f(7)=f(6)+f(4)=6$.</div><div class="step">Hà Nội: $f(1)=1,\ f(2)=3,\ f(3)=7,\ f(4)=2\cdot7+1=15=2^4-1$.</div><div class="ans"><b>Đáp án:</b> Tháng 7 có $\mathbf{6}$ cặp; tháp 4 đĩa cần $\mathbf{15}$ lần chuyển.</div></div></div></section><section><h2>2. Chia Để Trị & Quy Hoạch Động — Truy Hồi Dùng Để Đánh Giá Thuật Toán</h2><div class="tw"><table><tr><th></th><th>Chia để trị</th><th>Quy hoạch động</th></tr><tr><td>Bài toán con</td><td>cùng dạng, <b>không</b> chồng lấn</td><td>cùng dạng, <b>chồng lấn</b></td></tr><tr><td>Cách làm</td><td>giải từng phần rồi ghép</td><td>lưu kết quả vào bảng, gặp lại thì tra bảng</td></tr></table></div><p><b>Tính $A^N$:</b> $B=A^{N/2}$, $C=B\times B\times A^{N\%2}$ ⇒ $f(n)=f(n/2)+1$ ⇒ độ phức tạp $O(\log n)$. <b>Lát gạch thước thợ:</b> sàn $2^N\times2^N$ khuyết 1 ô: chia 4 góc, đặt 1 viên chữ L vào tâm phủ 3 góc không chứa ô khuyết, mỗi góc lại thành bài toán cùng dạng cỡ $2^{N-1}$ (tổng $(4^N-1)/3$ viên). <b>Xếp lịch giảng đường:</b> sắp theo giờ kết thúc, $f(j)=\max\{f(j-1),\ w_j+f(p(j))\}$ với $p(j)$ là bài giảng cuối kết thúc trước giờ bắt đầu của bài $j$.</p><div class="formula-card"><h3>Câu 4: Trò chơi lò cò</h3><p><b>Đề bài:</b> Đoạn đường dài $n$ mét, mỗi bước nhảy 1, 2 hoặc 3 mét. Đếm số cách nhảy có tổng đúng bằng $n=5$.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-4')">Xem Lời giải chi tiết</button></div><div id="s-b12-4" class="panel"><div class="box tip"><b>Ý tưởng:</b> Bước nhảy <b>cuối cùng</b> là 1, 2 hoặc 3 mét, nên $f(n)$ gom từ ba bài toán con.</div><div class="step">$f(n)=f(n-1)+f(n-2)+f(n-3)$, với $f(0)=1$ (không nhảy), $f(1)=1$, $f(2)=2$ (1+1, 2).</div><div class="step">$f(3)=1+2+1=4$; $f(4)=4+2+1=7$; $f(5)=7+4+2=13$. Lưu từng giá trị vào bảng nên mỗi giá trị chỉ tính một lần.</div><div class="ans"><b>Đáp án:</b> $\mathbf{13}$ cách.</div></div></div></section><section><h2>3. Hàm Sinh (Chuỗi) — Đóng Gói Cả Dãy Số Vào Một Hàm</h2><div class="f key">$$G(x)=a_0+a_1x+a_2x^2+\cdots=\sum_{k=0}^{\infty}a_kx^k$$<small>Hàm sinh của dãy $\{a_k\}$: hệ số của $x^k$ chính là $a_k$. Cộng hàm sinh = cộng từng hệ số; <b>nhân</b> hàm sinh ra hệ số $\sum_{j=0}^k a_jb_{k-j}$.</small></div><div class="tw"><table><tr><th>Dãy $a_k$</th><th>Hàm sinh</th></tr><tr><td>$3,3,3,\dots$ ($a_k=3$)</td><td>$\dfrac{3}{1-x}$</td></tr><tr><td>$k+1$ (1, 2, 3, …)</td><td>$\dfrac{1}{(1-x)^2}$</td></tr><tr><td>$2^k$ (và tổng quát $a^k$)</td><td>$\dfrac{1}{1-2x}$ (và $\dfrac{1}{1-ax}$)</td></tr><tr><td>$1,1,1,1,1,1$ (6 số 1)</td><td>$\dfrac{1-x^6}{1-x}=1+x+\dots+x^5$</td></tr><tr><td>$C(m,k)$, $k=0..m$</td><td>$(1+x)^m$</td></tr><tr><td>$1,1,1,\dots$</td><td>$\dfrac{1}{1-x}$ ($|x|<1$)</td></tr></table></div><p><b>Nhị thức mở rộng:</b> $C(u,k)=\dfrac{u(u-1)\cdots(u-k+1)}{k!}$ ($C(u,0)=1$) và $(1+x)^u=\sum C(u,k)x^k$. Hệ quả: $(1+x)^{-n}=\sum(-1)^rC(n+r-1,r)x^r$ và $(1-x)^{-n}=\sum C(n+r-1,r)x^r$. ⚠ Slide ghi $C(u,k)$ ở vế trái dòng "CMR"; ý đúng là $C(-n,r)=(-1)^rC(n+r-1,r)$.</p><div class="formula-card"><h3>Câu 5: Tính $C(-2,3)$ và $C(1/2,3)$</h3><p><b>Đề bài:</b> Dùng định nghĩa nhị thức mở rộng.</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-5')">Xem Lời giải chi tiết</button></div><div id="s-b12-5" class="panel"><div class="step">$C(-2,3)=\dfrac{(-2)(-3)(-4)}{3!}=\dfrac{-24}{6}=-4$. Khớp công thức $(-1)^3C(2+3-1,3)=-C(4,3)=-4$ ✓.</div><div class="step">$C(\tfrac12,3)=\dfrac{\tfrac12\cdot(-\tfrac12)\cdot(-\tfrac32)}{6}=\dfrac{3/8}{6}=\dfrac{1}{16}$.</div><div class="ans"><b>Đáp án:</b> $C(-2,3)=\mathbf{-4}$; $C(1/2,3)=\mathbf{1/16}$.</div></div></div><div class="formula-card"><h3>Câu 6: Đếm bằng hàm sinh</h3><p><b>Đề bài:</b> (a) $e_1+e_2+e_3=17$ có bao nhiêu nghiệm nguyên với $2\le e_1\le5$, $3\le e_2\le6$, $4\le e_3\le7$? (b) Chia 8 bánh quy cho 3 cháu, mỗi cháu từ 2 đến 4 cái: bao nhiêu cách?</p><div class="btn-group"><button type="button" class="btn btn-sol" onclick="togglePanel('s-b12-6')">Xem Lời giải chi tiết</button></div><div id="s-b12-6" class="panel"><div class="box tip"><b>Ý tưởng:</b> Số nghiệm = hệ số của $x^{17}$ trong tích ba đa thức. Dời cận dưới để mỗi biến chạy từ 0.</div><div class="step"><b>(a)</b> Đặt $y_1=e_1-2,\ y_2=e_2-3,\ y_3=e_3-4$: mỗi $y_i\in[0,3]$, $y_1+y_2+y_3=17-9=8$. Hệ số $x^8$ trong $\left(\dfrac{1-x^4}{1-x}\right)^3$.</div><div class="step">Không hạn chế: $C(8+2,2)=45$. Trừ trường hợp một biến $\ge4$: $3\cdot C(4+2,2)=45$. Cộng lại trường hợp hai biến $\ge4$: $3\cdot C(0+2,2)=3$. Vậy $45-45+3=3$. (Kiểm tra: tổng tối đa $9$, thiếu 1 ⇒ $(3,3,2)$ và hoán vị: 3 nghiệm ✓.)</div><div class="step"><b>(b)</b> $y_i=e_i-2\in[0,2]$, $\sum y_i=8-6=2$. Không biến nào vượt 2 nên đếm tự do: $C(2+2,2)=6$ (3 nghiệm dạng $(2,0,0)$ và 3 nghiệm dạng $(1,1,0)$).</div><div class="ans"><b>Đáp án:</b> (a) $\mathbf{3}$; (b) $\mathbf{6}$.</div></div></div><div class="box warn"><b>Các hàm sinh đáng nhớ của slide:</b> tổ hợp lặp chập $r$ từ $n$ loại: $\dfrac{1}{(1-x)^n}$ ⇒ $C(n+r-1,r)$. Mỗi loại có ít nhất 1: $\left(\dfrac{x}{1-x}\right)^n$ ⇒ $C(r-1,n-1)$. Cho đồng xu 1 đô, 2 đô, 5 đô vào máy: thứ tự không quan trọng $\dfrac{1}{(1-x)(1-x^2)(1-x^5)}$; thứ tự quan trọng $\dfrac{1}{1-(x+x^2+x^5)}$ (với $r=3$: 2 cách và 3 cách như slide).</div></section>
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 8</h2>
+  <h3>Slide 12 · Lát bảng khuyết bằng gạch chữ L</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Bảng 4 × 4 khuyết ô X</strong></figcaption>
+        <a href="hinh/t8-12-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t8-12-1.svg" alt="Bảng 4 × 4 khuyết ô X" width="370" height="370"></a>
+        <p>Chia thành bốn bảng 2 × 2. Đặt viên số 3 ở tâm, tránh phần tư chứa X. Mỗi phần tư còn đúng ba ô để đặt một viên L. Các ô cùng số thuộc cùng một viên.</p>
+      </figure>
+  </details>
+  <h3>Slide 13 · Các bước nhảy dài 1, 2 hoặc 3 mét</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây lựa chọn khi còn 3 mét</strong></figcaption>
+        <a href="hinh/t8-13-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t8-13-1.svg" alt="Cây lựa chọn khi còn 3 mét" width="360" height="470"></a>
+        <p>Mỗi cạnh ghi độ dài bước nhảy, mỗi đỉnh ghi số mét còn lại. Bốn lá ứng với 111, 12, 21 và 3.</p>
+      </figure>
+  </details>
+  <h3>Slide 14 · Đường đi tạo xâu đối xứng</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ví dụ đi từ góc dưới trái tới góc trên phải</strong></figcaption>
+        <a href="hinh/t8-14-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t8-14-1.svg" alt="Ví dụ đi từ góc dưới trái tới góc trên phải" width="322" height="322"></a>
+        <p>Đường xanh đi phải, phải, lên, lên và đọc ABBBA. Để đếm, đi đồng thời từ hai đầu, chỉ giữ các cặp ô trùng ký tự. Sau mỗi bước cộng số cách đến cùng cặp ô. Kết thúc khi hai đường gặp nhau hoặc kề nhau nếu số ô trên đường là chẵn.</p>
+      </figure>
+  </details>
+  <h3>Slide 15 · Lập lịch có trọng số</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ba bài giảng A, B, C trên cùng một trục thời gian</strong></figcaption>
+        <a href="hinh/t8-15-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t8-15-1.svg" alt="Ba bài giảng A, B, C trên cùng một trục thời gian" width="554" height="264"></a>
+        <p>A và C không chồng lấn, có tổng 20 + 25 = 45 lượt, tốt hơn B có 35 lượt. Khi xét bài j, so sánh bỏ j với chọn j rồi cộng phương án tối ưu kết thúc trước lúc j bắt đầu.</p>
+      </figure>
+  </details>
+</section>
+<section class="sum"><h2>Tổng Kết Bài 12</h2><ul><li><b>Truy hồi:</b> tìm giá trị đầu + quy luật $f(n)$ theo các giá trị nhỏ hơn (thỏ, Hà Nội $2^n-1$, xâu nhị phân, Catalan).</li><li><b>Chia để trị</b> ($f(n)=f(n/2)+1\Rightarrow O(\log n)$) khác <b>quy hoạch động</b> ở chỗ bài toán con chồng lấn nên phải lưu bảng.</li><li><b>Hàm sinh:</b> $\dfrac1{1-x}=\sum x^k$, $\dfrac1{(1-x)^2}=\sum(k+1)x^k$; bài đếm có cận ⇒ dời cận về 0 rồi lấy hệ số.</li></ul><div class="btn-group"><button type="button" class="btn btn-hint" onclick="document.getElementById('lesson-select').value='5';loadLesson('5')">Quay lại Phần 5 (Quy nạp & Đệ quy)</button><button type="button" class="btn btn-sol" onclick="document.getElementById('lesson-select').value='9';loadLesson('9')">Chuyển tiếp sang Phần 9 (Bài 13): Lý thuyết đồ thị</button></div></section>
 </template>
 
 <template id="tpl-buoi-9">
@@ -3171,6 +3290,16 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-9-2')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-9-2" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Tô xen kẽ trên C5</strong></figcaption>
+        <a href="hinh/9-2-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/9-2-1.svg" alt="Tô xen kẽ trên C5" width="449" height="436"></a>
+        <p>Cạnh 5–1 nối hai đỉnh đỏ nên cách tô thất bại.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Tô xen kẽ trên C8</strong></figcaption>
+        <a href="hinh/9-2-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/9-2-2.svg" alt="Tô xen kẽ trên C8" width="449" height="436"></a>
+        <p>Cả tám cạnh đều nối hai màu khác nhau.</p>
+      </figure>
       <div class="step"><b>Xét chu trình $C_5$:</b><br>
         • $C_5$ là một chu trình có độ dài lẻ ($k = 5$). Theo định lý nhận biết đồ thị phân đôi, một đồ thị là phân đôi khi và chỉ khi nó không chứa chu trình lẻ. Vì $C_5$ chính là một chu trình lẻ, nên <strong>$C_5$ không phải là đồ thị phân đôi</strong>.<br>
         • <em>Cách kiểm tra bằng tô 2 màu (Đỏ và Xanh):</em> Xuất phát từ đỉnh $v_1$ (Đỏ) &rarr; $v_2$ (Xanh) &rarr; $v_3$ (Đỏ) &rarr; $v_4$ (Xanh) &rarr; $v_5$ (Đỏ). Khi đó cạnh $\{v_5, v_1\}$ nối hai đỉnh cùng màu Đỏ &rarr; Vi phạm quy tắc tô 2 màu hợp lệ.
@@ -3191,6 +3320,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-9-3')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-9-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Ma trận kề của K₃</strong></figcaption>
+        <a href="hinh/9-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/9-3-1.svg" alt="Ma trận kề của K₃" width="449" height="343"></a>
+        <p>Mỗi đỉnh nối với đúng hai đỉnh khác. Khi đếm bước đi, có thể đi qua một cạnh nhiều lần.</p>
+      </figure>
       <div class="step"><b>Câu a: Ma trận kề $A$</b><br>
         Vì là đơn đồ thị đầy đủ 3 đỉnh nên đường chéo bằng 0 và các vị trí khác bằng 1:
         $$A = \begin{pmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix}$$
@@ -3219,6 +3353,16 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-9-4')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-9-4" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>K(3, 3)</strong></figcaption>
+        <a href="hinh/9-4-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/9-4-1.svg" alt="K(3, 3)" width="462" height="396"></a>
+        <p>Mỗi đỉnh bên trái có 3 cạnh, mỗi đỉnh bên phải có 3 cạnh. Có 9 cạnh tất cả.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>K(2, 4)</strong></figcaption>
+        <a href="hinh/9-4-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/9-4-2.svg" alt="K(2, 4)" width="462" height="396"></a>
+        <p>Mỗi đỉnh bên trái có 4 cạnh, mỗi đỉnh bên phải có 2 cạnh. Có 8 cạnh tất cả.</p>
+      </figure>
       <div class="step"><b>Xét tính chất Euler:</b><br>
         • Trong $K_{m,n}$, $m$ đỉnh của tập $V_1$ đều có bậc bằng $n$, và $n$ đỉnh của tập $V_2$ đều có bậc bằng $m$.<br>
         • Với $K_{3,3}$: Có $m=3, n=3$. Cả 6 đỉnh đều có bậc bằng $3$ (lẻ). Vì có tới 6 đỉnh bậc lẻ nên <strong>$K_{3,3}$ không có chu trình Euler và cũng không có đường đi Euler</strong>.<br>
@@ -3232,7 +3376,59 @@ window.MathJax = {
     </div>
   </div>
 
-  <h2>11. Tổng kết kiến thức trọng tâm</h2>
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 9</h2>
+  <h3>BTTT 1 · Quan hệ quen biết và kết quả thi đấu</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>BTTT 1 · Đồ thị quen biết</strong></figcaption>
+        <a href="hinh/t9-BT1-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT1-1.svg" alt="BTTT 1 · Đồ thị quen biết" width="374" height="449"></a>
+        <p>Mỗi cạnh nối một cặp quen biết. Tom có năm người quen, Mary chỉ quen Jeff.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>BTTT 2 · Đồ thị giải đấu</strong></figcaption>
+        <a href="hinh/t9-BT1-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT1-2.svg" alt="BTTT 2 · Đồ thị giải đấu" width="566" height="197"></a>
+        <p>Mũi tên đi từ đội thắng sang đội thua. Bậc ra của bốn đội lần lượt là 3, 2, 1, 0.</p>
+      </figure>
+  </details>
+  <h3>BTTT 5 · Sáu đồ thị cơ bản</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>K₇ · Đồ thị đầy đủ</strong></figcaption>
+        <a href="hinh/t9-BT5-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT5-1.svg" alt="K₇ · Đồ thị đầy đủ" width="449" height="436"></a>
+        <p>Mỗi cặp đỉnh chỉ nối một lần, có 7 × 6 / 2 = 21 cạnh.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>K₁,₈ · Hình sao</strong></figcaption>
+        <a href="hinh/t9-BT5-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT5-2.svg" alt="K₁,₈ · Hình sao" width="449" height="436"></a>
+        <p>Đỉnh 0 nối với tám lá, giữa hai lá không có cạnh.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>K(4, 4)</strong></figcaption>
+        <a href="hinh/t9-BT5-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT5-3.svg" alt="K(4, 4)" width="462" height="396"></a>
+        <p>Mỗi đỉnh bên trái có 4 cạnh, mỗi đỉnh bên phải có 4 cạnh. Có 16 cạnh tất cả.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>C₇ · Chu trình</strong></figcaption>
+        <a href="hinh/t9-BT5-4.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT5-4.svg" alt="C₇ · Chu trình" width="449" height="436"></a>
+        <p>Bảy đỉnh đều bậc 2. Cạnh cuối nối đỉnh 7 về đỉnh 1.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>W₇ · Bánh xe</strong></figcaption>
+        <a href="hinh/t9-BT5-5.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT5-5.svg" alt="W₇ · Bánh xe" width="449" height="436"></a>
+        <p>Thêm đỉnh tâm 0 và bảy nan hoa vào chu trình C₇.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Q₄ · Siêu lập phương</strong></figcaption>
+        <a href="hinh/t9-BT5-6.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t9-BT5-6.svg" alt="Q₄ · Siêu lập phương" width="554" height="554"></a>
+        <p>Ghi nhãn hệ 16 từ 0 đến F. Nối hai đỉnh nếu dạng nhị phân bốn bit của chúng khác đúng một vị trí. Màu xanh ngọc nối hai khối Q₃.</p>
+      </figure>
+  </details>
+</section>
+<h2>11. Tổng kết kiến thức trọng tâm</h2>
   <div class="box note">
     <div class="box-title">Ghi nhớ nhanh các công thức & tính chất cốt lõi</div>
     <ol>
@@ -3713,6 +3909,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-10-1')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-10-1" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Dijkstra · Đường ngắn nhất từ a tới z</strong></figcaption>
+        <a href="hinh/10-1-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/10-1-1.svg" alt="Dijkstra · Đường ngắn nhất từ a tới z" width="634" height="343"></a>
+        <p>Đi theo nét đậm a → c → b → d → e → z. Tổng là 2 + 1 + 5 + 2 + 3 = 13.</p>
+      </figure>
       <div class="step"><b>Bước 1:</b> Khởi tạo $L(a) = 0$, các đỉnh khác bằng $\infty$. Tập $S = \emptyset$.</div>
       <div class="step"><b>Bước 2:</b> Chọn $a$ ($L=0$). Cập nhật láng giềng: $L(b) = 4, L(c) = 2$. Chốt $S = \{a\}$.</div>
       <div class="step"><b>Bước 3:</b> Chọn $c$ ($L=2$). Cập nhật: $L(b) = \min(4, 2+1) = 3$ (qua cạnh $cb$); $L(d) = 2+8 = 10$; $L(e) = 2+10 = 12$. Chốt $S = \{a, c\}$.</div>
@@ -3750,6 +3951,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-10-3')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-10-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Biểu diễn phẳng của K₅ bỏ cạnh uv</strong></figcaption>
+        <a href="hinh/10-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/10-3-1.svg" alt="Biểu diễn phẳng của K₅ bỏ cạnh uv" width="634" height="462"></a>
+        <p>Tam giác ABC chia mặt phẳng thành hai phía. Đặt u trong tam giác, v ở ngoài. Cả hai cùng nối tới A, B, C và không nối nhau.</p>
+      </figure>
       <div class="step"><b>Bước 1: Phân tích số đỉnh và số cạnh:</b>
       Đồ thị $K_5$ có 5 đỉnh và 10 cạnh. Khi xóa đi 1 cạnh, đồ thị $G$ còn lại $v = 5$ đỉnh và $e = 9$ cạnh.
       </div>
@@ -3774,6 +3980,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-10-4')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-10-4" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Lịch thi ba màu</strong></figcaption>
+        <a href="hinh/10-4-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/10-4-1.svg" alt="Lịch thi ba màu" width="634" height="330"></a>
+        <p>Đỉnh i tương ứng môn Mᵢ. Mỗi màu là một ca thi. Không cạnh nào có hai đầu cùng màu.</p>
+      </figure>
       <div class="step"><b>Bước 1: Mô hình hóa đồ thị:</b> Mỗi môn học là một đỉnh. Có cạnh nối giữa 2 môn nếu có sinh viên học chung. Số ca thi tối thiểu chính là sắc số $\chi(G)$.</div>
       <div class="step"><b>Bước 2: Tìm cận dưới của sắc số:</b>
       Để ý 3 đỉnh $M_1, M_2, M_3$ nối đôi một với nhau tạo thành một tam giác $K_3$ (chu trình 3 đỉnh).
@@ -3793,6 +4004,19 @@ window.MathJax = {
   </div>
 </section>
 
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 10</h2>
+  <h3>BTTT 11 · Lập lịch họp cho sáu ủy ban</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Năm khung giờ là đủ và cần thiết</strong></figcaption>
+        <a href="hinh/t10-BT11-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t10-BT11-1.svg" alt="Năm khung giờ là đủ và cần thiết" width="449" height="436"></a>
+        <p>Mọi cặp đều có người chung trừ C4 và C5. Năm đỉnh 1, 2, 3, 4, 6 tạo K₅. Cho 4 và 5 họp cùng giờ, còn lại mỗi ủy ban một giờ.</p>
+      </figure>
+  </details>
+</section>
 <section class="sum">
   <h2>Tổng Kết Bài 10 (Đường Đi Ngắn Nhất, Đồ Thị Phẳng &amp; Tô Màu)</h2>
   <ul>
@@ -4424,6 +4648,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-11-2')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-11-2" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây Huffman · Trái 0, phải 1</strong></figcaption>
+        <a href="hinh/11-2-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/11-2-1.svg" alt="Cây Huffman · Trái 0, phải 1" width="582" height="454"></a>
+        <p>Ghép hai nút nhẹ nhất mỗi lượt. Đọc đường từ gốc đến từng lá để lấy mã.</p>
+      </figure>
       <div class="step"><b>Bước 1: Khởi tạo rừng 5 cây đơn:</b>
       $\{E: 0.08,\ D: 0.12,\ C: 0.20,\ B: 0.25,\ A: 0.35\}$.
       </div>
@@ -4469,6 +4698,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-11-3')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-11-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây biểu thức của 5 2 + 8 3 − × 4 /</strong></figcaption>
+        <a href="hinh/11-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/11-3-1.svg" alt="Cây biểu thức của 5 2 + 8 3 − × 4 /" width="360" height="400"></a>
+        <p>Hai cây con của phép nhân có giá trị 7 và 5. Chia tích cho 4 được 8,75.</p>
+      </figure>
       <div class="step"><b>(a) Phân tích cấu trúc cây:</b>
         <ul>
           <li><code>5 2 +</code> tương ứng nhánh con trái $(5 + 2)$ với toán tử $+$ làm gốc, con là 5 và 2.</li>
@@ -4509,6 +4743,11 @@ window.MathJax = {
       <button type="button" class="btn btn-sol" onclick="togglePanel('sol-11-4')">Xem Lời giải chi tiết</button>
     </div>
     <div id="sol-11-4" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây khung nhỏ nhất · Tổng 12</strong></figcaption>
+        <a href="hinh/11-4-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/11-4-1.svg" alt="Cây khung nhỏ nhất · Tổng 12" width="634" height="356"></a>
+        <p>Các cạnh đậm AC, BD, AB, CE nối đủ năm đỉnh mà không tạo chu trình.</p>
+      </figure>
       <div class="step"><b>Cách 1: Thuật toán Kruskal (Sắp xếp cạnh tăng dần):</b>
         Danh sách cạnh:
         $(A,C)=1,\ (B,D)=2,\ (A,B)=3,\ (B,C)=4,\ (C,D)=5,\ (C,E)=6,\ (D,E)=7$.
@@ -4537,6 +4776,56 @@ window.MathJax = {
   </div>
 </section>
 
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 11</h2>
+  <h3>Slide 29 · Duyệt cây từ trái sang phải</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Duyệt tiền tự</strong></figcaption>
+        <a href="hinh/t11-29-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t11-29-1.svg" alt="Duyệt tiền tự" width="512" height="499"></a>
+        <p>Thăm gốc trước rồi duyệt hết từng cây con. Kết quả là a b e j k n o p f c d g l m h i.</p>
+      </figure>
+  </details>
+  <h3>Slide 30 · Đọc ký pháp từ cây biểu thức</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ví dụ (x + y) × (a − b)</strong></figcaption>
+        <a href="hinh/t11-30-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t11-30-1.svg" alt="Ví dụ (x + y) × (a − b)" width="360" height="300"></a>
+        <p>Tiền tự cho × + x y − a b. Trung tự có ngoặc cho (x + y) × (a − b). Hậu tự cho x y + a b − ×.</p>
+      </figure>
+  </details>
+  <h3>Slide 39 · Dựng cây khung DFS và BFS từ a</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>DFS · 19 cạnh đậm trên đồ thị gốc</strong></figcaption>
+        <a href="hinh/t11-39-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t11-39-1.svg" alt="DFS · 19 cạnh đậm trên đồ thị gốc" width="957" height="475"></a>
+        <p>Ưu tiên đỉnh theo bảng chữ cái. Thứ tự phát hiện là a → b → c → d → f → e → j → g → h → i → k → l → m → n → o → p → q → r → s → t.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>BFS · 19 cạnh đậm trên đồ thị gốc</strong></figcaption>
+        <a href="hinh/t11-39-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t11-39-2.svg" alt="BFS · 19 cạnh đậm trên đồ thị gốc" width="957" height="475"></a>
+        <p>Ưu tiên đỉnh theo bảng chữ cái. Thứ tự phát hiện là a → b → e → c → f → j → d → g → h → i → k → p → l → m → n → o → q → r → t → s.</p>
+      </figure>
+  </details>
+  <h3>Slide 47 · Cây khung nhỏ nhất trên lưới 4 × 4</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Prim · Tổng trọng số 28</strong></figcaption>
+        <a href="hinh/t11-47-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t11-47-1.svg" alt="Prim · Tổng trọng số 28" width="568" height="568"></a>
+        <p>Thứ tự nhận cạnh là ab, ae, ad, cd, dh, am, dp, ef, ei, gh, lp, mn, no, fj, kl. Nét đậm tạo cây khung. Khi bằng trọng số có thể chọn cây khác cùng tổng.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Kruskal · Tổng trọng số 28</strong></figcaption>
+        <a href="hinh/t11-47-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t11-47-2.svg" alt="Kruskal · Tổng trọng số 28" width="568" height="568"></a>
+        <p>Thứ tự nhận cạnh là ab, ae, cd, dh, ad, am, dp, ef, ei, gh, lp, mn, no, fj, kl. Nét đậm tạo cây khung. Khi bằng trọng số có thể chọn cây khác cùng tổng.</p>
+      </figure>
+  </details>
+</section>
 <section class="sum">
   <h2>Tổng Kết Bài 11 (Cây &amp; Cây Khung)</h2>
   <ul>
@@ -5022,13 +5311,14 @@ window.MathJax = {
     (b) Chứng minh $10110 \notin L(G)$.<br/>
     (c) Mô tả chính xác ngôn ngữ $L(G)$ được sinh bởi văn phạm $G$.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-1')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-1')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-12-1" class="panel">
-      Hãy nhìn thứ tự luân phiên giữa $A$ và $B$: từ $S$ chỉ sinh ra 1 bit đầu ($0$ hoặc $1$) theo sau là $A$; từ $A$ bắt buộc sinh $0B$; từ $B$ hoặc dừng bằng $1$, hoặc lặp lại $1A$ để sinh thêm cặp $01$!
-    </div>
     <div id="s-12-1" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây dẫn xuất của 10101</strong></figcaption>
+        <a href="hinh/12-1-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/12-1-1.svg" alt="Cây dẫn xuất của 10101" width="317" height="599"></a>
+        <p>Đọc các lá từ trái qua phải. Hai lần dùng A → 0B tạo ra hai khối 01.</p>
+      </figure>
       <div class="step"><b>(a) Chứng minh $10101 \in L(G)$:</b>
         <span class="cmt">// Thực hiện dãy dẫn xuất trực tiếp từ S tạo ra đúng xâu 10101:</span>
         $$S \Rightarrow 1A \Rightarrow 10B \Rightarrow 101A \Rightarrow 1010B \Rightarrow 10101$$
@@ -5060,11 +5350,7 @@ window.MathJax = {
       <li>$P_5 = \{S \to aA,\ aA \to B,\ B \to aA,\ A \to b\}$</li>
     </ol>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-2')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-2')">Xem Lời giải chi tiết</button>
-    </div>
-    <div id="h-12-2" class="panel">
-      Kiểm tra từng luật từ hẹp ra rộng: mọi vế trái có phải 1 chữ hoa đơn không? Nếu có, kiểm tra xem có bị dính luật đơn vị ($A \to B$) hay luật xóa ($B \to \lambda$ với $B \ne S$) phá vỡ Loại 3 không! Nếu vế trái có $\ge 2$ ký hiệu, kiểm tra xem độ dài có bị co rút ($|w_1| &gt; |w_2|$) hay có dạng $lAr \to lwr$ ($w \ne \lambda$) không!
     </div>
     <div id="s-12-2" class="panel">
       <div class="step"><b>1. $P_1 = \{S \to bA,\ A \to b,\ S \to \lambda\}$:</b>
@@ -5093,13 +5379,14 @@ window.MathJax = {
     Dùng phương pháp <b>Top-Down Parsing</b> để kiểm tra hai xâu sau có thuộc $L(G)$ hay không:<br/>
     (a) <code>cbab</code> &nbsp;&nbsp;&nbsp;&nbsp; (b) <code>bbbcba</code></p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-3')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-3')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-12-3" class="panel">
-      Bắt đầu từ $S \Rightarrow AB \Rightarrow CaB$. Hãy liệt kê toàn bộ các xâu mà $A$ có thể sinh ra và toàn bộ các xâu mà $B$ có thể sinh ra — bạn sẽ thấy ngay ký tự cuối cùng của mọi xâu thuộc $L(G)$ là gì!
-    </div>
     <div id="s-12-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây dẫn xuất của cbab</strong></figcaption>
+        <a href="hinh/12-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/12-3-1.svg" alt="Cây dẫn xuất của cbab" width="317" height="400"></a>
+        <p>A sinh cba, B sinh b. Ghép hai cây con thu được cbab.</p>
+      </figure>
       <div class="step"><b>(a) Kiểm tra Top-Down cho xâu <code>cbab</code>:</b>
         <ul>
           <li>Bước 1: Chỉ có một luật cho $S$: $S \Rightarrow AB$.</li>
@@ -5133,14 +5420,14 @@ window.MathJax = {
     (a) Viết các luật sinh dạng <b>BNF</b> cho tập các phân số dạng <code>a/b</code>, trong đó <code>a</code> là số nguyên có dấu trong hệ thập phân và <code>b</code> là số nguyên dương (không bắt đầu bằng chữ số $0$). Viết các bước dẫn xuất cho <code>+311/17</code>.<br/>
     (b) Viết dạng <b>BNF</b> mô tả biểu thức hậu tố (RPN) với toán hạng $a,b,c,x,y$ và toán tử $+, -, *, /$; rồi kiểm tra <code>abc*+</code> và <code>xy++</code> có hợp lệ hay không.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-12-4')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-12-4')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-12-4" class="panel">
-      (a) Để mẫu số <code>b</code> là số nguyên dương (khác $0$ và không có số $0$ vô nghĩa ở đầu), hãy tách chữ số đầu tiên thành <code>&lt;nonzero&gt;</code> ($1 \dots 9$), theo sau bởi 0 hoặc nhiều chữ số <code>&lt;digit&gt;</code>!<br/>
-      (b) Trong ký pháp Ba Lan ngược (RPN), mỗi phép toán hai ngôi luôn đặt 2 biểu thức trước rồi mới tới toán tử: <code>&lt;expr&gt; ::= &lt;operand&gt; | &lt;expr&gt;&lt;expr&gt;&lt;op&gt;</code>. Đếm nhanh: số toán hạng phải luôn lớn hơn số toán tử đúng $1$!
-    </div>
     <div id="s-12-4" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Cây BNF cho +311/17 · Slide 31</strong></figcaption>
+        <a href="hinh/12-4-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/12-4-1.svg" alt="Cây BNF cho +311/17 · Slide 31" width="457" height="770"></a>
+        <p>Các lá tạo đúng dấu +, ba chữ số ở tử, dấu / và hai chữ số ở mẫu. NZ là chữ số khác 0, D là chữ số, I là số nguyên không dấu.</p>
+      </figure>
       <div class="step"><b>(a) BNF cho phân số có dấu <code>a/b</code> (mẫu nguyên dương):</b>
         <div class="pseudo" style="margin:8px 0">
 &lt;fraction&gt;       ::= &lt;signed integer&gt;/&lt;pos integer&gt;<br/>
@@ -5157,7 +5444,7 @@ window.MathJax = {
       <div class="step"><b>(b) BNF cho biểu thức hậu tố (RPN):</b>
         <div class="pseudo" style="margin:8px 0">
 &lt;expr&gt;    ::= &lt;operand&gt; | &lt;expr&gt;&lt;expr&gt;&lt;op&gt;<br/>
-&lt;operand&gt; ::= a | b | c | x | y<br/>
+&lt;operand&gt; ::= a | b | c | d | e | w | x | y | z<br/>
 &lt;op&gt;      ::= + | - | * | /
         </div>
         <ul>
@@ -5172,6 +5459,53 @@ window.MathJax = {
   </div>
 </section>
 
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 12</h2>
+  <h3>Slide 25 · Ba cây dẫn xuất với S → abS | bcS | bbS | a | cb</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>bcbba</strong></figcaption>
+        <a href="hinh/t12-25-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-25-1.svg" alt="bcbba" width="360" height="400"></a>
+        <p>Đọc các khối theo thứ tự bc · bb · a. Chỉ khối cuối dùng luật không còn S.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>bbbcbba</strong></figcaption>
+        <a href="hinh/t12-25-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-25-2.svg" alt="bbbcbba" width="447" height="499"></a>
+        <p>Đọc các khối theo thứ tự bb · bc · bb · a. Chỉ khối cuối dùng luật không còn S.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>bcabbbbbcb</strong></figcaption>
+        <a href="hinh/t12-25-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-25-3.svg" alt="bcabbbbbcb" width="578" height="599"></a>
+        <p>Đọc các khối theo thứ tự bc · ab · bb · bb · cb. Chỉ khối cuối dùng luật không còn S.</p>
+      </figure>
+  </details>
+  <h3>Slide 33 · Cây biểu thức hậu tố</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>abc*+</strong></figcaption>
+        <a href="hinh/t12-33-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-33-1.svg" alt="abc*+" width="230" height="300"></a>
+        <p>a + (b × c). Duyệt trái, phải, gốc để đọc lại xâu hậu tố. Xâu xy++ không có cây hợp lệ vì dấu cộng cuối chỉ còn một toán hạng.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>xy-z*</strong></figcaption>
+        <a href="hinh/t12-33-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-33-2.svg" alt="xy-z*" width="230" height="300"></a>
+        <p>(x − y) × z. Duyệt trái, phải, gốc để đọc lại xâu hậu tố.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>wxyz-*/</strong></figcaption>
+        <a href="hinh/t12-33-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-33-3.svg" alt="wxyz-*/" width="273" height="400"></a>
+        <p>w / (x × (y − z)). Duyệt trái, phải, gốc để đọc lại xâu hậu tố.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>ade-*</strong></figcaption>
+        <a href="hinh/t12-33-4.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t12-33-4.svg" alt="ade-*" width="230" height="300"></a>
+        <p>a × (d − e). Duyệt trái, phải, gốc để đọc lại xâu hậu tố.</p>
+      </figure>
+  </details>
+</section>
 <section class="sum">
   <h2>Tổng Kết Phần 12 (Văn Phạm &amp; Ngôn Ngữ Hình Thức)</h2>
   <ul>
@@ -5677,14 +6011,19 @@ window.MathJax = {
     (a) Dùng Máy cộng nhị phân (Hình 13.1) để cộng hai số nhị phân $x = 1011_2$ (11) và $y = 0111_2$ (7). Lập bảng trace từng nhịp trạng thái và đọc kết quả.<br/>
     (b) Xây dựng máy hữu hạn trạng thái có đầu ra (Mealy) trên bảng chữ cái $I = \{0, 1\}$ sao cho máy xuất ra $1$ nếu tổng số ký tự đã đọc tính đến hiện tại <b>chia hết cho $3$</b>, và xuất $0$ trong mọi trường hợp còn lại.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-1')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-1')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-13-1" class="panel">
-      (a) Nhớ đảo ngược thứ tự bit đọc từ phải sang trái (LSB $\to$ MSB) và <b>đệm thêm cặp <code>00</code></b> ở cuối để lấy bit nhớ cuối cùng!<br/>
-      (b) Số ký tự đã đọc chia cho 3 chỉ có 3 số dư: $0, 1, 2$ $\implies$ dùng đúng 3 trạng thái $s_0, s_1, s_2$ quay vòng theo chu trình $s_0 \to s_1 \to s_2 \to s_0$; chỉ cung quay về $s_0$ mới xuất bit $1$!
-    </div>
     <div id="s-13-1" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy cộng hai bit có nhớ</strong></figcaption>
+        <a href="hinh/13-1-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-1-1.svg" alt="Máy cộng hai bit có nhớ" width="327" height="211"></a>
+        <p>Mỗi nhãn ghi cặp bit vào / bit tổng. s0 không nhớ, s1 nhớ 1. Đọc từ phải sang trái và thêm 00 để lấy bit nhớ cuối.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy Mealy kiểm tra độ dài chia hết cho 3 · Slide 13</strong></figcaption>
+        <a href="hinh/13-1-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-1-2.svg" alt="Máy Mealy kiểm tra độ dài chia hết cho 3 · Slide 13" width="459" height="160"></a>
+        <p>Nhãn vào/ra. Mỗi bit làm số dư tăng một đơn vị. Chỉ cạnh trở về s0 xuất 1.</p>
+      </figure>
       <div class="step"><b>(a) Trace Máy cộng nhị phân cho $1011_2 + 0111_2$:</b>
         <span class="cmt">// Ghép từng cặp bit (xᵢ, yᵢ) từ phải sang trái rồi nối thêm 00 ở cuối: (11), (11), (01), (10), (00).</span>
         <div class="tw" style="margin:8px 0">
@@ -5720,13 +6059,14 @@ window.MathJax = {
     <h3>Bài Tập 2: Thiết Kế DFA Với Hai Điều Kiện Đồng Thời (Chẵn 0 &amp; Lẻ 1)</h3>
     <p><b>Đề bài (Thực hành Slide):</b> Xây dựng một automat hữu hạn tất định (DFA) nhận dạng tập tất cả các xâu bit trên $I = \{0, 1\}$ chứa <b>một số chẵn chữ số $0$</b> và <b>một số lẻ chữ số $1$</b>. Kiểm tra hoạt động của máy trên hai xâu <code>01011</code> và <code>1001</code>.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-2')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-2')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-13-2" class="panel">
-      Có 2 trạng thái tính chẵn lẻ của số bit $0$ (Chẵn / Lẻ) và 2 trạng thái tính chẵn lẻ của số bit $1$ (Chẵn / Lẻ). Hãy ghép tích Đề-các thành $2 \times 2 = 4$ trạng thái: $(C_0, C_1)$, $(C_0, L_1)$, $(L_0, C_1)$, $(L_0, L_1)$!
-    </div>
     <div id="s-13-2" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>DFA nhận số bit 0 chẵn và số bit 1 lẻ · Slide 23</strong></figcaption>
+        <a href="hinh/13-2-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-2-1.svg" alt="DFA nhận số bit 0 chẵn và số bit 1 lẻ · Slide 23" width="525" height="187"></a>
+        <p>Đọc 0 đổi tính chẵn lẻ của số bit 0, đọc 1 đổi tính chẵn lẻ của số bit 1. Chỉ s1 có vòng kép.</p>
+      </figure>
       <div class="step"><b>Bước 1: Đặt 4 trạng thái theo cặp (số bit $0$, số bit $1$):</b>
         <ul>
           <li>$s_0 = (\text{Chẵn } 0,\ \text{Chẵn } 1)$ — <b>Trạng thái xuất phát</b> (vì xâu rỗng $\lambda$ có $0$ bit $0$ và $0$ bit $1$, đều là số chẵn).</li>
@@ -5768,14 +6108,19 @@ window.MathJax = {
     (b) Xâu <code>11101</code> có thuộc tập $\{111\}^*\{0\}^*\{1\}$ hay không? Giải thích.<br/>
     (c) Viết biểu thức chính quy cho: (i) tập các xâu bit bắt đầu bằng $0$ và kết thúc bằng $1$; (ii) tập các xâu bit độ dài ít nhất $3$ và kết thúc bằng <code>00</code>.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-3')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-3')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-13-3" class="panel">
-      (a) Phép nối tập <b>không giao hoán</b> ($AB \ne BA$): lần lượt ghép từng phần tử tập đứng trước với từng phần tử tập đứng sau.<br/>
-      (b) Nhớ tách xâu thành 3 khối: một số lần lặp của khối <code>111</code>, một số lần lặp của <code>0</code>, và cuối cùng là đúng một <code>1</code>.
-    </div>
     <div id="s-13-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Bắt đầu bằng 0 và kết thúc bằng 1</strong></figcaption>
+        <a href="hinh/13-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-3-1.svg" alt="Bắt đầu bằng 0 và kết thúc bằng 1" width="409" height="168"></a>
+        <p>Sau bit đầu, s1 lặp tùy ý. Tới s2 khi đoán bit 1 vừa đọc là bit cuối.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ít nhất ba bit và kết thúc bằng 00</strong></figcaption>
+        <a href="hinh/13-3-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-3-2.svg" alt="Ít nhất ba bit và kết thúc bằng 00" width="541" height="168"></a>
+        <p>Đọc ít nhất một bit trước khi đoán vị trí bắt đầu đuôi 00.</p>
+      </figure>
       <div class="step"><b>(a) Tính $AB$, $BA$ và $A^2$:</b>
         <ul>
           <li>$AB = \{000,\ 001,\ 1100,\ 1101\}$.</li>
@@ -5807,13 +6152,19 @@ window.MathJax = {
     </ul>
     <p>Hãy chuyển đổi $M_0$ thành một <b>DFA tương đương</b> bằng Thuật toán Xây dựng Tập con và kiểm chứng DFA mới trên hai xâu <code>1001</code> và <code>010</code>.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-13-4')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-13-4')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-13-4" class="panel">
-      Bắt đầu từ tập $A_0 = \{s_0\}$, tính lần lượt với đầu vào $0$ và $1$. Mỗi khi gặp tập con mới thì thêm một dòng vào bảng. Nhớ rằng tập nào chứa $s_2 \in F_0$ sẽ trở thành trạng thái kết thúc của DFA!
-    </div>
     <div id="s-13-4" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>NFA ban đầu</strong></figcaption>
+        <a href="hinh/13-4-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-4-1.svg" alt="NFA ban đầu" width="409" height="168"></a>
+        <p>Khi đọc 0 tại s0, máy có thể ở lại hoặc đoán đây là đầu của đuôi 01.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>DFA tương đương</strong></figcaption>
+        <a href="hinh/13-4-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/13-4-2.svg" alt="DFA tương đương" width="422" height="224"></a>
+        <p>A0 = {s0}, A1 = {s0, s1}, A2 = {s0, s2}. Chỉ A2 chứa trạng thái nhận s2.</p>
+      </figure>
       <div class="step"><b>Bước 1: Sinh dần các tập trạng thái đạt tới được từ $\{s_0\}$:</b>
         <ul>
           <li>Từ $A_0 = \{s_0\}$:
@@ -5857,6 +6208,211 @@ window.MathJax = {
   </div>
 </section>
 
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 13</h2>
+  <p>Slide 9 và bài chia hết cho 3 ở slide 13 có hình trong lời giải bài tập 1. DFA chẵn 0, lẻ 1 ở slide 23 có hình trong lời giải bài tập 2.</p>
+  <p>Mũi tên xuất phát chỉ trạng thái đầu. Vòng kép chỉ trạng thái nhận hoặc dừng. Bấm vào hình để xem lớn.</p>
+  <h3>BTTT 3 · Máy có bit cuối là 1 và bit thứ ba từ cuối là 0</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Nhớ hai bit trước khi đọc bit mới</strong></figcaption>
+        <a href="hinh/t13-BT3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-BT3-1.svg" alt="Nhớ hai bit trước khi đọc bit mới" width="568" height="404"></a>
+        <p>Khởi tạo 11 để hai bước đầu không thể xuất 1. Từ trạng thái ab khi đọc c, chuyển sang bc. Xuất 1 đúng khi a = 0 và c = 1.</p>
+      </figure>
+  </details>
+  <h3>Slide 7 · Máy Mealy và xâu 101011</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Theo dõi đầu ra của máy</strong></figcaption>
+        <a href="hinh/t13-7-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-7-1.svg" alt="Theo dõi đầu ra của máy" width="693" height="422"></a>
+        <p>Đọc 101011 từ s0 đi qua s3, s1, s2, s3, s0, s3. Ghép đầu ra trên sáu cạnh được 001000.</p>
+      </figure>
+  </details>
+  <h3>Slide 8 · Máy trễ một nhịp</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ghi nhớ bit vừa đọc</strong></figcaption>
+        <a href="hinh/t13-8-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-8-1.svg" alt="Ghi nhớ bit vừa đọc" width="297" height="166"></a>
+        <p>s0 và s1 lưu bit trước. Xuất bit đang nhớ rồi chuyển sang trạng thái của bit mới. Với 1011, đầu ra là 0101.</p>
+      </figure>
+  </details>
+  <h3>BTTT 9 · NFA cho 01* ∪ 00*1</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Tách nhánh khi đọc số 0 đầu tiên</strong></figcaption>
+        <a href="hinh/t13-BT9-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-BT9-1.svg" alt="Tách nhánh khi đọc số 0 đầu tiên" width="420" height="317"></a>
+        <p>s1 nhận 0 rồi lặp 1. Nhánh s2 lặp 0 tùy ý rồi đọc đúng một bit 1 để tới s3.</p>
+      </figure>
+  </details>
+  <h3>Slide 11 · Phát hiện đuôi có ít nhất 3 bit 1 liên tiếp</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy Mealy đếm dãy bit 1 cuối xâu</strong></figcaption>
+        <a href="hinh/t13-11-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-11-1.svg" alt="Máy Mealy đếm dãy bit 1 cuối xâu" width="429" height="193"></a>
+        <p>s0 là trạng thái ban đầu. Gặp 0 thì đặt lại bộ đếm. Từ bit 1 thứ 3 liên tiếp, máy xuất 1 cho đến khi gặp 0.</p>
+      </figure>
+  </details>
+  <h3>Slide 12 · Máy nhập mã gồm bốn chữ số</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Ba lượt kiểm tra</strong></figcaption>
+        <a href="hinh/t13-12-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-12-1.svg" alt="Ba lượt kiểm tra" width="785" height="333"></a>
+        <p>Mỗi cạnh tóm tắt một lượt nhập bốn chữ số. Trong lượt, lưu vị trí i và cờ khớp. Sau mỗi chữ số, tăng i và giữ cờ đúng chỉ khi mọi chữ số đến đó đều khớp. Sau chữ số thứ tư, đi theo cạnh tương ứng và đặt lại bộ đếm.</p>
+      </figure>
+  </details>
+  <h3>Slide 13 · Phát hiện đuôi có ít nhất 5 bit 1 liên tiếp</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy Mealy đếm dãy bit 1 cuối xâu</strong></figcaption>
+        <a href="hinh/t13-13-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-13-1.svg" alt="Máy Mealy đếm dãy bit 1 cuối xâu" width="693" height="327"></a>
+        <p>s0 là trạng thái ban đầu. Gặp 0 thì đặt lại bộ đếm. Từ bit 1 thứ 5 liên tiếp, máy xuất 1 cho đến khi gặp 0.</p>
+      </figure>
+  </details>
+  <h3>Slide 16 · Dựng DFA từ bảng hàm chuyển</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Đọc mỗi hàng thành hai cung</strong></figcaption>
+        <a href="hinh/t13-16-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-16-1.svg" alt="Đọc mỗi hàng thành hai cung" width="409" height="335"></a>
+        <p>s0 và s3 là hai trạng thái nhận. Không cạnh nào đi vào s3 nên từ s0 không thể tới s3.</p>
+      </figure>
+  </details>
+  <h3>Slide 18 · Ba máy nhận dạng xâu</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>M1 · Chỉ gồm các bit 1</strong></figcaption>
+        <a href="hinh/t13-18-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-18-1.svg" alt="M1 · Chỉ gồm các bit 1" width="292" height="173"></a>
+        <p>Chấp nhận cả xâu rỗng. Gặp 0 thì vào bẫy.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>M2 · Chỉ nhận 1 và 01</strong></figcaption>
+        <a href="hinh/t13-18-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-18-2.svg" alt="M2 · Chỉ nhận 1 và 01" width="541" height="220"></a>
+        <p>Sau khi đến s2, mọi bit tiếp theo đưa máy vào bẫy s3.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>M3 · Dạng 0ⁿ hoặc 0ⁿ10x</strong></figcaption>
+        <a href="hinh/t13-18-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-18-3.svg" alt="M3 · Dạng 0ⁿ hoặc 0ⁿ10x" width="420" height="312"></a>
+        <p>x là xâu tùy ý. Nếu gặp bit 1 đầu tiên thì ngay sau nó phải là 0.</p>
+      </figure>
+  </details>
+  <h3>Slide 19 · Năm DFA phân biệt các điều kiện về bit 0</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>a · Bắt đầu bằng 00</strong></figcaption>
+        <a href="hinh/t13-19-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-19-1.svg" alt="a · Bắt đầu bằng 00" width="409" height="312"></a>
+        <p>Sai một trong hai bit đầu thì đi vào bẫy s3.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>b · Chứa 00</strong></figcaption>
+        <a href="hinh/t13-19-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-19-2.svg" alt="b · Chứa 00" width="409" height="173"></a>
+        <p>s1 ghi nhớ bit vừa đọc là 0. Khi gặp thêm 0, s2 giữ kết quả nhận.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>c · Không chứa 00</strong></figcaption>
+        <a href="hinh/t13-19-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-19-3.svg" alt="c · Không chứa 00" width="420" height="173"></a>
+        <p>Đảo tập trạng thái nhận của máy b. Hai trạng thái đầu đều nhận.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>d · Kết thúc bằng 00</strong></figcaption>
+        <a href="hinh/t13-19-4.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-19-4.svg" alt="d · Kết thúc bằng 00" width="409" height="198"></a>
+        <p>Đọc 1 từ bất kỳ đâu cũng trở về s0. Chỉ hai hay nhiều số 0 ở cuối mới đưa máy đến s2.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>e · Chứa ít nhất hai số 0</strong></figcaption>
+        <a href="hinh/t13-19-5.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-19-5.svg" alt="e · Chứa ít nhất hai số 0" width="409" height="173"></a>
+        <p>Bit 1 không thay đổi bộ đếm. Xâu 010 được nhận dù hai số 0 không kề nhau.</p>
+      </figure>
+  </details>
+  <h3>Slide 21 · Số bit 1 lẻ và đuôi có ít nhất hai bit 0</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Gộp các trường hợp có số bit 1 chẵn</strong></figcaption>
+        <a href="hinh/t13-21-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-21-1.svg" alt="Gộp các trường hợp có số bit 1 chẵn" width="525" height="257"></a>
+        <p>C là chẵn. L0, L1, L2 là lẻ với lần lượt 0, 1, ít nhất 2 số 0 ở cuối. Bit 1 luôn đổi tính chẵn lẻ và xóa đuôi 0. Ví dụ 100 được nhận, 1100 bị loại.</p>
+      </figure>
+  </details>
+  <h3>Slide 22 · Đọc ngôn ngữ từ hai sơ đồ</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy thứ nhất</strong></figcaption>
+        <a href="hinh/t13-22-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-22-1.svg" alt="Máy thứ nhất" width="725" height="275"></a>
+        <p>Nhận λ, 01*0, mọi xâu bắt đầu bằng 1 có độ dài ít nhất 2 và mọi xâu có tiền tố 01*00*1. Từ s4, mọi phần đuôi đều hợp lệ.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy thứ hai</strong></figcaption>
+        <a href="hinh/t13-22-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-22-2.svg" alt="Máy thứ hai" width="780" height="322"></a>
+        <p>Nhận 0*, 0*1 và 0*1(0 ∪ 11)01*. Để tới s5 phải qua s3 rồi đọc 0.</p>
+      </figure>
+  </details>
+  <h3>Slide 23 · Có ít nhất ba bit 0</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Đếm đến 3 rồi dừng tăng</strong></figcaption>
+        <a href="hinh/t13-23-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-23-1.svg" alt="Đếm đến 3 rồi dừng tăng" width="525" height="173"></a>
+        <p>Bỏ qua mọi bit 1. Nhận khi đã qua ba cạnh mang nhãn 0.</p>
+      </figure>
+  </details>
+  <h3>Slide 27 · Từ NFA sang DFA bằng tập con · Slide 27–29</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>NFA theo bảng chuyển</strong></figcaption>
+        <a href="hinh/t13-27-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-27-1.svg" alt="NFA theo bảng chuyển" width="552" height="223"></a>
+        <p>s0 và s4 là trạng thái nhận. Từ s0 có hai cách đọc 0. Tập xâu được nhận là 0* hoặc 0*01 hoặc 0*11.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>DFA đủ các tập đạt được</strong></figcaption>
+        <a href="hinh/t13-27-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-27-2.svg" alt="DFA đủ các tập đạt được" width="775" height="359"></a>
+        <p>A = {s0}, B = {s0,s2}, C = {s1}, D = {s1,s4}, E = {s3}, F = {s4}, G = {s3,s4}. Ø là bẫy. Hợp các đích theo từng bit để lập mỗi hàng.</p>
+      </figure>
+  </details>
+  <h3>Slide 30 · Rút gọn máy không tất định</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>NFA đề bài</strong></figcaption>
+        <a href="hinh/t13-30-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-30-1.svg" alt="NFA đề bài" width="694" height="257"></a>
+        <p>Các trạng thái nhận là s0, s1, s4. Nhánh qua s3 tới s4 chỉ đọc được đuôi 00*, vốn đã đi được qua s2. s5 là bẫy.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>NFA sau khi bỏ các nhánh thừa</strong></figcaption>
+        <a href="hinh/t13-30-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-30-2.svg" alt="NFA sau khi bỏ các nhánh thừa" width="577" height="173"></a>
+        <p>Từ s0 có thể ở lại hoặc qua s1. Sau s1, nếu đọc 1 phải đọc thêm ít nhất một bit rồi chỉ được đọc 0. Ngôn ngữ là 0* ∪ 0*(0 ∪ 1)0*(λ ∪ 10*(0 ∪ 1)0*).</p>
+      </figure>
+  </details>
+  <h3>Slide 31 · NFA ít trạng thái nhất</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>a · {0}</strong></figcaption>
+        <a href="hinh/t13-31-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-31-1.svg" alt="a · {0}" width="292" height="115"></a>
+        <p>Cạnh không vẽ có tập đích rỗng. Phải tách trạng thái đầu và trạng thái nhận để loại xâu rỗng.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>b · {1, 00}</strong></figcaption>
+        <a href="hinh/t13-31-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-31-2.svg" alt="b · {1, 00}" width="409" height="165"></a>
+        <p>Cạnh không vẽ có tập đích rỗng. Đường nhận xâu dài hai cần ba trạng thái khác nhau, vì lặp trạng thái sẽ cho phép lặp hoặc bỏ đoạn giữa và nhận sai.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>c · Ít nhất hai bit 1 và không có bit 0</strong></figcaption>
+        <a href="hinh/t13-31-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t13-31-3.svg" alt="c · Ít nhất hai bit 1 và không có bit 0" width="409" height="173"></a>
+        <p>Cạnh không vẽ có tập đích rỗng. Đường nhận xâu dài hai cần ba trạng thái khác nhau, vì lặp trạng thái sẽ cho phép lặp hoặc bỏ đoạn giữa và nhận sai.</p>
+      </figure>
+  </details>
+</section>
 <section class="sum">
   <h2>Tổng Kết Phần 13 (Automat Hữu Hạn)</h2>
   <ul>
@@ -6456,12 +7012,7 @@ window.MathJax = {
     (a) Kiểm tra xem xâu <code>1011</code> có thuộc các tập chính quy sau không: $10^*1^*$, $0^*(10 \cup 11)^*$, $1(01)^*1^*$, $(1 \cup 00)(01 \cup 0)1^*$.<br/>
     (b) Viết biểu thức chính quy cho hai tập sau: (i) Tập các xâu có $0, 1$ hoặc $2$ bit; (ii) Tập các xâu kết thúc bằng <code>00</code> và không chứa xâu con <code>11</code>.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-1')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-1')">Xem Lời giải chi tiết</button>
-    </div>
-    <div id="h-14-1" class="panel">
-      • Ở câu (a), thử tách xâu <code>1011</code> thành các mảnh khớp với từng phần trong biểu thức (nhớ rằng $A^*$ có thể lấy 0 lần, tức $\lambda$).<br/>
-      • Ở câu (b-ii), mọi xâu <i>không chứa <code>11</code></i> đều có dạng $(0 \cup 10)^*(\lambda \cup 1)$, sau đó ghép thêm đuôi <code>00</code>!
     </div>
     <div id="s-14-1" class="panel">
       <div class="step"><b>(a) Kiểm tra xâu <code>1011</code>:</b>
@@ -6491,13 +7042,14 @@ window.MathJax = {
     <h3>Bài Tập 2: Xây Dựng NFA Bằng Định Lý Kleene Cho 00(1* ∪ 10)</h3>
     <p><b>Đề bài (Rosen 13.4.12c — BTVN Tuần 14):</b> Sử dụng Định lý Kleene, hãy xây dựng một máy hữu hạn không đơn định (NFA không có chuyển $\lambda$) nhận dạng tập chính quy $L = 00(1^* \cup 10)$.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-2')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-2')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-14-2" class="panel">
-      Tách làm hai giai đoạn nối tiếp nhau: đầu tiên đọc tiền tố bắt buộc <code>00</code> ($s_0 \xrightarrow{0} s_1 \xrightarrow{0} s_2$); từ $s_2$, vì $1^*$ chứa $\lambda$ nên bản thân $s_2$ đã là trạng thái kết thúc, đồng thời từ $s_2$ rẽ hai nhánh cho $1^+$ và $10$!
-    </div>
     <div id="s-14-2" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>c · 00(1* ∪ 10) · Slide 17</strong></figcaption>
+        <a href="hinh/14-2-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/14-2-1.svg" alt="c · 00(1* ∪ 10) · Slide 17" width="664" height="271"></a>
+        <p>s2 nhận 00. Khi đọc 1 ở s2, thử đồng thời nhánh lặp s3 và nhánh s4 cần thêm đúng một bit 0.</p>
+      </figure>
       <div class="step"><b>Bước 1: Phân tích cấu trúc ngôn ngữ:</b>
         $$00(1^* \cup 10) = \{00\} \cup \{001^k \mid k \ge 1\} \cup \{0010\}.$$
         Xâu ngắn nhất là <code>00</code> (ứng với $\lambda \in 1^*$). Sau khi đọc xong <code>00</code>, máy có thể dừng ngay, hoặc đọc thêm một dãy bất kỳ chữ số <code>1</code>, hoặc đọc đúng cặp <code>10</code>.
@@ -6528,14 +7080,19 @@ window.MathJax = {
     $$P = \{S \to 1A,\ S \to 0,\ S \to \lambda,\ A \to 0B,\ B \to 1B,\ B \to 1\}.$$
     (b) Cho DFA $M$ gồm 3 trạng thái $\{s_0, s_1, s_2\}$, $F = \{s_0, s_2\}$, hàm chuyển: với mọi $s \in \{s_0, s_1, s_2\}$ thì $f(s, 0) = s_1$ và $f(s, 1) = s_2$. Hãy xây dựng văn phạm chính quy sinh ra $L(M)$.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-3')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-3')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-14-3" class="panel">
-      • Câu (a): Gán $S \to s_0, A \to s_A, B \to s_B$, thêm $s_F \in F$. Vì có $S \to \lambda$ nên $s_0$ cũng thuộc $F$!<br/>
-      • Câu (b): Gán $s_0 \to S, s_1 \to A, s_2 \to B$. Mọi cung đi tới $s_2 \in F$ phải sinh <b>hai luật</b>: một luật chuyển sang $B$ và một luật kết thúc chỉ còn <code>1</code>!
-    </div>
     <div id="s-14-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>a · Văn phạm sang NFA · Slide 23b</strong></figcaption>
+        <a href="hinh/14-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/14-3-1.svg" alt="a · Văn phạm sang NFA · Slide 23b" width="515" height="211"></a>
+        <p>S nhận λ. Nhánh qua A và B nhận 10 rồi ít nhất một bit 1. F là đích của các luật chỉ sinh một bit.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>b · DFA sang văn phạm</strong></figcaption>
+        <a href="hinh/14-3-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/14-3-2.svg" alt="b · DFA sang văn phạm" width="420" height="223"></a>
+        <p>Mỗi cạnh từ i đến j ghi bit b cho luật i → bj. Nếu j là trạng thái nhận thì thêm luật i → b.</p>
+      </figure>
       <div class="step"><b>(a) Chuyển Văn phạm $G \to$ NFA $M$:</b>
         <ul>
           <li>Tập trạng thái: $S_M = \{s_0, s_A, s_B, s_F\}$, bảng chữ cái $I = \{0, 1\}$.</li>
@@ -6567,11 +7124,7 @@ window.MathJax = {
     <h3>Bài Tập 4: Chứng Minh Ngôn Ngữ {0ⁿ1²ⁿ | n ≥ 0} Không Chính Quy</h3>
     <p><b>Đề bài:</b> Chứng minh rằng tập hợp $L = \{0^n 1^{2n} \mid n = 0, 1, 2, \dots\}$ không phải là một tập chính quy.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-14-4')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-14-4')">Xem Lời giải chi tiết</button>
-    </div>
-    <div id="h-14-4" class="panel">
-      Bắt chước đúng khung phản chứng của $\{0^n 1^n\}$: giả sử có DFA $M$ gồm $N = |S|$ trạng thái, xét $N + 1$ tiền tố $0^0, 0^1, \dots, 0^N$, tìm $i &lt; j$ sao cho $f(s_0, 0^i) = f(s_0, 0^j)$, rồi cho máy đọc tiếp hậu tố $1^{2i}$!
     </div>
     <div id="s-14-4" class="panel">
       <div class="step"><b>Bước 1: Giả sử phản chứng:</b>
@@ -6591,6 +7144,100 @@ window.MathJax = {
   </div>
 </section>
 
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 14</h2>
+  <p>Mũi tên xuất phát chỉ trạng thái đầu. Vòng kép chỉ trạng thái nhận hoặc dừng. Bấm vào hình để xem lớn.</p>
+  <h3>Slide 13 · DFA cho hợp 1* ∪ 01</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Tách trường hợp bit đầu là 0</strong></figcaption>
+        <a href="hinh/t14-13-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-13-1.svg" alt="Tách trường hợp bit đầu là 0" width="582" height="308"></a>
+        <p>S nhận λ. Từ A chỉ được đọc tiếp 1. Từ B cần đúng một bit 1 rồi dừng ở C. D là bẫy.</p>
+      </figure>
+  </details>
+  <h3>Slide 16 · Năm bài từ biểu thức chính quy đến máy nhận dạng</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>a · Độ dài 0, 1 hoặc 2</strong></figcaption>
+        <a href="hinh/t14-16-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-16-1.svg" alt="a · Độ dài 0, 1 hoặc 2" width="461" height="115"></a>
+        <p>(λ ∪ 0 ∪ 1)². Cả ba trạng thái đều nhận, không có bước thứ ba.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>b · Hai số 0, một dãy 1 tùy ý rồi 0</strong></figcaption>
+        <a href="hinh/t14-16-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-16-2.svg" alt="b · Hai số 0, một dãy 1 tùy ý rồi 0" width="525" height="168"></a>
+        <p>001*0. Vòng lặp ở s2 có thể đi qua 0 lần.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>c · Sau mỗi số 1 phải có ngay hai số 0</strong></figcaption>
+        <a href="hinh/t14-16-3.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-16-3.svg" alt="c · Sau mỗi số 1 phải có ngay hai số 0" width="409" height="173"></a>
+        <p>(0 ∪ 100)*. Từ s1 bắt buộc đọc đủ hai bit 0 mới về trạng thái nhận.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>d · Kết thúc bằng 00 và không chứa 11</strong></figcaption>
+        <a href="hinh/t14-16-4.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-16-4.svg" alt="d · Kết thúc bằng 00 và không chứa 11" width="525" height="304"></a>
+        <p>(0 ∪ 10)*(00 ∪ 100). s1 nhớ bit 1, s2 nhớ đúng một số 0 ở cuối, s3 nhớ ít nhất hai. s4 là bẫy.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>e · Số bit 1 chẵn</strong></figcaption>
+        <a href="hinh/t14-16-5.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-16-5.svg" alt="e · Số bit 1 chẵn" width="292" height="173"></a>
+        <p>0*(10*10*)*. Đọc 1 thì đổi chẵn lẻ, đọc 0 thì giữ nguyên.</p>
+      </figure>
+  </details>
+  <h3>Slide 17 · Dùng định lý Kleene để dựng NFA</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>a · 01*</strong></figcaption>
+        <a href="hinh/t14-17-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-17-1.svg" alt="a · 01*" width="292" height="173"></a>
+        <p>Phải đọc đúng một bit 0 trước khi lặp 1.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>b · (0 ∪ 1)1*</strong></figcaption>
+        <a href="hinh/t14-17-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-17-2.svg" alt="b · (0 ∪ 1)1*" width="308" height="173"></a>
+        <p>Bit đầu tùy ý, mọi bit còn lại phải là 1.</p>
+      </figure>
+  </details>
+  <h3>Slide 21 · Từ luật sinh đến máy nhận dạng</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>S → 1A | 0 | λ, A → 0A | 1A | 1</strong></figcaption>
+        <a href="hinh/t14-21-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-21-1.svg" alt="S → 1A | 0 | λ, A → 0A | 1A | 1" width="404" height="215"></a>
+        <p>S nhận xâu rỗng. Từ A có thể tiếp tục lặp hoặc kết thúc bằng bit 1. Máy nhận λ, 0 và 1(0 ∪ 1)*1.</p>
+      </figure>
+  </details>
+  <h3>Slide 23 · Dựng máy theo từng bộ luật sinh</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>a · S → 0A | 1B, A → 0, B → 0</strong></figcaption>
+        <a href="hinh/t14-23-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-23-1.svg" alt="a · S → 0A | 1B, A → 0, B → 0" width="393" height="186"></a>
+        <p>Mỗi nhánh đọc đúng hai bit rồi đến F. Tập được nhận là {00, 10}.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>c · S → 1B | 0, A → 1A | 0B | 1 | 0, B → 1</strong></figcaption>
+        <a href="hinh/t14-23-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-23-2.svg" alt="c · S → 1B | 0, A → 1A | 0B | 1 | 0, B → 1" width="393" height="273"></a>
+        <p>Không thể đến A từ S. Loại A cùng các cạnh của nó vẫn được đúng hai xâu 0 và 11.</p>
+      </figure>
+  </details>
+  <h3>Slide 24 · Đọc hai máy và viết văn phạm chính quy</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy trái · S, A, B, C ứng với s0, s1, s2, s3</strong></figcaption>
+        <a href="hinh/t14-24-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-24-1.svg" alt="Máy trái · S, A, B, C ứng với s0, s1, s2, s3" width="536" height="234"></a>
+        <p>S → 1A | 1 | 0C. A → 1A | 1 | 0C. C → 0C | 1B | 1. B → 0B | 1B | 0 | 1. Mỗi cung vào vòng kép cho thêm lựa chọn kết thúc ngay.</p>
+      </figure>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy phải · Cũng là máy ở slide 17</strong></figcaption>
+        <a href="hinh/t14-24-2.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t14-24-2.svg" alt="Máy phải · Cũng là máy ở slide 17" width="420" height="234"></a>
+        <p>S → λ | 0A | 0 | 1B. A → 1A | 1 | 0B. B → 0B | 1A | 1. Xâu rỗng được nhận, xâu một bit phải là 0, từ hai bit trở lên phải kết thúc bằng 1. Biểu thức là λ ∪ 0 ∪ (0 ∪ 1)(0 ∪ 1)*1.</p>
+      </figure>
+  </details>
+</section>
 <section class="sum">
   <h2>Tổng Kết Phần 14 (Tập Chính Quy &amp; Đoán Nhận Ngôn Ngữ)</h2>
   <ul>
@@ -7137,7 +7784,7 @@ window.MathJax = {
         <tr>
           <td><b>Lớp $NP$</b><br/><small>(Nondeterministic Polynomial)</small></td>
           <td>Bài toán quyết định giải được bởi <b>NTM</b> trong thời gian đa thức: tồn tại đa thức $p(n)$ sao cho với mọi đầu vào độ dài $n$, mọi nhánh lựa chọn đều dừng sau $\le p(n)$ bước.</td>
-          <td>Các bài toán <b>"kiểm chứng lời giải nhanh"</b> (nếu ai đó đưa sẵn đáp án gợi ý, ta kiểm tra đúng/sai trong thời gian đa thức!).<br/>Luôn có $P \subseteq NP$.</td>
+          <td>Các bài toán <b>"kiểm chứng lời giải nhanh"</b> (nếu ai đó đưa sẵn một đáp án, ta kiểm tra đúng/sai trong thời gian đa thức!).<br/>Luôn có $P \subseteq NP$.</td>
         </tr>
         <tr>
           <td><b>$NP$-đầy đủ</b><br/><small>(NP-Complete)</small></td>
@@ -7163,13 +7810,14 @@ window.MathJax = {
     <code>(s1, 0, s1, 0, R)</code>, <code>(s1, 1, s0, 1, R)</code>, <code>(s1, B, s2, B, R)</code>.<br/>
     Máy Turing sẽ làm gì khi nhận: (a) đầu vào <code>11</code>; (b) đầu vào là một xâu bit bất kỳ?</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-1')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-1')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-15-1" class="panel">
-      Quan sát sự luân phiên giữa $s_0$ và $s_1$ mỗi khi gặp chữ số <code>1</code>: ở $s_0$ (gặp <code>1</code> thứ lẻ) máy ghi gì, còn ở $s_1$ (gặp <code>1</code> thứ chẵn) máy ghi gì? Chữ số <code>0</code> có làm đổi trạng thái không?
-    </div>
     <div id="s-15-1" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Đổi các bit 1 thứ nhất, thứ ba, thứ năm…</strong></figcaption>
+        <a href="hinh/15-1-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/15-1-1.svg" alt="Đổi các bit 1 thứ nhất, thứ ba, thứ năm…" width="480" height="223"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. s0 và s1 đổi vai trò mỗi lần gặp 1.</p>
+      </figure>
       <div class="step"><b>(a) Trace từng bước với đầu vào <code>11</code>:</b>
         <ol>
           <li>Khởi đầu: $s_0$, băng <code>[1]1B</code> $\xrightarrow{(s_0, 1, s_1, 0, R)}$ ghi <code>0</code>, dịch phải, sang $s_1$: băng <code>0[1]B</code>.</li>
@@ -7194,13 +7842,14 @@ window.MathJax = {
     <h3>Bài Tập 2: Thiết Kế Máy Turing Biến Đổi Xâu (BTVN Tuần 15 — Bài 4)</h3>
     <p><b>Đề bài (Rosen 13.5.9):</b> Hãy xây dựng một máy Turing với bộ chữ cái $I = \{0, 1, B\}$ sao cho khi nhận một xâu bit bất kỳ làm đầu vào, máy sẽ <b>thay tất cả chữ số <code>1</code> bằng <code>0</code> ngoại trừ chữ số <code>1</code> ngoài cùng bên trái</b> và không thay đổi các ký hiệu khác trên băng.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-2')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-2')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-15-2" class="panel">
-      Chỉ cần 2 trạng thái làm việc: $s_0$ ("chưa thấy chữ số <code>1</code> nào") và $s_1$ ("đã đi qua chữ số <code>1</code> đầu tiên"). Tại $s_0$, gặp <code>1</code> thì giữ nguyên và nhảy sang $s_1$; tại $s_1$, mọi chữ số <code>1</code> gặp sau đó đều bị đổi thành <code>0</code>!
-    </div>
     <div id="s-15-2" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Chỉ giữ bit 1 đầu tiên</strong></figcaption>
+        <a href="hinh/15-2-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/15-2-1.svg" alt="Chỉ giữ bit 1 đầu tiên" width="480" height="244"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. Qua s1, mọi bit 1 còn lại đều bị ghi thành 0.</p>
+      </figure>
       <div class="step"><b>Bước 1: Quy ước ý nghĩa trạng thái:</b>
         <ul>
           <li>$s_0$: Đang quét từ trái sang phải, <i>chưa gặp</i> chữ số <code>1</code> nào.</li>
@@ -7229,13 +7878,14 @@ window.MathJax = {
     <h3>Bài Tập 3: Thiết Kế Máy Turing Nhận Dạng Ngôn Ngữ (BTVN Tuần 15 — Bài 6)</h3>
     <p><b>Đề bài (Rosen 13.5.13):</b> Xây dựng một máy Turing nhận dạng tập hợp tất cả các xâu bit chứa <b>một số chẵn chữ số <code>1</code></b> (kể cả xâu có $0$ chữ số <code>1</code>).</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-3')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-3')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-15-3" class="panel">
-      Dùng $s_0$ (chẵn số <code>1</code>) và $s_1$ (lẻ số <code>1</code>). Khi gặp $B$ ở $s_0$ thì chuyển sang trạng thái kết thúc $s_2$; còn khi gặp $B$ ở $s_1$ thì <b>không định nghĩa chuyển tiếp</b> để máy dừng ngay tại $s_1$ (và vì $s_1$ đã đứng đầu các bộ năm đọc <code>0, 1</code> nên $s_1$ tự động là trạng thái <i>không kết thúc</i>!).
-    </div>
     <div id="s-15-3" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Nhận xâu có số bit 1 chẵn</strong></figcaption>
+        <a href="hinh/15-3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/15-3-1.svg" alt="Nhận xâu có số bit 1 chẵn" width="330" height="281"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. Không có cung đọc B ở s1 nên máy dừng và từ chối tại đây.</p>
+      </figure>
       <div class="step"><b>Bước 1: Ý tưởng &amp; Cấu trúc trạng thái:</b>
         Đặt $S = \{s_0, s_1, s_2\}$, $I = \{0, 1, B\}$, trong đó $s_0$ ghi nhận đã đọc số <b>chẵn</b> ký tự <code>1</code>, $s_1$ ghi nhận đã đọc số <b>lẻ</b> ký tự <code>1</code>, và $s_2$ là <b>trạng thái kết thúc duy nhất</b>.
       </div>
@@ -7266,13 +7916,14 @@ window.MathJax = {
     $$f(n) = \begin{cases} n - 3 & \text{nếu } n \ge 3,\\ 0 & \text{nếu } n \in \{0, 1, 2\} \end{cases}$$
     với mọi số nguyên không âm $n$.</p>
     <div class="btn-group">
-      <button type="button" class="btn btn-hint" onclick="togglePanel('h-15-4')">Xem Gợi ý</button>
       <button type="button" class="btn btn-sol" onclick="togglePanel('s-15-4')">Xem Lời giải chi tiết</button>
     </div>
-    <div id="h-15-4" class="panel">
-      Số $n$ được ghi bằng $n + 1$ chữ số <code>1</code>. Ta cần xóa đi 3 chữ số <code>1</code> đầu tiên (còn $n - 2 = (n-3)+1$ chữ số <code>1</code>); nhưng nếu trong quá trình xóa 3 số <code>1</code> mà đã chạm khoảng trống $B$ (tức ban đầu chỉ có $1, 2$ hoặc $3$ số <code>1</code>, ứng với $n \in \{0,1,2\}$), ta lập tức <b>ghi lại một số <code>1</code> duy nhất</b> (biểu diễn của $0$) rồi dừng!
-    </div>
     <div id="s-15-4" class="panel">
+      <figure class="solution-diagram">
+        <figcaption><strong>Tính max(0, n − 3)</strong></figcaption>
+        <a href="hinh/15-4-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/15-4-1.svg" alt="Tính max(0, n − 3)" width="787" height="249"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. Nếu hết dữ liệu sau một, hai hoặc ba lần xóa, ghi lại một ký hiệu 1 để biểu diễn 0.</p>
+      </figure>
       <div class="step"><b>Bước 1: Thiết kế 7 bộ năm (với $S = \{s_0, s_1, s_2, s_3, s_4\}$, $I = \{1, B\}$):</b>
         <div class="pseudo">
           (s0, 1, s1, B, R)   // Xóa số 1 thứ nhất<br/>
@@ -7302,6 +7953,65 @@ window.MathJax = {
   </div>
 </section>
 
+
+<section class="slide-solutions">
+  <h2>Lời giải bằng hình · Tuần 15</h2>
+  <p>Mũi tên xuất phát chỉ trạng thái đầu. Vòng kép chỉ trạng thái nhận hoặc dừng. Bấm vào hình để xem lớn.</p>
+  <h3>BTTT 2 · Đọc máy Turing theo từng bộ năm</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Lần theo xâu 11</strong></figcaption>
+        <a href="hinh/t15-BT2-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t15-BT2-1.svg" alt="Lần theo xâu 11" width="762" height="219"></a>
+        <p>Đọc 1 đầu, s0 ghi 0 và sang s1. Đọc 1 tiếp theo, s1 giữ nguyên và đi phải. Không có chuyển tiếp trên B nên máy dừng với 01.</p>
+      </figure>
+  </details>
+  <h3>BTTT 3 · Đổi đúng bit 0 đầu tiên thành 1</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Giữ nguyên các bit còn lại</strong></figcaption>
+        <a href="hinh/t15-BT3-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t15-BT3-1.svg" alt="Giữ nguyên các bit còn lại" width="330" height="168"></a>
+        <p>Bỏ qua các bit 1. Đến bit 0 đầu tiên thì ghi 1 rồi dừng. Nếu gặp B trước thì giữ nguyên băng.</p>
+      </figure>
+  </details>
+  <h3>BTTT 5 · Máy Turing nhận xâu kết thúc bằng 0</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Lưu bit vừa đọc trong trạng thái</strong></figcaption>
+        <a href="hinh/t15-BT5-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t15-BT5-1.svg" alt="Lưu bit vừa đọc trong trạng thái" width="480" height="168"></a>
+        <p>s1 cho biết bit cuối là 0. Chỉ ở s1 mới chuyển sang trạng thái nhận s2 khi hết xâu. Xâu rỗng dừng tại s0 nên bị loại.</p>
+      </figure>
+  </details>
+  <h3>Slide 14 · Nhận xâu có bit thứ hai là 1</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Máy kiểm tra hai ô đầu</strong></figcaption>
+        <a href="hinh/t15-14-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t15-14-1.svg" alt="Máy kiểm tra hai ô đầu" width="478" height="284"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. Chỉ s3 nhận. Nếu ký tự thứ hai là 0 hoặc xâu quá ngắn, máy tới s2 và cuối cùng dừng ngoài trạng thái nhận.</p>
+      </figure>
+  </details>
+  <h3>Slide 15 · Ghép cặp từng số 0 với một số 1</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Nhận 0ⁿ1ⁿ với n ≥ 1</strong></figcaption>
+        <a href="hinh/t15-15-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t15-15-1.svg" alt="Nhận 0ⁿ1ⁿ với n ≥ 1" width="964" height="267"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. M đánh dấu hai đầu đã ghép. s3 quét qua dãy 1 còn lại. s4 quay lại qua các số 0, s5 kiểm tra phía phải đã hết ký tự chưa đánh dấu.</p>
+      </figure>
+  </details>
+  <h3>Slide 19 · Cộng hai số viết ở dạng nhất phân</h3>
+  <details>
+    <summary>Xem lời giải và hình vẽ</summary>
+      <figure class="solution-diagram">
+        <figcaption><strong>Đầu vào gồm hai khối 1 ngăn bởi dấu *</strong></figcaption>
+        <a href="hinh/t15-19-1.svg" target="_blank" rel="noopener" title="Mở hình lớn"><img loading="lazy" src="hinh/t15-19-1.svg" alt="Đầu vào gồm hai khối 1 ngăn bởi dấu *" width="628" height="223"></a>
+        <p>Nhãn ghi đọc/ghi,hướng. B là ô trống, R đi phải, L đi trái. Nếu số đầu bằng 0, xóa 1 và dấu *. Nếu lớn hơn 0, xóa hai ký hiệu 1 rồi thay dấu * bằng 1. Cả hai cách đều để lại m + n + 1 ký hiệu 1.</p>
+      </figure>
+  </details>
+</section>
 <section class="sum">
   <h2>Tổng Kết Phần 15 (Nhận Dạng Ngôn Ngữ &amp; Máy Turing)</h2>
   <ul>
@@ -7318,8 +8028,8 @@ window.MathJax = {
 </template>
 
 <dialog id="qm" aria-label="Quiz Toán Rời Rạc"></dialog>
-<script src="toan-roi-rac.js"></script>
-<script src="quiz/bank.js"></script>
-<script src="quiz/quiz.js"></script>
+<script src="toan-roi-rac.js?v=drawings-1"></script>
+<script src="quiz/bank.js?v=drawings-1"></script>
+<script src="quiz/quiz.js?v=drawings-1"></script>
 </body>
 </html>
