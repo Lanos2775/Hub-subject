@@ -171,10 +171,6 @@
         todo.push(entry.promptEl);
         if (entry.choicesEl) todo.push(entry.choicesEl);
       }
-      if (entry.hintEl.open && !entry.mjHint) {
-        entry.mjHint = true;
-        todo.push(entry.hintEl);
-      }
       if (!entry.solEl.hidden && entry.solEl.innerHTML && !entry.mjSol) {
         entry.mjSol = true;
         todo.push(entry.solEl);
@@ -241,6 +237,18 @@
       ${refBtn}
       <h3>Giải</h3>
       <ol>${q.steps.map(step => '<li>' + wrapMath(step) + '</li>').join('')}</ol>`;
+    if (q.diagram) {
+      const link = document.createElement('a');
+      link.href = 'hinh/' + q.diagram.file;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'solution-diagram';
+      const img = new Image();
+      img.alt = q.diagram.alt;
+      img.src = link.href;
+      link.append(img);
+      entry.solEl.append(link);
+    }
     const btn = entry.solEl.querySelector('[data-jump-lesson]');
     if (btn) btn.onclick = () => jumpToLesson(q.lesson);
   }
@@ -445,10 +453,6 @@
           <p class="qm-prompt">${wrapMath(q.question)}</p>
           ${controlsHtml}
           <div class="qm-error" role="alert"></div>
-          <details class="qm-hint">
-            <summary>Gợi ý</summary>
-            <p>${wrapMath(q.hint)}</p>
-          </details>
           <div class="qm-result-row" hidden>
             <span class="qm-status" role="status"></span>
             <button type="button" class="qm-explain" data-explain aria-expanded="false">Giải thích</button>
@@ -466,13 +470,12 @@
           checkBtn: card.querySelector('[data-check]'),
           tipEl: card.querySelector('.qm-tip'),
           errEl: card.querySelector('.qm-error'),
-          hintEl: card.querySelector('.qm-hint'),
           resultRow: card.querySelector('.qm-result-row'),
           statusEl: card.querySelector('.qm-status'),
           explainBtn: card.querySelector('[data-explain]'),
           retryBtn: card.querySelector('[data-retry]'),
           solEl: card.querySelector('.qm-solution'),
-          mjBase: false, mjHint: false, mjSol: false,
+          mjBase: false, mjSol: false,
         };
         entries.set(key, entry);
         allKeys.push(key);
@@ -496,13 +499,6 @@
 
         entry.retryBtn.onclick = () => resetQuestion(entry);
         entry.explainBtn.onclick = () => setSolutionVisible(entry, entry.solEl.hidden);
-        entry.hintEl.addEventListener('toggle', () => {
-          if (entry.hintEl.open && !entry.mjHint) {
-            entry.mjHint = true;
-            typeset(entry.hintEl);
-          }
-        });
-
         jump.onclick = () => {
           if (mode === 'popup') {
             popupKey = key;
