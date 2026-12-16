@@ -1,0 +1,28 @@
+.lb-h .lb-notes, .guide-key button {
+  flex:none; border:1px solid currentColor; padding:5px 8px; border-radius:6px;
+  background:var(--card); color:var(--main); cursor:pointer; font:600 12px var(--font-ui);
+}
+.lab-guide {
+  flex:none; padding:12px 14px; background:var(--card); color:var(--ink);
+  font:14px/1.55 var(--font-svg); overflow:auto; max-height:48%; border-bottom:1px solid var(--g);
+}
+.lab-guide strong { color:var(--main); font-size:15px }
+.guide-live { font-weight:600; white-space:pre-line; margin-top:8px }
+.lab-guide p { margin:6px 0 0; color:var(--ink) }
+.guide-key { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px }
+.guide-key:empty, .lab-guide[hidden], .lb-notes[hidden] { display:none }
+.guide-key button[data-particle=e] { color:var(--c2) }
+.guide-key button[data-particle=h] { color:var(--c4) }
+.guide-key button[aria-pressed=true] { background:var(--main); color:var(--bg) }
+@media(max-width:900px){
+  .lab-guide { max-height:none; font-size:13px; border-radius:8px }
+  .lb-h:has(.lb-notes:not([hidden])) .lb-bd { display:none!important }
+}
+@media(max-width:900px) {
+  .lb-b .lb-p.has-guide { display:contents !important }
+  .lb-b .has-guide > .lab-guide { order:-1 }
+  .lb-b:has(.has-guide) > .lb-p:first-child { order:-2; min-height:390px !important }
+  .lb-b .has-guide > .lb-log { flex:none !important; min-height:120px; max-height:340px }
+}
+.guide-key[hidden], .guide-key button[hidden] { display:none }
+.guide-key::before { content:'Khoanh hạt trên mô hình'; width:100%; color:var(--mut); font-size:12px }
