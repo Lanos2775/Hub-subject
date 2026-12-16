@@ -23,8 +23,8 @@ body:has(#final-quiz[open]) { overflow:hidden }
 #final-quiz[data-mode="popup"] .fq-pop-close:hover {
   background:var(--wrong); border-color:transparent; color:#fff;
 }
-#final-quiz[data-mode="popup"] #fq-rail { width:118px; padding:7px 6px 20px }
-#final-quiz[data-mode="popup"] #fq-rail button { height:24px; padding:0; font-size:10.5px }
+#final-quiz[data-mode="popup"] #fq-rail { width:140px; padding:8px 8px 24px }
+#final-quiz[data-mode="popup"] #fq-rail button { height:26px; padding:0; font-size:11px }
 #final-quiz[data-mode="popup"] #fq-page {
   padding:calc(14px + env(safe-area-inset-top, 0px)) 56px calc(28px + env(safe-area-inset-bottom, 0px)) 26px;
 }
@@ -46,12 +46,13 @@ body:has(#final-quiz[open]) { overflow:hidden }
 .fq-layout { display:flex; min-height:0; flex:1; position:relative }
 #fq-menu { display:none }
 #fq-rail {
-  display:grid; grid-template-columns:repeat(4,1fr); gap:3px; align-content:start;
-  flex:none; width:94px; padding:6px; background:var(--card); border-right:1px solid var(--g);
-  overflow:auto; scrollbar-width:thin; overscroll-behavior:contain;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; align-content:start;
+  flex:none; width:140px; box-sizing:border-box; padding:8px 8px 24px; background:var(--card); border-right:1px solid var(--g);
+  overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; overscroll-behavior:contain;
 }
-#fq-rail small { grid-column:1/-1; font:600 11px var(--font-ui); color:var(--mut); margin:4px 0 1px }
-#fq-rail button { padding:2px; font-size:11px; border-radius:4px }
+#fq-rail::-webkit-scrollbar { width:5px; height:0 }
+#fq-rail small { grid-column:1/-1; font:600 11px var(--font-ui); color:var(--mut); margin:5px 0 1px }
+#fq-rail button { min-width:0; height:26px; padding:0; font-size:11px; border-radius:4px; text-align:center }
 #fq-page { flex:1; overflow:auto; padding:16px; overscroll-behavior:contain; overflow-wrap:anywhere }
 #fq-tabs button { color:var(--mut); text-align:left }
 #fq-tabs button[aria-pressed=true] { color:var(--bg) }
