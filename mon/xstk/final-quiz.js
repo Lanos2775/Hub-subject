@@ -127,7 +127,7 @@
       }
       return;
     }
-    for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab.dataset.topic === topic);
+    tabs.value = topic;
     let count = 0;
     for (const [id, q] of questions) {
       q.card.hidden = !inGroup(q) || (filter.ariaPressed === 'true' && answers[id]?.correct);
@@ -221,10 +221,10 @@
     byId('fq-pop-menu')?.setAttribute('aria-expanded', open);
   }
   function build() {
-    tabs.innerHTML = '<button data-topic="all">Tất cả</button><button data-topic="code">Code · Tuần 1–3</button>';
+    tabs.innerHTML = '<option value="all">Tất cả</option><option value="code">Code · Tuần 1–3</option>';
     for (const week of weeks) {
       const title = XSTK_LESSONS.find(l => l.id === String(week)).title.replace(/^Tuần \d+: /, '');
-      tabs.insertAdjacentHTML('beforeend', `<button data-topic="${week}">${week}. ${title}</button>`);
+      tabs.insertAdjacentHTML('beforeend', `<option value="${week}">${week}. ${title}</option>`);
       rail.insertAdjacentHTML('beforeend', `<small>Tuần ${week}</small>`);
       bank.filter(q => q.week === week).forEach((q, index) => {
         const id = week + '.' + (index + 1);
@@ -264,9 +264,8 @@
     applyFilters();
   }
 
-  tabs.onclick = event => {
-    if (!event.target.dataset.topic) return;
-    topic = event.target.dataset.topic;
+  tabs.onchange = () => {
+    topic = tabs.value;
     applyFilters();
   };
   kind.onchange = applyFilters;

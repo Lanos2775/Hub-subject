@@ -164,9 +164,7 @@
       }
       return;
     }
-    for (const btn of tabs.children) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.week === String(activeWeek)));
-    }
+    tabs.value = activeWeek;
     unsolvedBtn.setAttribute('aria-pressed', String(onlyUnsolved));
     let visible = 0;
     for (const [key, entry] of entries) {
@@ -368,8 +366,8 @@
       <div class="qm-layout">
         <nav id="qm-rail" class="qm-rail" aria-label="Đi tới bài tập"></nav>
         <div class="qm-page">
-          <div class="qm-tabs" aria-label="Lọc theo tuần"></div>
           <div class="qm-tools">
+            <select class="qm-tabs" aria-label="Lọc theo tuần"></select>
             <select class="qm-kind" aria-label="Dạng bài">
               <option value="">Cả hai dạng</option>
               <option value="choice">Trắc nghiệm</option>
@@ -403,8 +401,8 @@
     menuBtn = dialog.querySelector('.qm-menu');
     popMenuBtn = dialog.querySelector('.qm-pop-menu');
 
-    tabs.innerHTML = `<button type="button" data-week="all" aria-pressed="true">Tất cả</button>` +
-      weekIds.map(w => `<button type="button" data-week="${w}" aria-pressed="false">${w}. ${weeks[w].name}</button>`).join('');
+    tabs.innerHTML = `<option value="all">Tất cả tuần</option>` +
+      weekIds.map(w => `<option value="${w}">${w}. ${weeks[w].name}</option>`).join('');
 
     for (const w of weekIds) {
       rail.insertAdjacentHTML('beforeend', `<div class="qm-rgrp">Tuần ${w}</div>`);
@@ -455,15 +453,17 @@
             </div>`;
 
         card.innerHTML = `
-          <div class="qm-card-head">
-            <span class="qm-code">${code}</span>
-            <span class="qm-card-title">${task.title}</span>
-            <span class="qm-tag">${task.choices ? 'Trắc nghiệm' : `Điền số · ${task.fields.length} ô`}</span>
-            <button type="button" class="qm-retry" data-retry title="Làm lại bài ${code}" aria-label="Làm lại bài ${code}" hidden>↺</button>
+          <div class="qm-question">
+            <div class="qm-card-head">
+              <span class="qm-code">${code}</span>
+              <span class="qm-card-title">${task.title}</span>
+              <span class="qm-tag">${task.choices ? 'Trắc nghiệm' : `Điền số · ${task.fields.length} ô`}</span>
+              <button type="button" class="qm-retry" data-retry title="Làm lại bài ${code}" aria-label="Làm lại bài ${code}" hidden>↺</button>
+            </div>
+            <p class="qm-prompt">${wrapMath(task.prompt)}</p>
+            ${controlsHtml}
+            <div class="qm-error" role="alert"></div>
           </div>
-          <p class="qm-prompt">${wrapMath(task.prompt)}</p>
-          ${controlsHtml}
-          <div class="qm-error" role="alert"></div>
           <details class="qm-reference">
             <summary>Công thức</summary>
             ${formulaHtml}
@@ -475,6 +475,7 @@
           <div class="qm-solution" hidden></div>`;
 
         listEl.append(card);
+        window.QuizLabs.attach(card, task);
 
         const entry = {
           key, week: w, index: i, code, task, card, jump,
@@ -566,10 +567,8 @@
       if (rail.classList.contains('open')) setMenu(false);
     });
 
-    tabs.onclick = e => {
-      const btn = e.target.closest('[data-week]');
-      if (!btn) return;
-      activeWeek = btn.dataset.week;
+    tabs.onchange = () => {
+      activeWeek = tabs.value;
       applyFilters(true);
     };
 
@@ -623,6 +622,7 @@
   };
 
   document.addEventListener('keydown', e => {
+    if (document.querySelector(".qm-lab-host[open]")) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const typing = !!e.target.closest?.('input,textarea,select,[contenteditable]');
     if (!typing && e.key?.toLowerCase() === 'm') {

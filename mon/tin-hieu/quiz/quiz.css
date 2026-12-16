@@ -4,7 +4,7 @@ body.qz-on header { padding-top: 10px; }
 body.qz-on h1 { font-size: 20px; margin: 4px 0 6px; }
 
 .qz-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
-#qzTabs { display: flex; flex-wrap: wrap; gap: 6px; }
+#qzTabs { max-width: min(100%, 21rem); text-overflow: ellipsis; }
 
 .qtab {
   border: 1px solid var(--g);
@@ -24,11 +24,11 @@ body.qz-on h1 { font-size: 20px; margin: 4px 0 6px; }
 .qz-st b { color: var(--c2); }
 
 .qz-wrap { display: flex; gap: 20px; align-items: flex-start; }
-.qz-list { flex: 0 1 920px; min-width: 0; }
+.qz-list { flex: 1.25 1 0; min-width: 0; }
 .qz-side {
-  flex: 1 1 360px;
+  flex: 1 1 0;
   min-width: 0;
-  max-width: 840px;
+
   position: sticky;
   top: 56px;
   max-height: calc(100vh - 70px);
@@ -40,7 +40,7 @@ body.qz-on h1 { font-size: 20px; margin: 4px 0 6px; }
   font-size: 15.5px;
   line-height: 1.8;
 }
-.qz-side:empty { visibility: hidden; }
+.qz-side:empty { display: none; }
 
 .qpx {
   margin-top: 14px;
@@ -61,7 +61,7 @@ body.qz-on h1 { font-size: 20px; margin: 4px 0 6px; }
   padding: 9px 0 12px;
   border-bottom: 1px solid var(--g);
   scroll-margin-top: 56px;
-  font-size: 14.5px;
+  font-size: clamp(14.5px, .95vw, 20px);
   line-height: 1.5;
 }
 .qh { display: flex; justify-content: space-between; align-items: center; min-height: 22px; }
@@ -225,8 +225,8 @@ body.qz-on .qz-rail { display: block; }
 .qzx .qsteps > p, .qzx .qsteps > li, .qzx ol.qsteps > li { position: static; padding: 0; margin: 12px 0; background: none !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; line-height: 1.8; font-size: 15px; color: var(--ink); }
 .qzx .qsteps > p::before, .qzx .qsteps > li::before, .qzx ol.qsteps > li::before { display: none !important; content: none !important; }
 .qzx .ch { list-style: none; padding: 0; margin: 9px 0 16px; }
-.qzx .ch li { margin: 7px 0; padding: 9px 14px; border-radius: var(--radius); background: var(--sub-alt); font-size: 14.5px; line-height: 1.75; }
-.qzx .qcheck { background: var(--sub-alt); border-left: 3px solid var(--c2); border-radius: var(--radius); padding: 10px 16px; margin: 9px 0 14px; font-size: 14.5px; line-height: 1.8; }
+.qzx .ch li { margin: 7px 0; padding: 9px 14px; border-radius: var(--radius); background: var(--sub-alt); font-size: clamp(14.5px, .95vw, 20px); line-height: 1.75; }
+.qzx .qcheck { background: var(--sub-alt); border-left: 3px solid var(--c2); border-radius: var(--radius); padding: 10px 16px; margin: 9px 0 14px; font-size: clamp(14.5px, .95vw, 20px); line-height: 1.8; }
 .qzx .m { font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Times New Roman', serif; font-size: 1.08em; }
 .qzx .m.nb { white-space: nowrap; }
 .qzx .m i { font-style: italic; }

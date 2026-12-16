@@ -459,6 +459,7 @@ LABS.push({
           // Ion donor dương (+) cố định lộ ra trên mặt trước vùng nghèo
           for (let i = 0; i < 6; i++) {
             const pt = isoP(ox, oy, 24 + i * ((bw - 48) / 5), bd, subH - depH * 0.5);
+            LabNotes.mark(ctx, pt, '+', true);
             drawIon(ctx, pt[0], pt[1], '+', C.c4, 4.8);
           }
         } else {
@@ -588,6 +589,7 @@ LABS.push({
           const u = (t * (mode === 'fwd' ? 1.1 + S.Va * 1.4 : 0.35) + i / nFlow) % 1;
           const z = mode === 'fwd' ? (subH - depH + u * (depH + 14)) : (subH + 6 - u * 16);
           const pt = isoP(ox, oy, 30 + (i % 5) * ((bw - 60) / 4), bd * 0.5, z);
+          LabNotes.mark(ctx, pt, '−');
           dot(ctx, pt[0], pt[1], 4.2, C.c2);
         }
 
@@ -1276,6 +1278,7 @@ LABS.push({
             const u = (t * (0.8 + Math.abs(S.Va) * 2.5) + k / 8) % 1;
             const z = dir > 0 ? u * (subH + mtH) : (1 - u) * (subH + mtH);
             const pt = isoP(ox, oy, 30 + (k % 4) * ((bw - 60) / 3), bd * 0.5, z);
+            LabNotes.mark(ctx, pt, isN ? '−' : '+');
             dot(ctx, pt[0], pt[1], 4.2, majCol);
           }
         }
@@ -1380,6 +1383,7 @@ LABS.push({
           const u = (t * (isTun ? 1.8 : 0.4) + k / nE) % 1;
           const z = isTun ? (subH - depH - 18 + u * (depH + 34)) : (subH - depH - 10 - Math.abs(Math.sin(t * 3 + k)) * 18);
           const pt = isoP(ox, oy, 26 + (k % 5) * ((bw - 52) / 4), bd * 0.5, z);
+          LabNotes.mark(ctx, pt, '−');
           dot(ctx, pt[0], pt[1], 4.2, isTun ? C.c2 : C.err);
         }
 
@@ -1643,6 +1647,7 @@ LABS.push({
         // Ion donor (+) nằm bên trên trong N-AlGaAs, tách rời hẳn khỏi màng e- bên dưới!
         for (let i = 0; i < 6; i++) {
           const pt = isoP(ox, oy, 24 + i * ((bw - 48) / 5), bd, hGa + 22);
+          LabNotes.mark(ctx, pt, '+', true);
           drawIon(ctx, pt[0], pt[1], '+', C.c4, 4.8);
         }
         // Electron tụ lại trong khe bên GaAs
@@ -1650,6 +1655,7 @@ LABS.push({
         for (let i = 0; i < nE; i++) {
           const u = (t * 0.9 + i / nE) % 1;
           const pt = isoP(ox, oy, 14 + u * (bw - 28), bd * (0.2 + (i % 4) * 0.2), hGa - 5);
+          LabNotes.mark(ctx, pt, '−');
           dot(ctx, pt[0], pt[1], 4, C.main);
         }
 
@@ -1730,6 +1736,7 @@ LABS.push({
           const x = ((k * 37 + t * 85 * (k % 2 ? 1 : -0.8)) % bw + bw) % bw;
           const y = ((k * 29 + t * 55 * (k % 3 ? 0.7 : -1)) % bd + bd) % bd;
           const pt = isoP(ox, oy, x, y, 3);
+          LabNotes.mark(ctx, pt, '−');
           dot(ctx, pt[0], pt[1], 4.2, C.main);
         }
 
@@ -1834,6 +1841,7 @@ LABS.push({
           for (let k = 0; k < nE; k++) {
             const u = (t * (1.2 + S.VDS * 1.1) + k / nE) % 1;
             const pt = isoP(ox, oy, 20 + u * (bw - 40), bd * (0.2 + (k % 4) * 0.2), hGa - 4);
+            LabNotes.mark(ctx, pt, '−');
             dot(ctx, pt[0], pt[1], 4.2, C.main);
           }
         }
@@ -2439,21 +2447,16 @@ function show(id, panelIdx, patch) {
     if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   });
 
-  const mob = innerWidth <= 900;
-  if (!mob) {
-    bodyEl.style.display = 'grid';
-    bodyEl.style.gridTemplateColumns = tab.cols;
-    bodyEl.style.gridTemplateRows = tab.rows;
-    bodyEl.style.gridTemplateAreas = tab.areas;
-  } else {
-    bodyEl.style.display = ''; bodyEl.style.gridTemplate = '';
-  }
+  // CSS switches between the desktop grid and the narrow stacked layout.
+  bodyEl.style.gridTemplateColumns = tab.cols;
+  bodyEl.style.gridTemplateRows = tab.rows;
+  bodyEl.style.gridTemplateAreas = tab.areas;
 
   tab.prev = Object.assign({}, tab.S);
   tab.panels.concat([{ title: 'Nhật ký thí nghiệm', area: 'l', log: true }]).forEach(spec => {
     const el = document.createElement('div');
     el.className = 'lb-p';
-    if (!mob) el.style.gridArea = spec.area;
+    el.style.gridArea = spec.area;
     el.innerHTML = '<div class="lb-t"></div><div class="lb-cv"><canvas></canvas></div>';
     el.firstChild.textContent = spec.title;
 
@@ -2463,6 +2466,7 @@ function show(id, panelIdx, patch) {
       lg.setAttribute('aria-live', 'polite');
       el.replaceChild(lg, el.lastChild);
       logEl = lg;
+      LabNotes.mount(root, lg, 11, tab, window.LabB11.is3D(tab.id));
       bodyEl.appendChild(el);
       curPanels.push({ el, dirty: false, spec, syncs: [] });
       (tab.log ? tab.log.intro : []).forEach((ln_, j) => {
@@ -2527,6 +2531,7 @@ function loop(ts) {
     }
     GS = p.S; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB11]', err); }
     CAM = null;
+    LabNotes.finish(ctx.canvas);
     ctx.restore();
   });
   raf = requestAnimationFrame(loop);
@@ -2597,6 +2602,6 @@ function markLesson(rootEl) {
 if (document.getElementById('tb-badge') && document.getElementById('tb-badge').textContent === 'Buổi 11') {
   markLesson(document.getElementById('app-content'));
 }
-window.LabB11 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id),
+window.LabB11 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id), is3D: id => THREE.has(id),
   film: (id, at) => { ensureDom(); if (root.hidden || (id && (!cur || cur.id !== id))) open(id); const p = curPanels.find(q => q.cam); if (p) filmStart(cur, p, at); } };
 })();
