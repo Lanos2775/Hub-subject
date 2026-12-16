@@ -1,15 +1,6 @@
 (() => {
   const bank = window.XSTK_FINAL;
   const byId = id => document.getElementById(id);
-  const dialog = byId('final-quiz');
-  const body = byId('final-body');
-  const week = byId('final-week');
-  const kind = byId('final-kind');
-  week.add(new Option('Code · Tuần 1–3', 'code'));
-  for (const w of new Set(bank.map(q => q.week))) {
-    week.add(new Option('Tuần ' + w, w));
-  }
-
   function shuffle(items) {
     const list = items.slice();
     for (let i = list.length - 1; i > 0; i--) {
@@ -26,107 +17,176 @@
     return Number(match[1]) / Number(match[2] ?? 1) / (match[3] ? 100 : 1);
   }
 
-  // Keep each selection intact when switching filters or returning to the lesson.
-  const sessions = new Map();
-  let session;
-  const key = () => week.value + '/' + kind.value;
-  function start(items) {
-    session = { deck: shuffle(items), index: 0, wrong: [] };
-    sessions.set(key(), session);
-    render();
-  }
-  function selectDeck() {
-    session = sessions.get(key());
-    if (session) return render();
-    const inScope = q => week.value === 'code' ? q.code : !week.value || q.week === Number(week.value);
-    start(bank.filter(q => inScope(q) &&
-      (!kind.value || kind.value === (q.choices ? 'choice' : 'number'))));
+  const dialog = byId('final-quiz');
+  const body = byId('final-body');
+  const page = byId('fq-page');
+  const rail = byId('fq-rail');
+  const tabs = byId('fq-tabs');
+  const kind = byId('final-kind');
+  const filter = byId('fq-filter');
+  const storageKey = 'xstk-final-v1';
+  let answers = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) answers = saved;
+  } catch {}
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch {}
   }
 
-  function render() {
-    dialog.scrollTop = 0;
-    const { deck, index, wrong } = session;
-    const q = deck[index];
-    if (!q) {
-      body.innerHTML = `<h3>Đúng ${deck.length - wrong.length}/${deck.length} câu</h3>
-        <div class="fq-actions">
-        ${wrong.length ? '<button id="fq-retry">Làm lại câu sai</button>' : ''}
-        <button class="fq-main" id="fq-reset">Làm lại bộ đã chọn</button></div>`;
-      byId('fq-retry')?.addEventListener('click', () => start(wrong));
-      byId('fq-reset').onclick = () => { sessions.delete(key()); selectDeck(); };
-      return;
+  const weeks = [...new Set(bank.map(q => q.week))];
+  const questions = new Map();
+  let topic = 'all';
+  const inGroup = q => (topic === 'all' || (topic === 'code' ? q.code : q.week === +topic)) &&
+    (!kind.value || kind.value === (q.choices ? 'choice' : 'number'));
+
+  function updateScore() {
+    let total = 0, done = 0, right = 0;
+    for (const [id, q] of questions) {
+      if (!inGroup(q)) continue;
+      total++;
+      if (answers[id]) done++;
+      if (answers[id]?.correct) right++;
     }
-    session.options ??= q.choices && shuffle(q.choices);
-    const fields = q.choices ? session.options.map((option, i) =>
-      `<label><input type="radio" name="pick" value="${i}" required>
-        <span>${'ABCD'[i]}.</span> ${option}</label>`).join('') :
-      `<input name="answer" type="text" aria-label="Đáp án" placeholder="Nhập đáp án" autocomplete="off" required>
-       <small>Nhập số, phân số hoặc %. Nếu cần làm tròn, giữ 4 chữ số sau dấu phẩy.</small>`;
-    body.innerHTML = `
-      <div class="fq-meta">Tuần ${q.week} · Bài ${q.exercise} <span>Câu ${index + 1}/${deck.length}</span></div>
-      <progress max="${deck.length}" value="${index}" aria-label="Số câu đã làm"></progress>
-      <form><fieldset><legend>${q.question}</legend>${fields}</fieldset>
-        <details><summary>Gợi ý</summary>${q.hint}</details>
-        <button class="fq-main">Kiểm tra</button>
-      </form><div id="fq-result"></div>`;
-    const form = body.querySelector('form');
-    const input = form.elements.answer;
-    if (input) {
-      input.value = session.draft ?? '';
-      input.oninput = () => { input.setCustomValidity(''); session.draft = input.value; };
-    } else {
-      if (session.draft != null) form.elements.pick.value = session.draft;
-      form.onchange = () => { session.draft = form.elements.pick.value; };
+    byId('fq-score').textContent = right + ' đúng · ' + done + '/' + total;
+  }
+
+  function applyFilters() {
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab.dataset.topic === topic);
+    let count = 0;
+    for (const [id, q] of questions) {
+      q.card.hidden = !inGroup(q) || (filter.ariaPressed === 'true' && answers[id]?.correct);
+      if (!q.card.hidden) count++;
     }
-    form.onsubmit = e => {
-      e.preventDefault();
-      if (session.graded) return;
-      const answer = input ? parseAnswer(input.value) : session.options[form.elements.pick.value];
-      if (input && !Number.isFinite(answer)) {
-        input.setCustomValidity('Hãy nhập một số, phần trăm hoặc phân số có mẫu khác 0.');
-        input.reportValidity();
-        return;
-      }
-      const correct = input ? Math.abs(answer - q.answer) <= 0.00005 + 1e-12 : answer === q.answer;
-      if (!correct) wrong.push(q);
-      session.graded = true;
-      session.correct = correct;
-      showResult();
-      byId('fq-result').focus({ preventScroll: true });
-      byId('fq-result').scrollIntoView({ block: 'nearest' });
+    byId('fq-empty').hidden = !!count;
+    updateScore();
+    page.scrollTop = 0;
+  }
+
+  function renderQuestion(id, reveal = false) {
+    const { card, jump, question, choices, answer, exercise, hint, principle, steps } = questions.get(id);
+    const result = answers[id];
+    const status = !result ? '' : result.correct ? 'ok' : 'bad';
+    jump.className = status;
+    jump.title = 'Câu ' + id + (result ? result.correct ? ' · Đúng' : ' · Sai' : '');
+    const options = choices;
+    const fields = options ? options.map((option, i) => {
+      const mark = !result ? '' : option === answer ? 'ok' : option === result.value ? 'bad' : '';
+      return `<button type="button" class="${mark}" ${result ? 'disabled' : ''}>${'ABCD'[i]}. ${option}</button>`;
+    }).join('') : `<input aria-label="Đáp số câu ${id}" placeholder="Nhập đáp số" required autocomplete="off" ${result ? 'disabled' : ''}>
+      ${result ? '' : '<button class="fq-primary">Kiểm tra</button><small>Số, phân số hoặc %. Làm tròn đến 4 chữ số thập phân nếu cần.</small>'}`;
+    const display = choices ? answer : answer.toLocaleString('vi-VN', {maximumFractionDigits:4, useGrouping:false});
+    card.innerHTML = `
+      <div class="fq-caption"><b>${id}</b> Bài ${exercise}
+        <button class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
+      <div class="fq-stem">${question}</div>
+      <form class="${choices ? 'fq-options' : 'fq-number'}">${fields}</form>
+      <details><summary>Gợi ý</summary>${hint}</details>
+      ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b>${display}</b></div>
+      <details ${reveal ? "open" : ""} class="fq-ex"><summary>Giải thích</summary>
+        <b>Bản chất</b><div>${principle}</div>
+        <b>Giải</b><ol>${steps.map(s => '<li>' + s + '</li>').join('')}</ol>
+      </details>` : ''}`;
+    const form = card.querySelector('form');
+    const input = form.querySelector('input');
+    if (input && result) input.value = result.value;
+    card.querySelector('.fq-reset').onclick = () => {
+      delete answers[id];
+      save();
+      renderQuestion(id);
+      updateScore();
+      card.querySelector('form input, form button').focus({preventScroll:true});
     };
-    function showResult() {
-      form.querySelector('fieldset').disabled = true;
-      form.querySelector('button').hidden = true;
-      body.querySelector('progress').value = index + 1;
-      const result = byId('fq-result');
-      const answer = q.choices ? 'ABCD'[session.options.indexOf(q.answer)] + '. ' + q.answer :
-        q.answer.toLocaleString('vi-VN', { maximumFractionDigits: 4, useGrouping: false });
-      result.tabIndex = -1;
-      result.innerHTML = `<strong class="${session.correct ? 'fq-ok' : 'fq-miss'}">${session.correct ? 'Chính xác' : 'Chưa đúng'}</strong>
-        <div>Đáp án <b>${answer}</b></div>
-        <h3>Bản chất</h3>${q.principle}
-        <h3>Giải</h3><ol>${q.steps.map(step => '<li>' + step + '</li>').join('')}</ol>
-        <button class="fq-main">${index + 1 === deck.length ? 'Xem kết quả' : 'Câu tiếp theo'} →</button>`;
-      result.querySelector('button').onclick = () => {
-        session.index++;
-        session.graded = false;
-        session.draft = session.options = null;
-        render();
-        body.querySelector('input, button')?.focus({ preventScroll: true });
+    if (result) return;
+    function grade(value, correct) {
+      answers[id] = {value, correct};
+      save();
+      renderQuestion(id, true);
+      updateScore();
+      card.querySelector('.fq-ex summary').focus({preventScroll:true});
+    }
+    if (options) {
+      form.querySelectorAll('button').forEach((button, i) => {
+        button.onclick = () => grade(options[i], options[i] === answer);
+      });
+    } else {
+      input.oninput = () => input.setCustomValidity('');
+      form.onsubmit = event => {
+        event.preventDefault();
+        const value = parseAnswer(input.value);
+        if (!Number.isFinite(value)) {
+          input.setCustomValidity('Nhập số, phần trăm hoặc phân số có mẫu khác 0.');
+          input.reportValidity();
+          return;
+        }
+        grade(input.value, Math.abs(value - answer) <= 0.00005 + 1e-12);
       };
     }
-    if (session.graded) showResult();
   }
 
+  function setMenu(open) {
+    rail.classList.toggle('open', open);
+    byId('fq-menu').setAttribute('aria-expanded', open);
+  }
+  function build() {
+    tabs.innerHTML = '<button data-topic="all">Tất cả</button><button data-topic="code">Code · Tuần 1–3</button>';
+    for (const week of weeks) {
+      const title = XSTK_LESSONS.find(l => l.id === String(week)).title.replace(/^Tuần \d+: /, '');
+      tabs.insertAdjacentHTML('beforeend', `<button data-topic="${week}">${week}. ${title}</button>`);
+      rail.insertAdjacentHTML('beforeend', `<small>Tuần ${week}</small>`);
+      bank.filter(q => q.week === week).forEach((q, index) => {
+        const id = week + '.' + (index + 1);
+        const card = document.createElement('article');
+        card.tabIndex = -1;
+        body.append(card);
+        const jump = document.createElement('button');
+        jump.textContent = index + 1;
+        jump.setAttribute('aria-label', 'Câu ' + id);
+        rail.append(jump);
+        questions.set(id, {...q, choices: q.choices && shuffle(q.choices), card, jump});
+        renderQuestion(id);
+        jump.onclick = () => {
+          if (card.hidden) {
+            topic = 'all';
+            kind.value = '';
+            filter.ariaPressed = 'false';
+            applyFilters();
+          }
+          setMenu(false);
+          card.focus({preventScroll:true});
+          card.scrollIntoView({block:'start'});
+        };
+      });
+    }
+    applyFilters();
+  }
+
+  tabs.onclick = event => {
+    if (!event.target.dataset.topic) return;
+    topic = event.target.dataset.topic;
+    applyFilters();
+  };
+  kind.onchange = applyFilters;
+  filter.onclick = () => {
+    filter.ariaPressed = String(filter.ariaPressed !== 'true');
+    applyFilters();
+  };
+  byId('fq-clear').onclick = () => {
+    if (!confirm('Xóa kết quả và câu đang nhập của toàn bộ quiz cuối kỳ?')) return;
+    answers = {};
+    save();
+    for (const id of questions.keys()) renderQuestion(id);
+    applyFilters();
+  };
+  byId('fq-menu').onclick = () => setMenu(!rail.classList.contains('open'));
+  page.addEventListener('click', () => setMenu(false));
   function toggle() {
     if (dialog.open) return dialog.close();
     if (byId('quiz-overlay')?.open) window.closeQuiz();
     if (!byId('video-modal-overlay').hidden) closeVideo();
-    if (!session) selectDeck();
+    if (!questions.size) build();
     dialog.showModal();
   }
-  week.onchange = kind.onchange = selectDeck;
   byId('tb-final').onclick = toggle;
   byId('pick-final').onclick = toggle;
   byId('final-close').onclick = () => dialog.close();

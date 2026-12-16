@@ -4158,18 +4158,29 @@ m3 = smf.ols("weight ~ volume + C(cover)", data=books).fit()
 
 <dialog id="final-quiz" aria-labelledby="final-title">
   <header>
-    <h2 id="final-title">Ôn cuối kỳ</h2>
-    <button type="button" id="final-close" aria-label="Đóng quiz (Esc)" autofocus>✕</button>
+    <button id="fq-menu" aria-controls="fq-rail" aria-expanded="false" aria-label="Danh sách câu">☰</button>
+    <span class="tb-badge">Bài 0</span>
+    <h2 id="final-title">Quiz cuối kỳ</h2>
+    <button id="final-close" autofocus title="Trở về (M hoặc Esc)" aria-label="Đóng quiz">✕</button>
   </header>
-  <div class="fq-filters">
-    <select id="final-week" aria-label="Chọn tuần"><option value="">Tất cả các tuần</option></select>
-    <select id="final-kind" aria-label="Dạng câu">
-      <option value="">Cả hai dạng</option>
-      <option value="choice">Trắc nghiệm</option>
-      <option value="number">Điền số</option>
-    </select>
+  <div class="fq-layout">
+    <nav id="fq-rail" aria-label="Đến câu hỏi"></nav>
+    <div id="fq-page">
+      <div id="fq-tabs" aria-label="Chọn chủ đề"></div>
+      <div class="fq-tools">
+        <select id="final-kind" aria-label="Dạng câu">
+          <option value="">Cả hai dạng</option>
+          <option value="choice">Trắc nghiệm</option>
+          <option value="number">Điền số</option>
+        </select>
+        <output id="fq-score"></output>
+        <button id="fq-filter" aria-pressed="false" title="Câu chưa làm hoặc làm sai">Chưa đúng</button>
+        <button id="fq-clear">↺ Xóa</button>
+      </div>
+      <div id="final-body"></div>
+      <p id="fq-empty" hidden>Đã làm đúng tất cả câu trong nhóm này.</p>
+    </div>
   </div>
-  <div id="final-body" aria-live="polite"></div>
 </dialog>
 <script src="quiz-bank.js"></script>
 <script src="quiz.js"></script>
