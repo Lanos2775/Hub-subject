@@ -23,6 +23,35 @@
     }
   }
 
+  function jumpToLesson(lesson) {
+    if (!lesson?.id) return;
+    if (dialog.open) dialog.close();
+    byId('lesson-picker')?.remove();
+    if (typeof window.loadLesson === 'function') window.loadLesson(String(lesson.id));
+    if (typeof window.renderLS === 'function') window.renderLS(String(lesson.id));
+    const scrollTarget = () => {
+      const root = byId('app-content');
+      if (!root) return;
+      const needle = (lesson.heading || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const heads = [...root.querySelectorAll('h2, h3')];
+      const match = needle && heads.find(el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes(needle));
+      const target = match ? (match.tagName === 'H2' ? (match.closest('.card, section') || match) : match) : root;
+      target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      const flashEl = match || target;
+      flashEl.classList.remove('fq-jump-flash');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('fq-jump-flash');
+      setTimeout(() => flashEl.classList.remove('fq-jump-flash'), 2400);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      scrollTarget();
+      const root = byId('app-content');
+      if (window.MathJax?.typesetPromise && root) {
+        MathJax.typesetPromise([root]).then(() => requestAnimationFrame(scrollTarget)).catch(() => {});
+      }
+    }));
+  }
+
   const dialog = byId('final-quiz');
   const body = byId('final-body');
   const page = byId('fq-page');
@@ -77,7 +106,7 @@
     byId('fq-score').textContent = right + ' đúng · ' + done + '/' + total;
   }
 
-  function applyFilters() {
+  function applyFilters(resetScroll = true) {
     dialog.dataset.mode = mode;
     if (mode === 'popup') {
       if (!popupId || !questions.has(popupId)) {
@@ -90,7 +119,7 @@
       setCurrent(popupId);
       questions.get(popupId)?.jump.scrollIntoView({ block: 'nearest' });
       updateScore();
-      page.scrollTop = 0;
+      if (resetScroll) page.scrollTop = 0;
       return;
     }
     for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab.dataset.topic === topic);
@@ -101,11 +130,11 @@
     }
     byId('fq-empty').hidden = !!count;
     updateScore();
-    page.scrollTop = 0;
+    if (resetScroll) page.scrollTop = 0;
   }
 
   function renderQuestion(id, reveal = false) {
-    const { card, choices, answer, exercise, hint, principle, steps, question } = questions.get(id);
+    const { card, choices, answer, exercise, hint, principle, lesson, steps, question } = questions.get(id);
     const result = answers[id];
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
     syncRailButton(id);
@@ -116,6 +145,9 @@
     }).join('') : `<input aria-label="Đáp số câu ${id}" placeholder="Nhập đáp số" autocomplete="off" inputmode="decimal" ${result ? 'disabled' : ''}>
       ${result ? '' : '<button type="button" class="fq-primary">Kiểm tra</button><small>Số, phân số hoặc %. Làm tròn đến 4 chữ số thập phân nếu cần.</small>'}`;
     const display = choices ? answer : answer.toLocaleString('vi-VN', {maximumFractionDigits:4, useGrouping:false});
+    const refBtn = lesson
+      ? `<button type="button" class="fq-lesson-link" data-jump-lesson>📖 Xem bài học: ${lesson.label} →</button>`
+      : '';
     card.innerHTML = `
       <div class="fq-caption"><b>${id}</b> Bài ${exercise}
         <button type="button" class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
@@ -125,9 +157,11 @@
       <details><summary>Gợi ý</summary>${hint}</details>
       ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b>${display}</b></div>
       <details ${reveal ? "open" : ""} class="fq-ex"><summary>Giải thích</summary>
-        <b>Bản chất</b><div>${principle}</div>
+        <b>Bản chất</b><div>${principle}</div>${refBtn}
         <b>Giải</b><ol>${steps.map(s => '<li>' + s + '</li>').join('')}</ol>
       </details>` : ''}`;
+    const jumpLessonBtn = card.querySelector('[data-jump-lesson]');
+    if (jumpLessonBtn && lesson) jumpLessonBtn.onclick = () => jumpToLesson(lesson);
     const controls = card.querySelector('[data-controls]');
     const input = controls.querySelector('input');
     const errEl = card.querySelector('.fq-error');
@@ -204,16 +238,18 @@
           if (mode === 'popup') {
             popupId = id;
             setMenu(false);
-            applyFilters();
+            applyFilters(true);
             return;
           }
           setCurrent(id);
-          if (card.hidden) {
-            topic = 'all';
+          topic = String(week);
+          if (kind.value && kind.value !== (q.choices ? 'choice' : 'number')) {
             kind.value = '';
-            filter.ariaPressed = 'false';
-            applyFilters();
           }
+          if (filter.ariaPressed === 'true' && answers[id]?.correct) {
+            filter.ariaPressed = 'false';
+          }
+          applyFilters(false);
           setMenu(false);
           card.focus({preventScroll:true});
           card.scrollIntoView({block:'start'});
