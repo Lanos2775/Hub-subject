@@ -52,7 +52,7 @@ Hiệu ứng Hall|hall drift
 Thanh GaAs có $L=0.5$ cm, $W=0.05$ cm, $d=5$ µm. Cho $I_x=2$ mA, $B_z=0.15$ T, $V_x=1.20$ V, $V_H=-4.50$ mV. Tính các thông số theo mô hình một loại hạt và xác định loại dẫn qua dấu hệ số Hall.
 R_H (cm³/C)=-75;n đa số (cm⁻³)=8.33333e16;ρ (Ω·cm)=0.03;σ (S/cm)=33.333;μ Hall (cm²/V·s)=2500
 Điện trường Hall cân bằng lực từ. Với quy ước $V_H=R_H I_xB_z/d$, dấu âm cho biết hạt đa số là electron, mẫu loại n.
-$R_H=(-4.5·10^{-3})(5·10^{-6})/(0.002·0.15)=-7.5·10^{-5}$ m³/C, tức −75 cm³/C.
+$R_H=\dfrac{(-4.5·10^{-3})(5·10^{-6})}{0.002·0.15}=-7.5·10^{-5}$ m³/C, tức −75 cm³/C.
 $n=1/(q|R_H|)=8.333·10^{16}$ cm⁻³.
 $R=1.2/0.002=600$ Ω. $\rho=600·0.05·(5·10^{-4})/0.5=0.03$ Ω·cm.
 $\sigma=1/\rho=33.33$ S/cm. $\mu_H=75/0.03=2500$ cm²/(V·s).
@@ -129,14 +129,14 @@ Mối nối Si p⁺n có $N_D=10^{15}$, $N_A\gg N_D$, $V_{bi}=0.7$ V. Tìm W ở
 0,952 µm|3,598 µm|*3,721 µm|5,263 µm
 Phía p⁺ rất hẹp, có thể bỏ qua phần $1/N_A$.
 $U=0.7+10=10.7$ V.
-$W\simeq\sqrt{2·1.03545·10^{-12}·10.7/(q·10^{15})}=3.721·10^{-4}$ cm = 3,721 µm.
+$W\simeq\sqrt{\dfrac{2·1.03545·10^{-12}·10.7}{q·10^{15}}}=3.721·10^{-4}$ cm = 3,721 µm.
 
 Đo pha tạp bằng C–V|cv
 Mối nối Si p⁺n có đồ thị $1/C'^2$ theo $V_R$ với độ dốc $6.15·10^{15}$ (F/cm²)⁻²/V. Tìm nồng độ donor.
 N_D (cm⁻³)=1.96293e15
 Độ dốc càng lớn thì vùng pha tạp nhẹ càng dễ mở rộng khi tăng áp ngược.
 $1/C'^2=2(V_{bi}+V_R)/(q\varepsilon_s N_D)$. Lấy đạo hàm theo $V_R$ được $S=2/(q\varepsilon_s N_D)$.
-$N_D=2/(1.6·10^{-19}·1.03545·10^{-12}·6.15·10^{15})=1.963·10^{15}$ cm⁻³.
+$N_D=\dfrac{2}{q\varepsilon_s·6.15·10^{15}}=1.963·10^{15}$ cm⁻³.
 
 Giới hạn pha tạp|built width
 Si có $N_A=2·10^{17}$. Tìm $N_D$ lớn nhất để $|E_m|\le 2.5·10^5$ V/cm ở $V_R=25$ V. Tính cả thế tiếp xúc và cả hai phía vùng nghèo.
@@ -151,7 +151,7 @@ Mối nối Si một phía có $N_B=4·10^{15}$ và $E_{crit}=3.7·10^5$ V/cm. B
 55,37 V|*110,75 V|221,49 V|11,07 V
 Ion hóa do va chạm gây nhân hạt tải khi điện trường đỉnh đạt giá trị tới hạn.
 Từ Poisson, $W=\varepsilon_s E_{crit}/(qN_B)$. Tích phân điện trường cho $V_B\simeq E_{crit}W/2$.
-$V_B\simeq1.03545·10^{-12}(3.7·10^5)^2/(2q·4·10^{15})=110.745$ V.
+$V_B\simeq\dfrac{1.03545·10^{-12}(3.7·10^5)^2}{2q·4·10^{15}}=110.745$ V.
 
 Pha tạp tuyến tính|linear
 Mối nối Si đối xứng cân bằng có $N_D-N_A=ax$, $a=10^{21}$ cm⁻⁴. Tìm vị trí biên dương và mật độ điện tích ngay bên trong biên theo xấp xỉ vùng nghèo.
@@ -185,8 +185,8 @@ Diode n⁺p Si có $N_D=10^{18}$, $N_A=10^{16}$, $D_n=25$, $D_p=10$ cm²/s, $\ta
 I (+0,5 V) (A)=4.38605e-7;I (−0,5 V) (A)=-1.81138e-15
 Mỗi vùng trung hòa đóng góp một dòng khuếch tán. Khi phân cực ngược mạnh, dòng lý tưởng tiến tới $-I_s$.
 $L_n=\sqrt{25·10^{-6}}=0.005$ cm, $L_p=\sqrt{10·10^{-6}}=0.003162$ cm.
-$I_s=qAn_i^2[25/(0.005·10^{16})+10/(0.003162·10^{18})]=1.8114·10^{-15}$ A.
-$I(+0.5)=I_s(e^{0.5/0.0259}-1)=4.386·10^{-7}$ A. $I(-0.5)=I_s(e^{-0.5/0.0259}-1)\simeq-1.8114·10^{-15}$ A.
+$I_s=qAn_i^2\left[\frac{5000}{10^{16}}+\frac{3162.3}{10^{18}}\right]=1.8114·10^{-15}$ A.
+$I(+0.5)=I_s(e^{0.5/0.0259}-1)=4.386·10^{-7}$ A. $I(-0.5)=I_s(e^{-0.5/0.0259}-1)$ $\simeq-1.8114·10^{-15}$ A.
 
 Tỷ phần dòng hạt tải|is
 Tìm $N_D/N_A$ để electron đóng góp 90% dòng, rồi để lỗ trống đóng góp 80%. Theo gợi ý, dùng $D_n=25$, $D_p=10$ cm²/s, $\tau_n=0.5$ µs, $\tau_p=0.1$ µs.
@@ -201,7 +201,7 @@ Si có $A=10^{-4}$ cm². Vùng n có $N_D=10^{17}$, $\tau_p=0.1$ µs, $(\mu_n,\m
 Iₛ (A)=4.42447e-15;I (0,5 V) (µA)=1.07133
 Electron khuếch tán trong vùng p, lỗ trống khuếch tán trong vùng n.
 $D_n=1250·0.0259=32.375$, $D_p=320·0.0259=8.288$ cm²/s.
-$I_s=qAn_i^2[\sqrt{32.375/10^{-6}}/(5·10^{15})+\sqrt{8.288/10^{-7}}/10^{17}]=4.4245·10^{-15}$ A.
+$\sqrt{D_n/\tau_n}=5690$ cm/s, $\sqrt{D_p/\tau_p}=9104$ cm/s. $I_s=qAn_i^2\left[\frac{5690}{5·10^{15}}+\frac{9104}{10^{17}}\right]=4.4245·10^{-15}$ A.
 $I=I_s(e^{0.5/0.0259}-1)=1.0713$ µA.
 
 Diode có vùng n ngắn|edge is
@@ -217,7 +217,7 @@ Tạo sinh trong vùng nghèo|is width gen
 Diode Si có $N_A=N_D=4·10^{16}$, $A=10^{-4}$ cm², $V_R=5$ V, $\tau_0=0.1$ µs. Theo gợi ý dùng $\tau_n=\tau_p=\tau_0$, $D_n=25$, $D_p=10$ cm²/s. Tính độ lớn hai dòng và tỷ số.
 Iₛ (A)=2.32302e-15;I tạo sinh (A)=7.33061e-11;I tạo sinh / Iₛ=31556.4
 Điện trường quét cặp electron–lỗ trống sinh ra trong vùng nghèo. Phần dòng này tăng theo bề rộng W.
-$I_s=qAn_i^2(\sqrt{25/10^{-7}}+\sqrt{10/10^{-7}})/(4·10^{16})=2.323·10^{-15}$ A.
+$I_s=qAn_i^2\dfrac{15811+10000}{4·10^{16}}=2.323·10^{-15}$ A.
 $V_{bi}=2V_T\ln(4·10^{16}/n_i)=0.76645$ V. $W=\sqrt{4\varepsilon_s(5+0.76645)/(q·4·10^{16})}=6.109·10^{-5}$ cm.
 $I_g=qAn_iW/(2·10^{-7})=7.331·10^{-11}$ A. $I_g/I_s=3.156·10^4$.
 
@@ -300,7 +300,7 @@ Tiếp xúc kim loại/n-GaAs có $N_D=7·10^{18}$, $V_{bi}=0.80$ V. Ước lư�
 1,287 nm|128,7 nm|*12,87 nm|40,69 nm
 Pha tạp mạnh làm rào hẹp, tăng khả năng xuyên hầm.
 $\varepsilon_s=13.1·8.85·10^{-14}=1.15935·10^{-12}$ F/cm.
-$W=\sqrt{2·1.15935·10^{-12}·0.8/(q·7·10^{18})}=1.28694·10^{-6}$ cm = 12,87 nm.
+$W=\sqrt{\dfrac{2·1.15935·10^{-12}·0.8}{q·7·10^{18}}}=1.28694·10^{-6}$ cm = 12,87 nm.
 
 Dị thể AlGaAs/GaAs|anderson
 Với Al₀․₃Ga₀․₇As và GaAs, $E_g$ lần lượt là 1,85 và 1,43 eV. Nội suy tuyến tính từ $\chi_{AlAs}=3.50$ V và $\chi_{GaAs}=4.07$ V. Chọn cặp $(\Delta E_c,\Delta E_v)$ theo Anderson.
@@ -315,7 +315,7 @@ $N_D=N_A=10^{15}$, $n_{i,Ge}=2.4·10^{13}$. Theo thứ tự Ge và GaAs, dùng $
 Độ lệch dải tại mặt tiếp xúc do vật liệu quyết định. Thế tiếp xúc còn phụ thuộc vị trí Fermi trong mỗi khối.
 $\Delta E_c=4.13-4.07=0.06$ eV. $\Delta E_v=1.43-0.67-0.06=0.70$ eV.
 $p_{Ge}=n_{i,Ge}^2/N_D=5.76·10^{11}$ cm⁻³.
-$V_{bi}=0.70+0.0259\ln[(10^{15}/(5.76·10^{11}))(6/7)]=0.88921$ V.
+$V_{bi}=0.70+0.0259\ln\dfrac{6·10^{15}}{7·5.76·10^{11}}=0.88921$ V.
 
 Thiết kế lớp HEMT|hemt
 HEMT Al₀․₃Ga₀․₇As/GaAs có $N_D=2·10^{18}$ trong AlGaAs, $\varepsilon_r=12.2$, $\phi_{Bn}=0.85$ V, $\Delta E_c=0.22$ eV. Tìm chiều dày để $V_{off}=-0.3$ V.
