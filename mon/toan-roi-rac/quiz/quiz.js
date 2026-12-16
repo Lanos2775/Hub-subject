@@ -209,9 +209,7 @@
       }
       return;
     }
-    for (const btn of tabs.children) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.week === String(activeWeek)));
-    }
+    tabs.value = activeWeek;
     unsolvedBtn.setAttribute('aria-pressed', String(onlyUnsolved));
     let visible = 0;
     for (const [key, entry] of entries) {
@@ -385,8 +383,8 @@
       <div class="qm-layout">
         <nav id="qm-rail" class="qm-rail" aria-label="Đi tới câu hỏi"></nav>
         <div class="qm-page">
-          <div class="qm-tabs" aria-label="Lọc theo tuần"></div>
           <div class="qm-tools">
+            <select class="qm-tabs" aria-label="Lọc theo tuần"></select>
             <select class="qm-kind" aria-label="Dạng câu hỏi">
               <option value="">Cả hai dạng</option>
               <option value="choice">Trắc nghiệm</option>
@@ -412,8 +410,8 @@
     menuBtn = dialog.querySelector('.qm-menu');
     popMenuBtn = dialog.querySelector('.qm-pop-menu');
 
-    tabs.innerHTML = `<button type="button" data-week="all" aria-pressed="true">Tất cả</button>` +
-      weekIds.map(w => `<button type="button" data-week="${w}" aria-pressed="false">${w}. ${weekTitle(w)}</button>`).join('');
+    tabs.innerHTML = `<option value="all">Tất cả tuần</option>` +
+      weekIds.map(w => `<option value="${w}">${w}. ${weekTitle(w)}</option>`).join('');
 
     for (const w of weekIds) {
       rail.insertAdjacentHTML('beforeend', `<div class="qm-rgrp">Tuần ${w}</div>`);
@@ -540,10 +538,8 @@
       if (rail.classList.contains('open')) setMenu(false);
     });
 
-    tabs.onclick = e => {
-      const btn = e.target.closest('[data-week]');
-      if (!btn) return;
-      activeWeek = btn.dataset.week;
+    tabs.onchange = () => {
+      activeWeek = tabs.value;
       applyFilters(true);
     };
     kindSelect.onchange = () => {

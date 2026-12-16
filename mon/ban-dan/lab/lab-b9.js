@@ -245,12 +245,16 @@ function scene3(p, ctx, dt, tgt0, anchor0, v0) {
         const q = P(x_, y_, z_);
         g.items.push({ d: q[2], fn: () => {
           ctx.save(); ctx.globalAlpha = al_ == null ? 1 : al_;
+          LabNotes.mark(ctx, q, glyph);
           const rd = Math.max(2, r * Math.pow(S, 0.65)); dot(ctx, q[0], q[1], rd, col_);
           if (glyph && rd >= 4) txt(ctx, glyph, q[0], q[1] + 0.5, C.bg, Math.max(8, rd * 1.7), 'center', 800);
           ctx.restore();
         } });
       };
-      g.ion = (x_, y_, z_, sign, col_, sz) => { const q = P(x_, y_, z_); g.items.push({ d: q[2], fn: () => drawIon(ctx, q[0], q[1], sign, col_, Math.max(3, (sz || 4.2) * Math.pow(S, 0.65))) }); };
+      g.ion = (x_, y_, z_, sign, col_, sz) => { const q = P(x_, y_, z_); g.items.push({ d: q[2], fn: () => {
+        LabNotes.mark(ctx, q, sign, true);
+        drawIon(ctx, q[0], q[1], sign, col_, Math.max(3, (sz || 4.2) * Math.pow(S, 0.65)));
+      } }); };
       g.fn = (x_, y_, z_, fn) => { const q = P(x_, y_, z_); g.items.push({ d: q[2], fn: () => fn(q) }); };
       g.base = mkBox(x, y, z, dx, dy, dz, C.card, 1, edge); g.box.al = Math.max(g.box.al, 0.5);
       groups.push(g); return g;
@@ -692,8 +696,8 @@ LABS.push({
       area: 'a', anim: true, view3d: true,
       ctrls: [
         { k: 'pos', l: 'Vị trí x', min: -1, max: 1, step: 0.02, f: v => v === 0 ? 'x = 0' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + '%' },
-        { k: 'Na', l: 'Nₐ (p)', min: 14.8, max: 17.2, step: 0.1, log: 1, f: v => pw(v) },
-        { k: 'Nd', l: 'N_d (n)', min: 14.8, max: 17.2, step: 0.1, log: 1, f: v => pw(v) },
+        { k: 'Na', l: 'Nₐ (p)', min: 14.8, max: 18, step: 0.1, log: 1, f: v => pw(v) },
+        { k: 'Nd', l: 'N_d (n)', min: 14.8, max: 18, step: 0.1, log: 1, f: v => pw(v) },
         { btn: 'Ví dụ 2.2', fn: p => { p.S.mat = 'Si'; p.S.Na = 1e16; p.S.Nd = 1e15; p.S.pos = 0; p.syncCtrls(); p.dirty = true; } }
       ],
       draw(p, ctx, W, H, t, dt) {
@@ -2034,21 +2038,16 @@ function show(id, panelIdx, patch) {
     if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   });
 
-  const mob = innerWidth <= 900;
-  if (!mob) {
-    bodyEl.style.display = 'grid';
-    bodyEl.style.gridTemplateColumns = tab.cols;
-    bodyEl.style.gridTemplateRows = tab.rows;
-    bodyEl.style.gridTemplateAreas = tab.areas;
-  } else {
-    bodyEl.style.display = ''; bodyEl.style.gridTemplate = '';
-  }
+  // CSS switches between the desktop grid and the narrow stacked layout.
+  bodyEl.style.gridTemplateColumns = tab.cols;
+  bodyEl.style.gridTemplateRows = tab.rows;
+  bodyEl.style.gridTemplateAreas = tab.areas;
 
   tab.prev = Object.assign({}, tab.S);
   tab.panels.concat([{ title: 'Nhật ký thí nghiệm', area: 'l', log: true }]).forEach(spec => {
     const el = document.createElement('div');
     el.className = 'lb-p';
-    if (!mob) el.style.gridArea = spec.area;
+    el.style.gridArea = spec.area;
     el.innerHTML = '<div class="lb-t"></div><div class="lb-cv"><canvas></canvas></div>';
     el.firstChild.textContent = spec.title;
 
@@ -2058,6 +2057,7 @@ function show(id, panelIdx, patch) {
       lg.setAttribute('aria-live', 'polite');
       el.replaceChild(lg, el.lastChild);
       logEl = lg;
+      LabNotes.mount(root, lg, 9, tab, window.LabB9.is3D(tab.id));
       bodyEl.appendChild(el);
       curPanels.push({ el, dirty: false, spec, syncs: [] });
       (tab.log ? tab.log.intro : []).forEach((ln_, j) => {
@@ -2154,6 +2154,7 @@ function loop(ts) {
       ctx.translate(p.W / 2, p.H / 2); ctx.scale(c2.zoom, c2.zoom); ctx.translate(-gx * p.W, -gy * p.H);
     }
     try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB9]', err); }
+    LabNotes.finish(ctx.canvas);
     ctx.restore();
   });
   raf = requestAnimationFrame(loop);
@@ -2231,5 +2232,5 @@ LABS.forEach(l => {
   const pn = l.panels[0];
   if (pn && pn.view3d) { l.S.spd = 0.6; pn.ctrls = (pn.ctrls || []).concat([{ k: 'spd', l: 'Tốc độ', min: 0.1, max: 1.5, step: 0.05, f: v => '×' + v.toFixed(2) }]); }
 });
-window.LabB9 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id), film: (id, at) => { open(id); const p = curPanels.find(q => q.filmBtn); if (p) filmStart(cur, p, at); } };
+window.LabB9 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id), is3D: id => LABS.some(l => l.id === id && l.panels[0].view3d), film: (id, at) => { open(id); const p = curPanels.find(q => q.filmBtn); if (p) filmStart(cur, p, at); } };
 })();
