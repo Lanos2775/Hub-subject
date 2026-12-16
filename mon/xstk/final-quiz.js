@@ -11,10 +11,16 @@
   }
 
   function parseAnswer(raw) {
-    const match = raw.trim().replaceAll(',', '.').replace('−', '-')
+    const match = raw.trim().replaceAll(',', '.').replaceAll('−', '-')
       .match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*(\d+(?:\.\d*)?|\.\d+))?\s*(%)?$/);
     if (!match) return NaN;
     return Number(match[1]) / Number(match[2] ?? 1) / (match[3] ? 100 : 1);
+  }
+
+  function postVbar(state) {
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ hubVbar: state }, '*'); } catch {}
+    }
   }
 
   const dialog = byId('final-quiz');
@@ -73,29 +79,31 @@
     const fields = options ? options.map((option, i) => {
       const mark = !result ? '' : option === answer ? 'ok' : option === result.value ? 'bad' : '';
       return `<button type="button" class="${mark}" ${result ? 'disabled' : ''}>${'ABCD'[i]}. ${option}</button>`;
-    }).join('') : `<input aria-label="Đáp số câu ${id}" placeholder="Nhập đáp số" required autocomplete="off" ${result ? 'disabled' : ''}>
-      ${result ? '' : '<button class="fq-primary">Kiểm tra</button><small>Số, phân số hoặc %. Làm tròn đến 4 chữ số thập phân nếu cần.</small>'}`;
+    }).join('') : `<input aria-label="Đáp số câu ${id}" placeholder="Nhập đáp số" autocomplete="off" inputmode="decimal" ${result ? 'disabled' : ''}>
+      ${result ? '' : '<button type="button" class="fq-primary">Kiểm tra</button><small>Số, phân số hoặc %. Làm tròn đến 4 chữ số thập phân nếu cần.</small>'}`;
     const display = choices ? answer : answer.toLocaleString('vi-VN', {maximumFractionDigits:4, useGrouping:false});
     card.innerHTML = `
       <div class="fq-caption"><b>${id}</b> Bài ${exercise}
-        <button class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
+        <button type="button" class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
       <div class="fq-stem">${question}</div>
-      <form class="${choices ? 'fq-options' : 'fq-number'}">${fields}</form>
+      <div class="${choices ? 'fq-options' : 'fq-number'}" data-controls>${fields}</div>
+      <div class="fq-error" role="alert"></div>
       <details><summary>Gợi ý</summary>${hint}</details>
       ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b>${display}</b></div>
       <details ${reveal ? "open" : ""} class="fq-ex"><summary>Giải thích</summary>
         <b>Bản chất</b><div>${principle}</div>
         <b>Giải</b><ol>${steps.map(s => '<li>' + s + '</li>').join('')}</ol>
       </details>` : ''}`;
-    const form = card.querySelector('form');
-    const input = form.querySelector('input');
+    const controls = card.querySelector('[data-controls]');
+    const input = controls.querySelector('input');
+    const errEl = card.querySelector('.fq-error');
     if (input && result) input.value = result.value;
     card.querySelector('.fq-reset').onclick = () => {
       delete answers[id];
       save();
       renderQuestion(id);
       updateScore();
-      card.querySelector('form input, form button').focus({preventScroll:true});
+      card.querySelector('[data-controls] input, [data-controls] button')?.focus({preventScroll:true});
     };
     if (result) return;
     function grade(value, correct) {
@@ -103,24 +111,34 @@
       save();
       renderQuestion(id, true);
       updateScore();
-      card.querySelector('.fq-ex summary').focus({preventScroll:true});
+      card.querySelector('.fq-ex summary')?.focus({preventScroll:true});
     }
     if (options) {
-      form.querySelectorAll('button').forEach((button, i) => {
+      controls.querySelectorAll('button').forEach((button, i) => {
         button.onclick = () => grade(options[i], options[i] === answer);
       });
     } else {
-      input.oninput = () => input.setCustomValidity('');
-      form.onsubmit = event => {
-        event.preventDefault();
+      const submitNumeric = () => {
         const value = parseAnswer(input.value);
         if (!Number.isFinite(value)) {
-          input.setCustomValidity('Nhập số, phần trăm hoặc phân số có mẫu khác 0.');
-          input.reportValidity();
+          input.classList.add('fq-invalid');
+          errEl.textContent = 'Nhập số, phần trăm hoặc phân số có mẫu khác 0.';
+          input.focus();
           return;
         }
         grade(input.value, Math.abs(value - answer) <= 0.00005 + 1e-12);
       };
+      input.oninput = () => {
+        input.classList.remove('fq-invalid');
+        errEl.textContent = '';
+      };
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) {
+          event.preventDefault();
+          submitNumeric();
+        }
+      });
+      controls.querySelector('.fq-primary').onclick = submitNumeric;
     }
   }
 
@@ -186,13 +204,18 @@
     if (!byId('video-modal-overlay').hidden) closeVideo();
     if (!questions.size) build();
     dialog.showModal();
+    postVbar('hide');
   }
+  dialog.addEventListener('close', () => {
+    setMenu(false);
+    postVbar('show');
+  });
   byId('tb-final').onclick = toggle;
   byId('pick-final').onclick = toggle;
   byId('final-close').onclick = () => dialog.close();
   document.addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
-        event.target.isContentEditable || (!dialog.open && event.target.matches?.('textarea,select,input'))) return;
+        event.target.closest?.('input,textarea,select,[contenteditable]')) return;
     if (event.key.toLowerCase() === 'm') {
       event.preventDefault();
       if (!event.repeat) toggle();
