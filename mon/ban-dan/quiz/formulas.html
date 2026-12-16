@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENP2209 · Công thức tuần 9–15</title>
+<script src="../../../theme.js"></script>
+<link rel="stylesheet" href="../ban-dan.css">
+<link rel="stylesheet" href="../../../themes.css">
+<style>
+main{max-width:1050px;margin:auto}
+nav{position:sticky;top:0;z-index:3;background:var(--card);padding:10px;display:flex;gap:16px;align-items:center;justify-content:center}
+button{background:var(--main);color:var(--bg);border:none;border-radius:6px;padding:9px 15px;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}
+#sheet{columns:320px 2;column-gap:20px}
+article{break-inside:avoid;padding:8px 0;border-top:1px solid var(--g);overflow:auto}
+article b,section b{display:block}
+section{overflow:auto}
+section:target{outline:2px solid var(--main)}
+@page{size:A4 portrait;margin:9mm}
+@media print{
+  html,body,main{padding:0;margin:0;color:#111;background:white;color-scheme:light;font:10pt/1.32 Arial,sans-serif}
+  h1{font:bold 14pt Arial;color:#111;margin:0}
+  #sheet{columns:2;column-gap:6mm}
+  article{padding:1.35mm 0;border-color:#bbb;overflow:visible}
+  article b{font-size:9pt}
+  p{margin:1mm 0;font-size:9pt}
+  nav,#proofs,article a{display:none}
+}
+</style>
+<script src="formulas.js"></script>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']] },
+  startup: { pageReady: async () => {
+    await MathJax.startup.defaultPageReady();
+    await document.fonts.ready;
+    document.querySelector('button').disabled = false;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+  }}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<nav><a href="#top">Bảng công thức</a><button disabled onclick="window.print()">In 1 mặt A4</button></nav>
+<main id="top">
+<h1>ENP2209 · Vật lý bán dẫn · Tuần 9–15</h1>
+<p>300 K · q = 1,60 × 10⁻¹⁹ C · Vₜ = 0,0259 V · ε₀ = 8,85 × 10⁻¹⁴ F/cm · 1 µm = 10⁻⁴ cm · 1 nm = 10⁻⁷ cm<br>
+Si / GaAs · εᵣ = 11,7 / 13,1 · nᵢ = 1,5 × 10¹⁰ / 1,8 × 10⁶ cm⁻³ · N<sub>c</sub> = 2,8 × 10¹⁹ / 4,7 × 10¹⁷ cm⁻³ · χ = 4,01 / 4,07 V</p>
+<div id="sheet"></div>
+<div id="proofs"><h2>Chứng minh và cơ sở mô hình</h2></div>
+</main>
+<script>
+for (const [id, { title, formula, proof }] of Object.entries(QuizMFormulas)) {
+  document.querySelector('#sheet').insertAdjacentHTML('beforeend',
+    '<article><b>' + title + '</b>' + formula + ' <a href="#' + id + '">Xem cơ sở</a></article>');
+  document.querySelector('#proofs').insertAdjacentHTML('beforeend',
+    '<section id="' + id + '"><b>' + title + '</b>' + formula + '<p>' + proof + '</p></section>');
+}
+</script>
+</body>
+</html>
