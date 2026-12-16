@@ -112,14 +112,19 @@
       if (!popupId || !questions.has(popupId)) {
         popupId = allIds.find(id => !answers[id]) || allIds[0];
       }
-      for (const [id, q] of questions) {
-        q.card.hidden = id !== popupId;
+      const activeQ = questions.get(popupId);
+      const targetWeek = activeQ.week;
+      for (const q of questions.values()) {
+        q.card.hidden = q.week !== targetWeek;
       }
       byId('fq-empty').hidden = true;
       setCurrent(popupId);
-      questions.get(popupId)?.jump.scrollIntoView({ block: 'nearest' });
+      activeQ.jump.scrollIntoView({ block: 'nearest' });
       updateScore();
-      if (resetScroll) page.scrollTop = 0;
+      if (resetScroll) {
+        if (popupId.endsWith('.1')) page.scrollTop = 0;
+        else activeQ.card.scrollIntoView({ block: 'start' });
+      }
       return;
     }
     for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab.dataset.topic === topic);
