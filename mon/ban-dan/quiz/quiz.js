@@ -148,15 +148,20 @@
       if (!popupKey || !entries.has(popupKey)) {
         popupKey = allKeys.find(k => !saved[k]?.submitted) || allKeys[0];
       }
-      for (const [key, entry] of entries) {
-        entry.card.hidden = key !== popupKey;
+      const activeEntry = entries.get(popupKey);
+      const targetWeek = activeEntry.week;
+      for (const entry of entries.values()) {
+        entry.card.hidden = entry.week !== targetWeek;
       }
       emptyEl.hidden = true;
       setCurrent(popupKey);
-      entries.get(popupKey)?.jump.scrollIntoView({ block: 'nearest' });
+      activeEntry.jump.scrollIntoView({ block: 'nearest' });
       updateScore();
-      if (resetScroll) page.scrollTop = 0;
       typesetVisible();
+      if (resetScroll) {
+        if (activeEntry.index === 0) page.scrollTop = 0;
+        else activeEntry.card.scrollIntoView({ block: 'start' });
+      }
       return;
     }
     for (const btn of tabs.children) {
