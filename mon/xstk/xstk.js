@@ -1535,7 +1535,8 @@ window.loadLesson = loadLesson;
       const id = b.dataset.id;
       if (id === '0') {
         setOpen(false);
-        $('tb-final').click();
+        if (window.XstkFinalQuiz) window.XstkFinalQuiz.openList();
+        else $('tb-final').click();
         return;
       }
       loadLesson(id);
