@@ -66,17 +66,21 @@
   }
 
   let built = false;
+  let mode = 'list'; // 'list' (Bài 0) | 'popup' (phím M giống THHT)
   let activeWeek = 'all';
   let activeKind = '';
   let onlyUnsolved = false;
   let currentKey = null;
+  let popupKey = null;
 
   const entries = new Map();
-  let rail, page, tabs, kindSelect, scoreEl, unsolvedBtn, listEl, emptyEl, menuBtn;
+  const allKeys = [];
+  let rail, page, tabs, kindSelect, scoreEl, unsolvedBtn, listEl, emptyEl, menuBtn, popMenuBtn;
 
   function setMenu(open) {
     rail.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
+    popMenuBtn.setAttribute('aria-expanded', String(open));
   }
 
   function inGroup(entry) {
@@ -139,6 +143,22 @@
   }
 
   function applyFilters(resetScroll = true) {
+    dialog.dataset.mode = mode;
+    if (mode === 'popup') {
+      if (!popupKey || !entries.has(popupKey)) {
+        popupKey = allKeys.find(k => !saved[k]?.submitted) || allKeys[0];
+      }
+      for (const [key, entry] of entries) {
+        entry.card.hidden = key !== popupKey;
+      }
+      emptyEl.hidden = true;
+      setCurrent(popupKey);
+      entries.get(popupKey)?.jump.scrollIntoView({ block: 'nearest' });
+      updateScore();
+      if (resetScroll) page.scrollTop = 0;
+      typesetVisible();
+      return;
+    }
     for (const btn of tabs.children) {
       btn.setAttribute('aria-pressed', String(btn.dataset.week === String(activeWeek)));
     }
@@ -296,9 +316,11 @@
   function build() {
     built = true;
     dialog.innerHTML = `
+      <button type="button" class="qm-pop-menu" aria-controls="qm-rail" aria-expanded="false" aria-label="Danh sách bài">☰</button>
+      <button type="button" class="qm-pop-close" data-close title="Đóng Quiz M (M hoặc Esc)" aria-label="Đóng Quiz M">✕</button>
       <header class="qm-head">
         <button type="button" class="qm-menu" aria-controls="qm-rail" aria-expanded="false" aria-label="Danh sách bài">☰</button>
-        <span class="tb-badge">Quiz M</span>
+        <span class="tb-badge">Bài 0</span>
         <h2 class="qm-title">Bán dẫn · Tuần 9–15</h2>
         <a class="qm-a4" href="quiz/formulas.html" target="_blank" rel="noopener">Công thức A4 ↗</a>
         <button type="button" class="qm-close" data-close title="Đóng Quiz M (M hoặc Esc)" aria-label="Đóng Quiz M">✕</button>
@@ -339,6 +361,7 @@
     listEl = dialog.querySelector('.qm-list');
     emptyEl = dialog.querySelector('.qm-empty');
     menuBtn = dialog.querySelector('.qm-menu');
+    popMenuBtn = dialog.querySelector('.qm-pop-menu');
 
     tabs.innerHTML = `<button type="button" data-week="all" aria-pressed="true">Tất cả</button>` +
       weekIds.map(w => `<button type="button" data-week="${w}" aria-pressed="false">${w}. ${weeks[w].name}</button>`).join('');
@@ -431,6 +454,7 @@
           mjBase: false, mjRef: false, mjSol: false,
         };
         entries.set(key, entry);
+        allKeys.push(key);
 
         entry.choiceBtns.forEach((btn, idx) => {
           btn.onclick = () => gradeChoice(entry, idx);
@@ -470,6 +494,12 @@
         });
 
         jump.onclick = () => {
+          if (mode === 'popup') {
+            popupKey = key;
+            setMenu(false);
+            applyFilters(true);
+            return;
+          }
           setCurrent(key);
           if (card.hidden) {
             activeWeek = 'all';
@@ -487,8 +517,9 @@
       });
     }
 
-    dialog.querySelector('[data-close]').onclick = () => dialog.close();
+    dialog.querySelectorAll('[data-close]').forEach(btn => { btn.onclick = () => dialog.close(); });
     menuBtn.onclick = () => setMenu(!rail.classList.contains('open'));
+    popMenuBtn.onclick = () => setMenu(!rail.classList.contains('open'));
     page.addEventListener('click', () => {
       if (rail.classList.contains('open')) setMenu(false);
     });
@@ -514,6 +545,7 @@
       if (!confirm('Xoá toàn bộ kết quả và bài đang nhập của Quiz M?')) return;
       saved = {};
       currentKey = null;
+      popupKey = null;
       save();
       for (const entry of entries.values()) syncCard(entry, false);
       applyFilters(true);
@@ -527,25 +559,49 @@
     applyFilters(true);
   }
 
-  function openQuiz() {
-    if (dialog.open) return;
+  function openQuiz(targetMode = 'popup') {
+    mode = targetMode;
     if (!built) build();
-    else typesetVisible();
-    dialog.showModal();
+    applyFilters(true);
+    if (!dialog.open) dialog.showModal();
     postVbar('hide');
-    dialog.querySelector('[data-close]')?.focus();
+    const closeSel = mode === 'popup' ? '.qm-pop-close' : '.qm-close';
+    dialog.querySelector(closeSel)?.focus();
   }
+
+  window.QuizMUI = {
+    openList: () => openQuiz('list'),
+    openPopup: () => openQuiz('popup'),
+    close: () => { if (dialog.open) dialog.close(); },
+  };
 
   openButton.onclick = () => {
     if (dialog.open) dialog.close();
-    else openQuiz();
+    else openQuiz('popup');
   };
 
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
-    if (e.key?.toLowerCase() !== 'm' || e.target.closest('input,textarea,select,[contenteditable]')) return;
-    e.preventDefault();
-    if (dialog.open) dialog.close();
-    else openQuiz();
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const typing = !!e.target.closest?.('input,textarea,select,[contenteditable]');
+    if (!typing && e.key?.toLowerCase() === 'm') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (dialog.open) dialog.close();
+      else openQuiz('popup');
+      return;
+    }
+    if (!dialog.open || mode !== 'popup' || typing) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const idx = Math.max(0, allKeys.indexOf(popupKey));
+      popupKey = allKeys[(idx + (e.key === 'ArrowRight' ? 1 : -1) + allKeys.length) % allKeys.length];
+      applyFilters(true);
+    } else if (/^[1-4]$/.test(e.key) && !e.repeat) {
+      const entry = entries.get(popupKey);
+      if (entry?.task.choices && !saved[popupKey]?.submitted) {
+        e.preventDefault();
+        gradeChoice(entry, Number(e.key) - 1);
+      }
+    }
   });
 })();
