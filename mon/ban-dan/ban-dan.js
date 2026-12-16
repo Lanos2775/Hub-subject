@@ -836,7 +836,7 @@ const BAN_DAN_LESSONS = [
 function renderLS(curId) {
   const lsEl = $('ls');
   if (!lsEl) return;
-  lsEl.innerHTML = BAN_DAN_LESSONS.map(l =>
+  lsEl.innerHTML = '<button type="button" data-id="0" title="Bài 0 · Bài tập tuần 9–15">0</button>' + BAN_DAN_LESSONS.map(l =>
     `<button type="button" data-id="${l.id}" title="${l.title}" aria-label="${l.title}" class="${String(l.id) === String(curId) ? 'on' : ''}">${l.id}</button>`
   ).join('');
   if (window.updateTaskbar) window.updateTaskbar(curId);
@@ -855,6 +855,12 @@ function renderLS(curId) {
     const b = e.target.closest('#ls button');
     if (b) {
       const id = b.dataset.id;
+      if (id === '0') {
+        setOpen(false);
+        if (window.QuizMUI) window.QuizMUI.openList();
+        else $('tb-quiz')?.click();
+        return;
+      }
       loadLesson(id);
       renderLS(id);
       return;
@@ -873,17 +879,21 @@ function renderLS(curId) {
 
   const picker = $('lesson-picker');
   if (picker) {
-    picker.innerHTML = `<div class="lp-grid">${BAN_DAN_LESSONS.map((l, i) => {
+    picker.innerHTML = `<div class="lp-grid">
+      <button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:0">
+        <span class="lp-num">0</span><span class="lp-txt">Bài tập tuần 9–15 (Quiz M)</span>
+      </button>${BAN_DAN_LESSONS.map((l, i) => {
       const name = l.title.replace(/^Buổi\s+[\d.]+:\s*/, '');
-      return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
-    }).join('')}
-      <button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:13">
-        <span class="lp-num">M</span><span class="lp-txt">Quiz M · Bài tập tuần 9–15</span>
-      </button></div>`;
+      return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i + 1}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
+    }).join('')}</div>`;
     picker.onclick = e => {
       const b = e.target.closest('.lp-btn');
       if (!b || picker.classList.contains('leaving')) return;
-      if (b.hasAttribute('data-quiz')) return $('tb-quiz').click();
+      if (b.hasAttribute('data-quiz')) {
+        if (window.QuizMUI) window.QuizMUI.openList();
+        else $('tb-quiz')?.click();
+        return;
+      }
       const id = b.dataset.id;
       picker.classList.add('leaving');
       loadLesson(id);
