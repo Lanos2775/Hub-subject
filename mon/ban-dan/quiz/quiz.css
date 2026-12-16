@@ -201,18 +201,6 @@ body:has(#qm[open]) { overflow: hidden; }
   overscroll-behavior: contain;
   padding: 12px 22px calc(24px + env(safe-area-inset-bottom, 0px));
 }
-.qm-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-#qm .qm-tabs button {
-  color: var(--mut);
-  text-align: left;
-  font-size: 12.5px;
-}
-#qm .qm-tabs button[aria-pressed="true"] { color: var(--bg); }
-
 .qm-tools {
   display: flex;
   flex-wrap: wrap;
@@ -247,8 +235,8 @@ body:has(#qm[open]) { overflow: hidden; }
 .qm-consts[open] summary { color: var(--main); margin-bottom: 5px; }
 .qm-consts div { line-height: 1.55; }
 
-.qm-list { max-width: 900px; padding-bottom: 24vh; }
-.qm-empty { max-width: 900px; padding: 36px 0; text-align: center; color: var(--mut); }
+.qm-list { padding-bottom: 24vh; }
+.qm-empty { padding: 36px 0; text-align: center; color: var(--mut); }
 
 /* Question cards */
 .qm-card {
@@ -530,9 +518,39 @@ body:has(#qm[open]) { overflow: hidden; }
   .qm-rail.open { display: grid; }
   #qm .qm-rb { height: 32px; font-size: 13px; }
   .qm-page { padding: 10px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
-  .qm-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-  #qm .qm-tabs button { flex: none; font-size: 12px; }
   .qm-tools { justify-content: flex-start; }
   .qm-choices { grid-template-columns: 1fr; }
   #qm .qm-explain { margin-left: 0; }
+}
+
+.qm-lab-host { margin: 0; border: 0; padding: 0; background: transparent; }
+.qm-lab-host::backdrop { background: transparent; }
+#qm .qm-lab {
+  display: inline-flex;
+  margin: 4px 0 0 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--qm-ok-bg);
+  border: 1px solid currentColor;
+  color: var(--qm-ok);
+  font: 600 12px var(--font-ui);
+  cursor: pointer;
+}
+#qm .qm-lab:is(:hover,:focus-visible) { background: var(--qm-ok); color: var(--bg); }
+
+/* Keep the pₙ/nₚ pair for each bias together as the formula panel opens. */
+.qm-question { container-type: inline-size; }
+@container (min-width: 320px) {
+  .qm-card[data-key="12-1"] .qm-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@container (min-width: 580px) {
+  .qm-card[data-key="12-1"] .qm-fields {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+  }
+}
+@media (min-width: 1200px) {
+  #qm .qm-field { font-size: .95em; }
+  #qm .qm-field input { font-size: 1em; }
 }

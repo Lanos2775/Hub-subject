@@ -218,12 +218,14 @@ function isoBox(ctx, ox, oy, x, y, z, dx, dy, dz, col, al, strokeCol) {
 /* ---------- hạt bên trong khối 3D ---------- */
 function p3(ctx, ox, oy, x, y, z, r, col, sg) {
   const q = isoP(ox, oy, x, y, z);
+  LabNotes.mark(ctx, q, sg);
   dot(ctx, q[0], q[1], r, col);
   if (sg && CAM && CAM.zoom > 1.3) txt(ctx, sg, q[0], q[1] + 0.5, C.bg, 8, 'center', 800);
   return q;
 }
 function i3(ctx, ox, oy, x, y, z, sg, col) {
   const q = isoP(ox, oy, x, y, z);
+  LabNotes.mark(ctx, q, sg, true);
   drawIon(ctx, q[0], q[1], sg, col, 3.8);
 }
 /* lưới ion cố định trong hộp [x0,x0+w]×[y0,y0+d]×[z0,z0+h] */
@@ -2415,21 +2417,16 @@ function show(id, panelIdx, patch) {
     if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   });
 
-  const mob = innerWidth <= 900;
-  if (!mob) {
-    bodyEl.style.display = 'grid';
-    bodyEl.style.gridTemplateColumns = tab.cols;
-    bodyEl.style.gridTemplateRows = tab.rows;
-    bodyEl.style.gridTemplateAreas = tab.areas;
-  } else {
-    bodyEl.style.display = ''; bodyEl.style.gridTemplate = '';
-  }
+  // CSS switches between the desktop grid and the narrow stacked layout.
+  bodyEl.style.gridTemplateColumns = tab.cols;
+  bodyEl.style.gridTemplateRows = tab.rows;
+  bodyEl.style.gridTemplateAreas = tab.areas;
 
   tab.prev = Object.assign({}, tab.S);
   tab.panels.concat([{ title: 'Nhật ký thí nghiệm', area: 'l', log: true }]).forEach(spec => {
     const el = document.createElement('div');
     el.className = 'lb-p';
-    if (!mob) el.style.gridArea = spec.area;
+    el.style.gridArea = spec.area;
     el.innerHTML = '<div class="lb-t"></div><div class="lb-cv"><canvas></canvas></div>';
     el.firstChild.textContent = spec.title;
 
@@ -2439,6 +2436,7 @@ function show(id, panelIdx, patch) {
       lg.setAttribute('aria-live', 'polite');
       el.replaceChild(lg, el.lastChild);
       logEl = lg;
+      LabNotes.mount(root, lg, 12, tab, window.LabB12.is3D(tab.id));
       bodyEl.appendChild(el);
       curPanels.push({ el, dirty: false, spec, syncs: [] });
       (tab.log ? tab.log.intro : []).forEach((ln_, j) => {
@@ -2497,6 +2495,7 @@ function loop(ts) {
     if (cm && p.three) { CAM = cm; beginCam(cm, p.W, p.H); }
     GS = p.S; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC * SF); } catch (err) { console.error('[LabB12]', err); }
     CAM = null;
+    LabNotes.finish(ctx.canvas);
     ctx.restore();
   });
   raf = requestAnimationFrame(loop);
@@ -2568,6 +2567,6 @@ function markLesson(rootEl) {
 if (document.getElementById('tb-badge') && document.getElementById('tb-badge').textContent === 'Buổi 12') {
   markLesson(document.getElementById('app-content'));
 }
-window.LabB12 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id),
+window.LabB12 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id), is3D: id => THREE.has(id),
   film: (id, at) => { ensureDom(); if (root.hidden || (id && (!cur || cur.id !== id))) open(id); const p = curPanels.find(q => q.cam); if (p) filmStart(cur, p, at); } };
 })();

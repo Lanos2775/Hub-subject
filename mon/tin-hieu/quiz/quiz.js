@@ -119,16 +119,16 @@ window.QZ = (() => {
     function pageRender() {
         const L = D.filter(q => (!cur || q.t == cur) && (!flt || !(S[q.id] && S[q.id].ok)));
         g('qzList').innerHTML = L.length ? L.map(q => art(q)).join('') : '<div class="qz-empty">Không còn câu nào ✓</div>';
-        g('qzTabs').innerHTML = [{ id: 0, name: 'Tất cả' }].concat(T).map(t => `<button class="qtab ${t.id == cur ? 'on' : ''}" data-t="${t.id}" title="${t.name}">${t.id ? t.id + '. ' + t.name : t.name}</button>`).join('');
+        g('qzTabs').innerHTML = [{ id: 0, name: 'Tất cả' }].concat(T).map(t => `<option value="${t.id}" ${t.id == cur ? "selected" : ""}>${t.id ? t.id + '. ' + t.name : t.name}</option>`).join('');
         g('qzFl').classList.toggle('on', flt); railsUpd();
         typeset(g('qzList'));
     }
     function mount(c) {
         init(); pageOn = true; sel = null;
-        c.innerHTML = '<div class="qz-bar"><button class="qtab" id="qzRt" title="Danh sách câu">☷</button><span id="qzTabs"></span><span class="qz-st" id="qzSt"></span><button class="qtab" id="qzFl" title="Chỉ hiện câu chưa làm / làm sai">Chưa đúng</button><button class="qtab" id="qzRs" title="Xoá kết quả">↺ Xoá</button></div><div class="qz-wrap"><div id="qzList" class="qz-list"></div><aside id="qzSide" class="qz-side qzx"></aside></div>';
+        c.innerHTML = '<div class="qz-bar"><button class="qtab" id="qzRt" title="Danh sách câu">☷</button><select id="qzTabs" class="qtab" aria-label="Chủ đề"></select><span class="qz-st" id="qzSt"></span><button class="qtab" id="qzFl" title="Chỉ hiện câu chưa làm / làm sai">Chưa đúng</button><button class="qtab" id="qzRs" title="Xoá kết quả">↺ Xoá</button></div><div class="qz-wrap"><div id="qzList" class="qz-list"></div><aside id="qzSide" class="qz-side qzx"></aside></div>';
+        g('qzTabs').onchange = e => { cur = +e.target.value; pageRender(); scrollTo(0, 0); };
         c.onclick = e => {
             const b = e.target.closest('button'); if (!b) return;
-            if (b.dataset.t !== undefined) { cur = +b.dataset.t; pageRender(); scrollTo(0, 0); return; }
             if (b.id == 'qzFl') { flt = !flt; pageRender(); return; }
             if (b.id == 'qzRt') { g('qzRail').classList.toggle('open'); return; }
             if (b.id == 'qzRs') { if (confirm('Xoá toàn bộ kết quả?')) { S = {}; tmp = {}; save(); pageRender(); if (pi >= 0 && g('qzPop').classList.contains('open')) popRender(); } return; }

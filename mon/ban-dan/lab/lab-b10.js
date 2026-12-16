@@ -213,12 +213,14 @@ function isoBox(ctx, ox, oy, x, y, z, dx, dy, dz, col, al, strokeCol) {
 /* ---------- hạt bên trong khối 3D ---------- */
 function p3(ctx, ox, oy, x, y, z, r, col, sg) {
   const q = isoP(ox, oy, x, y, z);
+  LabNotes.mark(ctx, q, sg);
   dot(ctx, q[0], q[1], r, col);
-  if (sg && CAM && CAM.zoom > 1.3) txt(ctx, sg, q[0], q[1] + 0.5, C.bg, 8, 'center', 800);
+  if (sg && CAM && (CAM.zoom > 1.3 || !root.classList.contains('notes-off'))) txt(ctx, sg, q[0], q[1] + 0.5, C.bg, 8, 'center', 800);
   return q;
 }
 function i3(ctx, ox, oy, x, y, z, sg, col) {
   const q = isoP(ox, oy, x, y, z);
+  LabNotes.mark(ctx, q, sg, true);
   drawIon(ctx, q[0], q[1], sg, col, 3.8);
 }
 /* lưới ion cố định trong hộp [x0,x0+w]×[y0,y0+d]×[z0,z0+h] */
@@ -275,9 +277,9 @@ function phys(S) {
   const W = Math.sqrt(2 * m.eps * Vj / E_CHG * (1 / Na + 1 / Nd));
   const xn = W * Na / (Na + Nd), xp = W - xn;
   const tau = S.tau || 5e-7, Dn = S.Dn || 25, Dp = S.Dp || 10, tau0 = S.tau0 || tau;
-  const Ln = Math.sqrt(Dn * tau), Lp = Math.sqrt(Dp * tau);
+  const Ln = Math.sqrt(Dn * tau), Lp = Math.sqrt(Dp * (S.tauP || tau));
   const pn0 = ni * ni / Nd, np0 = ni * ni / Na;
-  const Jp0 = E_CHG * Dp * pn0 / Lp, Jn0 = E_CHG * Dn * np0 / Ln, Js = Jp0 + Jn0;
+  const Jp0 = E_CHG * Dp * pn0 / Lp, Jn0 = S.holesOnly ? 0 : E_CHG * Dn * np0 / Ln, Js = Jp0 + Jn0;
   const A = S.A || 1e-4, Is = A * Js;
   const ev = Math.exp(Math.min(Va, 1.6) / Vt);
   const J = Js * (ev - 1), I = A * J;
@@ -442,10 +444,67 @@ function scene3(p, ctx, W, H, t, P, g, o) {
   if (wl > 8) grid(X(g.pe), wl, '−', C.c5); if (wr > 8) grid(X(g.jx), wr, '+', C.err);
   // hạt đa số (nền nhiệt)
   const nH = Math.round(8 + 14 * clamp((Math.log10(P.Na) - 14) / 4, 0, 1)), nE = Math.round(8 + 14 * clamp((Math.log10(P.Nd) - 14) / 4, 0, 1));
-  swarm(st, 'hp', 22, t, 0.22 * sF()).slice(0, Math.ceil(nH * cF())).forEach(q => p3(ctx, ox, oy, 6 + q.u * (X(g.pe) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c4, '+'));
-  swarm(st, 'en', 22, t, 0.22 * sF()).slice(0, Math.ceil(nE * cF())).forEach(q => p3(ctx, ox, oy, X(g.ne) + 6 + q.u * (X(g.len) - X(g.ne) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c2, '−'));
+  swarm(st, 'hp', 22, t, 0.22 * sF()).slice(0, Math.ceil(nH * cF())).forEach((q, index) => {
+    const at = p3(ctx, ox, oy, 6 + q.u * (X(g.pe) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c4, '+');
+    if (index === 0) p.hole = at;
+  });
+  swarm(st, 'en', 22, t, 0.22 * sF()).slice(0, Math.ceil(nE * cF())).forEach((q, index) => {
+    const at = p3(ctx, ox, oy, X(g.ne) + 6 + q.u * (X(g.len) - X(g.ne) - 12), 6 + q.v * (bd - 12), 5 + q.w * (bh - 10), 4.2, C.c2, '−');
+    if (index === 0) p.electron = at;
+  });
   if (CAM) CAM.gm = { bw, bd, bh, len: g.len, g };
+  // Project the same two faces as the depletion slab, before resetting the camera.
+  const front = CAM && CAM.cs < 0 ? 0 : bd;
+  LabNotes.junction(ctx.canvas, P.Va);
+  p.bias = Math.sign(P.Va);
+  p.edges = [
+    { at: isoP(ox, oy, X(g.pe), front, bh / 2), label: 'Biên p · −xₚ', color: C.c4, value: 'nₚ', density: P.np0 * P.ev },
+    { at: isoP(ox, oy, X(g.ne), front, bh / 2), label: 'Biên n · xₙ', color: C.c2, value: 'pₙ', density: P.pn0 * P.ev }
+  ];
   return { ox, oy, bw, bd, bh, X };
+}
+function drawEdges(p, ctx) {
+  const { W, H } = p;
+  const detailed = cur.id === 'edge';
+  if (W >= 450 && H >= 260 && p.hole && p.electron) {
+    const particles = [
+      { at: p.hole, text: '+  Lỗ trống', color: C.c4 },
+      { at: p.electron, text: '−  Electron', color: C.c2 }
+    ];
+    particles.sort((a, b) => a.at[0] - b.at[0]).forEach(({at:[x,y],text,color}, i) => {
+      if (x < 0 || x > W || y < 0 || y > H) return;
+      const cx = W * (i ? .70 : .25);
+      ln(ctx, cx, 62, x, y, color, 1.2, [4,3]);
+      ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU2); ctx.strokeStyle = color; ctx.stroke();
+      chip(ctx, text, cx, 51, color, 'center');
+    });
+    // Use the projected p → n axis so that the arrow reverses with the camera.
+    const [[x1, y1], [x2, y2]] = p.edges.map(edge => edge.at);
+    const length = Math.hypot(x2-x1, y2-y1);
+    if (length > 2 && p.bias) {
+      const dx = (x2-x1) * p.bias * 20 / length, dy = (y2-y1) * p.bias * 20 / length;
+      arr(ctx, W/2-dx, 55-dy, W/2+dx, 55+dy, C.main, 2.6);
+      txt(ctx, 'Dòng điện', W/2, 85, C.main, 12, 'center', 700);
+    } else if (!p.bias) txt(ctx, 'I = 0', W/2, 55, C.main, 12, 'center', 700);
+  }
+  const width = Math.min(detailed ? 150 : 100, W / 2 - 8);
+  const height = detailed ? 42 : 24;
+  const center = clamp((p.edges[0].at[0] + p.edges[1].at[0]) / 2, width + 8, W - width - 8);
+  const y = Math.max(32, H * .26);
+  // Left and right can swap when the user rotates the sample.
+  p.edges.sort((a,b) => a.at[0] - b.at[0]).forEach(({at: [x,z], label, color, value, density}, i) => {
+    const cx = center + (i ? 1 : -1) * (width / 2 + 4);
+    if (x < 0 || x > W || z < 0 || z > H) return;
+    const top = z < H - height - 12 ? H - height - 8 : y;
+    ln(ctx, cx, top < z ? top + height : top, x, z, color, 1.6);
+    dot(ctx, x, z, 5, C.bg);
+    dot(ctx, x, z, 3.5, color);
+    rr(ctx, cx - width / 2, top, width, height, 7);
+    ctx.fillStyle = C.card; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = color; ctx.stroke();
+    txt(ctx, label, cx, top + 12, color, 12, 'center', 800);
+    if (detailed) txt(ctx, value + ' = ' + sci(density, 3) + ' cm⁻³', cx, top + 30, C.ink, width < 135 ? 9 : 11, 'center', 650);
+  });
 }
 function marker3(ctx, sc, u, col, label, up) {
   const x = sc.X(u);
@@ -706,17 +765,21 @@ LABS.push(Object.assign({
     {
       title: 'Thực tế 3D: Mép vùng nghèo — số hạt thiểu số (vòng vàng) leo theo bậc ×10 cho mỗi +60 mV',
       area: 'a', anim: true,
-      ctrls: [cVa(0, 0.9), cNa, cNd, cT, { k: 'mat', seg: [['si', 'Si'], ['gaas', 'GaAs']] },
+      ctrls: [cVa(-1, 0.9), cNa, cNd, cT, { k: 'mat', seg: [['si', 'Si'], ['gaas', 'GaAs']] },
         { btn: 'Mốc 0,60 V', fn: p => { p.S.Va = 0.6; } }, { btn: 'Chạm N_d', fn: p => { const P = phys(p.S); p.S.Va = clamp(+(P.Vt * Math.log(p.S.Nd / P.pn0)).toFixed(2), 0, 0.9); } }],
       draw(p, ctx, W, H, t, dt) {
         const S = p.S, P = phys(S), g = geom(P), st = p.st, ex = Math.exp(S.Va / P.Vt);
         const pnx = P.pn0 * ex, npx = P.np0 * ex, fn = minLvl(pnx, S.Nd), fp = minLvl(npx, S.Na), hi = pnx >= 0.5 * S.Nd;
-        const sc = scene3(p, ctx, W, H, t, P, g, { sign: S.Va > 0.02 ? 1 : null });
-        marker3(ctx, sc, g.ne, C.main, 'x_n'); marker3(ctx, sc, g.pe, C.main, '−x_p');
-        flow3(ctx, sc, simFlow(p.st, 'fl', t, dt, g, { R: 0, fe: 0.5 }), g, t);
+        const sc = scene3(p, ctx, W, H, t, P, g, { sign: S.Va > 0.02 ? 1 : S.Va < -0.02 ? -1 : null });
+        const transport = { R: S.Va > 0 ? rateOf(P) : 0, rev: S.Va < 0 ? 0.65 : 0, fe: P.Jn0 / P.Js };
+        flow3(ctx, sc, simFlow(p.st, 'fl', t, dt, g, transport), g, t);
         const ring = (q, col) => { ctx.beginPath(); ctx.arc(q[0], q[1], 7.5 * Math.pow(CAM ? CAM.zoom : 1, 0.6), 0, TAU2); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); };
         swarm(st, 'mh', 20, t, 0.3 * sF()).slice(0, Math.round(fn * 20)).forEach(q => ring(p3(ctx, sc.ox, sc.oy, sc.X(g.ne) + 4 + q.u * sc.X(0.13), 6 + q.v * (sc.bd - 12), 5 + q.w * (sc.bh - 10), 4.4, C.c4, '+'), hi ? C.err : C.main));
         swarm(st, 'me', 20, t, 0.3 * sF()).slice(0, Math.round(fp * 20)).forEach(q => ring(p3(ctx, sc.ox, sc.oy, sc.X(g.pe) - 4 - q.u * sc.X(0.13), 6 + q.v * (sc.bd - 12), 5 + q.w * (sc.bh - 10), 4.4, C.c2, '−'), hi ? C.err : C.main));
+        if (W < 610 && !film) {
+          chip(ctx, (hi ? 'Tiêm mạnh' : 'Vₐ = ' + fV(S.Va)) + ' · W = ' + fmtLen(P.W), W / 2, 15, hi ? C.err : C.main, 'center');
+          return;
+        }
         const dec = clamp(Math.floor(Math.log10(ex)), 0, 12), pct = pnx / S.Nd * 100;
         gcol(ctx, W, H, [['p_n(x_n)', sci(pnx, 1), clamp((lg(pnx) - 3) / 13, 0, 1), C.c4], ['p_n / N_d', pct >= 0.1 ? pct.toFixed(1) + '%' : sci(pnx / S.Nd, 1), fn, C.c2, 0.92]], [H * 0.15, H * 0.87]);
         const lx = W - 64, ly = H * 0.5 - 70;
@@ -724,7 +787,7 @@ LABS.push(Object.assign({
         txt(ctx, 'Bậc ×10 so với p_n0', lx, ly - 9, C.mut, 9.5, 'center', 700);
         for (let i = 0; i < 12; i++) { const on = i < dec; rr(ctx, lx - 17, ly + 118 - i * 11, 34, 9, 3); ctx.fillStyle = on ? (i >= 10 ? C.err : C.main) : C.g; ctx.globalAlpha = on ? 0.95 : 0.55; ctx.fill(); ctx.globalAlpha = 1; }
         txt(ctx, '×' + sci(ex, 1), lx, ly + 138, C.main, 10.5, 'center', 800);
-        chipTop(ctx, W, hi ? 'TIÊM MẠNH: p_n(x_n) đã chạm cỡ N_d — hạt thiểu số ngang hạt đa số!' : 'Mép vùng nghèo: p_n(x_n) = ' + sci(pnx, 1) + ' cm⁻³ (số hạt vẽ theo thang log)', hi ? C.err : C.main);
+        chipTop(ctx, W, hi ? 'TIÊM MẠNH: p_n(x_n) đã chạm cỡ N_d — hạt thiểu số ngang hạt đa số!' : 'Vùng nghèo · W = ' + fmtLen(P.W) + '  ·  Số hạt theo thang log', hi ? C.err : C.main);
       }
     },
     {
@@ -732,7 +795,7 @@ LABS.push(Object.assign({
       area: 'c', anim: true,
       draw(p, ctx, W, H, t, dt) {
         const S = p.S, P = phys(S), g = geom(P), ex = Math.exp(S.Va / P.Vt), pnx = P.pn0 * ex, fn = minLvl(pnx, S.Nd);
-        const fl = simFlow(p.st, 'fl', t, dt, g, { R: 0, fe: 0.5 });
+        const fl = simFlow(p.st, 'fl', t, dt, g, { R: S.Va > 0 ? rateOf(P) : 0, rev: S.Va < 0 ? 0.65 : 0, fe: P.Jn0 / P.Js });
         const s = strip(ctx, W, H, t, P, g, { st: p.st, u0: g.ne - 0.12, u1: g.ne + 0.30, y0: 12, y1: H - 12, fl });
         stripMark(ctx, s, g.ne, C.main, 'x_n');
         const hh = s.y1 - s.y0;
@@ -790,19 +853,19 @@ LABS.push(Object.assign({
    ========================================================================== */
 LABS.push(Object.assign({
   id: 'iv', tag: '3.4', name: 'Diốt lý tưởng', sec: 3,
-  S: { Va: 0.6, Na: 1e16, Nd: 1e16, Dn: 25, Dp: 10, tau: 5e-7, A: 1e-4, T: 300 },
+  S: { Va: 0.6, Na: 1e16, Nd: 1e16, Dn: 25, Dp: 10, tau: 5e-7, tauP: 5e-7, A: 1e-4, T: 300 },
   panels: [
     {
       title: 'Thực tế 3D: Diốt khuếch tán — dòng hạt qua mối nối tăng ×10 cho mỗi +60 mV; I_s quyết định "độ rò gốc"',
       area: 'a', anim: true,
-      ctrls: [cVa(0, 0.8), cNa, cNd, { k: 'Dn', l: 'D_n', min: 5, max: 50, step: 1, f: v => v.toFixed(0) + ' cm²/s' }, { k: 'Dp', l: 'D_p', min: 2, max: 30, step: 1, f: v => v.toFixed(0) + ' cm²/s' },
-        cTau(), { k: 'A', l: 'Tiết diện A', min: -5, max: -2, step: 0.1, log: 1, f: v => pw(v) + ' cm²' }, cT,
+      ctrls: [cVa(-1, 0.8), cNa, cNd, { k: 'Dn', l: 'D_n', min: 5, max: 50, step: .001, f: v => +v.toFixed(3) + ' cm²/s' }, { k: 'Dp', l: 'D_p', min: 2, max: 30, step: .001, f: v => +v.toFixed(3) + ' cm²/s' },
+        cTau('tau', 'τₙ'), cTau('tauP', 'τₚ'), { k: 'A', l: 'Tiết diện A', min: -5, max: -2, step: 0.1, log: 1, f: v => pw(v) + ' cm²' }, cT,
         { btn: 'I = 1 mA', fn: p => { const P = phys(p.S); p.S.Va = clamp(+(P.Vt * Math.log(1e-3 / P.Is + 1)).toFixed(3), 0, 0.8); } },
         { btn: '×100 dòng (+119 mV)', fn: p => { const P = phys(p.S); p.S.Va = clamp(+(p.S.Va + P.Vt * Math.log(100)).toFixed(3), 0, 0.8); } }],
       draw(p, ctx, W, H, t, dt) {
         const S = p.S, P = phys(S), g = geom(P);
-        const fl = simFlow(p.st, 'fl', t, dt, g, { R: S.Va > 0.05 ? rateOf(P) : 0, fe: P.Jn0 / P.Js });
-        const sc = scene3(p, ctx, W, H, t, P, g, { sign: 1 });
+        const fl = simFlow(p.st, 'fl', t, dt, g, { rev: S.Va < -0.05 ? 0.4 : 0, R: S.Va > 0.05 ? rateOf(P) : 0, fe: P.Jn0 / P.Js });
+        const sc = scene3(p, ctx, W, H, t, P, g, { sign: Math.sign(S.Va) || null });
         flow3(ctx, sc, fl, g, t);
         gcol(ctx, W, H, [['Dòng I', fmtCur(P.I), clamp((lg(P.I) + 15) / 14, 0, 1), C.main], ['Dòng bão hòa I_s', fmtCur(P.Is), clamp((lg(P.Is) + 22) / 14, 0, 1), C.c5], ['Phần lỗ trống J_p/J', (100 * P.Jp0 / P.Js).toFixed(0) + '%', P.Jp0 / P.Js, C.c4]]);
         chipTop(ctx, W, 'I = ' + fmtCur(P.I) + ' tại V_a = ' + S.Va.toFixed(3) + ' V  (I_s = ' + fmtCur(P.Is) + ')', C.main);
@@ -813,11 +876,11 @@ LABS.push(Object.assign({
       area: 'c', anim: true,
       draw(p, ctx, W, H, t, dt) {
         const S = p.S, P = phys(S), g = geom(P);
-        const fl = simFlow(p.st, 'fl', t, dt, g, { R: S.Va > 0.05 ? rateOf(P) : 0, fe: P.Jn0 / P.Js });
+        const fl = simFlow(p.st, 'fl', t, dt, g, { rev: S.Va < -0.05 ? 0.4 : 0, R: S.Va > 0.05 ? rateOf(P) : 0, fe: P.Jn0 / P.Js });
         const s = strip(ctx, W, H, t, P, g, { st: p.st, u0: g.pe - 0.2, u1: g.ne + 0.2, y0: 12, y1: H - 12, fl, lanes: true });
         ln(ctx, s.x0, (s.y0 + s.y1) / 2, s.x1, (s.y0 + s.y1) / 2, C.g, 1, [3, 4]);
-        txt(ctx, 'làn electron → p  (J_n = ' + fJ(P.Jn0 * (P.ev - 1)) + ')', s.x0 + 8, s.y0 + 11, C.c2, 10.5, 'left', 800);
-        txt(ctx, 'làn lỗ trống → n  (J_p = ' + fJ(P.Jp0 * (P.ev - 1)) + ')', s.x0 + 8, s.y1 - 11, C.c4, 10.5, 'left', 800);
+        txt(ctx, (S.Va < 0 ? 'electron → n' : 'electron → p') + '  (J_n = ' + fJ(P.Jn0 * (P.ev - 1)) + ')', s.x0 + 8, s.y0 + 11, C.c2, 10.5, 'left', 800);
+        txt(ctx, (S.Va < 0 ? 'lỗ trống → p' : 'lỗ trống → n') + '  (J_p = ' + fJ(P.Jp0 * (P.ev - 1)) + ')', s.x0 + 8, s.y1 - 11, C.c4, 10.5, 'left', 800);
       }
     }
   ]
@@ -878,7 +941,7 @@ LABS.push(Object.assign({
     {
       title: 'Thực tế 3D: Rút ngắn vùng n — hạt tiêm chạy thẳng tới cực kim loại (tăng tốc dần) thay vì tái hợp dọc đường',
       area: 'a', anim: true,
-      ctrls: [cVa(0.1, 0.75), { k: 'WnL', l: 'W_n / L_p', min: -1, max: 1, step: 0.05, f: v => Math.pow(10, v).toFixed(2) + ' L_p' }, cNa, cNd,
+      ctrls: [cVa(0.1, 0.75), { k: 'WnL', l: 'W_n / L_p', min: -1.2, max: 1, step: 0.05, f: v => Math.pow(10, v).toFixed(2) + ' L_p' }, cNa, cNd,
         { btn: 'Ngắn 0,1 L_p', fn: p => { p.S.WnL = -1; } }, { btn: 'Dài 10 L_p', fn: p => { p.S.WnL = 1; } }],
       draw(p, ctx, W, H, t, dt) {
         const S = p.S, P = phys(S), x = Math.pow(10, S.WnL), ratio = coth(x);
@@ -1004,12 +1067,14 @@ const smCalc = S => {
 };
 LABS.push(Object.assign({
   id: 'small', tag: '6.6', name: 'Tín hiệu nhỏ', sec: 6,
-  S: { Va: 0.6, tau: 5e-7, f: 1e5, rs: 0, Na: 1e16, Nd: 1e16 },
+  S: { Va: 0.6, A: 1e-4, holesOnly: 0, tau: 5e-7, f: 1e5, rs: 0, Na: 1e16, Nd: 1e16 },
   panels: [
     {
       title: 'Thực tế 3D: Chồng tín hiệu AC nhỏ lên điểm làm việc — đám hạt tích trữ "thở" theo nhịp; trên f_c nó không theo kịp',
       area: 'a', anim: true,
-      ctrls: [cVa(0.3, 0.75, 'V_a (DC)'), { k: 'f', l: 'Tần số f', min: 3, max: 9, step: 0.1, log: 1, f: fmtFreq }, cTau('tau', 'τ'), { k: 'rs', l: 'r_s', min: 0, max: 1000, step: 10, f: v => v.toFixed(0) + ' Ω' }, cNa, cNd,
+      ctrls: [{ ...cVa(0.3, 0.75, 'V_a (DC)'), step: 0.0001, f: v => v.toFixed(4) + ' V' },
+        { k: 'holesOnly', seg: [[0, 'Hai hạt tải'], [1, 'Chỉ lỗ trống']] },
+        { k: 'A', l: 'A', min: -5, max: -2, step: .1, log: 1, f: v => pw(v) + ' cm²' }, { k: 'f', l: 'Tần số f', min: 3, max: 9, step: 0.1, log: 1, f: fmtFreq }, cTau('tau', 'τ'), { k: 'rs', l: 'r_s', min: 0, max: 1000, step: 10, f: v => v.toFixed(0) + ' Ω' }, cNa, cNd,
         { btn: 'I = 1 mA (Ví dụ 6.1)', fn: p => { const P = phys(p.S); p.S.Va = clamp(+(P.Vt * Math.log(1e-3 / P.Is + 1)).toFixed(3), 0.3, 0.75); } }],
       draw(p, ctx, W, H, t, dt) {
         const S = p.S, m = smCalc(S), P = m.P, g = geom(P), w = TAU2 * 0.45;
@@ -1161,7 +1226,7 @@ LD.small = {
 };
 LABS.forEach(l => { l.log = LD[l.id]; });
 
-const VIEW0 = { bias: { zoom: 3.6, fu: g => g.jx }, edge: { zoom: 3.0, fu: g => g.ne }, excess: { zoom: 2.5, fu: g => g.ne + g.lp * 0.8 }, iv: { zoom: 3.6, fu: g => g.jx }, comp: { zoom: 1.5, fu: g => g.jx },
+const VIEW0 = { bias: { zoom: 3.6, fu: g => g.jx }, edge: { zoom: 1.15, fu: g => (g.pe + g.ne) / 2 }, excess: { zoom: 2.5, fu: g => g.ne + g.lp * 0.8 }, iv: { zoom: 3.6, fu: g => g.jx }, comp: { zoom: 1.5, fu: g => g.jx },
   short: { zoom: 2.6, fu: g => (g.ne + g.len) / 2 }, regions: { zoom: 3.6, fu: g => g.jx }, gen: { zoom: 3.3, fu: g => g.jx }, small: { zoom: 2.0, fu: g => g.jx } };
 LABS.forEach(l => {
   l.panels.forEach(q => { q.tid = l.id; });
@@ -1180,6 +1245,7 @@ const CSS = `
 #lab10 .lb-h{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 12px;background:var(--bg);border-bottom:1px solid var(--g);flex:none}
 #lab10 .lb-h svg{width:16px;height:16px;display:block;margin:0;background:none;border:0;border-radius:0}
 #lab10 .lb-ic{color:var(--main);display:flex}
+@media(max-width:650px){#lab10 .lb-bd{display:none}}
 #lab10 .lb-bd{font:500 12px/1 var(--font-logo);background:var(--main);color:var(--bg);padding:5px 8px;border-radius:5px;flex:none}
 #lab10 .lb-tabs{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:6px}
 #lab10 .lb-tab{appearance:none;border:0;background:transparent;color:var(--mut);font:500 12.5px/1 var(--font-ui);padding:8px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;flex:none;transition:color .15s,background .15s}
@@ -1360,7 +1426,7 @@ const D2R = Math.PI / 180;
 const tiltOf = sy => (sy - 0.06) / 0.79 * 90;
 const syOf = tilt => 0.06 + clamp(tilt, 0, 90) / 90 * 0.79;
 
-function resetCam(c, tab) { const v = tab.view0 || { zoom: 1 }; Object.assign(c, { yaw: 0, sy: 0.28, zoom: v.zoom, follow: (v.fu || v.f) ? 1 : 0, mx: 0, my: 0, auto: v.fu || null }); if (v.f) { c.fx = v.f[0]; c.fy = v.f[1]; c.fz = v.f[2]; } }
+function resetCam(c, tab) { const v = tab.view0 || { zoom: 1 }; Object.assign(c, { yaw: 0, sy: 0.28, zoom: Math.min(v.zoom, innerWidth <= 900 ? 1 : 1.35), follow: (v.fu || v.f) ? 1 : 0, mx: 0, my: 0, auto: v.fu || null }); if (v.f) { c.fx = v.f[0]; c.fy = v.f[1]; c.fz = v.f[2]; } }
 function setupCam(tab, p, el, cv) {
   const three = THREE.has(tab.id), c = p.cam = newCam(); resetCam(c, tab);
   p.three = three;
@@ -1490,8 +1556,15 @@ function filmStop(done, silent) {
 
 function show(id, panelIdx, patch) {
   const tab = LABS.find(l => l.id === id) || LABS[0];
-  if (patch) Object.assign(tab.S, patch);
   filmStop(false, true);
+  if (patch) {
+    const { biasCurrent, ...state } = patch;
+    Object.assign(tab.S, state);
+    if (biasCurrent) {
+      const P = phys(tab.S);
+      tab.S.Va = P.Vt * Math.log1p(biasCurrent / P.Is);
+    }
+  }
   cur = tab; lastTab = tab.id;
   clearTimers(); logEl = null; bodyEl.innerHTML = ''; curPanels = [];
 
@@ -1501,21 +1574,16 @@ function show(id, panelIdx, patch) {
     if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   });
 
-  const mob = innerWidth <= 900;
-  if (!mob) {
-    bodyEl.style.display = 'grid';
-    bodyEl.style.gridTemplateColumns = tab.cols;
-    bodyEl.style.gridTemplateRows = tab.rows;
-    bodyEl.style.gridTemplateAreas = tab.areas;
-  } else {
-    bodyEl.style.display = ''; bodyEl.style.gridTemplate = '';
-  }
+  // CSS switches between the desktop grid and the narrow stacked layout.
+  bodyEl.style.gridTemplateColumns = tab.cols;
+  bodyEl.style.gridTemplateRows = tab.rows;
+  bodyEl.style.gridTemplateAreas = tab.areas;
 
   tab.prev = Object.assign({}, tab.S);
   tab.panels.concat([{ title: 'Nhật ký thí nghiệm', area: 'l', log: true }]).forEach(spec => {
     const el = document.createElement('div');
     el.className = 'lb-p';
-    if (!mob) el.style.gridArea = spec.area;
+    el.style.gridArea = spec.area;
     el.innerHTML = '<div class="lb-t"></div><div class="lb-cv"><canvas></canvas></div>';
     el.firstChild.textContent = spec.title;
 
@@ -1525,6 +1593,7 @@ function show(id, panelIdx, patch) {
       lg.setAttribute('aria-live', 'polite');
       el.replaceChild(lg, el.lastChild);
       logEl = lg;
+      LabNotes.mount(root, lg, 10, tab, window.LabB10.is3D(tab.id));
       bodyEl.appendChild(el);
       curPanels.push({ el, dirty: false, spec, syncs: [] });
       (tab.log ? tab.log.intro : []).forEach((ln_, j) => {
@@ -1581,8 +1650,13 @@ function loop(ts) {
     ctx.save();
     const cm = p.cam;
     if (cm && p.three) { CAM = cm; beginCam(cm, p.W, p.H); }
-    GS = p.S; GT = p.spec.tid || ''; try { p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC); } catch (err) { console.error('[LabB10]', err); }
+    GS = p.S; GT = p.spec.tid || '';
+    try {
+      p.spec.draw(p, ctx, p.W, p.H, TT, dt * TSC);
+      if (p.edges && !film && !root.classList.contains('notes-off')) drawEdges(p, ctx);
+    } catch (err) { console.error('[LabB10]', err); }
     CAM = null;
+    LabNotes.finish(ctx.canvas);
     ctx.restore();
   });
   raf = requestAnimationFrame(loop);
@@ -1645,6 +1719,6 @@ function markLesson(rootEl) {
 if (document.getElementById('tb-badge') && document.getElementById('tb-badge').textContent === 'Buổi 10') {
   markLesson(document.getElementById('app-content'));
 }
-window.LabB10 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id),
+window.LabB10 = { open, close, mark: markLesson, tabs: () => LABS.map(l => l.id), is3D: id => THREE.has(id),
   film: (id, at) => { ensureDom(); if (root.hidden || (id && (!cur || cur.id !== id))) open(id); const p = curPanels.find(q => q.cam); if (p) filmStart(cur, p, at); } };
 })();
