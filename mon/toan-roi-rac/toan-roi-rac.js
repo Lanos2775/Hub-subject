@@ -481,18 +481,24 @@ const TRR_LESSONS = [
   { id: '8', title: 'Phần 8: Đếm nâng cao, Truy hồi & Hàm sinh' },
   { id: '9', title: 'Phần 9: Đồ thị, Bậc, Euler & Hamilton' },
   { id: '10', title: 'Phần 10: Đường đi ngắn nhất, Đồ thị phẳng & Tô màu' },
-  { id: '11', title: 'Phần 11: Cây, Huffman, Duyệt cây & Cây khung' }
+  { id: '11', title: 'Phần 11: Cây, Huffman, Duyệt cây & Cây khung' },
+  { id: '12', title: 'Phần 12: Văn phạm & Ngôn ngữ hình thức' },
+  { id: '13', title: 'Phần 13: Automat hữu hạn (FSM, DFA & NFA)' },
+  { id: '14', title: 'Phần 14: Tập chính quy & Đoán nhận ngôn ngữ' },
+  { id: '15', title: 'Phần 15: Nhận dạng ngôn ngữ & Máy Turing' }
 ];
+window.TRR_LESSONS = TRR_LESSONS;
 
 function renderLS(curId) {
   const lsEl = $('ls');
   if (!lsEl) return;
-  lsEl.innerHTML = TRR_LESSONS.map(l =>
+  const quizBtn = `<button type="button" data-id="0" title="Bài 0 · Quiz Toán rời rạc (M)" aria-label="Bài 0 · Quiz Toán rời rạc">0</button>`;
+  lsEl.innerHTML = quizBtn + TRR_LESSONS.map(l =>
     `<button type="button" data-id="${l.id}" title="${l.title}" aria-label="${l.title}" class="${String(l.id) === String(curId) ? 'on' : ''}">${l.id}</button>`
   ).join('');
 }
 
-function loadLesson(lessonId) {
+function loadLesson(lessonId, opts = {}) {
   const mainEl = $('app-content');
   const tpl = $('tpl-buoi-' + lessonId);
 
@@ -523,12 +529,14 @@ function loadLesson(lessonId) {
     }
   }
 
-  upgradeCustomSelects(document);
+  upgradeCustomSelects(mainEl);
   buildTOC();
   if (window.MathJax && MathJax.typesetPromise) {
     MathJax.typesetPromise([mainEl]);
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!opts.skipScroll) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 window.loadLesson = loadLesson;
 
@@ -544,6 +552,12 @@ window.loadLesson = loadLesson;
   nav.onclick = e => {
     const b = e.target.closest('#ls button');
     if (b) {
+      if (b.dataset.id === '0') {
+        setOpen(false);
+        if (window.TrrQuizUI) window.TrrQuizUI.openList();
+        else $('tb-quiz')?.click();
+        return;
+      }
       loadLesson(b.dataset.id);
       return;
     }
@@ -572,13 +586,19 @@ window.loadLesson = loadLesson;
 
   const picker = $('lesson-picker');
   if (picker) {
-    picker.innerHTML = `<div class="lp-grid">${TRR_LESSONS.map((l, i) => {
+    const quizCard = `<button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:0"><span class="lp-num">0</span><span class="lp-txt">Quiz · Tuần 1–15</span></button>`;
+    picker.innerHTML = `<div class="lp-grid">${quizCard}${TRR_LESSONS.map((l, i) => {
       const name = l.title.replace(/^Phần\s+\d+:\s*/, '');
-      return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
+      return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i + 1}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
     }).join('')}</div>`;
     picker.onclick = e => {
       const b = e.target.closest('.lp-btn');
       if (!b || picker.classList.contains('leaving')) return;
+      if (b.hasAttribute('data-quiz')) {
+        if (window.TrrQuizUI) window.TrrQuizUI.openList();
+        else $('tb-quiz')?.click();
+        return;
+      }
       const id = b.dataset.id;
       picker.classList.add('leaving');
       loadLesson(id);
