@@ -313,7 +313,7 @@ function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.
   if(bgm.paused)bgm.play().catch(()=>{}); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end-.02){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
   const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
-  else if(seek&&Math.abs(vo.currentTime-off)>.3){try{vo.currentTime=off}catch(_){}} }
+  else{if(seek&&Math.abs(vo.currentTime-off)>.3){try{vo.currentTime=off}catch(_){}}if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.12)vo.play().catch(()=>{});} }
 
 /* ---- Act ---- */
 const actsDone=[];
