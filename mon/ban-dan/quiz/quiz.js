@@ -212,7 +212,10 @@
     if (entry.solEl.innerHTML) return;
     const { key, task } = entry;
     const refBtn = task.lesson
-      ? `<button type="button" class="qm-lesson-link" data-jump-lesson>📖 Xem bài học: ${task.lesson.label} →</button>`
+      ? `<button type="button" class="qm-lesson-link" data-jump-lesson>Xem bài học: ${task.lesson.label}</button>`
+      : '';
+    const diagramHtml = task.diagram
+      ? `<a class="qm-eb-link" href="diagrams/${task.diagram}" target="_blank" rel="noopener" title="Bấm để mở hình phóng to ở tab mới"><img class="qm-eb-img" src="diagrams/${task.diagram}" alt="Giản đồ năng lượng 2D · ${task.title}" loading="lazy"><span>Bấm vào hình để mở kích thước lớn (đối chiếu nét vẽ &amp; nhãn thi)</span></a>`
       : '';
     entry.solEl.innerHTML = `
       <h3>Bản chất</h3>
@@ -220,6 +223,7 @@
       ${refBtn}
       <h3>Giải</h3>
       <ol>${task.steps.map(step => '<li>' + wrapMath(step) + '</li>').join('')}</ol>
+      ${diagramHtml}
       ${key === '15-1' ? '<img src="quiz/profile.svg" alt="Phân bố hạt thiểu số qua ba vùng emitter, base và collector">' : ''}`;
     const btn = entry.solEl.querySelector('[data-jump-lesson]');
     if (btn) btn.onclick = () => jumpToLesson(task.lesson);
@@ -271,7 +275,7 @@
           const ok = Math.abs(parseNumber(valStr) - expected) <= tol;
           wrap.classList.toggle('qm-good', ok);
           wrap.classList.toggle('qm-bad', !ok);
-          note.textContent = (ok ? '✓ ' : '✗ Đáp án · ') + formatExpected(expected);
+          note.textContent = (ok ? 'Đúng · ' : 'Đáp án · ') + formatExpected(expected);
           if (ok) correctCount++;
         } else {
           wrap.classList.remove('qm-good', 'qm-bad');
@@ -285,7 +289,7 @@
     entry.resultRow.hidden = !submitted;
     if (submitted) {
       entry.statusEl.className = 'qm-status ' + (st.right ? 'qm-ok' : 'qm-bad');
-      entry.statusEl.textContent = (st.right ? '✓ Chính xác' : '✗ Chưa đúng') +
+      entry.statusEl.textContent = (st.right ? 'Chính xác' : 'Chưa đúng') +
         (task.fields ? ` · ${entry.correctCount}/${task.fields.length} ô đúng` : ` · Đáp án ${letters[task.answer]}`);
       setSolutionVisible(entry, revealSolution);
     } else {
@@ -359,8 +363,8 @@
       <header class="qm-head">
         <button type="button" class="qm-menu" aria-controls="qm-rail" aria-expanded="false" aria-label="Danh sách bài">☰</button>
         <span class="tb-badge">Bài 0</span>
-        <h2 class="qm-title">Bán dẫn · Tuần 9–15</h2>
-        <a class="qm-a4" href="quiz/formulas.html" target="_blank" rel="noopener">Công thức A4 ↗</a>
+        <h2 class="qm-title">Bán dẫn · Tuần 9–16 (Bonus giản đồ)</h2>
+        <a class="qm-a4" href="quiz/formulas.html" target="_blank" rel="noopener">Công thức A4</a>
         <button type="button" class="qm-close" data-close title="Đóng Quiz M (M hoặc Esc)" aria-label="Đóng Quiz M">✕</button>
       </header>
       <div class="qm-layout">
@@ -375,7 +379,7 @@
             </select>
             <output class="qm-score" aria-live="polite"></output>
             <button type="button" class="qm-unsolved" aria-pressed="false" title="Chỉ hiện bài chưa làm hoặc làm sai">Chưa đúng</button>
-            <button type="button" class="qm-clear" title="Xoá toàn bộ kết quả đã lưu">↺ Xoá</button>
+            <button type="button" class="qm-clear" title="Xoá toàn bộ kết quả đã lưu">Xoá</button>
           </div>
           <details class="qm-consts">
             <summary>Hằng số &amp; quy ước đơn vị (300 K)</summary>
@@ -405,7 +409,9 @@
       weekIds.map(w => `<option value="${w}">${w}. ${weeks[w].name}</option>`).join('');
 
     for (const w of weekIds) {
-      rail.insertAdjacentHTML('beforeend', `<div class="qm-rgrp">Tuần ${w}</div>`);
+      const grpCls = w === 16 ? 'qm-rgrp qm-rgrp-bonus' : 'qm-rgrp';
+      const grpTxt = `Tuần ${w}`;
+      rail.insertAdjacentHTML('beforeend', `<div class="${grpCls}">${grpTxt}</div>`);
       weeks[w].items.forEach((task, i) => {
         const key = `${w}-${i}`;
         const code = `${w}.${i + 1}`;
@@ -429,7 +435,7 @@
           return `<div class="qm-ref-item">
             <b>${label}</b>
             <p>${f.formula.split(' • ').join('<br>')}</p>
-            <a target="_blank" rel="noopener" href="quiz/formulas.html#${fid}">${fid === 'sat' ? 'Cơ sở mô hình' : 'Xem chứng minh'} ↗</a>
+            <a target="_blank" rel="noopener" href="quiz/formulas.html#${fid}">${fid === 'sat' ? 'Cơ sở mô hình' : 'Xem chứng minh'}</a>
           </div>`;
         }).join('');
 
@@ -458,7 +464,7 @@
               <span class="qm-code">${code}</span>
               <span class="qm-card-title">${task.title}</span>
               <span class="qm-tag">${task.choices ? 'Trắc nghiệm' : `Điền số · ${task.fields.length} ô`}</span>
-              <button type="button" class="qm-retry" data-retry title="Làm lại bài ${code}" aria-label="Làm lại bài ${code}" hidden>↺</button>
+              <button type="button" class="qm-retry" data-retry title="Làm lại bài ${code}" aria-label="Làm lại bài ${code}" hidden>Làm lại</button>
             </div>
             <p class="qm-prompt">${wrapMath(task.prompt)}</p>
             ${controlsHtml}
@@ -613,6 +619,19 @@
   window.QuizMUI = {
     openList: () => openQuiz('list'),
     openPopup: () => openQuiz('popup'),
+    openWeek: (w) => {
+      mode = 'list';
+      if (!built) build();
+      activeWeek = String(w);
+      activeKind = '';
+      onlyUnsolved = false;
+      tabs.value = activeWeek;
+      kindSelect.value = '';
+      applyFilters(true);
+      if (!dialog.open) dialog.showModal();
+      postVbar('hide');
+      dialog.querySelector('.qm-close')?.focus();
+    },
     close: () => { if (dialog.open) dialog.close(); },
   };
 
