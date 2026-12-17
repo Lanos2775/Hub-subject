@@ -798,6 +798,8 @@ function loadLesson(lessonId) {
   } else if (lessonId === '13') {
     mainEl.innerHTML = $('tpl-buoi-13').innerHTML;
     if (window.LabB13) LabB13.mark(mainEl);
+  } else if (lessonId === 'bonus') {
+    mainEl.innerHTML = $('tpl-buoi-bonus').innerHTML;
   } else {
     const tpl = $('tpl-buoi-pending');
     mainEl.innerHTML = tpl.innerHTML;
@@ -831,16 +833,21 @@ const BAN_DAN_LESSONS = [
   { id: '10', title: 'Buổi 10: Điốt tiếp giáp p-n' },
   { id: '11', title: 'Buổi 11: Tiếp xúc kim loại–bán dẫn & Dị tiếp giáp' },
   { id: '12', title: 'Buổi 12: Transistor hiệu ứng trường MOSFET' },
-  { id: '13', title: 'Buổi 13: Transistor lưỡng cực BJT' }
+  { id: '13', title: 'Buổi 13: Transistor lưỡng cực BJT' },
+  { id: 'bonus', badge: 'Bonus', title: 'Bonus: Tổng hợp vẽ giản đồ năng lượng 2D (Tuần 9–15)' }
 ];
 function renderLS(curId) {
   const lsEl = $('ls');
   if (!lsEl) return;
-  lsEl.innerHTML = '<button type="button" data-id="0" title="Bài 0 · Bài tập tuần 9–15">0</button>' + BAN_DAN_LESSONS.map(l =>
-    `<button type="button" data-id="${l.id}" title="${l.title}" aria-label="${l.title}" class="${String(l.id) === String(curId) ? 'on' : ''}">${l.id}</button>`
-  ).join('');
+  lsEl.innerHTML = '<button type="button" data-id="0" title="Bài 0 · Bài tập tuần 9–16 (Quiz M)">0</button>' + BAN_DAN_LESSONS.map(l => {
+    const isBonus = l.id === 'bonus';
+    const cls = [String(l.id) === String(curId) ? 'on' : '', isBonus ? 'is-bonus' : ''].filter(Boolean).join(' ');
+    const lbl = isBonus ? 'Bonus · Vẽ giản đồ năng lượng 2D (Tuần 9–15)' : l.id;
+    return `<button type="button" data-id="${l.id}" title="${l.title}" aria-label="${l.title}" class="${cls}">${lbl}</button>`;
+  }).join('');
   if (window.updateTaskbar) window.updateTaskbar(curId);
 }
+window.renderLS = renderLS;
 
 // Khởi chạy menu 3 gạch góc trên bên trái và nạp Buổi 7
 (function initApp() {
@@ -881,10 +888,13 @@ function renderLS(curId) {
   if (picker) {
     picker.innerHTML = `<div class="lp-grid">
       <button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:0">
-        <span class="lp-num">0</span><span class="lp-txt">Bài tập tuần 9–15 (Quiz M)</span>
+        <span class="lp-num">0</span><span class="lp-txt">Bài tập tuần 9–16 &amp; Bonus vẽ giản đồ (Quiz M)</span>
       </button>${BAN_DAN_LESSONS.map((l, i) => {
-      const name = l.title.replace(/^Buổi\s+[\d.]+:\s*/, '');
-      return `<button type="button" class="lp-btn" data-id="${l.id}" style="--i:${i + 1}"><span class="lp-num">${l.id}</span><span class="lp-txt">${name}</span></button>`;
+      const isBonus = l.id === 'bonus';
+      const name = l.title.replace(/^(?:Buổi\s+[\d.]+|Bonus):\s*/, '');
+      const num = isBonus ? 'Bonus' : l.id;
+      const cls = isBonus ? 'lp-btn is-bonus' : 'lp-btn';
+      return `<button type="button" class="${cls}" data-id="${l.id}" style="--i:${i + 1}"><span class="lp-num">${num}</span><span class="lp-txt">${name}</span></button>`;
     }).join('')}</div>`;
     picker.onclick = e => {
       const b = e.target.closest('.lp-btn');
@@ -1018,8 +1028,8 @@ function renderLS(curId) {
     cur = String(id);
     const i = idx(), l = BAN_DAN_LESSONS[i];
     if (!l) return;
-    $('tb-badge').textContent = 'Buổi ' + l.id;
-    $('tb-title').textContent = l.title.replace(/^Buổi\s*\d+(?:\.\d+)?\s*:\s*/, '');
+    $('tb-badge').textContent = l.badge || ('Buổi ' + l.id);
+    $('tb-title').textContent = l.title.replace(/^(?:Buổi\s*\d+(?:\.\d+)?|Bonus)\s*:\s*/, '');
     $('tb-prev').disabled = i <= 0;
     $('tb-next').disabled = i >= BAN_DAN_LESSONS.length - 1;
     $('tb-lab').hidden = !(['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(id)) || (String(id) === '9' && !!window.LabB9) || (String(id) === '10' && !!window.LabB10) || (String(id) === '11' && !!window.LabB11) || (String(id) === '12' && !!window.LabB12) || (String(id) === '13' && !!window.LabB13));
