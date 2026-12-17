@@ -145,10 +145,35 @@ function flushPins(){const sc=1280/Math.max(1,st.clientWidth);const sr=st.getBou
     p.card.style.left=(ex/1280*100).toFixed(2)+'%';p.card.style.top=(ey/720*100).toFixed(2)+'%';p.card.style.opacity=q.alpha.toFixed(3);}}
 const statEl=document.getElementById('stat-pop'),sNum=document.getElementById('s-num'),sLbl=document.getElementById('s-lbl');
 let statReq=null; function stat(num,lbl,alpha){ statReq={num,lbl,alpha}; }
-const subEl=document.getElementById('sub'); let lastSub='';
-function showSub(t){let html='',idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
-  if(idx>=0){const c=CUES[idx],f=(t-c.start)/c.dur;let p=c.parts[0];for(const q of c.parts)if(f>=q.f-1e-6)p=q;html=p.h;}
-  if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);} }
+const subEl=document.getElementById('sub'); let lastSub='',subW=[],subN=-1;
+function wrapSubWords(el){
+  const groups=[];
+  function walk(node){
+    if(node.nodeType===3){
+      const txt=node.nodeValue; if(!txt)return;
+      const frag=document.createDocumentFragment();
+      txt.split(/(\s+)/).forEach(tok=>{
+        if(!tok)return;
+        if(/^\s+$/.test(tok)){frag.appendChild(document.createTextNode(tok));}
+        else{const sp=document.createElement('span');sp.className='sw';sp.textContent=tok;frag.appendChild(sp);groups.push([sp,tok.length]);}
+      });
+      node.parentNode.replaceChild(frag,node);
+    }else if(node.nodeType===1){
+      if(node.tagName==='SUB'){node.classList.add('sw');if(groups.length)groups[groups.length-1].push(node);else groups.push([node,1]);}
+      else Array.from(node.childNodes).forEach(walk);
+    }
+  }
+  walk(el);
+  const tot=groups.reduce((a,g)=>a+(typeof g[1]==='number'?g[1]:1),0)||1; let acc=0;
+  return groups.map(g=>{const len=typeof g[1]==='number'?g[1]:1;const r=acc/tot;acc+=len;return [g.filter(x=>x&&x.nodeType===1),r];});
+}
+function showSub(t){let html='',idx=-1,f=0,f0=0,f1=1;
+  for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
+  if(idx>=0){const c=CUES[idx];f=(t-c.start)/c.dur;let pi=0;for(let k=0;k<c.parts.length;k++)if(f>=c.parts[k].f-1e-6)pi=k;
+    const p=c.parts[pi];f0=p.f;f1=pi+1<c.parts.length?c.parts[pi+1].f:1;html=p.h;}
+  if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);subW=html?wrapSubWords(subEl):[];subN=-1;}
+  if(html){const pf=cl((f-f0)/Math.max(0.05,(f1-f0)*0.88));let n=0;subW.forEach(([,r])=>{if(r<=pf+1e-6)n++;});
+    if(n!==subN){subN=n;subW.forEach(([els],j)=>els.forEach(e=>e.classList.toggle('v',j<n)));}} }
 
 /* ---- Âm thanh (tùy chọn): audio/b9/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
