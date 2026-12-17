@@ -16,8 +16,8 @@ window.MathJax = {
 };
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-<link rel="stylesheet" href="ban-dan.css">
-<link rel="stylesheet" href="quiz/quiz.css">
+<link rel="stylesheet" href="ban-dan.css?v=diagrams-2">
+<link rel="stylesheet" href="quiz/quiz.css?v=diagrams-2">
 <link rel="stylesheet" href="../../themes.css">
 <link rel="stylesheet" href="../quiz-layout.css">
 </head><body>
@@ -29,7 +29,7 @@ window.MathJax = {
   </button>
   <span id="tb-badge" class="tb-badge">Buổi</span>
   <span id="tb-title" class="tb-title"></span>
-  <button id="tb-quiz" class="tb-b" type="button" aria-haspopup="dialog" title="Bài tập tuần 9–15 (M)">Quiz M</button>
+  <button id="tb-quiz" class="tb-b" type="button" aria-haspopup="dialog" title="Bài tập tuần 9–16 &amp; Bonus vẽ giản đồ (M)">Quiz M</button>
   <button id="tb-lab" class="tb-b" type="button" aria-pressed="false" aria-label="Phòng thí nghiệm (L)" title="Phòng thí nghiệm (L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M6.800 2v4.200L3 12.600A1.200 1.200 0 0 0 4 14.400h8a1.200 1.200 0 0 0 1-1.800L9.200 6.200V2"/><path d="M4.600 10h6.800"/></svg></button>
   <button id="tb-vid" class="tb-b" type="button" aria-pressed="false" aria-label="Video 3D minh họa (V)" title="Video 3D minh họa (V)" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="2"/><polygon points="6.5,5.5 11,8 6.5,10.5" fill="currentColor" stroke="none"/></svg></button>
   <span class="tb-sp"></span>
@@ -789,7 +789,7 @@ window.MathJax = {
         $$E=\frac{hc}{\lambda}=\frac{(6.625\times10^{-34})(3\times10^{8})}{0.708\times10^{-10}}=2.81\times10^{-15}\text{ J}$$
         <span class="cmt">// Đổi sang eV (chia cho $1.6\times10^{-19}$):</span>
         $$E=\frac{2.81\times10^{-15}}{1.6\times10^{-19}}=1.75\times10^{4}\text{ eV}\approx17.5\text{ keV}$$
-        <span class="cmt">// Kiểm tra bằng công thức nhẩm: $\dfrac{1240}{0.0708\text{ nm}}=1.75\times10^4$ eV. ✓</span>
+        <span class="cmt">// Kiểm tra bằng công thức nhẩm: $\dfrac{1240}{0.0708\text{ nm}}=1.75\times10^4$ eV.</span>
       </div>
       <b>Nhận xét:</b> tia X có năng lượng hàng chục keV, lớn hơn năng lượng liên kết electron trong nguyên tử (vài eV) hàng nghìn lần.</div>
 
@@ -994,7 +994,7 @@ window.MathJax = {
     <p><b>Bước 2: thế vào phương trình rồi chia cả hai vế cho $\psi(x)\phi(t)$</b> (slide trang 36):</p>
     <div class="f">$$\underbrace{-\frac{\hbar^2}{2m}\frac1{\psi(x)}\frac{d^2\psi(x)}{dx^2}+V(x)}_{\text{chỉ phụ thuộc }x}=\underbrace{j\hbar\frac1{\phi(t)}\frac{d\phi(t)}{dt}}_{\text{chỉ phụ thuộc }t}$$</div>
     <p><b>Bước 3: đặt hằng số tách.</b> Một vế chỉ phụ thuộc $x$, vế kia chỉ phụ thuộc $t$, mà hai vế luôn bằng nhau với mọi $x$ và $t$. Điều đó chỉ xảy ra khi cả hai bằng cùng một <b>hằng số</b> $\eta$.</p>
-    <p><b>Bước 4: giải phần thời gian.</b> Từ $j\hbar\dfrac1\phi\dfrac{d\phi}{dt}=\eta$ ta thử $\phi=e^{-j(\eta/\hbar)t}$. Kiểm tra: $\dfrac{d\phi}{dt}=-j\dfrac\eta\hbar\phi$, nên $j\hbar\cdot\left(-j\dfrac\eta\hbar\right)=\eta$ ✓. Đây là dạng sóng điều hòa $e^{-j\omega t}$ với $\omega=\eta/\hbar$ (slide trang 37). Từ lượng tử năng lượng $E=h\nu=\hbar\omega$ ở Mục 1, ta kết luận hằng số tách chính là <b>năng lượng toàn phần</b>: $\eta=E$.</p>
+    <p><b>Bước 4: giải phần thời gian.</b> Từ $j\hbar\dfrac1\phi\dfrac{d\phi}{dt}=\eta$ ta thử $\phi=e^{-j(\eta/\hbar)t}$. Kiểm tra: $\dfrac{d\phi}{dt}=-j\dfrac\eta\hbar\phi$, nên $j\hbar\cdot\left(-j\dfrac\eta\hbar\right)=\eta$. Đây là dạng sóng điều hòa $e^{-j\omega t}$ với $\omega=\eta/\hbar$ (slide trang 37). Từ lượng tử năng lượng $E=h\nu=\hbar\omega$ ở Mục 1, ta kết luận hằng số tách chính là <b>năng lượng toàn phần</b>: $\eta=E$.</p>
     <div class="f key">$$\phi(t)=e^{-j(E/\hbar)t}=e^{-j\omega t},\qquad\omega=\frac E\hbar$$</div>
     <p><b>Bước 5: phần không gian.</b> Cho vế trái bằng $E$, nhân với $\psi$ và chuyển vế, ta được phương trình Schrödinger <b>không phụ thuộc thời gian</b> (slide trang 38):</p>
     <div class="f key">$$\frac{d^2\psi(x)}{dx^2}+\frac{2m}{\hbar^2}\big[E-V(x)\big]\psi(x)=0$$<small>Tương đương: $-\dfrac{\hbar^2}{2m}\psi''+V\psi=E\psi$, tức <i>động năng + thế năng = năng lượng toàn phần</i>. Đây là phương trình dùng nhiều nhất cho Buổi 3 và 4.</small></div>
@@ -1863,7 +1863,7 @@ window.MathJax = {
 
     <h3>Đếm trạng thái: lớp $n$ có bao nhiêu orbital và electron?</h3>
     <p>Mỗi $l$ có $2l+1$ giá trị $m$, và $l$ chạy từ $0$ đến $n-1$, nên số orbital của lớp $n$ là $\sum_{l=0}^{n-1}(2l+1)=n^2$. Mỗi orbital chứa 2 electron nên lớp $n$ chứa tối đa $2n^2$ electron: $2,\ 8,\ 18,\ 32,\dots$</p>
-    <p><b>Ví dụ làm tay.</b> Liệt kê mọi trạng thái của $n=2$: $l=0\Rightarrow m=0$ (1 orbital, $2s$); $l=1\Rightarrow m=-1,0,1$ (3 orbital, $2p$). Tổng $4$ orbital $=n^2$ ✓, chứa tối đa $8$ electron ✓ (đúng như slide trang 56: "với $n=2$ có tám trạng thái lượng tử").</p>
+    <p><b>Ví dụ làm tay.</b> Liệt kê mọi trạng thái của $n=2$: $l=0\Rightarrow m=0$ (1 orbital, $2s$); $l=1\Rightarrow m=-1,0,1$ (3 orbital, $2p$). Tổng $4$ orbital $=n^2$, chứa tối đa $8$ electron (đúng như slide trang 56: "với $n=2$ có tám trạng thái lượng tử").</p>
     <p>Kiểm tra hợp lệ: bộ $(3,3,0,+\tfrac12)$ <b>không</b> hợp lệ vì $l\le n-1=2$. Bộ $(3,1,2,-\tfrac12)$ cũng <b>không</b> vì $|m|\le l=1$.</p>
 
     <h3>Cách đọc bảng hình hydro (hình trong slide “4.1 The One-Electron Atom”)</h3>
@@ -2669,7 +2669,7 @@ window.MathJax = {
       <li><b>Cao hơn $E_F$ nhiều:</b> $f_F\to0$. <b>Thấp hơn $E_F$ nhiều:</b> $f_F\to1$.</li>
       <li><b>Đối xứng gương quanh $E_F$:</b> xác suất một trạng thái cao hơn $E_F$ một khoảng $dE$ có electron <b>bằng</b> xác suất một trạng thái thấp hơn $E_F$ một khoảng $dE$ <b>bị bỏ trống</b>:
         $$f_F(E_F+dE)=1-f_F(E_F-dE)$$</li></ul></div>
-    <div class="box explain"><b>Kiểm tra tính đối xứng:</b> $1-f_F(E_F-dE)=1-\dfrac{1}{1+e^{-dE/kT}}=\dfrac{e^{-dE/kT}}{1+e^{-dE/kT}}=\dfrac{1}{e^{dE/kT}+1}=f_F(E_F+dE)$ ✓. Tính chất này giải thích vì sao lỗ trống ở dải hóa trị (trạng thái bỏ trống dưới $E_F$) có phân bố giống hệt electron ở dải dẫn.</div>
+    <div class="box explain"><b>Kiểm tra tính đối xứng:</b> $1-f_F(E_F-dE)=1-\dfrac{1}{1+e^{-dE/kT}}=\dfrac{e^{-dE/kT}}{1+e^{-dE/kT}}=\dfrac{1}{e^{dE/kT}+1}=f_F(E_F+dE)$. Tính chất này giải thích vì sao lỗ trống ở dải hóa trị (trạng thái bỏ trống dưới $E_F$) có phân bố giống hệt electron ở dải dẫn.</div>
     <p><b>Ví dụ 3.3 (ví dụ trong slide): xác suất một trạng thái cao hơn $E_F$ là $3kT$ có electron.</b> Cho $T=300\text{ K}$.</p>
     <div class="step">
       <span class="cmt">// Bước 1: $E-E_F=3kT$ nên số mũ bằng $3$, không cần biết giá trị $kT$:</span>
@@ -2810,7 +2810,7 @@ window.MathJax = {
         $$\nu_{\min}=\frac{1.12\times1.6\times10^{-19}}{6.625\times10^{-34}}=\mathbf{2.70\times10^{14}\text{ Hz}}$$
         <span class="cmt">// (b) Bước sóng tối đa, $c=3\times10^8\text{ m/s}$:</span>
         $$\lambda_{\max}^{\text{GaAs}}=\frac{c}{\nu_{\min}}\approx\mathbf{0.873\ \mu\text{m}=873\text{ nm}},\qquad \lambda_{\max}^{\text{Si}}\approx\mathbf{1.107\ \mu\text{m}=1107\text{ nm}}$$
-        <span class="cmt">// Kiểm tra nhanh bằng $1.24/E_g$: GaAs $1.24/1.42=0.873\ \mu\text{m}$ ✓; Si $1.24/1.12=1.107\ \mu\text{m}$ ✓.</span>
+        <span class="cmt">// Kiểm tra nhanh bằng $1.24/E_g$: GaAs $1.24/1.42=0.873\ \mu\text{m}$; Si $1.24/1.12=1.107\ \mu\text{m}$.</span>
         <span class="cmt">// (c) $850\text{ nm}$ có năng lượng $1.24/0.85=1.46\text{ eV}$: lớn hơn cả $1.42$ và $1.12$, nên kích thích được cả GaAs và Si.</span>
         <span class="cmt">// $1000\text{ nm}$ có năng lượng $1.24\text{ eV}$: nhỏ hơn $1.42$ (không kích thích GaAs, nó trong suốt với ánh sáng này), lớn hơn $1.12$ (kích thích được Si).</span>
       </div>
@@ -3792,7 +3792,7 @@ window.MathJax = {
         <span class="cmt">// (1) $0.30/0.0259=11.58$, $e^{11.58}\approx1.07\times10^5$.</span>
         $$n_0=1.5\times10^{10}\times1.07\times10^5\approx\mathbf{1.6\times10^{15}\ \text{cm}^{-3}},\qquad p_0=\frac{1.5\times10^{10}}{1.07\times10^5}\approx\mathbf{1.4\times10^{5}\ \text{cm}^{-3}}$$
         <span class="cmt">// (2) $E_F>E_{Fi}$ và $n_0\gg p_0$: loại N.</span>
-        <span class="cmt">// (3) $n_0p_0=1.6\times10^{15}\times1.4\times10^5=2.25\times10^{20}=n_i^2$ ✓.</span>
+        <span class="cmt">// (3) $n_0p_0=1.6\times10^{15}\times1.4\times10^5=2.25\times10^{20}=n_i^2$.</span>
         <span class="cmt">// (4) Đổi dấu: $n_0\approx1.4\times10^5$, $p_0\approx1.6\times10^{15}\ \text{cm}^{-3}$, tức loại P với vai trò hai hạt đổi chỗ.</span>
       </div></div>
 
@@ -4419,6 +4419,13 @@ window.MathJax = {
       <li><b>Độ dốc của dải phản ánh điện trường cục bộ:</b>
         $$E_x=+\frac1e\frac{dE_{Fi}}{dx}=+\frac1e\frac{dE_c}{dx}=+\frac1e\frac{dE_v}{dx}$$
         (cả ba đường song song nhau nên có cùng độ dốc.)</li></ul>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w09-graded-doping.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w09-graded-doping.svg" alt="Giản đồ uốn dải năng lượng khi pha tạp không đều và khi đặt điện trường ngoài" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 9</span><b>Uốn dải năng lượng khi pha tạp không đều &amp; điện trường ngoài:</b> Ở cân bằng nhiệt $E_F$ nằm ngang, nơi $N_D$ thấp thì $E_c$ ở xa $E_F$ hơn nên các dải uốn đi lên theo $+x$, sinh điện trường nội $\mathcal{E}_x = +\frac{1}{q}\frac{dE_c}{dx} > 0$. Bấm vào hình để phóng to.</figcaption>
+    </figure>
 
     <h3>7.4. Cách thứ hai: từ điều kiện dòng bằng không</h3>
     <p>Ta cũng có thể tính $E_x$ ngay từ cân bằng $J_n=0$ (như đã viết ở Mục 6.1, bước 3): $0=q\mu_nN_dE_x+qD_n\dfrac{dN_d}{dx}$, suy ra $E_x=-\dfrac{D_n}{\mu_n}\dfrac1{N_d}\dfrac{dN_d}{dx}$. Dùng hệ thức Einstein $D_n/\mu_n=V_T$ ta được lại đúng công thức ở 7.2:</p>
@@ -5198,6 +5205,13 @@ window.MathJax = {
       $$np=n_i^2\exp\!\left(\frac{E_{Fn}-E_{Fp}}{kT}\right)$$
       Hai mức Fermi chuẩn càng xa nhau, tích $np$ càng vượt $n_i^2$.</div>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w10-quasi-fermi.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w10-quasi-fermi.svg" alt="Giản đồ tách mức chuẩn Fermi Fn và Fp khi kích thích mức thấp cho bán dẫn loại n và loại p" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 10</span><b>Tách mức Quasi-Fermi ($F_n, F_p$) khi kích thích mức thấp:</b> Chuẩn Fermi của hạt đa số gần như đứng yên trùng với $E_{F0}$, còn chuẩn Fermi của hạt thiểu số dịch mạnh về phía dải của nó. Độ tách $F_n - F_p = kT\ln(np/n_i^2)$.</figcaption>
+    </figure>
+
     <h3>11.2. Ví dụ 6.7: mức Fermi chuẩn trong Si loại N</h3>
     <p><b>Đề:</b> bán dẫn loại N ở $T=300\text{ K}$ ($kT=0.0259\text{ eV}$), $n_0=10^{15}\text{ cm}^{-3}$, $n_i=10^{10}\text{ cm}^{-3}$ (nên $p_0=n_i^2/n_0=10^{5}\text{ cm}^{-3}$). Chiếu sáng cho $\delta n=\delta p=10^{13}\text{ cm}^{-3}$. Tìm $E_F$, $E_{Fn}$, $E_{Fp}$ so với $E_{Fi}$.</p>
     <div class="step">
@@ -5208,7 +5222,7 @@ window.MathJax = {
       <span class="cmt">// Lỗ trống (thiểu số): $p=10^{5}+10^{13}\approx10^{13}$, tăng 8 bậc độ lớn:</span>
       $$E_{Fi}-E_{Fp}=0.0259\ln\frac{10^{13}}{10^{10}}=0.0259\ln10^{3}=\mathbf{0.179\text{ eV}}$$
     </div>
-    <div class="box explain"><b>Đọc kết quả:</b> $E_{Fn}$ chỉ nhích $0.0002\text{ eV}$ so với $E_F$: đa số gần như không đổi nên mức Fermi của chúng gần như đứng yên. Còn $E_{Fp}$ rời hẳn khỏi $E_F$ xuống gần vùng hóa trị (nằm dưới $E_{Fi}$ $0.179\text{ eV}$, trong khi $E_F$ nằm trên $E_{Fi}$ $0.298\text{ eV}$): hạt thiểu số thay đổi cực mạnh. Đây là cái nhìn "trên giản đồ năng lượng" của quy tắc hạt thiểu số ở Mục 7. Kiểm tra bằng công thức tích: $E_{Fn}-E_{Fp}=0.2984+0.179=0.477\text{ eV}$ và $np\approx1.01\times10^{28}=n_i^2\,e^{0.477/0.0259}$ ✓.</div>
+    <div class="box explain"><b>Đọc kết quả:</b> $E_{Fn}$ chỉ nhích $0.0002\text{ eV}$ so với $E_F$: đa số gần như không đổi nên mức Fermi của chúng gần như đứng yên. Còn $E_{Fp}$ rời hẳn khỏi $E_F$ xuống gần vùng hóa trị (nằm dưới $E_{Fi}$ $0.179\text{ eV}$, trong khi $E_F$ nằm trên $E_{Fi}$ $0.298\text{ eV}$): hạt thiểu số thay đổi cực mạnh. Đây là cái nhìn "trên giản đồ năng lượng" của quy tắc hạt thiểu số ở Mục 7. Kiểm tra bằng công thức tích: $E_{Fn}-E_{Fp}=0.2984+0.179=0.477\text{ eV}$ và $np\approx1.01\times10^{28}=n_i^2\,e^{0.477/0.0259}$.</div>
   </section>
 
   <section>
@@ -5279,7 +5293,7 @@ window.MathJax = {
       <div class="step">
         $$\mu_p=\frac{1}{10\times10^{-4}}=\mathbf{1000\text{ cm}^2/\text{V·s}}$$
         $$D_p=\frac{(1000\cdot10\cdot20\times10^{-6})^2}{16\times100\times10^{-6}}=\frac{0.2^2}{1.6\times10^{-3}}=\mathbf{25\text{ cm}^2/\text{s}}$$
-        <span class="cmt">// Kiểm tra Einstein: $D/\mu=25/1000=0.025\text{ V}\approx kT/e$ ✓.</span>
+        <span class="cmt">// Kiểm tra Einstein: $D/\mu=25/1000=0.025\text{ V}\approx kT/e$.</span>
         $$\tau_{p0}=\frac{200-100}{\ln(1/0.368)}\ \mu\text{s}=\frac{100}{1.0}\ \mu\text{s}=\mathbf{100\ \mu\text{s}}$$
       </div></div>
 
@@ -5470,6 +5484,13 @@ window.MathJax = {
       </div>
       <b>Nhận xét:</b> $N_a$ giảm $20$ lần mà $V_{bi}$ chỉ giảm khoảng $0.078\text{ V}$ (đúng dự đoán logarit: $0.0259\ln20=0.078$).</div>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w11-pn-equilibrium.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w11-pn-equilibrium.svg" alt="Giản đồ vùng năng lượng, mật độ điện tích và điện trường của chuyển tiếp p-n ở cân bằng nhiệt" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 11</span><b>Chuyển tiếp $p$-$n$ cân bằng nhiệt ($V_a=0$):</b> $E_F$ nằm ngang liên tục; vùng $p$ cao hơn vùng $n$ một đoạn $eV_{bi}$; vùng nghèo ăn sâu hơn về phía pha tạp nhẹ ($N_A x_p = N_D x_n$) và diện tích tam giác điện trường bằng đúng $V_{bi}$.</figcaption>
+    </figure>
+
     <h3>2.3. Mô hình tương tác: Giản đồ vùng năng lượng và thế tiếp xúc $V_{bi}$</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Công thức $V_{bi}$ khô khan; nhìn giản đồ vùng uốn cong làm rõ nó là gì.</li><li><b>Dùng để làm gì:</b> Thấy $E_F$ phẳng, $E_c,E_v$ uốn cong một đoạn $eV_{bi}$, và $\phi_{Fn},\phi_{Fp}$ chia hàng rào thành hai phần.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Kéo thanh trượt $N_a$, $N_d$ (thang log) và nhiệt độ, đổi vật liệu; quan sát $V_{bi}$ thay đổi rất ít dù pha tạp đổi nhiều bậc.</li></ul></div>
 
@@ -5540,6 +5561,13 @@ window.MathJax = {
     </ul>
     <div class="f key">$$V_{\text{total}}=|\phi_{Fn}|+|\phi_{Fp}|+V_R=V_{bi}+V_R$$</div>
     <div class="box analogy"><b>Ví dụ ẩn dụ: hai tấm cực của một tụ</b><br>Kéo hai cực ra xa thì "kẽ hở" cách điện rộng hơn. Phân cực ngược làm vùng nghèo, kẽ hở cách điện của tiếp giáp, dày thêm, nên điện dung giảm.</div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w11-pn-reverse.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w11-pn-reverse.svg" alt="Giản đồ vùng năng lượng chuyển tiếp p-n khi phân cực ngược VR > 0" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 11</span><b>Chuyển tiếp $p$-$n$ phân cực ngược ($V_R > 0$ vào $n$):</b> Cực dương kéo toàn bộ phía $n$ đi xuống thêm $eV_R$; mức $E_{Fn}$ thấp hơn $E_{Fp}$ đúng $eV_R$; tổng rào thế tăng thành $e(V_{bi}+V_R)$ và vùng nghèo $W$ giãn rộng.</figcaption>
+    </figure>
 
     <h3>3.2. Bề rộng vùng nghèo và điện trường khi phân cực ngược (7.32 đến 7.37)</h3>
     <p>Mọi công thức ở Mục 2 vẫn đúng, chỉ cần thay hàng rào $V_{bi}$ bằng $V_{bi}+V_R$ (slide trang 16):</p>
@@ -5844,6 +5872,13 @@ window.MathJax = {
     <p>Ở phân cực thuận (slide trang 6): lỗ trống từ p được <b>phun</b> (injected) sang n, electron từ n được phun sang p. Sau khi qua vùng nghèo, hạt đa số <b>trở thành hạt thiểu số</b> ở phía bên kia. Các hạt thiểu số này tiếp tục khuếch tán và tái hợp trong vùng trung hòa.</p>
     <div class="box key"><b>Ý chính:</b> phân cực thuận <b>không "tạo" thêm hạt tải</b>. Nó chỉ hạ hàng rào để hạt đa số có sẵn đi sang phía bên kia dễ hơn nhiều. Dòng điện của điốt là dòng <b>khuếch tán của hạt thiểu số</b> được phun vào.</div>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w12-pn-three-modes.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w12-pn-three-modes.svg" alt="So sánh giản đồ vùng năng lượng diode p-n ở cân bằng, phân cực thuận và phân cực ngược" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 12</span><b>So sánh 3 chế độ của Diode $p$-$n$:</b> Phân cực thuận ($V_a > 0$ vào $p$) hạ rào còn $e(V_{bi}-V_a)$, co hẹp $W$ và đẩy $E_{Fn}$ cao hơn $E_{Fp}$ một đoạn $eV_a$ để phun hạt thiểu số; phân cực ngược làm ngược lại.</figcaption>
+    </figure>
+
     <h3>1.2. Giả thiết của điốt lý tưởng</h3>
     <p>Để tìm được công thức gọn, ta dùng các giả thiết sau (slide trang 7):</p>
     <ul>
@@ -6070,6 +6105,13 @@ window.MathJax = {
     <div class="box legend"><b>Hệ quả</b><ul>
       <li>Điốt ngắn có dòng lớn hơn điốt dài khoảng $L_p/W_n$ lần ở cùng $V_a$ (thay $L_p\to W_n$ làm mẫu số nhỏ đi).</li>
       <li>Ví dụ với $L_p=22.4\ \mu\text{m}$ và $W_n=2\ \mu\text{m}$: dòng lỗ trống tăng $\approx11$ lần.</li></ul></div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w12-diode-minority.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w12-diode-minority.svg" alt="Đồ thị phân bố hạt thiểu số trong diode dài và diode ngắn khi phân cực thuận" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 12</span><b>Phân bố hạt tải thiểu số (Diode dài vs Diode ngắn):</b> Ở diode dài ($W_n \gg L_p$), nồng độ dư tắt theo hàm mũ $e^{-x'/L_p}$; ở diode ngắn ($W_n \ll L_p$), nồng độ giảm <b>tuyến tính</b> về $p_{n0}$ tại tiếp xúc Ohmic (thay $L_p \to W_n$ trong $I_s$).</figcaption>
+    </figure>
 
     <h3 data-lab="b10-lab-06">4.5. Mô hình tương tác: Điốt dài và điốt ngắn</h3>
     <!-- LAB-ANCHOR b10-lab-06
@@ -6457,6 +6499,13 @@ window.MathJax = {
       <li>Ở cân bằng nhiệt, mức Fermi <b>phẳng</b> trên toàn hệ.</li>
     </ol>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-schottky-n-formation.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-schottky-n-formation.svg" alt="Giản đồ năng lượng trước và sau khi tiếp xúc của hàng rào Schottky kim loại - bán dẫn loại n" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 13</span><b>Hình thành hàng rào Schottky trên bán dẫn loại $n$ ($\phi_m > \phi_s$):</b> Trước tiếp xúc lấy $E_{\text{vac}}$ thẳng hàng; sau tiếp xúc $E_F$ phẳng, dải bán dẫn uốn <b>đi lên</b> với $e\phi_{B0} = e(\phi_m - \chi)$ và $eV_{bi} = e(\phi_{B0} - \phi_n)$.</figcaption>
+    </figure>
+
     <h3>1.4. Mô hình tương tác: Hình thành hàng rào Schottky: công thoát, ái lực điện tử và uốn vùng</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Hàng rào hình thành khi hai mức Fermi cân bằng; nhìn hai giản đồ "trước" và "sau" cạnh nhau giúp hiểu vùng uốn từ đâu ra.</li><li><b>Dùng để làm gì:</b> Thấy $\phi_{B0}=\phi_m-\chi$ chỉ phụ thuộc kim loại và bán dẫn, còn $V_{bi}$ thì phụ thuộc thêm pha tạp qua $\phi_n$; biết khi nào $\phi_m\lt\phi_s$ (không còn hàng rào).</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Chọn kim loại (hoặc kéo $\phi_m$), chọn bán dẫn, kéo $N_d$; so sánh giản đồ trước và sau khi tiếp xúc, đọc $\phi_{B0}$, $\phi_n$, $V_{bi}$.</li></ul></div>
 
@@ -6479,6 +6528,13 @@ window.MathJax = {
         $$V_{bi}=\phi_{B0}-\phi_n=1.09-0.206=\mathbf{0.884\text{ V}}$$
       </div>
       <b>Nhận xét:</b> Nếu thay Au bằng Al ($\phi_m=4.28$) thì $\phi_{B0}=0.27\text{ V}$, rất thấp; hàng rào thấp là lý do chọn kim loại có công thoát lớn khi cần điốt Schottky. Kết quả này là hàng rào <b>lý tưởng</b>; hàng rào đo được lệch đi do Mục 3.</div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-schottky-p-type.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-schottky-p-type.svg" alt="Giản đồ năng lượng hàng rào Schottky trên bán dẫn loại p khi phi_m < phi_s" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Mở rộng hay ra thi</span><b>Đối chiếu Schottky trên bán dẫn loại $p$ ($\phi_m < \phi_s$):</b> Ngược chiều với loại $n$: electron tràn từ kim loại sang bán dẫn làm dải uốn <b>đi xuống</b>, tạo rào cản lỗ trống ở vùng hóa trị $e\phi_{Bp} = E_g - e(\phi_m - \chi)$ và $V_{bi} = \phi_{Bp} - \phi_p$.</figcaption>
+    </figure>
 
     <div class="box key"><b>Mục 1 — Nhớ</b><ul>
       <li>$\phi_m=(E_{\text{vac}}-E_{Fm})/e$, $\chi=(E_{\text{vac}}-E_C)/e$; bán dẫn loại n: $\phi_s=\chi+\phi_n$.</li>
@@ -6509,6 +6565,13 @@ window.MathJax = {
       <li>Dòng điện quy ước chạy từ kim loại sang bán dẫn.</li>
       <li>Dòng thuận tăng <b>theo hàm mũ</b> với điện áp đặt vào.</li>
     </ul>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-schottky-bias.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-schottky-bias.svg" alt="Giản đồ năng lượng diode Schottky loại n khi phân cực thuận và phân cực ngược" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 13</span><b>Diode Schottky loại $n$ khi phân cực:</b> Rào nhìn từ kim loại $e\phi_{B0}$ <b>không đổi</b> (bỏ qua hạ rào ảnh $\Delta\phi$); chỉ rào nhìn từ bán dẫn thay đổi thành $e(V_{bi}-V_a)$ khi thuận và $e(V_{bi}+V_R)$ khi ngược.</figcaption>
+    </figure>
 
     <h3>2.3. Mô hình tương tác: Phân cực thuận và ngược: hàng rào, vùng nghèo và dòng electron</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Phân cực chỉ làm đổi hàng rào bên phía bán dẫn; hàng rào bên phía kim loại đứng yên. Hình động làm rõ điều này.</li><li><b>Dùng để làm gì:</b> Thấy $V_{bi}\mp V$ thay đổi, vùng nghèo hẹp lại khi thuận và rộng ra khi ngược, và số electron vượt hàng rào theo từng chiều.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Kéo điện áp từ ngược sang thuận; quan sát $eV_{\text{barrier}}$, $W$, và mũi tên dòng $J_{s\to m}$, $J_{m\to s}$.</li></ul></div>
@@ -6745,6 +6808,13 @@ window.MathJax = {
       </div>
       <b>Nhận xét:</b> $N_d$ tăng $100$ lần ⇒ $W$ giảm $10$ lần (đúng $1/\sqrt{N_d}$) và $E_{00}$ tăng $10$ lần. Số mũ trong $R_c$ giảm từ $238$ xuống $24$: $R_c$ giảm theo hàm mũ rất mạnh (mô hình chỉ cho xu hướng, bỏ qua hệ số trước hàm mũ). Công thức xuyên hầm chỉ chính xác khi $E_{00}$ cỡ $kT$ trở lên ($kT=26\text{ meV}$ nên $N_d=10^{19}$ là hợp lý, còn $10^{17}$ vẫn thuộc vùng phát xạ nhiệt). $10\text{ nm}=100\text{ Å}$ khớp vùng "$10$ đến $100\text{ Å}$" trong slide trang 26.</div>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-ohmic-contacts.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-ohmic-contacts.svg" alt="Ba dạng tiếp xúc Ohmic: lý tưởng loại n, lý tưởng loại p và Ohmic xuyên hầm n+" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 13</span><b>Ba dạng tiếp xúc Ohmic:</b> Lý tưởng loại $n$ ($\phi_m < \phi_s$, uốn xuống tích lũy $e^-$), lý tưởng loại $p$ ($\phi_m > \phi_s$, uốn lên tích lũy $h^+$) và thực tế <b>xuyên hầm lượng tử</b> bằng cách pha tạp siêu nặng $n^+/p^+$ để $W$ mỏng vài nm.</figcaption>
+    </figure>
+
     <h3>6.5. Mô hình tương tác: Ohmic xuyên hầm: bề rộng vùng nghèo, hầm lượng tử và điện trở tiếp xúc theo $N_d$</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Cùng một hàng rào cao, chỉ đổi pha tạp mà từ "chặn" thành "trong suốt"; điều đó phải thấy được mới tin.</li><li><b>Dùng để làm gì:</b> Thấy hàng rào hẹp lại khi $N_d$ tăng, electron xuyên hầm thay vì leo qua, $E_{00}$ và $R_c$ thay đổi theo hàm mũ.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Kéo $N_d$ (thang log) và $\phi_{Bn}$; đối chiếu với Ví dụ 6.1 ($W=10\text{ nm}$ ở $N_d=10^{19}$).</li></ul></div>
 
@@ -6796,6 +6866,13 @@ window.MathJax = {
       <li><b>Mặt phân cách $x=0$:</b> xuất hiện đỉnh (spike) và khe (notch) do các bậc gián đoạn $\Delta E_c$, $\Delta E_v$.</li>
       <li><b>Thế tiếp xúc tổng:</b> $V_{bi}=V_{bin}+V_{biP}$ là độ uốn tổng cộng để cân bằng mức Fermi; nó bằng hiệu công thoát của hai bán dẫn $\phi_{sP}-\phi_{sn}$.</li>
     </ul>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-hetero-np.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-hetero-np.svg" alt="Giản đồ năng lượng dị tiếp giáp n-P trước và sau tiếp xúc theo quy tắc Anderson" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 13</span><b>Dị tiếp giáp $n$-$P$ theo Quy tắc Anderson:</b> $E_{\text{vac}}$ luôn liên tục; sự khác biệt ái lực điện tử và vùng cấm tạo bước nhảy $\Delta E_c = e(\chi_n - \chi_P)$ (đỉnh <i>spike</i> &amp; khe <i>notch</i>) và $\Delta E_v = \Delta E_g - \Delta E_c$ tại $x=0$.</figcaption>
+    </figure>
 
     <h3>7.5. Phương trình Poisson và bề rộng vùng nghèo</h3>
     <p>Phương trình Poisson áp dụng cho hai phía $x=0$ (slide trang 32), nhưng <b>hằng số điện môi hai vật liệu khác nhau</b>: $\epsilon_{sn}\ne\epsilon_{sP}$. Điều liên tục qua $x=0$ là <b>độ điện dịch</b> $D=\epsilon_sE$, không phải $E$ (điện trường có bước nhảy). Vì điện tích âm và dương trong vùng nghèo vẫn phải cân bằng nên:</p>
@@ -6864,6 +6941,13 @@ window.MathJax = {
         $$E_0\approx\mathbf{89\text{ meV}},\qquad E_1\approx\mathbf{157\text{ meV}}$$
       </div>
       <b>Nhận xét:</b> Hai mức cách nhau $68\text{ meV}$, lớn hơn $kT=26\text{ meV}$ ở $300\text{ K}$, nên electron chủ yếu nằm ở mức $E_0$. $E_n\propto F^{2/3}$: điện trường mạnh hơn thì khe hẹp hơn, mức cao hơn.</div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-hetero-nN-2deg.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-hetero-nN-2deg.svg" alt="Dị tiếp giáp N-AlGaAs/GaAs hình thành giếng lượng tử tam giác và khí điện tử 2 chiều 2-DEG" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 13</span><b>Dị tiếp giáp $N$-AlGaAs/GaAs &amp; khí điện tử 2 chiều (2-DEG):</b> Electron tràn từ AlGaAs sang GaAs kéo đáy $E_c$ xuống <b>dưới $E_F$</b> tạo giếng thế tam giác với các mức lượng tử hóa rời rạc $E_0, E_1$.</figcaption>
+    </figure>
 
     <h3>8.2. Mô hình tương tác: Giếng tam giác ở mặt phân cách: mức $E_0$, $E_1$, $E_F$ và chuyển động 2 chiều</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Mức rời rạc và "tự do trong mặt phẳng" khó hình dung bằng công thức; cần thấy hàm sóng bị nhốt theo $z$ và electron trượt theo $x,y$.</li><li><b>Dùng để làm gì:</b> Thấy $E_0$, $E_1$ nằm ở đâu so với $E_F$ và $E_c$, điều chỉnh điện trường thấy mức dâng lên theo $F^{2/3}$.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Kéo điện trường $F$ và $m^*$; xem số mức nằm dưới $E_F$, bề rộng khe và mật độ electron; đối chiếu Ví dụ 8.1.</li></ul></div>
@@ -7044,8 +7128,22 @@ window.MathJax = {
       <li>Điện áp dương lớn hơn ⇒ điện trường lớn hơn ⇒ điện tích hai bên oxit lớn hơn ⇒ <b>vùng nghèo rộng hơn và vùng cong nhiều hơn</b>.</li>
       <li>Khi đủ dương, bề mặt bán dẫn đổi từ loại $p$ sang loại $n$: đây là <b>lớp đảo ngược electron</b> mà kênh MOSFET dựa vào.</li></ul></div>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-mos-p-modes.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-mos-p-modes.svg" alt="Giản đồ năng lượng tụ MOS lý tưởng nền p qua 4 chế độ dải phẳng, tích lũy, nghèo và đảo" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 14</span><b>Tụ MOS lý tưởng nền $p$ qua 4 chế độ:</b> $E_F$ trong bán dẫn luôn nằm ngang (vì không có dòng qua oxit). $V_G < 0$ uốn lên (tích lũy lỗ trống); $V_G > 0$ uốn xuống (nghèo, rồi đảo ngược thành kênh electron khi $E_{Fi}$ cắt xuống dưới $E_F$).</figcaption>
+    </figure>
+
     <h3>1.3. Đế loại n</h3>
     <p>Với đế loại $n$ mọi dấu đảo ngược: $V_G\gt0$ gây <b>tích lũy electron</b>; $V_G\lt0$ gây <b>nghèo</b>; $V_G$ âm hơn nữa gây <b>đảo ngược thành lớp lỗ trống</b> (kênh p).</p>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-mos-n-modes.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-mos-n-modes.svg" alt="Giản đồ năng lượng tụ MOS lý tưởng nền n qua 3 chế độ tích lũy, nghèo và đảo lỗ trống" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 14</span><b>Đối chiếu tụ MOS nền $n$ (PMOS):</b> Ngược dấu cực tính $V_G$ so với nền $p$, nhưng vẫn giữ nguyên quy tắc vạn năng: $V_G > 0$ uốn xuống (tích lũy $e^-$), $V_G < 0$ uốn lên (nghèo, rồi đảo $h^+$ khi $E_{Fi}$ cắt lên trên $E_F$).</figcaption>
+    </figure>
 
     <h3>1.4. Mô hình tương tác: Giản đồ vùng của tụ MOS ở tích lũy, nghèo và đảo ngược</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Ba chế độ chỉ khác nhau ở độ uốn vùng; nhìn $E_c$, $E_v$, $E_{Fi}$ cong khi $V_G$ đổi giúp nhớ ngay.</li><li><b>Dùng để làm gì:</b> Thấy $E_{Fi}$ đi xuống qua $E_F$ khi đảo ngược, thấy lớp lỗ trống (tích lũy) và lớp electron (đảo) nằm sát oxit, đếm điện tích trên cổng và trong bán dẫn.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Chọn đế p hoặc n, kéo $V_G$ từ âm đến dương, quan sát vùng uốn và vùng nghèo.</li></ul></div>
@@ -7109,6 +7207,13 @@ window.MathJax = {
       <ul><li>$|Q'_{SD}(\max)|t_{ox}/\epsilon_{ox}$: phần cần để "đào" vùng nghèo sâu $x_{dT}$; tăng với $N_a$ và $t_{ox}$.</li>
       <li>$2\phi_{fp}$: phần uốn vùng cần thiết; tăng chậm (logarit) theo $N_a$.</li>
       <li>$\phi_{ms}-Q'_{ss}t_{ox}/\epsilon_{ox}$: hai số hạng "lệch" do vật liệu cổng và điện tích oxit; tinh chỉnh bằng chọn cổng và quy trình chế tạo.</li></ul></div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-mos-threshold.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-mos-threshold.svg" alt="Giản đồ ngưỡng đảo mạnh MOS với phi_s = 2 phi_fp và phân bổ điện áp cổng trên cấu trúc M-O-S" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 14</span><b>Ngưỡng đảo mạnh ($\phi_s = 2\phi_{fp}$) &amp; phân bổ điện áp $V_G$:</b> Tại đúng ngưỡng đảo mạnh, độ uốn bề mặt $e\phi_s = 2e\phi_{fp}$ và vùng nghèo đạt cực đại $x_{dT}$; tổng điện áp cổng chia cho oxit, bề mặt và chênh lệch công thoát: $V_G = V_{ox} + \phi_s + \phi_{ms}$.</figcaption>
+    </figure>
 
     <h3>2.7. Mô hình tương tác: Điện áp ngưỡng theo $N_a$, $t_{ox}$ và điện tích oxit</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> $V_T$ phụ thuộc đồng thời năm thông số; kéo từng thông số giúp thấy cái nào ảnh hưởng mạnh.</li><li><b>Dùng để làm gì:</b> Đọc $\phi_{fp}$, $x_{dT}$, $C_{ox}$, $\phi_{ms}$, $V_{FB}$, $V_{TN}$; thấy $V_T$ tăng theo $N_a$ và $t_{ox}$, giảm khi $Q'_{ss}$ tăng.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Kéo $N_a$, $t_{ox}$, $Q'_{ss}$, chọn vật liệu cổng, theo dõi $V_{TN}$ và đường $V_{TN}$ theo $N_a$.</li></ul></div>
@@ -7210,6 +7315,13 @@ window.MathJax = {
     <p>Khi $V_{DS}$ tăng đến mức điện áp qua oxit tại đầu máng bằng $V_T$, mật độ điện tích đảo tại máng bằng không. Điện dẫn vi phân tại máng bằng không nên độ dốc đường $I_D$–$V_{DS}$ bằng không:</p>
     <div class="f key">$$V_{DS}(\text{sat})=V_{GS}-V_T$$
       <small>$V_{DS}(\text{sat})$ phụ thuộc $V_{GS}$; $V_{GS}$ lớn hơn ⇒ bão hòa ở $V_{DS}$ lớn hơn và dòng bão hòa lớn hơn. Đó là cách ra họ đặc tuyến của MOSFET kênh n loại giàu.</small></div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-jfet-pinchoff.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-jfet-pinchoff.svg" alt="Cấu trúc kênh dẫn và cơ chế thắt kênh của JFET kênh n" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Sơ đồ 2D · Đối chiếu BTTT Tuần 14</span><b>Cấu trúc kênh dẫn &amp; thắt kênh JFET kênh $n$ ($p^+$-$n$-$p^+$):</b> Vùng nghèo cổng-kênh loe rộng nhất ở phía cực máng $D$ (nơi phân cực ngược lớn nhất) và chạm nhau ($h = a$) tại $V_{DS,\text{sat}} = V_{GS} - V_p$.</figcaption>
+    </figure>
 
     <h3>4.4. Phương trình dòng lý tưởng</h3>
     <p>Slide cho hai vùng:</p>
@@ -7497,6 +7609,13 @@ window.MathJax = {
     </ol>
     <p>Khi cơ sở đủ mỏng, nồng độ electron trong cơ sở phụ thuộc cả điện áp B–E lẫn B–C: hai tiếp giáp "tương tác" với nhau (<i>interacting p-n junctions</i>).</p>
 
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w15-bjt-npn-bands.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w15-bjt-npn-bands.svg" alt="Giản đồ vùng năng lượng BJT n-p-n ở cân bằng nhiệt và chế độ thuận tích cực" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 15</span><b>Giản đồ năng lượng BJT $n^{++}$-$p^+$-$n$:</b> Ở cân bằng $E_F$ phẳng ($V_{bi,BE} > V_{bi,BC}$ vì $N_E \gg N_C$). Ở <b>thuận tích cực</b>, rào BE hạ thấp để phun electron vào Base mỏng, rào BC dốc đứng để quét sạch electron về Collector ($E_{FE} > E_{FB} > E_{FC}$).</figcaption>
+    </figure>
+
     <h3>1.3. Mô hình tương tác: Phân bố electron thiểu số trong cơ sở khi $V_{BE}$ và $V_{BC}$ thay đổi</h3>
     <div class="box explain"><b>Hướng dẫn phần này</b><ul><li><b>Vì sao có phần này:</b> Cả hoạt động của BJT nằm ở đường nồng độ electron trong cơ sở; thấy nó thay đổi giúp nhớ vì sao $I_C$ phụ thuộc $V_{BE}$ theo hàm mũ.</li><li><b>Dùng để làm gì:</b> Thấy $n_B(0)=n_{B0}e^{V_{BE}/V_t}$ ở phía emitter, mép collector bằng 0 khi B–C ngược, đường thẳng khi cơ sở mỏng và đường cong khi cơ sở dài; thấy dòng khuếch tán tỉ lệ độ dốc.</li><li><b>Cách dùng mô hình:</b> bấm biểu tượng bình thí nghiệm cạnh tiêu đề này. Kéo $V_{BE}$, $V_{BC}$, $x_B/L_B$ và quan sát đường nồng độ cùng vùng điện tích không gian.</li></ul></div>
 
@@ -7547,6 +7666,13 @@ window.MathJax = {
     <div class="box legend"><b>Vì sao đi vào bão hòa?</b><ul>
       <li>$V_{BE}$ tăng ⇒ $I_C$ tăng ⇒ $V_R=I_CR_C$ tăng ⇒ $|V_{CB}|$ giảm.</li>
       <li>Tới một điểm, $V_R$ và $V_{CC}$ làm điện áp trên B–C bằng 0; tăng $I_C$ thêm chút nữa là B–C bị phân cực thuận ($V_{CB}\lt0$): đó là <b>bão hòa</b>.</li></ul></div>
+
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w15-bjt-modes-compare.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w15-bjt-modes-compare.svg" alt="So sánh 4 chế độ hoạt động của BJT n-p-n và hiệu ứng Early, xuyên thấu punch-through" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Giản đồ 2D · Slide Buổi 15</span><b>So sánh các chế độ còn lại của BJT $n$-$p$-$n$ &amp; Early / Xuyên thấu:</b> Bão hòa có cả hai rào thấp; Ngắt có cả hai rào cao; Tích cực ngược đảo vai C–E. Khi $V_{CB}$ tăng, vùng nghèo BC ăn sâu vào Base ($x_B$ hẹp → Early; chạm BE → xuyên thấu).</figcaption>
+    </figure>
 
     <h3>2.2. Đường tải</h3>
     <p>Từ vòng collector–emitter ta có quan hệ tuyến tính giữa $I_C$ và $V_{CE}$, gọi là <b>đường tải</b>:</p>
@@ -7877,6 +8003,356 @@ window.MathJax = {
   </section>
 </template>
 
+<template id="tpl-buoi-bonus">
+  <header>
+    <span class="k b1">HỌC PHẦN ENP2209 · BUỔI BONUS · ÔN THI VẼ GIẢN ĐỒ 2D</span>
+    <h1>Tổng Hợp Vẽ Giản Đồ Năng Lượng 2D (Tuần 9–15)</h1>
+    <p class="mut">Cẩm nang hệ thống hóa <b>toàn bộ 18 dạng giản đồ mức/vùng năng lượng 2D</b> từ Tuần 9 đến Tuần 15 theo đúng chuẩn ký hiệu slide UET (Neamen). Mỗi dạng gồm: quy trình vẽ tay từng bước, nhãn bắt buộc để ăn trọn điểm thi, hình đối chiếu chuẩn và bẫy hay sai.</p>
+
+    <div class="eb-cta-bar">
+      <button type="button" class="btn btn-sol" onclick="window.QuizMUI && window.QuizMUI.openWeek(16)">Luyện ngay Quiz M · Tuần 16 (Bonus Vẽ Giản Đồ)</button>
+      <button type="button" class="btn btn-hint" onclick="loadLesson('13');renderLS('13')">Quay lại Buổi 13 (BJT)</button>
+    </div>
+
+    <div class="roadmap"><p><b>Bản đồ 7 chủ đề vẽ giản đồ 2D (Tuần 9 → Tuần 15):</b></p><ol>
+      <li><b>Mục 0:</b> <b>6 Quy tắc vàng</b> bất biến khi đặt bút vẽ mọi giản đồ năng lượng 2D.</li>
+      <li><b>Mục 1 (Tuần 9 · Buổi 7):</b> Pha tạp không đều $N_D(x)$ &amp; bán dẫn dưới điện trường ngoài.</li>
+      <li><b>Mục 2 (Tuần 10 · Buổi 8):</b> Tách mức chuẩn Fermi (Quasi-Fermi $F_n, F_p$) khi kích thích mức thấp.</li>
+      <li><b>Mục 3 (Tuần 11 · Buổi 9):</b> Chuyển tiếp $p$-$n$ cân bằng nhiệt ($V_a=0$) &amp; phân cực ngược ($V_R > 0$).</li>
+      <li><b>Mục 4 (Tuần 12 · Buổi 10):</b> Diode $p$-$n$ qua 3 chế độ &amp; phân bố hạt thiểu số (diode dài vs diode ngắn).</li>
+      <li><b>Mục 5 (Tuần 13 · Buổi 11):</b> Kim loại–Bán dẫn (Schottky $n$/$p$, phân cực, Ohmic 3 dạng) &amp; Dị tiếp giáp Anderson / 2-DEG.</li>
+      <li><b>Mục 6 (Tuần 14 · Buổi 12):</b> Tụ MOS nền $p$ &amp; nền $n$ (4 chế độ, ngưỡng $\phi_s=2\phi_{fp}$, phân bổ $V_G$) &amp; thắt kênh JFET.</li>
+      <li><b>Mục 7 (Tuần 15 · Buổi 13):</b> BJT $n$-$p$-$n$ &amp; $p$-$n$-$p$ (cân bằng, 4 chế độ, hiệu ứng Early &amp; xuyên thấu).</li>
+      <li><b>Mục 8:</b> Bảng tra cứu nhanh 18 dạng vẽ trước giờ vào phòng thi.</li></ol></div>
+  </header>
+
+  <section>
+    <h2>0. Sáu Quy Tắc Vàng Khi Vẽ Giản Đồ Năng Lượng 2D Đi Thi</h2>
+    <div class="box why"><b>Tại sao thuộc 6 quy tắc này là vẽ được mọi bài?</b> Mọi linh kiện từ thanh bán dẫn, diode, Schottky, dị tiếp giáp đến MOS và BJT đều chỉ là những cách áp dụng lặp lại của đúng 6 quy tắc vật lý dưới đây — không cần học vẹt từng hình rời rạc!</div>
+    <ol>
+      <li><b>Trục tung là thế năng electron $E = -qV$ (ngược dấu điện thế $V$):</b> Đặt <b>cực dương ($+$)</b> vào bên nào thì bên đó đi <b>XUỐNG</b> một đoạn $eV$; đặt cực âm ($-$) vào bên nào thì bên đó đi <b>LÊN</b>.</li>
+      <li><b>Cân bằng nhiệt $\implies E_F$ luôn nằm ngang thẳng tắp:</b> Khi chưa đặt điện áp và không chiếu sáng, chỉ có một mức $E_F$ duy nhất nằm ngang xuyên suốt toàn bộ cấu trúc. Với <b>tụ MOS lý tưởng</b> (không có dòng xuyên qua oxit), $E_F$ trong bán dẫn luôn nằm ngang ở mọi $V_G$.</li>
+      <li><b>Độ dốc dải = Điện trường:</b> $\mathcal{E}_x = +\frac{1}{q}\frac{dE_c}{dx} = +\frac{1}{q}\frac{dE_v}{dx} = +\frac{1}{q}\frac{dE_{Fi}}{dx}$. Dải đi <b>LÊN</b> theo chiều $+x \iff \mathcal{E}_x > 0$ (hướng sang phải). Electron luôn "lăn xuống dốc", lỗ trống luôn "nổi lên đỉnh".</li>
+      <li><b>Phân cực $V$ $\implies$ hai mức Fermi hai đầu lệch nhau đúng $eV$:</b>
+        Với chuyển tiếp $p$-$n$: thuận ($V_a > 0$ vào $p$) kéo $p$ xuống / đẩy $n$ lên $\implies E_{Fn}$ cao hơn $E_{Fp}$ một đoạn $eV_a$ và rào hạ còn $e(V_{bi}-V_a)$; ngược ($V_R > 0$ vào $n$) kéo $n$ xuống $\implies E_{Fn}$ thấp hơn $E_{Fp}$ một đoạn $eV_R$ và rào tăng thành $e(V_{bi}+V_R)$.</li>
+      <li><b>Ghép hai vật liệu khác nhau $\implies$ bám theo mức chân không $E_{\text{vac}}$:</b> Trước tiếp xúc vẽ $E_{\text{vac}}$ nằm ngang thẳng hàng để so sánh $e\phi_m$, $e\phi_s$, $e\chi$. Sau tiếp xúc $E_{\text{vac}}$ luôn <b>liên tục</b> (không nhảy bậc), từ đó đo thẳng xuống $e\chi_1, e\chi_2$ là ra ngay các bậc nhảy $\Delta E_c, \Delta E_v$ (Quy tắc Anderson).</li>
+      <li><b>Checklist 5 loại nhãn bắt buộc để ăn trọn điểm:</b> (i) Ký hiệu các mức $E_c, E_v, E_{Fi}, E_F$ (hoặc $E_{Fn}, E_{Fp}$); (ii) Các vùng vật liệu ($p, n, M, O, S, E, B, C$); (iii) Biên vùng nghèo ($-x_p, +x_n, W, x_{dT}$); (iv) Mũi tên hai đầu ghi rõ độ cao rào ($eV_{bi}, e\phi_{B0}, e\phi_s=2e\phi_{fp}, \Delta E_c, \Delta E_v$); (v) Chiều điện trường $\mathcal{E}$ hoặc chiều chuyển động hạt tải.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>1. Chủ Đề Tuần 9 (Buổi 7) · Pha Tạp Không Đều &amp; Điện Trường Ngoài</h2>
+    <h3>1.1. Quy trình vẽ tay 4 bước</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1 (Pha tạp không đều ở cân bằng):</b> Vẽ trước đường nét đứt $E_F$ <b>nằm ngang thẳng tắp</b>.</li>
+      <li><b>Bước 2:</b> So sánh nồng độ pha tạp hai đầu: với loại $n$, đầu $N_D$ <b>cao</b> đặt $E_c$ sát trên $E_F$, đầu $N_D$ <b>thấp</b> đặt $E_c$ cách xa $E_F$ hơn $\implies$ nối mượt $E_c(x)$, rồi tịnh tiến song song xuống $E_g/2$ và $E_g$ để ra $E_{Fi}(x)$ và $E_v(x)$.</li>
+      <li><b>Bước 3:</b> Suy chiều điện trường nội từ độ dốc: $\mathcal{E}_x = +\frac{1}{q}\frac{dE_c}{dx}$. Dải đi lên theo $+x \implies \mathcal{E}_x > 0$ (cản dòng khuếch tán $e^-$ sang phải).</li>
+      <li><b>Bước 4 (Nếu có điện trường ngoài $\mathcal{E}_x > 0$):</b> Nghiêng thẳng toàn bộ các đường $E_c, E_F, E_{Fi}, E_v$ song song đi lên theo $+x$ với $\Delta E_c = -q\Delta V = +q\mathcal{E}_x\Delta x$.</li>
+    </ol>
+    <ul class="eb-check"><li>Nhãn bắt buộc: $E_c, E_v, E_{Fi}, E_F$</li><li>Chiều $\mathcal{E}_x$</li><li>Công thức $\mathcal{E}_x = \frac{1}{q}\frac{dE_c}{dx}$</li><li>Đầu $N_D$ cao / thấp</li></ul>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w09-graded-doping.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w09-graded-doping.svg" alt="Giản đồ uốn dải năng lượng khi pha tạp không đều và đặt điện trường ngoài" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 1 · Tuần 9</span><b>Pha tạp không đều &amp; điện trường ngoài:</b> Nhớ rõ ngược lại cho loại $p$: nơi $N_A$ cao thì $E_v$ sát dưới $E_F$, nơi $N_A$ thấp thì $E_v$ xa $E_F$ hơn (dải uốn đi <b>xuống</b> nếu $N_A$ giảm theo $+x$ $\implies \mathcal{E}_x < 0$).</figcaption>
+    </figure>
+
+
+    <div class="box warn"><b>Bẫy hay mất điểm:</b> Vẽ $E_F$ bị nghiêng khi đề nói "mẫu pha tạp không đều ở <i>cân bằng nhiệt</i>". Nhớ: cân bằng nhiệt $\implies J_n = J_p = 0 \implies E_F$ bắt buộc nằm ngang!</div>
+  </section>
+
+  <section>
+    <h2>2. Chủ Đề Tuần 10 (Buổi 8) · Tách Mức Chuẩn Fermi (Quasi-Fermi $F_n, F_p$)</h2>
+    <h3>2.1. Quy trình vẽ tay 4 bước</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1:</b> Vẽ bộ khung phẳng $E_c$ (trên), $E_{Fi}$ (chính giữa vùng cấm), $E_v$ (dưới) và đánh dấu mờ mức cân bằng ban đầu $E_{F0}$ (nằm trên $E_{Fi}$ nếu loại $n$, dưới $E_{Fi}$ nếu loại $p$).</li>
+      <li><b>Bước 2 (Kiểm tra loại bán dẫn &amp; LLI):</b> Với loại $n$ kích thích mức thấp ($\delta n = \delta p \ll n_0$), nồng độ đa số $n \approx n_0$ hầu như không đổi $\implies$ vẽ $F_n \approx E_{F0}$ (nằm gần như trùng mức cũ).</li>
+      <li><b>Bước 3:</b> Nồng độ thiểu số tăng hàng triệu lần ($p = p_0 + \delta p \gg p_0$) $\implies$ kéo $F_p$ <b>tụt mạnh xuống phía dưới $E_{Fi}$</b> (tiến về $E_v$). Làm đối xứng ngược lại cho bán dẫn loại $p$ ($F_p \approx E_{F0}$ đứng yên, $F_n$ vọt lên trên $E_{Fi}$).</li>
+      <li><b>Bước 4:</b> Ghi rõ mũi tên hai đầu cho $F_n - E_{Fi} = kT\ln(n/n_i)$, $E_{Fi} - F_p = kT\ln(p/n_i)$ và tổng độ tách $F_n - F_p$.</li>
+    </ol>
+    <ul class="eb-check"><li>$E_c, E_{Fi}, E_v, E_{F0}$</li><li>$F_n$ trên $E_{Fi}$, $F_p$ dưới $E_{Fi}$</li><li>Ghi rõ mức đa số đứng yên</li><li>Khoảng $F_n-E_{Fi}$ &amp; $E_{Fi}-F_p$</li></ul>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w10-quasi-fermi.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w10-quasi-fermi.svg" alt="Giản đồ tách mức chuẩn Fermi Fn và Fp cho bán dẫn loại n và loại p" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 2 · Tuần 10</span><b>Tách mức Quasi-Fermi ($F_n, F_p$):</b> Luôn kiểm tra bất đối xứng dưới kích thích mức thấp — chỉ có mức của <b>hạt thiểu số</b> dịch chuyển mạnh!</figcaption>
+    </figure>
+
+
+    <div class="box warn"><b>Bẫy hay mất điểm:</b> Vẽ $F_n$ và $F_p$ tách đối xứng đều sang hai bên so với $E_{F0}$. Sai! Với LLI ở bán dẫn pha tạp, mức của hạt đa số chỉ nhích cực nhỏ (vài meV), còn mức của hạt thiểu số nhảy tới vài trăm meV.</div>
+  </section>
+
+  <section>
+    <h2>3. Chủ Đề Tuần 11 (Buổi 9) · Chuyển Tiếp $p$-$n$ Cân Bằng &amp; Phân Cực Ngược</h2>
+    <h3>3.1. Chuyển tiếp $p$-$n$ ở cân bằng nhiệt ($V_a = 0$)</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1:</b> Kẻ một đường ngang đứt nét cho $E_F$ suốt từ trái ($p$) sang phải ($n$).</li>
+      <li><b>Bước 2:</b> Đánh dấu mặt phân cách $x = 0$ và hai biên vùng nghèo $-x_p, +x_n$. <b>Chú ý tỉ lệ pha tạp:</b> nếu $N_A > N_D$ thì vẽ $x_p < x_n$ (vùng nghèo ăn sâu hơn về phía pha tạp nhẹ!).</li>
+      <li><b>Bước 3:</b> Ở vùng trung hòa bên trái ($p$), đặt $E_v$ sát dưới $E_F$ và $E_c$ cao hẳn lên trên; ở vùng trung hòa bên phải ($n$), đặt $E_c$ sát trên $E_F$ và $E_v$ thấp hẳn xuống dưới (giữ nguyên độ rộng $E_g$ hai bên bằng nhau!).</li>
+      <li><b>Bước 4:</b> Nối $E_c, E_{Fi}, E_v$ qua vùng nghèo $[-x_p, +x_n]$ bằng hai nhánh parabol mượt (uốn cong ít hơn ở phía pha tạp nặng, uốn nhiều hơn ở phía pha tạp nhẹ). Ghi $eV_{bi}$, $e|\phi_{Fp}|$, $e\phi_{Fn}$, chiều $\mathcal{E}$ ($n \to p$).</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w11-pn-equilibrium.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w11-pn-equilibrium.svg" alt="Chuyển tiếp p-n cân bằng nhiệt kèm đồ thị mật độ điện tích và điện trường" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 3 · Tuần 11</span><b>Chuyển tiếp $p$-$n$ cân bằng nhiệt ($V_a = 0$):</b> Đề thi hay hỏi kèm đồ thị $\rho(x)$ và $\mathcal{E}(x)$ — nhớ diện tích hai hình chữ nhật điện tích bằng nhau và diện tích tam giác điện trường bằng $V_{bi}$.</figcaption>
+    </figure>
+
+
+
+    <h3>3.2. Chuyển tiếp $p$-$n$ khi phân cực ngược ($V_R > 0$ vào $n$)</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1:</b> Giữ cố định phía $p$ (nối cực âm) bên trái; vì cực dương $+V_R$ nối vào $n$, kéo toàn bộ vùng $n$ bên phải <b>đi XUỐNG</b> thêm một đoạn $eV_R$ so với trạng thái cân bằng.</li>
+      <li><b>Bước 2:</b> Vẽ $E_{Fp}$ bên $p$ và $E_{Fn}$ bên $n$ nằm ngang ở hai vùng trung hòa, với $E_{Fn}$ thấp hơn $E_{Fp}$ đúng một đoạn $eV_R$.</li>
+      <li><b>Bước 3:</b> Mở rộng hai đường biên vùng nghèo $-x_p, +x_n$ rộng hơn hẳn lúc cân bằng ($W \propto \sqrt{V_{bi}+V_R}$) rồi nối cong mượt các dải $E_c, E_{Fi}, E_v$.</li>
+      <li><b>Bước 4:</b> Ghi rõ tổng chiều cao rào $e(V_{bi} + V_R)$ và khoảng tách mức Fermi $eV_R$.</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w11-pn-reverse.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w11-pn-reverse.svg" alt="Giản đồ năng lượng chuyển tiếp p-n phân cực ngược" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 4 · Tuần 11</span><b>Chuyển tiếp $p$-$n$ phân cực ngược ($V_R > 0$):</b> Đừng quên cả ba thay đổi đồng thời: rào tăng $e(V_{bi}+V_R)$, $E_{Fn}$ tụt dưới $E_{Fp}$ một đoạn $eV_R$, và $W$ giãn rộng.</figcaption>
+    </figure>
+
+
+  </section>
+
+  <section>
+    <h2>4. Chủ Đề Tuần 12 (Buổi 10) · Diode $p$-$n$ 3 Chế Độ &amp; Hạt Thiểu Số</h2>
+    <h3>4.1. So sánh trực diện 3 chế độ (Cân bằng · Thuận · Ngược)</h3>
+    <ol class="eb-steps">
+      <li><b>Phân cực thuận ($V_a > 0$ vào $p$):</b> Cực dương vào $p$ (hoặc cực âm vào $n$) đẩy phía $n$ <b>đi LÊN</b> một đoạn $eV_a$ so với cân bằng $\implies$ rào hạ còn $e(V_{bi}-V_a)$, vùng nghèo $W$ <b>co hẹp lại</b>, và $E_{Fn}$ nằm <b>CAO HƠN</b> $E_{Fp}$ đúng $eV_a$.</li>
+      <li>Vẽ thêm 2 mũi tên phun hạt đa số vượt qua rào đã hạ: electron từ $n \to p$ trên $E_c$, lỗ trống từ $p \to n$ dưới $E_v$.</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w12-pn-three-modes.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w12-pn-three-modes.svg" alt="So sánh giản đồ năng lượng diode p-n ở cân bằng, thuận và ngược" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 5 · Tuần 12</span><b>Bộ ba giản đồ Diode $p$-$n$:</b> Khi đề yêu cầu vẽ so sánh, hãy giữ chung cao độ phía $p$ (hoặc chung trục $x$) để người chấm nhìn ra ngay sự nâng/hạ phía $n$ và sự co/giãn của vùng nghèo $W$.</figcaption>
+    </figure>
+
+
+
+    <h3>4.2. Phác họa phân bố hạt thiểu số (Diode dài vs Diode ngắn)</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1:</b> Đánh dấu vùng nghèo $[-x_p, +x_n]$ ở giữa và kẻ hai đường đứt nét ngang cho nồng độ cân bằng $n_{p0}$ (bên $p$) và $p_{n0}$ (bên $n$).</li>
+      <li><b>Bước 2:</b> Tại hai mép vùng nghèo, chấm hai đỉnh cao $n_p(-x_p) = n_{p0}e^{V_a/V_T}$ và $p_n(x_n) = p_{n0}e^{V_a/V_T}$.</li>
+      <li><b>Bước 3:</b> Với <b>diode dài</b> ($W_n \gg L_p$), vẽ đường cong tắt dần theo hàm mũ $e^{-x'/L_p}$ tiệm cận $p_{n0}$; với <b>diode ngắn</b> ($W_n \ll L_p$), nối một <b>đoạn thẳng tuyến tính</b> từ đỉnh $p_n(x_n)$ xuống đúng $p_{n0}$ tại tiếp xúc Ohmic $x = x_n + W_n$!</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w12-diode-minority.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w12-diode-minority.svg" alt="Phân bố hạt thiểu số trong diode dài và diode ngắn" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 6 · Tuần 12</span><b>Phân bố hạt thiểu số:</b> Nếu đề hỏi phân cực ngược ($V_a < 0$), nồng độ tại hai mép vùng nghèo bị hút xuống gần bằng $0$, rồi tăng dần theo hàm mũ về $n_{p0}, p_{n0}$ khi đi sâu vào hai vùng trung hòa.</figcaption>
+    </figure>
+
+
+  </section>
+
+  <section>
+    <h2>5. Chủ Đề Tuần 13 (Buổi 11) · Kim Loại–Bán Dẫn &amp; Dị Tiếp Giáp (Trọng Tâm Thi!)</h2>
+    <div class="box key"><b>Bảng phân loại nhanh Kim loại–Bán dẫn trước khi vẽ:</b>
+      <div class="tw"><table>
+        <tr><th>Loại bán dẫn</th><th>Điều kiện công thoát</th><th>Hướng uốn dải sát $x=0$</th><th>Loại tiếp xúc</th><th>Hàng rào chỉnh lưu</th></tr>
+        <tr><td><b>Loại $n$</b></td><td>$\phi_m > \phi_s$</td><td><b>Uốn LÊN</b> (nghèo $e^-$)</td><td><b>Schottky</b> (chỉnh lưu)</td><td>$e\phi_{B0} = e(\phi_m - \chi)$ (từ $E_F$ lên $E_c$)</td></tr>
+        <tr><td><b>Loại $n$</b></td><td>$\phi_m < \phi_s$</td><td><b>Uốn XUỐNG</b> (tích lũy $e^-$)</td><td><b>Ohmic lý tưởng</b></td><td>Không có rào</td></tr>
+        <tr><td><b>Loại $p$</b></td><td>$\phi_m < \phi_s$</td><td><b>Uốn XUỐNG</b> (nghèo $h^+$)</td><td><b>Schottky</b> (chỉnh lưu)</td><td>$e\phi_{Bp} = E_g - e(\phi_m - \chi)$ (từ $E_F$ xuống $E_v$)</td></tr>
+        <tr><td><b>Loại $p$</b></td><td>$\phi_m > \phi_s$</td><td><b>Uốn LÊN</b> (tích lũy $h^+$)</td><td><b>Ohmic lý tưởng</b></td><td>Không có rào</td></tr>
+      </table></div>
+    </div>
+
+    <h3>5.1. Hình thành hàng rào Schottky trên bán dẫn loại $n$ ($\phi_m > \phi_s$)</h3>
+    <ol class="eb-steps">
+      <li><b>Hình (a) Trước tiếp xúc:</b> Vẽ $E_{\text{vac}}$ nằm ngang thẳng hàng. Hạ xuống $e\phi_m$ ra $E_{Fm}$ của kim loại (gạch chéo bên dưới). Hạ xuống $e\chi$ ra $E_c$, hạ thêm $e\phi_n$ ra $E_{Fs}$ (cao hơn $E_{Fm}$!) rồi vẽ $E_{Fi}, E_v$.</li>
+      <li><b>Hình (b) Sau tiếp xúc cân bằng:</b> Kẻ $E_F$ phẳng xuyên suốt. Giữ nguyên chiều cao rào tại giao diện $x=0$ là $e\phi_{B0} = e(\phi_m - \chi)$ đo từ $E_F$ lên đỉnh $E_c(0)$. Trong khối ($x \ge W$), đặt $E_c$ cách $E_F$ đúng $e\phi_n$, rồi nối bằng đường cong parabol uốn <b>đi lên</b> về $x=0$. Ghi rõ $e\phi_{B0}$, $eV_{bi}$, $e\phi_n$, $x_n = W$.</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-schottky-n-formation.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-schottky-n-formation.svg" alt="Hình thành hàng rào Schottky kim loại - bán dẫn loại n" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 7 · Tuần 13</span><b>Schottky loại $n$ ($\phi_m > \phi_s$):</b> Điện tích âm nằm thành lớp mặt mỏng trên kim loại, điện tích dương phân bố trong vùng nghèo $W$ của bán dẫn.</figcaption>
+    </figure>
+
+
+
+    <h3>5.2. Diode Schottky loại $n$ khi phân cực thuận &amp; phân cực ngược</h3>
+    <ol class="eb-steps">
+      <li><b>Quy tắc bất biến khi vẽ phân cực Schottky:</b> Chiều cao rào nhìn từ phía kim loại $e\phi_{B0}$ tại $x=0$ <b>GIỮ NGUYÊN KHÔNG ĐỔI</b> (vì hiệu $\phi_m - \chi$ cố định, nếu bỏ qua hạ rào điện tích ảnh $\Delta\phi$).</li>
+      <li><b>Thuận ($V_a > 0$ vào kim loại):</b> Nâng bán dẫn lên $eV_a$ so với kim loại ($E_{Fs}$ cao hơn $E_{Fm}$ một đoạn $eV_a$) $\implies$ rào phía bán dẫn giảm còn $e(V_{bi} - V_a)$, $W$ thu hẹp, electron vượt rào bằng phát xạ nhiệt.</li>
+      <li><b>Ngược ($V_R > 0$ vào bán dẫn $n$):</b> Kéo bán dẫn xuống $eV_R$ ($E_{Fs}$ thấp hơn $E_{Fm}$ một đoạn $eV_R$) $\implies$ rào phía bán dẫn tăng thành $e(V_{bi} + V_R)$, $W$ giãn rộng.</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-schottky-bias.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-schottky-bias.svg" alt="Diode Schottky loại n phân cực thuận và phân cực ngược" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 8 · Tuần 13</span><b>Phân cực Diode Schottky:</b> Rất hay hỏi lý thuyết + vẽ hình so sánh vì sao dòng thuận chỉ phụ thuộc $e(V_{bi}-V_a)$ còn rào phía kim loại $e\phi_{B0}$ đứng yên.</figcaption>
+    </figure>
+
+
+
+    <h3>5.3. Schottky trên bán dẫn loại $p$ ($\phi_m < \phi_s$) — Dạng đảo loại hay bẫy</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-schottky-p-type.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-schottky-p-type.svg" alt="Hàng rào Schottky trên bán dẫn loại p khi phi_m < phi_s" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 9 · Tuần 13</span><b>Schottky loại $p$ ($\phi_m < \phi_s$):</b> Chú ý rào chỉnh lưu là rào <b>lỗ trống</b> đo từ $E_F$ đi <b>xuống</b> tới $E_v(0)$: $e\phi_{Bp} = E_g - e(\phi_m - \chi)$ và $eV_{bi} = e(\phi_{Bp} - \phi_p)$. Dải bán dẫn uốn đi <b>XUỐNG</b>.</figcaption>
+    </figure>
+
+
+
+    <h3>5.4. Ba dạng tiếp xúc Ohmic (Lý tưởng $n$, Lý tưởng $p$, Xuyên hầm $n^+$)</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-ohmic-contacts.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-ohmic-contacts.svg" alt="Ba dạng tiếp xúc Ohmic lý tưởng n, lý tưởng p và xuyên hầm n+" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 10 · Tuần 13</span><b>Tiếp xúc Ohmic:</b> Nhớ vẽ đầy đủ 2 kiểu Ohmic lý tưởng (không có rào cản, tạo lớp tích lũy hạt đa số sát giao diện) và kiểu <b>Ohmic xuyên hầm</b> thực tế ($n^+$ pha tạp siêu nặng, $W$ mỏng vài nm, vẽ mũi tên xuyên hầm lượng tử xuyên qua mũi rào).</figcaption>
+    </figure>
+
+
+
+    <h3>5.5. Dị tiếp giáp dị loại $n$-$P$ theo Quy tắc Anderson</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1:</b> Kẻ $E_F$ nằm ngang phẳng và đánh dấu mặt phân cách $x = 0$ cùng hai biên vùng nghèo $-x_n, +x_p$.</li>
+      <li><b>Bước 2 (Tuyệt chiêu bất bại):</b> Vẽ trước đường mức chân không $E_{\text{vac}}(x)$ <b>liên tục và uốn mượt</b> qua $x=0$ (đi lên từ bên có công thoát nhỏ hơn sang bên có công thoát lớn hơn một đoạn $eV_{bi} = eV_{bin} + eV_{biP}$).</li>
+      <li><b>Bước 3:</b> Từ $E_{\text{vac}}(x)$, đo thẳng xuống $e\chi_n$ bên trái và $e\chi_P$ bên phải $\implies$ tự động xuất hiện bước nhảy $\Delta E_c = e|\chi_n - \chi_P|$ cùng <b>đỉnh (spike)</b> và <b>khe (notch)</b> tại $x=0$!</li>
+      <li><b>Bước 4:</b> Từ $E_c$, đo tiếp xuống $E_{gn}$ bên trái và $E_{gP}$ bên phải để vẽ $E_v$ và đánh dấu bậc nhảy $\Delta E_v = \Delta E_g - \Delta E_c$.</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-hetero-np.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-hetero-np.svg" alt="Dị tiếp giáp dị loại n-P theo quy tắc Anderson" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 11 · Tuần 13</span><b>Dị tiếp giáp $n$-$P$:</b> Luôn ghi đủ $E_{\text{vac}}$ liên tục, $\Delta E_c$, $\Delta E_v$, spike, notch và $eV_{bi} = eV_{bin} + eV_{biP}$.</figcaption>
+    </figure>
+
+
+
+    <h3>5.6. Dị tiếp giáp đẳng loại $N$-AlGaAs/GaAs &amp; Giếng tam giác 2-DEG (HEMT)</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w13-hetero-nN-2deg.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w13-hetero-nN-2deg.svg" alt="Dị tiếp giáp N-AlGaAs/GaAs và giếng lượng tử tam giác 2-DEG" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 12 · Tuần 13</span><b>Dị tiếp giáp $n$-$N$ &amp; khí điện tử 2 chiều (2-DEG):</b> Nhớ chi tiết quyết định điểm: đáy $E_c$ phía GaAs tại mặt phân cách $x=0^+$ phải uốn <b>tụt xuống dưới mức $E_F$</b> tạo thành khe tam giác giam giữ các mức lượng tử rời rạc $E_0, E_1$.</figcaption>
+    </figure>
+
+
+  </section>
+
+  <section>
+    <h2>6. Chủ Đề Tuần 14 (Buổi 12) · Tụ MOS (Nền $p$, Nền $n$, Ngưỡng) &amp; JFET</h2>
+    <div class="box key"><b>Quy tắc 1 dòng bất bại cho mọi tụ MOS (bất kể nền $p$ hay nền $n$):</b>
+      <ul>
+        <li><b>$V_G > 0$ (cổng dương):</b> $E_{Fm}$ đi <b>XUỐNG</b>, oxit nghiêng xuống về phía cổng, dải bán dẫn uốn <b>XUỐNG</b> (hút electron về bề mặt).</li>
+        <li><b>$V_G < 0$ (cổng âm):</b> $E_{Fm}$ đi <b>LÊN</b>, oxit nghiêng lên về phía cổng, dải bán dẫn uốn <b>LÊN</b> (hút lỗ trống về bề mặt).</li>
+        <li><b>$E_F$ trong bán dẫn LUÔN NẰM NGANG</b> (vì oxit cách điện không cho dòng tĩnh chạy qua).</li>
+      </ul>
+    </div>
+
+    <h3>6.1. Tụ MOS lý tưởng nền $p$ qua 4 chế độ (Dải phẳng · Tích lũy · Nghèo · Đảo)</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-mos-p-modes.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-mos-p-modes.svg" alt="Tụ MOS lý tưởng nền p qua 4 chế độ dải phẳng, tích lũy, nghèo và đảo" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 13 · Tuần 14</span><b>Tụ MOS nền $p$:</b> Chú ý dấu hiệu nhận diện từng chế độ trên hình: <b>Tích lũy</b> ($E_v$ uốn lên sát $E_F$), <b>Nghèo</b> ($E_{Fi}$ uốn xuống gần $E_F$ nhưng <i>chưa cắt</i>), <b>Đảo</b> ($E_{Fi}$ <i>cắt xuống dưới</i> $E_F$ sát giao diện oxit).</figcaption>
+    </figure>
+
+
+
+    <h3>6.2. Phóng to điểm ngưỡng đảo mạnh ($\phi_s = 2\phi_{fp}$) &amp; Phân bổ $V_G$ trên MOS thực tế</h3>
+    <ol class="eb-steps">
+      <li><b>Bước 1:</b> Vẽ vùng khối nền $p$ bên phải với $E_{Fi}(\text{bulk}) - E_F = e\phi_{fp}$.</li>
+      <li><b>Bước 2:</b> Uốn cong parabol $E_c, E_{Fi}, E_v$ đi xuống về phía oxit sao cho tại bề mặt $x = 0$, đường $E_{Fi}(0)$ nằm <b>thấp hơn $E_F$ đúng một khoảng bằng $e\phi_{fp}$</b> $\implies$ tổng độ uốn bề mặt $e\phi_s = 2e\phi_{fp}$!</li>
+      <li><b>Bước 3:</b> Đánh dấu bề rộng vùng nghèo cực đại $x_d = x_{dT}$. Nếu vẽ đầy đủ cả M–O–S, kẻ độ nghiêng oxit là $eV_{ox}$ và chênh lệch $E_{Fs} - E_{Fm} = eV_G$.</li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-mos-threshold.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-mos-threshold.svg" alt="Ngưỡng đảo mạnh MOS phi_s = 2 phi_fp và phân bổ điện áp cổng VG" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 14 · Tuần 14</span><b>Điểm ngưỡng đảo mạnh &amp; MOS thực tế:</b> Đây là hình chuẩn để suy ra $x_{dT} = \sqrt{4\varepsilon_s \phi_{fp}/(eN_A)}$ và phương trình điện áp ngưỡng $V_{TN} = V_{FB} + 2\phi_{fp} + |Q'_{SD}(\max)|/C_{ox}$.</figcaption>
+    </figure>
+
+
+
+    <h3>6.3. Đối chiếu tụ MOS nền $n$ (PMOS)</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-mos-n-modes.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-mos-n-modes.svg" alt="Tụ MOS lý tưởng nền n qua 3 chế độ tích lũy, nghèo và đảo lỗ trống" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 15 · Tuần 14</span><b>Tụ MOS nền $n$:</b> Khi đề đổi sang nền $n$, chỉ cần đảo ngược cực tính $V_G$: $V_G > 0$ gây tích lũy $e^-$ (uốn xuống); $V_G < 0$ nhỏ gây nghèo (uốn lên); $V_G \le V_{TP}$ gây đảo lỗ trống ($E_{Fi}$ cắt <i>lên trên</i> $E_F$, $\phi_s = 2\phi_{fn}$).</figcaption>
+    </figure>
+
+
+
+    <h3>6.4. Sơ đồ kênh dẫn &amp; thắt kênh JFET (BTTT Tuần 14)</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w14-jfet-pinchoff.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w14-jfet-pinchoff.svg" alt="Cấu trúc kênh dẫn và cơ chế thắt kênh JFET kênh n" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 16 · Tuần 14</span><b>Thắt kênh JFET kênh $n$ ($p^+$-$n$-$p^+$):</b> Luôn vẽ vùng nghèo dày nhất ở đầu cực máng $D$ (vì $U_D = V_{bi} + V_{DS} - V_{GS}$ lớn nhất) và chạm trục giữa tại điểm thắt $h(L) = a$ khi $V_{DS} = V_{DS,\text{sat}} = V_{GS} - V_p$.</figcaption>
+    </figure>
+
+
+  </section>
+
+  <section>
+    <h2>7. Chủ Đề Tuần 15 (Buổi 13) · Transistor Lưỡng Cực BJT ($n$-$p$-$n$ &amp; $p$-$n$-$p$)</h2>
+    <h3>7.1. Giản đồ năng lượng BJT $n^{++}$-$p^+$-$n$: Cân bằng &amp; Thuận tích cực</h3>
+    <ol class="eb-steps">
+      <li><b>Hình (a) Cân bằng nhiệt:</b> Kẻ $E_F$ nằm ngang phẳng qua cả 3 vùng E–B–C. Vì $N_E \gg N_B > N_C$, vẽ $E_c$ ở E sát trên $E_F$ nhất, ở B vọt cao lên (vì Base loại $p^+$ nên $E_v$ sát dưới $E_F$), ở C thấp hơn B nhưng cao hơn E một chút ($V_{bi,BE} > V_{bi,BC}$). Vùng nghèo BC rộng hơn BE.</li>
+      <li><b>Hình (b) Thuận tích cực ($V_{BE} > 0$ thuận, $V_{CB} > 0$ ngược):</b>
+        <ul>
+          <li>Giữ Base làm mốc: nâng Emitter lên $eV_{BE}$ (rào BE hạ thấp, vùng nghèo BE co hẹp) và kéo Collector tụt mạnh xuống $eV_{CB}$ (rào BC rất cao và dốc, vùng nghèo BC mở rộng).</li>
+          <li>Vẽ 3 mức Fermi rời nhau dạng bậc thang đi xuống: $E_{FE} > E_{FB} > E_{FC}$ với $E_{FE} - E_{FB} = eV_{BE}$ và $E_{FB} - E_{FC} = eV_{CB}$.</li>
+          <li>Vẽ quỹ đạo electron: vượt rào BE thấp $\to$ khuếch tán qua Base mỏng $x_B$ $\to$ trượt thác BC sang Collector.</li>
+        </ul>
+      </li>
+    </ol>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w15-bjt-npn-bands.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w15-bjt-npn-bands.svg" alt="Giản đồ vùng năng lượng BJT n-p-n ở cân bằng và thuận tích cực" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 17 · Tuần 15</span><b>BJT $n$-$p$-$n$ cân bằng &amp; thuận tích cực:</b> Nếu đề yêu cầu <b>BJT $p$-$n$-$p$</b>, chỉ cần lật ngược hoàn toàn theo trục đứng (Base loại $n$ nằm thấp nhất, E và C nằm cao hơn; ở thuận tích cực $E_{FE} < E_{FB} < E_{FC}$ và lỗ trống nổi từ E qua B rồi trôi sang C).</figcaption>
+    </figure>
+
+
+
+    <h3>7.2. So sánh 4 chế độ BJT + Hiệu ứng Early &amp; Xuyên thấu (Punch-through)</h3>
+    <figure class="fig wide eb-fig">
+      <a class="eb-link" href="diagrams/w15-bjt-modes-compare.svg" target="_blank" rel="noopener" title="Bấm để mở hình phóng to trong tab mới">
+        <img src="diagrams/w15-bjt-modes-compare.svg" alt="So sánh các chế độ bão hòa, ngắt, ngược của BJT và hiệu ứng Early, xuyên thấu" loading="lazy">
+      </a>
+      <figcaption><span class="eb-tag">Dạng 18 · Tuần 15</span><b>Bốn chế độ &amp; hiệu ứng vùng nghèo BJT:</b> Nhìn nhanh độ cao 2 rào là nhận ra ngay chế độ: <b>Thuận tích cực</b> (BE thấp, BC cao), <b>Bão hòa</b> (cả hai thấp), <b>Ngắt</b> (cả hai cao), <b>Ngược</b> (BE cao, BC thấp).</figcaption>
+    </figure>
+
+
+  </section>
+
+  <section>
+    <h2>8. Bảng Tra Cứu Nhanh 18 Dạng Giản Đồ Trước Giờ Thi</h2>
+    <div class="tw"><table>
+      <tr><th>Tuần</th><th>Dạng giản đồ 2D</th><th>Đặc trưng hình học cốt lõi</th><th>Nhãn bắt buộc trên hình</th></tr>
+      <tr><td><b>9</b></td><td>Pha tạp không đều $N_D(x)$</td><td>$E_F$ phẳng; $E_c, E_v$ uốn lên nếu $N_D$ giảm</td><td>$E_c, E_v, E_{Fi}, E_F, \mathcal{E}_x = \frac{1}{q}\frac{dE_c}{dx}$</td></tr>
+      <tr><td><b>10</b></td><td>Mức chuẩn Fermi ($F_n, F_p$)</td><td>Hạt đa số giữ gần $E_{F0}$; hạt thiểu số dịch mạnh</td><td>$E_{F0}, E_{Fi}, F_n, F_p, F_n-F_p$</td></tr>
+      <tr><td><b>11</b></td><td>$p$-$n$ cân bằng ($V_a=0$)</td><td>$E_F$ phẳng; $p$ cao hơn $n$ một đoạn $eV_{bi}$; $x_p N_A = x_n N_D$</td><td>$eV_{bi}, e|\phi_{Fp}|, e\phi_{Fn}, -x_p, +x_n, \mathcal{E}$</td></tr>
+      <tr><td><b>11</b></td><td>$p$-$n$ phân cực ngược ($V_R$)</td><td>Kéo $n$ xuống thêm $eV_R$; $W$ rộng ra</td><td>$e(V_{bi}+V_R), E_{Fp}-E_{Fn}=eV_R, W(V_R)$</td></tr>
+      <tr><td><b>12</b></td><td>Diode $p$-$n$ thuận ($V_a$)</td><td>Đẩy $n$ lên $eV_a$; rào hạ, $W$ hẹp, phun $e^-, h^+$</td><td>$e(V_{bi}-V_a), E_{Fn}-E_{Fp}=eV_a$, mũi tên phun</td></tr>
+      <tr><td><b>12</b></td><td>Hạt thiểu số (dài vs ngắn)</td><td>Dài: hàm mũ $e^{-x'/L}$; ngắn: đường thẳng tuyến tính</td><td>$n_{p0}, p_{n0}, n_p(-x_p), p_n(x_n), W_n$</td></tr>
+      <tr><td><b>13</b></td><td>Schottky $n$ ($\phi_m > \phi_s$)</td><td>Dải uốn <b>LÊN</b> sát $x=0$; thuận/ngược chỉ đổi $V_{bi} \mp V$</td><td>$E_{\text{vac}}, e\phi_m, e\chi, e\phi_{B0}, eV_{bi}, e\phi_n, W$</td></tr>
+      <tr><td><b>13</b></td><td>Schottky $p$ ($\phi_m < \phi_s$)</td><td>Dải uốn <b>XUỐNG</b> sát $x=0$; rào lỗ trống ở $E_v$</td><td>$e\phi_{Bp} = E_g - e(\phi_m - \chi), eV_{bi}, e\phi_p$</td></tr>
+      <tr><td><b>13</b></td><td>Ohmic ($n, p$, xuyên hầm)</td><td>Lý tưởng: tích lũy; xuyên hầm: $n^+$ có $W$ siêu mỏng</td><td>Điều kiện $\phi_m$ vs $\phi_s$, mũi tên xuyên hầm $e^-$</td></tr>
+      <tr><td><b>13</b></td><td>Dị tiếp giáp $n$-$P$ (Anderson)</td><td>$E_{\text{vac}}$ liên tục; xuất hiện <i>spike</i> &amp; <i>notch</i> tại $x=0$</td><td>$E_{\text{vac}}, \Delta E_c, \Delta E_v, eV_{bin}, eV_{biP}$</td></tr>
+      <tr><td><b>13</b></td><td>Dị tiếp giáp $n$-$N$ &amp; 2-DEG</td><td>$E_c$ GaAs tụt <b>dưới $E_F$</b> tạo giếng tam giác</td><td>$\Delta E_c$, khe 2-DEG, $E_0, E_1, E_F, V(z)$</td></tr>
+      <tr><td><b>14</b></td><td>Tụ MOS nền $p$ &amp; nền $n$</td><td>$E_F$ ngang; $V_G>0$ uốn xuống, $V_G<0$ uốn lên</td><td>$M, O, S, E_{Fm}, E_F, E_{Fi}$, lớp tích lũy / đảo</td></tr>
+      <tr><td><b>14</b></td><td>MOS ngưỡng $\phi_s = 2\phi_{fp}$</td><td>$E_{Fi}(0)$ cắt qua $E_F$ đối xứng $e\phi_{fp}$ hai bên</td><td>$e\phi_{fp}, e\phi_s=2e\phi_{fp}, x_{dT}, eV_{ox}, eV_G$</td></tr>
+      <tr><td><b>14</b></td><td>Thắt kênh JFET</td><td>Vùng nghèo loe mạnh phía máng $D$, chạm nhau $h=a$</td><td>$S, D, G(p^+), a, h, a-h, V_{DS,\text{sat}}$</td></tr>
+      <tr><td><b>15</b></td><td>BJT $n$-$p$-$n$ &amp; 4 chế độ</td><td>Thuận tích cực: bậc thang $E_{FE} > E_{FB} > E_{FC}$</td><td>$E, B, C, eV_{BE}, eV_{CB}, x_B$, 2 rào BE/BC</td></tr>
+    </table></div>
+
+    <div class="eb-cta-bar">
+      <button type="button" class="btn btn-sol" onclick="window.QuizMUI && window.QuizMUI.openWeek(16)">Mở Quiz M · Tuần 16 để tự luyện &amp; đối chiếu hình</button>
+    </div>
+  </section>
+</template>
+
 <template id="tpl-buoi-pending">
   <header>
     <span class="k b3" id="pending-badge">ĐANG CHỜ NỐI TIẾP</span>
@@ -7892,7 +8368,7 @@ window.MathJax = {
   </section>
 </template>
 
-<script src="ban-dan.js"></script>
+<script src="ban-dan.js?v=diagrams-2"></script>
 <script src="lab/lab-b1.js"></script>
 <script src="lab/lab-b2.js"></script>
 <script src="lab/lab-b3.js"></script>
@@ -7910,8 +8386,8 @@ window.MathJax = {
 <script src="lab/lab-b13.js"></script>
 
 <dialog id="qm" aria-label="Quiz M · Bán dẫn"></dialog>
-<script src="quiz/bank.js?v=givens-1"></script>
-<script src="quiz/formulas.js"></script>
+<script src="quiz/bank.js?v=diagrams-2"></script>
+<script src="quiz/formulas.js?v=diagrams-1"></script>
 <script src="quiz/labs.js"></script>
-<script src="quiz/quiz.js"></script>
+<script src="quiz/quiz.js?v=diagrams-2"></script>
 </body></html>
