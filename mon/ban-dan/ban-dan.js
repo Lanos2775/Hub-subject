@@ -911,6 +911,7 @@ function renderLS(curId) {
 (function taskbar() {
   const $ = id => document.getElementById(id);
   const BAN_DAN_VIDEOS = {
+    '4': { src: 'video/bai4-video/buoi-4-video.html', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
     '5': { src: 'video/bai5-video/buoi-5-video.html', title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
     '6': { src: 'video/bai6-video/buoi-6-video.html', title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
     '7': { src: 'video/bai7-video/buoi-7-video.html', title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
