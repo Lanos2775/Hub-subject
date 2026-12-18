@@ -33,3 +33,38 @@ window.TRRChapterPapers = {
   's-b7-5':'Mỗi máy chủ phải nối ít nhất 6 máy trạm, nếu không có 10 máy trạm cùng thiếu máy chủ này. Cần ít nhất 60 dây. Nối 5 máy trạm tới cả 10 máy chủ, 10 máy trạm còn lại mỗi máy tới một máy chủ riêng. Cấp các máy chủ riêng trước rồi cấp chỗ trống cho nhóm nối đủ, đạt 60 dây.',
   's-b7-6':'Chọn A. Trong 5 người khác có ít nhất 3 người cùng quan hệ với A. Giả sử cả ba là bạn của A. Nếu có một cặp bạn trong ba người thì ghép với A thành bộ ba bạn. Nếu không, họ đôi một là thù. Trường hợp ba người là thù của A lập luận đối xứng.'
 };
+
+Object.assign(window.TRRChapterPapers, {
+  's-b8-1':'Cố định một người để loại các phép quay. Hoán vị 7 người còn lại vào 7 chỗ được 7! = 5040 cách.',
+  's-b8-2':'Ba huy chương phân biệt. Lần lượt chọn người nhận vàng, bạc, đồng có 8·7·6 = 336 cách.',
+  's-b8-3':'Xem ABC là một khối có thứ tự cố định. Xếp khối này cùng D,E,F,G,H được 6! = 720 cách.',
+  's-b8-4':'Chọn 3 trong 4 quân Át và 2 trong 4 quân 10. Số cách là C(4,3)C(4,2) = 4·6 = 24.',
+  's-b8-5':'Đường đi gồm 4 bước phải và 3 bước lên, nên có C(7,3) = 35 đường. Đi qua điểm đã cho chia đường đi thành hai đoạn độc lập, có C(4,2)C(3,1) = 18 cách.',
+  's-b8-6':'a) Chọn nhóm không xét thứ tự, có C(25,4) = 12650 cách.<br>b) Phân 4 chức vụ cho 4 thành viên đã chọn, có C(25,4)·4! = 303600 cách.',
+  's-b8-7':'Số quả từng loại là một nghiệm nguyên không âm của x+y+z = 4. Chọn 2 vị trí ngăn trong 6 vị trí được C(6,2) = 15 cách.',
+  's-b8-8':'a) Sáu hộp thuộc bốn loại tương ứng với 6 sao và 3 vạch, có C(9,3) = 84 cách.<br>b) Với 11 sao và 2 vạch, số nghiệm là C(13,2) = 78.',
+  's-b8-9':'Mỗi lần tăng k tương ứng duy nhất với một bộ 1 ≤ iₘ ≤ … ≤ i₁ ≤ n. Đây là tổ hợp lặp chập m của n phần tử. Nếu ban đầu k = 0 thì cuối cùng k = C(n+m−1,m).',
+  's-b8-10':'a) Trừ 1 ở mỗi biến trong 5 biến đầu. Sáu biến mới không âm có tổng 24, được C(29,5) = 118755 nghiệm.<br>b) Đặt yᵢ = xᵢ − i. Tổng mới là 29−21 = 8, nên có C(13,5) = 1287 nghiệm.',
+  's-b8-11':'Thêm x₄ = 11 − x₁ − x₂ − x₃ ≥ 0. Mỗi nghiệm ban đầu tương ứng đúng một nghiệm mới của tổng 4 biến bằng 11. Có C(14,3) = 364 nghiệm.',
+  's-b8-12':'a) Mỗi đơn thức của (x+y)¹⁵ có bậc 15, trong khi 5+8 = 13. Hệ số bằng 0.<br>b) Chọn x từ 8 trong 10 thừa số, được C(10,8) = 45.',
+  's-b8-13':'Chia 2n phần tử thành hai nhóm n phần tử. Để chọn n phần tử có thể chọn k từ nhóm đầu và n−k từ nhóm sau. Tổng theo k từ 0 đến n cho C(2n,n) = Σ C(n,k)C(n,n−k) = Σ C(n,k)².',
+  's-b8-14':'Chọn 1/x từ j thừa số cho số mũ n−2j. Hệ số của xᵏ là C(n,(n−k)/2) khi n−k chẵn và |k| ≤ n. Các trường hợp khác có hệ số 0.',
+  's-b12-1':'Xâu hợp lệ dài n ≥ 2 kết thúc bằng 0 hoặc 01. Bỏ đuôi tương ứng cho aₙ = aₙ₋₁ + aₙ₋₂. Từ a₀ = 1, a₁ = 2 được a₂ = 3, a₃ = 5, a₄ = 8, a₅ = 13.',
+  's-b12-2':'Nếu chữ số cuối khác 0 có 9aₙ₋₁ cách. Nếu chữ số cuối là 0, phần trước có số 0 lẻ nên có 10ⁿ⁻¹ − aₙ₋₁ cách. Suy ra aₙ = 8aₙ₋₁ + 10ⁿ⁻¹. Từ a₁ = 9 tính được a₂ = 82, a₃ = 756.',
+  's-b12-3':'Thỏ 2 có f₁ = f₂ = f₃ = 1 và fₙ = fₙ₋₁ + fₙ₋₃. Từ tháng 4 đến 7 lần lượt có 2,3,4,6 cặp. Để chuyển đĩa lớn nhất phải dời n−1 đĩa và xếp lại chúng. T₀ = 0, Tₙ = 2Tₙ₋₁ + 1 nên T₄ = 15.',
+  's-b12-4':'Phân theo bước cuối dài 1, 2, 3 mét. Dₙ = Dₙ₋₁ + Dₙ₋₂ + Dₙ₋₃ với n ≥ 3. Từ D₀ = 1, D₁ = 1, D₂ = 2 có D₃ = 4, D₄ = 7, D₅ = 13.',
+  's-b12-5':'Theo công thức C(r,3) = r(r−1)(r−2)/6, ta có C(−2,3) = (−2)(−3)(−4)/6 = −4 và C(1/2,3) = (1/2)(−1/2)(−3/2)/6 = 1/16.',
+  's-b12-6':'a) Hàm sinh là x⁹(1+x+x²+x³)³. Cần hệ số bậc 8 trong tích còn lại. Chỉ có hoán vị (3,3,2), được 3 nghiệm.<br>b) Hàm sinh là x⁶(1+x+x²)³. Hệ số bậc 2 trong tích còn lại đến từ (2,0,0) hoặc (1,1,0) và hoán vị, được 6 cách.',
+  'sol-9-1':'Gọi x là số đỉnh bậc 3. Theo định lý bắt tay, 3x + 4(15−x) = 2·27 = 54. Suy ra x = 6 và có 9 đỉnh bậc 4.',
+  'sol-9-2':'C₅ là chu trình lẻ nên không phân đôi. Với C₈, chia thành {v₁,v₃,v₅,v₇} và {v₂,v₄,v₆,v₈}. Mọi cạnh nối hai tập khác nhau nên C₈ phân đôi.',
+  'sol-9-3':'Ký hiệu J là ma trận 3 × 3 toàn 1 và I là ma trận đơn vị cùng cấp. A = J−I. Vì J² = 3J, ta có A² = J+I và A³ = (J+I)(J−I) = 3J−I. Phần tử hàng 1 cột 2 của A³ bằng 3. Vậy có 3 hành trình dài 3 từ 1 tới 2 khi được phép lặp đỉnh và cạnh.',
+  'sol-9-4':'K₃,₃ có 6 đỉnh bậc lẻ nên không có đường đi Euler. K₂,₄ liên thông, mọi bậc đều chẵn nên có chu trình Euler. Không đồ thị nào có đường đi Euler mở. Chu trình Hamilton phải xen kẽ hai phía. K₃,₃ có chu trình a₁b₁a₂b₂a₃b₃a₁, còn K₂,₄ không có vì hai phía khác cỡ.',
+  'sol-10-1':'Khởi tạo d(a) = 0, các đỉnh khác có nhãn ∞. Dijkstra chốt a(0), c(2), b(3), d(8), e(10), z(13). Lần theo đỉnh trước được a → c → b → d → e → z, dài 2+1+5+2+3 = 13.',
+  'sol-10-2':'Định lý bắt tay cho 2e = 20·3, suy ra e = 30. Theo Euler, 20−30+f = 2 nên f = 12, kể cả miền ngoài.',
+  'sol-10-3':'G có 5 đỉnh và 9 cạnh. Mọi đồ thị chia nhỏ từ K₅ có ít nhất 10 cạnh, từ K₃,₃ có ít nhất 6 đỉnh. G không chứa đồ thị con nào như vậy, nên phẳng theo Kuratowski.',
+  'sol-10-4':'M₁, M₂, M₃ xung đột từng đôi nên cần ít nhất 3 ca. Lịch {M₁,M₄}, {M₂,M₅}, {M₃,M₆} không có xung đột, do đó cần đúng 3 ca.',
+  'sol-11-1':'Gọi i là số đỉnh trong. Đếm cạnh được 3i = i + 100 − 1, suy ra i = 99/2 không nguyên. Không tồn tại cây 3-phân đầy đủ có 100 lá, nên cả hai số đề hỏi đều không tồn tại.',
+  'sol-11-2':'Ghép hai trọng số nhỏ nhất mỗi lượt. Các tổng mới là 0,08+0,12 = 0,20, rồi 0,20+0,20 = 0,40, 0,25+0,35 = 0,60 và 0,40+0,60 = 1. Một bộ mã là A=11, B=10, C=01, D=001, E=000. Độ dài trung bình bằng 2·0,80 + 3·0,20 = 2,20 bit/ký tự.',
+  'sol-11-3':'Tiền tố / * + 5 2 − 8 3 4. Trung tố ((5+2)·(8−3))/4.<br>Ngăn xếp từ đáy lên sau từng ký hiệu là [5] → [5,2] → [7] → [7,8] → [7,8,3] → [7,5] → [35] → [35,4] → [35/4]. Giá trị bằng 35/4 = 8,75.',
+  'sol-11-4':'Prim từ A chọn AC, AB, BD, CE. Kruskal chọn AC, BD, AB, bỏ BC và CD vì tạo chu trình rồi chọn CE. Hai cách cho cùng cây với tổng trọng số 1+2+3+6 = 12.'
+});

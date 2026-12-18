@@ -477,6 +477,13 @@ window.TRRWork = (() => {
       if (!answer) continue;
       const guide = prepare(panel);
       const paper = node('div','work-paper',answer);
+      if (['sol-10-3','sol-11-2','sol-11-3','sol-11-4'].includes(panel.id)) {
+        for (const figure of guide.querySelectorAll('figure')) {
+          const copy = figure.cloneNode(true);
+          copy.querySelector('p')?.remove();
+          paper.append(copy);
+        }
+      }
       modes(panel,guide,paper);
     }
     for (const details of slides.querySelectorAll('[data-work]')) {
