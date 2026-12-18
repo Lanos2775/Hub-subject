@@ -34,6 +34,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a0f;font-family:
 .seg{position:relative;height:100%;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}.seg>i{display:block;height:100%;width:0;background:#fff;border-radius:999px}
 button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transparent;color:rgba(255,255,255,.88);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,transform .15s}button.ic:hover{color:#fff;transform:scale(1.08)}
 #bfs{margin-left:auto}
+
+.fxw{display:inline-block;vertical-align:middle;white-space:nowrap}
+.fxw .fxfr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .14em;font-size:.94em;line-height:1.2}
+.fxw .fxn{padding:0 .22em .08em;border-bottom:.07em solid currentColor}
+.fxw .fxd{padding:.08em .22em 0}
+.fxw .fxrd{display:inline-flex;align-items:stretch;vertical-align:middle}
+.fxw .fxrs{font-size:1.3em;line-height:1;align-self:center;margin-right:-.04em}
+.fxw .fxrb{border-top:.07em solid currentColor;padding:.1em .12em 0 .14em}
+.fxw .fxop{padding:0 .3em;opacity:.9}
+.fxw sub,.fxw sup{font-size:.68em;vertical-align:baseline;position:relative;line-height:0}
+.fxw sub{top:.3em}.fxw sup{top:-.5em}
+.fxln{display:block}
+#stat-pop .s-num .fxln+.fxln{margin-top:.22em}
+#stat-pop .s-lbl .fxln+.fxln{margin-top:.15em}
+#sub .fxfm{display:block;width:fit-content;margin:.12em auto;padding:.06em .6em;background:rgba(8,12,20,.62);border-radius:10px;text-shadow:none;white-space:nowrap;font-size:.96em}
 </style></head><body>
 <div id="wrap"><div id="st">
 <canvas id="gl"></canvas><div id="vig"></div><div id="fade"></div>
@@ -172,12 +187,40 @@ const invLerp=(a,b,v)=>cl((v-a)/(b-a)), V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const rnd=(i,k=0)=>{const s=Math.sin(i*127.1+k*311.7+13.37)*43758.5453;return s-Math.floor(s)};
 const pulse=(t,a,b,c,d)=>ease(invLerp(a,b,t))*(1-ease(invLerp(c,d,t))); // vào a→b, ra c→d
 
+/* ---- Dàn công thức: phân số xếp chồng, căn có gạch, chỉ số trên/dưới; mỗi mệnh đề một dòng ---- */
+function fxE(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fxSplit(str,re){const parts=[],seps=[];let d=0,last=0;for(let i=0;i<str.length;i++){const c=str[i];if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;else if(d===0){re.lastIndex=i;const m=re.exec(str);if(m&&m.index===i){parts.push(str.slice(last,i));seps.push(m[0].trim());i+=m[0].length-1;last=i+1;}}}parts.push(str.slice(last));return {parts,seps};}
+function fxClose(s,i){let d=0;for(let k=i;k<s.length;k++){if(s[k]==='('||s[k]==='[')d++;else if(s[k]===')'||s[k]===']'){d--;if(!d)return k;}}return -1;}
+function fxPlain(t){const T='[A-Za-z0-9φεμΔπσλ]+(?:_[A-Za-z0-9]+)?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?';let h=fxE(t);
+  h=h.replace(new RegExp('('+T+')\\/('+T+')','g'),'<span class="fxfr"><span class="fxn">$1</span><span class="fxd">$2</span></span>');
+  return h.replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>').replace(/\^([A-Za-z0-9+\-−]+)/g,'<sup>$1</sup>');}
+function fxAtoms(s){let out='',buf='',i=0;const flush=()=>{if(buf){out+=fxPlain(buf);buf='';}};
+  while(i<s.length){const c=s[i];
+    if(c==='√'){flush();let inner,j=i+1;if(s[j]==='('){const e=fxClose(s,j),en=e<0?s.length:e;inner=fxExpr(s.slice(j+1,en));i=en+1;}else{const m=/^[A-Za-z0-9φεμΔπσλ_]+/.exec(s.slice(j)),tk=m?m[0]:'';inner=fxPlain(tk);i=j+tk.length;}
+      out+='<span class="fxrd"><span class="fxrs">√</span><span class="fxrb">'+inner+'</span></span>';continue;}
+    if(c==='('||c==='['){const e=fxClose(s,i);if(e>0){flush();out+=c+fxExpr(s.slice(i+1,e))+s[e];i=e+1;continue;}}
+    buf+=c;i++;}
+  flush();return out;}
+function fxUnwrap(x){x=x.trim();if(x[0]==='('&&fxClose(x,0)===x.length-1)x=x.slice(1,-1);return fxExpr(x);}
+function fxTerm(t){const p=fxSplit(t,/\s\/\s/y).parts;if(p.length===2)return '<span class="fxfr"><span class="fxn">'+fxUnwrap(p[0])+'</span><span class="fxd">'+fxUnwrap(p[1])+'</span></span>';return fxAtoms(t);}
+function fxExpr(e){const R=fxSplit(e,/\s(?:=|≈|∝|⇒|→|<|>|≤|≥)\s/y);let out='';
+  R.parts.forEach((part,i)=>{const A=fxSplit(part,/\s[+−-]\s/y);A.parts.forEach((t,j)=>{out+=fxTerm(t.trim());if(j<A.seps.length)out+='<span class="fxop">'+(A.seps[j]==='-'?'−':A.seps[j])+'</span>';});
+    if(i<R.seps.length)out+='<span class="fxop">'+R.seps[i]+'</span>';});return out;}
+function texFx(f){return '<span class="fxw">'+fxExpr(String(f).trim())+'</span>';}
+function fxMathy(t){if(/[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(t))return false;const w=t.replace(/[^A-Za-z]/g,'');return !(w.length>=4&&w===t.replace(/[^\w]/g,'')&&/^[A-Za-z]+$/.test(w));}
+function fxRuns(seg){const w=seg.split(/\s+/).filter(Boolean),items=[];let run=[];
+  const core=t=>/[A-Za-z0-9φεμΔπσλ√]/.test(t);
+  const flush=()=>{if(!run.length)return;let a=0,b=run.length;while(a<b&&!core(run[a])&&!/^[(|\[]/.test(run[a]))a++;while(b>a&&!core(run[b-1])&&!/[)\]|]$/.test(run[b-1]))b--;
+    run.slice(0,a).forEach(t=>items.push(['t',t]));if(b>a)items.push(['m',run.slice(a,b).join(' ')]);run.slice(b).forEach(t=>items.push(['t',t]));run=[];};
+  w.forEach(t=>{if(fxMathy(t))run.push(t);else{flush();items.push(['t',t]);}});flush();
+  return items.map(([k,s])=>k==='t'?fxE(s):(/=|√|\s\/\s|[A-Za-z0-9φεμΔπσλ)]\/[A-Za-z0-9φεμΔπσλ(]/.test(s)?texFx(s):fxPlain(s))).join(' ');}
+function fxLines(s){return String(s||'').split(/\s{2,}/).map(x=>x.replace(/^[\s·•]+|[\s·•]+$/g,'')).filter(Boolean).map(x=>'<span class="fxln">'+fxRuns(x)+'</span>').join('');}
 /* ---- Cue: tách lời đọc / phụ đề, ước lượng thời lượng ---- */
 const CUES=[]; const CID={};
 CUES_SRC.forEach(([id,raw])=>{
   const say=raw.replace(/\{[^|}]*\|([^}]*)\}/g,'$1').replace(/\[\[|\]\]/g,'');
-  const sub=raw.replace(/\{([^|}]*)\|[^}]*\}/g,'$1');
-  CID[id]=CUES.length; CUES.push({id,say,sub,words:say.split(/\s+/).length});
+  const fms=[];const sub=raw.replace(/\{([^|}]*)\|[^}]*\}/g,(m,f)=>'\u0001'+(fms.push(f)-1)+'\u0002');
+  CID[id]=CUES.length; CUES.push({id,say,sub,fm:fms,words:say.split(/\s+/).length});
 });
 const TIM=(window.B11_TIMINGS&&window.B11_TIMINGS.cues)||[]; const TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
 let TOT=0;
@@ -193,7 +236,7 @@ CUES.forEach((c,i)=>{
   let open=false; const html=chunks.map(ch=>{ let pre=open?'[[':''; const n=(ch.match(/\[\[/g)||[]).length,m2=(ch.match(/\]\]/g)||[]).length;
     open=open?(m2<n+1?false:true):n>m2; // trạng thái mở còn dang dở
     let txt=pre+ch; const o=(txt.match(/\[\[/g)||[]).length,cc=(txt.match(/\]\]/g)||[]).length; if(o>cc)txt+=']]'; open=o>cc;
-    return txt.replace(/\[\[/g,'<span class="hl">').replace(/\]\]/g,'</span>').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>'); });
+    return txt.replace(/\[\[/g,'<span class="hl">').replace(/\]\]/g,'</span>').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>').replace(/\u0001(\d+)\u0002/g,(m,i)=>'<span class=\"fxfm\">'+texFx(c.fm[i])+'</span>'); });
   const tot=chunks.reduce((a,s)=>a+s.length,0); let acc=0; c.parts=chunks.map((s,k)=>{const p={f:acc/tot,h:html[k]};acc+=s.length;return p;});
 });
 const cue=id=>CUES[CID[id]];
@@ -316,7 +359,7 @@ function camKeys(keys,u){ // keys: [[u,[px,py,pz],[tx,ty,tz],fov],...]
 /* ---- Ghim nhãn, số liệu nổi, phụ đề ---- */
 const pins=['A','B','C'].map(k=>({g:document.getElementById('pin'+k+'-g'),dot:document.getElementById('pin'+k+'-dot'),line:document.getElementById('pin'+k+'-line'),card:document.getElementById('pin'+k+'-card'),k:document.getElementById('pin'+k+'-k'),v:document.getElementById('pin'+k+'-v')}));
 const tmpV=V3();
-const fmtMath=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>');
+const fmtMath=s=>fxLines(s);
 let pinReqs=[null,null,null];
 function pin(slot,wpos,title,sub,theme,alpha,dx=70,dy=-50){if(alpha<=.02||slot<0||slot>2)return;pinReqs[slot]={wpos:wpos.clone(),title,sub,theme,alpha,dx,dy};}
 function flushPins(){const sc=1280/Math.max(1,st.clientWidth);const sr=st.getBoundingClientRect();const placed=[];
@@ -364,7 +407,7 @@ function wrapSubWords(el){
       });
       node.parentNode.replaceChild(frag,node);
     }else if(node.nodeType===1){
-      if(node.tagName==='SUB'){node.classList.add('sw');if(groups.length)groups[groups.length-1].push(node);else groups.push([node,1]);}
+      if(node.classList.contains('fxfm')){node.classList.add('sw');groups.push([node,10]);}else if(node.tagName==='SUB'){node.classList.add('sw');if(groups.length)groups[groups.length-1].push(node);else groups.push([node,1]);}
       else Array.from(node.childNodes).forEach(walk);
     }
   }
