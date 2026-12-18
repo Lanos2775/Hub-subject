@@ -873,3 +873,232 @@ html *::-webkit-scrollbar, html::-webkit-scrollbar {
 .solution-diagram figcaption { color: var(--ink); font-size: 15px; }
 .qm-solution .solution-diagram { display: block; cursor: zoom-in; }
 .qm-solution .solution-diagram img { max-height: 380px; object-fit: contain; }
+
+.trr-guide, .trr-demo, .trr-practice details, .qm-hint {
+  text-align: left;
+  font-family: "Be Vietnam Pro", sans-serif;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.trr-practice details, .trr-demo, .qm-hint {
+  border: 1px solid var(--g);
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  scroll-margin-top: 85px;
+}
+.trr-guide li, .trr-practice li { margin: 8px 0; }
+.trr-practice summary, .qm-hint summary { color: var(--main); cursor: pointer; font-weight: 600; }
+.trr-demo input, .trr-demo button {
+  background: var(--sub-alt);
+  color: inherit;
+  border: 1px solid var(--mut);
+  border-radius: 6px;
+  margin: 4px;
+  padding: 5px 9px;
+  max-width: 90%;
+}
+.trr-demo button { cursor: pointer; }
+.trr-demo output { display: block; white-space: pre-line; }
+
+#slide21, #slide23, .slide-solutions details[data-part] { scroll-margin-top: 88px; }
+.trr-task, .trr-explain, .slide-solutions .solution-diagram p {
+  font-family: "Be Vietnam Pro", sans-serif;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.trr-task, .trr-explain { padding: 0 16px 12px; }
+.trr-explain h4 { color: var(--main); margin: 22px 0 8px; font-size: 1.08em; }
+.trr-explain li { margin: 8px 0; }
+.trr-rules { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 32em; gap: 6px; }
+.trr-rules span { padding: 6px; text-align: center; background: var(--sub-alt); border-radius: 6px; }
+.trr-convert { padding: 0; }
+.trr-convert li { display: grid; grid-template-columns: 5.5em 1fr; padding: 9px 0; border-bottom: 1px solid var(--g); }
+.trr-convert b { color: var(--main); white-space: nowrap; }
+@media (max-width: 500px) {
+  .trr-task, .trr-explain { padding-inline: 9px; }
+  .trr-convert li { grid-template-columns: 1fr; }
+  .trr-rules span { padding-inline: 0; font-size: 0.91em; }
+}
+
+.trr-calc { margin: 12px 0; line-height: 1.7; text-align: left; font-family: "Be Vietnam Pro", sans-serif; }
+.trr-calc summary { cursor: pointer; color: var(--main); padding: 6px 0; }
+.trr-scroll { max-width: 100%; overflow: auto; margin: 10px 0; }
+.trr-scroll table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.trr-scroll :is(td,th) { padding: 6px 10px; white-space: nowrap; border: 1px solid var(--g); text-align: center; }
+.trr-scroll .trr-gcd td { color: var(--main); font-weight: 700; background: var(--sub-alt); }
+#rsa { scroll-margin-top: 88px; }
+.trr-reason {
+  margin: 0 14px 14px;
+  padding-left: 26px;
+  font-family: "Be Vietnam Pro", sans-serif;
+  text-align: left;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.trr-reason li { padding: 6px 0 6px 4px; }
+.trr-reason li::marker { color: var(--main); font-weight: 700; }
+.trr-task { margin: 12px 0; padding-block: 10px; border-left: 3px solid var(--main); }
+.trr-task p { margin: 0; }
+.trr-practice .trr-solve { margin: 8px auto; }
+.trr-practice > button { display: block; margin: 10px 0; text-align: left; white-space: normal; }
+.trr-practice .trr-solve summary { font-size: .95em; }
+.trr-practice details, .trr-calc, .qm-solution li, #crypto-desc { min-width: 0; max-width: 100%; }
+
+/* Băng và đầu đọc theo hình (a)–(g), slide 11–12 tuần 15. */
+trr-tape {
+  display: block;
+  max-width: 600px;
+  margin: 16px auto;
+  text-align: center;
+  font-size: 14px;
+}
+.tm-paper {
+  display: flex;
+  justify-content: center;
+  padding: 64px 6px 18px;
+  border-radius: 6px;
+  background: white;
+  color: #181e25;
+  font: italic 19px/1 Georgia, serif;
+}
+.tm-paper span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-width: 0;
+  height: 36px;
+  border: solid #222;
+  border-width: 1px 1px 1px 0;
+}
+.tm-paper span:last-child { border-right: 0; }
+.tm-paper [data-state] { color: #006f9d; font-weight: bold; }
+.tm-paper [data-state]::before {
+  content: attr(data-state);
+  position: absolute;
+  top: -50px;
+  width: 32px;
+  line-height: 28px;
+  border: 1px solid #222;
+}
+.tm-paper [data-state]::after {
+  content: "";
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 19px;
+  background: #222;
+  clip-path: polygon(42% 0,58% 0,58% 55%,100% 55%,50% 100%,0 55%,42% 55%);
+}
+.tm-info { margin: 9px 0; line-height: 1.5; min-height: 3em; }
+.tm-nav { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+.tm-nav strong { min-width: 48px; font-variant-numeric: tabular-nums; }
+.tm-nav button {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--mut);
+  border-radius: 7px;
+  padding: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.tm-nav button:disabled { opacity: .48; cursor: default; }
+.tm-nav button:enabled:hover { border-color: currentColor; color: var(--c1); }
+.tm-model { max-width: 600px; margin: 18px auto; }
+.tm-model .tm-paper { padding-top: 116px; }
+.tm-model figcaption { color: var(--ink); }
+.tm-model svg text { fill: #006f9d; font: italic 18px Georgia, serif; }
+.tm-model .tm-paper svg {
+  background: transparent;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  position: absolute;
+  bottom: 100%;
+  width: 80px;
+  max-width: none;
+  height: 100px;
+}
+.tm-model span:nth-child(6)::before,
+.tm-model span:nth-child(6)::after {
+  position: absolute;
+  width: max-content;
+  font: 16px/1.25 Georgia, serif;
+  color: #006f9d;
+}
+.tm-model span:nth-child(6)::before {
+  content: "Đơn vị\A điều khiển →";
+  white-space: pre;
+  text-align: right;
+  right: calc(50% + 44px);
+  bottom: 76px;
+}
+.tm-model span:nth-child(6)::after {
+  content: "← Đầu đọc/ghi";
+  left: calc(50% + 36px);
+  bottom: 39px;
+}
+@media (max-width: 420px) {
+  .tm-model span:nth-child(6)::before, .tm-model span:nth-child(6)::after { font-size: 12px; }
+}
+
+/* Hai cách trình bày cùng một bài. */
+#loigiai, #slide22 { scroll-margin-top: 80px; }
+.work-guide[hidden], .work-paper[hidden] { display: none !important; }
+.work-modes, .work-paper, .work-look, .work-rules {
+  font: 16px/1.65 "Be Vietnam Pro", system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.work-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.slide-solutions > details > .work-modes { margin-inline: 14px; }
+.work-modes button, .work-table button, #qm .work-modes button, #qm .work-table button {
+  font: 600 14px/1.4 "Be Vietnam Pro",system-ui,sans-serif;
+  color: var(--ink);
+  border: 1px solid var(--mut);
+  background: var(--card);
+  border-radius: 7px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+:is(.work-modes,.work-table) button[aria-pressed=true],
+#qm :is(.work-modes,.work-table) button[aria-pressed=true] {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--bg);
+}
+.work-paper, .work-look {
+  padding: 12px 16px;
+  margin: 8px 12px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+  min-width: 0;
+}
+.work-paper { border-left: 3px solid var(--c2); }
+.work-paper p, .work-look p { margin: 6px 0; }
+.work-guide { min-width: 0; }
+.work-guide > .work-table, .work-guide > .work-rules { padding: 0 14px; }
+:is(.trr-practice,#qm) :is(.work-paper,.work-look) { margin-inline: 0; }
+.work-table { max-width: 100%; }
+.work-table table { min-width: 0; font-size: 15px; }
+.work-table :is(td,th) { padding: 6px; }
+.work-look .work-table tr:has(button) { cursor: pointer; }
+.work-look .work-table .chosen td { background: var(--card); color: var(--main); }
+.work-note { padding: 4px 0 4px 12px; border-left: 3px solid var(--main); }
+.work-note b, .work-look > b { color: var(--main); }
+.work-picture { max-width: 465px; margin: auto; border-radius: 8px; overflow: hidden; }
+.work-rules { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-block: 10px; }
+.work-rules span { white-space: nowrap; }
+@media(max-width:540px) {
+  .work-modes button, #qm .work-modes button { padding: 8px 7px; font-size: 13px; }
+  .work-table button, #qm .work-table button { padding: 7px 8px; }
+  .work-paper, .work-look { margin-inline: 4px; padding: 9px; font-size: 15px; }
+  .work-table :is(td,th) { font-size: 13px; padding: 4px; }
+  .slide-solutions > details > .work-modes { margin-inline: 6px; }
+}
