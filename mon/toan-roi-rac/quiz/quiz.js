@@ -82,7 +82,7 @@
     if (!lesson?.id) return;
     if (dialog.open) dialog.close();
     document.getElementById('lesson-picker')?.remove();
-    if (typeof window.loadLesson === 'function') window.loadLesson(String(lesson.id), { skipScroll: true });
+    const mathDone = typeof window.loadLesson === 'function' ? window.loadLesson(String(lesson.id), { skipScroll: true }) : null;
     const scrollTarget = () => {
       const root = document.getElementById('app-content');
       if (!root) return;
@@ -92,12 +92,25 @@
         match = [...root.querySelectorAll('h2, h3')].find(el =>
           el.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes(needle));
       }
+      if (lesson.part) {
+        match = root.querySelector('details[data-part="' + lesson.part + '"]');
+        if (match) match.open = true;
+      }
+      if (lesson.topic) {
+        const item = [...root.querySelectorAll('.trr-practice details')].find(d => d.dataset.topic === lesson.topic);
+        if (item) {
+          item.open = true;
+          const answer = item.querySelector('[data-answer]');
+          if (answer) answer.open = true;
+          match = item;
+        }
+      }
       if (!match && lesson.section != null) {
         match = [...root.querySelectorAll('h2')].find(el =>
           el.textContent.trim().startsWith(`${lesson.section}.`));
       }
       const target = match ? (match.tagName === 'H2' ? (match.closest('section') || match) : match) : root;
-      target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
       const flashEl = match || target;
       flashEl.classList.remove('qm-jump-flash');
       void flashEl.offsetWidth;
@@ -106,9 +119,8 @@
     };
     requestAnimationFrame(() => requestAnimationFrame(() => {
       scrollTarget();
-      const root = document.getElementById('app-content');
-      if (window.MathJax?.typesetPromise && root) {
-        MathJax.typesetPromise([root]).then(() => requestAnimationFrame(scrollTarget)).catch(() => {});
+      if (mathDone?.then) {
+        mathDone.then(() => requestAnimationFrame(scrollTarget)).catch(() => {});
       }
     }));
   }
@@ -131,9 +143,14 @@
     popMenuBtn.setAttribute('aria-expanded', String(open));
   }
 
+  function matchesKind(q) {
+    if (activeKind === 'hw') return !!q.source;
+    return !activeKind || activeKind === (q.choices ? 'choice' : 'fill');
+  }
+
   function inGroup(entry) {
     const weekMatch = activeWeek === 'all' || entry.week === Number(activeWeek);
-    const kindMatch = !activeKind || activeKind === (entry.q.choices ? 'choice' : 'fill');
+    const kindMatch = matchesKind(entry.q);
     return weekMatch && kindMatch;
   }
 
@@ -176,7 +193,7 @@
       if (entry.card.hidden) continue;
       if (!entry.mjBase) {
         entry.mjBase = true;
-        todo.push(entry.promptEl);
+        todo.push(entry.promptEl, entry.card.querySelector('.qm-hint'));
         if (entry.choicesEl) todo.push(entry.choicesEl);
       }
       if (!entry.solEl.hidden && entry.solEl.innerHTML && !entry.mjSol) {
@@ -234,29 +251,16 @@
   function populateSolution(entry) {
     if (entry.solEl.innerHTML) return;
     const { q } = entry;
-    const refBtn = q.lesson
-      ? `<button type="button" class="qm-lesson-link" data-jump-lesson>📖 Xem bài học: ${q.lesson.label} →</button>`
-      : '';
-    entry.solEl.innerHTML = `
-      <h3>Bản chất</h3>
-      <p>${wrapMath(q.principle)}</p>
-      ${refBtn}
-      <h3>Giải</h3>
-      <ol>${q.steps.map(step => '<li>' + wrapMath(step) + '</li>').join('')}</ol>`;
-    if (q.diagram) {
-      const link = document.createElement('a');
-      link.href = 'hinh/' + q.diagram.file;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.className = 'solution-diagram';
-      const img = new Image();
-      img.alt = q.diagram.alt;
-      img.src = link.href;
-      link.append(img);
-      entry.solEl.append(link);
+    TRRWork.showQuestion(entry.solEl,q,wrapMath);
+    if (q.lesson) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'qm-lesson-link';
+      btn.dataset.jumpLesson = '';
+      btn.textContent = 'Xem bài học · ' + q.lesson.label + ' →';
+      btn.onclick = () => jumpToLesson(q.lesson);
+      entry.solEl.append(btn);
     }
-    const btn = entry.solEl.querySelector('[data-jump-lesson]');
-    if (btn) btn.onclick = () => jumpToLesson(q.lesson);
   }
 
   function setSolutionVisible(entry, show) {
@@ -320,6 +324,7 @@
 
   function gradeChoice(entry, idx) {
     if (saved[entry.key]?.submitted) return;
+    if (idx < 0 || idx >= entry.shuffled.length) return;
     const picked = entry.shuffled[idx];
     setCurrent(entry.key);
     saved[entry.key] = { value: picked, submitted: true, right: picked === entry.q.answer };
@@ -386,7 +391,8 @@
           <div class="qm-tools">
             <select class="qm-tabs" aria-label="Lọc theo tuần"></select>
             <select class="qm-kind" aria-label="Dạng câu hỏi">
-              <option value="">Cả hai dạng</option>
+              <option value="">Tất cả câu</option>
+              <option value="hw">Theo BTTT</option>
               <option value="choice">Trắc nghiệm</option>
               <option value="fill">Điền đáp án</option>
             </select>
@@ -452,11 +458,12 @@
         card.innerHTML = `
           <div class="qm-card-head">
             <span class="qm-code">${code}</span>
-            <span class="qm-card-ex">${q.exercise ? 'Bài ' + q.exercise : ''}</span>
+            <span class="qm-card-ex">${q.source || 'Ôn tập'}</span>
             <span class="qm-tag">${shuffled ? 'Trắc nghiệm' : 'Điền đáp án'}</span>
             <button type="button" class="qm-retry" data-retry title="Làm lại câu ${code}" aria-label="Làm lại câu ${code}" hidden>↺</button>
           </div>
           <p class="qm-prompt">${wrapMath(q.question)}</p>
+          <details class="qm-hint"><summary>Gợi ý bước đầu</summary>${wrapMath(q.hint)}</details>
           ${controlsHtml}
           <div class="qm-error" role="alert"></div>
           <div class="qm-result-row" hidden>
@@ -514,7 +521,7 @@
           }
           setCurrent(key);
           activeWeek = String(w);
-          if (activeKind && activeKind !== (q.choices ? 'choice' : 'fill')) {
+          if (!matchesKind(q)) {
             activeKind = '';
             kindSelect.value = '';
           }
