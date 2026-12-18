@@ -472,6 +472,13 @@ window.TRRWork = (() => {
     const slides = root.querySelector('.slide-solutions');
     slides.id = 'loigiai';
     if (week===10) root.querySelector('[data-labels]').append(dijkstra(false));
+    for (const panel of root.querySelectorAll('.panel[id]')) {
+      const answer = window.TRRChapterPapers[panel.id];
+      if (!answer) continue;
+      const guide = prepare(panel);
+      const paper = node('div','work-paper',answer);
+      modes(panel,guide,paper);
+    }
     for (const details of slides.querySelectorAll('[data-work]')) {
       const key = details.dataset.work;
       const guide = prepare(details);
