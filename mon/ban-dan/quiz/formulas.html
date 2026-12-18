@@ -7,27 +7,8 @@
 <script src="../../../theme.js"></script>
 <link rel="stylesheet" href="../ban-dan.css">
 <link rel="stylesheet" href="../../../themes.css">
-<style>
-main{max-width:1050px;margin:auto}
-nav{position:sticky;top:0;z-index:3;background:var(--card);padding:10px;display:flex;gap:16px;align-items:center;justify-content:center}
-button{background:var(--main);color:var(--bg);border:none;border-radius:6px;padding:9px 15px;font:inherit;cursor:pointer}
-button:disabled{opacity:.6}
-#sheet{columns:320px 2;column-gap:20px}
-article{break-inside:avoid;padding:8px 0;border-top:1px solid var(--g);overflow:auto}
-article b,section b{display:block}
-section{overflow:auto}
-section:target{outline:2px solid var(--main)}
-@page{size:A4 portrait;margin:9mm}
-@media print{
-  html,body,main{padding:0;margin:0;color:#111;background:white;color-scheme:light;font:10pt/1.32 Arial,sans-serif}
-  h1{font:bold 14pt Arial;color:#111;margin:0}
-  #sheet{columns:2;column-gap:6mm}
-  article{padding:1.35mm 0;border-color:#bbb;overflow:visible}
-  article b{font-size:9pt}
-  p{margin:1mm 0;font-size:9pt}
-  nav,#proofs,article a{display:none}
-}
-</style>
+<link rel="stylesheet" href="sheet.css">
+<script src="sheet.js"></script>
 <script src="formulas.js"></script>
 <script>
 window.MathJax = {
@@ -43,18 +24,52 @@ window.MathJax = {
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-<nav><a href="#top">Bảng công thức</a><button disabled onclick="window.print()">In 1 mặt A4</button></nav>
-<main id="top">
+<nav><a href="#top">ENP2209</a>
+<label>Tra nhanh <select onchange="location.hash=this.value">
+<option value="top">Đầu trang</option>
+<option value="w9">9 · Trôi và Hall</option>
+<option value="w10">10 · Hạt tải dư</option>
+<option value="w11">11 · Tiếp giáp p–n</option>
+<option value="w12">12 · Diode</option>
+<option value="w13">13 · Schottky</option>
+<option value="w14">14 · MOSFET</option>
+<option value="jf">14 · JFET</option>
+<option value="w15">15 · BJT</option>
+<option value="terms">Tra ký hiệu</option>
+</select></label><a class="download" href="ENP2209-A4.pdf" download>Tải PDF</a><button disabled onclick="window.print()">In A4 hai mặt</button></nav>
+<main id="top"><div class="front">
 <h1>ENP2209 · Vật lý bán dẫn · Tuần 9–15</h1>
-<p>300 K · q = 1,60 × 10⁻¹⁹ C · Vₜ = 0,0259 V · ε₀ = 8,85 × 10⁻¹⁴ F/cm · 1 µm = 10⁻⁴ cm · 1 nm = 10⁻⁷ cm<br>
+<p>Số trước tên công thức chỉ bài trọng tâm trong tuần. Ưu tiên hằng số đề cho. ε = εᵣε₀.<br>300 K · q = 1,60 × 10⁻¹⁹ C · V<sub>T</sub> = 0,0259 V · ε₀ = 8,85 × 10⁻¹⁴ F/cm · 1 µm = 10⁻⁴ cm · 1 nm = 10⁻⁷ cm<br>
 Si / GaAs · εᵣ = 11,7 / 13,1 · nᵢ = 1,5 × 10¹⁰ / 1,8 × 10⁶ cm⁻³ · N<sub>c</sub> = 2,8 × 10¹⁹ / 4,7 × 10¹⁷ cm⁻³ · χ = 4,01 / 4,07 V</p>
-<div id="sheet"></div>
+<div id="front" class="pair"></div></div>
+<div class="back"><div id="back" class="pair"></div>
+<div id="terms"><h2>Tra ký hiệu · Bài tập trọng tâm tuần 9–15</h2><div id="notes"></div></div></div>
 <div id="proofs"><h2>Chứng minh và cơ sở mô hình</h2></div>
 </main>
 <script>
+function renderColumn(data, notes = false) {
+  const rows = data.trim().split('\n').map(line => {
+    if (line.startsWith('#')) {
+      const [week, title] = line.slice(1).split('|');
+      if (notes) return '<h3>'+week+'</h3>';
+      const anchor = title.includes('JFET') ? 'jf' : 'w'+week;
+      return '<h2 id="'+anchor+'">Tuần '+week+' · '+title+'</h2>';
+    }
+    if (notes) {
+      const [symbol, meaning] = line.split('|');
+      return '<article><b>'+symbol+'</b> '+meaning+'</article>';
+    }
+    const [id, name, ...parts] = line.split('|'); // Absolute values also contain pipes.
+    const link = id ? ' <a href="#'+id+'">Xem cơ sở</a>' : '';
+    return '<article><b>'+name+'</b> '+parts.join('|')+link+'</article>';
+  });
+  return '<div class="column">'+rows.join('')+'</div>';
+}
+columns.forEach((data, i) => {
+  document.getElementById(i < 2 ? 'front' : 'back').insertAdjacentHTML('beforeend', renderColumn(data));
+});
+document.querySelector('#notes').innerHTML = glossary.map(data => renderColumn(data, true)).join('');
 for (const [id, { title, formula, proof }] of Object.entries(QuizMFormulas)) {
-  document.querySelector('#sheet').insertAdjacentHTML('beforeend',
-    '<article><b>' + title + '</b>' + formula + ' <a href="#' + id + '">Xem cơ sở</a></article>');
   document.querySelector('#proofs').insertAdjacentHTML('beforeend',
     '<section id="' + id + '"><b>' + title + '</b>' + formula + '<p>' + proof + '</p></section>');
 }
