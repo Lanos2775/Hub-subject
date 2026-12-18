@@ -279,7 +279,7 @@ window.TRR_QUIZ = (() => {
     65536,
     String.raw`Bảng chân trị của một hàm Bool $n$ biến có bao nhiêu hàng, và mỗi hàng có mấy cách chọn giá trị đầu ra trong $\{0, 1\}$?`,
     String.raw`Bảng chân trị của $n$ biến Bool có $2^n$ hàng độc lập; mỗi hàng chọn $0$ hoặc $1$ nên số hàm Bool bậc $n$ bằng $2^{2^n}$.`,
-    ['Công thức Trọng tâm 1 (Bài 5)', 'Phần 3 · 1. Số hàm Bool & Các đẳng thức rút gọn'],
+    ['Công thức Trọng tâm 1 (Tuần 3)', 'Phần 3 · 1. Số hàm Bool & Các đẳng thức rút gọn'],
     String.raw`Với $n = 4$ biến Bool, tập đầu vào $B^4$ có $2^4 = 16$ bộ giá trị (16 hàng trong bảng chân trị).`,
     String.raw`Mỗi hàng có 2 lựa chọn độc lập cho đầu ra ($0$ hoặc $1$), nên tổng số hàm Bool bậc 4 là $2^{2^4} = 2^{16}$.`,
     String.raw`Tính giá trị: $2^{16} = 65536$.`);
@@ -309,7 +309,7 @@ window.TRR_QUIZ = (() => {
     ],
     String.raw`Bốn tiểu hạng đầu đều chứa chung biến nào, và ô $x\bar{y}\bar{z}$ có thể ghép cặp với ô kề nào đã nằm trong khối 4 để khử thêm biến?`,
     String.raw`Trên bảng Karnaugh, các ô số $1$ được phép dùng lại trong nhiều khối kề nhau kích thước $2^k$ để đạt số biến tử ít nhất.`,
-    ['Công thức Trọng tâm 1 (Bài 5)', 'Phần 3 · 1. Rút gọn biểu thức Bool & Mạch số'],
+    ['Công thức Trọng tâm 1 (Tuần 3)', 'Phần 3 · 1. Rút gọn biểu thức Bool & Mạch số'],
     String.raw`Bốn tiểu hạng đầu $(1,1,1), (1,1,0), (0,1,1), (0,1,0)$ hợp thành một khối 4 ô ($2 \times 2$) ứng với toàn bộ miền $y = 1$, rút gọn thành $y$.`,
     String.raw`Ô còn lại $x\bar{y}\bar{z}$ tại $(1,0,0)$ kề trực tiếp với ô $xy\bar{z}$ tại $(1,1,0)$; gom cặp 2 ô này cho $x(y + \bar{y})\bar{z} = x\bar{z}$ (tốt hơn giữ nguyên $x\bar{y}\bar{z}$).`,
     String.raw`Tổng hai khối phủ kín cả 5 tiểu hạng và không phủ ô $0$ nào, nên dạng tối giản là $F = y + x\bar{z}$.`);
@@ -393,7 +393,7 @@ window.TRR_QUIZ = (() => {
     3731,
     String.raw`Áp dụng phép chia có dư liên tiếp $287 = q \cdot 91 + r$ cho đến khi số dư bằng $0$ thì số dư khác $0$ cuối cùng là bao nhiêu?`,
     String.raw`Thuật toán Euclid lặp phép thế $\gcd(a, b) = \gcd(b, a \bmod b)$ để tìm $\gcd$ không cần phân tích thừa số, sau đó suy ra $\operatorname{lcm}(a, b) = \frac{ab}{\gcd(a, b)}$.`,
-    ['Công thức Trọng tâm 3 (Bài 5)', 'Phần 3 · 5. Thuật toán Euclid, gcd & lcm'],
+    ['Công thức Trọng tâm 3 (Tuần 3)', 'Phần 3 · 5. Thuật toán Euclid, gcd & lcm'],
     String.raw`Chạy thuật toán Euclid cho $(287, 91)$: $287 = 3 \times 91 + 14$; tiếp theo $91 = 6 \times 14 + 7$; cuối cùng $14 = 2 \times 7 + 0$.`,
     String.raw`Số dư khác $0$ cuối cùng là $7$, nên $\gcd(287, 91) = 7$.`,
     String.raw`Áp dụng công thức liên hệ: $\operatorname{lcm}(287, 91) = \frac{287 \times 91}{7} = 287 \times 13 = 3731$.`);
@@ -413,12 +413,10 @@ window.TRR_QUIZ = (() => {
   add(4, 4,
     String.raw`Sử dụng thuật toán Euclid mở rộng (định lý Bézout), tìm nghịch đảo modulo $\bar{a} \in \{1, 2, \dots, 4619\}$ của $a = 101$ theo modulo $m = 4620$ (sao cho $101 \cdot \bar{a} \equiv 1 \pmod{4620}$).`,
     1601,
-    String.raw`Sau khi chia Euclid tìm $\gcd(4620, 101) = 1$, làm sao thế ngược các số dư để thu được tổ hợp tuyến tính $s \cdot 101 + t \cdot 4620 = 1$?`,
-    String.raw`Khi $\gcd(a, m) = 1$, đẳng thức Bézout $sa + tm = 1$ cho ngay $sa \equiv 1 \pmod m$, nên nghịch đảo modulo duy nhất trong $[1, m-1]$ là $s \bmod m$.`,
-    ['2. Định Lý Bézout', 'Phần 4 · 2. Định lý Bézout & Tìm nghịch đảo modulo'],
-    String.raw`Chia Euclid xuôi: $4620 = 45 \cdot 101 + 75$; $101 = 1 \cdot 75 + 26$; $75 = 2 \cdot 26 + 23$; $26 = 1 \cdot 23 + 3$; $23 = 7 \cdot 3 + 2$; $3 = 1 \cdot 2 + 1$.`,
-    String.raw`Thế ngược lần lượt từ dưới lên: $1 = 3 - 2 = 3 - (23 - 7 \cdot 3) = 8 \cdot 3 - 23 = 8(26 - 23) - 23 = 8 \cdot 26 - 9 \cdot 23$.`,
-    String.raw`Tiếp tục thế $23 = 75 - 2 \cdot 26$, $26 = 101 - 75$, $75 = 4620 - 45 \cdot 101$ thu được $1 = 1601 \cdot 101 - 35 \cdot 4620$.`,
+    'Đặt a = 4620, b = 101. Theo dõi cột hệ số của 101.',
+    'Mỗi dòng thỏa rᵢ = a·xᵢ + b·yᵢ. Ở dòng dư 1, hệ số yᵢ là nghịch đảo của b modulo a.',
+    ['2. Định Lý Bézout', 'Phần 4 · 2. Định lý Bézout'],
+    bezoutTable(4620, 101),
     String.raw`Suy ra $101 \times 1601 \equiv 1 \pmod{4620}$, vậy nghịch đảo modulo là $1601$.`);
 
   add(4, 7,
@@ -476,7 +474,7 @@ window.TRR_QUIZ = (() => {
     { text: 'DEZA', accept: ['DEZA'] },
     String.raw`Chuyển từng chữ cái S, T, O, P sang chỉ số trong $0..25$, cộng $11$ rồi lấy dư theo modulo $26$ để đổi lại ra chữ cái nào?`,
     String.raw`Mật mã Caesar dịch vòng mỗi ký tự theo công thức $C = (P + k) \bmod 26$ và giải mã bằng phép dịch ngược $P = (C - k) \bmod 26$.`,
-    ['Công thức Trọng tâm 4 (Bài 6)', 'Phần 4 · 4. Hệ mật mã & Mã hóa dịch chuyển Caesar'],
+    ['Công thức Trọng tâm 4 (Tuần 4)', 'Phần 4 · 4. Hệ mật mã & Mã hóa dịch chuyển Caesar'],
     String.raw`Đổi các chữ cái của "STOP" sang số: $S = 18,\ T = 19,\ O = 14,\ P = 15$.`,
     String.raw`Cộng khóa $k = 11$ và lấy modulo $26$: $18+11 = 29 \equiv 3\ (D)$; $19+11 = 30 \equiv 4\ (E)$; $14+11 = 25\ (Z)$; $15+11 = 26 \equiv 0\ (A)$.`,
     String.raw`Ghép 4 ký tự lại thu được bản mã là DEZA.`);
@@ -491,9 +489,10 @@ window.TRR_QUIZ = (() => {
     ],
     String.raw`Số mũ giải mã $d$ trong RSA là nghịch đảo của $e$ theo modulo $n = pq$ hay theo modulo $\varphi(n) = (p-1)(q-1)$?`,
     String.raw`Tính đúng đắn của RSA ($C^d = M^{ed} \equiv M \pmod{pq}$) đòi hỏi $ed \equiv 1 \pmod{(p-1)(q-1)}$, vì vậy $\varphi(n) = (p-1)(q-1)$ là modulo quyết định việc chọn $e$ và tìm $d$.`,
-    ['Công thức Trọng tâm 5 (Bài 6)', 'Phần 4 · 6. Toàn bộ quy trình 3 giai đoạn RSA'],
+    ['Công thức Trọng tâm 5 (Tuần 4)', 'Phần 4 · 6. Toàn bộ quy trình 3 giai đoạn RSA'],
     String.raw`Tính $\varphi(n) = (p - 1)(q - 1) = 42 \times 58 = 2436$ (chú ý không dùng $n = 2537$ làm modulo cho $e, d$).`,
     String.raw`Kiểm tra điều kiện tồn tại nghịch đảo: $\gcd(13, 2436) = 1$, nên $e = 13$ hợp lệ.`,
+    bezoutTable(2436, 13),
     String.raw`Giải $13 d \equiv 1 \pmod{2436}$ bằng thuật toán Euclid mở rộng thu được khóa bí mật $d = 937$ (vì $13 \times 937 = 12181 = 5 \times 2436 + 1$).`);
 
   add(4, 10,
@@ -502,6 +501,7 @@ window.TRR_QUIZ = (() => {
     String.raw`Biểu diễn số mũ $d = 37$ dưới dạng tổng các lũy thừa của $2$ (nhị phân) rồi tính lần lượt $2^1, 2^2, 2^4, 2^8, 2^{16}, 2^{32} \bmod 77$ ra bao nhiêu?`,
     String.raw`Thuật toán lũy thừa mô-đu-lô nhanh khai triển số mũ ra nhị phân rồi bình phương liên tiếp kết hợp lấy dư sau mỗi bước, giúp giải mã $M = C^d \bmod n$ trong $O(\log d)$ bước.`,
     ['5. Thuật Toán Lũy Thừa Mô-đu-lô Nhanh', 'Phần 4 · 5. Thuật toán Lũy thừa mô-đu-lô nhanh & RSA'],
+    bezoutTable(60, 13), powerTable(2, 37, 77),
     String.raw`Đổi số mũ sang nhị phân: $37 = 32 + 4 + 1 = (100101)_2$, nên $2^{37} = 2^{32} \cdot 2^4 \cdot 2^1$.`,
     String.raw`Bình phương liên tiếp theo modulo $77$: $2^1 = 2$, $2^2 = 4$, $2^4 = 16$, $2^8 = 256 \equiv 25$, $2^{16} \equiv 25^2 = 625 \equiv 9$, $2^{32} \equiv 9^2 = 81 \equiv 4 \pmod{77}$.`,
     String.raw`Nhân các thừa số ứng với bit $1$: $M \equiv 4 \times 16 \times 2 = 128 \equiv 51 \pmod{77}$ (kiểm tra ngược: $51^{13} \bmod 77 = 2$).`);
@@ -1519,7 +1519,7 @@ add(14, '14.2e',
   ],
   'Giữa hai bit $1$ tạo thành một cặp chẵn có thể chen bao nhiêu bit $0$ tùy ý, và ở đầu/cuối xâu thì sao?',
   'Để bảo đảm tổng số bit $1$ chẵn trong khi số bit $0$ hoàn toàn tự do, ta ghép từng cặp $10^*1$ xen kẽ tùy ý với các đoạn $0^*$.',
-  ['Bài Tập 1: Kiểm Tra Xâu & Viết Biểu Thức Chính Quy (BTVN Tuần 14)', 'Phần 14 · Bài tập biểu thức chính quy'],
+  ['Bài Tập 1: Kiểm Tra Xâu & Viết Biểu Thức Chính Quy (Slide 15–16)', 'Phần 14 · Bài tập biểu thức chính quy'],
   'Mỗi cặp bit $1$ kẹp giữa số lượng tùy ý bit $0$ có dạng $10^*1$; lặp lại $k \\ge 0$ cặp cùng các đoạn $0^*$ ở đầu và sau mỗi cặp tạo ra $0^*(10^*10^*)^*$.',
   'Khi $k = 0$ ta thu được $0^*$ (mọi xâu có $0$ bit $1$, kể cả $\\lambda$); khi $k \\ge 1$ mọi vị trí bit $0$ giữa các cặp bit $1$ đều sinh được (ví dụ <code>010010</code>).',
   'Các phương án còn lại đều thiếu xâu hợp lệ: $0^*(11)^*0^*$ và $(0 \\cup 11)^*$ bỏ sót <code>101</code>; $(10^*1)^*$ bỏ sót <code>0</code> và <code>011</code>.'
@@ -1550,11 +1550,14 @@ add(14, '14.4b',
     '$F = \\{s_0, s_F\\}$ và $L(G) = \\{\\lambda, 0\\} \\cup \\{10^n 1 \\mid n \\ge 1\\}$.'
   ],
   'Khi văn phạm chính quy có luật $S \\to \\lambda$, ngoài trạng thái kết thúc mới $s_F$ thì trạng thái nào nữa phải nằm trong $F$?',
-  'Chuyển văn phạm chính quy sang NFA tạo trạng thái $s_X$ cho mỗi biến $X$ cộng thêm $s_F$: luật $X \\to aY$ thành chuyển $s_X \\xrightarrow{a} s_Y$, luật $X \\to a$ thành $s_X \\xrightarrow{a} s_F$, và có $S \\to \\lambda$ thì đưa $s_0$ vào $F$.',
-  ['Quy Tắc Chuyển Đổi Hai Chiều (Văn Phạm ↔ Máy Hữu Hạn)', 'Phần 14 · Văn phạm chính quy ↔ Automat'],
-  'Tạo tập trạng thái $\\{s_0, s_A, s_B, s_F\\}$. Vì có luật $S \\to \\lambda$, trạng thái xuất phát $s_0$ cũng thuộc $F$, nên $F = \\{s_0, s_F\\}$.',
-  'Từ $S$: sinh trực tiếp $\\lambda$ hoặc $0$; hoặc đi theo nhánh $S \\to 1A \\to 10B$.',
-  'Từ $B$, lặp $B \\to 1B$ ($k \\ge 0$ lần) rồi dừng bằng $B \\to 1$ sinh $1^n$ ($n \\ge 1$). Vậy $L(G) = \\{\\lambda, 0\\} \\cup \\{101^n \\mid n \\ge 1\\}$.'
+  'Hãy đọc mỗi luật như một bước trên hình. Chữ số là bit phải đọc. Chữ cái còn lại cho biết đi tới đâu. Nếu chỉ sinh một bit thì đi tới s<sub>F</sub> để kết thúc. Máy nhận nếu có ít nhất một đường đọc hết xâu và kết thúc tại vòng kép.',
+  ['Bài Tập 3: Chuyển Đổi Hai Chiều', 'Phần 14 · Bài 3a và hình NFA'],
+  'Vẽ s₀, s<sub>A</sub>, s<sub>B</sub> tương ứng với các biến S, A, B. Thêm s<sub>F</sub> cho các luật chỉ sinh một bit. Phân biệt trạng thái s<sub>F</sub> với tập F gồm tất cả trạng thái nhận.',
+  'S → λ cho phép dừng trước khi đọc bit nào nên s₀ có vòng kép. S → 0 cho cạnh 0 từ s₀ tới s<sub>F</sub>. Hai nhánh này nhận λ và 0. Không có luật kết thúc rỗng ở A hay B nên F = {s₀, s<sub>F</sub>}.',
+  'S → 1A cho cạnh 1 từ s₀ tới s<sub>A</sub>. Ở đó chỉ có A → 0B nên bắt buộc đọc 0 tới s<sub>B</sub>. Đọc xong 10 vẫn chưa ở trạng thái nhận.',
+  'Từ s<sub>B</sub> có hai cạnh cùng nhãn 1. B → 1B cho vòng lặp tại s<sub>B</sub>. B → 1 đưa máy tới s<sub>F</sub>. Vì thế phải dành một bit 1 cuối để thoát. Lặp k lần rồi thoát cho n = k + 1 bit 1.',
+  'Ví dụ 1011 có dẫn xuất S ⇒ 1A ⇒ 10B ⇒ 101B ⇒ 1011. Nếu tới s<sub>F</sub> ngay ở bit thứ ba thì còn dư một bit. Chỉ cần nhánh lặp rồi thoát thành công.',
+  'Kết luận: ngoài λ và 0, xâu có dạng 10 nối với ít nhất một bit 1. Chỉ số mũ của 1 thay đổi. Xâu 1001 bị loại vì s<sub>B</sub> không có cạnh 0, còn 101 được nhận dù không lặp lần nào.'
 );
 
 add(14, 'Slide 14',
@@ -1709,7 +1712,7 @@ add(15, 'Slide 15',
   'Lưu ý bẫy kinh điển: $NP$ KHÔNG phải "không đa thức" mà là "đa thức không tất định", và luôn có $P \\subseteq NP$.'
 );
 
-  // Gắn hình minh họa SVG chính xác 1-1 cho các câu vẽ mạch, đồ thị, cây, automat và máy Turing
+  // Chỉ gắn sơ đồ khi cần đọc hoặc dựng hình.
   const DIAGRAMS = {
     '3-2': ['t3-23-1.svg', 'Bìa Karnaugh 3 biến rút gọn thành y + x¬z'],
     '3-3': ['t3-21-1.svg', 'Mạch bộ bán cộng (Half Adder)'],
@@ -1731,20 +1734,25 @@ add(15, 'Slide 15',
     '13-4': ['t13-19-4.svg', 'DFA 3 trạng thái nhận các xâu kết thúc bằng 00'],
     '13-5': ['13-2-1.svg', 'DFA tối thiểu 4 trạng thái nhận xâu chẵn 0, lẻ 1'],
     '13-7': ['t13-27-1.svg', 'NFA 5 trạng thái nhận {0ⁿ, 0ⁿ01, 0ⁿ11}'],
-    '14-3': ['t14-16-3.svg', 'DFA nhận các xâu mà mọi bit 1 theo sau bởi 00'],
-    '14-4': ['t14-16-5.svg', 'DFA 2 trạng thái nhận các xâu có số chẵn bit 1'],
-    '14-6': ['14-3-1.svg', 'NFA chuyển từ văn phạm chính quy S → 1A | 0 | λ, A → 0B, B → 1B | 1'],
-    '15-1': ['15-1-1.svg', 'Máy Turing đổi các bit 1 ở lượt xuất hiện lẻ thành 0'],
-    '15-4': ['t15-15-1.svg', 'Máy Turing 12 bộ năm nhận dạng {0ⁿ1ⁿ | n ≥ 1}'],
-    '15-6': ['t15-19-1.svg', 'Máy Turing cộng hai số nguyên không âm biểu diễn nhất phân'],
+  };
+  const tapes = {
+    '15-1': ['odd', '11011'],
+    '15-2': ['pair', '01101'],
+    '15-4': ['match', '01'],
+    '15-6': ['sum', '1111*111']
   };
   const weekCounts = {};
   for (const q of bank) {
     const idx = weekCounts[q.week] || 0;
     weekCounts[q.week] = idx + 1;
-    const hit = DIAGRAMS[`${q.week}-${idx}`];
+    const key = `${q.week}-${idx}`;
+    if (tapes[key]) q.tape = tapes[key];
+    const hit = DIAGRAMS[key];
     if (hit) q.diagram = { file: hit[0], alt: hit[1] };
   }
 
+  const hw14b = bank.find(q => q.exercise === '14.4b');
+  hw14b.source = 'HW14 · 4b';
+  hw14b.topic = 'Hai cách đọc bit 1 sau tiền tố 10';
   return bank;
 })();

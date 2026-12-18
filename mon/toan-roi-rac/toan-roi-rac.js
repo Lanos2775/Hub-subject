@@ -173,6 +173,8 @@ function renderCryptoSim() {
     • <b>Bước Mã hóa:</b> Bản rõ $M = \\mathbf{${mVal}} \\xrightarrow{e=${cfg.e}=(${binE})_2} C = ${mVal}^{${cfg.e}} \\bmod ${cfg.n} = \\mathbf{${C}}$.<br>
     • <b>Bước Giải mã:</b> Bản mã $C = \\mathbf{${C}} \\xrightarrow{d=${cfg.d}} M = ${C}^{${cfg.d}} \\bmod ${cfg.n} = \\mathbf{${M_dec}}$ (Khôi phục chính xác 100%!).`;
 
+    descEl.insertAdjacentHTML('beforeend', bezoutTable(cfg.phi, cfg.e)
+      + powerTable(mVal, cfg.e, cfg.n) + powerTable(C, cfg.d, cfg.n));
     // Vẽ sơ đồ luồng RSA 3 bước
     svg += `
       <rect x="24" y="55" width="165" height="140" rx="16" fill="var(--card)" stroke="var(--c2)" stroke-width="3"/>
@@ -498,6 +500,111 @@ function renderLS(curId) {
   ).join('');
 }
 
+function machineDemo(kind) {
+  // Mỗi cặp liệt kê các đích có thể tới khi đọc 0 và 1, theo thứ tự đó.
+  const { label, edges, accepting, example } = {
+    slide: { label: 'slide 21', edges: { S: ['F','A'], A: ['A','AF'] }, accepting: 'SF', example: '101' },
+    hwA: { label: 'HW14 bài 4a', edges: { S: ['A','B'], A: ['F',''], B: ['F',''] }, accepting: 'F', example: '00' },
+    hw: { label: 'HW14 bài 4b', edges: { S: ['F','A'], A: ['B',''], B: ['','BF'] }, accepting: 'SF', example: '1011' },
+    hwC: { label: 'HW14 bài 4c', edges: { S: ['F','B'], A: ['BF','AF'], B: ['','F'] }, accepting: 'F', example: '11' }
+  }[kind];
+  const names = kind === 'slide'
+    ? { S: 's₀', A: 's₁', F: 's₂' }
+    : { S: 's₀', A: 's<sub>A</sub>', B: 's<sub>B</sub>', F: 's<sub>F</sub>' };
+  const describe = states => states.map(s => names[s]).join(', ');
+  const box = document.createElement('div');
+  box.className = 'trr-demo';
+  box.innerHTML = `<label>Thử xâu trên máy ${label}
+    <input maxlength="20" value="${example}" placeholder="Để trống cho λ" autocomplete="off"></label>
+    <div></div><output aria-live="polite"></output>`;
+  const input = box.querySelector('input');
+  const output = box.querySelector('output');
+  function run() {
+    if (/[^01]/.test(input.value)) {
+      output.textContent = 'Chỉ nhập 0 hoặc 1. Để trống nếu muốn thử λ.';
+      return;
+    }
+    let states = ['S'];
+    const lines = ['Bắt đầu tại s₀.'];
+    for (const [i, bit] of [...input.value].entries()) {
+      const next = new Set();
+      for (const state of states) {
+        const targets = [...(edges[state]?.[bit] || '')];
+        for (const dest of targets) next.add(dest);
+        const move = targets.length ? '→ ' + describe(targets) : 'không có cạnh phù hợp, nhánh này dừng';
+        lines.push('Bit ' + (i + 1) + ' (' + bit + ') · ' + names[state] + ' ' + move);
+      }
+      states = [...next];
+      if (!states.length) break;
+    }
+    const final = states.filter(s => accepting.includes(s));
+    if (!states.length) lines.push('Loại vì không còn nhánh nào đọc được tiếp.');
+    else if (final.length) lines.push('Nhận vì đã hết xâu và có nhánh ở ' + describe(final) + ' (vòng kép).');
+    else lines.push('Loại vì đã hết xâu ở ' + describe(states) + ', chưa tới vòng kép.');
+    output.innerHTML = lines.join('\n');
+  }
+  for (const word of ['', '0', '1', '00', '01', '10', '11', '101', '1001', '1011']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = word || 'λ';
+    button.onclick = () => { input.value = word; run(); };
+    box.querySelector('div').append(button);
+  }
+  input.oninput = run;
+  run();
+  return box;
+}
+
+function addPractice(root, week) {
+  const questions = window.TRR_QUIZ.filter(q => q.week === Number(week) && q.topic);
+  const section = document.createElement('section');
+  section.className = 'trr-practice';
+  section.innerHTML = '<h2>Luyện theo BTTT · Tuần ' + week + '</h2><p>Các câu dưới đây tách từng bước của bài gốc để luyện. Mở từng mục để xem cách làm.</p>';
+  if (Number(week) === 14) questions.sort((a, b) => a.source.localeCompare(b.source));
+  for (const q of questions) {
+    if (q.lesson.part) {
+      const item = root.querySelector('details[data-part="' + q.lesson.part + '"]');
+      item.insertAdjacentHTML('beforeend', `<figure class="solution-diagram">
+        <figcaption><strong>${q.source} · ${q.topic}</strong></figcaption>
+        <a href="hinh/${q.diagram.file}" target="_blank" rel="noopener"><img loading="lazy" src="hinh/${q.diagram.file}" alt="${q.diagram.alt}"></a>
+        <p>${q.principle}</p>
+        <ol class="trr-guide">${q.steps.map(step => '<li>' + step + '</li>').join('')}</ol>
+      </figure>`);
+      item.querySelector('figure').append(machineDemo(q.machine));
+      TRRWork.practice(item,q);
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'btn btn-sol';
+      link.textContent = q.source + ' · ' + q.topic + ' ↓';
+      link.onclick = () => {
+        item.open = true;
+        item.scrollIntoView({ block: 'start' });
+      };
+      section.append(link);
+      continue;
+    }
+    const item = document.createElement('details');
+    item.dataset.topic = q.topic;
+    item.innerHTML = `<summary>${q.source} · ${q.topic}</summary>
+      <p><b>${q.question}</b></p>
+      <details class="trr-solve"><summary>Gợi ý bước đầu</summary><p>${q.hint}</p></details>
+      <details class="trr-solve" data-answer><summary>Xem từng bước giải</summary>
+      <p>${q.principle}</p>
+      <ol>${q.steps.map(step => '<li>' + step + '</li>').join('')}</ol>
+      <p><b>Đáp án</b> · ${q.answer}</p></details>`;
+    TRRWork.practice(item.querySelector('[data-answer]'),q);
+    section.append(item);
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-sol';
+  button.textContent = 'Luyện theo BTTT ↓';
+  button.onclick = () => section.scrollIntoView({ block: 'start' });
+  root.querySelector('h1').after(button);
+  root.querySelector('.slide-solutions').before(section);
+  for (const slot of root.querySelectorAll('[data-machine]')) slot.append(machineDemo(slot.dataset.machine));
+}
+
 function loadLesson(lessonId, opts = {}) {
   const mainEl = $('app-content');
   const tpl = $('tpl-buoi-' + lessonId);
@@ -505,14 +612,22 @@ function loadLesson(lessonId, opts = {}) {
   if (tpl) {
     window.MathJax?.typesetClear?.([mainEl]);
     mainEl.innerHTML = tpl.innerHTML;
+    addPractice(mainEl, lessonId);
+    TRRWork.install(mainEl, Number(lessonId));
+    for (const slot of mainEl.querySelectorAll('[data-bezout]')) {
+      slot.innerHTML = bezoutTable(...slot.dataset.bezout.split(' ').map(Number));
+    }
+    for (const slot of mainEl.querySelectorAll('[data-power]')) {
+      slot.innerHTML = powerTable(...slot.dataset.power.split(' ').map(Number));
+    }
     const drawings = mainEl.querySelector('.slide-solutions');
     if (drawings) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'btn btn-sol show-diagrams';
-      button.textContent = 'Xem lời giải bằng hình theo slide ↓';
+      button.textContent = 'Đề và lời giải theo slide ↓';
       button.onclick = () => {
-        drawings.querySelectorAll('details').forEach(item => { item.open = true; });
+        drawings.querySelectorAll(':scope > details').forEach(item => { item.open = true; });
         drawings.scrollIntoView({ block: 'start' });
       };
       (mainEl.querySelector('h1') || mainEl.firstElementChild).after(button);
@@ -544,12 +659,13 @@ function loadLesson(lessonId, opts = {}) {
 
   upgradeCustomSelects(mainEl);
   buildTOC();
-  if (window.MathJax && MathJax.typesetPromise) {
-    MathJax.typesetPromise([mainEl]);
-  }
+  const mathDone = window.MathJax && MathJax.typesetPromise
+    ? MathJax.typesetPromise([mainEl]).catch(() => {})
+    : Promise.resolve();
   if (!opts.skipScroll) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  return mathDone;
 }
 window.loadLesson = loadLesson;
 
@@ -598,11 +714,54 @@ window.loadLesson = loadLesson;
     if (cur) cur.classList.add('on');
   }, { passive: true });
 
+  function focusHashTarget(lessonId, mathDone) {
+    const hashId = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+    if (!hashId) return;
+    if (hashId === 'loigiai') {
+      document.querySelector('#app-content .slide-solutions > details')?.setAttribute('open', '');
+    }
+    if (lessonId === '14' && hashId === 'slide22') {
+      document.querySelector('#app-content [data-work="machine"]').open = true;
+    }
+    if (lessonId === '14' && hashId === 'slide21') {
+      const worked = document.querySelector('#slide21 ~ details.trr-worked');
+      if (worked) worked.open = true;
+    }
+    if (lessonId === '14' && hashId === 'slide23') {
+      document.querySelectorAll('#app-content details[data-part]').forEach(item => { item.open = true; });
+    }
+    const target = document.getElementById(hashId);
+    if (!target) return;
+    for (let el = target.parentElement; el; el = el.parentElement) {
+      if (el.tagName === 'DETAILS') el.open = true;
+    }
+    const align = () => target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    align();
+    requestAnimationFrame(align);
+    if (mathDone) mathDone.then(() => requestAnimationFrame(align));
+    document.fonts?.ready?.then(() => requestAnimationFrame(align));
+    const mjScript = $('MathJax-script');
+    if (window.MathJax?.startup?.promise) {
+      window.MathJax.startup.promise.then(() => requestAnimationFrame(align));
+    } else if (mjScript && !mjScript.dataset.hashBound) {
+      mjScript.dataset.hashBound = '1';
+      mjScript.addEventListener('load', () => {
+        window.MathJax?.startup?.promise?.then(() => requestAnimationFrame(align));
+      }, { once: true });
+    }
+  }
+
+  addEventListener('hashchange', () => {
+    const curId = $('lesson-select')?.value || new URLSearchParams(location.search).get('bai') || '';
+    focusHashTarget(curId);
+  });
+
   const picker = $('lesson-picker');
   const requested = new URLSearchParams(location.search).get('bai');
   if (TRR_LESSONS.some(lesson => lesson.id === requested)) {
     picker?.remove();
-    loadLesson(requested);
+    const mathDone = loadLesson(requested, { skipScroll: Boolean(location.hash) });
+    focusHashTarget(requested, mathDone);
     return;
   }
   if (picker) {
