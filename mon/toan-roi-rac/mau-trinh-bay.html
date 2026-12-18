@@ -1,0 +1,149 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu lời giải · Toán rời rạc</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#171d25;color:#e9eff8;max-width:880px;padding:22px;font:16px/1.6 system-ui}header,small{color:#94b8d8}h1{font-size:clamp(24px,4vw,34px);line-height:1.25;margin:10px 0}h2{font-size:20px;margin:18px 0 6px}p{margin:7px 0 12px}b,summary{color:#88e3ca}svg{width:100%;max-width:500px;height:auto;display:block;margin:14px auto;border-radius:12px}button{font:inherit;color:inherit;border:1px solid #50657b;border-radius:8px;cursor:pointer;background:#263344;padding:8px 14px}button[aria-pressed=true]{color:#132432;background:#ffda75;border-color:#ffda75;font-weight:650}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}section,details{background:#20252d;padding:16px 20px;border-radius:12px;margin:12px 0}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;width:100%;text-align:center;margin:10px 0}th,td{border:1px solid #435265;padding:6px}td button{width:100%}th{font-size:14px}.law{padding:10px 16px;border-left:3px solid #88e3ca;background:#162028;line-height:1.85}#why{min-height:114px}svg .edge{transition:opacity .15s}svg .dim{opacity:.24}svg .focus path{stroke:#ffda75;stroke-width:3}svg .focus polygon{fill:#ffda75;stroke:#ffda75}svg .focus text{font-weight:bold;font-size:17px}li{margin:8px 0}@media(max-width:550px){body{padding:12px;font-size:15px}section,details{padding:12px}button{padding:8px}td,th{padding:4px}ol{padding-left:22px}}
+</style>
+<header>TOÁN RỜI RẠC　/　MẪU DUYỆT　/　TUẦN 14 · SLIDE 22</header>
+<h1>Từ máy hữu hạn đến văn phạm chính quy</h1>
+<p>Cho máy trong hình. Hãy tìm văn phạm chính quy G = (V, T, S, P) sinh đúng ngôn ngữ mà máy nhận.</p>
+<details><summary>Khi nào cần hình, bảng hay biểu thức?</summary>
+<ul>
+<li><b>Đọc hoặc dựng máy hữu hạn.</b> Dùng sơ đồ trạng thái hoặc bảng chuyển theo yêu cầu. Cạnh DFA/NFA ghi ký hiệu đọc, cạnh Mealy ghi đầu vào/đầu ra. Với Moore, ghi đầu ra ở trạng thái. Vòng kép đánh dấu trạng thái nhận của máy nhận dạng.</li>
+<li><b>Tìm văn phạm như bài này.</b> Dùng nhãn cạnh để suy ra luật. Bài làm phải nêu G và P. Không cần vẽ lại hình đề đã cho.</li>
+<li><b>Tìm biểu thức chính quy.</b> Tách xâu thành các khối rồi viết biểu thức. Chẳng hạn mỗi 1 phải có ngay hai số 0 theo sau, nên các khối là 0 và 100. Đáp án là (0 ∪ 100)*.</li>
+<li><b>Máy Turing.</b> Đề yêu cầu thiết kế thì viết các bộ năm. Đề yêu cầu chạy máy thì chỉ rõ băng, trạng thái, vị trí đầu đọc và bước dừng. Ví dụ (s₀, 1, s₁, 0, R) biến [1]1B ở s₀ thành 0[1]B ở s₁. Ngoặc vuông đánh dấu ô đang đọc.</li>
+<li><b>Nhãn trong thuật toán.</b> Với Dijkstra, ghi khoảng cách tạm thời và đỉnh trước. Chẳng hạn d(u) = 4, w(u,v) = 3, d(v) = 9. Vì 4 + 3 &lt; 9, thay nhãn của v bằng (7, u).</li>
+</ul></details>
+<nav><button aria-pressed="true">Slide · Cách suy ra luật</button><button aria-pressed="false">Quiz · Bài làm khi thi</button></nav>
+<svg width="318pt" height="169pt"
+ viewBox="0.00 0.00 318.00 169.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 150.63)">
+<title>G</title>
+<polygon fill="#20252d" stroke="none" points="-18,18 -18,-150.63 299.53,-150.63 299.53,18 -18,18"/>
+
+<g id="node1" class="node">
+<title>start</title>
+<ellipse fill="#303d50" stroke="#86caff" stroke-width="1.7" cx="3.24" cy="-25.41" rx="3.24" ry="3.24"/>
+</g>
+
+<g id="node2" class="node">
+<title>q0</title>
+<ellipse fill="#15453e" stroke="#67e8bf" stroke-width="1.7" cx="70.89" cy="-25.41" rx="21.41" ry="21.41"/>
+<ellipse fill="none" stroke="#67e8bf" stroke-width="1.7" cx="70.89" cy="-25.41" rx="25.41" ry="25.41"/>
+<text xml:space="preserve" text-anchor="middle" x="70.89" y="-20.91" font-family="Arial, sans-serif" font-size="15.00" fill="#f4f8ff">s<tspan dy="4" font-size="11">0</tspan></text>
+</g>
+
+<g id="edge1" class="edge">
+<title>start&#45;&gt;q0</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M7.06,-25.41C12.21,-25.41 23.7,-25.41 35.46,-25.41"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="35.14,-28.04 42.64,-25.41 35.14,-22.79 35.14,-28.04"/>
+</g>
+
+<g id="node3" class="node">
+<title>q1</title>
+<ellipse fill="#303d50" stroke="#86caff" stroke-width="1.7" cx="163.51" cy="-67.41" rx="21.41" ry="21.41"/>
+<text xml:space="preserve" text-anchor="middle" x="163.51" y="-62.91" font-family="Arial, sans-serif" font-size="15.00" fill="#f4f8ff">s<tspan dy="4" font-size="11">1</tspan></text>
+</g>
+
+<g id="edge2" class="edge">
+<title>q0&#45;&gt;q1</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M94.76,-36.01C106.94,-41.66 122.02,-48.65 134.86,-54.6"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="133.42,-56.83 141.33,-57.6 135.63,-52.06 133.42,-56.83"/>
+<text xml:space="preserve" text-anchor="middle" x="119.2" y="-53.13" font-family="Arial, sans-serif" font-size="14.00" fill="#ffda75">0</text>
+</g>
+
+<g id="node4" class="node">
+<title>q2</title>
+<ellipse fill="#15453e" stroke="#67e8bf" stroke-width="1.7" cx="256.12" cy="-48.41" rx="21.41" ry="21.41"/>
+<ellipse fill="none" stroke="#67e8bf" stroke-width="1.7" cx="256.12" cy="-48.41" rx="25.41" ry="25.41"/>
+<text xml:space="preserve" text-anchor="middle" x="256.12" y="-43.91" font-family="Arial, sans-serif" font-size="15.00" fill="#f4f8ff">s<tspan dy="4" font-size="11">2</tspan></text>
+</g>
+
+<g id="edge3" class="edge">
+<title>q0&#45;&gt;q2</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M95.99,-19.14C119.06,-14.11 154.73,-8.91 184.92,-15.61 198.76,-18.69 213.11,-24.79 225.2,-30.91"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="223.76,-33.12 231.62,-34.3 226.21,-28.48 223.76,-33.12"/>
+<text xml:space="preserve" text-anchor="middle" x="163.51" y="-19.81" font-family="Arial, sans-serif" font-size="14.00" fill="#ffda75">1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>q1&#45;&gt;q1</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M155.93,-88.31C153.8,-102.26 156.32,-115.83 163.51,-115.83 169.01,-115.83 171.77,-107.87 171.81,-97.89"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="174.44,-97.78 171.25,-90.5 169.2,-98.18 174.44,-97.78"/>
+<text xml:space="preserve" text-anchor="middle" x="163.51" y="-120.03" font-family="Arial, sans-serif" font-size="14.00" fill="#ffda75">0</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>q1&#45;&gt;q2</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M185.37,-68.63C193.65,-68.68 203.2,-68.2 211.71,-66.41 215.66,-65.58 219.71,-64.4 223.66,-63.03"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="224.54,-65.51 230.6,-60.37 222.66,-60.61 224.54,-65.51"/>
+<text xml:space="preserve" text-anchor="middle" x="207.81" y="-71.86" font-family="Arial, sans-serif" font-size="14.00" fill="#ffda75">1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>q2&#45;&gt;q1</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M230.58,-42.54C222.02,-41.42 212.43,-41.24 203.92,-43.61 198.91,-45.01 193.91,-47.23 189.23,-49.77"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="188.19,-47.33 183.1,-53.44 190.89,-51.83 188.19,-47.33"/>
+<text xml:space="preserve" text-anchor="middle" x="207.81" y="-47.81" font-family="Arial, sans-serif" font-size="14.00" fill="#ffda75">0</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>q2&#45;&gt;q2</title>
+<path fill="none" stroke="#b5cbe1" stroke-width="1.45" d="M247.56,-73.22C245.81,-87.52 248.67,-100.83 256.12,-100.83 261.88,-100.83 264.9,-92.86 265.16,-82.64"/>
+<polygon fill="#b5cbe1" stroke="#b5cbe1" stroke-width="1.45" points="267.79,-82.77 264.79,-75.41 262.55,-83.03 267.79,-82.77"/>
+<text xml:space="preserve" text-anchor="middle" x="256.12" y="-105.03" font-family="Arial, sans-serif" font-size="14.00" fill="#ffda75">1</text>
+</g>
+</g>
+</svg>
+<section id="learn">
+<h2>1. Nhìn vào đâu để lập bảng?</h2>
+<p>Mũi tên từ bên ngoài chỉ vào s₀ nên ta bắt đầu ở s₀. Hai vòng kép cho biết s₀ và s₂ nhận. Đặt biến S, A, B lần lượt cho s₀, s₁, s₂.</p>
+<p>Để điền hàng s₀, tìm hai mũi tên <b>đi ra từ s₀</b>. Cạnh ghi 0 đi tới s₁ nên điền s₁ vào cột 0. Cạnh ghi 1 đi tới s₂ nên điền s₂ vào cột 1.</p>
+<h2>2. Từ một ô đến một luật</h2>
+<p>Chọn ô bất kỳ để xem cạnh trên hình. Đọc theo thứ tự <b>hàng → cột → nội dung ô</b>.</p>
+<table><thead><tr><th>Hàng</th><th>Đọc 0</th><th>Đọc 1</th><th>Nhận?</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="law" id="why" aria-live="polite"></div>
+<h2>3. So sánh hai hàng s₀ và s₁</h2>
+<p><b>Hàng s₀.</b> Cột 0 dẫn tới s₁, nên viết S → 0A. Cột 1 dẫn tới s₂, nên viết S → 1B và S → 1. Riêng s₀ vừa là trạng thái đầu vừa nhận, nên không cần đọc bit nào cũng được dừng. Thêm S → λ.</p>
+<p><b>Hàng s₁.</b> Hai ô đích giống hệt hàng trên. Nhưng ta đang xuất phát từ s₁ nên vế trái đổi thành A. Thu được A → 0A | 1B | 1. Không thêm A → 0 vì s₁ chỉ có một vòng tròn. Nếu thêm luật ấy thì S ⇒ 0A ⇒ 00, trong khi máy loại 00.</p>
+<p><b>Hàng s₂.</b> Thay vế trái bằng B, được B → 0A | 1B | 1. Theo cách viết trên slide, ta cho phép dừng ngay khi đi vào trạng thái nhận bằng luật sinh đúng một ký hiệu. Vì vậy không cần thêm B → λ.</p>
+<h2>4. Kiểm tra bằng hai xâu</h2>
+<p>Với 01, máy đi s₀ → s₁ → s₂. Văn phạm cũng sinh được S ⇒ 0A ⇒ 01. Với 10, máy dừng ở s₁. Nếu viết S ⇒ 1B ⇒ 10A thì vẫn còn A và không thể bỏ A để kết thúc.</p>
+</section>
+<section id="exam" hidden>
+<h2>Bài làm</h2>
+<p>Đặt s₀ ↔ S, s₁ ↔ A, s₂ ↔ B. Với mỗi cạnh từ trạng thái ứng với X tới trạng thái ứng với Y có nhãn a, thêm X → aY. Nếu đích là trạng thái nhận, thêm X → a. Do s₀ là trạng thái đầu và thuộc F, thêm S → λ.</p>
+</section>
+<section><b>Văn phạm thu được</b>
+<p>G = (V, T, S, P), trong đó V = {S, A, B, 0, 1}, T = {0, 1}, ký hiệu bắt đầu là S. Tập P gồm các luật sau.</p>
+<div class="law">S → 0A | 1B | 1 | λ<br>A → 0A | 1B | 1<br>B → 0A | 1B | 1</div>
+<p>Vậy L(G) = L(M) = {λ} ∪ {w1 | w ∈ {0, 1}*}.</p></section>
+<small>Nguồn bài và quy ước viết luật theo Tuan14.pdf, trang 22. Hai cách trình bày dùng chung một kết quả.</small>
+<script>
+const names=['s₀','s₁','s₂'],vars=['S','A','B'],edges=[...document.querySelectorAll('svg .edge')];
+const tabs=[...document.querySelectorAll('nav button')];
+function choose(i,d){
+ const x=vars[i],y=vars[d+1];
+ document.querySelectorAll('td button').forEach((b,k)=>b.setAttribute('aria-pressed',k===2*i+d));
+ for(const edge of edges){
+ const title=edge.querySelector('title').textContent;
+ const active=title==='q'+i+'->q'+(d+1);
+ edge.classList.toggle('focus',active);
+ edge.classList.toggle('dim',!active&&!title.startsWith('start'));
+ }
+ document.querySelector('#why').innerHTML='<b>'+names[i]+' đọc '+d+' đi tới '+names[d+1]+'</b><br>Hàng '+names[i]+' cho vế trái '+x+'. Cột '+d+' cho ký hiệu '+d+'. Ô '+names[d+1]+' cho biến '+y+'. Vậy '+x+' → '+d+y+'. '+(d?'Đích s₂ có vòng kép. Nếu đây là bit cuối, ta được dừng, nên thêm '+x+' → 1.':'Đích s₁ không nhận. Ta phải viết tiếp, nên không có '+x+' → 0.');
+}
+names.forEach((name,i)=>{
+ const row=document.querySelector('#rows').insertRow();
+ row.innerHTML='<th>'+name+' · '+vars[i]+'</th><td><button>s₁</button></td><td><button>s₂</button></td><td>'+(i===1?'Không':'Có')+'</td>';
+ row.querySelectorAll('button').forEach((b,d)=>{b.setAttribute('aria-label',name+' đọc '+d+' tới '+names[d+1]);b.onclick=()=>choose(i,d)});
+});
+tabs.forEach((btn,k)=>btn.onclick=()=>{
+ tabs.forEach(b=>b.setAttribute('aria-pressed',b===btn));
+ document.querySelector('#exam').hidden=!k;
+ document.querySelector('#learn').hidden=!!k;
+ if(k)edges.forEach(e=>e.classList.remove('focus','dim'));else choose(0,1);
+});
+choose(0,1);
+</script></html>
