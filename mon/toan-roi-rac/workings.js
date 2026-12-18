@@ -477,7 +477,18 @@ window.TRRWork = (() => {
       if (!answer) continue;
       const guide = prepare(panel);
       const paper = node('div','work-paper',answer);
-      if (['sol-10-3','sol-11-2','sol-11-3','sol-11-4'].includes(panel.id)) {
+      if (panel.id === 's-13-1') paper.prepend(table(['Vào','Trước','Sau','Ra'],[
+        ['11','s₀','s₁',0],['11','s₁','s₁',1],['01','s₁','s₁',0],['10','s₁','s₁',0],['00','s₁','s₀',1]
+      ]));
+      if (panel.id === 's-13-4') paper.prepend(table(['Tập','0','1'],[
+        ['A₀','A₁','A₀'],['A₁','A₁','A₂'],['A₂','A₁','A₀']
+      ]));
+      if (panel.id === 's-14-3') guide.append(grammarTable('Ý b · Từ đích nhận tới luật dừng','14-3-2',[[1,2],[1,2],[1,2]],[0,2]));
+      if (panel.id === 's-15-1') paper.prepend(tapePaper('odd','11'));
+      if (['s-15-2','s-15-3','s-15-4'].includes(panel.id)) {
+        paper.prepend(rulesPaper(guide.querySelector('trr-tape').dataset.kind));
+      }
+      if (['sol-10-3','sol-11-2','sol-11-3','sol-11-4','s-13-1','s-13-2','s-13-4','s-14-2','s-14-3'].includes(panel.id)) {
         for (const figure of guide.querySelectorAll('figure')) {
           const copy = figure.cloneNode(true);
           copy.querySelector('p')?.remove();
