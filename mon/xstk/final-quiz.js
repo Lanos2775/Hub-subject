@@ -75,6 +75,7 @@
   const questions = new Map();
   let mode = 'list'; // 'list' (Bài 0) | 'popup' (phím M giống THHT)
   let topic = 'all';
+  let selectedWeek = null;
   let currentId = null;
   let popupId = null;
   const topics = {
@@ -85,12 +86,15 @@
     extra: q => q.extra
   };
   const inTopic = q => topics[topic] ? topics[topic](q) : !q.extra && q.week === +topic;
-  const inGroup = q => inTopic(q) && (!kind.value || kind.value === (q.choices ? 'choice' : 'number'));
+  const matchesKind = q => !kind.value || kind.value === (q.choices ? 'choice' : 'number');
+  const inGroup = q => inTopic(q) && matchesKind(q) && (!selectedWeek || q.week === selectedWeek);
   const mainIds = [];
   function syncRailVisibility() {
     const visibleWeeks = new Set();
     for (const q of questions.values()) {
-      q.jump.hidden = mode === 'popup' ? !!q.extra : !inGroup(q);
+      // Keep other weeks accessible in the rail while reading one week.
+      const inRail = topics[topic] ? inTopic(q) : !q.extra;
+      q.jump.hidden = mode === 'popup' ? !!q.extra : !inRail || !matchesKind(q);
       if (!q.jump.hidden) visibleWeeks.add(q.week);
     }
     for (const label of rail.querySelectorAll('small')) {
@@ -147,7 +151,13 @@
       }
       return;
     }
-    tabs.value = topic;
+    tabs.querySelector('[value="selected-week"]')?.remove();
+    if (selectedWeek && topics[topic]) {
+      const label = tabs.querySelector('[value="' + topic + '"]').textContent;
+      tabs.add(new Option(label + ' · Tuần ' + selectedWeek, 'selected-week', false, true));
+    } else {
+      tabs.value = topic;
+    }
     let count = 0;
     for (const [id, q] of questions) {
       q.card.hidden = !inGroup(q) || (filter.ariaPressed === 'true' && answers[id]?.correct);
@@ -156,6 +166,59 @@
     byId('fq-empty').hidden = !!count;
     updateScore();
     if (resetScroll) page.scrollTop = 0;
+  }
+
+  // Keep the original card and any unsubmitted input in the DOM.
+  const trail = [];
+  const back = byId('fq-back');
+  function updateBack() {
+    back.hidden = !trail.length;
+    back.textContent = trail.length ? '← Quay lại câu ' + trail.at(-1).id : '';
+  }
+  function practice(id, target, button) {
+    const q = questions.get(target);
+    trail.push({ id, button, topic, selectedWeek, kind: kind.value, filter: filter.ariaPressed,
+      popupId, scroll: page.scrollTop, railScroll: rail.scrollTop });
+    updateBack();
+    if (mode === 'popup') popupId = target;
+    else {
+      topic = String(q.week);
+      kind.value = '';
+      filter.ariaPressed = 'false';
+    }
+    q.jump.click();
+    setCurrent(target);
+    q.jump.scrollIntoView({ block: 'nearest' });
+    q.card.focus({ preventScroll: true });
+  }
+  function restore(previous) {
+    topic = previous.topic;
+    selectedWeek = previous.selectedWeek;
+    kind.value = previous.kind;
+    filter.ariaPressed = previous.filter;
+    popupId = mode === 'popup' ? previous.id : previous.popupId;
+    updateBack();
+    applyFilters(false);
+    setCurrent(previous.id);
+    page.scrollTop = previous.scroll;
+    rail.scrollTop = previous.railScroll;
+    previous.button.focus({ preventScroll: true });
+  }
+  back.onclick = () => restore(trail.pop());
+
+  // Typeset accents as math so the bar/hat stays attached to its letter.
+  const accents = { 'x̄':'\\bar x', 'X̄':'\\bar X', 'ȳ':'\\bar y', 'd̄':'\\bar d',
+    'p̂':'\\hat p', 'θ̂':'\\hat \\theta', 'ŷ':'\\hat y' };
+  function writeMathText(node, text) {
+    node.replaceChildren();
+    for (const part of text.split(/(x̄|X̄|ȳ|d̄|p̂|θ̂|ŷ)/u)) {
+      if (!Object.hasOwn(accents, part)) node.append(part);
+      else {
+        const inline = document.createElement('span');
+        temml.render(accents[part], inline);
+        node.append(inline);
+      }
+    }
   }
 
   function renderQuestion(id, reveal = false) {
@@ -215,7 +278,7 @@
       };
       panel.addEventListener('toggle', typeset);
       typeset();
-      panel.querySelector('.fq-notation span').textContent = legend;
+      writeMathText(panel.querySelector('.fq-notation span'), legend);
       panel.querySelector('.fq-casio h4 span').textContent = machine;
       const [first, second] = panel.querySelectorAll('li');
       if (/^[0-9(−√Ae]/.test(entry) && !entry.endsWith('.')) {
@@ -224,14 +287,29 @@
         keys.textContent = entry;
         first.append(keys, ' rồi bấm =.');
       } else {
-        first.textContent = entry;
+        writeMathText(first, entry);
       }
-      second.textContent = reading;
+      writeMathText(second, reading);
     }
     const notePanel = card.querySelector('.fq-notes');
     if (notePanel) {
       const showNotes = () => {
         if (!notePanel.open || notePanel.childElementCount > 1) return;
+        const intro = document.createElement('section');
+        intro.className = 'fq-purpose';
+        const heading = document.createElement('strong');
+        heading.textContent = 'Dùng trong câu này';
+        const purpose = document.createElement('p');
+        writeMathText(purpose, id === '9.1'
+          ? 'Tìm cỡ mẫu để biên sai số không vượt 25 điểm. Chọn mốc chuẩn, tính ngưỡng của n rồi làm tròn lên.'
+          : principle);
+        intro.append(heading, purpose);
+        if (legend && legend !== principle && id !== '9.1') {
+          const context = document.createElement('p');
+          writeMathText(context, legend);
+          intro.append(context);
+        }
+        notePanel.append(intro);
         for (const note of notes) {
           const item = document.createElement('div');
           if (note.tex) {
@@ -242,16 +320,25 @@
           const title = document.createElement('strong');
           title.textContent = note.name;
           const explanation = document.createElement('p');
-          explanation.textContent = note.text;
+          writeMathText(explanation, note.text);
           item.append(title, explanation);
           const target = note.lesson || lesson;
           if (target) {
             const link = document.createElement('button');
             link.type = 'button';
             link.className = 'fq-lesson-link';
-            link.textContent = target.label + ' →';
+            writeMathText(link, target.label + ' →');
             link.onclick = () => jumpToLesson(target);
             item.append(link);
+          }
+          if (note.practice) {
+            const exercise = document.createElement('button');
+            exercise.type = 'button';
+            exercise.className = 'fq-practice';
+            exercise.textContent = 'Luyện câu ' + note.practice + ' →';
+            exercise.title = questions.get(note.practice).question;
+            exercise.onclick = () => practice(id, note.practice, exercise);
+            item.append(exercise);
           }
           notePanel.append(item);
         }
@@ -350,12 +437,15 @@
             return;
           }
           setCurrent(id);
+          selectedWeek = week;
+          if (!q.extra && (topic === 'all' || !topics[topic])) topic = String(week);
           if (filter.ariaPressed === 'true' && answers[id]?.correct) {
             filter.ariaPressed = 'false';
           }
           applyFilters(false);
           setMenu(false);
           card.focus({preventScroll:true});
+          jump.scrollIntoView({block:'nearest'});
           card.scrollIntoView({block:'start'});
         };
       });
@@ -363,6 +453,7 @@
   }
 
   tabs.onchange = () => {
+    selectedWeek = null;
     topic = tabs.value;
     rail.scrollTop = 0;
     applyFilters();
@@ -405,12 +496,17 @@
     close: () => { if (dialog.open) dialog.close(); },
   };
   dialog.addEventListener('close', () => {
+    if (trail.length) {
+      const [original] = trail.splice(0);
+      restore(original);
+    }
     setMenu(false);
     postVbar('show');
   });
   function openLinkedTopic() {
     const target = location.hash.match(/^#quiz-m-(focus|priority|code|extra|[1-79]|1[0-5])$/)?.[1];
     if (!target) return;
+    selectedWeek = null;
     topic = target;
     kind.value = '';
     filter.ariaPressed = 'false';

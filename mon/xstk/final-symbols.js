@@ -3,6 +3,10 @@
 // ROWS: "tuần.vị trí|khóa khóa …" — cùng ID với final-guides.js. Khóa "z@0.975" sinh phân vị chuẩn tắc.
 window.XSTK_SYMBOLS = (() => {
   const G = {
+    nmin: [String.raw`n_{\min}`, 'Cỡ mẫu tối thiểu', 'Số quan sát nguyên nhỏ nhất thỏa yêu cầu của bài toán.',
+      [9, 'bảng chọn công thức 3 trường hợp', 'Tuần 9 · Tính cỡ mẫu']],
+    p: ['p', 'Tỉ lệ dự kiến', 'Tỉ lệ dùng để lập kế hoạch khảo sát.',
+      [9, 'bảng chọn công thức 3 trường hợp', 'Tuần 9 · Tính cỡ mẫu']],
     sum: [String.raw`\sum_i x_i`, 'Dấu tổng Σ (sigma hoa)',
       'Đọc là "tổng". Σᵢ xᵢ nghĩa là cộng tất cả các xᵢ với i chạy qua mọi quan sát: x₁ + x₂ + … + xₙ. Đây là chữ sigma viết hoa, không phải độ lệch chuẩn σ.',
       [2, '2.3 trung bình', 'Tuần 2 · 2.3 Trung bình, trung vị']],
@@ -33,11 +37,11 @@ window.XSTK_SYMBOLS = (() => {
     s: [String.raw`s,\ s^2`, 'Độ lệch chuẩn mẫu / phương sai mẫu',
       's² = Σ(xᵢ − x̄)²/(n − 1) đo mức dữ liệu tản ra quanh x̄; s = √s² có cùng đơn vị với dữ liệu. Chia cho n − 1 (không phải n). s tính từ mẫu, còn σ là của tổng thể. Trên Casio đọc sx, không đọc σx.',
       [2, '3.1 phương sai mẫu', 'Tuần 2 · 3.1 Phương sai mẫu s² và độ lệch chuẩn s']],
-    sigma: [String.raw`\sigma,\ \sigma^2`, 'Sigma: độ lệch chuẩn tổng thể',
-      'σ (sigma thường) là độ lệch chuẩn của cả tổng thể hoặc của một phân phối xác suất; σ² là phương sai. Nó cho biết các giá trị thường cách trung bình μ khoảng bao xa. Khác s: s ước lượng σ từ mẫu. Đề cho σ đã biết thì dùng z; chỉ có s và mẫu nhỏ thì dùng t.',
+    sigma: [String.raw`\sigma,\ \sigma^2`, 'Độ lệch chuẩn tổng thể',
+      'σ đo độ phân tán quanh trung bình, cùng đơn vị với dữ liệu. Bình phương σ được phương sai σ². Khi cộng các biến độc lập, hãy cộng các phương sai rồi lấy căn để trở lại đơn vị ban đầu.',
       [9, 3, 'Tuần 9 · Mục 3 · Ba trường hợp z / t']],
-    mu: [String.raw`\mu`, 'Muy: trung bình tổng thể',
-      'μ (muy) là trung bình thật của cả tổng thể hay kỳ vọng của phân phối, thường chưa biết. x̄ của mẫu dùng để ước lượng μ.',
+    mu: [String.raw`\mu`, 'Trung bình tổng thể',
+      'μ là trung bình thật của cả tổng thể hay kỳ vọng của phân phối, thường chưa biết. x̄ của mẫu dùng để ước lượng μ.',
       [9, 1, 'Tuần 9 · Mục 1 · Tổng thể và mẫu']],
     mu0: [String.raw`\mu_0`, 'Giá trị trung bình theo giả thuyết',
       'μ₀ là con số cụ thể mà H₀ khẳng định cho μ (ví dụ H₀: μ = 95 thì μ₀ = 95). Thống kê kiểm định đo x̄ cách μ₀ bao nhiêu sai số chuẩn.',
@@ -163,7 +167,7 @@ window.XSTK_SYMBOLS = (() => {
       'Đường chuông đối xứng quanh μ. Chú ý: tham số thứ hai là phương sai σ², không phải độ lệch chuẩn. Z = (X − μ)/σ đưa về chuẩn tắc N(0, 1).',
       [7, 'ba phân phối liên tục', 'Tuần 7 · Phân phối chuẩn']],
     Phi: [String.raw`\Phi(z)`, 'Phi: CDF của chuẩn tắc',
-      'Φ(z) = P(Z ≤ z) với Z ~ N(0, 1), là diện tích bên trái z. Φ(0) = 0,5; Φ(−z) = 1 − Φ(z). Casio: MENU 7 → Normal CD với μ = 0, σ = 1.',
+      'Φ(z) = P(Z ≤ z) với Z ~ N(0, 1), là diện tích bên trái z. Φ(0) = 0,5; Φ(−z) = 1 − Φ(z). Casio: MENU 7 → PP TL chuẩn với μ = 0, σ = 1.',
       [7, 'ba phân phối liên tục', 'Tuần 7 · Phân phối chuẩn']],
     CLT: [String.raw`\bar X\approx N\!\left(\mu,\frac{\sigma^2}{n}\right)`, 'Định lý giới hạn trung tâm (CLT)',
       'Với n đủ lớn, trung bình (hoặc tổng) của n biến độc lập cùng phân phối xấp xỉ chuẩn, bất kể phân phối gốc. CLT nói về X̄, không nói từng quan sát trở nên chuẩn.',
@@ -307,6 +311,8 @@ window.XSTK_SYMBOLS = (() => {
 
   // Các câu đọc bảng, đồ thị hoặc khái niệm dùng liên kết của chính câu hỏi.
   const contextual = {
+    '3.19': ['Biến phân nhóm', 'Mỗi giá trị của khoa xác định một nhóm sinh viên. Mỗi ô biểu đồ dùng cùng cặp trục để dễ đối chiếu giữa các khoa.'],
+    '13.12': ['ITS', 'Chuỗi thời gian ngắt quãng dùng mốc can thiệp để chia chuỗi thành hai giai đoạn. So sánh cả mức và độ dốc của xu hướng.'],
     '1.6': ["X, Y", "X là yếu tố được quan sát, Y là kết quả. So sánh Y giữa các nhóm X cần xét cả những yếu tố khác có thể ảnh hưởng đến hai biến."],
     '1.7': ["Mẫu và tổng thể", "Mẫu là các gia đình tham gia. Tổng thể là nhóm người mà nghiên cứu muốn rút ra kết luận."],
     '1.8': ["Nhóm so sánh", "Nhóm tham gia và nhóm đối chứng có thể khác nhau về động lực ngay từ trước khóa học."],
@@ -366,7 +372,6 @@ window.XSTK_SYMBOLS = (() => {
 3.15|n
 3.17|log
 3.18|sum xbar
-3.19|log
 3.24|med quart
 4.1|Sxx slope yhat resid
 4.2|slope yhat resid
@@ -385,7 +390,7 @@ window.XSTK_SYMBOLS = (() => {
 4.15|ind slope yhat
 4.16|slope ovb
 4.17|sum n Sxx
-4.18|resid normal SE
+4.18|resid Var
 4.19|slope R2
 5.1|P setops cond
 5.2|sum weight P cond total bayes
@@ -420,7 +425,7 @@ window.XSTK_SYMBOLS = (() => {
 6.8|ind P pmf Bern Bin
 6.9|P binom pmf Hyper
 6.10|binom Bin Hyper Pois
-6.11|log P compl pmf Bin ceil
+6.11|nmin log P compl Bin ceil
 6.12|log P setops compl pmf lambda Pois
 6.13|arr
 6.14|P pmf cdf
@@ -437,7 +442,7 @@ window.XSTK_SYMBOLS = (() => {
 6.25|log P lambda Pois
 6.26|log P pmf lambda Pois EX
 7.1|EX Var
-7.2|log mu P cond lambda Exp
+7.2|log mu P lambda Exp
 7.3|sigma Var sqrtn
 7.4|Xbar sigma mu EX sqrtn Exp normal CLT
 7.5|sigma lin EX Var
@@ -463,34 +468,34 @@ window.XSTK_SYMBOLS = (() => {
 7.25|sigma mu
 7.26|sigma mu P Bin Phi CLT
 7.27|Var df chi2
-9.1|sigma mu CI zstar z@0.95 ME ceil
+9.1|nmin mu sigma z@0.95 ME ceil
 9.2|s t df ME
 9.3|xbar sigma mu SE zstar z@0.95 z@0.975
 9.4|sigma CI zstar z@0.95 z@0.995 ME
 9.5|SE phat
-9.6|selbias
+9.6|n
 9.7|xbar s sigma mu CLT SE CI zstar z@0.975 ME
-9.8|abs Xbar sigma mu P cond Var eps theta
+9.8|theta mu Var sigma
 9.9|SE phat CI zstar z@0.95
-9.10|xbar mu CI zstar ME alpha
-9.11|CI zstar z@0.975 ME ceil
-9.12|sigma normal CLT phat CI
+9.10|xbar mu CI ME
+9.11|nmin p z@0.975 ME ceil
+9.12|phat normal CI
 9.13|n
-9.15|mu
-9.16|mu n
+9.15|theta mu Var
+9.16|theta mu Var n
 9.17|Xbar sigma SE
-9.18|Xbar mu zscore P cdf Phi SE
+9.18|Xbar mu sigma zscore P Phi SE
 9.19|xbar s sigma SE t df
-9.20|xbar sigma mu CI t
+9.20|xbar s sigma mu CI t df
 9.21|sigma mu P SE zstar z@0.975
-9.22|sigma
+9.22|n sigma CI
 9.23|xbar sigma mu SE z@0.95 zalpha alpha
-9.24|zstar z@0.975 ME ceil
+9.24|nmin p z@0.975 ME ceil
 9.25|SE phat zstar z@0.975 ME
 9.26|phat
 9.27|phat n
 9.28|SE phat
-9.29|xbar Xbar s sigma mu CI t df tstat chi2
+9.29|xbar s sigma mu CI t df
 10.1|sum xbar boot
 10.2|CLT SE phat p0 alpha H0 pval Zstat
 10.3|H0 pval
@@ -528,7 +533,7 @@ window.XSTK_SYMBOLS = (() => {
 11.5|xbar s mu SE t df alpha H0 pval tstat delta0 sp
 11.6|sigma normal t df tstat paired
 11.7|SE phat H0 pval Zstat ppool
-11.8|sum r df alpha chi2 OE
+11.8|df chi2 OE
 11.9|s sigma normal t df H0 pval Ftest
 11.10|mu mu0 alpha H0 pval beta
 11.11|sum H0 chi2 OE
@@ -542,7 +547,7 @@ window.XSTK_SYMBOLS = (() => {
 11.19|sigma t
 11.20|s t df
 11.21|abs mu mu0 t alpha H0
-11.22|sigma mu cdf Phi CLT H0 pval ppool
+11.22|Phi H0 pval ppool
 11.23|df
 11.24|OE
 11.25|sum H0 chi2 OE
@@ -583,7 +588,6 @@ window.XSTK_SYMBOLS = (() => {
 13.9|po did
 13.10|ate
 13.11|odds
-13.12|did
 13.13|n
 13.14|phat
 13.15|SE
@@ -609,10 +613,10 @@ window.XSTK_SYMBOLS = (() => {
 14.18|slope resid
 15.1|sum kfold
 15.2|cm metric
-15.3|log gd odds
+15.3|log sigmoid odds
 15.5|sum yhat resid rss
 15.6|kfold
-15.7|sum log gd sigmoid odds
+15.7|sum log sigmoid odds
 15.8|log sigmoid odds
 15.9|log odds
 15.10|cm metric
@@ -638,7 +642,7 @@ window.XSTK_SYMBOLS = (() => {
     const tail = 1 - level;
     const ci = 2 * level - 1;
     let text = `Là số z sao cho P(Z ≤ z) = ${f(level)} với Z ~ N(0, 1): diện tích bên trái bằng ${f(level)}, đuôi phải còn ${f(tail)}. ` +
-      `Giá trị ≈ ${vn(criticalValues[q], 3)} (Casio: MENU 7 → Inverse Normal, Area = ${f(level)}, σ = 1, μ = 0).`;
+      `Giá trị ≈ ${vn(criticalValues[q], 3)} (Casio: MENU 7 → Ngược PP TL chuẩn, Vùng = ${f(level)}, σ = 1, μ = 0).`;
     if (ci > 0) text += ` Dùng cho khoảng tin cậy hai phía ${vn(ci * 100, 0)}% (mỗi đuôi để lại ${f(tail)}) hoặc kiểm định một phía với α = ${f(tail)}.`;
     return {
       key: 'z@' + q,
@@ -660,14 +664,101 @@ window.XSTK_SYMBOLS = (() => {
     return { key, tex, name, text, lesson };
   }
 
+  // Câu nền tảng cho từng ký hiệu. Chỉ hiện khi câu đích ở tuần trước.
+  const practice = {
+    sum:'1.4', n:'1.2', weight:'1.3', xbar:'1.4', ybar:'4.5', Xbar:'7.4',
+    abs:'2.5', med:'2.3', quart:'2.3', log:'3.17', s:'2.14', sigma:'7.3',
+    mu:'7.4', mu0:'9.3', Var:'7.1', sqrtn:'7.3', lin:'2.14', ind:'4.3',
+    r:'4.4', Sxx:'4.1', slope:'4.1', yhat:'4.2', resid:'4.2', R2:'4.19',
+    rss:'4.6', beta1:'4.1', vif:'4.4', gd:'14.14', mae:'4.2',
+    P:'5.1', cond:'1.5', setops:'1.5', nA:'1.5', compl:'5.14', binom:'5.7',
+    arr:'5.6', fact:'5.3', indep:'5.9', pmf:'6.1', cdf:'6.6', Bin:'6.2',
+    Hyper:'6.9', Bern:'6.2', EX:'6.21', pdf:'3.3', density:'2.8',
+    zscore:'2.17', normal:'7.10', Phi:'7.24', CLT:'7.4', theta:'7.4',
+    SE:'9.17', phat:'9.28', p0:'9.5', CI:'9.3', zstar:'7.24', zalpha:'7.24',
+    t:'9.19', df:'9.19', ME:'9.1', ceil:'6.11', nmin:'6.11',
+    alpha:'9.23', H0:'10.2', pval:'10.3', Zstat:'10.2', tstat:'9.29',
+    Ftest:'7.1', chi2:'7.27', OE:'1.5', ppool:'9.28', sp:'2.14',
+    boot:'9.17', perm:'5.7', po:'12.3', ate:'12.13', tau:'12.1',
+    selbias:'1.8', odds:'13.11', cm:'1.5', metric:'1.5', kfold:'1.13'
+  };
+
+  // Giải thích vai trò trong phép tính, giữ đáp số cho bước chấm bài.
+  const roles = {
+    '6.11': {
+      nmin: 'Số máy ít nhất cần kiểm tra để xác suất phát hiện ít nhất một máy lỗi đạt mức đề yêu cầu.',
+      ceil: 'Sau khi giải bất đẳng thức, lấy số máy nguyên nhỏ nhất đạt ngưỡng. Bớt một máy sẽ làm xác suất phát hiện lỗi thấp hơn yêu cầu.'
+    },
+    '9.1': {
+      nmin: 'Đây là số thí sinh ít nhất cần lấy mẫu để ước lượng điểm SAT trung bình với biên sai số tối đa 25 điểm. Mỗi thí sinh đóng góp một quan sát độc lập.',
+      mu: 'Đây là điểm SAT trung bình của cả tổng thể mà ta muốn ước lượng. Sau khi lấy mẫu, dùng trung bình mẫu x̄ làm tâm khoảng tin cậy.',
+      sigma: 'Điểm của từng người có độ lệch chuẩn 250 điểm. Phương sai là σ² = 62 500 điểm². Lấy trung bình n điểm độc lập làm phương sai giảm còn σ²/n, nên sai số chuẩn của trung bình là 250/√n. Điểm càng phân tán thì cần lấy mẫu càng lớn.',
+      'z@0.95': 'Khoảng hai phía giữ 90% ở giữa, còn 10% chia đều cho hai đuôi. Bên trái mốc trên có 90% + 5% = 95% diện tích. Vì vậy tra mức 0,95 được 1,645. Đây chính là z* đề cho. Nhân nó với sai số chuẩn để có biên sai số.',
+      ME: 'E là khoảng cách từ tâm đến mỗi đầu khoảng tin cậy. Muốn mỗi bên rộng tối đa 25 điểm, cần 1,645 × 250/√n ≤ 25. Chuyển vế và bình phương để tìm ngưỡng của n.',
+      ceil: 'Số quan sát phải là số nguyên. Nếu ngưỡng là 12,2 thì 12 vẫn thiếu, phải lấy 13. Nếu ngưỡng đã nguyên thì giữ nguyên. Kiểm tra lại bằng cách thay n và n − 1 vào công thức sai số.'
+    },
+    '9.3': {
+      'z@0.95': 'Mốc 1,645 để lại 5% bên phải. Nếu lấy đối xứng hai bên thì chỉ giữ được 90% ở giữa.',
+      'z@0.975': 'Ở đây cần 95% ở giữa, tức mỗi đuôi 2,5%. Lấy mốc có 97,5% bên trái rồi nhân với 0,75/√20 để được biên sai số.'
+    },
+    '9.11': {
+      nmin: 'Số sinh viên tối thiểu cần khảo sát để biên sai số ước lượng tỉ lệ đi xe buýt không vượt 0,04 ở mức tin cậy 95%.',
+      p: 'Chưa có khảo sát thử. Tích p(1 − p) lớn nhất khi p = 0,5. Dùng giá trị đó để tính cỡ mẫu đủ lớn cho cả trường hợp biến động mạnh nhất.'
+    },
+    '9.22': {
+      sigma: 'Độ rộng là 2z*σ/√n. Cả σ và z* đều giữ nguyên nên triệt tiêu khi chia độ rộng mới cho độ rộng cũ. Muốn khoảng hẹp hơn phải tăng n.'
+    },
+    '9.23': {
+      'z@0.95': 'Đây là cận dưới một phía. Dành toàn bộ 5% cho một đuôi, rồi trừ 1,645 lần sai số chuẩn khỏi trung bình mẫu.'
+    },
+    '9.24': {
+      nmin: 'Số người ít nhất cần khảo sát để biên sai số dự kiến không quá 0,03 khi lập kế hoạch với tỉ lệ 0,2.',
+      p: 'Dùng 0,2 từ khảo sát thử để ước lượng độ biến động p(1 − p). Cỡ mẫu này phụ thuộc vào tỉ lệ dự kiến.'
+    },
+    '10.17': {
+      ceil: 'Ở đây làm tròn lên để chọn vị trí nguyên trong dãy bootstrap đã sắp xếp. Bắt đầu đếm từ 1 rồi đọc giá trị ở vị trí đó.'
+    }
+  };
+
+  function explain(id, key) {
+    const note = entry(key);
+    const week = Number(id.split('.')[0]);
+    const role = roles[id]?.[key];
+    if (role) note.text = role;
+    else if (key === 'sigma' && week === 9) {
+      note.text = 'σ đo độ phân tán của từng quan sát. Với n quan sát độc lập cùng phân phối, phương sai của trung bình là σ²/n nên sai số chuẩn là σ/√n. Khi chưa biết σ, ta thường dùng độ lệch chuẩn mẫu s để ước lượng nó.';
+    }
+    if (id === '6.11' && (key === 'nmin' || key === 'ceil')) note.lesson = null;
+    const target = key === 'po' && week === 12 ? '1.6'
+      : key === 'ate' && week === 12 ? '1.8'
+      : key === 'pval' && week === 10 ? '7.24'
+      : key === 'odds' && week === 13 ? '1.5'
+      : key === 'did' && week === 13 ? '12.3'
+      : key === 'Hyper' && week === 6 ? '5.7'
+      : key.startsWith('z@') ? '7.24'
+      : key === 'sigma' && week <= 7 ? '2.14'
+      : key === 'mu' && week <= 7 ? '1.4'
+      : key === 'Var' && week <= 7 ? '2.14'
+      : key === 'SE' && week === 9 ? '7.4'
+      : key === 'p' || (key === 'phat' && week === 9) ? '1.2'
+      : practice[key];
+    if (target && Number(target.split('.')[0]) < week) note.practice = target;
+    return note;
+  }
+
   const notes = new Map();
   for (const row of rows.trim().split('\n')) {
     if (!row.trim()) continue;
     const [id, keys = ''] = row.split('|');
-    notes.set(id.trim(), keys.trim().split(/\s+/).filter(Boolean).map(entry).filter(Boolean));
+    notes.set(id.trim(), keys.trim().split(/\s+/).filter(Boolean).map(key => explain(id, key)));
   }
+  const earlier = {
+    '3.2':'1.12', '3.7':'2.7', '3.8':'2.7', '3.10':'2.8', '3.13':'1.5',
+    '3.19':'1.5', '3.20':'2.7', '3.21':'2.7', '3.23':'1.12',
+    '9.14':'1.7', '13.12':'4.2', '15.4':'14.4'
+  };
   for (const [id, [name, text]] of Object.entries(contextual)) {
-    notes.set(id, [{ name, text }]);
+    notes.set(id, [{ name, text, practice: earlier[id] }]);
   }
   return notes;
 })();
