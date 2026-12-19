@@ -34,7 +34,9 @@
       if (!root) return;
       const needle = (lesson.heading || '').replace(/\s+/g, ' ').trim().toLowerCase();
       const heads = [...root.querySelectorAll('h2, h3')];
-      const match = needle && heads.find(el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes(needle));
+      const match = lesson.section
+        ? heads.find(el => el.tagName === 'H2' && el.textContent.trim().startsWith(lesson.section + '.'))
+        : needle && heads.find(el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes(needle));
       const target = match ? (match.tagName === 'H2' ? (match.closest('.card, section') || match) : match) : root;
       target.scrollIntoView({ behavior: 'auto', block: 'start' });
       const flashEl = match || target;
@@ -71,13 +73,30 @@
 
   const weeks = [...new Set(bank.map(q => q.week))];
   const questions = new Map();
-  const allIds = [];
   let mode = 'list'; // 'list' (Bài 0) | 'popup' (phím M giống THHT)
   let topic = 'all';
   let currentId = null;
   let popupId = null;
-  const inGroup = q => (topic === 'all' || (topic === 'code' ? q.code : q.week === +topic)) &&
-    (!kind.value || kind.value === (q.choices ? 'choice' : 'number'));
+  const topics = {
+    all: q => !q.extra,
+    focus: q => q.week >= 9 && q.week <= 11,
+    priority: q => q.priority,
+    code: q => q.code && !q.extra,
+    extra: q => q.extra
+  };
+  const inTopic = q => topics[topic] ? topics[topic](q) : !q.extra && q.week === +topic;
+  const inGroup = q => inTopic(q) && (!kind.value || kind.value === (q.choices ? 'choice' : 'number'));
+  const mainIds = [];
+  function syncRailVisibility() {
+    const visibleWeeks = new Set();
+    for (const q of questions.values()) {
+      q.jump.hidden = mode === 'popup' ? !!q.extra : !inGroup(q);
+      if (!q.jump.hidden) visibleWeeks.add(q.week);
+    }
+    for (const label of rail.querySelectorAll('small')) {
+      label.hidden = !visibleWeeks.has(Number(label.dataset.week));
+    }
+  }
 
   function syncRailButton(id) {
     const q = questions.get(id);
@@ -85,7 +104,7 @@
     const result = answers[id];
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
     q.jump.className = status + (id === currentId ? (status ? ' cur' : 'cur') : '');
-    q.jump.title = 'Câu ' + id + (result ? result.correct ? ' · Đúng' : ' · Sai' : '');
+    q.jump.title = 'Câu ' + id + (q.priority ? ' · Trọng tâm dự kiến' : '') + (result ? result.correct ? ' · Đúng' : ' · Sai' : '');
   }
 
   function setCurrent(id) {
@@ -108,14 +127,15 @@
 
   function applyFilters(resetScroll = true) {
     dialog.dataset.mode = mode;
+    syncRailVisibility();
     if (mode === 'popup') {
       if (!popupId || !questions.has(popupId)) {
-        popupId = allIds.find(id => !answers[id]) || allIds[0];
+        popupId = mainIds.find(id => !answers[id]) || mainIds[0];
       }
       const activeQ = questions.get(popupId);
       const targetWeek = activeQ.week;
       for (const q of questions.values()) {
-        q.card.hidden = q.week !== targetWeek;
+        q.card.hidden = q.extra || q.week !== targetWeek;
       }
       byId('fq-empty').hidden = true;
       setCurrent(popupId);
@@ -139,7 +159,7 @@
   }
 
   function renderQuestion(id, reveal = false) {
-    const { card, choices, answer, exercise, hint, principle, lesson, steps, question } = questions.get(id);
+    const { card, choices, answer, exercise, hint, principle, lesson, steps, question, priority, formula, legend, machine, input: entry, result: reading } = questions.get(id);
     const result = answers[id];
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
     syncRailButton(id);
@@ -153,18 +173,56 @@
     const refBtn = lesson
       ? `<button type="button" class="fq-lesson-link" data-jump-lesson>📖 Xem bài học: ${lesson.label} →</button>`
       : '';
+    const keepOpen = card.querySelector('.fq-formula')?.open;
+    const label = typeof exercise === 'number' || /^\d/.test(exercise) ? 'Bài ' + exercise : exercise;
     card.innerHTML = `
-      <div class="fq-caption"><b>${id}</b> Bài ${exercise}
+      <div class="fq-caption"><b>${id}</b> ${label}
+        ${priority ? '<span class="fq-tag" title="Dự đoán theo trọng tâm bài học">Trọng tâm</span>' : ''}
         <button type="button" class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
       <div class="fq-stem">${question}</div>
       <div class="${choices ? 'fq-options' : 'fq-number'}" data-controls>${fields}</div>
       <div class="fq-error" role="alert"></div>
+      ${formula ? `<details class="fq-formula" ${keepOpen ? 'open' : ''}>
+        <summary>Công thức <span>· Casio fx-580VN X</span></summary>
+        <div class="fq-rule"></div>
+        <p class="fq-notation"><strong>Chú thích</strong> <span></span></p>
+        <div class="fq-casio">
+          <h4><strong>Casio</strong> <span></span></h4>
+          <ol><li></li><li></li></ol>
+        </div>
+      </details>` : ''}
       <details><summary>Gợi ý</summary>${hint}</details>
       ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b>${display}</b></div>
       <details ${reveal ? "open" : ""} class="fq-ex"><summary>Giải thích</summary>
         <b>Bản chất</b><div>${principle}</div>${refBtn}
         <b>Giải</b><ol>${steps.map(s => '<li>' + s + '</li>').join('')}</ol>
       </details>` : ''}`;
+    if (formula) {
+      const panel = card.querySelector('.fq-formula');
+      const rule = panel.querySelector('.fq-rule');
+      const typeset = () => {
+        if (!panel.open || rule.childElementCount) return;
+        for (const tex of formula.split(';')) {
+          const line = document.createElement('div');
+          temml.render(tex, line, { displayMode: true, throwOnError: false });
+          rule.append(line);
+        }
+      };
+      panel.addEventListener('toggle', typeset);
+      typeset();
+      panel.querySelector('.fq-notation span').textContent = legend;
+      panel.querySelector('.fq-casio h4 span').textContent = machine;
+      const [first, second] = panel.querySelectorAll('li');
+      if (/^[0-9(−√Ae]/.test(entry) && !entry.endsWith('.')) {
+        first.append('Nhập ');
+        const keys = document.createElement('code');
+        keys.textContent = entry;
+        first.append(keys, ' rồi bấm =.');
+      } else {
+        first.textContent = entry;
+      }
+      second.textContent = reading;
+    }
     const jumpLessonBtn = card.querySelector('[data-jump-lesson]');
     if (jumpLessonBtn && lesson) jumpLessonBtn.onclick = () => jumpToLesson(lesson);
     const controls = card.querySelector('[data-controls]');
@@ -221,11 +279,16 @@
     byId('fq-pop-menu')?.setAttribute('aria-expanded', open);
   }
   function build() {
-    tabs.innerHTML = '<option value="all">Tất cả</option><option value="code">Code · Tuần 1–3</option>';
+    tabs.innerHTML = `<option value="all">Ôn cuối kỳ</option>
+      <option value="focus">Tuần 9–11 · Ưu tiên</option>
+      <option value="priority">Trọng tâm dự kiến</option>
+      <option value="code">Code · Plotnine</option>
+      <option value="extra">Ôn thêm · Pandas</option>`;
+    rail.insertAdjacentHTML('afterbegin', '<div class="fq-legend" title="Dự đoán theo bài học, ưu tiên tuần 9–11">* Trọng tâm</div>');
     for (const week of weeks) {
       const title = XSTK_LESSONS.find(l => l.id === String(week)).title.replace(/^Tuần \d+: /, '');
       tabs.insertAdjacentHTML('beforeend', `<option value="${week}">${week}. ${title}</option>`);
-      rail.insertAdjacentHTML('beforeend', `<small>Tuần ${week}</small>`);
+      rail.insertAdjacentHTML('beforeend', `<small data-week="${week}">Tuần ${week}</small>`);
       bank.filter(q => q.week === week).forEach((q, index) => {
         const id = week + '.' + (index + 1);
         const card = document.createElement('article');
@@ -234,10 +297,14 @@
         const jump = document.createElement('button');
         jump.type = 'button';
         jump.textContent = index + 1;
-        jump.setAttribute('aria-label', 'Câu ' + id);
+        jump.setAttribute('aria-label', 'Câu ' + id + (q.priority ? ' · Trọng tâm' : ''));
+        if (q.priority) {
+          jump.dataset.priority = 'true';
+          card.classList.add('fq-priority');
+        }
         rail.append(jump);
         questions.set(id, {...q, choices: q.choices && shuffle(q.choices), card, jump});
-        allIds.push(id);
+        if (!q.extra) mainIds.push(id);
         renderQuestion(id);
         jump.onclick = () => {
           if (mode === 'popup') {
@@ -247,10 +314,6 @@
             return;
           }
           setCurrent(id);
-          topic = String(week);
-          if (kind.value && kind.value !== (q.choices ? 'choice' : 'number')) {
-            kind.value = '';
-          }
           if (filter.ariaPressed === 'true' && answers[id]?.correct) {
             filter.ariaPressed = 'false';
           }
@@ -261,11 +324,11 @@
         };
       });
     }
-    applyFilters();
   }
 
   tabs.onchange = () => {
     topic = tabs.value;
+    rail.scrollTop = 0;
     applyFilters();
   };
   kind.onchange = applyFilters;
@@ -290,8 +353,9 @@
     if (byId('quiz-overlay')?.open) window.closeQuiz();
     if (!byId('video-modal-overlay').hidden) closeVideo();
     if (!questions.size) build();
-    applyFilters();
+    if (targetMode === 'popup') rail.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
+    applyFilters();
     postVbar('hide');
     byId(mode === 'popup' ? 'fq-pop-close' : 'final-close')?.focus();
   }
@@ -308,6 +372,17 @@
     setMenu(false);
     postVbar('show');
   });
+  function openLinkedTopic() {
+    const target = location.hash.match(/^#quiz-m-(focus|priority|code|extra|[1-79]|1[0-5])$/)?.[1];
+    if (!target) return;
+    topic = target;
+    kind.value = '';
+    filter.ariaPressed = 'false';
+    rail.scrollTop = 0;
+    openMode('list');
+  }
+  window.addEventListener('hashchange', openLinkedTopic);
+  openLinkedTopic();
   byId('tb-final').onclick = togglePopup;
   byId('pick-final').onclick = () => openMode('list');
   byId('final-close').onclick = () => dialog.close();
@@ -323,8 +398,8 @@
     if (!dialog.open || mode !== 'popup' || typing) return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
-      const idx = Math.max(0, allIds.indexOf(popupId));
-      popupId = allIds[(idx + (event.key === 'ArrowRight' ? 1 : -1) + allIds.length) % allIds.length];
+      const idx = Math.max(0, mainIds.indexOf(popupId));
+      popupId = mainIds[(idx + (event.key === 'ArrowRight' ? 1 : -1) + mainIds.length) % mainIds.length];
       applyFilters();
     } else if (/^[1-4]$/.test(event.key) && !event.repeat) {
       const q = questions.get(popupId);
