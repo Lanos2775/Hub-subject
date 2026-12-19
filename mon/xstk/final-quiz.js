@@ -207,22 +207,32 @@
   back.onclick = () => restore(trail.pop());
 
   // Typeset accents as math so the bar/hat stays attached to its letter.
-  const accents = { 'x̄':'\\bar x', 'X̄':'\\bar X', 'ȳ':'\\bar y', 'd̄':'\\bar d',
+  const inlineMath = {
+    Sxx:'S_{xx}', Sxy:'S_{xy}', Syy:'S_{yy}',
+    'x̄':'\\bar x', 'X̄':'\\bar X', 'ȳ':'\\bar y', 'd̄':'\\bar d',
     'p̂':'\\hat p', 'θ̂':'\\hat \\theta', 'ŷ':'\\hat y' };
   function writeMathText(node, text) {
     node.replaceChildren();
-    for (const part of text.split(/(x̄|X̄|ȳ|d̄|p̂|θ̂|ŷ)/u)) {
-      if (!Object.hasOwn(accents, part)) node.append(part);
+    for (const part of text.split(/(Sxx|Sxy|Syy|x̄|X̄|ȳ|d̄|p̂|θ̂|ŷ)/u)) {
+      if (!Object.hasOwn(inlineMath, part)) node.append(part);
       else {
         const inline = document.createElement('span');
-        temml.render(accents[part], inline);
+        temml.render(inlineMath[part], inline);
         node.append(inline);
       }
     }
   }
 
+  function renderFormula(rule, formula) {
+    for (const tex of formula.split(';')) {
+      const line = document.createElement('div');
+      temml.render(tex, line, { displayMode: true, throwOnError: false });
+      rule.append(line);
+    }
+  }
+
   function renderQuestion(id, reveal = false) {
-    const { card, choices, answer, exercise, hint, principle, lesson, steps, question, priority, formula, legend, machine, input: entry, result: reading } = questions.get(id);
+    const { card, choices, answer, exercise, hint, principle, lesson, steps, question, priority, formula, legend, machine } = questions.get(id);
     const result = answers[id];
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
     syncRailButton(id);
@@ -252,8 +262,7 @@
         <div class="fq-rule"></div>
         <p class="fq-notation"><strong>Chú thích</strong> <span></span></p>
         <div class="fq-casio">
-          <h4><strong>Casio</strong> <span></span></h4>
-          <ol><li></li><li></li></ol>
+          <strong>Casio</strong> <span></span>
         </div>
       </details>` : ''}
       ${notes?.length ? `<details class="fq-notes" ${notesOpen ? 'open' : ''}>
@@ -270,26 +279,12 @@
       const rule = panel.querySelector('.fq-rule');
       const typeset = () => {
         if (!panel.open || rule.childElementCount) return;
-        for (const tex of formula.split(';')) {
-          const line = document.createElement('div');
-          temml.render(tex, line, { displayMode: true, throwOnError: false });
-          rule.append(line);
-        }
+        renderFormula(rule, formula);
       };
       panel.addEventListener('toggle', typeset);
       typeset();
       writeMathText(panel.querySelector('.fq-notation span'), legend);
-      panel.querySelector('.fq-casio h4 span').textContent = machine;
-      const [first, second] = panel.querySelectorAll('li');
-      if (/^[0-9(−√Ae]/.test(entry) && !entry.endsWith('.')) {
-        first.append('Nhập ');
-        const keys = document.createElement('code');
-        keys.textContent = entry;
-        first.append(keys, ' rồi bấm =.');
-      } else {
-        writeMathText(first, entry);
-      }
-      writeMathText(second, reading);
+      writeMathText(panel.querySelector('.fq-casio span'), machine);
     }
     const notePanel = card.querySelector('.fq-notes');
     if (notePanel) {
@@ -303,7 +298,14 @@
         writeMathText(purpose, id === '9.1'
           ? 'Tìm cỡ mẫu để biên sai số không vượt 25 điểm. Chọn mốc chuẩn, tính ngưỡng của n rồi làm tròn lên.'
           : principle);
-        intro.append(heading, purpose);
+        intro.append(heading);
+        if (formula) {
+          const rule = document.createElement('div');
+          rule.className = 'fq-rule';
+          renderFormula(rule, formula);
+          intro.append(rule);
+        }
+        intro.append(purpose);
         if (legend && legend !== principle && id !== '9.1') {
           const context = document.createElement('p');
           writeMathText(context, legend);
