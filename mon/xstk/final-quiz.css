@@ -75,11 +75,19 @@ body:has(#final-quiz[open]) { overflow:hidden }
 #final-quiz :disabled { cursor:default; opacity:1 }
 #final-quiz .ok { color:var(--right); border-color:var(--right) }
 #final-quiz .bad { color:var(--wrong); border-color:var(--wrong) }
-#fq-rail button:is(.ok,.bad) { color:var(--bg); border-color:transparent }
-#fq-rail button.ok { background:var(--right) }
-#fq-rail button.bad { background:var(--wrong) }
-#fq-rail button.cur { outline:2px solid var(--main); outline-offset:1px }
-#fq-rail button:hover { outline:1px solid var(--main) }
+#final-quiz #fq-rail button {
+  color:#fff; background:transparent; position:relative; border:1px solid var(--g);
+}
+#final-quiz #fq-rail button.cur { outline:2px solid white; outline-offset:0 }
+#final-quiz #fq-rail button:hover { border-color:white }
+#fq-rail button[data-priority]::after {
+  content:"*"; position:absolute; top:1px; right:1px; font:700 12px/1 system-ui;
+}
+#fq-rail button.ok::before, #fq-rail button.bad::before {
+  position:absolute; bottom:0; left:1px; font:700 9px/1 system-ui;
+}
+#fq-rail button.ok::before { content:"✓" }
+#fq-rail button.bad::before { content:"×" }
 #final-quiz details { margin-top:8px }
 #final-quiz summary { font:600 13px/1.8 var(--font-ui); cursor:pointer; width:fit-content }
 .fq-feedback { margin-top:6px }
@@ -122,4 +130,46 @@ body:has(#final-quiz[open]) { overflow:hidden }
   .fq-options { grid-template-columns:1fr }
   .fq-tools { justify-content:flex-start }
   #final-quiz header { padding:6px }
+}
+
+/* Only the question caption uses red for priority. */
+#final-quiz { --focus-ink:color-mix(in srgb, #ff4949 74%, var(--ink)) }
+#final-quiz .fq-legend {
+  grid-column:1/-1; font:600 11px/1.45 var(--font-ui);
+  padding:5px 0; color:white; border-bottom:1px solid var(--g);
+}
+#final-body .fq-priority .fq-caption b, .fq-tag { color:var(--focus-ink) }
+#final-body .fq-priority:focus .fq-caption b { background:var(--focus-ink); color:var(--bg) }
+.fq-tag {
+  font:600 11px/1.6 var(--font-ui); background:color-mix(in srgb,var(--focus-ink) 12%,transparent);
+  border-radius:5px; padding:1px 7px;
+}
+#final-quiz .fq-formula[open] {
+  background:var(--card); padding:10px 16px 12px; border-radius:8px;
+  font:400 15px/1.6 var(--font-svg); color:var(--ink);
+}
+#final-quiz .fq-formula summary span { font-weight:400; color:var(--mut) }
+.fq-rule {
+  display:flex; align-items:center; flex-wrap:wrap; gap:14px 26px;
+  padding:10px 0; margin:5px 0; font-size:21px; color:white;
+}
+.fq-rule > div { max-width:100%; overflow-x:auto; padding:3px 1px }
+.fq-rule math {
+  font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;
+  font-style:normal; font-weight:400; line-height:normal; letter-spacing:normal;
+  overflow-wrap:normal; margin:0; text-transform:none;
+}
+#final-quiz .fq-notation { margin:0 0 12px }
+.fq-notation strong { margin-right:6px; font-weight:600 }
+.fq-casio { border-top:1px solid var(--g); padding-top:10px }
+#final-quiz .fq-casio h4 { margin:0 0 6px; font:600 14px/1.6 var(--font-svg); color:var(--ink) }
+.fq-casio strong { color:var(--right); margin-right:6px }
+.fq-casio ol { margin:0; padding-left:1.5em }
+.fq-casio li { padding-left:3px; margin-top:5px }
+.fq-casio li::marker { color:var(--right); font-weight:600 }
+.fq-casio code { color:inherit; font:500 .95em/1.7 var(--font-ui); overflow-wrap:anywhere }
+#fq-tabs { min-width:0; max-width:100% }
+@media(max-width:600px) {
+  #final-quiz .fq-formula[open] { padding:10px 12px; font-size:14px }
+  .fq-rule { font-size:18px }
 }
