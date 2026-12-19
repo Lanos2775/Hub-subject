@@ -29,7 +29,7 @@
   }
 
   add(1, 1, 'Loại khẳng định', 'Dùng điểm đầu vào để ước đoán một sinh viên mới có qua môn hay không. Đây là loại khẳng định nào?',
-    ['Dự đoán', 'Mô tả', 'Nhân quả', 'Suy rộng tỉ lệ tổng thể'], 'Đích là một cá nhân chưa biết kết quả.',
+    ['Dự đoán cá nhân', 'Mô tả dữ liệu', 'Suy luận nhân quả', 'Suy rộng tỉ lệ'], 'Đích là một cá nhân chưa biết kết quả.',
     'Phân biệt đích dự đoán cá nhân với tham số của cả tổng thể.', ['Đầu ra là nhãn qua hoặc trượt cho sinh viên mới.', 'Không có thao tác can thiệp để kết luận nhân quả.']);
   add(1, 4, 'Đọc bảng thiếu dữ liệu', 'Bảng df có 80 hàng. Kết quả df.info() ghi cột score có 68 non-null. Tính tỉ lệ thiếu của cột này.',
     12/80, 'Non-null đếm ô có dữ liệu.', 'Mẫu số là toàn bộ số hàng.', ['Thiếu 80 − 68 = 12 ô.', 'Chia 12 cho 80 được 0,15.']).code = true;
@@ -48,7 +48,7 @@
     1.5, 'Đo độ lệch bằng số đơn vị độ lệch chuẩn.', 'Điểm trên trung bình có z dương.', ['Chênh lệch là 12.', 'Chia cho 8 được 1,5.']);
 
   add(3, 1, 'Cột xếp chồng', 'Với ggplot(df, aes(x="khoa", fill="lop")) + geom_bar(), mỗi hàng là một sinh viên, không thiếu dữ liệu. Mỗi mảng màu biểu diễn gì?',
-    ['Số sinh viên của một lớp trong khoa', 'Tỉ lệ của lớp trong khoa', 'Trung bình điểm lớp', 'Tổng số lớp toàn trường'], 'Xem phép thống kê mặc định của geom_bar.',
+    ['Sĩ số lớp trong khoa', 'Tỉ lệ của lớp trong khoa', 'Điểm trung bình của lớp', 'Tổng số lớp toàn trường'], 'Xem phép thống kê mặc định của geom_bar.',
     'geom_bar đếm hàng theo tổ hợp x và fill.', ['Mỗi khoa tạo một cột.', 'Chiều cao từng phần là số hàng của lớp. Tổng chiều cao là sĩ số khoa.']).code = true;
   add(3, 1, 'Cột theo tỉ lệ', 'Trong nhóm A có 12 ca đạt, 8 ca trượt. Mỗi ca là một hàng. Với ggplot(df, aes(x="nhom", fill="ket_qua")) + geom_bar(position="fill"), phần đạt của cột A cao bao nhiêu?',
     0.6, 'position="fill" đưa tổng chiều cao mỗi cột về 1.', 'Mẫu số phải theo từng giá trị x.', ['Cột A chứa 20 ca.', 'Chiều cao phần đạt là 12/20 = 0,6.']).code = true;
@@ -118,7 +118,7 @@
     3*.4*.6**2/(1-.6**3), 'Có ba vị trí cho bi đỏ duy nhất.',
     'Tử số là 3 × 0,4 × 0,6² = 0,432.', 'Mẫu số là 1−0,6³ = 0,784. Tỉ số xấp xỉ 0,5510.');
   add(5, 3, 'Độc lập từng đôi', 'Tung hai đồng xu cân đối độc lập. A là xu đầu ngửa, B là xu sau ngửa, C là hai xu giống nhau. Nhận xét đúng?',
-    ['Độc lập từng đôi nhưng không độc lập đồng thời', 'Độc lập đồng thời', 'A và C xung khắc', 'B và C phụ thuộc'], 'Đối chiếu giao đôi và giao ba.',
+    ['Chỉ độc lập từng đôi', 'Độc lập đồng thời', 'A và C xung khắc', 'B và C phụ thuộc'], 'Đối chiếu giao đôi và giao ba.',
     'Ba biến cố độc lập đồng thời cần thỏa cả các đẳng thức giao đôi lẫn giao ba.', ['Mỗi biến cố có xác suất 1/2 và mỗi giao đôi có xác suất 1/4.', 'Giao ba là hai mặt ngửa, xác suất 1/4 khác 1/8.']);
 
   problem(6, 1, 'Chọn có lặp', 'Mã có bốn vị trí, mỗi vị trí chọn độc lập một trong 6 ký hiệu đồng khả năng. Tính xác suất không có ký hiệu lặp.',
@@ -218,13 +218,13 @@
     ['Phân tầng', 'Theo cụm', 'Hệ thống', 'Thuận tiện'], 'Có lấy người từ mọi nhóm không?',
     'Phân tầng lấy mẫu riêng trong từng tầng.', 'Ở đây mọi năm đều được đại diện. Chọn ngẫu nhiên vài lớp rồi lấy cả lớp mới là lấy mẫu cụm một giai đoạn.');
   concept(9, 1, 'Lấy mẫu hệ thống', 'Chọn ngẫu nhiên một trong 20 hồ sơ đầu, sau đó cứ cách 20 hồ sơ lấy một. Điều gì có thể làm cách này kém đại diện?',
-    ['Danh sách có chu kỳ 20 trùng với bước nhảy', 'Hồ sơ có mã số', 'Số hồ sơ là bội của 20', 'Điểm bắt đầu được chọn ngẫu nhiên'], 'Xét vị trí được lặp lại trong mỗi chu kỳ.',
+    ['Hồ sơ lặp theo chu kỳ 20', 'Mỗi hồ sơ có một mã riêng', 'Số hồ sơ là bội của 20', 'Chọn ngẫu nhiên hồ sơ đầu'], 'Xét vị trí được lặp lại trong mỗi chu kỳ.',
     'Lấy mẫu hệ thống có thể luôn rơi vào cùng loại phần tử.', 'Nếu mỗi hồ sơ thứ 20 thuộc một ca đặc biệt, một mẫu cụ thể có thể bỏ qua hoàn toàn các ca khác.');
   concept(9, 2, 'Hiệu quả của ước lượng', 'Hai ước lượng đều không chệch cho μ. A có phương sai 4/n, B có phương sai 9/n. Với cùng n, nên chọn gì nếu muốn phương sai nhỏ nhất?',
-    ['A', 'B', 'Hai ước lượng hiệu quả như nhau', 'Không thể so sánh vì chưa biết μ'], 'So sánh độ phân tán quanh cùng một tâm.',
+    ['Chọn A vì 4/n nhỏ hơn 9/n', 'Chọn B vì 9/n lớn hơn 4/n', 'Hai ước lượng hiệu quả như nhau', 'Chưa thể chọn khi chưa biết μ'], 'So sánh độ phân tán quanh cùng một tâm.',
     'Trong hai ước lượng không chệch, phương sai nhỏ hơn cho độ chính xác cao hơn.', 'Với mọi n dương, 4/n nhỏ hơn 9/n.');
   concept(9, 2, 'Không chệch và vững', 'Mẫu i.i.d. có trung bình μ và phương sai dương hữu hạn. Với mọi n, chỉ dùng quan sát đầu X₁ để ước lượng μ. Tính chất nào đúng?',
-    ['Không chệch nhưng không vững', 'Vững nhưng chệch', 'Vừa vững vừa không chệch', 'Luôn bằng μ'], 'Khi n tăng, ước lượng có dùng thêm dữ liệu không?',
+    ['Không chệch nhưng không vững', 'Có tính vững nhưng bị chệch', 'Vừa vững vừa không chệch', 'Luôn bằng trung bình tổng thể'], 'Khi n tăng, ước lượng có dùng thêm dữ liệu không?',
     'Không chệch xét kỳ vọng. Tính vững xét xác suất sai lệch khi cỡ mẫu tăng.', 'E(X₁)=μ nhưng phân phối sai số giữ nguyên, nên với một ε đủ nhỏ xác suất lệch hơn ε không tiến về 0.');
   problem(9, 2, 'Sai số chuẩn của trung bình', 'Một quy trình có SD tổng thể 18. Lấy 81 phép đo độc lập cùng phân phối. Tìm SD của trung bình mẫu.',
     2, 'Độ lệch chuẩn giảm theo căn cỡ mẫu.',
@@ -254,7 +254,7 @@
     3.92*Math.sqrt(.25*.75/400), 'Độ rộng bằng hai lần biên sai số.',
     'p̂=0,25. SE=√(0,25×0,75/400).', 'Nhân SE với 3,92 được khoảng 0,0849.');
   concept(9, 4, 'Điều kiện xấp xỉ', 'Chỉ có 2 ca đạt trong 100 quan sát độc lập. Theo quy tắc mỗi loại cần ít nhất 10 ca, có nên dùng khoảng Wald?',
-    ['Không, số ca đạt quá ít', 'Có, vì n lớn hơn 30', 'Có, vì p̂ dương', 'Không, vì tổng mẫu phải là số lẻ'], 'Đếm cả hai loại kết quả.',
+    ['Không, số ca đạt quá ít', 'Có, vì n lớn hơn 30', 'Có, vì tỉ lệ mẫu dương', 'Không, vì cỡ mẫu chẵn'], 'Đếm cả hai loại kết quả.',
     'Xấp xỉ chuẩn cho tỉ lệ phụ thuộc vào số thành công và thất bại.', 'Hai số đếm là 2 và 98. Quy tắc không đạt ở nhóm thứ nhất.');
 
   problem(10, 1, 'Xác suất mẫu bootstrap', 'Mẫu có 5 cá nhân khác nhau. Lấy 5 lần độc lập có hoàn lại. Tính xác suất một cá nhân cụ thể không được lấy lần nào.',
@@ -273,7 +273,7 @@
     28, 'Chừa 10% ở mỗi đuôi.',
     'Cận trên dùng q=0,9 nên vị trí là 18.', 'Giá trị thứ 18 bằng 11+17=28.');
   concept(10, 1, 'Bootstrap hồi quy', 'Với các cặp quan sát (x,y) i.i.d., muốn bootstrap theo cặp để ước lượng SE hệ số góc. Cách lấy lại mẫu nào đúng?',
-    ['Rút có hoàn lại các cặp (x,y)', 'Rút riêng hai cột độc lập', 'Chỉ tráo y một lần', 'Luôn chọn mỗi cặp đúng một lần'], 'Mỗi lần chọn phải giữ liên hệ giữa x và y.',
+    ['Rút có hoàn lại các cặp (x,y)', 'Rút riêng hai cột độc lập', 'Giữ x và tráo y đúng một lần', 'Luôn chọn mỗi cặp đúng một lần'], 'Mỗi lần chọn phải giữ liên hệ giữa x và y.',
     'Đơn vị lấy lại mẫu là một hàng hoàn chỉnh.', 'Giữ nguyên cặp, khớp lại hồi quy trong từng mẫu hợp lệ rồi tính độ phân tán của các hệ số góc.');
   concept(10, 2, 'Chọn cơ chế lấy mẫu', 'Thí nghiệm gán ngẫu nhiên hoàn toàn 6 người mỗi nhóm. Muốn kiểm định giả thuyết sắc bén rằng can thiệp không tác động lên bất cứ ai. Cách nào tái tạo H₀?',
     ['Giữ kết quả, gán lại nhãn đúng 6–6', 'Bootstrap riêng từng nhóm', 'Luôn giữ nguyên nhãn và kết quả', 'Gán tất cả vào cùng một nhóm'], 'Tái hiện cách phân nhóm ban đầu.',
@@ -294,10 +294,10 @@
     1/3, 'Đảo nhãn hai nhóm cũng cho cùng độ lớn.',
     'C(4,2)=6 cách. Hiệu tuyệt đối quan sát là 3.', 'Chỉ A={1,2} hoặc A={4,5} đạt 3. Vậy p=2/6.');
   concept(10, 3, 'Hoán vị có khối', 'Thử nghiệm chia hai khối, mỗi khối gán ngẫu nhiên 2 người dùng A và 2 người dùng B. Hoán vị hợp lệ thế nào?',
-    ['Tráo nhãn riêng trong từng khối, giữ tỉ lệ 2–2', 'Trộn cả 8 người rồi chia 4–4 tùy ý', 'Rút có hoàn lại trong A', 'Chỉ sắp xếp lại bảng kết quả'], 'Phép gán nào đã được phép ngay từ đầu?',
+    ['Tráo nhãn 2–2 trong mỗi khối', 'Trộn cả 8 người rồi chia 4–4 tùy ý', 'Rút có hoàn lại trong nhóm A', 'Chỉ sắp xếp lại bảng kết quả'], 'Phép gán nào đã được phép ngay từ đầu?',
     'Phân phối ngẫu nhiên hóa phải tôn trọng thiết kế gốc.', 'Trộn toàn bộ có thể sinh khối chỉ nhận A, điều chưa bao giờ xảy ra theo thiết kế.');
   concept(10, 4, 'Giới hạn kết luận', 'Nghiên cứu quan sát tìm thấy p=0,001 khi so sánh hai nhóm tự chọn chế độ học. Kết luận thận trọng nhất?',
-    ['Có bằng chứng liên hệ nếu kiểm định hợp lệ, vẫn có thể có nhiễu', 'Chắc chắn có tác động nhân quả', 'Xác suất H₀ đúng là 0,001', 'Hiệu ứng chắc chắn lớn'], 'Phân biệt cách phân nhóm với độ nhỏ của p.',
+    ['Có bằng chứng về mối liên hệ', 'Chắc chắn có tác động nhân quả', 'Xác suất H₀ đúng là 0,001', 'Hiệu ứng thực tế rất lớn'], 'Phân biệt cách phân nhóm với độ nhỏ của p.',
     'p-value được tính dưới giả thuyết không và các giả định kiểm định.', 'Tự chọn nhóm có thể đi kèm khác biệt về động lực học, ngay cả khi p nhỏ.');
 
   concept(11, 1, 'Lập giả thuyết', 'Muốn phát hiện thời gian xử lý trung bình vượt 6 phút. Chọn cặp giả thuyết theo quy ước viết H₀ tại biên.',
@@ -325,7 +325,7 @@
     32/3, 'Các số đề cho đã là phương sai.',
     'v₁=v₂=1.', 'df=4/(1/4+1/8)=32/3.');
   concept(11, 1, 'Quyết định hai phía', 'Kiểm định H₁: μ≠μ₀ có t=−2,31, ngưỡng hai phía ±2,20 ở mức 5%. Quyết định nào đúng?',
-    ['Bác bỏ H₀ vì |t| vượt 2,20', 'Không bác bỏ vì t âm', 'Chấp nhận H₀ vì t nhỏ hơn 2,20', 'Cần biết lại n dù đã cho ngưỡng'], 'So với cả hai biên.',
+    ['Bác bỏ H₀ vì |t| vượt 2,20', 'Không bác bỏ H₀ vì t âm', 'Chấp nhận H₀ vì t nhỏ hơn 2,20', 'Cần biết lại n dù đã cho ngưỡng'], 'So với cả hai biên.',
     'Kiểm định hai phía dùng độ lớn của độ lệch.', '−2,31 nằm bên trái −2,20 nên rơi vào miền bác bỏ.');
   problem(11, 2, 'p-value hai tỉ lệ', 'So sánh H₁: pA &gt; pB. Kiểm định hai tỉ lệ dùng tỉ lệ gộp cho Z=1,8 theo thứ tự A−B. Tính p-value xấp xỉ chuẩn.',
     .0359303191, 'Chỉ lấy đuôi phải.',
@@ -343,7 +343,7 @@
     4, 'Trừ một ràng buộc tổng và số tham số ước lượng.',
     'Khởi đầu với 6−1=5.', 'Trừ một tham số còn 4.');
   concept(11, 3, 'Bảng thưa', 'Trong bảng 2×2 có ô kỳ vọng chỉ 1,2. Theo quy tắc mọi E≥5 của bài học, cách nào phù hợp?',
-    ['Cân nhắc kiểm định chính xác Fisher', 'Luôn dùng χ² vì có hai hàng', 'Thay ô quan sát bằng 5', 'Xóa ô có kỳ vọng thấp'], 'Kiểm tra tần số kỳ vọng trước khi dùng xấp xỉ.',
+    ['Dùng kiểm định Fisher', 'Luôn dùng χ² vì có hai hàng', 'Thay ô quan sát bằng 5', 'Xóa ô có kỳ vọng thấp'], 'Kiểm tra tần số kỳ vọng trước khi dùng xấp xỉ.',
     'Bảng thưa có thể làm xấp xỉ χ² kém chính xác.', 'Fisher là một lựa chọn chính xác cho bảng 2×2 với các biên cố định.');
   problem(11, 4, 'Lực kiểm định', 'Kiểm định bác bỏ khi X̄ &gt; 52. Nếu μ thật bằng 54 và X̄ có phân phối chuẩn với SD 2, xác suất bác bỏ H₀ là bao nhiêu?',
     .8413447461, 'Dùng phân phối tại giá trị thật dưới đối thuyết.',
@@ -352,7 +352,7 @@
     1-.95**10, 'Xét khả năng không bác bỏ nhầm lần nào.',
     'Xác suất không sai là 0,95¹⁰.', 'Lấy phần bù được khoảng 0,4013.');
   concept(11, 1, 'Liên hệ CI và kiểm định', 'Khoảng tin cậy t hai phía 95% cho μ₁−μ₂ là [−0,4, 2,1]. Kiểm định t hai phía tương ứng ở mức 5% với H₀: μ₁−μ₂=0 cho kết luận nào?',
-    ['Chưa đủ bằng chứng bác bỏ H₀', 'Hai trung bình chắc chắn bằng nhau', 'Bác bỏ H₀ vì cận trên dương', 'Bác bỏ H₀ vì khoảng bất đối xứng quanh 0'], 'Giá trị giả thuyết có nằm trong khoảng không?',
+    ['Chưa đủ bằng chứng bác bỏ H₀', 'Hai trung bình chắc chắn bằng nhau', 'Bác bỏ H₀ vì cận trên dương', 'Bác bỏ H₀ vì hai cận khác độ lớn'], 'Giá trị giả thuyết có nằm trong khoảng không?',
     'Với cùng phương pháp, các giá trị trong khoảng tương ứng với các giá trị chưa bị bác bỏ.', 'Khoảng chứa 0. Chưa bác bỏ không chứng minh hai trung bình bằng nhau.');
 
   problem(12, 2, 'Từ ATT và ATC đến ATE', 'Có 40% đối tượng nhận can thiệp. ATT=5 và ATC=−1. Tính ATE của quần thể.',
@@ -365,10 +365,10 @@
     5, 'Hiệu thô đang lớn hơn tác động.',
     'Thay vào 7 = ATT + 2.', 'Trừ 2 được 5.');
   concept(12, 3, 'Biến sau can thiệp', 'Muốn ước lượng tổng tác động của khóa học lên điểm. Khóa học làm tăng số giờ tự học sau đăng ký, từ đó tăng điểm. Điều chỉnh theo số giờ này có rủi ro gì?',
-    ['Chặn một phần tác động qua biến trung gian', 'Bảo đảm loại hết nhiễu', 'Tạo phân nhóm ngẫu nhiên', 'Luôn khôi phục được phản thực'], 'Biến này xuất hiện trước hay sau can thiệp?',
+    ['Chặn tác động qua tự học', 'Bảo đảm loại hết nhiễu', 'Tạo phân nhóm ngẫu nhiên', 'Luôn khôi phục được phản thực'], 'Biến này xuất hiện trước hay sau can thiệp?',
     'Biến trung gian nằm trên đường tác động cần đo.', 'Giữ số giờ tự học cố định có thể loại phần tác động mà khóa học tạo ra thông qua tự học.');
   concept(12, 4, 'Tầng thiếu nhóm chứng', 'Một tầng chiếm 20% tổng thể và tất cả đều dùng thuốc mới. Các tầng khác có đủ hai nhóm. Có thể tính ATE bằng đối chiếu trực tiếp trong từng tầng không?',
-    ['Không, thiếu kết quả đối chứng ở một tầng có trọng số dương', 'Có, gán đối chứng bằng 0', 'Có, bỏ tầng đó mà giữ nguyên đích', 'Có, miễn tổng mẫu lớn'], 'Xét khả năng tính từng hiệu trước khi lấy trung bình.',
+    ['Không, một tầng thiếu đối chứng', 'Có, gán giá trị đối chứng bằng 0', 'Có, bỏ tầng đó khi tính ATE', 'Không, vì cỡ mẫu hai nhóm khác nhau'], 'Xét khả năng tính từng hiệu trước khi lấy trung bình.',
     'Chuẩn hóa cho toàn bộ quần thể đòi hỏi so sánh được ở các tầng đích.', 'Bỏ tầng đó làm đổi quần thể đích. Ngoại suy cần giả định bổ sung.');
 
   problem(13, 3, 'Nguy cơ tương đối', 'Theo dõi hai nhóm ban đầu không mắc bệnh. Nhóm phơi nhiễm có 36 ca mới trong 300 người, nhóm không phơi nhiễm có 12 trong 200. Tính RR của phơi nhiễm so với không phơi nhiễm.',
@@ -378,10 +378,10 @@
     5, 'Dùng hiệu thay vì tỉ số.',
     '0,08−0,03=0,05.', 'Đổi đơn vị được 5 điểm phần trăm.');
   concept(13, 2, 'Phân cụm', 'Một trường gán ngẫu nhiên phương pháp học cho 12 lớp, mỗi lớp 30 sinh viên. Rủi ro khi phân tích như 360 lần gán độc lập?',
-    ['Có thể đánh giá thấp sai số chuẩn nếu sinh viên cùng lớp tương quan dương', 'Tự động loại bỏ ảnh hưởng giáo viên', 'Bảo đảm suy rộng cho mọi trường', 'Biến thiết kế thành ghép cặp'], 'Nhận diện cấp được gán.',
+    ['Có thể ước lượng sai số chuẩn quá thấp', 'Tự động loại bỏ ảnh hưởng giáo viên', 'Bảo đảm suy rộng cho mọi trường', 'Biến thử nghiệm thành thiết kế ghép cặp'], 'Nhận diện cấp được gán.',
     'Nhiều quan sát trong một cụm có thể cung cấp thông tin trùng nhau.', 'Chỉ 12 lớp nhận gán. Phân tích cần phản ánh cấu trúc theo lớp.');
   concept(13, 3, 'Giả định DiD', 'Để diễn giải chênh lệch kép theo hướng nhân quả, giả định xu hướng song song nói gì?',
-    ['Nếu không can thiệp, mức thay đổi trung bình của hai nhóm sẽ bằng nhau', 'Hai nhóm phải có cùng mức ban đầu', 'Cỡ mẫu hai nhóm bằng nhau', 'Không được có biến thay đổi theo thời gian'], 'Xét xu hướng phản thực.',
+    ['Nếu không can thiệp, hai nhóm có cùng mức thay đổi trung bình', 'Hai nhóm có cùng giá trị trung bình trước khi can thiệp', 'Hai nhóm phải có cùng số người ở mỗi thời điểm', 'Không có biến nào được phép thay đổi theo thời gian'], 'Xét xu hướng phản thực.',
     'DiD dùng thay đổi ở nhóm đối chứng để ước tính thay đổi nền của nhóm can thiệp.', 'Mức xuất phát có thể khác, điều cần so sánh là thay đổi nếu không có can thiệp.');
   concept(13, 2, 'A/B và dừng sớm', 'Nhóm kiểm tra p mỗi giờ và dừng ngay lần đầu p dưới 0,05 bằng kiểm định cố định thông thường. Rủi ro chính?',
     ['Tăng nguy cơ báo khác biệt giả', 'Luôn giảm sai lầm loại I', 'Tự động bảo đảm đủ lực kiểm định', 'Bảo đảm hai mẫu bằng nhau'], 'Mỗi lần nhìn là thêm một cơ hội vượt ngưỡng.',
@@ -432,29 +432,29 @@
     'Tử số là 0,9 và mẫu số là 1,4.', 'F₁=9/14≈0,6429.');
 
   concept(3, 1, 'Khoảng chia histogram', 'Cho điểm liên tục từ 0 đến 100. Trong Plotnine, lớp nào yêu cầu mỗi khoảng chia rộng 5 điểm?',
-    ['geom_histogram(binwidth=5)', 'geom_histogram(bins=5)', 'geom_bar(width=5)', 'geom_point(size=5)'], 'Phân biệt độ rộng một khoảng và tổng số khoảng.',
+    ['geom_histogram(binwidth=5)', 'geom_histogram(bins=5)', 'geom_histogram(center=5)', 'geom_histogram(boundary=5)'], 'Phân biệt độ rộng một khoảng và tổng số khoảng.',
     'binwidth quy định độ rộng trên thang của biến x.', 'bins yêu cầu số khoảng chia, nên bins=5 không có nghĩa là mỗi khoảng rộng 5 điểm.').code = true;
   concept(3, 1, 'So sánh mật độ', 'Hai nhóm có cỡ mẫu rất khác nhau. Với mỗi nhóm vẽ một histogram cùng khoảng chia. Trong aes của Plotnine, đặt y thế nào để diện tích mỗi histogram bằng 1?',
-    ['y=after_stat("density")', 'y=after_stat("count")', 'y="group"', 'y=1'], 'Đại lượng trên trục y cần tính đến cả cỡ nhóm và độ rộng.',
+    ['y=after_stat("density")', 'y=after_stat("count")', 'y=after_stat("ncount")', 'y=after_stat("ndensity")'], 'Đại lượng trên trục y cần tính đến cả cỡ nhóm và độ rộng.',
     'Mật độ chuẩn hóa diện tích để so sánh hình dạng.', 'Mỗi chiều cao là tần số chia cho tích cỡ nhóm và độ rộng khoảng.').code = true;
   concept(3, 2, 'Các lớp trong Plotnine', 'Với ggplot(df, aes(x="x", y="y")) + geom_point() + geom_smooth(method="lm", se=False), đồ thị có gì?',
-    ['Các điểm và đường hồi quy tuyến tính không có dải sai số', 'Chỉ có đường hồi quy', 'Biểu đồ cột xếp chồng', 'Các điểm và dải tin cậy nhưng không có đường'], 'Đọc lần lượt từng lớp được cộng.',
+    ['Các điểm và đường hồi quy, không có dải tin cậy', 'Đường hồi quy và dải tin cậy, không có điểm', 'Các cột xếp chồng và đường hồi quy tuyến tính', 'Các điểm và dải tin cậy nhưng không có đường'], 'Đọc lần lượt từng lớp được cộng.',
     'Các lớp thừa hưởng ánh xạ x và y từ ggplot.', 'geom_point vẽ điểm. method="lm" khớp đường thẳng, se=False tắt dải bất định.').code = true;
   concept(3, 2, 'Đường theo nhóm', 'Mỗi cửa hàng có một hàng doanh thu cho mỗi tháng. Đã đặt x="thang", y="doanh_thu" trong aes. Cần thêm gì trong aes để geom_line() nối riêng từng cửa hàng, cùng màu?',
-    ['group="cua_hang"', 'group=1', 'size=2', 'alpha=0.5'], 'Cần chỉ rõ tập điểm thuộc cùng một đường.',
+    ['group="cua_hang"', 'group="thang"', 'group="doanh_thu"', 'color="cua_hang"'], 'Cần chỉ rõ tập điểm thuộc cùng một đường.',
     'group xác định các quan sát được nối với nhau.', 'Dùng mã cửa hàng làm nhóm. group=1 sẽ nối chung các cửa hàng.').code = true;
   concept(3, 1, 'Boxplot theo nhóm', 'Muốn so sánh trung vị và IQR điểm giữa các lớp bằng Plotnine. Biến lop là phân loại và diem là số. Thành phần nào phù hợp?',
     ['ggplot(df, aes(x="lop", y="diem")) + geom_boxplot()', 'ggplot(df, aes(x="lop")) + geom_bar()', 'ggplot(df, aes(x="diem")) + geom_histogram()', 'ggplot(df, aes(x="lop", y="diem")) + geom_line()'],
     'Tìm biểu đồ thể hiện trực tiếp ba tứ phân vị.', 'Boxplot tóm tắt phân phối số trong từng nhóm.', 'Mỗi lớp có một hộp từ Q₁ đến Q₃ với vạch ở trung vị.').code = true;
 
   concept(9, 1, 'Tham số và thống kê', 'Từ toàn bộ sản phẩm tháng này, lấy ngẫu nhiên 200 chiếc thấy 12 chiếc lỗi. Đại lượng nào là tham số đang cần ước lượng?',
-    ['Tỉ lệ lỗi của toàn bộ sản phẩm tháng này', 'Số chiếc lỗi trong mẫu', 'Tỉ lệ lỗi của 200 chiếc đã xét', 'Cỡ mẫu 200'], 'Xác định tổng thể trước khi xét mẫu.',
+    ['Tỉ lệ lỗi của cả tháng', 'Số chiếc lỗi trong mẫu', 'Tỉ lệ lỗi của 200 chiếc đã xét', 'Số sản phẩm được lấy mẫu'], 'Xác định tổng thể trước khi xét mẫu.',
     'Tham số mô tả tổng thể. Thống kê tính từ mẫu dùng để ước lượng tham số đó.', 'Mục tiêu là p của cả tháng. Tỉ lệ lỗi quan sát là ước lượng điểm.');
   problem(9, 2, 'Sai số chuẩn ước lượng', 'Trong 200 sản phẩm độc lập có 12 chiếc lỗi. Dùng tỉ lệ mẫu để ước lượng sai số chuẩn của tỉ lệ lỗi.',
     Math.sqrt(.06*.94/200), 'Dùng dữ liệu hiện tại để ước lượng p.',
     'p̂=12/200=0,06.', 'SE=√(0,06 × 0,94 / 200) ≈ 0,0168.');
   concept(9, 3, 'Chọn khoảng tin cậy', 'Mẫu độc lập cỡ 12 từ tổng thể chuẩn, chỉ biết x̄ và s. Chọn phân phối để lập khoảng tin cậy chính xác hai phía cho μ.',
-    ['t với 11 bậc tự do', 'Chuẩn tắc vì tổng thể chuẩn', 't với 12 bậc tự do', 'χ² với 11 bậc tự do'], 'Độ lệch chuẩn được biết hay phải ước lượng?',
+    ['t với 11 bậc tự do', 'Phân phối chuẩn tắc', 't với 12 bậc tự do', 'χ² với 11 bậc tự do'], 'Độ lệch chuẩn được biết hay phải ước lượng?',
     'Thay σ chưa biết bằng s làm thống kê chuẩn hóa có phân phối t khi mẫu đến từ tổng thể chuẩn.', 'Một bậc tự do dùng để ước lượng trung bình nên còn 11.');
   problem(10, 1, 'Đếm dãy bootstrap', 'Mẫu (2,2,5) được lấy lại 3 lần có hoàn lại. Trong 27 dãy chỉ số đồng khả năng, bao nhiêu dãy cho trung bình mẫu mới bằng 3?',
     12, 'Hai số 2 ban đầu là hai vị trí khác nhau.',
@@ -463,7 +463,7 @@
     Math.sqrt(2/3), 'Phân phối thực nghiệm dùng mẫu số n.',
     'Trung bình là 3, phương sai thực nghiệm là (1+1+4)/3=2.', 'SE*=√(2/3)≈0,8165.');
   concept(10, 1, 'Bootstrap và chệch chọn', 'Một khảo sát chỉ lấy khách hàng mua lại. Muốn ước lượng mức hài lòng của toàn bộ khách hàng. Tăng số mẫu bootstrap từ 1000 lên 1 triệu có giải quyết việc thiếu khách mua một lần không?',
-    ['Không, nhóm bị bỏ sót vẫn vắng mặt', 'Có, vì số lượt đã đủ lớn', 'Có nếu dùng trung vị', 'Có nếu giữ nguyên cỡ mẫu mỗi lượt'], 'Tập được phép rút lại gồm những ai?',
+    ['Không, vẫn thiếu nhóm đó', 'Có, vì số lượt đã đủ lớn', 'Có, nếu dùng trung vị mẫu', 'Có, nếu giữ nguyên cỡ mẫu'], 'Tập được phép rút lại gồm những ai?',
     'Bootstrap mô phỏng độ biến thiên theo phân phối thực nghiệm.', 'Thêm lượt làm giảm dao động mô phỏng nhưng không bổ sung thông tin của nhóm vắng mặt.');
   problem(10, 3, 'Hoán vị có giá trị trùng', 'Bốn người khác nhau có điểm 1, 2, 2, 5. Gán đều 2 người vào A và 2 vào B. Quan sát A=(1,2). Tính p một phía cho A có trung bình thấp hơn B dưới H₀ sắc bén.',
     1/3, 'Hai người cùng điểm vẫn là hai đơn vị.',
@@ -475,10 +475,10 @@
     .0298, 'Bảng cho một đuôi.',
     'Đuôi trái dưới −2,4 cũng có xác suất 0,0149.', 'Nhân đôi được 0,0298.');
   concept(11, 3, 'Kết luận χ²', 'Kiểm định độc lập giữa ngành học và cách đi học cho χ²=8,2 với df=2. Ngưỡng đuôi phải 5% là 5,991. Đủ điều kiện áp dụng. Kết luận phù hợp?',
-    ['Có bằng chứng hai biến liên hệ', 'Ngành học gây ra cách đi học', 'Chưa bác bỏ độc lập', 'Hệ số tương quan bằng 8,2'], 'χ² lớn biểu thị độ lệch lớn so với H₀.',
+    ['Có bằng chứng hai biến liên hệ', 'Ngành học gây ra cách đi học', 'Chưa bác bỏ tính độc lập', 'Hệ số tương quan bằng 8,2'], 'χ² lớn biểu thị độ lệch lớn so với H₀.',
     'Kiểm định độc lập bác bỏ ở đuôi phải.', '8,2 lớn hơn 5,991 nên bác bỏ độc lập. Thiết kế này không chứng minh nhân quả.');
   concept(11, 2, 'Điều kiện hai tỉ lệ', 'Nhóm A có 1/40 ca đạt, nhóm B có 3/60. Kiểm định H₀: pA=pB với quy tắc mọi số đếm kỳ vọng ít nhất 10. Nhận xét đúng?',
-    ['Chưa đủ điều kiện xấp xỉ chuẩn', 'Luôn đủ vì tổng n=100', 'Luôn đủ vì mỗi mẫu trên 30', 'Phải dùng t ghép cặp'], 'Tính tỉ lệ chung dưới H₀.',
+    ['Chưa đủ điều kiện xấp xỉ', 'Luôn đủ vì tổng n=100', 'Luôn đủ vì mỗi mẫu trên 30', 'Phải dùng t ghép cặp'], 'Tính tỉ lệ chung dưới H₀.',
     'Cần xét số thành công và thất bại kỳ vọng trong từng nhóm.', 'Tỉ lệ gộp là 0,04. Số thành công kỳ vọng chỉ là 1,6 và 2,4.');
 
   // Editorial judgement from lesson objectives and Problem Sets. Weeks 9–11

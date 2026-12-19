@@ -78,7 +78,7 @@ window.XSTK_FINAL = (() => {
     'Hai nhóm đã khác nhau trước và trong khóa học: người tự nguyện thường có động lực thay đổi cao hơn, còn điều kiện "hoàn thành" đẩy người bỏ dở hoặc vi phạm về nhóm còn lại.',
     'Thu thập 100.000 hồ sơ bằng đúng cơ chế tự chọn chỉ phóng to thiên lệch sẵn có chứ không thay thế được phân nhóm ngẫu nhiên.');
   code(1, 8, 'Trong bảng pandas df, cột mã lớp (mã số hành chính của các lớp học cùng bậc) có các giá trị 101, 102, 203 và df.dtypes báo int64. Xét về thống kê đây là biến gì?',
-    ['Định danh', 'Định lượng liên tục', 'Định lượng rời rạc', 'Thứ bậc'],
+    ['Định tính định danh', 'Định lượng liên tục', 'Định lượng rời rạc', 'Định tính thứ bậc'],
     'Hiệu giữa hai mã lớp có ý nghĩa gì?',
     'Loại biến phụ thuộc vào ý nghĩa của phép đo.',
     ['2.3 Bẫy thi kinh điển: Cột chứa số', 'Tuần 1 · 2.3. Bẫy dtype vs loại biến thống kê'],
@@ -156,21 +156,21 @@ window.XSTK_FINAL = (() => {
     'Mean, median, SD và IQR được tính trực tiếp từ danh sách giá trị arr_delay gốc nên không thay đổi khi chỉ đổi bin width.',
     'Khoảng chia quá hẹp dễ sinh đỉnh nhiễu, còn khoảng chia quá rộng làm mờ chi tiết; do đó số đỉnh nhỏ không bền vững theo cách chia khoảng.');
   add(2, 6, 'Histogram số giờ làm việc mỗi tuần tự báo cáo (hrs1) với độ rộng khoảng 1 giờ cho thấy một cột nhọn nổi bật tại đúng 40 giờ (chiếm khoảng 40% mẫu). Kết luận nào phù hợp với dữ liệu?',
-    ['40 giờ là giá trị phổ biến nhất, nhưng histogram chưa phân biệt được làm chuẩn 40 giờ với làm tròn khi tự khai', 'Histogram chứng minh đa số (trên 50%) người trả lời thực sự làm đúng 40 giờ mỗi tuần', 'Cột nhọn tại 40 giờ là bằng chứng khẳng định người trả lời đã khai sai giờ làm việc', 'Đổi độ rộng khoảng từ 1 giờ sang 5 giờ sẽ tách riêng giá trị đúng 40 giờ rõ nét hơn'],
+    ['40 giờ phổ biến nhất, có thể do lịch làm việc hoặc do làm tròn khi khai báo', 'Histogram chứng minh đa số (trên 50%) người trả lời thực sự làm đúng 40 giờ mỗi tuần', 'Cột nhọn tại 40 giờ là bằng chứng khẳng định người trả lời đã khai sai giờ làm việc', 'Đổi độ rộng khoảng từ 1 giờ sang 5 giờ sẽ tách riêng giá trị đúng 40 giờ rõ nét hơn'],
     'Một mẫu hình quan sát trên biểu đồ có chỉ ra duy nhất một cơ chế sinh ra nó không?',
     'Cần phân biệt mẫu hình mô tả trong dữ liệu với các cơ chế hành vi hoặc cơ chế đo lường cùng có thể tạo ra mẫu hình đó.',
     ['2.2 Bốn ý mô tả phân phối số', 'Tuần 2 · 2.2. Mô tả phân phối & phân biệt mẫu hình với cơ chế'],
     'Khoảng 40% chưa phải đa số (trên 50%), và mở rộng bin width lên 5 giờ sẽ gộp 40 giờ chung với các số lân cận nên làm mờ đỉnh đúng 40 giờ.',
     'Cột nhọn tại 40 giờ tương thích với cả lịch làm việc chuẩn 40 giờ/tuần lẫn thói quen làm tròn khi tự báo cáo; cần dữ liệu đo độc lập để phân biệt hai cơ chế.');
   code(2, 7, 'Trong pandas, Series h chứa số giờ học nguyên dương tự báo cáo mỗi tuần của sinh viên (đã bỏ NaN). Lệnh nào tính tỉ lệ sinh viên báo cáo số giờ là bội của 5 để kiểm tra hiện tượng tụ số tròn (heaping)?',
-    ['(h % 5 == 0).mean()', '(h % 5 == 0).sum()', 'h.value_counts().mean()', '(h / 5).mean()'],
+    ['(h % 5 == 0).mean()', '(h % 5 == 0).sum()', 'h.value_counts().mean()', '(h % 5 != 0).mean()'],
     'Khi chuyển True/False thành 1/0 trong pandas, phép tính nào cho ra tỉ lệ thay vì số đếm?',
     'Trung bình của một dãy logic True/False chính là tỉ lệ phần tử thỏa điều kiện.',
     ['4.4 Đọc nhanh code pandas Tuần 02', 'Tuần 2 · 4.4. Đọc nhanh code pandas Tuần 02'],
     'Biểu thức h % 5 == 0 tạo ra Series gồm True (là bội của 5) và False (không phải bội của 5).',
     'Hàm .mean() tính trung bình của 1 và 0 nên trả về đúng tỉ lệ bội của 5 (mốc tham chiếu đều là 20%); còn .sum() chỉ trả về số đếm thô.');
   code(2, 8, 'Bảng pandas flights có cột carrier (hãng bay) và arr_delay (độ trễ khi đến). Muốn so sánh tỉ lệ trễ theo hãng trên các chuyến biết cả hãng lẫn độ trễ đến, nên lọc bảng flights thế nào trước khi tính?',
-    ['flights.dropna(subset=["carrier", "arr_delay"])', 'flights.fillna(0)', 'flights.dropna(subset=["carrier"])', 'flights.dropna(axis=1)'],
+    ['flights.dropna(subset=["carrier", "arr_delay"])', 'flights.dropna(subset=["carrier"]).fillna(0)', 'flights.dropna(subset=["arr_delay"]).fillna(0)', 'flights.fillna({"carrier": 0, "arr_delay": 0})'],
     'Hai trường nào cần có để xác định nhóm và trạng thái trễ?',
     'Mẫu số của mỗi hãng gồm các chuyến xác định được trạng thái trễ.',
     ['4.4 Đọc nhanh code pandas Tuần 02', 'Tuần 2 · 4.4. Lọc dữ liệu thiếu & mẫu số theo nhóm'],
@@ -200,7 +200,7 @@ window.XSTK_FINAL = (() => {
     'Bốn dòng Gentoo đóng góp 4500 + 5700 + 4450 + 5700 = 20350 g.',
     'Trung bình là 20350/4 = 5087,5 g.');
   code(3, 1, 'Trong bảng pandas df, mỗi hàng là một cá thể có cột species hợp lệ (không thiếu). Lệnh pandas nào đếm số hàng theo loài kể cả khi cột body_mass_g bị thiếu?',
-    ['df.groupby("species").size()', 'df.groupby("species")["body_mass_g"].count()', 'df["species"].nunique()', 'df.groupby("species")["body_mass_g"].mean()'],
+    ['df.groupby("species")["body_mass_g"].size()', 'df.groupby("species")["body_mass_g"].count()', 'df.groupby("species")["body_mass_g"].nunique()', 'df.groupby("species")["body_mass_g"].mean()'],
     'Đếm hàng trong nhóm khác đếm số khối lượng quan sát được ở đâu?',
     'Khóa nhóm xác định các hàng cùng loài. Phép tổng hợp quyết định đại lượng được đếm.',
     ['4.1 Lọc vs. Nhóm', 'Tuần 3 · 4.1. Lọc vs. Nhóm & đếm hàng size vs count'],
@@ -213,7 +213,7 @@ window.XSTK_FINAL = (() => {
     'Độ rộng là 4 − 3,5 = 0,5 kg. Diện tích là 94/342.',
     'Chiều cao = (94/342)/0,5 = 94/171 ≈ 0,5497 kg⁻¹.');
   add(3, 3, 'Hai mẫu cùng kích thước có số quan sát bằng nhau trong từng khoảng của cùng một histogram. Kết luận nào bắt buộc đúng?',
-    ['Tần suất từng khoảng giống nhau', 'Hai trung bình bằng nhau', 'Hai trung vị bằng nhau', 'Hai giá trị lớn nhất bằng nhau'],
+    ['Tần suất mỗi khoảng bằng nhau', 'Hai trung bình bằng nhau', 'Hai giá trị trung vị bằng nhau', 'Hai giá trị lớn nhất bằng nhau'],
     'Có thể dịch một điểm trong cùng khoảng mà không làm đổi biểu đồ không?',
     'Histogram chỉ giữ thông tin gộp theo khoảng.',
     ['1.1 Bốn thành phần cấu tạo mọi biểu đồ', 'Tuần 3 · 1.1. Histogram như phép nén dữ liệu'],
@@ -234,7 +234,7 @@ window.XSTK_FINAL = (() => {
     'Tỉ lệ biên = 0,10 × 0,232 + 0,10 × 0,221 + 0,80 × 0,992 = 0,0232 + 0,0221 + 0,7936 = 0,8389 (83,89%).',
     'Dù tỉ lệ của từng loài không đổi, chỉ cần thay đổi cơ cấu nhóm đã kéo tỉ lệ biên từ 50,3% lên 83,89%.');
   code(3, 6, 'Trong plotnine, để vẽ histogram phân phối biến poverty với màu tô cố định "steelblue" và tách khung theo biến metro trên bảng county, đoạn mã nào đặt đúng ánh xạ (aes) và thiết lập (setting)?',
-    ['ggplot(county, aes(x="poverty")) + geom_histogram(fill="steelblue") + facet_wrap("~metro")', 'ggplot(county, aes(x="poverty", fill="steelblue")) + geom_histogram() + facet_wrap("~metro")', 'ggplot(county) + geom_histogram(x="poverty", fill="metro")', 'ggplot(county, aes(x="poverty", y="metro")) + geom_histogram(fill="steelblue")'],
+    ['ggplot(county, aes(x="poverty")) + geom_histogram(fill="steelblue") + facet_wrap("~metro")', 'ggplot(county, aes(x="poverty", fill="steelblue")) + geom_histogram() + facet_wrap("~metro")', 'ggplot(county, aes(x="poverty", fill="metro")) + geom_histogram() + facet_wrap("~metro")', 'ggplot(county, aes(x="poverty", y="metro")) + geom_histogram(fill="steelblue")'],
     'Thuộc tính gắn với tên cột dữ liệu đặt trong aes(...) hay ngoài aes(...), còn hằng số màu đặt ở đâu?',
     'Trong Ngữ pháp đồ họa, ánh xạ tên cột đặt bên trong aes(...), còn thiết lập hằng số đặt ngoài aes(...) ngay trong lớp geom_*().',
     ['1.2 Ánh xạ (aes) hay Thiết lập', 'Tuần 3 · 1.2. Ánh xạ (aes) hay Thiết lập (Setting)'],
@@ -256,14 +256,14 @@ window.XSTK_FINAL = (() => {
     'Có 7/10 phần tử thuộc {0, 5} (20, 25, 30, 35, 40, 45, 50) nên .mean() trả về 7/10 = 0,7.',
     'Mốc tham chiếu mô tả nếu 10 chữ số cuối phân bố gần đều là 20%, song vẫn cần xem thêm cơ chế phân hạng hoặc ghi nhận dữ liệu trước khi suy diễn nguyên nhân.');
   add(3, 8, 'Trên histogram điểm tổng kết course_grade (độ rộng khoảng 1 điểm) có một đỉnh nhỏ ngay trên mốc điểm tròn. Cách điều tra nào đúng nhất đối với giả thuyết "giảng viên đã nâng điểm cho sinh viên qua mốc"?',
-    ['Kiểm tra độ bền theo bin width, tách theo học kỳ và xem bài thi thành phần; đỉnh một mình chưa chứng minh nâng điểm', 'Thấy đỉnh ngay trên mốc điểm tròn ở khoảng chia 1 điểm là bằng chứng đủ kết luận giảng viên đã nâng điểm', 'Đổi sang khoảng chia 5 điểm mà đỉnh biến mất thì chứng tỏ chắc chắn không hề có nâng điểm', 'Nếu đỉnh xuất hiện trên bảng gộp thì chắc chắn tất cả các học kỳ riêng lẻ đều lặp lại đỉnh đó'],
+    ['Thử nhiều độ rộng khoảng, tách theo học kỳ và đối chiếu điểm từng bài thi thành phần', 'Dựa vào đỉnh ngay trên mốc khi chia khoảng 1 điểm để kết luận có nâng điểm', 'Đổi sang khoảng chia 5 điểm mà đỉnh biến mất thì chứng tỏ chắc chắn không hề có nâng điểm', 'Nếu đỉnh xuất hiện trên bảng gộp thì chắc chắn tất cả các học kỳ riêng lẻ đều lặp lại đỉnh đó'],
     'Trước khi quy kết nguyên nhân từ một đỉnh trên biểu đồ, ta cần kiểm tra độ bền theo khoảng chia và điều kiện hóa theo biến nào?',
     'Một đồ họa đúng số chỉ cung cấp bằng chứng mô tả; cần kiểm tra độ bền theo bin width và điều kiện hóa theo nhóm con trước khi bàn tới cơ chế.',
     ['4.1 Lọc vs. Nhóm', 'Tuần 3 · 4.1. Điều kiện hóa theo nhóm để kiểm tra mẫu hình'],
     'Đỉnh hẹp ở khoảng chia 1 điểm có thể là dao động mẫu nhỏ, đến từ một học kỳ đơn lẻ hoặc từ quy tắc làm tròn và điểm cộng công khai.',
     'Cần kiểm tra đồng thời các bin width, điều kiện hóa theo semester và đối chiếu exam1, exam2, exam3; biểu đồ tự nó không chứng minh thao túng điểm.');
   add(3, 9, 'Trên 10.000 khoản vay đã được cấp (loans_full_schema), mức biên cho thấy người thuê nhà (RENT) có lãi suất trung bình cao hơn người có nhà, nhưng khi điều kiện hóa theo hạng tín dụng (grade) thì chênh lệch thu hẹp rõ hoặc mất đi. Nhận xét nào đúng?',
-    ['Cơ cấu hạng tín dụng khác nhau đã kéo chênh lệch biên; dữ liệu chỉ gồm khoản vay đã duyệt nên không suy ra nhân quả', 'Vì chênh lệch thu hẹp khi chia theo hạng tín dụng nên chắc chắn đây là nghịch lý Simpson đảo chiều', 'Chênh lệch biên chứng tỏ trạng thái thuê nhà trực tiếp làm tăng lãi suất mà người vay phải trả', 'Mẫu 10.000 khoản vay đã đủ lớn để tổng quát hóa cho mọi người nộp đơn kể cả hồ sơ bị từ chối'],
+    ['Khác biệt về cơ cấu hạng tín dụng có thể giải thích chênh lệch lãi suất giữa hai nhóm', 'Vì chênh lệch thu hẹp khi chia theo hạng tín dụng nên chắc chắn đây là nghịch lý Simpson đảo chiều', 'Chênh lệch biên chứng tỏ trạng thái thuê nhà trực tiếp làm tăng lãi suất mà người vay phải trả', 'Mẫu 10.000 khoản vay đã đủ lớn để tổng quát hóa cho mọi người nộp đơn kể cả hồ sơ bị từ chối'],
     'Ngoài trọng số nhóm theo hạng tín dụng, tập quan sát của bảng loans_full_schema có bao gồm các hồ sơ bị từ chối không?',
     'Điều kiện hóa theo biến phân tầng giúp tách tác động cơ cấu trọng số; chỉ gọi là đảo chiều kiểu Simpson khi chiều so sánh đảo ngược, và dữ liệu chọn lọc không suy rộng tùy tiện.',
     ['5.1 Giải phẫu cơ chế trọng số của Nghịch lý Simpson', 'Tuần 3 · 5.1. Cơ chế trọng số & điều kiện hóa theo nhóm'],
@@ -315,7 +315,7 @@ window.XSTK_FINAL = (() => {
     'Tính Sₓᵧ = −0,96 − 1,56 + 7,92 − 9,12 + 0,32 = −3,4; Sₓₓ = 7,328 và Sᵧᵧ = 126.',
     'r = Sₓᵧ/√(SₓₓSᵧᵧ) = −3,4/√(7,328 × 126) = −3,4/√923,328 ≈ −0,1119.');
   add(4, 3, 'Khi thêm một biến giải thích mới vào mô hình hồi quy bình phương tối thiểu (OLS) có hệ số chặn trên cùng một tập dữ liệu huấn luyện, điều nào luôn đúng?',
-    ['Tổng bình phương phần dư SSE trên toàn mẫu không tăng, nhưng sai số bình phương của một vài quan sát riêng lẻ có thể tăng', 'Sai số bình phương của mọi quan sát trong mẫu đều giảm hoặc giữ nguyên', 'SSE trên toàn mẫu có thể tăng nếu biến mới có tương quan âm với biến đáp ứng', 'Tổng các phần dư của mô hình mới không còn bằng 0'],
+    ['SSE không tăng dù sai số bình phương ở vài điểm có thể tăng', 'Sai số bình phương tại mỗi điểm đều giảm hoặc giữ nguyên', 'SSE có thể tăng nếu biến mới tương quan âm với biến đáp ứng', 'Tổng phần dư trên mẫu sẽ khác 0 sau khi thêm biến mới'],
     'Tập các đường hồi quy của mô hình ban đầu có nằm trong tập ứng viên của mô hình mở rộng không?',
     'OLS tối thiểu hóa tổng bình phương phần dư trên toàn mẫu, nên mở rộng tập tham số không thể làm giá trị cực tiểu tăng lên.',
     ['Bình phương tối thiểu (OLS) & Hai điều kiện chuẩn', 'Tuần 4 · 3.1 Bình phương tối thiểu (OLS)'],
@@ -330,7 +330,7 @@ window.XSTK_FINAL = (() => {
     'Thay vào phương trình cũ: ŷ = −47 + 4(0,3x*) = −47 + 1,2x*.',
     'Hệ số góc mới là 1,2 USD/điểm mới; hệ số chặn −47 và tương quan Pearson r không đổi.');
   add(4, 7, 'Trong bộ dữ liệu chim cánh cụt Palmer, tương quan gộp giữa chiều dài mỏ và độ sâu mỏ là r = −0,235, nhưng trong từng loài Adelie, Chinstrap và Gentoo tương quan lần lượt là +0,391, +0,654 và +0,643. Kết luận nào đúng?',
-    ['Bốn con số hoàn toàn có thể đồng thời đúng do cấu trúc cụm theo loài (nghịch lý Simpson); cần đưa biến loài vào phân tích', 'Bốn con số mâu thuẫn về mặt toán học nên chắc chắn có sai sót khi tính toán', 'Vì r gộp âm nên trong cùng một loài, cá thể có mỏ dài hơn có xu hướng mỏ nông hơn', 'Vì r gộp âm nên làm mỏ dài thêm sẽ trực tiếp làm mỏ nông đi ở mọi loài'],
+    ['Sự khác biệt giữa các loài có thể làm tương quan gộp đảo dấu', 'Bốn con số mâu thuẫn về mặt toán học nên chắc chắn có sai sót khi tính toán', 'Vì r gộp âm nên trong cùng một loài, cá thể có mỏ dài hơn có xu hướng mỏ nông hơn', 'Vì r gộp âm nên làm mỏ dài thêm sẽ trực tiếp làm mỏ nông đi ở mọi loài'],
     'Nếu các cụm điểm đều dốc lên nhưng cụm bên phải nằm thấp hơn cụm bên trái thì xu hướng gộp có dấu gì?',
     'Tương quan gộp bỏ qua biến phân nhóm ẩn có thể bị đảo dấu so với xu hướng thực bên trong từng nhóm.',
     ['Vì sao hệ số đổi (thậm chí đảo dấu) khi thêm biến?', 'Tuần 4 · 4.2 Đảo dấu khi thêm biến'],
@@ -346,7 +346,7 @@ window.XSTK_FINAL = (() => {
     'Trừ hai phương trình cho nhau thu được b₂ = 75 − 74 = 1 USD.',
     'Thay vào ∑ xᵢeᵢ = 0 được b₁ = 4 và b₀ = −47,5; tổng bình phương phần dư SSE giảm từ 10 xuống 9.');
   add(4, 9, 'Đường hồi quy OLS dự đoán chiều dài cánh y theo chiều dài mỏ x là ŷ = 127,330 + 1,674x với r = 0,656. Một sinh viên giải ngược thành x = (y − 127,330)/1,674 để dự đoán x theo y. Khi nào đường giải ngược này trùng với đường OLS dự đoán x theo y?',
-    ['Chỉ khi |r| = 1, tức mọi điểm nằm đúng trên một đường thẳng', 'Luôn trùng nhau vì hai phương trình là cùng một đường thẳng đại số', 'Khi và chỉ khi hai biến có cùng độ lệch chuẩn sₓ = sᵧ', 'Khi và chỉ khi hệ số tương quan r dương'],
+    ['Khi mọi điểm cùng nằm trên một đường thẳng', 'Với mọi r khác 0 vì phép biến đổi đại số là khả nghịch', 'Khi và chỉ khi hai biến có cùng độ lệch chuẩn sₓ = sᵧ', 'Khi hai biến có hệ số tương quan dương, tức r > 0'],
     'Tích hai hệ số góc b(y|x) = r(sᵧ/sₓ) và b(x|y) = r(sₓ/sᵧ) bằng đại lượng nào?',
     'Tối thiểu hóa sai số thẳng đứng theo y và theo x là hai bài toán khác nhau; hai hệ số góc chỉ nghịch đảo nhau khi r² = 1.',
     ['Công thức nghiệm OLS & Cách diễn giải 4 phần', 'Tuần 4 · 2.1 Công thức nghiệm OLS'],
@@ -361,7 +361,7 @@ window.XSTK_FINAL = (() => {
     'So với Adelie, Gentoo cao hơn 17,552 mm.',
     'Do đó, so với mức tham chiếu mới Chinstrap, hệ số của I(Gentoo) là 17,552 − (−5,247) = 22,799 mm.');
   add(4, 8, 'Trên dữ liệu 51 bang của Hoa Kỳ, tỉ lệ nghèo (Poverty) và tỉ lệ tốt nghiệp trung học (Graduates) có r ≈ −0,747 và ŷ = 64,68 − 0,62 × Graduates. Phát biểu: "Một cá nhân có bằng trung học có xác suất nghèo thấp hơn người không có bằng đúng 0,62 điểm phần trăm" mắc lỗi thống kê nào?',
-    ['Ngụy biện sinh thái (ecological fallacy): suy trực tiếp quan hệ ở cấp bang xuống cấp cá nhân', 'Ngoại suy vượt ra ngoài khoảng giá trị quan sát của Graduates', 'Đọc ngược dấu của hệ số góc trong phương trình hồi quy', 'Đặt sai mức tham chiếu cho biến phân loại'],
+    ['Áp kết quả ở cấp bang cho từng cá nhân', 'Ngoại suy ngoài miền dữ liệu quan sát', 'Đọc ngược dấu hệ số của tỉ lệ tốt nghiệp', 'Chọn sai nhóm chuẩn cho biến phân loại'],
     'Đơn vị quan sát của bảng dữ liệu là mỗi bang hay mỗi cá nhân?',
     'Quan hệ tương quan hoặc hồi quy ước lượng trên dữ liệu tổng hợp theo nhóm không tự động suy ra hiệu ứng ở cấp cá nhân.',
     ['Bảng 10 Lỗi Hay Gặp Tuần 04', 'Tuần 4 · 5. Bảng 10 lỗi hay gặp'],
@@ -404,7 +404,7 @@ window.XSTK_FINAL = (() => {
     'Số học sinh chỉ học tiếng Pháp: 26 − 12 − 6 + 2 = 10; chỉ học tiếng Đức: 16 − 4 − 6 + 2 = 8.',
     'Tổng số em học đúng một ngoại ngữ là 14 + 10 + 8 = 32, nên xác suất là 32/100 = 0,32.');
   add(5, 3, 'Thư viện có 5 bản giáo trình đánh số 1–5: bản 1, 2 thuộc lần in đầu; bản 3, 4, 5 thuộc lần in thứ hai. Kiểm tra ngẫu nhiên từng bản không lặp lại và dừng ngay khi gặp bản in lần hai, ghi chuỗi số hiệu (ví dụ 5 hoặc 125). Nhận định nào đúng về không gian mẫu Ω?',
-    ['Các kết quả trong Ω không đồng khả năng: P(5) = 1/5 lớn hơn P(125) = 1/60', 'Mọi chuỗi trong Ω đều đồng khả năng vì thứ tự kiểm tra là ngẫu nhiên', 'Các chuỗi trong Ω có độ dài tối đa bằng 5', 'Vì Ω có 15 chuỗi nên P(5) = P(125) = 1/15'],
+    ['Chuỗi 5 có xác suất xuất hiện cao hơn chuỗi 125', 'Mọi chuỗi đều có cùng xác suất do cách chọn ngẫu nhiên', 'Các chuỗi trong Ω có độ dài tối đa bằng 5', 'Vì Ω có 15 chuỗi nên P(5) = P(125) = 1/15'],
     'Một chuỗi độ dài 1 và một chuỗi độ dài 3 đòi hỏi bao nhiêu lần rút liên tiếp?',
     'Công thức đếm cổ điển |A|/|Ω| chỉ áp dụng khi các kết quả sơ cấp trong Ω thực sự đồng khả năng.',
     ['Điều kiện đồng khả năng', 'Tuần 5 · 2. Điều kiện đồng khả năng'],
@@ -434,7 +434,7 @@ window.XSTK_FINAL = (() => {
     'Để N và C độc lập, tỉ lệ tham gia ở năm hai phải bằng nhau: 6/(6 + x) = 0,4.',
     'Giải ra 6 + x = 15, suy ra x = 9. Kiểm tra: P(N ∩ C) = 4/25 = (10/25)(10/25).');
   add(5, 5, 'Cho hai biến cố A và B có P(A) > 0 và P(B) > 0. Khẳng định nào luôn đúng về tính xung khắc và tính độc lập?',
-    ['Nếu A và B xung khắc thì chúng chắc chắn không độc lập', 'Nếu A và B xung khắc thì chúng luôn độc lập', 'Nếu A và B độc lập thì P(A ∩ B) = 0', 'Nếu A và B không xung khắc thì chúng luôn độc lập'],
+    ['Nếu A và B xung khắc thì chúng không độc lập', 'Nếu A và B xung khắc thì chúng luôn độc lập', 'Nếu A và B độc lập thì chúng xung khắc', 'Nếu A và B không xung khắc thì chúng luôn độc lập'],
     'Nếu A và B xung khắc thì P(A ∩ B) bằng mấy, trong khi tích P(A)P(B) có dấu gì?',
     'Xung khắc là tính chất tập hợp rời nhau (A ∩ B = ∅), còn độc lập là tính chất xác suất (P(A ∩ B) = P(A)P(B)).',
     ['Độc lập vs. Xung khắc', 'Tuần 5 · 3. Độc lập vs. Xung khắc'],
@@ -493,7 +493,7 @@ window.XSTK_FINAL = (() => {
     'Các giá trị thỏa 2 ≤ Y ≤ 4 là y = 2, 3 và 4.',
     'P(2 ≤ Y ≤ 4) = (2 + 3 + 4)/15 = 9/15 = 3/5 = 0,6.');
   add(6, 6, 'Gieo độc lập hai xúc xắc sáu mặt cân đối và gọi M là số chấm lớn nhất xuất hiện trong hai lần gieo. Công thức hàm khối xác suất P(M = m) đúng với m ∈ {1, 2, 3, 4, 5, 6} là gì?',
-    ['(2m − 1)/36', 'm/21', 'm²/36', '1/6'],
+    ['(2m − 1)/36', '(2m + 1)/36', 'm²/36', '(2m − 1)/21'],
     'Có thể đếm số cặp thỏa M ≤ m để tìm CDF trước rồi tính bước nhảy giữa hai giá trị liên tiếp như thế nào?',
     'Với biến rời rạc nhận giá trị nguyên, PMF tại m bằng bước nhảy F(m) − F(m − 1) của hàm phân phối tích lũy.',
     ['Quy tắc đếm & 3 mô hình chọn', 'Tuần 6 · 1. Quy tắc đếm & Không gian mẫu'],
@@ -508,7 +508,7 @@ window.XSTK_FINAL = (() => {
     'Do đó P(2 ≤ X ≤ 5) = Fₓ(5) − Fₓ(1) = 0,97 − 0,19 = 0,78.',
     'Tránh nhầm với Fₓ(5) − Fₓ(2) = 0,58 vì biểu thức đó tính P(2 < X ≤ 5), bỏ sót P(X = 2) = 0,20.');
   add(6, 9, 'Chọn ngẫu nhiên đều một số nguyên X từ tập {1, 2, …, 10}, sau đó đặt Y = 1 nếu X > 7 và Y = 0 nếu X ≤ 7. Khẳng định nào đúng về phân phối của X và Y?',
-    ['X có phân phối Đều rời rạc trên {1, …, 10} và Y ~ Bernoulli(0,3)', 'X có phân phối Đều rời rạc trên {1, …, 10} và Y ~ Bernoulli(0,4)', 'X ~ Bin(10; 0,1) và Y ~ Bernoulli(0,3)', 'X ~ Bernoulli(0,1) và Y ~ Bin(10; 0,3)'],
+    ['X đều trên {1, …, 10} và Y ~ Bernoulli(0,3)', 'X đều trên {1, …, 10} và Y ~ Bernoulli(0,4)', 'X ~ Bin(10; 0,1) và Y ~ Bernoulli(0,3)', 'X ~ Bernoulli(0,1) và Y ~ Bin(10; 0,3)'],
     'Trong tập {1, …, 10} có đúng bao nhiêu số nguyên lớn hơn hẳn 7?',
     'Biến nhận hữu hạn giá trị đồng khả năng là Đều rời rạc; biến chỉ báo nhận 1 hoặc 0 tuân theo phân phối Bernoulli(p).',
     ['Phân phối Đều rời rạc & Bernoulli', 'Tuần 6 · 3. Đều rời rạc & Bernoulli'],
@@ -523,7 +523,7 @@ window.XSTK_FINAL = (() => {
     'Số cách chọn 1 sinh viên và 4 giáo viên là C(12, 1) × C(8, 4) = 12 × 70 = 840.',
     'Tổng số cách chọn 5 từ 20 người là C(20, 5) = 15504, nên P(X = 1) = 840/15504 = 35/646 ≈ 0,0542.');
   add(6, 20, 'Một lô 40 sản phẩm có 6 sản phẩm không đạt chuẩn. Chọn ngẫu nhiên 5 sản phẩm kiểm tra và gọi X là số sản phẩm không đạt chuẩn phát hiện được. Phân phối đúng của X khi chọn có hoàn lại (A) và không hoàn lại (B) lần lượt là gì?',
-    ['(A) Nhị thức Bin(5; 0,15) và (B) Siêu bội Hyper(N = 40, K = 6, n = 5)', '(A) Siêu bội Hyper(N = 40, K = 6, n = 5) và (B) Nhị thức Bin(5; 0,15)', 'Cả hai trường hợp đều tuân theo Nhị thức Bin(5; 0,15)', '(A) Poisson(0,75) và (B) Nhị thức Bin(5; 0,15)'],
+    ['(A) Bin(5; 0,15) và (B) Hyper(40; 6; 5)', '(A) Hyper(40; 6; 5) và (B) Bin(5; 0,15)', '(A) Bin(5; 0,15) và (B) Bin(5; 0,15)', '(A) Poisson(0,75) và (B) Bin(5; 0,15)'],
     'Việc trả lại hay không trả lại sản phẩm làm thay đổi tính độc lập và xác suất lỗi ở các lần rút tiếp theo ra sao?',
     'Chọn có hoàn lại giữ các phép thử độc lập cùng xác suất p (Nhị thức), còn chọn không hoàn lại từ tổng thể hữu hạn cho phân phối Siêu bội.',
     ['Nhận diện mô hình & 2 bài toán bẫy kinh điển', 'Tuần 6 · 5. Nhận diện mô hình rời rạc'],
@@ -627,7 +627,7 @@ window.XSTK_FINAL = (() => {
     'Phần [1195; 1200) nằm ngoài miền mật độ nên không đóng góp xác suất; phần giao hữu hiệu là [1200; 1205].',
     'P(1195 ≤ X ≤ 1205) = P(1200 ≤ X ≤ 1205) = (1205 − 1200)/10 = 0,5.');
   add(7, 16, 'Tung độc lập một đồng xu cân đối và gọi X̄ₙ là tỉ lệ mặt ngửa sau n lần tung. Một sinh viên kết luận: "Luật số lớn bảo đảm sau 100 lần tung, X̄₁₀₀ chắc chắn nằm trong [0,49; 0,51]." Nhận định nào đúng nhất?',
-    ['Sai: Luật số lớn nói về sự hội tụ theo xác suất khi n → ∞, không đảm bảo chắc chắn ở một cỡ mẫu hữu hạn n = 100', 'Đúng, vì với n ≥ 30 thì tỉ lệ mẫu luôn nằm trong khoảng ±0,01 quanh 0,5', 'Sai vì Luật số lớn chỉ áp dụng cho tổng số mặt ngửa chứ không áp dụng cho tỉ lệ', 'Đúng, miễn là các lần tung độc lập với nhau'],
+    ['Sai, vì hội tụ theo xác suất vẫn cho phép sai lệch lớn hơn 0,01 ở n = 100', 'Đúng, vì với n ≥ 30 thì tỉ lệ mẫu luôn nằm trong khoảng ±0,01 quanh 0,5', 'Sai, vì luật số lớn chỉ áp dụng cho tổng số mặt ngửa, không áp dụng cho tỉ lệ', 'Đúng, vì tính độc lập của các lần tung bảo đảm sai lệch tối đa là 0,01'],
     'Luật số lớn phát biểu điều gì về P(|X̄ₙ − μ| > ε) khi n → ∞ so với tại một cỡ mẫu hữu hạn n = 100?',
     'Luật số lớn khẳng định X̄ₙ hội tụ về μ theo xác suất khi n → ∞, còn CLT mô tả phân phối xấp xỉ chuẩn của X̄ₙ quanh μ ở cỡ mẫu lớn.',
     ['Phát biểu CLT & 3 điều CLT KHÔNG NÓI', 'Tuần 7 · 4. LLN & 3 điều CLT không nói'],
@@ -656,7 +656,7 @@ window.XSTK_FINAL = (() => {
     'Mỗi đuôi chiếm 0,025. Phân vị z₀,₉₇₅ = 1,96 và SE = 0,75/√20.',
     'Khoảng là 4,85 ± 1,96 × 0,75/√20, xấp xỉ từ 4,5213 đến 5,1787.');
   add(9, 8, 'Trong bài toán tìm cỡ mẫu cho khoảng tin cậy chuẩn hai phía của trung bình (khi biết σ), giữ nguyên σ và biên sai số mục tiêu. Khi tăng độ tin cậy từ 90% lên 99%, vì sao cỡ mẫu yêu cầu tăng?',
-    ['Phân vị tới hạn tăng', 'Độ lệch chuẩn tổng thể tăng', 'Sai số chuẩn phải tăng', 'Trung bình mẫu tăng'],
+    ['Giá trị tới hạn tăng', 'Độ lệch chuẩn tổng thể tăng', 'Sai số chuẩn phải tăng', 'Trung bình của mẫu tăng'],
     'Thành phần nào của biên sai số phụ thuộc mức tin cậy?',
     'Cỡ mẫu yêu cầu trước làm tròn tỉ lệ với bình phương phân vị tới hạn.',
     ['Bảng chọn công thức 3 trường hợp', 'Tuần 9 · 3. Ba trường hợp CI trung bình & Tính cỡ mẫu'],
@@ -685,7 +685,7 @@ window.XSTK_FINAL = (() => {
     'Biên sai số ở mức tin cậy 95% là E = 1,96 × 3,73/13 ≈ 0,5624 MPa.',
     'Cận trên của khoảng tin cậy 95% là 89,10 + 0,5624 ≈ 89,6624 MPa (toàn khoảng là (88,5376; 89,6624) MPa, khá hẹp nên μ được ước lượng chính xác).');
   add(9, '2 · ước lượng', 'Cho mẫu ngẫu nhiên độc lập cùng phân phối X₁, X₂, …, Xₙ từ tổng thể có trung bình μ và phương sai σ² > 0. Xét ước lượng điểm θ̂ = X₁ (chỉ dùng quan sát đầu tiên để ước lượng μ). Nhận định nào đúng?',
-    ['Không chệch nhưng không vững', 'Vừa không chệch vừa vững', 'Chệch nhưng vững', 'Hiệu quả nhất trong mọi ước lượng không chệch của μ'],
+    ['Không chệch và không vững', 'Không chệch và có tính vững', 'Có độ chệch và có tính vững', 'Có độ chệch và không vững'],
     'Khi cỡ mẫu n tăng ra vô cùng, phương sai của X₁ có tiến về 0 hay giữ nguyên?',
     'Một ước lượng tốt được đánh giá theo ba tiêu chuẩn: không chệch (E[θ̂] = θ), vững (hội tụ theo xác suất về θ khi n → ∞) và hiệu quả (phương sai nhỏ nhất trong lớp không chệch).',
     ['Phân phối mẫu tỷ lệ', 'Tuần 9 · 2. Phân phối mẫu tỷ lệ & 3 tiêu chuẩn ước lượng'],
@@ -700,7 +700,7 @@ window.XSTK_FINAL = (() => {
     'Sai số chuẩn SE(p̂) = √(0,2 × 0,8 / 55) = √(0,16/55) ≈ 0,0539.',
     'Cận trên khoảng tin cậy 90% là 0,2 + 1,645 × √(0,16/55) ≈ 0,2887 (toàn khoảng là (0,1113; 0,2887)).');
   add(9, 3, 'Từ mẫu ngẫu nhiên đơn 64 bệnh nhân tại khoa cấp cứu, khoảng tin cậy 95% cho thời gian chờ trung bình thực μ là (128; 147) phút. Phát biểu nào sau đây đúng?',
-    ['Trung bình mẫu là 137,5 phút, biên sai số là 9,5 phút và mức 95% nói về tỉ lệ phủ lên μ của quy trình lập khoảng', 'Có 95% bệnh nhân tại khoa cấp cứu có thời gian chờ nằm giữa 128 và 147 phút', 'Khoảng tin cậy 99% lập từ cùng mẫu này sẽ hẹp hơn khoảng (128; 147) phút', 'Để giảm một nửa biên sai số ở mức 95%, chỉ cần tăng cỡ mẫu gấp đôi lên 128 bệnh nhân'],
+    ['Nếu lặp lại quy trình lấy mẫu và lập khoảng, khoảng 95% số khoảng sẽ chứa μ', 'Có 95% bệnh nhân tại khoa cấp cứu có thời gian chờ nằm giữa 128 và 147 phút', 'Khoảng tin cậy 99% lập từ cùng mẫu này sẽ hẹp hơn khoảng (128; 147) phút', 'Để giảm một nửa biên sai số ở mức 95%, chỉ cần tăng cỡ mẫu gấp đôi lên 128 bệnh nhân'],
     'Khoảng tin cậy 95% mô tả tham số trung bình tổng thể μ hay phân bố của từng cá thể bệnh nhân?',
     'Khoảng tin cậy đối xứng quanh trung bình mẫu x̄ với nửa độ rộng bằng biên sai số E, và mức 95% là xác suất quy trình lặp lại tạo ra khoảng chứa tham số cố định μ.',
     ['3. Khoảng tin cậy (CI) cho Trung bình', 'Tuần 9 · 3. Khoảng tin cậy (CI) cho Trung bình'],
@@ -715,7 +715,7 @@ window.XSTK_FINAL = (() => {
     'Thay z* = 1,96 và E = 0,04: n ≥ 1,96² × 0,25 / 0,04² = 3,8416 × 0,25 / 0,0016 = 600,25.',
     'Cỡ mẫu phải là số nguyên thỏa bất đẳng thức nên làm tròn lên thành 601 sinh viên.');
   add(9, 4, 'Một trang web chọn ngẫu nhiên 752 khách truy cập lần đầu xem thiết kế mới và ghi nhận 64 người đăng ký (688 người không đăng ký). Để lập khoảng tin cậy Wald cho tỉ lệ đăng ký của toàn bộ khách truy cập lần đầu, điều kiện nào cần được thỏa mãn?',
-    ['Các quan sát độc lập, đồng thời cả số đăng ký (64) và số không đăng ký (688) đều ≥ 10', 'Chỉ cần cỡ mẫu n = 752 ≥ 30, không cần kiểm tra số người đăng ký', 'Chỉ cần số người đăng ký np̂ = 64 ≥ 10, không cần kiểm tra nhóm không đăng ký', 'Phải biết trước độ lệch chuẩn tổng thể σ của thời gian truy cập'],
+    ['Các quan sát độc lập và cả hai nhóm đăng ký, không đăng ký đều có ít nhất 10 người', 'Chỉ cần cỡ mẫu n = 752 ≥ 30, không cần kiểm tra số người đăng ký', 'Chỉ cần số người đăng ký np̂ = 64 ≥ 10, không cần kiểm tra nhóm không đăng ký', 'Phải biết trước độ lệch chuẩn tổng thể σ của thời gian truy cập'],
     'Để phân phối mẫu của p̂ đủ gần phân phối chuẩn, cần kiểm tra ngưỡng 10 trên mấy nhóm kết quả?',
     'Khoảng tin cậy Wald cho tỉ lệ yêu cầu các quan sát độc lập và cả hai số đếm thành công – thất bại np̂ ≥ 10 và n(1 − p̂) ≥ 10.',
     ['Công thức Wald', 'Tuần 9 · 4. Công thức Wald & Tính cỡ mẫu cho Tỷ lệ'],
@@ -745,7 +745,7 @@ window.XSTK_FINAL = (() => {
     'Tần suất thực nghiệm của vùng ít nhất cực đoan bằng 286/10000 = 0,0286.',
     'Đây là ước lượng xác suất đuôi dưới H₀. Muốn suy ra xác suất hậu nghiệm của H₀ cần thêm mô hình và xác suất tiên nghiệm.');
   add(10, 1, 'Từ bốn giá trị khác nhau, nếu mỗi lần lấy đủ bốn giá trị không hoàn lại thì phân phối các trung bình thu được có đặc điểm gì?',
-    ['Độ lệch chuẩn bằng 0', 'Có bốn trung bình khác nhau', 'Trung bình luôn tăng', 'Phương sai bằng phương sai của bốn giá trị gốc'],
+    ['Độ lệch chuẩn luôn bằng 0', 'Có bốn trung bình khác nhau', 'Trung bình tăng sau mỗi lần rút', 'Phương sai bằng phương sai gốc'],
     'Phép đổi thứ tự các số có làm thay đổi tổng không?',
     'Lấy hết một tập không hoàn lại chỉ hoán đổi vị trí.',
     ['1. Bootstrap: Lấy mẫu lại có hoàn lại', 'Tuần 10 · 1. Bootstrap: Lấy mẫu lại có hoàn lại'],
@@ -759,7 +759,7 @@ window.XSTK_FINAL = (() => {
     'Với p̂* = K*/5, ta có E*(p̂*) = 0,6 và Var*(p̂*) = p̂(1 − p̂)/n = 0,6 × 0,4 / 5 = 0,048.',
     'Sai số chuẩn bootstrap chính xác là SE*(p̂*) = √0,048 ≈ 0,2191.');
   add(10, 18, 'Một doanh nghiệp có 20.000 đơn hàng (chỉ 30% giao đúng hạn), nhưng hệ thống khảo sát chỉ lưu nhóm đơn đúng hạn. Rút ngẫu nhiên 500 đơn từ hệ thống đó (toàn giá trị 1) và chạy B = 100.000 lần bootstrap thu được khoảng phân vị 95% là [1; 1]. Kết luận nào đúng?',
-    ['Bootstrap không sửa được sai lệch chọn mẫu hay mẫu toàn một giá trị; tăng B chỉ giảm dao động mô phỏng, không sửa chệch hay thu hẹp khoảng theo cỡ mẫu thật', 'Tăng số lần bootstrap B lên 1.000.000 sẽ làm khoảng phân vị mở rộng và chứa tỉ lệ thật 0,30', 'Khoảng phân vị [1; 1] chứng tỏ 95% đơn hàng của doanh nghiệp giao đúng hạn', 'Nếu lấy mẫu bootstrap không hoàn lại thì khoảng phân vị sẽ phản ánh đúng biến thiên tổng thể'],
+    ['Tăng B vẫn cho khoảng [1; 1] vì mọi mẫu lấy lại đều chỉ chứa giá trị 1', 'Tăng B lên 1.000.000 sẽ mở rộng khoảng phân vị để chứa tỉ lệ thật 0,30', 'Khoảng phân vị [1; 1] chứng tỏ 95% đơn hàng của doanh nghiệp giao đúng hạn', 'Lấy mẫu lại không hoàn lại sẽ phản ánh đúng biến thiên của tổng thể'],
     'Bootstrap lấy thông tin từ tổng thể gốc hay chỉ rút lặp lại từ chính mẫu đã thu thập?',
     'Bootstrap chỉ mô phỏng biến thiên lấy mẫu quanh phân phối thực nghiệm của mẫu hiện có; nó không sửa được chệch chọn mẫu, mẫu toàn một giá trị hay cỡ mẫu thật n nhỏ.',
     ['Sai số chuẩn Bootstrap, Khoảng phân vị 95%', 'Tuần 10 · 1. Sai số chuẩn, Khoảng phân vị & 4 giới hạn Bootstrap'],
@@ -774,7 +774,7 @@ window.XSTK_FINAL = (() => {
     'Miền cực đoan ứng với H₁: p > 0,5 là K ≥ 10, gồm K = 10, 11, 12 với số cách lần lượt là C(12,10) = 66, C(12,11) = 12 và C(12,12) = 1.',
     'Giá trị p một phía = (66 + 12 + 1)/2¹² = 79/4096 ≈ 0,0193 < 0,05 nên bác bỏ H₀ ở mức 5% (hướng kiểm định phải chọn trước khi nhìn dữ liệu).');
   add(10, 12, 'Chọn ngẫu nhiên 6 máy chủ độc lập từ một hệ thống lớn và đo thời gian phản hồi 5 lần liên tiếp trên mỗi máy (30 phép đo, các phép đo cùng máy phụ thuộc nhau) để ước lượng trung bình theo máy chủ. Để áp dụng bootstrap thông thường hợp lệ, cần lấy mẫu lại có hoàn lại trên đối tượng nào?',
-    ['6 giá trị trung bình (hoặc 6 cụm) theo từng máy chủ', '30 phép đo riêng lẻ coi như độc lập nhau', '5 phép đo của riêng một máy chủ bất kỳ', 'Cả 6 máy chủ nhưng rút không hoàn lại'],
+    ['6 trung bình ứng với 6 máy chủ độc lập', '30 phép đo riêng lẻ coi như độc lập nhau', '5 phép đo của riêng một máy chủ bất kỳ', '6 phép đo lấy từ 6 máy chủ khác nhau'],
     'Trong quy trình lấy mẫu ban đầu, đơn vị nào thực sự được chọn độc lập từ tổng thể?',
     'Bootstrap thông thường phải mô phỏng lại đúng cơ chế lấy mẫu trên các đơn vị độc lập; rút từng phép đo lặp phụ thuộc sẽ đánh giá thấp sai số chuẩn.',
     ['Sai số chuẩn Bootstrap, Khoảng phân vị 95%', 'Tuần 10 · 1. Sai số chuẩn, Khoảng phân vị & 4 giới hạn Bootstrap'],
@@ -789,7 +789,7 @@ window.XSTK_FINAL = (() => {
     'Dưới H₀, K ~ Hyper(12, 7, 6). Miền cực đoan T ≥ 1/2 tương đương K ≥ 5, gồm K = 5 có C(7,5)C(5,1) = 21 × 5 = 105 cách và K = 6 có C(7,6)C(5,0) = 7 cách.',
     'Giá trị p một phía chính xác = (105 + 7)/924 = 112/924 = 4/33 ≈ 0,1212 > 0,05, nên chưa đủ bằng chứng bác bỏ H₀ ở mức 5%.');
   add(10, 10, 'Hai nghiên cứu dùng mô hình kiểm định phù hợp thu được giá trị p lần lượt là 0,64 (với α = 0,05) và 0,0001 (trên mẫu n = 1.000.000 với chênh lệch 0,3 điểm phần trăm). Phát biểu nào sau đây đúng?',
-    ['p = 0,64 chỉ cho thấy chưa đủ bằng chứng bác bỏ H₀ (không chứng minh H₀ đúng); p = 0,0001 chưa tự đồng nghĩa chênh lệch lớn về mặt kỹ thuật', 'p = 0,64 chứng minh xác suất H₀ đúng bằng 64%, nên giả thuyết không đã được xác nhận', 'p = 0,0001 khẳng định tác động rất lớn về mặt thực tiễn và chứng minh quan hệ nhân quả', 'Có thể dùng trực tiếp tỉ lệ các giá trị bootstrap T* ≥ t_obs (tâm tại dữ liệu quan sát) làm giá trị p cho H₀'],
+    ['p = 0,64 chưa đủ để bác bỏ H₀ và p = 0,0001 vẫn có thể đi kèm tác động nhỏ', 'p = 0,64 chứng minh xác suất H₀ đúng bằng 64%, nên giả thuyết không đã được xác nhận', 'p = 0,0001 khẳng định tác động rất lớn về mặt thực tiễn và chứng minh quan hệ nhân quả', 'Tỉ lệ T* ≥ t_obs khi bootstrap trực tiếp từ mẫu quan sát chính là giá trị p'],
     'Giá trị p đo xác suất xảy ra dữ liệu cực đoan dưới H₀ hay đo độ lớn thực tiễn và xác suất đúng của H₀?',
     'Giá trị p không phải xác suất H₀ đúng, không bác bỏ H₀ không chứng minh H₀ đúng, và ý nghĩa thống kê trên mẫu rất lớn không đồng nghĩa ý nghĩa kỹ thuật hay nhân quả.',
     ['Sáu bước kiểm định', 'Tuần 10 · 2. Sáu bước kiểm định & 4 điều p-value không nói'],
@@ -804,7 +804,7 @@ window.XSTK_FINAL = (() => {
     'Tổng cả 6 giá trị cố định bằng 63 nên T = S_A/3 − (63 − S_A)/3 = (2S_A − 63)/3. Điều kiện T ≤ −3 tương đương S_A ≤ 27.',
     'Chỉ có duy nhất 1 tập hợp {8, 9, 10} có tổng bằng 27 (không có tập nào nhỏ hơn), nên giá trị p một phía = 1/20 = 0,05 (còn p hai phía gồm thêm {11, 12, 13} là 2/20 = 0,10).');
   add(10, 17, 'Trong bảng dữ liệu quan sát 1.641 ca trực vụ Kristen Gilbert (40/257 ca có Gilbert có tử vong so với 34/1.384 ca không có Gilbert), kiểm định hoán vị hai phía cho p ≈ 4,3 × 10⁻¹⁵ (chạy 500 lần mô phỏng cho 0 lần cực đoan). Kết luận nào đúng?',
-    ['Bác bỏ H₀ theo mô hình hoán đổi nhãn, cho thấy có liên hệ rất mạnh, nhưng tự bảng số không chứng minh nhân quả và 0/500 lần mô phỏng không có nghĩa p = 0', 'Kết quả 0/500 lần mô phỏng chứng tỏ giá trị p chính xác bằng 0', 'Giá trị p ≈ 4,3 × 10⁻¹⁵ tự đủ khẳng định quan hệ nhân quả và trách nhiệm pháp lý mà không cần xét biến nhiễu', 'Vì hai nhóm có cỡ rất lệch (257 và 1.384), giá trị p hai phía luôn bằng đúng hai lần giá trị p một phía'],
+    ['Có bằng chứng mạnh về mối liên hệ giữa hai biến theo mô hình hoán vị', 'Kết quả 0/500 lần mô phỏng chứng tỏ giá trị p chính xác bằng 0', 'Giá trị p rất nhỏ đủ để kết luận có quan hệ nhân quả giữa hai biến', 'Do cỡ hai nhóm khác nhau, p hai phía luôn gấp đôi p một phía'],
     'Các ca trực trong dữ liệu quan sát có được gán ngẫu nhiên không, và độ phân giải của 500 lần mô phỏng là bao nhiêu?',
     'Kiểm định hoán vị trên dữ liệu quan sát chỉ kiểm tra mối liên hệ có điều kiện theo giả định hoán đổi nhãn, không tự loại trừ biến nhiễu và không thể kết luận p = 0 từ 0/B lần mô phỏng.',
     ['4. Vụ Kristen Gilbert', 'Tuần 10 · 4. Vụ Kristen Gilbert & Ranh giới nghiên cứu quan sát'],
@@ -827,7 +827,7 @@ window.XSTK_FINAL = (() => {
     'χ² = Σ(Oᵢ − Eᵢ)²/Eᵢ = (36 + 64 + 9 + 25 + 144 + 144)/100 = 4,22.',
     'Có 6 − 1 = 5 bậc tự do. Vì 4,22 < 11,070, chưa đủ bằng chứng bác bỏ giả thuyết cân đối.');
   add(11, 7, 'Ghi giá của cùng 12 mặt hàng ở hai siêu thị. Các cặp độc lập và hiệu giá có phân phối chuẩn với phương sai chưa biết. Dùng kiểm định nào để so sánh giá trung bình?',
-    ['t ghép cặp, 11 bậc tự do', 't độc lập, 22 bậc tự do', 'χ² độc lập', 'Z hai tỉ lệ'],
+    ['t ghép cặp, 11 bậc tự do', 't độc lập, 22 bậc tự do', 'χ² kiểm định độc lập', 'Z so sánh hai tỉ lệ'],
     'Hai mức giá của cùng một mặt hàng có tạo thành một cặp không?',
     'Ghép theo mặt hàng giúp so sánh trên cùng đơn vị.',
     ['Bốn kịch bản so sánh hai trung bình', 'Tuần 11 · 1. Bốn kịch bản so sánh hai trung bình'],
@@ -863,7 +863,7 @@ window.XSTK_FINAL = (() => {
     'Sai số chuẩn dưới H₀ là SE₀ = √(0,2625 × 0,7375 × (1/200 + 1/600)) = √(0,2625 × 0,7375 / 150) ≈ 0,0359.',
     'Thống kê Z = (0,15 − 0,30)/SE₀ ≈ −4,1753 (p một phía ≈ 1,49 × 10⁻⁵ < 0,01, bác bỏ H₀: tỉ lệ tiếp tục mua ở nhóm ưu đãi thấp hơn rõ rệt).');
   add(11, 14, 'Khi thực hiện kiểm định χ² tính độc lập trên bảng liên hợp 3 hàng × 4 cột từ một mẫu ngẫu nhiên cỡ n, khẳng định nào sau đây đúng?',
-    ['Bậc tự do là df = 6, luôn bác bỏ ở đuôi phải và điều kiện ≥ 5 được kiểm tra trên tần số kỳ vọng Eᵢⱼ', 'Bậc tự do là df = 11 và điều kiện ≥ 5 được kiểm tra trên tần số quan sát Oᵢⱼ', 'Bậc tự do là df = 6 và vì là kiểm định hai phía nên chia đôi α cho cả hai đuôi của phân phối χ²', 'Bậc tự do là df = 12 và tần số kỳ vọng mọi ô đều bằng n/12'],
+    ['df = 6, xét đuôi phải và kiểm tra ngưỡng 5 trên tần số kỳ vọng', 'df = 11, xét đuôi phải và kiểm tra ngưỡng 5 trên tần số quan sát', 'df = 6, chia đều α cho hai đuôi và kiểm tra tần số kỳ vọng', 'df = 12, xét đuôi phải và lấy tần số kỳ vọng mỗi ô bằng n/12'],
     'Điều kiện xấp xỉ χ² áp dụng lên O hay E, và dấu của tổng Σ(O − E)²/E quyết định miền bác bỏ ở phía nào?',
     'Kiểm định χ² tính độc lập trên bảng r × c có df = (r − 1)(c − 1), kiểm tra điều kiện Eᵢⱼ ≥ 5 trên tần số kỳ vọng và luôn bác bỏ ở đuôi phải.',
     ['So sánh hai kiểm định', 'Tuần 11 · 3. So sánh hai kiểm định χ² & Điều kiện E ≥ 5'],
@@ -878,7 +878,7 @@ window.XSTK_FINAL = (() => {
     'Thống kê kiểm định F = s₁²/s₂² = 2,89/1,44 = 289/144 ≈ 2,0069 với cặp bậc tự do df = (15; 13).',
     'Giá trị p hai phía ≈ 0,2144 > 0,05 nên chưa bác bỏ H₀. Lưu ý kiểm định F rất nhạy với phi chuẩn nên không dùng làm bước lọc bắt buộc trước khi chọn t gộp hay t Welch.');
   add(11, 15, 'Một nhà máy điện thải nước làm mát ra sông với quy định nhiệt độ trung bình không vượt quá 150°F, xét kiểm định H₀: μ = 150°F so với H₁: μ > 150°F. Sai lầm loại I và sai lầm loại II trong bối cảnh này lần lượt là gì?',
-    ['Loại I: kết luận nước thải vượt 150°F khi thực tế đạt chuẩn; Loại II: không phát hiện vi phạm khi thực tế vượt 150°F', 'Loại I: bỏ sót vi phạm khi thực tế vượt 150°F; Loại II: kết luận vi phạm khi thực tế đạt chuẩn', 'Loại I: thu được giá trị p lớn hơn α; Loại II: cỡ mẫu lấy nhỏ hơn 30', 'Loại I: không bác bỏ H₀ khi H₀ đúng; Loại II: bác bỏ H₀ khi H₁ đúng'],
+    ['Loại I là báo nhầm vi phạm, loại II là bỏ sót trường hợp vượt chuẩn', 'Loại I là bỏ sót vi phạm, loại II là báo nhầm trường hợp đạt chuẩn', 'Loại I là thu được p lớn hơn α, loại II là lấy mẫu nhỏ hơn 30', 'Loại I là giữ H₀ khi H₀ đúng, loại II là bác bỏ H₀ khi H₁ đúng'],
     'Sai lầm loại I xảy ra khi giả thuyết nào thực sự đúng nhưng ta lại ra quyết định nào?',
     'Sai lầm loại I (xác suất α) là bác bỏ H₀ khi H₀ đúng ("báo động giả"); sai lầm loại II (xác suất β) là không bác bỏ H₀ khi H₁ đúng ("bỏ sót").',
     ['4. Sai lầm loại I', 'Tuần 11 · 4. Sai lầm loại I–II, Lực kiểm định & So sánh bội'],
@@ -915,7 +915,7 @@ window.XSTK_FINAL = (() => {
     'Dùng trọng số P(X = x | Z = 1) tương ứng với từng tầng.',
     'ATT = 4 × 0,70 + 1 × 0,20 − 3 × 0,10 = 2,8 + 0,2 − 0,3 = 2,7.');
   add(12, 20, 'Bệnh nhân M dùng thuốc mới (Z = 1), sau ba tháng có huyết áp 128 mmHg. Nếu giả định nhất quán đúng, ta biết gì?',
-    ['Yₘ(1) = 128, Yₘ(0) chưa quan sát được', 'Yₘ(0) = 128', 'Tác động bằng 128', 'Tác động bằng 0'],
+    ['Yₘ(1) = 128 và chưa biết Yₘ(0)', 'Yₘ(0) = 128 và chưa biết Yₘ(1)', 'Yₘ(1) = 128 và Yₘ(0) = 0', 'Yₘ(1) = 128 và Yₘ(0) = 128'],
     'Kết quả tiềm năng nào ứng với điều trị thực nhận?',
     'Nhất quán liên hệ kết quả quan sát với kết quả tiềm năng dưới điều trị thực nhận.',
     ['Kết quả tiềm năng', 'Tuần 12 · 1. Kết quả tiềm năng & Bài toán phản thực'],
@@ -982,7 +982,7 @@ window.XSTK_FINAL = (() => {
     'Thay số: 1,7 = 0,40 × 2,7 + 0,60 × ATC = 1,08 + 0,60 × ATC.',
     'Suy ra 0,60 × ATC = 1,7 − 1,08 = 0,62 nên ATC = 0,62/0,60 = 31/30 ≈ 1,0333.');
   add(12, 24, 'Vì sao gán ngẫu nhiên độc lập can thiệp Z vào hai nhóm giúp loại bỏ chệch chọn trong suy luận nhân quả?',
-    ['Làm (Y(1), Y(0)) độc lập với Z ở mức kỳ vọng, cân bằng cả biến đã đo lẫn chưa đo', 'Bảo đảm trong mọi lần gán đơn lẻ, hai nhóm có trung bình mọi biến nền giống hệt nhau', 'Giúp quan sát đồng thời cả Yᵢ(1) và Yᵢ(0) của cùng một cá thể trong mẫu', 'Tự động xóa bỏ hoàn toàn dao động ngẫu nhiên dù cỡ mẫu rất nhỏ'],
+    ['Làm cho kết quả tiềm năng (Y(1), Y(0)) độc lập với biến phân nhóm Z', 'Bảo đảm mọi biến nền có trung bình bằng nhau ở hai nhóm sau mỗi lần gán', 'Giúp quan sát đồng thời cả Yᵢ(1) và Yᵢ(0) của cùng một cá thể trong mẫu', 'Tự động xóa bỏ hoàn toàn dao động ngẫu nhiên dù cỡ mẫu rất nhỏ'],
     'Gán ngẫu nhiên làm chệch chọn triệt tiêu ở mức từng lần rút mẫu hay ở mức kỳ vọng?',
     'Cơ chế gán ngẫu nhiên làm kết quả tiềm năng độc lập với Z cho cả biến đã đo lẫn chưa đo, khiến chệch chọn bằng 0 ở mức kỳ vọng.',
     ['gán ngẫu nhiên loại bỏ chệch chọn', 'Tuần 12 · 4. Chuẩn hóa theo tầng & Gán ngẫu nhiên'],
@@ -1025,7 +1025,7 @@ window.XSTK_FINAL = (() => {
     'Theo quy tắc nhân, tổng số cách gán hợp lệ = 70 × 252 × 20 = 352.800 cách.',
     'Con số này nhỏ hơn nhiều so với C(24, 12) = 2.704.156 của gán hoàn toàn vì đã loại mọi cấu hình lệch tầng.');
   add(13, 6, 'Trong thí nghiệm đánh giá máy hàn mới, nhóm A dùng máy hàn mới cùng thợ 10 năm kinh nghiệm, còn nhóm B dùng máy hàn cũ cùng thợ 1 năm kinh nghiệm. Lỗi thiết kế cốt lõi là gì?',
-    ['Vi phạm nguyên tắc sai khác duy nhất vì tay nghề thợ thay đổi cùng lúc với loại máy', 'Thiếu nhóm đối chứng vì cả hai nhóm đều thực hiện hàn kim loại', 'Đơn vị quan sát lớn hơn đơn vị thí nghiệm nên sai số chuẩn bị thổi phồng', 'Không chọn mẫu ngẫu nhiên toàn quốc nên mất hoàn toàn hiệu lực nội tại'],
+    ['Kinh nghiệm của thợ thay đổi cùng lúc với loại máy hàn', 'Thiếu nhóm đối chứng vì cả hai nhóm đều thực hiện hàn kim loại', 'Đơn vị quan sát lớn hơn đơn vị thí nghiệm nên sai số chuẩn bị thổi phồng', 'Không chọn mẫu ngẫu nhiên toàn quốc nên mất hoàn toàn hiệu lực nội tại'],
     'Giữa hai nhóm A và B có bao nhiêu yếu tố khác nhau đồng thời?',
     'Một RCT chuẩn gồm 4 thành phần (định trước biến kết quả, nhóm nghiệm thức & đối chứng, gán ngẫu nhiên đúng cấp, đo cùng quy trình) và phải giữ nguyên tắc sai khác duy nhất.',
     ['Bốn thành phần RCT', 'Tuần 13 · 2. Bốn thành phần RCT & Sai khác duy nhất'],
@@ -1040,7 +1040,7 @@ window.XSTK_FINAL = (() => {
     'Chênh lệch tuyệt đối là 0,089 − 0,07 = 0,019 (tức 1,9 điểm phần trăm).',
     'Mức tăng tương đối = (0,089 − 0,07)/0,07 = 38/140 = 19/70 ≈ 0,2714 (tức tăng khoảng 27,14% so với A).');
   add(13, 15, 'Để nghiên cứu mối liên hệ giữa tiếp xúc bụi mịn nghề nghiệp và một bệnh phổi hiếm gặp, nhà nghiên cứu chọn sẵn 50 công nhân mắc bệnh và 50 công nhân không mắc bệnh từ cùng quần thể rồi truy ngược tiền sử phơi nhiễm. Đây là thiết kế nào và có ưu điểm nổi bật gì?',
-    ['Nghiên cứu bệnh–chứng (case-control); hiệu quả cho bệnh hiếm vì không cần theo dõi mẫu rất lớn', 'Nghiên cứu đoàn hệ (cohort); đo trực tiếp nguy cơ mắc mới và nguy cơ tương đối RR', 'Thử nghiệm đối chứng ngẫu nhiên (RCT); loại bỏ hoàn toàn biến gây nhiễu chưa đo', 'Thí nghiệm phân cụm ngẫu nhiên; tự động loại bỏ sai số hồi tưởng'],
+    ['Nghiên cứu bệnh–chứng, giúp nghiên cứu bệnh hiếm với cỡ mẫu nhỏ hơn', 'Nghiên cứu đoàn hệ (cohort); đo trực tiếp nguy cơ mắc mới và nguy cơ tương đối RR', 'Thử nghiệm đối chứng ngẫu nhiên (RCT); loại bỏ hoàn toàn biến gây nhiễu chưa đo', 'Thí nghiệm phân cụm ngẫu nhiên; tự động loại bỏ sai số hồi tưởng'],
     'Nhà nghiên cứu bắt đầu chọn đối tượng dựa trên tình trạng phơi nhiễm hay dựa trên tình trạng bệnh?',
     'Đoàn hệ chọn theo phơi nhiễm rồi theo dõi xuôi tới kết cục; bệnh–chứng chọn theo kết cục (bệnh/chứng) rồi truy ngược phơi nhiễm, đặc biệt tiết kiệm cho bệnh hiếm.',
     ['Đoàn hệ vs. Bệnh chứng', 'Tuần 13 · 3. Đoàn hệ, Bệnh chứng, Ghép cặp, DiD & ITS'],
@@ -1054,7 +1054,7 @@ window.XSTK_FINAL = (() => {
     'Thay đổi trước–sau ở thành phố đối chứng (xu hướng nền chung): Δ_đối chứng = 124 − 110 = +14 đơn/ngày.',
     'Ước lượng DiD = 22 − 14 = 8 đơn/ngày (hợp lệ dưới giả định xu hướng phản thực song song và không có cú sốc riêng ở một nhóm).');
   add(13, '16 · quan sát', 'So sánh thí nghiệm tự nhiên và ghép cặp (matching) trong nghiên cứu quan sát. Phát biểu nào đúng?',
-    ['Ghép cặp chỉ kiểm soát được biến nền đã đo, còn thí nghiệm tự nhiên tận dụng biến cố hay ngưỡng bên ngoài tạo phân nhóm gần như ngẫu nhiên', 'Ghép cặp loại bỏ hoàn toàn cả biến gây nhiễu chưa đo nên tương đương một RCT chuẩn', 'Thí nghiệm tự nhiên do nhà nghiên cứu tự bốc thăm phân nhóm nên không cần lập luận về nhiễu', 'Cả ghép cặp và thí nghiệm tự nhiên đều không cần nhóm đối chứng để ước lượng tác động'],
+    ['Ghép cặp dựa vào biến đã đo, thí nghiệm tự nhiên dựa vào phân nhóm gần ngẫu nhiên', 'Ghép cặp loại bỏ hoàn toàn cả biến gây nhiễu chưa đo nên tương đương một RCT chuẩn', 'Thí nghiệm tự nhiên do nhà nghiên cứu tự bốc thăm phân nhóm nên không cần lập luận về nhiễu', 'Cả ghép cặp và thí nghiệm tự nhiên đều không cần nhóm đối chứng để ước lượng tác động'],
     'Hai thiết kế quan sát này đối phó với biến gây nhiễu chưa đo khác nhau thế nào?',
     'Ghép cặp dựa trên Ignorability theo biến đã đo; thí nghiệm tự nhiên dựa vào cơ chế ngoại sinh gần như ngẫu nhiên và vẫn cần lập luận thuyết phục về tính không nhiễu.',
     ['Thiết kế quan sát', 'Tuần 13 · 3. Thiết kế quan sát: Tự nhiên, Đoàn hệ, Bệnh chứng, Ghép cặp & DiD / ITS'],
@@ -1068,7 +1068,7 @@ window.XSTK_FINAL = (() => {
     'Ở nhóm chứng: 45 phơi nhiễm và 150 − 45 = 105 không phơi nhiễm, nên odds phơi nhiễm = 45/105 = 3/7.',
     'Tỉ số chênh OR = (60 × 105)/(40 × 45) = 6300/1800 = 3,5.');
   add(13, '3 · ITS', 'Một thành phố không có thành phố đối chứng tương đương, nhưng có chuỗi số vụ tai nạn theo từng tháng suốt 3 năm trước và 3 năm sau khi áp dụng luật mới. Thiết kế quan sát nào tận dụng nhiều kỳ trước–sau để đo bước nhảy mức độ hoặc đổi độ dốc xu hướng?',
-    ['Chuỗi thời gian ngắt quãng (ITS), nhưng vẫn dễ bị nhiễu nếu có biến cố khác xảy ra đúng lúc đổi luật', 'Khác biệt trong khác biệt (DiD), vì chỉ cần một nhóm đo ở nhiều thời điểm liên tiếp', 'Nghiên cứu bệnh–chứng, vì số liệu được tra cứu ngược từ hồ sơ các năm trước', 'So sánh hai mốc trước–sau đơn lẻ, vì tự động loại bỏ toàn bộ xu hướng mùa vụ'],
+    ['Chuỗi thời gian ngắt quãng (ITS), với thời điểm đổi luật là điểm ngắt', 'Khác biệt trong khác biệt (DiD), vì chỉ cần một nhóm đo ở nhiều thời điểm liên tiếp', 'Nghiên cứu bệnh–chứng, vì số liệu được tra cứu ngược từ hồ sơ các năm trước', 'So sánh hai mốc trước–sau đơn lẻ, vì tự động loại bỏ toàn bộ xu hướng mùa vụ'],
     'Khi không có nhóm đối chứng nhưng có nhiều mốc thời gian trước và sau can thiệp, mô hình nào theo dõi bước nhảy xu hướng?',
     'Chuỗi thời gian ngắt quãng (ITS) mô hình hóa xu hướng nhiều kỳ trước can thiệp để phát hiện bước nhảy mức độ hoặc thay đổi độ dốc sau mốc can thiệp.',
     ['Đoàn hệ vs. Bệnh chứng', 'Tuần 13 · 3. Đoàn hệ, Bệnh chứng, Ghép cặp, DiD & ITS'],
@@ -1096,7 +1096,7 @@ window.XSTK_FINAL = (() => {
     'Thế D = 1, được ŷ = 20 + 4x + 6 + 1,5x.',
     'Gom các hạng tử cho ŷ = 26 + 5,5x. So với D = 0, hệ số góc tăng 1,5.');
   add(14, 5, 'Hồi quy bình phương tối thiểu có hệ số chặn, RSS = 60, TSS = 300. Diễn giải nào đúng?',
-    ['Mô hình giải thích 80% biến thiên của y trong mẫu', 'Dự đoán đúng 80% quan sát', 'Mô hình giải thích 20% biến thiên của y', 'Sai số ngoài mẫu bằng 20%'],
+    ['Mô hình giải thích 80% biến thiên của y', 'Mô hình dự đoán đúng 80% số quan sát', 'Mô hình giải thích 20% biến thiên của y', 'Mô hình có tỉ lệ sai ngoài mẫu là 20%'],
     'Tỉ số RSS/TSS đo phần biến thiên nào?',
     'R² so sánh biến thiên còn dư với biến thiên ban đầu quanh trung bình.',
     ['RSE trong mẫu', 'Tuần 14 · 2. R², RSE & Bốn điều kiện chẩn đoán'],
@@ -1111,7 +1111,7 @@ window.XSTK_FINAL = (() => {
     'T = r√(n − 2)/√(1 − r²) = (0,40 × 5)/√0,84 = 2/√0,84 ≈ 2,1822.',
     'So với t*₂₅; 0,025 ≈ 2,060 ở mức 5%: vì |T| > 2,060 nên bác bỏ H₀, có bằng chứng liên hệ tuyến tính khác 0.');
   add(14, '1 · GD', 'So sánh nghiệm OLS công thức đóng và phương pháp Gradient Descent trong hồi quy tuyến tính. Phát biểu nào đúng?',
-    ['Cả hai cùng cực tiểu hóa RSS (hay MSE) nên hội tụ về cùng nghiệm; Gradient Descent cần chuẩn hóa biến x và kiểm tra hội tụ', 'Gradient Descent luôn tạo ra R² trong mẫu cao hơn nghiệm OLS công thức đóng', 'OLS cực tiểu hóa tổng trị tuyệt đối phần dư, còn Gradient Descent cực tiểu hóa bình phương phần dư', 'Gradient Descent không phụ thuộc tốc độ học và không bao giờ phân kỳ'],
+    ['Cả hai có thể tìm cùng nghiệm tối thiểu RSS nếu chọn tốc độ học phù hợp', 'Gradient Descent luôn tạo ra R² trong mẫu cao hơn nghiệm OLS công thức đóng', 'OLS tối thiểu hóa tổng trị tuyệt đối phần dư, Gradient Descent tối thiểu hóa RSS', 'Gradient Descent không phụ thuộc tốc độ học và không bao giờ phân kỳ'],
     'Hai phương pháp này tối ưu cùng một hàm mục tiêu hay hai hàm mục tiêu khác nhau?',
     'OLS cho nghiệm giải tích còn Gradient Descent lặp cập nhật b ← b − η∇MSE(b), chuẩn bị cho các mô hình không có công thức đóng như hồi quy logistic.',
     ['OLS, Gradient Descent', 'Tuần 14 · 1. OLS, Gradient Descent & Kiểm định tuyến tính'],
@@ -1125,7 +1125,7 @@ window.XSTK_FINAL = (() => {
     'Bậc tự do df = n − 2 = 22 − 2 = 20. Ở mức 5%, t*₂₀; 0,025 ≈ 2,086.',
     'Vì |3,2| > 2,086 nên bác bỏ H₀: β₁ = 0, có bằng chứng thống kê cho thấy hệ số góc khác 0.');
   add(14, '2 · chẩn đoán', 'Trên một mô hình hồi quy tuyến tính, biểu đồ phần dư theo ŷ phân bố đều quanh 0 không có dạng cong hay hình loa kèn, và biểu đồ Q-Q gần đường thẳng. Điều kiện chẩn đoán nào KHÔNG thể kiểm chứng chỉ từ các biểu đồ phần dư này?',
-    ['Các quan sát độc lập với nhau (phụ thuộc vào thiết kế thu thập dữ liệu)', 'Quan hệ tuyến tính giữa biến giải thích và biến đáp ứng', 'Phương sai phần dư đồng nhất (không hình loa kèn)', 'Phần dư có phân phối gần chuẩn'],
+    ['Các quan sát độc lập với nhau', 'Quan hệ giữa x và y là tuyến tính', 'Phương sai phần dư đồng nhất', 'Phần dư có phân phối gần chuẩn'],
     'Trong bốn điều kiện của mô hình hồi quy tuyến tính, điều kiện nào nằm ở cách lấy mẫu chứ không nằm ở hình dạng phần dư?',
     'Đồ thị phần dư kiểm tra tuyến tính, phương sai đồng nhất và gần chuẩn, nhưng không bao giờ chứng minh được tính độc lập giữa các quan sát.',
     ['Bốn điều kiện chẩn đoán mô hình', 'Tuần 14 · 2. R², RSE & Bốn điều kiện chẩn đoán'],
@@ -1182,7 +1182,7 @@ window.XSTK_FINAL = (() => {
     'Tại x = 50, log-odds = −4 + 0,08 × 50 = 0. Odds = exp(0) = 1.',
     'Từ p/(1 − p) = 1 suy ra p = 1/2.');
   add(15, 1, 'Khi tăng bậc đa thức từ 4 lên 12, RMSE huấn luyện giảm từ 0,22 xuống 0,02 nhưng RMSE kiểm tra tăng từ 0,25 lên 9,70. Dấu hiệu nổi bật là gì?',
-    ['Quá khớp ở bậc 12', 'Thiếu khớp ở bậc 12', 'Khả năng khái quát tốt hơn', 'Sai số kiểm tra giảm'],
+    ['Mô hình bậc 12 quá khớp', 'Mô hình bậc 12 thiếu khớp', 'Khả năng khái quát tốt hơn', 'Sai số kiểm tra giảm'],
     'Khoảng cách giữa sai số trong mẫu và ngoài mẫu thay đổi ra sao?',
     'Quá khớp xảy ra khi mô hình học cả đặc điểm riêng của mẫu huấn luyện và dự đoán kém trên dữ liệu mới.',
     ['Quá khớp (Overfitting)', 'Tuần 15 · 1. Quá khớp, Train/Val/Test & Kiểm định chéo k-fold'],
@@ -1196,7 +1196,7 @@ window.XSTK_FINAL = (() => {
     'Tổng bình phương phần dư RSS = 0,16 + 0,16 + 0,09 + 0,25 + 0,04 = 0,70.',
     'MSE = 0,70/5 = 0,14, suy ra RMSE = √0,14 ≈ 0,3742.');
   add(15, 3, 'Trong quy trình đánh giá và chọn mô hình bằng chia tập Train/Validation/Test và kiểm định chéo k-fold, thao tác nào gây rò rỉ dữ liệu hoặc làm đánh giá ngoài mẫu bị lạc quan giả tạo?',
-    ['Chuẩn hóa biến trên toàn bộ dữ liệu trước khi chia k-fold, hoặc dùng tập Test cuối để chọn ngưỡng phân loại', 'Khớp hệ số trên k − 1 phần huấn luyện và đánh giá trên phần còn lại ở từng lượt', 'Giữ tất cả các lần đo của cùng một bệnh nhân hoặc thiết bị ở cùng một phía khi chia tập', 'Chỉ dùng tập Test cuối đúng một lần sau khi đã chốt mô hình và ngưỡng phân loại'],
+    ['Dùng toàn bộ dữ liệu để tính trung bình và độ lệch chuẩn trước khi chia k-fold', 'Khớp hệ số trên k − 1 phần huấn luyện và đánh giá trên phần còn lại ở từng lượt', 'Giữ tất cả các lần đo của cùng một bệnh nhân hoặc thiết bị ở cùng một phía khi chia tập', 'Chỉ dùng tập Test cuối đúng một lần sau khi đã chốt mô hình và ngưỡng phân loại'],
     'Thông tin từ dữ liệu kiểm định có được phép tham gia vào bước tiền xử lý hoặc bước chọn mô hình hay không?',
     'Mọi bước chuẩn hóa, chọn biến, chọn ngưỡng phải thực hiện bên trong phần huấn luyện hoặc tập Validation; tập Test cuối chỉ dùng duy nhất một lần.',
     ['Quá khớp (Overfitting)', 'Tuần 15 · 1. Quá khớp, Train/Val/Test & Kiểm định chéo k-fold'],
@@ -1210,7 +1210,7 @@ window.XSTK_FINAL = (() => {
     'Tỉ số chênh odds = e^0,4 ≈ 1,4918.',
     'Xác suất dự đoán p̂ = 1/(1 + e^−0,4) = odds/(1 + odds) ≈ 0,5987.');
   add(15, 6, 'Trong một mô hình hồi quy logistic dự đoán sản phẩm lỗi, hệ số của biến nhiệt_độ là b₁ = 0,5 (e^0,5 ≈ 1,6487). Giữ các biến khác cố định, diễn giải nào đúng khi nhiệt_độ tăng thêm 1 đơn vị?',
-    ['Tỉ số chênh (odds) sản phẩm lỗi nhân khoảng 1,65 lần (tăng khoảng 64,9%)', 'Xác suất sản phẩm lỗi tăng thêm đúng 0,5 (tức 50 điểm phần trăm)', 'Xác suất sản phẩm lỗi nhân lên 1,65 lần ở mọi mức nhiệt độ', 'Tỉ số chênh (odds) sản phẩm lỗi cộng thêm 0,5'],
+    ['Tỉ số chênh (odds) sản phẩm lỗi được nhân với khoảng 1,65', 'Xác suất sản phẩm lỗi tăng thêm đúng 0,5 (tức 50 điểm phần trăm)', 'Xác suất sản phẩm lỗi nhân lên 1,65 lần ở mọi mức nhiệt độ', 'Tỉ số chênh (odds) sản phẩm lỗi tăng thêm đúng 0,5 đơn vị'],
     'Hệ số b₁ trong hồi quy logistic tác động theo phép cộng lên đại lượng nào và theo phép nhân lên đại lượng nào?',
     'Tăng biến xⱼ thêm 1 đơn vị (giữ các biến khác cố định) làm log-odds cộng thêm bⱼ, tương đương odds nhân với e^bⱼ.',
     ['Phân loại nhị phân: Sigmoid', 'Tuần 15 · 2. Hồi quy Logistic: Sigmoid, Odds & Hệ số'],
@@ -1230,7 +1230,7 @@ window.XSTK_FINAL = (() => {
     'Khi hạ ngưỡng xuống t = 0,4, quan sát (0,45; 1) chuyển từ FN sang TP, cho TP = 4, FP = 1, FN = 1, TN = 2.',
     'Tại t = 0,4: Recall = 4/(4 + 1) = 4/5 = 0,8 (đồng thời Precision = 4/5 = 0,8, Accuracy = 6/8 = 0,75 và FPR = 1/3 ≈ 0,3333).');
   add(15, 12, 'Trong bài toán phát hiện gian lận thẻ (3% giao dịch gian lận), mô hình P có TP = 18, FN = 12, FP = 6, TN = 964; mô hình Q có TP = 27, FN = 3, FP = 40, TN = 930. Nếu chi phí bỏ sót một ca gian lận (FN) lớn gấp 10 lần một báo động giả (FP) (quy ước chi phí mỗi FP là 1 đơn vị, mỗi FN là 10 đơn vị, dự đoán đúng có chi phí bằng 0), nhận định nào đúng?',
-    ['Chọn Q vì tổng chi phí thấp hơn nhiều (70 so với 126) nhờ Recall cao hơn, dù Accuracy và Precision thấp hơn', 'Chọn P vì Accuracy của P cao hơn (98,2% so với 95,7%) nên luôn tối ưu hơn', 'Chọn mô hình luôn dự đoán không gian lận vì đạt Accuracy 97% và FPR bằng 0', 'Tăng ngưỡng phân loại sẽ làm cả Recall và Precision đồng thời tăng lên'],
+    ['Chọn Q vì chi phí do bỏ sót giảm nhiều hơn phần chi phí báo nhầm tăng', 'Chọn P vì Accuracy của P cao hơn (98,2% so với 95,7%) nên luôn tối ưu hơn', 'Chọn mô hình luôn dự đoán không gian lận vì đạt Accuracy 97% và FPR bằng 0', 'Tăng ngưỡng phân loại sẽ làm cả Recall và Precision đồng thời tăng lên'],
     'Trên dữ liệu mất cân bằng và chi phí sai lầm không đối xứng, đại lượng nào quyết định lựa chọn mô hình tốt nhất?',
     'Khi lớp dương hiếm và chi phí FN khác xa FP, Accuracy dễ gây hiểu lầm; cần so sánh toàn bộ ma trận nhầm lẫn và tổng chi phí c_FN × FN + c_FP × FP.',
     ['Ngưỡng phân loại, Ma trận nhầm lẫn', 'Tuần 15 · 3. Ngưỡng phân loại, Ma trận nhầm lẫn, F₁ & Calibration'],
@@ -1238,7 +1238,7 @@ window.XSTK_FINAL = (() => {
     'Mô hình Q: Accuracy = 957/1000 = 95,7%, Precision = 27/67 ≈ 40,3%, Recall = 27/30 = 90%, FPR = 40/970 ≈ 4,12%, chi phí = 10 × 3 + 1 × 40 = 70.',
     'Mô hình đoán toàn 0 đạt Accuracy 97% nhưng Recall = 0% và chi phí lên tới 300. Vậy Q tối ưu chi phí (70 < 126).');
   add(15, '3 · calibration', 'Thước đo Calibration (hiệu chuẩn xác suất) của mô hình phân loại nhị phân đánh giá điều gì?',
-    ['Mức độ khớp giữa xác suất dự đoán thô p̂ với tần suất xảy ra lớp dương thực tế gần đường chéo y = x', 'Tỷ lệ phân loại đúng sau khi đã cắt nhãn ở ngưỡng cố định t = 0,5', 'Trung bình điều hòa giữa Precision và Recall của lớp dương', 'Tỷ lệ báo động giả FPR trong nhóm các quan sát thực tế thuộc lớp âm'],
+    ['Mức độ khớp giữa xác suất dự báo và tần suất dương tính thực tế', 'Tỷ lệ phân loại đúng sau khi đã cắt nhãn ở ngưỡng cố định t = 0,5', 'Trung bình điều hòa giữa Precision và Recall của lớp dương', 'Tỷ lệ báo động giả FPR trong nhóm các quan sát thực tế thuộc lớp âm'],
     'Calibration đánh giá chất lượng của xác suất dự đoán thô p̂ hay của nhãn 0/1 sau khi cắt ngưỡng?',
     'Calibration kiểm tra xem trong nhóm các quan sát được dự đoán xác suất khoảng p̂ thì tần suất xảy ra lớp dương thực tế có xấp xỉ p̂ hay không.',
     ['Ngưỡng phân loại, Ma trận nhầm lẫn', 'Tuần 15 · 3. Ngưỡng phân loại, Ma trận nhầm lẫn, F₁ & Calibration'],
