@@ -62,6 +62,8 @@
   const kind = byId('final-kind');
   const filter = byId('fq-filter');
   const storageKey = 'xstk-final-v1';
+  // Saved progress drives the score and filters. Only this attempt may reveal answers.
+  const submitted = new Set();
   let answers = {};
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -395,7 +397,7 @@ p̂  \hat p
   }
 
   function writeMathText(node, text) {
-    text = String(text ?? '');
+    text = String(text ?? '').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
     node.replaceChildren();
     let start = 0;
     for (const match of text.matchAll(token)) {
@@ -418,9 +420,9 @@ p̂  \hat p
     }
   }
 
-  function renderQuestion(id, reveal = false) {
-    const { card, choices, answer, exercise, hint, principle, lesson, steps, question, priority, formula, legend, machine } = questions.get(id);
-    const result = answers[id];
+  function renderQuestion(id) {
+    const { card, choices, answer, exercise, principle, lesson, steps, question, priority, formula, legend, machine } = questions.get(id);
+    const result = submitted.has(id) ? answers[id] : null;
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
     syncRailButton(id);
     const options = choices;
@@ -455,21 +457,32 @@ p̂  \hat p
       ${notes?.length ? `<details class="fq-notes" ${notesOpen ? 'open' : ''}>
         <summary>Ghi chú ký hiệu</summary>
       </details>` : ''}
-      <details><summary>Gợi ý</summary><span class="fq-hint"></span></details>
       ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b></b></div>
-      <details ${reveal ? "open" : ""} class="fq-ex"><summary>Giải thích</summary>
-        <b>Bản chất</b><div></div>${refBtn}
-        <b>Giải</b><ol>${steps.map(() => '<li></li>').join('')}</ol>
+      <details open class="fq-ex">
+        <summary>Giải thích</summary>
+        <div class="fq-principle"></div>
+        <ol>${steps.map(() => '<li></li>').join('')}</ol>
+        ${refBtn}
       </details>` : ''}`;
     writeMathText(card.querySelector('.fq-stem'), question);
-    writeMathText(card.querySelector('.fq-hint'), hint);
     card.querySelectorAll('.fq-options button').forEach((button, i) => {
       writeMathText(button, 'ABCD'[i] + '. ' + options[i]);
     });
     if (result) {
       writeMathText(card.querySelector('.fq-feedback b:last-child'), display);
-      writeMathText(card.querySelector('.fq-ex div'), principle);
-      card.querySelectorAll('.fq-ex li').forEach((li, i) => writeMathText(li, steps[i]));
+      const solution = card.querySelector('.fq-ex');
+      writeMathText(solution.querySelector('.fq-principle'), principle);
+      solution.querySelectorAll('li').forEach((li, i) => {
+        const step = steps[i];
+        const [reason, equation] = Array.isArray(step) ? step : [step];
+        writeMathText(li, reason);
+        if (equation) {
+          const rule = document.createElement('div');
+          rule.className = 'fq-rule';
+          renderFormula(rule, equation);
+          li.append(rule);
+        }
+      });
     }
     if (formula) {
       const panel = card.querySelector('.fq-formula');
@@ -558,6 +571,7 @@ p̂  \hat p
     const errEl = card.querySelector('.fq-error');
     if (input && result) input.value = result.value;
     card.querySelector('.fq-reset').onclick = () => {
+      submitted.delete(id);
       delete answers[id];
       save();
       renderQuestion(id);
@@ -566,9 +580,10 @@ p̂  \hat p
     };
     if (result) return;
     function grade(value, correct) {
+      submitted.add(id);
       answers[id] = {value, correct};
       save();
-      renderQuestion(id, true);
+      renderQuestion(id);
       updateScore();
       card.querySelector('.fq-ex summary')?.focus({preventScroll:true});
     }
@@ -670,6 +685,7 @@ p̂  \hat p
   };
   byId('fq-clear').onclick = () => {
     if (!confirm('Xóa kết quả và câu đang nhập của toàn bộ quiz cuối kỳ?')) return;
+    submitted.clear();
     answers = {};
     currentId = null;
     popupId = null;
@@ -686,7 +702,12 @@ p̂  \hat p
     if (!byId('video-modal-overlay').hidden) closeVideo();
     if (!questions.size) build();
     if (targetMode === 'popup') rail.scrollTop = 0;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      const previous = [...submitted];
+      submitted.clear();
+      for (const id of previous) renderQuestion(id);
+      dialog.showModal();
+    }
     applyFilters();
     postVbar('hide');
     byId(mode === 'popup' ? 'fq-pop-close' : 'final-close')?.focus();
@@ -740,7 +761,7 @@ p̂  \hat p
       applyFilters();
     } else if (/^[1-4]$/.test(event.key) && !event.repeat) {
       const q = questions.get(popupId);
-      if (q?.choices && !answers[popupId]) {
+      if (q?.choices && !submitted.has(popupId)) {
         event.preventDefault();
         q.card.querySelectorAll('[data-controls] button')[Number(event.key) - 1]?.click();
       }

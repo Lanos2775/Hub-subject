@@ -97,10 +97,12 @@ body:has(#final-quiz[open]) { overflow:hidden }
 #final-quiz details { margin-top:8px }
 #final-quiz summary { font:600 13px/1.8 var(--font-ui); cursor:pointer; width:fit-content }
 .fq-feedback { margin-top:6px }
-.fq-ex { background:var(--card); border-radius:6px; padding:8px 14px }
-.fq-ex b { display:block; margin-top:6px }
-.fq-ex ol { margin:2px 0 4px; padding-left:22px }
-.fq-ex li { margin:4px 0 }
+#final-quiz .fq-ex summary:focus-visible { outline-offset:3px }
+.fq-ex .fq-principle { margin:5px 0 }
+.fq-ex ol { margin:4px 0; padding-left:1.5em }
+.fq-ex li { margin:6px 0; overflow-wrap:anywhere }
+.fq-ex .fq-rule { padding:0; margin:2px 0; font-size:1.08em }
+.fq-ex .fq-rule > div { padding:4px 0 }
 #final-quiz .fq-lesson-link {
   display:inline-flex; align-items:center; gap:6px; margin:6px 0 4px;
   padding:4px 10px; border:1px solid var(--main); border-radius:6px;
@@ -209,3 +211,8 @@ body:has(#final-quiz[open]) { overflow:hidden }
   font:normal 1.08em/normal "Cambria Math","STIX Two Math","Latin Modern Math",math;
   letter-spacing:normal; white-space:nowrap;
 }
+
+#final-quiz .fq-ex .fq-lesson-link {
+  background:transparent; border:none; padding:0; margin:4px 0;
+}
+#final-quiz .fq-ex .fq-lesson-link:hover { color:var(--main); text-decoration:underline }
