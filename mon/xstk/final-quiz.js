@@ -173,6 +173,8 @@
     const refBtn = lesson
       ? `<button type="button" class="fq-lesson-link" data-jump-lesson>📖 Xem bài học: ${lesson.label} →</button>`
       : '';
+    const notes = window.XSTK_SYMBOLS?.get(id);
+    const notesOpen = card.querySelector('.fq-notes')?.open;
     const keepOpen = card.querySelector('.fq-formula')?.open;
     const label = typeof exercise === 'number' || /^\d/.test(exercise) ? 'Bài ' + exercise : exercise;
     card.innerHTML = `
@@ -190,6 +192,9 @@
           <h4><strong>Casio</strong> <span></span></h4>
           <ol><li></li><li></li></ol>
         </div>
+      </details>` : ''}
+      ${notes?.length ? `<details class="fq-notes" ${notesOpen ? 'open' : ''}>
+        <summary>Ghi chú ký hiệu</summary>
       </details>` : ''}
       <details><summary>Gợi ý</summary>${hint}</details>
       ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b>${display}</b></div>
@@ -222,6 +227,37 @@
         first.textContent = entry;
       }
       second.textContent = reading;
+    }
+    const notePanel = card.querySelector('.fq-notes');
+    if (notePanel) {
+      const showNotes = () => {
+        if (!notePanel.open || notePanel.childElementCount > 1) return;
+        for (const note of notes) {
+          const item = document.createElement('div');
+          if (note.tex) {
+            const symbol = document.createElement('span');
+            temml.render(note.tex, symbol, { throwOnError: false });
+            item.append(symbol);
+          }
+          const title = document.createElement('strong');
+          title.textContent = note.name;
+          const explanation = document.createElement('p');
+          explanation.textContent = note.text;
+          item.append(title, explanation);
+          const target = note.lesson || lesson;
+          if (target) {
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'fq-lesson-link';
+            link.textContent = target.label + ' →';
+            link.onclick = () => jumpToLesson(target);
+            item.append(link);
+          }
+          notePanel.append(item);
+        }
+      };
+      notePanel.addEventListener('toggle', showNotes);
+      showNotes();
     }
     const jumpLessonBtn = card.querySelector('[data-jump-lesson]');
     if (jumpLessonBtn && lesson) jumpLessonBtn.onclick = () => jumpToLesson(lesson);
