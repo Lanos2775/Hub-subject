@@ -85,7 +85,7 @@ window.XSTK_GUIDES = (() => {
 6.7|P(a\le X\le b)=F(b)-F(a-1)|F là xác suất tích lũy đến và bao gồm cận. X chỉ nhận số nguyên.|C
 6.8|p=P(X>7),\quad Y\sim\mathrm{Bernoulli}(p)|Y là biến chỉ báo. Trong 10 số đồng khả năng, chỉ 8, 9, 10 cho Y = 1.|C
 6.9|P(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}|N là tổng số người, K là số sinh viên. Chọn n người gồm k sinh viên và n−k giáo viên.|K
-6.10|p=K/N;\quad P_{\rm Hyper}(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}|K là số sản phẩm lỗi trong N chiếc, n là số rút, k là số lỗi trong mẫu.|K
+6.10|p=\frac{K}{N};\quad P_{\rm Hyper}(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}|K là số sản phẩm lỗi trong N chiếc, n là số rút, k là số lỗi trong mẫu.|K
 6.11|n_{\min}=\left\lceil\frac{\ln(1-c)}{\ln(1-p)}\right\rceil|p là xác suất một máy không đạt, c là xác suất mục tiêu. Dấu trần yêu cầu làm tròn lên.|C|Phím ln
 6.12|P(X\ge2)=1-e^{-\lambda}(1+\lambda)|λ là số cuộc gọi trung bình trong một giờ. Trừ xác suất 0 hoặc 1 cuộc.|D|PP TL Poisson → Biến
 6.13|P=\frac{A_n^k}{n^k}|n là số ký hiệu, k là độ dài mã. Tử không lặp, mẫu cho phép lặp.|P|Phím lũy thừa
@@ -103,15 +103,15 @@ window.XSTK_GUIDES = (() => {
 6.25|\lambda=\lambda_1+\lambda_2|Hai biến Poisson độc lập cùng đơn vị thời gian. λ là trung bình của tổng số khách.|D|PP TL Poisson → Biến
 6.26|X\approx\mathrm{Pois}(np),\quad P(X=0)\approx e^{-np}|n là số sản phẩm, p là xác suất lỗi từng chiếc. np là số lỗi kỳ vọng.|D|Xác suất Poisson → Biến
 7.1|\mathrm{Var}(X)=E(X^2)-E(X)^2|Năm giá trị đồng khả năng tạo cả phân phối nên dùng phương sai tổng thể.|S|OPTN → Tính 1 biến → σ²x
-7.2|P(X>s+t\mid X>s)=e^{-t/\mu}|μ là thời gian chờ trung bình. Do tính không nhớ, t chỉ tính 5 phút chờ thêm.|C|SHIFT + ln → eˣ
+7.2|P(X>s+t\mid X>s)=e^{-\frac{t}{\mu}}|μ là thời gian chờ trung bình. Do tính không nhớ, t chỉ tính 5 phút chờ thêm.|C|SHIFT + ln → eˣ
 7.3|\sigma_S=\sqrt n\,\sigma|S là tổng tuổi thọ của n linh kiện độc lập, σ là độ lệch chuẩn mỗi chiếc.|C|Phím √
-7.4|\bar X\approx N(\mu,\sigma^2/n)|Đối với phân phối mũ, σ bằng trung bình μ. Tham số thứ hai của N ở đây là phương sai.|C
+7.4|\bar X\approx N(\mu,\frac{\sigma^2}{n})|Đối với phân phối mũ, σ bằng trung bình μ. Tham số thứ hai của N ở đây là phương sai.|C
 7.5|\mathrm{Var}(aX+b)=a^2\sigma_X^2|a = 1,8 là hệ số đổi thang. Đề cho độ lệch chuẩn 3, cần bình phương trước khi tính phương sai.|C|Phím x²
 7.6|E=np,\quad V_B=np(1-p);\quad V_H=V_B\frac{N-n}{N-1}|n là cỡ mẫu, N là tổng thể, p là tỉ lệ thành công của từng mô hình. B là nhị thức, H là siêu bội.|C
 7.7|n\ge\frac{\sigma^2}{\alpha\varepsilon^2}|σ là độ lệch chuẩn một phép đo, ε là sai số cho phép. α là phần xác suất còn lại ngoài mức đảm bảo.|C|Phím x²
 7.8|E(D)=\mu_X-\mu_Y;\quad \sigma_D=\sqrt{\sigma_X^2+\sigma_Y^2}|D là hiệu hai biến độc lập. Trung bình lấy hiệu, phương sai lấy tổng.|C|Phím √
 7.9|\int_0^1cx\,dx=1;\quad E(X)=\int_0^1 x f(x)\,dx|c là hằng số chuẩn hóa. Kỳ vọng cần nhân mật độ với x thêm một lần.|I|Phím ∫
-7.10|P(a\le X\le b)=\Phi(b/\sigma)-\Phi(a/\sigma)|X là sai số trung bình 0. Φ là CDF chuẩn tắc, σ là căn của phương sai.|N|Dưới, Trên, σ, μ
+7.10|P(a\le X\le b)=\Phi(\frac{b}{\sigma})-\Phi(\frac{a}{\sigma})|X là sai số trung bình 0. Φ là CDF chuẩn tắc, σ là căn của phương sai.|N|Dưới, Trên, σ, μ
 7.11|P=\frac{\min(b,U)-\max(a,L)}{b-a}|[a,b] là miền đều, [L,U] là đoạn chấp nhận. Công thức này dùng khi hai đoạn giao nhau.|C
 7.13|E(G)=\sum_i p_i r_i-c|p là xác suất, r là thưởng và c là giá vé. G là lãi ròng.|C
 7.14|\mathrm{Cov}(X,Y)=\frac{V_+-V_-}{4}|V₊ là phương sai tổng, V₋ là phương sai hiệu. Lấy hiệu hai phương sai sẽ khử phần riêng.|C
@@ -146,18 +146,18 @@ window.XSTK_GUIDES = (() => {
 9.24|n_{\min}=\left\lceil\frac{(z^*)^2p(1-p)}{E^2}\right\rceil|p là tỉ lệ khảo sát trước 0,2. E là biên sai số 0,03. z* là mốc 1,96.|C|Tra z* khi cần → MENU 7 → Ngược PP TL chuẩn → Vùng, σ, μ
 9.25|W=2z^*\sqrt{\frac{\hat p(1-\hat p)}n}|W là độ rộng toàn khoảng, gấp đôi biên sai số. Tỉ lệ mẫu bằng 100/400.|C|Phím √
 9.28|\hat p=\frac{x}{n},\quad \widehat{SE}=\sqrt{\frac{\hat p(1-\hat p)}n}|x là số sản phẩm lỗi. Lấy p̂ = 12/200 vì chưa biết tỉ lệ tổng thể.|C|Phím √
-9.29|T=\frac{\bar X-\mu}{s/\sqrt n}\sim t_{n-1}|s là độ lệch chuẩn tính từ mẫu. Khi σ chưa biết và tổng thể chuẩn, dùng t với n−1 bậc tự do.|C|Tính bậc tự do
+9.29|T=\frac{\bar X-\mu}{\frac{s}{\sqrt n}}\sim t_{n-1}|s là độ lệch chuẩn tính từ mẫu. Khi σ chưa biết và tổng thể chuẩn, dùng t với n−1 bậc tự do.|C|Tính bậc tự do
 10.1|\bar x^*=\frac1n\sum_{j=1}^n x_{i_j}|i là vị trí được rút. Một vị trí có thể xuất hiện nhiều lần vì rút có hoàn lại.|S|OPTN → Tính 1 biến → x̄
-10.2|Z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}|Tỉ lệ mẫu là 84/120. p₀ = 0,6 là tỉ lệ theo giả thuyết H₀, dùng ở mẫu số.|C|Phím √
+10.2|Z=\frac{\hat p-p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}}|Tỉ lệ mẫu là 84/120. p₀ = 0,6 là tỉ lệ theo giả thuyết H₀, dùng ở mẫu số.|C|Phím √
 10.5|SE^*(\hat p^*)=\sqrt{\frac{\hat p(1-\hat p)}n}|Dấu sao chỉ lấy mẫu lại. p̂ là tỉ lệ đạt ban đầu và n là số lần rút trong một mẫu mới.|C|Phím √
 10.7|p_{\rm value}=P_0(X\ge x)=1-F_0(x-1)|X là số bit 1 dưới H₀. F₀ là CDF nhị thức với n = 12, p₀ = 0,5.|B|PP TL nhị thức → Biến
 10.9|p=\sum_{k=5}^6\frac{\binom7k\binom5{6-k}}{\binom{12}6}|k là số cảm biến đạt trong nhóm A. Tổng cộng 7 đạt, 5 trượt. Mỗi lần gán chọn 6 vào A.|K
 10.11|p=\frac{N_{\le T_{\rm obs}}}{\binom63}|T là trung bình A trừ B. Đếm những cách gán có T nhỏ hơn hoặc bằng quan sát.|K
-10.13|P(\text{bỏ sót})=(1-1/n)^n|n là số người ban đầu và cũng là số lượt rút. Mỗi lần tránh một người cụ thể với xác suất 4/5.|B|Xác suất nhị thức → Biến
+10.13|P(\text{bỏ sót})=(1-\frac{1}{n})^n|n là số người ban đầu và cũng là số lượt rút. Mỗi lần tránh một người cụ thể với xác suất 4/5.|B|Xác suất nhị thức → Biến
 10.14|P(K^*=k)=\binom nk\hat p^k(1-\hat p)^{n-k}|K* là số đạt khi lấy lại n lần. p̂ = 3/5 là xác suất rút được một ca đạt.|B|Xác suất nhị thức → Biến
 10.15|Q(q)=\frac{\min\{k:F(k)\ge q\}}{n}|F là CDF của số ca đạt khi lấy lại, q = 0,2 là mức phân vị. Chia cho n để chuyển số đếm sang tỉ lệ.|B|PP TL nhị thức → Biến
 10.16|\widehat{SE}^*=\sqrt{\frac{\sum_b(\theta_b^*-\bar\theta^*)^2}{B-1}}|B = 4 là số lần mô phỏng. Mỗi θ* là trung bình của một mẫu bootstrap. Gạch ngang chỉ trung bình của bốn số.|S|OPTN → Tính 1 biến → sx
-10.17|U=Q(1-\alpha/2),\quad j=\lceil B(1-\alpha/2)\rceil|U là cận trên. j là vị trí tính từ 1, B là số thống kê đã sắp, α = 1 trừ mức tin cậy.|C
+10.17|U=Q(1-\frac{\alpha}{2}),\quad j=\lceil B(1-\frac{\alpha}{2})\rceil|U là cận trên. j là vị trí tính từ 1, B là số thống kê đã sắp, α = 1 trừ mức tin cậy.|C
 10.20|p=2\Phi(-\lvert z\rvert)|Φ là CDF chuẩn tắc. Kiểm định hai phía lấy cả hai đuôi đối xứng.|N|Dưới, Trên, σ, μ
 10.21|p=P_0(X\le x)|X là số thành công dưới H₀. Đối thuyết nhỏ hơn nên dùng đuôi trái kể cả quan sát.|B|PP TL nhị thức → Biến
 10.22|p=\frac{b+1}{B+1}|b đếm lượt cực đoan ít nhất như quan sát. B là tổng số lượt mô phỏng.|C
@@ -166,22 +166,22 @@ window.XSTK_GUIDES = (() => {
 10.27|N=\binom nk m^k(n-m)^{n-k}|n là số vị trí gốc, m là số vị trí có giá trị hiếm, k là số lần cần giá trị hiếm.|K
 10.28|SE^*(\bar X^*)=\frac{\sigma_{\rm emp}}{\sqrt n}|σ thực nghiệm tính phương sai với mẫu số n. Đây là phân phối của một lượt rút từ mẫu gốc.|S|OPTN → Tính 1 biến → σx
 10.30|p=\frac{N_{T\le T_{\rm obs}}}{\binom42}|T là hiệu A trừ B. Hai người cùng điểm 2 vẫn có hai danh tính riêng.|K
-11.1|Z=\frac{\bar x-\mu_0}{\sigma/\sqrt n}|μ₀ là trung bình theo H₀. Đã biết σ tổng thể nên dùng Z. Giữ dấu của x̄ trừ μ₀.|C|Phím √
+11.1|Z=\frac{\bar x-\mu_0}{\frac{\sigma}{\sqrt n}}|μ₀ là trung bình theo H₀. Đã biết σ tổng thể nên dùng Z. Giữ dấu của x̄ trừ μ₀.|C|Phím √
 11.2|\chi^2=\sum_i\frac{(O_i-E_i)^2}{E_i}|O là số lần quan sát từng mặt, E = 600/6 là số kỳ vọng của mỗi mặt cân đối.|C
 11.4|\hat p_{\rm pool}=\frac{x_1+x_2}{n_1+n_2}|x là số người thích từng công thức, n là cỡ mẫu tương ứng. H₀ giả định chung một tỉ lệ.|C
-11.5|t=\frac{\bar x_1-\bar x_2-\Delta_0}{\sqrt{s_1^2/n_1+s_2^2/n_2}}|Δ₀ = 0 là hiệu theo H₀. Welch dùng riêng độ lệch chuẩn s và cỡ n của mỗi mẫu độc lập.|C|Phím √
+11.5|t=\frac{\bar x_1-\bar x_2-\Delta_0}{\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}}|Δ₀ = 0 là hiệu theo H₀. Welch dùng riêng độ lệch chuẩn s và cỡ n của mỗi mẫu độc lập.|C|Phím √
 11.6|df_{\rm single}=n-1;\quad df_{\rm pool}=n_1+n_2-2;\quad df_{\rm pair}=m-1|df là bậc tự do. n đếm quan sát, m đếm cặp. Chỉ dùng công thức gộp nếu hai mẫu độc lập có phương sai bằng nhau.|C|Tính bậc tự do
-11.7|p_c=\frac{x_1+x_2}{n_1+n_2};Z=\frac{\hat p_1-\hat p_2}{\sqrt{p_c(1-p_c)(1/n_1+1/n_2)}}|p chung dùng ở mẫu số theo H₀. Tử là hiệu hai tỉ lệ riêng, ưu đãi trừ không ưu đãi.|C|Phím √
+11.7|p_c=\frac{x_1+x_2}{n_1+n_2};Z=\frac{\hat p_1-\hat p_2}{\sqrt{p_c(1-p_c)(\frac{1}{n_1}+\frac{1}{n_2})}}|p chung dùng ở mẫu số theo H₀. Tử là hiệu hai tỉ lệ riêng, ưu đãi trừ không ưu đãi.|C|Phím √
 11.8|df=(r-1)(c-1),\quad E_{ij}=\frac{R_i C_j}{n}|r, c là số hàng và cột. R và C viết hoa là tổng biên tương ứng, n là tổng số quan sát.|C
 11.9|F=\frac{s_1^2}{s_2^2}|s₁ và s₂ là độ lệch chuẩn mẫu. Giữ máy 1 ở tử theo đề.|C|Phím x²
 11.11|E_{ij}=\frac{R_i C_j}{n};\chi^2=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}|R, C là tổng hàng và cột, O là số quan sát, E là số kỳ vọng dưới giả thuyết độc lập.|C
 11.12|\alpha'=\frac{\alpha}{m},\quad \mathrm{Power}=1-\beta|m là số kiểm định. α là mức sai lầm loại I toàn cục, β là xác suất sai lầm loại II.|C
-11.14|t=\frac{\bar x-\mu_0}{s/\sqrt n}|Chưa biết σ. Dùng s = 6 của mẫu, μ₀ = 50 và n = 25.|C|Phím √
-11.15|t=\frac{\bar d-d_0}{s_d/\sqrt m}|d là hiệu trước trừ sau của từng cặp, m là số cặp và d₀ = 0. Dùng độ lệch chuẩn mẫu của d.|S|OPTN → Tính 1 biến → x̄, sx
+11.14|t=\frac{\bar x-\mu_0}{\frac{s}{\sqrt n}}|Chưa biết σ. Dùng s = 6 của mẫu, μ₀ = 50 và n = 25.|C|Phím √
+11.15|t=\frac{\bar d-d_0}{\frac{s_d}{\sqrt m}}|d là hiệu trước trừ sau của từng cặp, m là số cặp và d₀ = 0. Dùng độ lệch chuẩn mẫu của d.|S|OPTN → Tính 1 biến → x̄, sx
 11.16|s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}|s là độ lệch chuẩn mỗi mẫu. Gộp hai phương sai với trọng số bằng bậc tự do của từng mẫu.|C|Phím x²
-11.17|t=\frac{\bar x_1-\bar x_2-\Delta_0}{s_p\sqrt{1/n_1+1/n_2}}|s gộp bằng 3 là độ lệch chuẩn. Δ₀ là hiệu theo H₀, bằng 0.|C|Phím √
-11.18|Z=\frac{\bar x_1-\bar x_2-\Delta_0}{\sqrt{\sigma_1^2/n_1+\sigma_2^2/n_2}}|Đã biết hai độ lệch chuẩn tổng thể σ. Hiệu giả thuyết Δ₀ ở đây bằng 1.|C|Phím √
-11.20|v_i=s_i^2/n_i;\quad df=\frac{(v_1+v_2)^2}{v_1^2/(n_1-1)+v_2^2/(n_2-1)}|v là phương sai của từng trung bình mẫu. Đề đã cho s² nên v₁ = 5/5 và v₂ = 9/9.|C
+11.17|t=\frac{\bar x_1-\bar x_2-\Delta_0}{s_p\sqrt{\frac{1}{n_1}+\frac{1}{n_2}}}|s gộp bằng 3 là độ lệch chuẩn. Δ₀ là hiệu theo H₀, bằng 0.|C|Phím √
+11.18|Z=\frac{\bar x_1-\bar x_2-\Delta_0}{\sqrt{\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}}}|Đã biết hai độ lệch chuẩn tổng thể σ. Hiệu giả thuyết Δ₀ ở đây bằng 1.|C|Phím √
+11.20|v_i=\frac{s_i^2}{n_i};\quad df=\frac{(v_1+v_2)^2}{\frac{v_1^2}{n_1-1}+\frac{v_2^2}{n_2-1}}|v là phương sai của từng trung bình mẫu. Đề đã cho s² nên v₁ = 5/5 và v₂ = 9/9.|C
 11.21|\lvert t\rvert>t^*|t là thống kê quan sát, t* là ngưỡng phía dương. Bất đẳng thức đúng thì bác bỏ H₀ hai phía.|C|Trị tuyệt đối → Abs
 11.22|p=1-\Phi(z)|Φ là CDF chuẩn tắc. Hiệu A−B với đối thuyết lớn hơn cần đuôi phải.|N|Dưới, Trên, σ, μ
 11.23|df_1=n_{\text{tử}}-1|Bậc tự do tử theo nhóm có phương sai được đặt lên tử. Theo quy ước đề, đó là B.|C|Tính bậc tự do
@@ -190,7 +190,7 @@ window.XSTK_GUIDES = (() => {
 11.26|df=k-1-m|k là số nhóm sau gộp, m là số tham số ước lượng từ các tần số.|C|Tính bậc tự do
 11.28|\mathrm{Power}=1-\Phi\left(\frac{c-\mu_1}{SE}\right)|c là ngưỡng bác bỏ. μ₁ là trung bình thật dưới đối thuyết, SE là độ lệch chuẩn của trung bình mẫu.|N|Dưới, Trên, σ, μ
 11.29|P(\text{ít nhất một lỗi})=1-(1-\alpha)^m|α là xác suất sai mỗi lần. m kiểm định độc lập và mọi H₀ đều đúng.|C|Phím lũy thừa
-11.31|z=\frac{\bar x-\mu_0}{s/\sqrt n},\quad p\approx\Phi(z)|Dùng s của mẫu lớn thay cho σ. H₁ nhỏ hơn nên cần xác suất đuôi trái.|N|Dưới, Trên, σ, μ
+11.31|z=\frac{\bar x-\mu_0}{\frac{s}{\sqrt n}},\quad p\approx\Phi(z)|Dùng s của mẫu lớn thay cho σ. H₁ nhỏ hơn nên cần xác suất đuôi trái.|N|Dưới, Trên, σ, μ
 11.32|p=2P(T\ge\lvert t\rvert)|Bảng cho đuôi phải của t với 15 bậc tự do. Đối thuyết hai phía lấy cả hai đuôi.|C
 11.33|\chi^2_{\rm obs}>\chi^2_{1-\alpha,df}|Vế trái là thống kê quan sát. Vế phải là ngưỡng đuôi phải trong bảng χ². Vượt ngưỡng thì bác bỏ độc lập.|C|So sánh với ngưỡng χ² của đề
 11.34|p_c=\frac{x_1+x_2}{n_1+n_2};E_{i,+}=n_ip_c,\quad E_{i,-}=n_i(1-p_c)|p chung lấy từ cả hai mẫu. Hai E là số thành công và thất bại kỳ vọng ở nhóm i.|C
@@ -208,8 +208,8 @@ window.XSTK_GUIDES = (() => {
 13.5|N=\prod_g\binom{n_g}{k_g}|Mỗi khối có n người, chọn k người can thiệp. Nhân các số cách vì phân nhóm riêng trong từng khối.|K
 13.7|L=\frac{\hat p_B-\hat p_A}{\hat p_A}|L là mức tăng tương đối so với nhóm gốc A. Hai nhóm có cùng số người nên rút gọn mẫu số chung.|C
 13.9|DiD=(Y_{1,s}-Y_{1,t})-(Y_{0,s}-Y_{0,t})|1 là can thiệp, 0 là đối chứng. s là sau và t là trước khi áp dụng chính sách.|C
-13.11|OR=\frac{a/b}{c/d}=\frac{ad}{bc}|a,b là số phơi nhiễm và không phơi nhiễm ở ca bệnh. c,d là hai số tương ứng ở nhóm chứng.|C
-13.13|RR=\frac{x_1/n_1}{x_0/n_0}|x là số ca mới, n là số người ban đầu. Nhóm phơi nhiễm ở tử.|C
+13.11|OR=\frac{\frac{a}{b}}{\frac{c}{d}}=\frac{ad}{bc}|a,b là số phơi nhiễm và không phơi nhiễm ở ca bệnh. c,d là hai số tương ứng ở nhóm chứng.|C
+13.13|RR=\frac{\frac{x_1}{n_1}}{\frac{x_0}{n_0}}|x là số ca mới, n là số người ban đầu. Nhóm phơi nhiễm ở tử.|C
 13.14|D=100(p_0-p_1)|p₀ là nguy cơ nhóm chứng, p₁ là nguy cơ nhóm can thiệp.|C
 14.1|RSE=\sqrt{\frac{RSS}{n-p-1}}|RSS là tổng bình phương phần dư, p là số biến giải thích không tính hệ số chặn. Hồi quy đơn có p=1.|C|Phím √
 14.2|VIF_j=\frac1{1-R_j^2}|R² ở đây lấy từ hồi quy biến j theo các biến giải thích khác. Giá trị 0,84 đã là R².|C
@@ -217,7 +217,7 @@ window.XSTK_GUIDES = (() => {
 14.4|R^2=1-\frac{RSS}{TSS}|RSS là phần biến thiên còn lại, TSS là tổng biến thiên quanh trung bình.|C
 14.5|t=r\sqrt{\frac{n-2}{1-r^2}}|r là tương quan mẫu. n−2 là số bậc tự do khi kiểm định tương quan bằng 0.|C|Phím √
 14.7|t=\frac{b_1-\beta_{1,0}}{SE(b_1)}|b₁ là hệ số góc ước lượng, β giả thuyết bằng 0 và SE là sai số chuẩn của hệ số đó.|C
-14.9|R^2_{\rm adj}=1-\frac{RSS/(n-p-1)}{TSS/(n-1)}|p là số biến giải thích không tính chặn. RSS và TSS được chia cho các bậc tự do khác nhau.|C
+14.9|R^2_{\rm adj}=1-\frac{\frac{RSS}{n-p-1}}{\frac{TSS}{n-1}}|p là số biến giải thích không tính chặn. RSS và TSS được chia cho các bậc tự do khác nhau.|C
 14.10|\Delta_j=R^2_{{\rm adj},-j}-R^2_{{\rm adj},{\rm full}}|Δ là mức thay đổi R² hiệu chỉnh khi bỏ biến j. Chỉ bỏ nếu mức tăng lớn nhất dương.|C
 14.11|\hat y_1-\hat y_0=c+dx|c là hệ số chỉ báo D, d là hệ số tương tác xD. Hai nhóm được so tại cùng x.|C
 14.13|L=b_1-t^*SE(b_1)|L là cận dưới cho hệ số góc, t* là mốc tới hạn đã cho.|C

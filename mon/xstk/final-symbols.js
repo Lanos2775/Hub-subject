@@ -64,9 +64,13 @@ window.XSTK_SYMBOLS = (() => {
     r: [String.raw`r`, 'Hệ số tương quan Pearson',
       'r nằm trong [−1; 1], đo mức các điểm bám theo một đường thẳng. Dấu cho hướng (đồng biến/nghịch biến), độ lớn cho độ chặt. r không đổi khi đổi đơn vị và không chứng minh nhân quả.',
       [4, 'ba cách viết tương đương', 'Tuần 4 · 1.1 Ba cách viết của r']],
-    Sxx: [String.raw`S_{xx},\ S_{xy},\ S_{yy}`, 'Các tổng độ lệch',
-      'Sxx = Σ(xᵢ − x̄)², Syy = Σ(yᵢ − ȳ)², Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ). Hệ số góc b = Sxy/Sxx và r = Sxy/√(Sxx·Syy).',
-      [4, '2.1 công thức nghiệm ols', 'Tuần 4 · 2.1 Công thức nghiệm OLS']],
+    Sxx: [String.raw`S_{xx},\ S_{yy},\ S_{xy}`, 'Các tổng độ lệch',
+      'Với n cặp quan sát, x̄ và ȳ là trung bình mẫu của x và y.',
+      [4, '2.1 công thức nghiệm ols', 'Tuần 4 · 2.1 Công thức nghiệm OLS'],
+      [
+        String.raw`S_{xx}=\sum_{i=1}^{n}(x_i-\bar{x})^2;S_{yy}=\sum_{i=1}^{n}(y_i-\bar{y})^2;S_{xy}=\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})`,
+        String.raw`\text{Hệ số góc}\quad b=\frac{S_{xy}}{S_{xx}};\text{Hệ số tương quan}\quad r=\frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}`
+      ]],
     slope: [String.raw`\hat y=b_0+b_1x`, 'Hệ số chặn và hệ số góc',
       'b₀ (hay a) là giá trị dự đoán khi x = 0; b₁ (hay b) là mức thay đổi của ŷ khi x tăng 1 đơn vị, giữ nguyên các biến khác. Đơn vị của hệ số góc = đơn vị y / đơn vị x.',
       [4, '2.1 công thức nghiệm ols', 'Tuần 4 · 2.1 Diễn giải hệ số']],
@@ -190,7 +194,7 @@ window.XSTK_SYMBOLS = (() => {
     zstar: [String.raw`z^*`, 'Hệ số tin cậy z*',
       'z* là phân vị chuẩn tắc dùng nhân với SE trong khoảng tin cậy. Khoảng hai phía độ tin cậy C dùng z* = z₍₁₊C₎/₂: C = 90% → 1,645; 95% → 1,96; 99% → 2,576. Độ tin cậy càng cao, z* càng lớn, khoảng càng rộng.',
       [9, 'bảng chọn công thức 3 trường hợp', 'Tuần 9 · Bảng chọn công thức z / t']],
-    zalpha: [String.raw`z_{1-\alpha},\ z_{1-\alpha/2}`, 'Phân vị chuẩn theo α',
+    zalpha: [String.raw`z_{1-\alpha},\ z_{1-\frac{\alpha}{2}}`, 'Phân vị chuẩn theo α',
       'z₁₋α là số z có diện tích bên trái 1 − α (đuôi phải α), dùng cho kiểm định một phía. z₁₋α/₂ để lại α/2 ở mỗi đuôi, dùng cho hai phía hoặc khoảng tin cậy 1 − α.',
       [9, 'bảng chọn công thức 3 trường hợp', 'Tuần 9 · Bảng chọn công thức z / t']],
     t: [String.raw`t^*,\ t_{n-1}`, 'Phân phối Student t',
@@ -657,11 +661,11 @@ window.XSTK_SYMBOLS = (() => {
     if (key.startsWith('z@')) return quantile(key.slice(2));
     const item = G[key];
     if (!item) return null;
-    const [tex, name, text, [week, place, label]] = item;
+    const [tex, name, text, [week, place, label], formulas] = item;
     const lesson = typeof place === 'number'
       ? { id: String(week), section: place, label }
       : { id: String(week), heading: place, label };
-    return { key, tex, name, text, lesson };
+    return { key, tex, name, text, lesson, formulas };
   }
 
   // Câu nền tảng cho từng ký hiệu. Chỉ hiện khi câu đích ở tuần trước.
