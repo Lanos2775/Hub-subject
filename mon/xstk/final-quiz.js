@@ -396,9 +396,7 @@ p̂  \hat p
       .replaceAll('*', '^*');
   }
 
-  function writeMathText(node, text) {
-    text = String(text ?? '').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
-    node.replaceChildren();
+  function writePlainMath(node, text) {
     let start = 0;
     for (const match of text.matchAll(token)) {
       const part = match[0];
@@ -410,6 +408,27 @@ p̂  \hat p
       start = match.index + part.length;
     }
     node.append(text.slice(start));
+  }
+
+  function writeMathText(node, text) {
+    text = String(text ?? '').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+    node.replaceChildren();
+    if (!text.includes('$')) {
+      writePlainMath(node, text);
+      return;
+    }
+    const parts = text.split(/\$([^$]+)\$/g);
+    parts.forEach((part, idx) => {
+      if (!part) return;
+      if (idx % 2 === 1) {
+        const inline = document.createElement('span');
+        inline.className = 'fq-inline';
+        temml.render(part, inline, { throwOnError: false });
+        node.append(inline);
+      } else {
+        writePlainMath(node, part);
+      }
+    });
   }
 
   function renderFormula(rule, formula) {
@@ -437,6 +456,9 @@ p̂  \hat p
       ? `<button type="button" class="fq-lesson-link" data-jump-lesson>📖 Xem bài học: ${lesson.label} →</button>`
       : '';
     const notes = window.XSTK_SYMBOLS?.get(id);
+    const richEx = window.XSTK_EXPLANATIONS?.get(id);
+    const exPrinciple = richEx?.principle || principle;
+    const exSteps = richEx?.steps || steps;
     const notesOpen = !result && card.querySelector('.fq-notes')?.open;
     const keepOpen = !result && card.querySelector('.fq-formula')?.open;
     const label = typeof exercise === 'number' || /^\d/.test(exercise) ? 'Bài ' + exercise : exercise;
@@ -464,7 +486,7 @@ p̂  \hat p
       ${result ? `<details class="fq-ex">
         <summary>Giải thích</summary>
         <div class="fq-principle"></div>
-        <ol>${steps.map(() => '<li></li>').join('')}</ol>
+        <ol>${exSteps.map(() => '<li></li>').join('')}</ol>
         ${refBtn}
       </details>` : ''}`;
     const writePrompt = questions.get(id).code ? ((node, value) => node.textContent = value) : writeMathText;
@@ -475,9 +497,9 @@ p̂  \hat p
     if (result) {
       writePrompt(card.querySelector('.fq-feedback b:last-child'), display);
       const solution = card.querySelector('.fq-ex');
-      writeMathText(solution.querySelector('.fq-principle'), principle);
+      writeMathText(solution.querySelector('.fq-principle'), exPrinciple);
       solution.querySelectorAll('li').forEach((li, i) => {
-        const step = steps[i];
+        const step = exSteps[i];
         const [reason, equation] = Array.isArray(step) ? step : [step];
         writeMathText(li, reason);
         if (equation) {
