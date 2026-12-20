@@ -11,7 +11,7 @@
 html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
 #st{position:fixed;inset:0;display:grid;place-items:center}
 canvas{display:block}
-#sub{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1000px,94vw);text-align:center;color:#f1f1f4;font-weight:600;font-size:clamp(16px,2.3vw,26px);line-height:1.5;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 10px #000;pointer-events:none;z-index:5}
+#sub{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1000px,94vw);text-align:center;color:#f1f1f4;font-weight:600;font-size:clamp(16px,2.3vw,26px);line-height:1.5;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 10px #000;pointer-events:none;z-index:5}
 #sub span{opacity:0;transition:opacity .18s}
 #sub span.v{opacity:1}
 #ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
@@ -49,6 +49,7 @@ svg{width:24px;height:24px;fill:currentColor}
     <button id="ba" class="on" title="Bật/tắt giọng đọc (A)"></button>
     <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
     <button id="bs" title="Tốc độ">1×</button>
+    <button id="bgm-btn" class="on" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
     <button id="bm" title="Phóng to / thu nhỏ (F)"></button>
   </div>
   <div id="pg"></div>
@@ -387,8 +388,34 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'){e.preventDefault();const i=Math.max(0,idx()-1);g=ST[i];rd(1);sh()}
   else if(e.key==='ArrowRight'){e.preventDefault();const i=Math.min(sc.length-1,idx()+1);g=ST[i];rd(1);sh()}
   else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='j'||e.key==='J'){g=Math.max(0,Math.min(TOT,g-5));rd(1);sh();}
+  else if(e.key==='l'||e.key==='L'){g=Math.max(0,Math.min(TOT,g+5));rd(1);sh();}
   else if(e.key==='f'||e.key==='F')bm.click();
 });
+
+/* ---- Nhạc nền dùng chung + phím tắt J/L ---- */
+const bgm=new Audio('nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true;
+const bgmBtn=document.getElementById('bgm-btn');
+const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+function syncBgm(){
+  if(bgmOn&&pl&&qi<0){if(bgm.paused)bgm.play().catch(()=>{});}
+  else{if(!bgm.paused)bgm.pause();}
+}
+function updateBgmBtn(){
+  if(!bgmBtn)return;
+  bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;
+  bgmBtn.classList.toggle('on',bgmOn);
+  bgmBtn.style.opacity=bgmOn?'1':'.45';
+  bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');
+  bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';
+}
+if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;updateBgmBtn();syncBgm();};
+updateBgmBtn();
+const __origLp=typeof lp==='function'?lp:null;
+if(__origLp){
+  setInterval(syncBgm,200);
+}
+addEventListener('pagehide',()=>bgm.pause());
 </script>
 </body>
 </html>

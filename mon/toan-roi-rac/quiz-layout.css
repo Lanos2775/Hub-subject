@@ -1,0 +1,32 @@
+/* Keep a single scroll order and use the full width available beside the rail. */
+#qm .qm-consts { max-width: none; }
+#qm select.qm-tabs, #final-quiz select#fq-tabs {
+  display: block;
+  margin-right: auto;
+  max-width: min(100%, 21rem);
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#qm .qm-reference { box-sizing: border-box; }
+#qm .qm-question, #final-quiz #fq-page { min-width: 0; }
+@media (min-width: 1200px) {
+  #qm .qm-page, #final-quiz #fq-page { padding-inline: clamp(22px, 2vw, 56px); }
+  #qm .qm-card, #final-body article { padding-block: clamp(16px, 1.35vw, 30px); }
+  #qm .qm-card, #final-body article { font-size: clamp(15px, .95vw, 20px); }
+  #qm .qm-prompt, #qm .qm-choice, #final-quiz .fq-options button { font-size: 1em; }
+  #qm .qm-card-title, #qm .qm-ref-item b, #qm .qm-flabel, #qm .qm-card-ex,
+  #final-body .fq-caption { font-size: .92em; }
+  #qm .qm-ref-item a, #qm .qm-lab, #qm .qm-reference summary,
+  #qm .qm-code, #final-body summary { font-size: .83em; }
+  #qm .qm-choices, #final-body .fq-options, #qm .qm-fields { gap: 12px; }
+  #qm .qm-card:not([hidden]):has(.qm-reference[open]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: clamp(20px, 2vw, 48px);
+    align-items: start;
+    grid-template-rows: auto auto 1fr;
+  }
+  #qm .qm-reference[open] { grid-column: 2; grid-row: 1 / 4; margin: 0; min-width: 0; }
+  #qm .qm-result-row, #qm .qm-solution { grid-column: 1; min-width: 0; }
+  #qm .qm-ref-item { padding-block: 12px 4px; }
+}

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSTK — Tuần 12: Quan hệ nhân quả (bài giảng có lời dẫn và kiểm tra)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2c2d31;--fg:#dcdde2;--ac:#e5b91a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
+#st{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}
+#sub{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1000px,94vw);text-align:center;color:#f1f1f4;font-weight:600;font-size:clamp(16px,2.3vw,26px);line-height:1.5;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 10px #000;pointer-events:none;z-index:5}
+#sub span{opacity:0;transition:opacity .18s}
+#sub span.v{opacity:1}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
+#ui.h{opacity:0;pointer-events:none}
+#pg{display:flex;gap:2px;height:14px;align-items:flex-end;cursor:pointer;touch-action:none}
+.sg{flex:1;height:4px;background:#ffffff24;border-radius:0;overflow:hidden;transition:height .15s}
+#pg:hover .sg{height:8px}
+.sg i{display:block;height:100%;background:var(--ac)}
+#rw{display:flex;align-items:center;gap:6px;padding:0 18px 8px}
+button{background:none;border:0;color:var(--fg);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:600 14px inherit;font-family:inherit}
+button:hover{background:#ffffff1a}
+button.on{color:var(--ac)}
+svg{width:24px;height:24px;fill:currentColor}
+#tm{font-size:14px;font-weight:600;margin-left:8px;flex:1;color:#989ba5}
+#qz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#242529;border:1px solid #4c4f58;border-radius:16px;padding:22px 24px;z-index:30;display:none;box-shadow:0 16px 48px #0008}
+#qz.on{display:block}
+.qh{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.qq{font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.5;margin-bottom:14px}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;border-radius:10px;border:1.5px solid #4c4f58;background:#2c2d31;padding:11px 14px;margin-bottom:8px;text-align:left;font-size:clamp(14px,1.7vw,17px);font-weight:400;line-height:1.45;cursor:pointer}
+.qo b{color:var(--ac);flex:none}
+.qo:hover:not(:disabled){border-color:var(--ac);background:#35373d}
+.qo:disabled{cursor:default;opacity:.55}.qo.ok{opacity:1;border-color:#7cc99c;background:#7cc99c22}.qo.no{opacity:1;border-color:#d97373;background:#d9737322}
+.qe{margin-top:10px;padding:12px 14px;border-radius:10px;background:#35373d;font-size:clamp(14px,1.7vw,16px);line-height:1.6}
+.qe .g{color:#7cc99c}.qe .r{color:#d97373}
+.qn{width:auto;height:auto;border-radius:10px;margin-top:12px;padding:10px 20px;background:var(--ac);color:#2c2d31;font-weight:800}
+.qn:hover{background:#f0c93a}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="c"></canvas></div>
+<div id="ui">
+  <div id="rw">
+    <button id="bp" title="Phát/Tạm dừng (Space)"></button>
+    <span id="tm"></span>
+    <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
+    <button id="bs" title="Tốc độ">1×</button>
+    <button id="bgm-btn" class="on" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+    <button id="bm" title="Phóng to / thu nhỏ (F)"></button>
+  </div>
+  <div id="pg"></div>
+</div>
+<div id="sub"></div>
+<div id="qz"></div>
+
+<script>
+const W=1280,H=720,C=document.getElementById('c'),X=C.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const sg=(t,a,b)=>sm((t-a)/(b-a));
+const mx=(a,b,k)=>a+(b-a)*k;
+const col={fg:'#dcdde2',dim:'#989ba5',b:'#78a9d6',o:'#df9368',g:'#7cc99c',y:'#e5b91a',r:'#d97373',p:'#a996cf',card:'#35373d',card2:'#26272b',bd:'#4c4f58',axis:'#545760'};
+let FA=1;
+const al=a=>{X.globalAlpha=cl(a===undefined?1:a)*FA};
+function T(s,x,y,z,c,a,o){al(o);X.fillStyle=c||col.fg;X.font=`${z>=34?800:600} ${z}px 'Be Vietnam Pro',system-ui,sans-serif`;X.textAlign=a||'left';X.textBaseline='middle';X.fillText(s,x,y)}
+function L(a,b,c,d,k,w,o,ds){al(o);X.strokeStyle=k;X.lineWidth=w||2;X.setLineDash(ds||[]);X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();X.setLineDash([])}
+function RR(x,y,w,h,r,c,o,st){al(o);X.beginPath();X.roundRect(x,y,w,h,r);if(st){X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+function D(x,y,r,c,o,st){al(o);X.beginPath();X.arc(x,y,Math.max(0,r),0,Math.PI*2);if(st){X.fillStyle='#2c2d31';X.fill();X.strokeStyle=c;X.lineWidth=st;X.stroke()}else{X.fillStyle=c;X.fill()}}
+const hd=s=>T(s,80,58,35,col.y);
+function mkRng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ---- Nét bút bi: vẽ dần theo đường gấp khúc, hơi "run tay" ----
+const wob=(x,y)=>[x+Math.sin(y*.09+x*.03)*1.3,y+Math.cos(x*.08-y*.04)*1.3];
+const cir=(x,y,r,n=40)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]);
+const rct=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+function ink(P,p,c,w,o){
+  p=cl(p);if(p<=0)return;al(o);X.strokeStyle=c;X.lineWidth=w||3;X.lineCap='round';X.lineJoin='round';X.setLineDash([]);
+  const n=P.length,Ls=[0];for(let i=1;i<n;i++)Ls[i]=Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const tg=Ls[n-1]*p;X.beginPath();X.moveTo(...wob(...P[0]));
+  for(let i=1;i<n;i++){
+    let q=P[i];
+    if(Ls[i]>tg){const k=(tg-Ls[i-1])/(Ls[i]-Ls[i-1]),a=P[i-1];X.lineTo(...wob(mx(a[0],q[0],k),mx(a[1],q[1],k)));break}
+    X.lineTo(...wob(...q));
+  }
+  X.stroke();
+}
+function ar(x1,y1,x2,y2,k,w,p,o){
+  ink([[x1,y1],[x2,y2]],p,k,w,o);
+  if(p>.95){const a=Math.atan2(y2-y1,x2-x1);ink([[x2-15*Math.cos(a-.5),y2-15*Math.sin(a-.5)],[x2,y2],[x2-15*Math.cos(a+.5),y2-15*Math.sin(a+.5)]],1,k,w,o)}
+}
+function pp(x,y,s,k,p,o){if(p<=0)return;const z=sm(p),a=(o===undefined?1:o)*z;D(x,y,s*.75*z,k,a);RR(x-s,y+s,s*2,s*1.5*z,s*.7,k,a)}
+function cross(x,y,r,p,k){ink([[x-r,y-r],[x+r,y+r]],p*2,k||col.r,5);ink([[x+r,y-r],[x-r,y+r]],p*2-1,k||col.r,5)}
+
+const PAL=[col.b,col.o,col.g,col.y,col.r,col.p];
+// ---- Helper dùng chung cho Tuần 02 (đặt sau các hàm vẽ của Tuần 01) ----
+// P(t,A,i,d,o): tiến độ mượt, bắt đầu từ lúc câu lời giảng thứ i bắt đầu (+o giây), kéo dài d giây (mặc định 1,2)
+const P=(t,A,i,d,o)=>sg(t,A[i]+(o||0),A[i]+(o||0)+(d||1.2));
+const gs=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*2.5066283);          // mật độ chuẩn
+const curve=(f,a,b,n,mX,mY)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return [mX(x),mY(f(x))]});
+// nl: trục số vẽ dần. Trả về hàm đổi giá trị -> toạ độ x. st = bước vạch, fm = hàm định dạng nhãn
+function nl(x0,x1,y,lo,hi,st,p,k,fm,lz){
+  const m=v=>x0+(x1-x0)*(v-lo)/(hi-lo);ink([[x0,y],[x1,y]],p,k||col.axis,2.5);
+  const nn=Math.round((hi-lo)/st+1e-9);
+  for(let i=0;i<=nn;i++){const v=lo+i*st;ink([[m(v),y],[m(v),y+9]],p,k||col.axis,2);if(p>.7)T(fm?fm(v):String(Math.round(v*100)/100).replace('.',','),m(v),y+28,lz||16,col.dim,'center',p)}
+  return m;
+}
+// lưới ô (nr hàng, nc cột), vẽ dần
+function grid(x0,y0,cw,ch,nr,nc,p,k,w){
+  for(let i=0;i<=nr;i++)ink([[x0,y0+i*ch],[x0+nc*cw,y0+i*ch]],cl(p*1.4-i*.05),k||col.axis,w||2.5);
+  for(let j=0;j<=nc;j++)ink([[x0+j*cw,y0],[x0+j*cw,y0+nr*ch]],cl(p*1.4-j*.05),k||col.axis,w||2.5);
+}
+// cột đứng: đáy tại y, cao h (px) mọc theo p, có tô nhạt + viền bút bi
+function bar(x,y,w,h,c,p,o){if(p<=0)return;const hh=h*sm(p);RR(x,y-hh,w,hh,3,c,.28*(o===undefined?1:o));ink([[x,y],[x,y-hh],[x+w,y-hh],[x+w,y]],1,c,3,o)}
+// cột nằm ngang: gốc trái tại x, dài w
+function barH(x,y,w,h,c,p,o){if(p<=0)return;const ww=w*sm(p);RR(x,y,ww,h,3,c,.28*(o===undefined?1:o));ink([[x,y],[x+ww,y],[x+ww,y+h],[x,y+h]],1,c,3,o)}
+// dấu tích
+function chk(x,y,r,p,k){ink([[x-r,y],[x-r*.3,y+r*.7],[x+r,y-r*.8]],p,k||col.g,5)}
+// lò xo từ (x1,y1) tới (x2,y2) có n vòng, biên độ amp
+function spring(x1,y1,x2,y2,n,amp,p,c,w,o){
+  const P2=[[x1,y1]],dx=x2-x1,dy=y2-y1,L2=Math.hypot(dx,dy)||1,nx=-dy/L2,ny=dx/L2;
+  for(let i=1;i<n*2;i++){const u=i/(n*2),s=i%2?1:-1;P2.push([x1+dx*u+nx*amp*s,y1+dy*u+ny*amp*s])}
+  P2.push([x2,y2]);ink(P2,p,c,w||2.5,o);
+}
+// vùng tô chữ nhật nhạt
+function band(x,y,w,h,c,a,p){RR(x,y,w,h,0,c,(a===undefined?.15:a)*cl(p===undefined?1:p))}
+// đường nét đứt dọc/ngang (không vẽ dần)
+function dash(x1,y1,x2,y2,c,o,w){L(x1,y1,x2,y2,c,w||2.5,o,[8,7])}
+// tam giác điểm tựa chỉ xuống/lên
+function tri(x,y,s,c,o,up){al(o);X.fillStyle=c;X.beginPath();if(up){X.moveTo(x,y-s);X.lineTo(x-s*.8,y+s*.5);X.lineTo(x+s*.8,y+s*.5)}else{X.moveTo(x,y+s);X.lineTo(x-s*.8,y-s*.5);X.lineTo(x+s*.8,y-s*.5)}X.closePath();X.fill()}
+// ô bảng có chữ: tâm (x,y)
+const cell=(s,x,y,z,c,o)=>T(String(s),x,y,z||22,c||col.fg,'center',o);
+// phân vị nội suy tuyến tính của mảng đã sắp
+const qtl=(a,p)=>{const s=[...a].sort((u,v)=>u-v),h=(s.length-1)*p,i=Math.floor(h);return i+1<s.length?s[i]+(h-i)*(s[i+1]-s[i]):s[i]};
+const fmt=(v,d)=>(+v).toFixed(d===undefined?1:d).replace('.',',');
+// thẻ công thức: khung viết tay + công thức lớn + nhãn đọc; p tiến độ, s kích thước chữ
+function fmc(cx,cy,w,h,c,txt,lab,p,s){if(p<=0)return;RR(cx-w/2,cy-h/2,w,h,10,c,.10*p);ink(rct(cx-w/2,cy-h/2,w,h),Math.min(1,p*1.3),c,3.5);T(txt,cx,cy-(lab?12:0),s||44,col.fg,'center',cl(p*1.5-.3));if(lab)T(lab,cx,cy+h/2-26,20,c,'center',cl(p*1.5-.5))}
+
+// ===== Tuần 11: công cụ riêng — dàn chữ công thức, khung đặc, bảng đặc =====
+const BG='#2c2d31',CARD='#383a41',CARD2='#31333a';
+const x_hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const x_solid=(c,a)=>{const u=x_hex(c),v=x_hex(BG);return '#'+u.map((q,i)=>Math.round(v[i]+(q-v[i])*a).toString(16).padStart(2,'0')).join('')};
+const x_cn={y:col.y,b:col.b,o:col.o,g:col.g,r:col.r,p:col.p,f:col.fg,d:col.dim};
+// --- bộ phân tích: chuỗi giống LaTeX -> cây ---
+const x_G={mu:'μ',sigma:'σ',chi:'χ',alpha:'α',beta:'β',Delta:'Δ',delta:'δ',nu:'ν',theta:'θ',pi:'π',Sigma:'Σ',lambda:'λ',rho:'ρ',epsilon:'ε',phi:'φ',Phi:'Φ',tau:'τ',gamma:'γ',omega:'ω',Omega:'Ω'};
+const x_S={cdot:'·',div:'÷',checkmark:'✓',times:'×',le:'≤',ge:'≥',ne:'≠',approx:'≈',pm:'±',infty:'∞',to:'→',Rightarrow:'⇒',in:'∈',cap:'∩',cup:'∪',ldots:'…',sim:'∼',mid:'|',leftrightarrow:'↔'};
+const x_BIN=new Set(['=','+','−','≈','≤','≥','≠','·','×','±','<','>','→','⇒','∼','∈','↔']);
+const x_pc={};
+function x_tok(s){const o=[];for(let i=0;i<s.length;){const ch=s[i];if(ch===' '){i++;continue}if(ch==='\\'){let j=i+1;if(/[a-zA-Z]/.test(s[j])){while(j<s.length&&/[a-zA-Z]/.test(s[j]))j++}else j++;o.push(s.slice(i,j));i=j}else{o.push(ch);i++}}return o}
+function x_parse(s){if(x_pc[s])return x_pc[s];const T_=x_tok(s);let i=0;
+  const seq=()=>{const r=[];while(i<T_.length&&T_[i]!=='}'&&T_[i]!=='\\right'){let b=atom();while(T_[i]==='^'||T_[i]==='_'){const k=T_[i++];const g=arg();b={k:'sc',b,t:k,g}}r.push(b)}return r};
+  const arg=()=>{if(T_[i]==='{'){i++;const r=seq();i++;return {k:'row',c:r}}const t=T_[i++];return atom1(t)};
+  const atom=()=>atom1(T_[i++]);
+  const atom1=t=>{
+    if(t==='{'){const r=seq();i++;return {k:'row',c:r}}
+    if(t==='\\frac'){const a=arg(),b=arg();return {k:'frac',a,b}}
+    if(t==='\\sqrt'){return {k:'sqrt',a:arg()}}
+    if(t==='\\bar'||t==='\\hat'||t==='\\tilde'){return {k:'acc',t:t.slice(1),a:arg()}}
+    if(t==='\\text'){return {k:'text',s:txtarg()}}
+    if(t==='\\c'){const c=txtarg();return {k:'col',c:x_cn[c]||c,a:arg()}}
+    if(t==='\\sum'){return {k:'big',s:'Σ'}}
+    if(t==='\\left'){const d=T_[i++];const c=seq();let e='.';if(T_[i]==='\\right'){i++;e=T_[i++]}return {k:'dl',l:d,r:e,c:{k:'row',c}}}
+    if(t==='\;'||t==='\\ ')return {k:'sp',w:.4};if(t==='\\,')return {k:'sp',w:.2};if(t==='\\quad')return {k:'sp',w:1};if(t==='\\qquad')return {k:'sp',w:2};
+    if(t==='\\\\')return {k:'sp',w:0};
+    if(t[0]==='\\'){const n=t.slice(1);if(x_G[n])return {k:'ch',s:x_G[n],it:n!=='Delta'&&n!=='Sigma'&&n!=='Omega'};if(x_S[n])return {k:'ch',s:x_S[n],it:0};return {k:'ch',s:n,it:0}}
+    if(t==='-')return {k:'ch',s:'−',it:0};
+    if(/[a-zA-Z]/.test(t))return {k:'ch',s:t,it:1};
+    return {k:'ch',s:t,it:0}};
+  const txtarg=()=>{i++;let r='';while(T_[i]!=='}')r+=T_[i++];i++;return r};
+  // \text cần giữ khoảng trắng: phân tích lại thô
+  const tr=s.indexOf('\\text{')>=0;
+  let res;if(tr){res=x_parseT(s)}else{res={k:'row',c:seq()}}
+  return x_pc[s]=res}
+function x_parseT(s){ // có \text: thay nội dung text bằng token đặc biệt để giữ dấu cách
+  const hold=[];const s2=s.replace(/\\text\{([^}]*)\}/g,(m,a)=>{hold.push(a);return '\\text{@'+(hold.length-1)+'}'});
+  const T_=x_tok(s2.replace(/@(\d+)/g,'$1'));let i=0;
+  const seq=()=>{const r=[];while(i<T_.length&&T_[i]!=='}'&&T_[i]!=='\\right'){let b=atom();while(T_[i]==='^'||T_[i]==='_'){const k=T_[i++];const g=arg();b={k:'sc',b,t:k,g}}r.push(b)}return r};
+  const arg=()=>{if(T_[i]==='{'){i++;const r=seq();i++;return {k:'row',c:r}}return atom1(T_[i++])};
+  const atom=()=>atom1(T_[i++]);
+  const txtarg=()=>{i++;let r='';while(T_[i]!=='}')r+=T_[i++];i++;return r};
+  const atom1=t=>{
+    if(t==='{'){const r=seq();i++;return {k:'row',c:r}}
+    if(t==='\\frac'){const a=arg(),b=arg();return {k:'frac',a,b}}
+    if(t==='\\sqrt')return {k:'sqrt',a:arg()};
+    if(t==='\\bar'||t==='\\hat'||t==='\\tilde')return {k:'acc',t:t.slice(1),a:arg()};
+    if(t==='\\text'){const n=+txtarg();return {k:'text',s:hold[n]}}
+    if(t==='\\c'){const c=txtarg();return {k:'col',c:x_cn[c]||c,a:arg()}}
+    if(t==='\\sum')return {k:'big',s:'Σ'};
+    if(t==='\\left'){const d=T_[i++];const c=seq();let e='.';if(T_[i]==='\\right'){i++;e=T_[i++]}return {k:'dl',l:d,r:e,c:{k:'row',c}}}
+    if(t==='\;'||t==='\\ ')return {k:'sp',w:.4};if(t==='\\,')return {k:'sp',w:.2};if(t==='\\quad')return {k:'sp',w:1};if(t==='\\qquad')return {k:'sp',w:2};
+    if(t[0]==='\\'){const n=t.slice(1);if(x_G[n])return {k:'ch',s:x_G[n],it:n!=='Delta'&&n!=='Sigma'&&n!=='Omega'};if(x_S[n])return {k:'ch',s:x_S[n],it:0};return {k:'ch',s:n,it:0}}
+    if(t==='-')return {k:'ch',s:'−',it:0};
+    if(/[a-zA-Z]/.test(t))return {k:'ch',s:t,it:1};
+    return {k:'ch',s:t,it:0}};
+  return {k:'row',c:seq()}}
+// --- dàn chữ: trả về hộp {w,a,d,dr(x,y)} (y = đường cơ sở) ---
+function x_font(s,it){return `${it?'italic ':''}600 ${s}px 'Be Vietnam Pro',system-ui,sans-serif`}
+function x_lay(n,s,c){
+  switch(n.k){
+  case 'ch':{const bin=x_BIN.has(n.s),pad=bin?.24*s:0;X.font=x_font(s,n.it);const w=X.measureText(n.s).width;return {w:w+2*pad+(n.it?.04*s:0),a:.76*s,d:.24*s,dr:(x,y)=>{X.font=x_font(s,n.it);X.fillStyle=c;X.textAlign='left';X.textBaseline='alphabetic';X.fillText(n.s,x+pad,y)}}}
+  case 'text':{X.font=x_font(s,0);const w=X.measureText(n.s).width;return {w,a:.76*s,d:.24*s,dr:(x,y)=>{X.font=x_font(s,0);X.fillStyle=c;X.textAlign='left';X.textBaseline='alphabetic';X.fillText(n.s,x,y)}}}
+  case 'sp':return {w:n.w*s,a:0,d:0,dr:()=>{}};
+  case 'col':return x_lay(n.a,s,n.c);
+  case 'row':{const bs=n.c.map(q=>x_lay(q,s,c));let w=0,a=.0,d=0;bs.forEach(b=>{w+=b.w;a=Math.max(a,b.a);d=Math.max(d,b.d)});return {w,a,d,dr:(x,y)=>{let u=x;bs.forEach(b=>{b.dr(u,y);u+=b.w})}}}
+  case 'big':{const z=s*1.55;X.font=x_font(z,0);const w=X.measureText('Σ').width;return {w:w+.1*s,a:.95*s,d:.6*s,big:1,dr:(x,y)=>{X.font=x_font(z,0);X.fillStyle=c;X.textAlign='left';X.textBaseline='alphabetic';X.fillText('Σ',x+.05*s,y+.3*s)}}}
+  case 'frac':{const z=s*.92,N=x_lay(n.a,z,c),M=x_lay(n.b,z,c),ax=.3*s,g=.2*s,w=Math.max(N.w,M.w)+.36*s;
+    return {w,a:ax+g+N.d+N.a,d:M.a+M.d+g-ax,dr:(x,y)=>{N.dr(x+(w-N.w)/2,y-ax-g-N.d);M.dr(x+(w-M.w)/2,y-ax+g+M.a);X.strokeStyle=c;X.lineWidth=Math.max(2,.065*s);X.lineCap='round';X.beginPath();X.moveTo(x+.06*s,y-ax);X.lineTo(x+w-.06*s,y-ax);X.stroke()}}}
+  case 'sqrt':{const B=x_lay(n.a,s,c),top=B.a+.2*s,bot=B.d+.04*s,h=top+bot,w=.62*s+B.w+.14*s;
+    return {w,a:top,d:B.d,dr:(x,y)=>{B.dr(x+.62*s,y);X.strokeStyle=c;X.lineWidth=Math.max(2,.065*s);X.lineCap='round';X.lineJoin='round';X.beginPath();X.moveTo(x+.02*s,y-bot-.0*s+ -.0);X.moveTo(x+.02*s,y+bot-h*.42);X.lineTo(x+.14*s,y+bot-h*.48);X.lineTo(x+.33*s,y+bot);X.lineTo(x+.58*s,y-top);X.lineTo(x+w,y-top);X.stroke()}}}
+  case 'acc':{const B=x_lay(n.a,s,c);const ya=B.a+.12*s;return {w:B.w,a:ya+.12*s,d:B.d,dr:(x,y)=>{B.dr(x,y);X.strokeStyle=c;X.lineWidth=Math.max(2,.06*s);X.lineCap='round';X.lineJoin='round';X.beginPath();if(n.t==='bar'){X.moveTo(x+.05*s,y-ya);X.lineTo(x+B.w-.02*s,y-ya)}else{const m=x+B.w/2;X.moveTo(m-.16*s,y-ya+.08*s);X.lineTo(m,y-ya-.06*s);X.lineTo(m+.16*s,y-ya+.08*s)}X.stroke()}}}
+  case 'dl':{const B=x_lay(n.c,s,c),a=B.a+.1*s,d=B.d+.1*s,pw=n.l==='|'?.3*s:.36*s,lw=n.l==='.'?0:pw,rw=n.r==='.'?0:pw;
+    const dlm=(ch,x,y,left)=>{X.strokeStyle=c;X.lineWidth=Math.max(2,.065*s);X.lineCap='round';X.beginPath();const hh=(a+d);
+      if(ch==='('||ch===')'){const k=left?1:-1,x0=left?x+.28*s:x+.08*s;X.moveTo(x0,y-a);X.quadraticCurveTo(x0-k*.22*s,y+(d-a)/2,x0,y+d)}
+      else if(ch==='['||ch===']'){const k=left?1:-1,x0=left?x+.12*s:x+.24*s,x1=x0+(left?1:-1)*.1*s*0+(left?.12:-.12)*s;X.moveTo(x1,y-a);X.lineTo(x0,y-a);X.lineTo(x0,y+d);X.lineTo(x1,y+d)}
+      else if(ch==='|'){X.moveTo(x+.15*s,y-a);X.lineTo(x+.15*s,y+d)}
+      X.stroke()};
+    return {w:lw+B.w+rw,a,d,dr:(x,y)=>{if(lw)dlm(n.l,x,y,1);B.dr(x+lw,y);if(rw)dlm(n.r,x+lw+B.w,y,0)}}}
+  case 'sc':{const B=x_lay(n.b,s,c),z=s*.7,G=x_lay(n.g,z,c);
+    if(B.big){ // giới hạn trên/dưới của Σ
+      return {w:Math.max(B.w,G.w),a:B.a,d:B.d,pend:1,dr:()=>{}}}
+    const up=n.t==='^';const sh=up?Math.max(.4*s,B.a-.35*s):-Math.max(.18*s,B.d-.04*s);const aa=up?sh+G.a:B.a,dd=up?B.d:G.d-sh;
+    return {w:B.w+G.w+.04*s,a:Math.max(B.a,aa),d:Math.max(B.d,dd),dr:(x,y)=>{B.dr(x,y);G.dr(x+B.w+.03*s,y-sh)}}}
+  }}
+// Σ có cả giới hạn trên và dưới được gộp ở bước 'row' trước khi dàn
+function x_fixSum(n){if(!n||typeof n!=='object')return n;if(n.k==='row'){const r=[];for(let i=0;i<n.c.length;i++){let q=n.c[i];
+    if(q.k==='sc'&&q.b.k==='big'){let lo=null,hi=null,cur=q;while(cur.k==='sc'){if(cur.t==='^')hi=cur.g;else lo=cur.g;cur=cur.b}q={k:'sumlim',lo,hi}}
+    else if(q.k==='sc'&&q.b.k==='sc'&&q.b.b.k==='big'){let lo=null,hi=null,cur=q;while(cur.k==='sc'){if(cur.t==='^')hi=cur.g;else lo=cur.g;cur=cur.b}q={k:'sumlim',lo,hi}}
+    else if(q.k==='sc'&&q.b.k==='sc'&&q.b.t!==q.t){const up=q.t==='^'?q.g:q.b.g,lo=q.t==='^'?q.b.g:q.g;q={k:'sc2',b:q.b.b,up,lo}}
+    r.push(x_fixSum(q))}return {k:'row',c:r}}
+  for(const k of ['a','b','g','c','up','lo']){if(n[k])n[k]=x_fixSum(n[k])}return n}
+const x_lay0=x_lay;
+x_lay=function(n,s,c){if(n.k==='sc2'){const B=x_lay(n.b,s,c),z=s*.7,U=x_lay(n.up,z,c),Lw=x_lay(n.lo,z,c),su=Math.max(.4*s,B.a-.35*s),sl=Math.max(.18*s,B.d-.04*s);return {w:B.w+Math.max(U.w,Lw.w)+.04*s,a:Math.max(B.a,su+U.a),d:Math.max(B.d,Lw.d+sl),dr:(x,y)=>{B.dr(x,y);U.dr(x+B.w+.03*s,y-su);Lw.dr(x+B.w+.03*s,y+sl)}}}
+  if(n.k==='sumlim'){const z=s*.62,G=n.hi?x_lay(n.hi,z,c):null,L_=n.lo?x_lay(n.lo,z,c):null,S=x_lay({k:'big'},s,c);const w=Math.max(S.w,G?G.w:0,L_?L_.w:0)+.08*s;
+    return {w,a:S.a+(G?G.a+G.d+.08*s:0),d:S.d+(L_?L_.a+L_.d+.08*s:0),dr:(x,y)=>{S.dr(x+(w-S.w)/2,y);if(G)G.dr(x+(w-G.w)/2,y-S.a-.08*s-G.d);if(L_)L_.dr(x+(w-L_.w)/2,y+S.d+.08*s+L_.a)}}}
+  return x_lay0(n,s,c)};
+function x_box_(str,s,c){let t=x_parse(str);if(!t.fx){t=x_fixSum(t);t.fx=1;x_pc[str]=t}return x_lay(t,s,c||col.fg)}
+// --- vẽ công thức: (chuỗi, tâm x, tâm y, cỡ chữ, màu, tiến độ, canh) -> độ rộng ---
+function x_m(str,cx,cy,s,c,p,al_){if(p===undefined)p=1;if(p<=0)return 0;const B=x_box_(str,s,c),yb=cy+(B.a-B.d)/2;const x=al_==='left'?cx:al_==='right'?cx-B.w:cx-B.w/2;
+  X.save();al(Math.min(1,p*3));if(p<1){X.beginPath();X.rect(x-8,cy-B.a-20,(B.w+16)*sm(p),B.a+B.d+40);X.clip()}
+  B.dr(x,yb);X.restore();return B.w}
+const x_mw=(str,s)=>x_box_(str,s).w, x_mh=(str,s)=>{const B=x_box_(str,s);return B.a+B.d};
+// nhiều dòng, mỗi dòng hiện lần lượt: lines=[str,...] hoặc [[str,color],...]
+function x_ml(lines,cx,cy,s,gap,p,al_,c){const Bs=lines.map(l=>x_box_(Array.isArray(l)?l[0]:l,s,Array.isArray(l)?l[1]:c));const H=Bs.reduce((u,b)=>u+b.a+b.d,0)+gap*(Bs.length-1);let y=cy-H/2;const wm=Math.max(...Bs.map(b=>b.w));
+  Bs.forEach((b,i)=>{const q=cl(p*Bs.length-i);if(q>0){const x=al_==='left'?cx:cx-b.w/2;X.save();al(Math.min(1,q*3));if(q<1){X.beginPath();X.rect(x-8,y-10,(b.w+16)*sm(q),b.a+b.d+20);X.clip()}b.dr(x,y+b.a);X.restore()}y+=b.a+b.d+gap});return wm}
+// --- khung ĐẶC: nền phẳng, viền bút bi, dải màu bên trái ---
+function x_box(x,y,w,h,c,p,o){if(p===undefined)p=1;if(p<=0)return;const f=cl(p*2);X.save();al(f);X.fillStyle=o&&o.fill||CARD;X.fillRect(x,y,w,h);X.restore();X.save();al(f);X.fillStyle=c;X.fillRect(x,y,7,h);X.restore();ink(rct(x,y,w,h),Math.min(1,p*1.25),c,3)}
+function x_cap(s,x,y,c,p){T(s,x,y,21,c,'left',cl(p*1.6-.3))}
+// bảng đặc: hàng đầu tô màu đặc, thân xen kẽ hai nền đặc, mỗi ô có thể là công thức nếu bắt đầu bằng '$'
+function x_tb(x,y,cw,rh,rows,c,p,z,o){o=o||{};const n=rows.length,W_=cw.reduce((a,b)=>a+b,0);if(p<=0)return;
+  rows.forEach((r,i)=>{const q=cl(p*(n+1)-i);if(q<=0)return;const yy=y+i*rh;X.save();al(Math.min(1,q*2));X.fillStyle=i===0?x_solid(c,.5):(i%2?CARD:CARD2);X.fillRect(x,yy,W_,rh);X.restore();let xx=x;
+    r.forEach((v,j)=>{const hl=o.hl&&o.hl(i,j);if(hl){X.save();al(Math.min(1,q*2));X.fillStyle=x_solid(hl,.38);X.fillRect(xx+1,yy+1,cw[j]-2,rh-2);X.restore()}
+      const al_=o.left&&o.left.includes(j)?'left':'center',cx=al_==='left'?xx+14:xx+cw[j]/2,cc=i===0?'#fff':(o.col&&o.col(i,j))||col.fg;
+      if(typeof v==='string'&&v[0]==='$')x_m(v.slice(1),cx,yy+rh/2,z||24,cc,cl(q*1.6-.3),al_);else T(String(v),cx,yy+rh/2,z||22,cc,al_,cl(q*1.6-.3));xx+=cw[j]});
+    ink([[x,yy+rh],[x+W_,yy+rh]],q,col.bd,2)});
+  ink(rct(x,y,W_,n*rh),Math.min(1,p*1.2),c,3);let xx=x;cw.forEach((w,j)=>{if(j){ink([[xx,y],[xx,y+n*rh]],p,col.bd,1.6)}xx+=w})}
+// cột/thanh đặc
+function x_bar(x,y,w,h,c,p,o){if(p<=0)return;const hh=h*sm(p);X.save();al(o===undefined?1:o);X.fillStyle=x_solid(c,.55);X.fillRect(x,y-hh,w,hh);X.restore();ink([[x,y],[x,y-hh],[x+w,y-hh],[x+w,y]],1,c,3,o)}
+function x_barH(x,y,w,h,c,p,o){if(p<=0)return;const ww=w*sm(p);X.save();al(o===undefined?1:o);X.fillStyle=x_solid(c,.55);X.fillRect(x,y,ww,h);X.restore();ink([[x,y],[x+ww,y],[x+ww,y+h],[x,y+h]],1,c,3,o)}
+// vùng tô đặc dưới đường cong
+function x_area(pts,c,p){if(p<=0||pts.length<2)return;X.save();al(Math.min(1,p*2));X.fillStyle=x_solid(c,.6);X.beginPath();X.moveTo(pts[0][0],pts[0][1]);pts.forEach(q=>X.lineTo(q[0],q[1]));X.closePath();X.fill();X.restore()}
+// ----- phân phối: gamma, t, χ², F, tích phân số -----
+function x_lg(z){const g=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-x_lg(1-z);z-=1;let a=.99999999999980993;const t=z+7.5;g.forEach((v,i)=>a+=v/(z+i+1));return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(a)}
+const x_pdfT=(x,v)=>Math.exp(x_lg((v+1)/2)-x_lg(v/2))/Math.sqrt(v*Math.PI)*Math.pow(1+x*x/v,-(v+1)/2);
+const x_pdfC=(x,k)=>x<=0?0:Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.log(2)-x_lg(k/2));
+const x_pdfF=(x,a,b)=>x<=0?0:Math.exp(.5*(a*Math.log(a*x)+b*Math.log(b)-(a+b)*Math.log(a*x+b))-Math.log(x)-(x_lg(a/2)+x_lg(b/2)-x_lg((a+b)/2)));
+function x_int(f,a,b,n){n=n||400;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3}
+const x_Pt=(t,v)=>{const r=x_int(q=>x_pdfT(q,v),0,Math.abs(t),600);return t>=0?.5+r:.5-r};          // P(T<=t)
+const x_Pc=(q,k)=>x_int(u=>x_pdfC(u,k),1e-9,q,800);                                                    // P(χ²<=q)
+const x_Pf=(f,a,b)=>x_int(u=>x_pdfF(u,a,b),1e-9,f,1500);
+// vẽ đường pdf trong khung (cx,cy,w,h): f(x), khoảng [xa,xb], tô đặc các đuôi: tails=[[lo,hi,color],...]
+function x_pdf(f,xa,xb,X0,Y0,w,h,tails,c,p,ymax){const N=160,pts=[];let m=ymax||0;if(!m)for(let i=0;i<=N;i++)m=Math.max(m,f(xa+(xb-xa)*i/N));
+  const mx_=v=>X0+w*(v-xa)/(xb-xa),my=v=>Y0+h-h*.9*Math.min(1,v/m);
+  (tails||[]).forEach(([lo,hi,k])=>{const q=[[mx_(lo),Y0+h]];for(let i=0;i<=60;i++){const u=lo+(hi-lo)*i/60;q.push([mx_(u),my(f(u))])}q.push([mx_(hi),Y0+h]);x_area(q,k,p)});
+  for(let i=0;i<=N;i++){const u=xa+(xb-xa)*i/N;pts.push([mx_(u),my(f(u))])}
+  ink([[X0,Y0+h],[X0+w,Y0+h]],p,col.axis,2.5);ink(pts,p,c||col.fg,4);return {mx:mx_,my}}
+
+// Phần B: tiện ích nhỏ
+function b_chip(x,y,w,h,txt,c,p,z){if(p<=0)return;x_box(x,y,w,h,c,p);T(txt,x+w/2+3,y+h/2,z||24,col.fg,'center',cl(p*1.6-.4))}
+function b_dots(x,y,cols,rows,gap,fn,p){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r*cols+c,q=cl(p*(cols*rows)/6-k*.16);if(q<=0)continue;const cc=fn(k,r,c);D(x+c*gap,y+r*gap,12*sm(q),cc,1)}}
+
+// ===== Tuần 12, phần C: mô phỏng histogram =====
+function c_norm(r){const u=Math.max(1e-9,r()),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)}
+const c_sim=(()=>{const r=mkRng(12),a=[],b=[];for(let i=0;i<3000;i++)a.push(-8+5*c_norm(r));for(let i=0;i<3000;i++)b.push((i<1500?-15:15)+3*c_norm(r));
+  const q=mkRng(77),age=[],z1=[],z2=[];for(let i=0;i<1200;i++){const g=20+65*q();age.push(g);z1.push(q()<.5?1:0);z2.push(g>65?0:(q()<.5?1:0))}return {a,b,age,z1,z2}})();
+function c_cnt(v,lo,hi,n){const c=new Array(n).fill(0);v.forEach(x=>{const k=Math.floor((x-lo)/(hi-lo)*n);if(k>=0&&k<n)c[k]++});return c}
+// vẽ cột đặc: counts, khung (x,y,w,h) với y là đáy; mx là chiều cao cực đại
+function c_hist(cn,x,y,w,h,c,p,mxv,o){const n=cn.length,bw=w/n;cn.forEach((v,i)=>{const q=cl(p*1.6-i/n*.6);if(q>0&&v>0){x_bar(x+i*bw+1,y,bw-2,h*v/mxv,c,q,o)}});ink([[x,y],[x+w,y]],p,col.axis,2.5)}
+
+// ===== Phần D (Tuần 12): mô phỏng gán ngẫu nhiên =====
+function d_sim(){
+  const r=mkRng(42),nrm=()=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.2831853*r());
+  const N=200,sev=[],y0=[];for(let i=0;i<N;i++){sev.push(nrm())}for(let i=0;i<N;i++)y0.push(140+10*sev[i]+3*nrm());
+  const y1=y0.map(v=>v-8),A=[],B=[],idx=[...Array(N).keys()];
+  for(let b=0;b<2000;b++){
+    for(let i=0;i<100;i++){const j=i+Math.floor(r()*(N-i));[idx[i],idx[j]]=[idx[j],idx[i]]}
+    const z=new Array(N).fill(0);for(let i=0;i<100;i++)z[idx[i]]=1;
+    let s1=0,s0=0;for(let i=0;i<N;i++){if(z[i])s1+=y1[i];else s0+=y0[i]}A.push(s1/100-s0/100);
+    let t1=0,t0=0,n1=0,n0=0;for(let i=0;i<N;i++){const zz=r()<1/(1+Math.exp(-1.5*sev[i]))?1:0;if(zz){t1+=y1[i];n1++}else{t0+=y0[i];n0++}}B.push(t1/Math.max(1,n1)-t0/Math.max(1,n0))}
+  const st=a=>{const m=a.reduce((u,v)=>u+v,0)/a.length;return [m,Math.sqrt(a.reduce((u,v)=>u+(v-m)**2,0)/(a.length-1))]};
+  const lo=-14,w=.5,nb=40,hist=a=>{const h=new Array(nb).fill(0);a.forEach(v=>{const k=Math.floor((v-lo)/w);if(k>=0&&k<nb)h[k]++});return h};
+  return {A:st(A),B:st(B),hA:hist(A),hB:hist(B),lo,w,nb}}
+const D_S=d_sim();
+
+const e_r=String.raw;
+// thẻ đặc có tiêu đề và nội dung nhiều dòng
+function e_card(x,y,w,h,c,p,title,lines,z){if(p<=0)return;x_box(x,y,w,h,c,p);T(title,x+26,y+30,22,c,'left',cl(p*1.6-.3));
+  lines.forEach((s,i)=>T(s,x+26,y+66+i*(z||30),(z?z-8:22),col.fg,'left',cl(p*1.6-.5)))}
+x_S.perp='⊥';
+
+
+// ============================================================
+const sc=[
+{t:'Câu hỏi của buổi',s:["Chào mừng các bạn đến với Tuần mười hai, tuần của một câu hỏi rất khác: đâu là tác động thật sự?","Ở bệnh viện A, nhóm bệnh nhân dùng thuốc hạ huyết áp cũ có huyết áp tâm thu trung bình một trăm bốn mươi lăm mi-li-mét thủy ngân.","Nhóm dùng thuốc mới có huyết áp trung bình một trăm hai mươi tám, thấp hơn mười bảy đơn vị.","Vậy mười bảy đơn vị ấy là do thuốc mới tốt hơn, do bác sĩ kê thuốc mới cho những người vốn nhẹ bệnh hơn, hay một phần do cả hai?","Ở Tuần mười và mười một, ta học cách hỏi chênh lệch này có ý nghĩa thống kê hay không.","Tuần này ta hỏi một câu khác: chênh lệch ấy có phải là tác động của thuốc không, và ta cần những gì để trả lời.","Đây là tình huống giả định để học cách lập luận, không phải bằng chứng về một loại thuốc nào."],
+ f:(t,A)=>{hd('Chênh lệch này từ đâu ra?');
+  const a=P(t,A,1,1.4),b=P(t,A,2,1.4);x_box(80,120,520,420,col.b,P(t,A,1,1));
+  if(a>0){x_bar(160,480,120,145*2.0,col.dim,a);T('145',220,500,26,col.fg,'center',a);T('thuốc cũ',220,526,20,col.dim,'center',a)}
+  if(b>0){x_bar(400,480,120,128*2.0,col.b,b);T('128',460,500,26,col.fg,'center',b);T('thuốc mới',460,526,20,col.b,'center',b)}
+  const c=P(t,A,2,1,.8);if(c>0){T('mmHg',110,150,20,col.dim,'left',c);}
+  const d=P(t,A,3,1.4);x_box(660,150,540,150,col.y,d);if(d>0){x_m('145-128=17',930,225,48,col.fg,d)}
+  const e=P(t,A,3,1.2,.6);if(e>0){T('do thuốc? do nhóm? cả hai?',930,350,30,col.y,'center',e)}
+  const f=P(t,A,5,1.3);x_box(660,400,540,140,col.g,f);if(f>0){T('có ý nghĩa thống kê?',930,440,24,col.dim,'center',f);T('→  có phải tác động?',930,492,32,col.g,'center',cl(f*1.6-.5))}}},
+{t:'Sáu việc làm được',s:["Sau buổi này, bạn làm được sáu việc.","Thứ nhất, phân biệt một liên hệ quan sát được với tác động của một can thiệp.","Thứ hai, định nghĩa kết quả tiềm năng, kết quả phản thực và tác động cá nhân, và giải thích vì sao tác động cá nhân không quan sát được.","Thứ ba, tính ATE, ATT và ATC từ một bảng kết quả tiềm năng, rồi diễn giải đúng chữ trung bình.","Thứ tư, phát biểu ba giả định: SUTVA, ignorability và positivity, kèm ví dụ thỏa và vi phạm.","Thứ năm, so sánh trong từng tầng rồi chuẩn hóa để xử lý một biến gây nhiễu đã đo.","Thứ sáu, giải thích bằng mô phỏng vì sao gán ngẫu nhiên giúp ước lượng không chệch."],
+ f:(t,A)=>{hd('Sáu việc làm được');const L=['liên hệ ≠ tác động','kết quả tiềm năng · phản thực','ATE · ATT · ATC','SUTVA · ignorability · positivity','so trong tầng · chuẩn hóa','vì sao gán ngẫu nhiên giúp'],K=[col.b,col.o,col.g,col.p,col.y,col.r];
+  L.forEach((n,i)=>{const p=P(t,A,i+1,1.2),cx=80+(i%2)*560,y=125+Math.floor(i/2)*135;x_box(cx,y,520,108,K[i],p);if(p>0){D(cx+56,y+54,26*sm(p),col.y,1);T(String(i+1),cx+56,y+54,28,'#2c2d31','center',p);T(n,cx+100,y+54,25,col.fg,'left',cl(p*1.6-.4))}})}},
+{t:'Cần nhớ từ các buổi trước',s:["Trước khi vào bài, ta nhắc lại năm ý quen thuộc.","Ý thứ nhất, từ Tuần bốn: tương quan không phải nhân quả, vì hai biến cùng tăng có thể do một biến thứ ba.","Ý thứ hai là công thức kỳ vọng toàn phần, tính trung bình cả tổng thể từ trung bình từng phần.","Ý thứ ba là độc lập: A và B độc lập khi biết B không đổi gì về xác suất của A.","Ý thứ tư: kiểm định chỉ cho biết hai nhóm khác nhau, không cho biết vì sao khác.","Ý thứ năm là ví dụ Kristen Gilbert: dữ liệu quan sát cho liên hệ rất mạnh, nhưng chưa đủ để kết luận gây ra."],
+ f:(t,A)=>{hd('Năm ý cần nhớ');const R=[['Tuần 4','tương quan ≠ nhân quả',null,col.b],['Tuần 5–7','kỳ vọng toàn phần','E(Y)=P(A)E(Y\\mid A)+P(\\bar A)E(Y\\mid\\bar A)',col.o],['Tuần 5','độc lập','P(A\\mid B)=P(A)',col.g],['Tuần 10–11','kiểm định không nói "vì sao"',null,col.p],['Tuần 10','Kristen Gilbert: liên hệ mạnh ≠ gây ra',null,col.r]];
+  R.forEach(([w,a,f_,k],i)=>{const p=P(t,A,i+1,1.1),y=118+i*86;x_box(80,y,1120,72,k,p);if(p>0){T(w,110,y+36,21,k,'left',cl(p*1.6-.3));T(a,260,y+36,25,col.fg,'left',cl(p*1.6-.4));if(f_)x_m(f_,880,y+36,23,col.fg,cl(p*1.4-.2))}})}},
+{t:'Bản đồ bài học',s:["Đây là bản đồ của tuần học, gồm sáu chặng.","Chặng một: hiểu nhân quả khác tương quan ở chỗ nào.","Chặng hai: kết quả tiềm năng, mỗi người có hai kết quả nhưng ta chỉ thấy một.","Chặng ba: ba loại tác động trung bình, ATE, ATT và ATC.","Chặng bốn: ba giả định nối dữ liệu với câu hỏi phản thực.","Chặng năm: so trong từng tầng rồi chuẩn hóa, và chặng sáu là mô phỏng vì sao gán ngẫu nhiên giúp ích."],
+ f:(t,A)=>{hd('Sáu chặng của tuần 12');const L=[['nhân quả là gì',col.b,1],['kết quả tiềm năng',col.o,2],['ATE · ATT · ATC',col.g,3],['ba giả định',col.p,4],['chuẩn hóa',col.y,5],['gán ngẫu nhiên',col.r,5]];
+  ink([[100,330],[1180,330]],P(t,A,0,1.5),col.axis,3);L.forEach(([n,k,s],i)=>{const p=P(t,A,i<5?s:5,1,i==5?.9:0),x=150+i*186,up=i%2==0;if(p>0){ink(cir(x,330,26,24),p,k,4);T(String(i+1),x,330,24,k,'center',p);x_box(x-82,up?190:400,164,70,k,p);T(n,x+4,up?225:435,17,col.fg,'center',cl(p*1.6-.4));ink([[x,up?260:400],[x,up?304:356]],p,k,2.5)}})}},
+{t:'Ký hiệu (1): kết quả tiềm năng',s:["Ta thống nhất ký hiệu, chia thành hai bảng.","Z i là can thiệp mà cá thể i thực nhận: một là thuốc mới, không là thuốc cũ.","Y i của một và Y i của không là hai kết quả tiềm năng: kết quả của cùng cá thể i nếu nhận thuốc mới, và nếu nhận thuốc cũ.","Y i, không có ngoặc, là kết quả quan sát được, chính là kết quả tiềm năng ứng với can thiệp thực nhận.","Cuối cùng, tau i là tác động cá nhân: lấy kết quả khi dùng thuốc mới trừ kết quả khi dùng thuốc cũ.","Hãy chú ý chữ cùng: hai kết quả tiềm năng thuộc về cùng một người."],
+ f:(t,A)=>{hd('Ký hiệu: một cá thể, hai kết quả');
+  x_tb(90,125,[290,360,450],80,[['Ký hiệu','Đọc là','Nghĩa'],['$Z_i','Z i','can thiệp thực nhận: 1 mới, 0 cũ'],['$Y_i(1),\\ Y_i(0)','Y i của một, Y i của không','kết quả nếu nhận mới / nếu nhận cũ'],['$Y_i','Y i','kết quả quan sát được'],['$\\tau_i=Y_i(1)-Y_i(0)','tau i','tác động cá nhân (mới trừ cũ)']],col.b,P(t,A,1,5),24,{left:[2],hl:(i,j)=>i==2&&j==2&&P(t,A,5,1)>.5?col.y:0})}},
+{t:'Ký hiệu (2): ATE, ATT, ATC',s:["Bảng thứ hai gồm các trung bình và hai ký hiệu điều kiện.","ATE là tác động trung bình trên cả tổng thể mục tiêu: kỳ vọng của Y một trừ Y không.","ATT là tác động trung bình trên nhóm được can thiệp, tức là điều kiện Z bằng một.","ATC là tác động trung bình trên nhóm đối chứng, tức là điều kiện Z bằng không.","X là biến nền, đo trước can thiệp, ví dụ mức bệnh ban đầu.","Và dòng cuối đọc là: cặp kết quả tiềm năng độc lập với Z, khi đã biết X; ta sẽ cần nó ở chặng bốn."],
+ f:(t,A)=>{hd('Ký hiệu: trung bình và điều kiện');
+  x_tb(90,125,[610,490],70,[['Ký hiệu','Nghĩa'],['$\\text{ATE}=E\\left[Y(1)-Y(0)\\right]','cả tổng thể mục tiêu'],['$\\text{ATT}=E\\left[Y(1)-Y(0)\\mid Z=1\\right]','nhóm được can thiệp'],['$\\text{ATC}=E\\left[Y(1)-Y(0)\\mid Z=0\\right]','nhóm đối chứng'],['$X','biến nền, đo trước can thiệp'],['$\\left(Y(1),\\,Y(0)\\right)\\ ⊥\\ Z\\ \\mid\\ X','độc lập với Z, khi đã biết X']],col.g,P(t,A,1,5),24,{left:[1]})}},
+{t:'Quy ước dấu và số liệu của tuần',s:["Hai lưu ý trước khi bắt đầu.","Thứ nhất là quy ước dấu: tác động luôn lấy mới trừ cũ.","Thuốc hạ huyết áp tốt thì kết quả khi dùng thuốc mới nhỏ hơn, nên tác động mang dấu âm.","Vì vậy đọc ATE bằng âm tám nghĩa là: trung bình, thuốc mới làm huyết áp thấp hơn tám đơn vị.","Thứ hai là về số liệu: phần lớn là số giả định của slide, hoặc mô phỏng trong đó ta biết cả hai kết quả tiềm năng.","Biết cả hai là điều không bao giờ có ở dữ liệu thật; ta làm vậy chỉ để kiểm tra lập luận."],
+ f:(t,A)=>{hd('Hai lưu ý');
+  const a=P(t,A,1,1.3);x_box(80,125,560,420,col.y,a);if(a>0){T('quy ước dấu',360,160,24,col.y,'center',a);x_m('\\tau=Y(1)-Y(0)',360,250,44,col.fg,P(t,A,1,1.6));
+   const b=P(t,A,2,1.2);if(b>0){T('thuốc tốt  ⇒  Y(1) < Y(0)',360,340,26,col.dim,'center',b);x_m('\\tau<0',360,400,44,col.g,b)}
+   const c=P(t,A,3,1.2);if(c>0){x_m('\\text{ATE}=-8\\ \\text{mmHg}',360,490,34,col.o,c)}}
+  const d=P(t,A,4,1.3);x_box(680,125,520,420,col.b,d);if(d>0){T('số liệu của tuần',940,160,24,col.b,'center',d);[['bảng giả định của slide',col.o],['mô phỏng: biết cả Y(1), Y(0)',col.p],['grad_job.csv (dữ liệu giảng dạy)',col.g]].forEach(([s,k],i)=>{const q=P(t,A,4,1,.25*i);if(q>0){x_box(710,200+i*82,460,64,k,q);T(s,940+10,232+i*82,22,col.fg,'center',cl(q*1.6-.4))}});const e=P(t,A,5,1.2);if(e>0)T('chỉ để kiểm tra lập luận',940,500,24,col.y,'center',e)}}},
+{t:'Tương quan và nhân quả',s:["Hai khái niệm này hỏi hai câu rất khác nhau.","Tương quan hỏi: hai biến có đi cùng nhau không? Nhân quả hỏi: nếu ta chủ động thay đổi can thiệp, kết quả có đổi không?","Tương quan mang tính đối xứng: A liên hệ với B cũng là B liên hệ với A.","Nhân quả thì có hướng: thuốc làm giảm huyết áp, nhưng huyết áp không làm thay đổi thuốc theo nghĩa đó.","Dữ liệu quan sát đủ để nói về tương quan, nhưng để nói về nhân quả ta cần thêm thiết kế hoặc giả định.","Cách nhận biết một phát biểu là nhân quả: nó có nói về kết quả của một can thiệp hay không, chứ không phải thử đổi chỗ hai vế câu."],
+ f:(t,A)=>{hd('Hai câu hỏi khác nhau');
+  x_tb(90,130,[220,420,460],96,[['','Tương quan','Nhân quả'],['Câu hỏi','có đi cùng nhau không?','nếu đổi can thiệp, kết quả có đổi?'],['Hướng','đối xứng','có hướng'],['Đủ từ quan sát?','có','không: cần thêm thiết kế / giả định']],col.o,P(t,A,1,5),23,{hl:(i,j)=>i==3&&j==2&&P(t,A,4,1)>.5?col.y:0})}},
+{t:'Ba cách đọc chênh lệch',s:["Quay lại chênh lệch mười bảy đơn vị. Có ít nhất ba cách đọc.","Cách một: do thuốc, tức là thuốc mới thật sự hạ huyết áp tốt hơn.","Cách hai: do nhóm, tức là bác sĩ kê thuốc mới cho những bệnh nhân vốn nhẹ hơn, nên dù dùng thuốc gì họ cũng có huyết áp thấp hơn.","Cách ba: cả hai, một phần do thuốc, một phần do khác biệt sẵn có giữa hai nhóm.","Chỉ nhìn hai con số trung bình, ta không phân biệt được ba khả năng này.","Đó chính là lý do cần một ngôn ngữ chính xác hơn, và ta sẽ xây dựng nó ngay sau đây."],
+ f:(t,A)=>{hd('Chênh lệch 17 = ?');const K=[['do thuốc',col.g,[[17,col.g]]],['do nhóm',col.o,[[17,col.o]]],['cả hai',col.p,[[8,col.g],[9,col.o]]]];
+  K.forEach(([n,k,seg],i)=>{const p=P(t,A,i+1,1.3),x=80+i*400;x_box(x,125,360,340,k,p);if(p>0){T(n,x+180,165,30,k,'center',p);T('17 mmHg',x+180,215,22,col.dim,'center',p);let u=x+50;seg.forEach(([v,c],j)=>{const w=v*15,q=P(t,A,i+1,1.2,.3+.3*j);if(q>0){x_barH(u,250,w,60,c,q);u+=w}});if(i==0)T('thuốc',x+180,350,22,col.g,'center',cl(p*1.5-.4));if(i==1)T('khác biệt sẵn có',x+180,350,22,col.o,'center',cl(p*1.5-.4));if(i==2){T('thuốc',x+120,350,22,col.g,'center',cl(p*1.5-.4));T('nhóm',x+250,350,22,col.o,'center',cl(p*1.5-.4))}}});
+  const e=P(t,A,4,1.3);x_box(80,490,1120,60,col.y,e);if(e>0)T('chỉ nhìn hai trung bình: không phân biệt được',640,520,26,col.y,'center',e)}},
+{t:'Những giải thích khác',s:["Ngoài ba cách đọc trên còn nhiều giải thích khác cùng hợp lý.","Nhóm thuốc mới có thể trẻ hơn, và người trẻ thường có huyết áp thấp hơn.","Nhóm thuốc mới có thể được theo dõi kỹ hơn, nên tuân thủ điều trị tốt hơn.","Hai nhóm cũng có thể được đo vào những thời điểm khác nhau trong ngày.","Điểm chung của mọi giải thích ngoài thuốc là một khác biệt giữa hai nhóm không phải do thuốc.","Và chính khác biệt giữa hai nhóm ấy làm ta không thể gán trọn mười bảy đơn vị cho thuốc."],
+ f:(t,A)=>{hd('Còn giải thích nào nữa?');const R=[['nhóm thuốc mới trẻ hơn',col.b],['theo dõi kỹ hơn, tuân thủ tốt hơn',col.o],['đo vào giờ khác trong ngày',col.g]];
+  R.forEach(([s,k],i)=>{const p=P(t,A,i+1,1.2),y=130+i*102;x_box(120,y,1040,84,k,p);if(p>0){D(185,y+42,24*sm(p),k,1);T(String(i+1),185,y+42,24,'#2c2d31','center',p);T(s,240,y+42,28,col.fg,'left',cl(p*1.6-.4))}});
+  const e=P(t,A,4,1.3);x_box(120,440,1040,100,col.y,e);if(e>0){T('mọi giải thích ngoài thuốc',640,474,26,col.fg,'center',e);T('= khác biệt giữa hai nhóm, không phải do thuốc',640,512,26,col.y,'center',cl(e*1.5-.3))}}},
+{t:'Ví dụ 1: giống lúa mới',s:["Ví dụ một: giống lúa mới cho năng suất trung bình cao hơn giống cũ trên các thửa ruộng đang canh tác.","Nhưng nông dân có xu hướng trồng giống mới trên đất tốt hơn, tức là độ phì cao hơn.","Hỏi: có được quy toàn bộ chênh lệch năng suất cho giống lúa không?","Câu trả lời là không, vì độ phì của đất ảnh hưởng cả việc chọn giống lẫn năng suất.","Chênh lệch quan sát vì vậy trộn hai thứ: tác động của giống và tác động của đất.","Một biến như độ phì, ảnh hưởng đến cả can thiệp và kết quả, gọi là biến gây nhiễu.","Muốn tách tác động của giống, ta so những thửa có độ phì tương đương, hoặc gán giống ngẫu nhiên vào ruộng."],
+ f:(t,A)=>{hd('Ví dụ 1 · giống lúa');
+  const a=P(t,A,1,1.4);x_box(80,120,520,420,col.g,a);if(a>0){T('minh họa: các thửa ruộng',340,138,20,col.dim,'center',a);const r=mkRng(11);for(let i=0;i<24;i++){const cx=130+(i%6)*72,cy=190+Math.floor(i/6)*82,fer=Math.floor(i/6)<2,q=cl(a*3-i*.1);if(q>0){X.save();al(q);X.fillStyle=fer?x_solid(col.g,.55):x_solid(col.o,.35);X.fillRect(cx-30,cy-30,60,60);X.restore();ink(rct(cx-30,cy-30,60,60),q,fer?col.g:col.o,2)}}
+   const b=P(t,A,2,1.4);if(b>0){const r2=mkRng(7);for(let i=0;i<24;i++){const cx=130+(i%6)*72,cy=190+Math.floor(i/6)*82,fer=Math.floor(i/6)<2,nw=r2()<(fer?.85:.15);D(cx,cy,10*sm(cl(b*3-i*.08)),nw?col.y:col.b,1)}T('giống mới',200,520,20,col.y,'center',b);T('giống cũ',400,520,20,col.b,'center',b)}}
+  const c=P(t,A,3,1.2);x_box(640,120,560,420,col.y,c);if(c>0){const d=P(t,A,4,1.2);const nodes=[[920,175,'độ phì của đất',col.g],[760,380,'chọn giống',col.y],[1080,380,'năng suất',col.b]];
+   nodes.forEach(([x,y,s,k])=>{x_box(x-100,y-34,200,68,k,c);T(s,x,y,24,col.fg,'center',cl(c*1.6-.3))});
+   if(d>0){ar(880,215,790,340,col.g,4,d);ar(960,215,1050,340,col.g,4,d)}
+   const e=P(t,A,5,1.2);if(e>0){ar(870,380,970,380,col.dim,3,e);T('?',920,350,32,col.r,'center',e)}
+   const f=P(t,A,6,1.2);if(f>0){T('biến gây nhiễu',1040,175,20,col.g,'left',f)}}}},
+{t:'Hình 12.1: hai kiểu so sánh',s:["Hình này phân biệt hai kiểu so sánh, hai phép đo mà nhìn qua rất giống nhau.","Bên trái là hai nhóm bệnh nhân khác nhau, một trăm bốn mươi lăm và một trăm hai mươi tám, đúng như dữ liệu quan sát.","Chênh lệch ở ô này có thể do thuốc, cũng có thể do chính những con người khác nhau.","Bên phải là cùng một nhóm bệnh nhân dưới hai kịch bản giả định, các số một trăm bốn mươi và một trăm ba mươi hai chỉ để minh họa.","Chênh lệch ở ô bên phải mới thật sự là tác động của thuốc.","Câu hỏi nhân quả muốn biết ô bên phải, nhưng dữ liệu của ta chỉ cho ô bên trái.","Phần còn lại của buổi học tìm cách ước lượng ô phải từ dữ liệu kiểu ô trái, và nói rõ cần giả định gì."],
+ f:(t,A)=>{hd('Hình 12.1');const sc_=1.5;
+  const a=P(t,A,1,1.3);x_box(80,115,540,420,col.b,a);if(a>0){T('hai nhóm khác nhau',350,148,24,col.b,'center',a);const p1=P(t,A,1,1.4),p2=P(t,A,1,1.4,.3);x_bar(190,470,100,145*sc_,col.dim,p1);x_bar(410,470,100,128*sc_,col.b,p2);T('145',240,470-145*sc_-16,24,col.fg,'center',p1);T('128',460,470-128*sc_-16,24,col.fg,'center',p2);T('thuốc cũ',240,498,20,col.dim,'center',p1);T('thuốc mới',460,498,20,col.b,'center',p2)}
+  const d=P(t,A,3,1.3);x_box(660,115,540,420,col.g,d);if(d>0){T('cùng tổng thể (giả định)',930,148,24,col.g,'center',d);const p1=P(t,A,3,1.4),p2=P(t,A,3,1.4,.3);x_bar(770,470,100,140*sc_,col.dim,p1);x_bar(990,470,100,132*sc_,col.g,p2);T('140',820,470-140*sc_-16,24,col.fg,'center',p1);T('132',1040,470-132*sc_-16,24,col.fg,'center',p2);T('thuốc cũ',820,498,20,col.dim,'center',p1);T('thuốc mới',1040,498,20,col.g,'center',p2);T('giả định',1160,148,17,col.y,'right',d)}
+  const e=P(t,A,4,1.2);if(e>0){T('chênh lệch ở đây = tác động',930,205,24,col.y,'center',e)}
+  const f=P(t,A,5,1.3);if(f>0){ar(620,325,660,325,col.y,5,f)}}},
+{t:'Kiểm tra 1: biến gây nhiễu',d:4,qz:{q:'Nông dân thường trồng giống lúa mới trên đất phì nhiêu hơn, và năng suất giống mới cao hơn. Biến nào là biến gây nhiễu khi so năng suất hai giống?',o:['Giống lúa mới','Năng suất','Độ phì của đất','Số thửa ruộng khảo sát'],a:2,e:'Độ phì ảnh hưởng cả việc chọn giống (đất tốt thì trồng giống mới) lẫn năng suất (đất tốt thì năng suất cao), nên làm chênh lệch quan sát trộn tác động của giống với tác động của đất.'},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Hai kết quả tiềm năng',s:["Bắt đầu từ ý tưởng nền tảng nhất của tuần học: kết quả tiềm năng.","Hãy nhìn một bệnh nhân bất kỳ, gọi là bệnh nhân i.","Ta gán cho người ấy hai kết quả. Thứ nhất là Y i của một, huyết áp của chính người này nếu họ dùng thuốc mới.","Thứ hai là Y i của không, huyết áp của chính người này nếu họ dùng thuốc cũ.","Hai con số này gọi là kết quả tiềm năng, vì chúng mới chỉ là khả năng, chưa chắc đã xảy ra.","Hiệu của chúng là tác động nhân quả cá nhân, ký hiệu tau i, bằng Y i của một trừ Y i của không.","Nhớ quy ước dấu: lấy mới trừ cũ, nên thuốc hạ huyết áp tốt thì tác động mang dấu âm."],
+ f:(t,A)=>{hd('Hai kết quả tiềm năng');
+  const a=P(t,A,1,1.2);pp(190,260,34,col.y,a);T('bệnh nhân i',190,370,24,col.fg,'center',a);
+  const b=P(t,A,2,1.3);if(b>0){ar(250,250,370,200,col.b,4,b);x_box(380,120,360,170,col.b,b);x_m('Y_i(1)',560,195,54,col.b,b);T('nếu dùng thuốc mới',560,260,22,col.dim,'center',cl(b*1.6-.4))}
+  const c=P(t,A,3,1.3);if(c>0){ar(250,290,370,380,col.o,4,c);x_box(380,330,360,170,col.o,c);x_m('Y_i(0)',560,405,54,col.o,c);T('nếu dùng thuốc cũ',560,470,22,col.dim,'center',cl(c*1.6-.4))}
+  const e=P(t,A,5,1.4);x_box(800,190,380,230,col.y,e);if(e>0){T('tác động cá nhân',990,225,22,col.y,'center',e);x_ml(['\\tau_i','=Y_i(1)-Y_i(0)'],990,330,38,10,e)}
+  const f=P(t,A,6,1.2);if(f>0)b_chip(800,450,380,70,'mới − cũ: tốt ⇒ τ âm',col.g,f,23)}},
+{t:'Chỉ thấy một trong hai',s:["Vấn đề là ta chỉ thấy được một trong hai kết quả tiềm năng.","Gọi Z i là loại thuốc bệnh nhân thực sự nhận: bằng một nếu thuốc mới, bằng không nếu thuốc cũ.","Kết quả ta đo được, Y i, chính là kết quả tiềm năng ứng với thuốc thực nhận, và được viết bằng công thức hai số hạng.","Nếu Z i bằng một thì số hạng đầu còn lại, và Y i bằng Y i của một.","Nếu Z i bằng không thì số hạng sau còn lại, và Y i bằng Y i của không.","Giả định này có tên là consistency, nghĩa là nhất quán, và ta sẽ dùng nó rất nhiều lần.","Kết quả tiềm năng còn lại, ứng với thuốc không được nhận, chưa bao giờ xuất hiện trong dữ liệu."],
+ f:(t,A)=>{hd('Kết quả ta đo được');
+  const a=P(t,A,2,1.5);x_box(80,125,700,215,col.y,a);if(a>0){x_m('Y_i=Z_i\\,Y_i(1)+(1-Z_i)\\,Y_i(0)',430,232,40,col.fg,a)}
+  const b=P(t,A,3,1.2);x_box(80,370,335,150,col.b,b);if(b>0){x_ml(['Z_i=1','\\Rightarrow Y_i=Y_i(1)'],250,445,28,8,b)}
+  const c=P(t,A,4,1.2);x_box(445,370,335,150,col.o,c);if(c>0){x_ml(['Z_i=0','\\Rightarrow Y_i=Y_i(0)'],612,445,28,8,c)}
+  // công tắc Z
+  const s1=P(t,A,3,.8),s0=P(t,A,4,.8);const on1=s1>0&&!(s0>0.01),on0=s0>0.01;
+  X.save();al(1);X.fillStyle=on1?x_solid(col.b,.55):CARD2;X.fillRect(850,140,330,150);X.restore();ink(rct(850,140,330,150),1,on1?col.b:col.bd,3);x_m('Y_i(1)',1015,210,40,on1?col.fg:col.dim,1);
+  X.save();al(1);X.fillStyle=on0?x_solid(col.o,.55):CARD2;X.fillRect(850,320,330,150);X.restore();ink(rct(850,320,330,150),1,on0?col.o:col.bd,3);x_m('Y_i(0)',1015,390,40,on0?col.fg:col.dim,1);
+  T('thấy được',1015,262,20,on1?col.b:col.dim,'center',on1?1:0);T('thấy được',1015,442,20,on0?col.o:col.dim,'center',on0?1:0);
+  const d=P(t,A,5,1.2);if(d>0)T('consistency',430,545,24,col.y,'center',d)}},
+{t:'Phản thực',s:["Kết quả tiềm năng không được nhận gọi là kết quả phản thực.","Ví dụ bệnh nhân dùng thuốc mới và sau ba tháng có huyết áp một trăm ba mươi.","Nếu chính người này dùng thuốc cũ thì huyết áp sẽ là bao nhiêu? Đó là câu hỏi phản thực.","Không ai quay lại ba tháng trước để thử con đường còn lại, nên con số ấy mãi mãi không có trong dữ liệu.","Đây gọi là vấn đề cơ bản của suy luận nhân quả.","Nó không phải do đo thiếu chính xác hay thiếu dữ liệu: thu bao nhiêu dữ liệu thì mỗi người vẫn chỉ sống một kịch bản.","Vì vậy ta không tính được tác động của từng người, chỉ có thể ước lượng trung bình trên một nhóm."],
+ f:(t,A)=>{hd('Hai con đường, một lần sống');
+  const a=P(t,A,1,1.2);if(a>0){D(200,300,16*sm(a),col.y,1);T('bắt đầu',200,350,20,col.dim,'center',a);T('3 tháng',790,330,20,col.dim,'center',a)}
+  const b=P(t,A,1,1.6);ink([[200,300],[330,300],[430,190],[760,190]],b,col.b,6);if(b>.9){x_box(800,140,290,100,col.b,1);T('thuốc mới',945,175,20,col.dim,'center');T('130 mmHg',945,210,34,col.fg,'center')}
+  const c=P(t,A,2,1.6);if(c>0){const q=c;X.save();X.setLineDash([12,10]);ink([[330,300],[430,410],[760,410]],q,col.o,6,.8);X.restore();x_box(800,360,290,100,col.o,P(t,A,2,1,.9));T('thuốc cũ',945,395,20,col.dim,'center',P(t,A,2,1,.9));T('?',945,432,40,col.o,'center',P(t,A,2,1,.9))}
+  const d=P(t,A,3,1.2);if(d>0){T('phản thực',945,490,26,col.o,'center',d)}
+  const e=P(t,A,4,1.3);x_box(130,490,560,70,col.y,e);if(e>0)T('vấn đề cơ bản của suy luận nhân quả',410,525,25,col.y,'center',cl(e*1.6-.4))}},
+{t:'Ví dụ 2: giá trị phản thực',s:["Ví dụ hai giúp ta gọi tên từng đại lượng cho chính xác.","Bệnh nhân X dùng thuốc mới, nên Z X bằng một, và huyết áp quan sát được là một trăm ba mươi, tức Y X bằng Y X của một.","Kết quả phản thực là Y X của không: huyết áp của chính bệnh nhân X nếu dùng thuốc cũ. Con số này không quan sát được.","Do đó tác động cá nhân, một trăm ba mươi trừ Y X của không, có một ẩn số và chưa tính được.","Lấy huyết áp của một bệnh nhân khác dùng thuốc cũ để thay vào cũng không được, vì người đó có thể khác X ở nhiều mặt.","Trong nông nghiệp cũng vậy: một thửa ruộng trồng giống mới cho sáu phẩy hai tấn trên héc-ta.","Năng suất của chính thửa ruộng ấy nếu trồng giống cũ, cùng mùa vụ, là phản thực, và ta không bao giờ biết."],
+ f:(t,A)=>{hd('Ví dụ 2: gọi tên đại lượng');
+  const a=P(t,A,1,1.3);x_box(80,120,370,230,col.b,a);if(a>0){T('quan sát được',265,152,22,col.b,'center',a);x_ml(['Z_X=1','Y_X=Y_X(1)=\\c{y}{130}'],265,255,30,10,a)}
+  const b=P(t,A,2,1.3);x_box(480,120,320,230,col.o,b);if(b>0){T('phản thực',640,152,22,col.o,'center',b);x_m('Y_X(0)',640,235,46,col.fg,b);T('= ?  không quan sát được',640,305,20,col.dim,'center',b)}
+  const c=P(t,A,3,1.3);x_box(830,120,350,230,col.y,c);if(c>0){T('tác động cá nhân',1005,152,22,col.y,'center',c);x_m('\\tau_X=130-Y_X(0)',1005,250,34,col.fg,c);T('một ẩn số',1005,315,20,col.r,'center',cl(c*1.6-.5))}
+  const d=P(t,A,4,1.3);if(d>0){x_box(80,380,560,150,col.r,d);T('thay bằng người khác?',360,415,22,col.r,'center',d);T('người đó có thể khác X ở nhiều mặt',360,470,22,col.fg,'center',cl(d*1.6-.4));cross(570,415,13,cl(d*1.2),col.r)}
+  const e=P(t,A,5,1.3);if(e>0){x_box(670,380,510,150,col.g,e);T('ruộng · giống mới',925,415,22,col.g,'center',e);T('6,2 tấn/ha',925,462,32,col.fg,'center',cl(e*1.5-.3));const f=P(t,A,6,1.2);T('giống cũ cùng ruộng: ?',925,508,21,col.o,'center',f)}}},
+{t:'Bảng sáu bệnh nhân',s:["Bảng này lập lại tình huống ấy cho sáu bệnh nhân.","Mỗi hàng có hai cột kết quả tiềm năng: Y của một và Y của không.","Bệnh nhân X, C và E dùng thuốc mới nên chỉ có số ở cột Y của một.","Bệnh nhân B, D và F dùng thuốc cũ nên chỉ có số ở cột Y của không.","Ô còn lại của mỗi hàng là dấu hỏi, và cột tau trống hoàn toàn.","Nhìn bảng, ta thấy rõ đúng một nửa số ô luôn thiếu, và chúng thiếu theo một quy luật chứ không phải ngẫu nhiên."],
+ f:(t,A)=>{hd('Mỗi người thiếu một kết quả');
+  const rows=[['Bệnh nhân','Z','$Y(1)','$Y(0)','$\\tau'],['X','1','130','?','?'],['B','0','?','142','?'],['C','1','125','?','?'],['D','0','?','150','?'],['E','1','138','?','?'],['F','0','?','135','?']];
+  x_tb(80,125,[210,110,170,170,170],56,rows,col.b,P(t,A,1,2),26,{hl:(i,j)=>(rows[i][j]==='?'&&P(t,A,j==4?4:2+(i%2?0:1),1)>.3)?(j==4?col.dim:col.r):0});
+  const a=P(t,A,5,1.3);x_box(960,160,240,260,col.y,a);if(a>0){T('đúng một nửa',1080,210,24,col.y,'center',a);T('số ô luôn thiếu',1080,245,22,col.fg,'center',cl(a*1.6-.3));T('3 + 3 = 6 ô',1080,335,28,col.r,'center',cl(a*1.6-.5))}
+  T('số liệu giả định của slide',1080,470,17,col.dim,'center',P(t,A,1,1))}},
+{t:'Ô dấu hỏi khác dữ liệu thiếu thông thường',s:["Các dấu hỏi này khác hẳn dữ liệu thiếu thông thường.","Dữ liệu thiếu bình thường là do người trả lời quên, hoặc máy đo hỏng, và thường không theo quy luật nào cố định.","Còn ở đây, ô thiếu là thiếu theo định nghĩa: mỗi người chỉ có một kịch bản.","Ô nào thiếu do chính cơ chế chọn thuốc quyết định, nên nó gắn chặt với câu hỏi ta muốn trả lời.","Cám dỗ lớn nhất là điền trung bình của nhóm vào ô trống rồi coi như đã biết phản thực.","Làm vậy là giả định sẵn điều cần chứng minh, và là một lỗi nghiêm trọng, nên ta không bao giờ làm."],
+ f:(t,A)=>{hd('Thiếu theo định nghĩa');
+  const a=P(t,A,1,1.3);x_box(80,125,500,220,col.dim,a);if(a>0){T('thiếu thông thường',330,155,22,col.dim,'center',a);for(let r=0;r<4;r++)for(let c=0;c<6;c++){const miss=[3,9,10,18].includes(r*6+c);X.save();al(a);X.fillStyle=miss?x_solid(col.dim,.4):CARD2;X.fillRect(130+c*68,190+r*34,60,28);X.restore()}T('rải rác, ngẫu nhiên',330,330,20,col.dim,'center',a)}
+  const b=P(t,A,2,1.3);x_box(700,125,480,220,col.r,b);if(b>0){T('thiếu theo định nghĩa',940,155,22,col.r,'center',b);for(let r=0;r<4;r++)for(let c=0;c<2;c++){const miss=(r+c)%2==1;X.save();al(b);X.fillStyle=miss?x_solid(col.r,.5):x_solid(col.g,.4);X.fillRect(850+c*100,200+r*30,90,25);X.restore();if(miss)T('?',895+c*100,213+r*30,18,col.fg,'center',b)}T('Y(1)',895,187,14,col.dim,'center',b);T('Y(0)',995,187,14,col.dim,'center',b);T('luôn thiếu một ô mỗi hàng',940,330,20,col.r,'center',cl(b*1.6-.3))}
+  const c=P(t,A,4,1.3);x_box(130,385,1020,150,col.y,c);if(c>0){T('điền trung bình nhóm vào ô trống',640,425,29,col.fg,'center',c);T('= giả định sẵn điều cần chứng minh',640,480,25,col.dim,'center',cl(c*1.6-.5));cross(1080,430,20,cl(P(t,A,5,1)),col.r)}}},
+{t:'ATE, ATT, ATC: ba trung bình',s:["Không tính được tau i, nhưng ta có thể nói về trung bình của nó trên một nhóm người.","Có ba trung bình hay dùng. Thứ nhất là ATE, tác động trung bình, lấy trên toàn bộ tổng thể mục tiêu.","Thứ hai là ATT, lấy trên những người đã nhận can thiệp, tức nhóm Z bằng một.","Thứ ba là ATC, lấy trên những người chưa nhận, tức nhóm Z bằng không.","Cả ba cùng là kỳ vọng của Y của một trừ Y của không, chỉ khác nhóm người được lấy trung bình.","Nói cách khác, ba cái tên trả lời ba câu hỏi khác nhau về ba nhóm khác nhau."],
+ f:(t,A)=>{hd('Ba trung bình của tau');
+  const defs=[['ATE','E\\left[Y(1)-Y(0)\\right]','toàn tổng thể',col.y,1,()=>col.y],['ATT','E\\left[Y(1)-Y(0)\\mid Z=1\\right]','nhóm Z = 1',col.b,2,(k)=>k<6?col.b:col.dim],['ATC','E\\left[Y(1)-Y(0)\\mid Z=0\\right]','nhóm Z = 0',col.o,3,(k)=>k>=6?col.o:col.dim]];
+  defs.forEach(([n,f,l,c,s,fn],i)=>{const p=P(t,A,s,1.3),x=80+i*380;x_box(x,125,360,420,c,p);if(p>0){T(n,x+180,168,36,c,'center',p);x_m('='+f,x+180,262,25,col.fg,p);b_dots(x+75,340,4,3,64,(k)=>fn(k),p);T(l,x+180,510,21,c,'center',cl(p*1.6-.4))}})}},
+{t:'Bảng ba đại lượng',s:["Ta gom ba đại lượng vào một bảng để đối chiếu.","ATE, viết tắt của Average Treatment Effect, trả lời câu hỏi: nếu cả tổng thể chuyển từ thuốc cũ sang thuốc mới thì sao?","ATT, Average Treatment effect on the Treated, hỏi: thuốc mới có giúp những người đang dùng nó không?","ATC, Average Treatment effect on the Controls, hỏi: nếu mở rộng thuốc mới cho những người đang dùng thuốc cũ thì sao?","Chọn đại lượng nào tùy vào quyết định ta cần đưa ra, chứ không có đại lượng nào đúng hơn.","Vì vậy khi nghe một con số tác động, câu đầu tiên cần hỏi là: trung bình trên nhóm nào?"],
+ f:(t,A)=>{hd('Trung bình trên nhóm nào?');
+  x_tb(80,130,[150,400,550],90,[['Đại lượng','Lấy trung bình trên','Câu hỏi tương ứng'],['ATE','toàn bộ tổng thể mục tiêu','cả tổng thể đổi từ cũ sang mới?'],['ATT','những người đã nhận can thiệp','giúp người đang dùng thuốc mới?'],['ATC','những người chưa nhận','mở rộng cho người đang dùng thuốc cũ?']],col.y,P(t,A,0,5),23,{left:[1,2],hl:(i,j)=>j==0&&i>0&&P(t,A,i+0,1.2)>.4?[0,col.y,col.b,col.o][i]:0})}},
+{t:'Quan hệ giữa ATE, ATT và ATC',s:["Ba đại lượng này liên hệ với nhau bằng một công thức đơn giản.","ATE bằng xác suất Z bằng một nhân ATT, cộng xác suất Z bằng không nhân ATC.","Nói cách khác, ATE là trung bình có trọng số của ATT và ATC, trọng số là tỉ lệ của mỗi nhóm.","Khi nào ATT khác ATE? Khi tác động cá nhân không đồng nhất, và khác nhau có hệ thống giữa người nhận và người không nhận.","Chỉ riêng việc nhóm nhận không đại diện chưa đủ: nếu mọi người cùng có tác động trừ tám thì ATT, ATC, ATE đều bằng trừ tám.","Còn khi can thiệp được gán ngẫu nhiên, ba đại lượng bằng nhau ở mức tổng thể."],
+ f:(t,A)=>{hd('ATE là trung bình có trọng số');
+  const a=P(t,A,1,1.5);x_box(80,125,1100,200,col.y,a);if(a>0){x_ml(['\\text{ATE}=P(Z=1)\\cdot\\text{ATT}+P(Z=0)\\cdot\\text{ATC}'],630,225,40,0,a)}
+  const b=P(t,A,2,1.3);if(b>0){x_barH(130,345,600*.6,46,col.b,b);x_barH(130+360*sm(b),345,600*.4,46,col.o,b);T('trọng số 0,6',310,368,21,col.fg,'center',b);T('0,4',130+600*.8,368,21,col.fg,'center',b);T('ví dụ minh họa',130+600+30,368,18,col.dim,'left',b)}
+  const c=P(t,A,3,1.3);x_box(80,420,540,130,col.r,c);if(c>0){T('ATT ≠ ATE',350,455,27,col.r,'center',c);T('tác động không đồng nhất, khác có hệ thống',350,510,19,col.fg,'center',cl(c*1.6-.4))}
+  const d=P(t,A,4,1.3);x_box(640,420,540,130,col.g,d);if(d>0){T('mọi người cùng −8',910,455,27,col.g,'center',d);T('⇒ ATT = ATC = ATE = −8',910,510,23,col.fg,'center',cl(d*1.6-.4))}}},
+{t:'Vì sao? ATE là trung bình có trọng số',s:["Phần này chứng minh công thức vừa rồi, và chỉ là phép tính trung bình quen thuộc.","Đặt tau bằng Y của một trừ Y của không.","Theo công thức kỳ vọng toàn phần, ta chia tổng thể theo Z, và viết kỳ vọng của tau thành hai phần.","Ba kỳ vọng xuất hiện lần lượt chính là ATE, ATT và ATC.","Hãy so với điểm trung bình cả lớp: nó bằng trung bình của hai nhóm, gộp theo tỉ lệ số sinh viên mỗi nhóm.","Bây giờ tính trung bình tác động cũng làm hệt như vậy, chỉ thay điểm bằng tác động."],
+ f:(t,A)=>{hd('Vì sao? Gộp theo tỉ lệ');
+  const a=P(t,A,1,1.2);x_box(80,125,460,110,col.dim,a);x_m('\\tau=Y(1)-Y(0)',310,180,34,col.fg,a);
+  const b=P(t,A,2,1.6);x_box(80,265,1100,150,col.y,b);if(b>0){x_m('E(\\tau)=P(Z=1)\\,E(\\tau\\mid Z=1)+P(Z=0)\\,E(\\tau\\mid Z=0)',630,340,35,col.fg,b)}
+  const c=P(t,A,3,1.3);if(c>0){T('ATE',270,448,26,col.y,'center',c);T('ATT',655,448,26,col.b,'center',c);T('ATC',1010,448,26,col.o,'center',c);0}
+  const d=P(t,A,4,1.3);if(d>0){x_box(600,125,580,110,col.g,d);T('điểm cả lớp = trung bình hai nhóm',890,160,22,col.g,'center',d);T('gộp theo tỉ lệ số sinh viên',890,198,20,col.dim,'center',cl(d*1.6-.4))}
+  const e=P(t,A,5,1.2);x_box(80,480,1100,70,col.g,e);if(e>0)T('đổi "điểm" thành "tác động" là xong ∎',630,516,26,col.fg,'center',cl(e*1.6-.4))}},
+{t:'Câu hỏi 1: bảng năm cá thể',s:["Câu hỏi một cho ta thấy cả hai kết quả tiềm năng của năm cá thể, điều không bao giờ có trong thực tế.","Cột Y của một là huyết áp nếu dùng thuốc mới, cột Y của không là huyết áp nếu dùng thuốc cũ, đơn vị mmHg.","Cột Z cho biết thuốc thực nhận: các cá thể một, ba và năm nhận thuốc mới, hai và bốn nhận thuốc cũ.","Yêu cầu là tính ATE, ATT là trung bình trên nhóm Z bằng một, và ATC là trung bình trên nhóm Z bằng không.","Sau đó kiểm tra lại công thức ATE bằng xác suất Z bằng một nhân ATT cộng xác suất Z bằng không nhân ATC.","Hãy tự làm trước, rồi cùng xem từng bước."],
+ f:(t,A)=>{hd('Câu hỏi 1: tính ATE, ATT, ATC');
+  const rows=[['i','$Y(1)','$Y(0)','Z'],['1','130','140','1'],['2','125','138','0'],['3','150','150','1'],['4','118','130','0'],['5','135','142','1']];
+  x_tb(80,130,[100,170,170,110],62,rows,col.b,P(t,A,0,2),26,{hl:(i,j)=>j==3&&i>0&&P(t,A,2,1.2)>.4?(rows[i][3]==='1'?col.b:col.o):0});
+  const a=P(t,A,3,1.2);x_box(680,130,500,240,col.y,a);if(a>0){x_ml(['\\text{ATE}=\\ ?','\\text{ATT}=\\ ?','\\text{ATC}=\\ ?'],930,250,34,14,a)}
+  const b=P(t,A,4,1.3);x_box(680,395,500,135,col.g,b);if(b>0){x_m('\\text{ATE}=P(Z=1)\\text{ATT}+P(Z=0)\\text{ATC}',930,462,24,col.fg,b)}
+  T('mmHg · số liệu giả định',160,530,18,col.dim,'center',P(t,A,1,1))}},
+{t:'Bước 1 và 2: tau từng người, rồi ATE',s:["Bước một là tính tác động từng người: lấy Y của một trừ Y của không.","Người một có một trăm ba mươi trừ một trăm bốn mươi, bằng trừ mười. Người hai bằng trừ mười ba, người ba bằng không.","Người bốn bằng trừ mười hai, và người năm bằng trừ bảy.","Bước hai là ATE, trung bình tau của cả năm người: tử số là trừ mười, trừ mười ba, cộng không, trừ mười hai, trừ bảy.","Tổng là trừ bốn mươi hai, chia cho năm, ra trừ tám phẩy bốn mmHg.","Vậy nếu cả năm người chuyển từ thuốc cũ sang thuốc mới, huyết áp trung bình giảm tám phẩy bốn mmHg."],
+ f:(t,A)=>{hd('Bước 1–2: tau và ATE');
+  const taus=['−10','−13','0','−12','−7'],ys=[[130,140],[125,138],[150,150],[118,130],[135,142]];
+  const rows=[['i','$Y(1)-Y(0)','$\\tau_i']];ys.forEach((y,i)=>rows.push([String(i+1),y[0]+' − '+y[1],P(t,A,i<3?1:2,1.2,(i%3)*.4)>.3?taus[i]:'']));
+  x_tb(80,130,[70,200,120],62,rows,col.b,P(t,A,0,2),24,{col:(i,j)=>j==2?col.y:col.fg});
+  const a=P(t,A,3,1.6);x_box(520,130,660,400,col.y,a);if(a>0){x_ml(['\\text{ATE}=\\frac{-10-13+0-12-7}{5}','=\\frac{-42}{5}'],850,260,36,18,a);const b=P(t,A,4,1.2);if(b>0)x_m('=\\c{y}{-8{,}4}\\text{ mmHg}',850,420,44,col.fg,b)}}},
+{t:'Bước 3 và 4: ATT và ATC',s:["Bước ba là ATT, trung bình trên nhóm nhận thuốc mới, gồm các cá thể một, ba và năm.","Tác động của ba người này là trừ mười, không và trừ bảy.","Tổng bằng trừ mười bảy, chia ba, ra trừ mười bảy phần ba, xấp xỉ trừ năm phẩy sáu bảy.","Bước bốn là ATC, trung bình trên nhóm dùng thuốc cũ, gồm các cá thể hai và bốn, với tác động trừ mười ba và trừ mười hai.","Tổng bằng trừ hai mươi lăm, chia hai, ra trừ mười hai phẩy năm.","Để ý rằng thuốc mới giúp nhóm chưa dùng nó nhiều hơn nhóm đang dùng."],
+ f:(t,A)=>{hd('ATT và ATC');
+  const a=P(t,A,1,1.3);x_box(80,125,550,420,col.b,a);if(a>0){T('ATT · nhóm Z = 1',355,158,24,col.b,'center',a);[['1','−10'],['3','0'],['5','−7']].forEach(([i,v],k)=>b_chip(130+k*160,190,140,70,'τ'+i+' '+v,col.b,P(t,A,2,1,k*.2),21));const c=P(t,A,3,1.5);if(c>0)x_ml(['\\text{ATT}=\\frac{-10+0-7}{3}','=-\\frac{17}{3}\\approx\\c{y}{-5{,}67}'],355,410,31,14,c)}
+  const b=P(t,A,4,1.3);x_box(650,125,530,420,col.o,b);if(b>0){T('ATC · nhóm Z = 0',915,158,24,col.o,'center',b);[['2','−13'],['4','−12']].forEach(([i,v],k)=>b_chip(700+k*200,190,180,70,'τ'+i+' '+v,col.o,P(t,A,4,1,k*.2),21));const c=P(t,A,5,1.5);if(c>0)x_ml(['\\text{ATC}=\\frac{-13-12}{2}','=\\c{y}{-12{,}5}'],915,410,31,14,c)}}},
+{t:'Bước 5: kiểm tra công thức',s:["Bước năm là kiểm tra công thức ATE bằng trung bình có trọng số.","Có ba trong năm người nhận thuốc mới, nên xác suất Z bằng một là không phẩy sáu, và xác suất Z bằng không là không phẩy bốn.","Nhân không phẩy sáu với trừ mười bảy phần ba, ta được trừ ba phẩy bốn.","Nhân không phẩy bốn với trừ mười hai phẩy năm, ta được trừ năm.","Cộng lại được trừ tám phẩy bốn, trùng đúng với ATE tính trực tiếp.","Trong bảng này, thuốc mới giúp nhóm chưa dùng nó, trừ mười hai phẩy năm, nhiều hơn nhóm đang dùng, trừ năm phẩy sáu bảy."],
+ f:(t,A)=>{hd('Kiểm tra: ATE = trọng số · ATT + trọng số · ATC');
+  const a=P(t,A,1,1.2);x_box(80,125,560,110,col.dim,a);if(a>0)x_ml(['P(Z=1)=\\frac35=0{,}6,\\quad P(Z=0)=0{,}4'],360,180,27,6,a);
+  const b=P(t,A,2,1.4);x_box(80,260,560,270,col.y,b);if(b>0){x_ml(['0{,}6\\left(-\\frac{17}{3}\\right)+0{,}4\\,(-12{,}5)','=-3{,}4-5{,}0','=\\c{g}{-8{,}4}\\ \\checkmark'],360,395,32,16,P(t,A,2,6))}
+  const c=P(t,A,3,1.2);if(c>0){x_barH(700,170,3.4*80,50,col.b,c);T('−3,4',700+3.4*80+14,195,22,col.fg,'left',c)}
+  const d=P(t,A,3,1.3,.5);if(d>0){T('nhóm nhận: 3,4',700,150,20,col.b,'left',d)}
+  const e=P(t,A,4,1.2);if(e>0){x_barH(700,300,5*80,50,col.o,e);T('−5,0',700+5*80+14,325,22,col.fg,'left',e);T('nhóm chưa nhận: 5,0',700,280,20,col.o,'left',e)}
+  const f=P(t,A,5,1.3);x_box(700,420,480,110,col.g,f);if(f>0){T('3,4 + 5,0 = 8,4',940,475,32,col.fg,'center',f)}}},
+{t:'Hiệu thô quan sát trái dấu',s:["Nhà nghiên cứu thật không có cả hai cột, mà chỉ có kết quả quan sát được của từng người.","Với bảng này, người một, ba, năm dùng thuốc mới có huyết áp một trăm ba mươi, một trăm năm mươi, một trăm ba mươi lăm, trung bình một trăm ba mươi tám phẩy ba ba.","Người hai và bốn dùng thuốc cũ có huyết áp một trăm ba mươi tám và một trăm ba mươi, trung bình một trăm ba mươi tư.","Hiệu thô, nhóm mới trừ nhóm cũ, bằng cộng bốn phẩy ba ba: dương, trong khi cả ba tác động trung bình đều âm.","Ai chỉ có cột quan sát sẽ kết luận thuốc mới làm tăng huyết áp, một kết luận sai.","Nguyên nhân là nhóm được kê thuốc mới vốn có huyết áp cao hơn: nếu cả hai nhóm cùng dùng thuốc cũ, trung bình Y của không là một trăm bốn mươi bốn so với một trăm ba mươi tư.","Hai nhóm đã chênh mười mmHg trước khi thuốc làm bất cứ điều gì."],
+ f:(t,A)=>{hd('Hiệu thô: +4,33');
+  const base=480,h=v=>(v-100)*6.4;
+  const a=P(t,A,1,1.3);x_bar(110,base,100,h(138.33),col.b,a);T('138,33',160,base-h(138.33)-18,22,col.fg,'center',a);
+  const b=P(t,A,2,1.3);x_bar(240,base,100,h(134),col.o,b);T('134',290,base-h(134)-18,22,col.fg,'center',b);
+  T('mới',160,base+22,20,col.b,'center',a);T('cũ',290,base+22,20,col.o,'center',b);T('quan sát: Y',225,base+44,18,col.dim,'center',a);
+  const e=P(t,A,5,1.3);x_bar(430,base,100,h(144),col.b,e);T('144',480,base-h(144)-18,22,col.fg,'center',e);x_bar(560,base,100,h(134),col.o,P(t,A,5,1.3,.3));T('134',610,base-h(134)-18,22,col.fg,'center',P(t,A,5,1.3,.3));T('nếu cùng dùng thuốc cũ: Y(0)',545,base+44,18,col.dim,'center',e);
+  T('trục cắt từ 100 mmHg',110,108,16,col.dim,'left',a);
+  const c=P(t,A,3,1.4);x_box(720,125,460,240,col.y,c);if(c>0){x_ml(['\\bar Y_{Z=1}-\\bar Y_{Z=0}','=138{,}33-134','=\\c{r}{+4{,}33}'],950,245,31,12,c)}
+  const d=P(t,A,4,1.3);x_box(720,390,460,140,col.r,d);if(d>0){T('ATE = −8,4  ·  ATT = −5,67',950,435,22,col.fg,'center',d);T('ATC = −12,5   đều âm',950,480,22,col.fg,'center',cl(d*1.6-.4))}
+  const g=P(t,A,6,1.2);if(g>0){ar(500,190,640,190,col.y,3,g);T('+10',700,170,22,col.y,'center',g)}}},
+{t:'Vì sao? Hiệu thô = ATT + chệch chọn',s:["Ta tách hiệu thô thành hai phần để hiểu vì sao nó trái dấu.","Theo consistency, nhóm Z bằng một cho ta thấy Y của một, nhóm Z bằng không cho ta thấy Y của không.","Thêm rồi bớt cùng một số hạng, kỳ vọng Y của không trong nhóm Z bằng một.","Phần đầu là ATT, tác động thật trên nhóm được can thiệp.","Phần sau so hai nhóm trong cùng kịch bản thuốc cũ, đo hai nhóm vốn khác nhau bao nhiêu khi chưa có tác động nào, và gọi là chệch chọn.","Với bảng của ta: cộng bốn phẩy ba ba bằng trừ năm phẩy sáu bảy cộng mười.","Hiệu thô bằng ATT khi và chỉ khi chệch chọn bằng không, tức hai nhóm có cùng Y của không trung bình. Gán ngẫu nhiên làm điều đó đúng."],
+ f:(t,A)=>{hd('Hiệu thô = ATT + chệch chọn');
+  const a=P(t,A,1,1.3);x_box(80,125,720,380,col.y,a);if(a>0){x_ml([['\\text{hiệu thô}=E[Y\\mid Z=1]-E[Y\\mid Z=0]',col.fg],['=E[Y(1)\\mid Z=1]-E[Y(0)\\mid Z=0]',col.fg]],440,200,27,12,a);
+    const c=P(t,A,2,1.4);if(c>0)x_ml([['=\\c{y}{E[Y(1)-Y(0)\\mid Z=1]}',col.fg],['\\ +\\ \\c{r}{E[Y(0)\\mid Z=1]-E[Y(0)\\mid Z=0]}',col.fg]],440,370,27,12,c)}
+  const d=P(t,A,3,1.2);if(d>0){b_chip(830,125,350,90,'ATT',col.y,d,30)}
+  const e=P(t,A,4,1.2);if(e>0){b_chip(830,240,350,90,'chệch chọn',col.r,e,28)}
+  const f=P(t,A,5,1.4);x_box(830,355,350,150,col.g,f);if(f>0){x_ml(['+4{,}33','=-5{,}67+10'],1005,430,33,12,f)}
+  const g=P(t,A,6,1.3);if(g>0)T('chệch chọn = 0  ⇒  hiệu thô = ATT',455,532,22,col.g,'center',g)}},
+{t:'Kiểm tra 2: vì sao hiệu thô dương',d:4,qz:{q:'Trong bảng 5 cá thể, hiệu thô quan sát là +4,33 mmHg còn ATE là −8,4 mmHg. Nguyên nhân chính của sự trái dấu là gì?',o:['Nhóm được kê thuốc mới vốn có huyết áp cao hơn nên chệch chọn dương (+10)','Thuốc mới thực sự làm tăng huyết áp','Cỡ mẫu 5 quá nhỏ nên sai số ngẫu nhiên lấn át','Tác động cá nhân τ không tồn tại'],a:0,e:'Hiệu thô = ATT + chệch chọn: +4,33 = −5,67 + 10. Nhóm Z = 1 có Y(0) trung bình 144, nhóm Z = 0 là 134, nên hai nhóm đã chênh 10 mmHg trước khi thuốc có tác dụng.'},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Ví dụ 3: sinh viên tốt nghiệp',s:["Sang ví dụ ba, ta làm việc với số liệu thật hơn một chút, dù vẫn là dữ liệu tổng hợp dùng để giảng dạy.","Bảng có hai mươi sinh viên tốt nghiệp, và biến cal grad cho biết sinh viên đó tốt nghiệp trường Berkeley hay không.","Biến good job cho biết sinh viên có được một việc làm tốt hay chưa.","Ngoài ra còn ba biến nền: điểm trung bình G P A, số năm kinh nghiệm, và chất lượng thư giới thiệu.","Câu hỏi là tính tỉ lệ có việc tốt theo từng nhóm, rồi xem chênh lệch ấy có tự động là tác động của việc học ở Berkeley hay không.","Hãy nhớ đây là bảng minh họa, không phải bằng chứng về cựu sinh viên thật."],
+ f:(t,A)=>{hd('Ví dụ 3 · việc làm sau tốt nghiệp');
+  const a=P(t,A,1,1.3);for(let i=0;i<20;i++){const q=cl(a*2.2-i*.05);if(q>0)D(150+(i%10)*56,170+Math.floor(i/10)*62,17*sm(q),i<5?col.b:col.dim,1)}
+  const b=P(t,A,2,1.2);if(b>0){T('Berkeley: 5 người',360,300,22,col.b,'center',b);T('trường khác: 15 người',640,300,22,col.dim,'center',b)}
+  const c=P(t,A,3,1.4);[['cal_grad','trường',col.b],['good_job','việc tốt?',col.g],['GPA','điểm TB',col.o],['years_exp','kinh nghiệm',col.p],['rec','thư giới thiệu',col.y]].forEach(([n,m,k],i)=>{const q=cl(c*2-i*.18);x_box(100+i*220,360,200,100,k,q);if(q>0){T(n,200+i*220,396,22,k,'center',q);T(m,200+i*220,432,19,col.dim,'center',q)}});
+  const d=P(t,A,4,1.2);if(d>0){x_m('\\bar Y_{Z=1}-\\bar Y_{Z=0}=\;?',640,520,30,col.y,d)}
+  const e=P(t,A,5,1.2);if(e>0)T('dữ liệu tổng hợp, minh họa',1000,520,20,col.dim,'center',e)}},
+{t:'Ví dụ 3: tính hai tỉ lệ',s:["Ta đếm từng nhóm.","Nhóm tốt nghiệp Berkeley có năm người, và cả năm đều có việc tốt, nên tỉ lệ là một phẩy không không không.","Nhóm còn lại có mười lăm người, mười người có việc tốt, nên tỉ lệ xấp xỉ không phẩy sáu sáu bảy.","Hiệu hai tỉ lệ là một trừ không phẩy sáu sáu bảy, bằng không phẩy ba ba ba.","Nói bằng lời: nhóm Berkeley có tỉ lệ việc tốt cao hơn khoảng ba mươi ba phẩy ba điểm phần trăm.","Đây là một chênh lệch quan sát, và con số này thì không ai tranh cãi."],
+ f:(t,A)=>{hd('Hai tỉ lệ có việc tốt');
+  x_box(100,130,480,260,col.b,P(t,A,1,1.2));x_box(640,130,540,260,col.dim,P(t,A,2,1.2));
+  const a=P(t,A,1,1.3),b=P(t,A,2,1.3);if(a>0){T('Berkeley',340,165,24,col.b,'center',a);x_barH(140,200,400,50,col.b,a);T('5 / 5 = 1,000',340,290,32,col.fg,'center',a)}
+  if(b>0){T('trường khác',910,165,24,col.dim,'center',b);x_barH(680,200,400*(10/15),50,col.dim,b);ink(rct(680,200,400,50),b,col.axis,2);T('10 / 15 ≈ 0,667',910,290,32,col.fg,'center',b)}
+  const c=P(t,A,3,1.3);if(c>0){x_box(300,420,680,110,col.y,c);x_m('1{,}000-0{,}667=\\c{y}{0{,}333}',640,475,38,col.fg,P(t,A,3,1.5))}}},
+{t:'Chênh lệch ấy có phải tác động?',s:["Câu hỏi quan trọng là con số ba mươi ba phẩy ba này có phải tác động nhân quả của việc học ở Berkeley hay không.","Chưa chắc, vì sinh viên không được gán ngẫu nhiên vào trường.","Hãy nhìn các biến nền: nhóm trường khác có G P A trung bình khoảng ba phẩy ba sáu, và một phẩy bảy năm kinh nghiệm.","Nhóm Berkeley có ba phẩy một chín, và một phẩy hai năm kinh nghiệm.","Hai nhóm khác nhau ở những thứ có trước khi đi làm, và những thứ đó đều có thể ảnh hưởng đến việc làm.","Chưa loại trừ được các khác biệt này thì ta chưa coi không phẩy ba ba ba là ước lượng tác động, huống hồ nhóm Berkeley chỉ có năm người."],
+ f:(t,A)=>{hd('Chênh lệch quan sát chưa là tác động');
+  x_tb(120,130,[300,260,260,260],64,[['Biến nền','Berkeley (5)','Trường khác (15)','Chênh'],['GPA trung bình','3,19','3,36','−0,17'],['Năm kinh nghiệm','1,2','1,7','−0,5']],col.o,P(t,A,2,3),26,{left:[0]});
+  const a=P(t,A,1,1.2);if(a>0){x_box(120,370,1040,140,col.r,a);x_ml(['\\text{chọn trường}\\ ←\\ \\c{y}{\\text{GPA, kinh nghiệm}}\\ →\\ \\text{việc làm}'],640,440,30,0,P(t,A,4,1.5),'center');T('biến nền ảnh hưởng cả hai phía',640,490,21,col.dim,'center',P(t,A,4,1.2))}}},
+{t:'Câu hỏi 2: ước lượng ATE',s:["Câu hỏi hai cho ta một thiết kế tốt hơn.","Hai mươi người được phân ngẫu nhiên thành hai nhóm bằng nhau, mười người dùng app học từ vựng mới, mười người dùng cách học cũ.","Ta giả sử mọi người tuân thủ phương pháp được giao, và không ảnh hưởng đến kết quả của nhau, tức là giả định SUTVA.","Nhóm app mới đạt điểm trung bình tám mươi hai, nhóm cách cũ đạt bảy mươi tư.","Vì gán ngẫu nhiên nên chệch chọn bằng không ở mức kỳ vọng, và hiệu hai trung bình là ước lượng không chệch cho ATE.","Vậy ước lượng ATE bằng tám mươi hai trừ bảy mươi tư, bằng tám điểm."],
+ f:(t,A)=>{hd('Câu hỏi 2 · app học từ vựng');
+  const a=P(t,A,1,1.3);for(let i=0;i<20;i++){const q=cl(a*2.2-i*.05);if(q>0)D(170+(i%10)*50,140+Math.floor(i/10)*48,15*sm(q),i<10?col.b:col.o,1)}
+  const b=P(t,A,3,1.3);x_bar(250,500,120,320*82/100,col.b,b);x_bar(450,500,120,320*74/100,col.o,P(t,A,3,1.3,.3));T('82',310,260,34,col.fg,'center',b);T('74',510,285,34,col.fg,'center',P(t,A,3,1.3,.3));T('app mới',310,525,20,col.b,'center',b);T('cách cũ',510,525,20,col.o,'center',b);
+  x_box(700,250,480,260,col.y,P(t,A,5,1.2));x_ml(['\\hat{\\text{ATE}}=\\bar Y_{\\text{mới}}-\\bar Y_{\\text{cũ}}','=82-74=\\c{y}{8}\\ \\text{điểm}'],940,380,32,28,P(t,A,5,1.2),'center');
+  T('RCT 10–10 (giả định)',930,150,22,col.dim,'center',b)}},
+{t:'Diễn giải đúng mức',s:["Con số tám điểm cần được đọc cho đúng mức.","Cách nói đúng là: với thiết kế ngẫu nhiên đã nêu, tám điểm là ước lượng tác động trung bình của app mới so với cách học cũ, đối với nhóm đối tượng nghiên cứu.","Cách nói sai thứ nhất: ai dùng app mới cũng tăng đúng tám điểm.","Cách nói sai thứ hai: app tăng tám điểm cho mọi người học trên đời.","Lý do là ước lượng vẫn có sai số ngẫu nhiên, chỉ hai mươi người nên một lần phân nhóm khác có thể cho năm hay mười một điểm.","Ngoài ra, tác động có thể khác nhau giữa từng cá nhân."],
+ f:(t,A)=>{hd('Tám điểm nghĩa là gì?');
+  const a=P(t,A,1,1.3);x_box(100,130,1080,130,col.g,a);if(a>0){chk(150,195,20,a,col.g);T('trung bình nhóm nghiên cứu: app mới hơn khoảng 8 điểm',200,195,28,col.fg,'left',cl(a*1.6-.4))}
+  const b=P(t,A,2,1.3);x_box(100,290,520,130,col.r,b);if(b>0){cross(150,355,18,b,col.r);T('ai cũng tăng đúng 8 điểm',195,355,25,col.fg,'left',cl(b*1.6-.4))}
+  const c=P(t,A,3,1.3);x_box(660,290,520,130,col.r,c);if(c>0){cross(710,355,18,c,col.r);T('mọi người học đều tăng 8',755,355,25,col.fg,'left',cl(c*1.6-.4))}
+  const d=P(t,A,4,1.4);x_box(100,450,1080,90,col.o,d);if(d>0){T('sai số ngẫu nhiên: lần khác có thể ra 5 hoặc 11',140,495,26,col.o,'left',cl(d*1.6-.4))}}},
+{t:'ATE là một con số trung bình',s:["Ta nhấn mạnh thêm một điều: ATE là một trung bình.","Nói ATE bằng âm tám mmHg nghĩa là nếu cả tổng thể chuyển từ thuốc cũ sang thuốc mới, huyết áp trung bình kỳ vọng giảm tám, với điều kiện các giả định thỏa.","Câu sai là: bệnh nhân nào dùng thuốc mới cũng chắc chắn giảm tám.","Tác động có thể khác nhau giữa các cá thể, và trung bình có thể che khuất điều đó.","Tương tự, phân bón mới tăng không phẩy tám tấn trên hecta là mức tăng trung bình trên các ruộng khảo sát, không phải mức tăng chắc chắn của từng thửa.","Trường hợp cực đoan: các tác động trái dấu triệt tiêu nhau và cho ATE gần bằng không dù mọi người đều bị tác động."],
+ f:(t,A)=>{hd('Trung bình có thể che khuất');
+  const a=P(t,A,1,1.3);x_box(100,130,520,190,col.g,a);x_ml(['\\text{ATE}=-8\\ \\text{mmHg}'],360,215,38,0,P(t,A,1,1.6),'center');T('trung bình của cả tổng thể',360,285,21,col.dim,'center',a);
+  const b=P(t,A,2,1.3);x_box(660,130,520,190,col.r,b);if(b>0){cross(720,225,18,b,col.r);T('ai cũng giảm chắc 8',765,225,26,col.fg,'left',cl(b*1.6-.4))}
+  const c=P(t,A,3,1.3);if(c>0){ink([[100,380],[1180,380]],c,col.axis,2.5);[-14,-9,-5,0,4,9].forEach((v,i)=>{const q=cl(c*2-i*.2);D(640+v*28,380,13*sm(q),i==3?col.y:col.b,1)});T('tác động từng người khác nhau',640,430,24,col.dim,'center',c)}
+  const e=P(t,A,5,1.3);x_box(100,470,1080,75,col.o,e);if(e>0)T('+15 và −15 triệt tiêu: ATE ≈ 0, nhưng ai cũng bị tác động',640,508,28,col.fg,'center',cl(e*1.6-.4))}},
+{t:'Mô phỏng: hai tổng thể',s:["Ta hãy mô phỏng hai tổng thể ba nghìn người, trong đó biết tác động của từng người.","Tổng thể thứ nhất có tác động phân phối chuẩn, tâm âm tám, độ lệch chuẩn năm.","Tổng thể thứ hai chia đôi: một nửa có tác động quanh âm mười lăm, nửa kia quanh dương mười lăm.","Trung bình của tổng thể thứ nhất khoảng âm tám, rất gần giá trị tâm.","Trung bình của tổng thể thứ hai chỉ khoảng không phẩy không ba, dù gần như không ai có tác động bằng không.","Đường đứt vàng đánh dấu số không, nơi báo cáo ATE xấp xỉ không sẽ ngầm nói rằng thuốc không có tác dụng."],
+ f:(t,A)=>{hd('Hai tổng thể, hai trung bình');T('mô phỏng minh họa · 3.000 người mỗi tổng thể',640,100,20,col.dim,'center',P(t,A,0,1));
+  const ca=c_cnt(c_sim.a,-30,30,30),cb=c_cnt(c_sim.b,-30,30,30),m=Math.max(...ca,...cb);
+  x_box(80,130,540,380,col.b,P(t,A,1,1.2));x_box(660,130,540,380,col.r,P(t,A,2,1.2));
+  const a=P(t,A,1,2),b=P(t,A,2,2);c_hist(ca,110,440,480,260,col.b,a,m);c_hist(cb,690,440,480,260,col.r,b,m);
+  if(a>0){dash(350,160,350,445,col.y,a,2.5);T('τ ~ N(−8; 5²)',350,150,22,col.b,'center',a);T('TB ≈ −8,13',350,475,22,col.fg,'center',P(t,A,3,1))}
+  if(b>0){dash(930,160,930,445,col.y,b,2.5);T('hai cụm −15 và +15',930,150,22,col.r,'center',b);T('TB ≈ 0,03',930,475,22,col.fg,'center',P(t,A,4,1))}
+  const e=P(t,A,5,1);if(e>0){T('0',930,505,18,col.y,'center',e)}}},
+{t:'Ba giả định',s:["Ta chuyển sang mục bốn, nơi ba giả định nối dữ liệu với câu hỏi phản thực.","Chênh lệch tỉ lệ không phẩy ba ba ba ở ví dụ ba tính được từ dữ liệu.","Câu hỏi là khi nào một chênh lệch như vậy được dùng làm ước lượng tác động nhân quả.","Câu trả lời cần ba giả định: thứ nhất SUTVA và consistency, thứ hai ignorability, thứ ba positivity.","SUTVA nói về cách các cá thể ảnh hưởng nhau, ignorability nói về nhiễu ẩn, positivity nói về việc có cái để so sánh.","Ta lần lượt xem từng giả định, mỗi giả định kèm một ví dụ thỏa và một ví dụ vi phạm."],
+ f:(t,A)=>{hd('Ba giả định');const L=[['1','SUTVA · consistency','cá thể không ảnh hưởng nhau',col.b],['2','Ignorability','không có nhiễu ẩn',col.o],['3','Positivity','có cơ hội ở cả hai phía',col.g]];
+  L.forEach(([n,a,b,k],i)=>{const q=P(t,A,3,1.2,.3*i),x=90+i*375;x_box(x,160,345,300,k,q);if(q>0){D(x+60,225,28*sm(q),col.y,1);T(n,x+60,225,30,'#2c2d31','center',q);T(a,x+172,300,26,col.fg,'center',cl(q*1.6-.4));T(b,x+172,370,21,k,'center',cl(q*1.6-.5))}})}},
+{t:'SUTVA: không giao thoa',s:["Phần đầu của SUTVA là không giao thoa.","Nghĩa là kết quả của cá thể A không phụ thuộc vào can thiệp mà cá thể B nhận.","Giả định thỏa: huyết áp của bệnh nhân A không phụ thuộc vào thuốc mà bệnh nhân B dùng.","Giả định vi phạm: hiệu quả vắc-xin cho một người phụ thuộc vào số người xung quanh đã tiêm, đó là miễn dịch cộng đồng.","Một ví dụ khác: điểm của một sinh viên dùng app phụ thuộc vào việc bạn cùng nhóm có dùng app hay không.","Khi có giao thoa, kết quả tiềm năng của một người không còn chỉ có hai giá trị, vì nó thay đổi theo can thiệp của những người khác."],
+ f:(t,A)=>{hd('SUTVA · không giao thoa');
+  x_box(80,130,540,380,col.g,P(t,A,2,1.2));x_box(660,130,540,380,col.r,P(t,A,3,1.2));
+  const a=P(t,A,2,1.3),b=P(t,A,3,1.3);if(a>0){T('thỏa',350,165,26,col.g,'center',a);[[220,300,col.b],[480,300,col.o]].forEach(([x,y,k],i)=>{D(x,y,30*sm(a),k,1);T(i?'B':'A',x,y,24,'#2c2d31','center',a)});ink([[255,300],[445,300]],a,col.axis,3);T('thuốc của B không đổi huyết áp của A',350,420,21,col.fg,'center',a)}
+  if(b>0){T('vi phạm · miễn dịch cộng đồng',930,165,26,col.r,'center',b);for(let i=0;i<9;i++){const x=780+(i%3)*150,y=250+Math.floor(i/3)*70,q=cl(b*2-i*.1),imm=i%2==0||i==5;D(x,y,22*sm(q),imm?col.g:col.dim,1)}T('người quanh đã tiêm → mình ít bị lây hơn',930,470,20,col.fg,'center',cl(b*2-1))}}},
+{t:'SUTVA: một can thiệp, một phiên bản',s:["Phần thứ hai của SUTVA là không có nhiều phiên bản ngầm của cùng một can thiệp.","Ví dụ vi phạm: dùng thuốc mới thực chất gồm nhiều liều rất khác nhau.","Khi đó Y của một không còn là một đại lượng duy nhất, vì nó phụ thuộc vào liều nào được dùng.","Đi kèm SUTVA là consistency: kết quả quan sát đúng bằng kết quả tiềm năng ứng với can thiệp thực nhận.","Ta viết Y i bằng Y i của Z i, tức là nếu Z i bằng một thì thấy Y i của một, nếu bằng không thì thấy Y i của không.","Đây chính là cách ta nối dữ liệu quan sát với các kết quả tiềm năng."],
+ f:(t,A)=>{hd('SUTVA · consistency');
+  const a=P(t,A,1,1.3);x_box(80,130,540,380,col.r,a);if(a>0){T('"thuốc mới" = nhiều liều',350,165,24,col.r,'center',a);[10,20,40,80].forEach((v,i)=>{const q=cl(P(t,A,2,1.5)*2-i*.3);if(q>0){x_bar(150+i*110,440,70,v*3,col.o,q);T(v+' mg',185+i*110,465,18,col.fg,'center',q)}});T('Y(1) là gì?',350,235,26,col.y,'center',P(t,A,2,1.2))}
+  const b=P(t,A,3,1.3);x_box(660,130,540,380,col.b,b);if(b>0){T('consistency',930,165,24,col.b,'center',b);x_ml(['Y_i=Y_i(Z_i)','Z_i=1\\Rightarrow Y_i=Y_i(1)','Z_i=0\\Rightarrow Y_i=Y_i(0)'],930,330,32,34,P(t,A,4,2.5),'center')}}},
+{t:'Ignorability',s:["Giả định thứ hai là ignorability, tức là không có nhiễu ẩn.","Ta viết: cặp Y của một và Y của không độc lập với Z, khi đã biết X.","Ký hiệu độc lập là hai vạch đứng ngược nhau, còn vạch đứng rồi X nghĩa là khi đã biết X.","Cả dòng nói rằng trong mỗi tầng X bằng x, cặp kết quả tiềm năng độc lập với việc nhận can thiệp.","Nói cách khác, sau khi biết các biến nền X, việc một người nhận thuốc mới hay cũ không còn liên quan đến kết quả tiềm năng của họ.","Vì vậy trong mỗi tầng, hai nhóm có thể so sánh được với nhau."],
+ f:(t,A)=>{hd('Ignorability');
+  x_box(160,130,960,170,col.o,P(t,A,1,1.2));x_m('\\left(Y(1),\\ Y(0)\\right)\\ ⊥\\ Z\\ \\mid\\ X',640,215,52,col.fg,P(t,A,1,2));
+  const a=P(t,A,2,1.2);if(a>0){T('⊥ : độc lập với',360,350,26,col.y,'center',a);T('| X : khi đã biết X',860,350,26,col.y,'center',a)}
+  const b=P(t,A,4,1.4);x_box(160,400,960,130,col.g,b);if(b>0){T('trong từng tầng, ai nhận thuốc nào',640,450,27,col.fg,'center',cl(b*1.6-.4));T('không còn liên quan đến kết quả tiềm năng',640,495,27,col.fg,'center',cl(b*1.6-.6))}}},
+{t:'Ignorability: thỏa và vi phạm',s:["Hãy xem một ví dụ thỏa và một ví dụ vi phạm.","Thỏa: trong từng mức độ bệnh, việc bác sĩ kê thuốc mới hay cũ chỉ còn do lịch hẹn hay thói quen, không liên quan đến huyết áp sẽ đạt được.","Vi phạm: bác sĩ chọn thuốc dựa trên một đánh giá trực quan về mức nặng chưa ghi vào hồ sơ, mà đánh giá ấy liên quan đến kết quả.","Không phải mọi biến ảnh hưởng đến việc chọn can thiệp đều gây vi phạm.","Chỉ những biến chưa đo mà vẫn liên quan đến kết quả mới gây vi phạm.","Đây là giả định khó kiểm chứng nhất, vì các biến đã đo cân bằng không chứng minh được biến chưa đo cũng cân bằng."],
+ f:(t,A)=>{hd('Ignorability: thỏa · vi phạm');
+  const a=P(t,A,1,1.3);x_box(80,130,540,250,col.g,a);if(a>0){chk(130,175,18,a,col.g);T('thỏa',175,175,26,col.g,'left',a);T('mức bệnh đã ghi → chọn thuốc',350,260,24,col.fg,'center',cl(a*1.6-.4));T('chỉ còn lịch hẹn, thói quen',350,310,24,col.dim,'center',cl(a*1.6-.5))}
+  const b=P(t,A,2,1.3);x_box(660,130,540,250,col.r,b);if(b>0){cross(710,175,16,b,col.r);T('vi phạm',755,175,26,col.r,'left',b);T('đánh giá "nặng/nhẹ" chưa ghi hồ sơ',930,260,24,col.fg,'center',cl(b*1.6-.4));T('vừa chọn thuốc, vừa ảnh hưởng kết quả',930,310,22,col.dim,'center',cl(b*1.6-.5))}
+  const c=P(t,A,4,1.4);x_box(80,410,1120,120,col.o,c);if(c>0){T('chỉ biến CHƯA ĐO và vẫn liên quan kết quả mới gây vi phạm',640,455,26,col.fg,'center',cl(c*1.6-.4));T('cân bằng các biến đã đo ≠ không có nhiễu ẩn',640,500,23,col.o,'center',cl(c*1.6-.6))}}},
+{t:'Positivity',s:["Giả định thứ ba là positivity.","Ta viết: xác suất nhận can thiệp bằng một, khi đã biết X bằng x, nằm giữa không và một, với mọi x thuộc tổng thể mục tiêu.","Nghĩa là trong mọi tầng biến nền, cả hai mức can thiệp đều có cơ hội xảy ra.","Có vậy mới có cơ sở so sánh trong từng tầng.","Vi phạm thật là khi chính sách không cho một nhóm nhận một trong hai can thiệp, ví dụ chống chỉ định thuốc mới cho phụ nữ mang thai.","Còn nếu chỉ thấy trong mẫu không có ai thuộc nhóm đó nhận thuốc mới, đó mới là dấu hiệu, vì có thể chỉ do mẫu nhỏ."],
+ f:(t,A)=>{hd('Positivity');
+  x_box(160,130,960,130,col.g,P(t,A,1,1.2));x_m('0<P(Z=1\\mid X=x)<1\\quad\\text{với mọi }x',640,195,44,col.fg,P(t,A,1,2));
+  const a=P(t,A,4,1.3);x_box(80,300,540,230,col.r,a);if(a>0){T('vi phạm thật',350,335,24,col.r,'center',a);T('chống chỉ định cho nhóm đó',350,405,24,col.fg,'center',cl(a*1.6-.4));x_m('P(Z=1\\mid x)=0',350,470,32,col.r,cl(a*1.6-.5))}
+  const b=P(t,A,5,1.3);x_box(660,300,540,230,col.o,b);if(b>0){T('chỉ là dấu hiệu',930,335,24,col.o,'center',b);T('mẫu không có ai: 0 / 100',930,405,24,col.fg,'center',cl(b*1.6-.4));T('có thể chỉ do mẫu nhỏ',930,465,22,col.dim,'center',cl(b*1.6-.6))}}},
+{t:'Bảng ba giả định',s:["Ta gom ba giả định vào một bảng, với cùng một nghiên cứu thuốc hạ huyết áp.","Biến nền X là mức nặng bệnh ban đầu, Z là thuốc, và Y là huyết áp sau ba tháng.","Với SUTVA, thỏa khi thuốc của bệnh nhân này không ảnh hưởng huyết áp người khác, vi phạm khi bệnh nhân chia sẻ thuốc cho nhau.","Với ignorability, thỏa khi trong mỗi mức bệnh việc kê thuốc không còn liên quan đến kết quả, vi phạm khi còn yếu tố nặng nhẹ chưa ghi hồ sơ.","Với positivity, thỏa khi mọi mức bệnh đều có người dùng cả hai thuốc, vi phạm khi bệnh nhân rất nặng luôn được kê thuốc mới.","Chỉ khi cả ba đều đúng, ta mới dùng được dữ liệu quan sát để ước lượng tác động."],
+ f:(t,A)=>{hd('Ba giả định trong một nghiên cứu');
+  x_tb(70,130,[190,490,490],100,[['Giả định','Thỏa','Vi phạm'],['SUTVA','thuốc người này không đổi huyết áp người khác','chia sẻ thuốc cho nhau'],['Ignorability','trong mỗi mức bệnh, kê thuốc không liên quan kết quả','còn yếu tố nặng/nhẹ chưa ghi hồ sơ'],['Positivity','mọi mức bệnh đều có cả hai thuốc','bệnh rất nặng luôn dùng thuốc mới']],col.b,P(t,A,2,4),18,{left:[0,1,2],hl:(i,j)=>j==0&&i>0&&P(t,A,1+i,1.5)>.3?col.y:0})}},
+{t:'Mô phỏng: chồng lấn',s:["Cuối cùng, ta mô phỏng một nghìn hai trăm bệnh nhân tuổi từ hai mươi đến tám mươi lăm dưới hai quy tắc kê thuốc.","Quy tắc thứ nhất: mỗi người có năm mươi phần trăm cơ hội nhận thuốc mới ở mọi tuổi.","Quy tắc thứ hai: người trên sáu mươi lăm tuổi không bao giờ nhận thuốc mới, còn dưới sáu mươi lăm thì năm mươi phần trăm.","Bảng đếm cho thấy ở quy tắc thứ nhất, nhóm trên sáu mươi lăm có một trăm tám mươi chín người dùng thuốc cũ và một trăm tám mươi tám người dùng thuốc mới.","Ở quy tắc thứ hai, nhóm trên sáu mươi lăm có ba trăm bảy mươi bảy người dùng thuốc cũ và không có ai dùng thuốc mới.","Vì vậy dữ liệu không nói được gì về thuốc mới ở nhóm tuổi đó, dù ta biết điều này vì chính ta viết quy tắc."],
+ f:(t,A)=>{hd('Chồng lấn và positivity');T('mô phỏng minh họa · 1.200 bệnh nhân',640,100,20,col.dim,'center',P(t,A,0,1));
+  const mk=(z,k)=>{const a=new Array(13).fill(0),b=new Array(13).fill(0);c_sim.age.forEach((g,i)=>{const j=Math.min(12,Math.floor((g-20)/5));(z[i]?b:a)[j]++});return [a,b]};
+  const [a0,a1]=mk(c_sim.z1),[b0,b1]=mk(c_sim.z2),m=Math.max(...a0,...a1,...b0,...b1);
+  const bx=(x0,A0,A1,p)=>{const bw=19;A0.forEach((v,i)=>{x_bar(x0+i*2*bw*1.02,420,bw-2,230*v/m,col.dim,cl(p*1.6-i*.05));x_bar(x0+i*2*bw*1.02+bw-1,420,bw-2,230*A1[i]/m,col.y,cl(p*1.6-i*.05))});ink([[x0,420],[x0+13*2*bw*1.02,420]],p,col.axis,2.5);const x65=x0+(45/5)*2*bw*1.02;dash(x65,150,x65,425,col.r,p,2.5);T('65',x65,442,18,col.r,'center',p)};
+  const a=P(t,A,1,1.3),b=P(t,A,2,1.3);x_box(80,125,540,400,col.g,a);x_box(660,125,540,400,col.r,b);
+  bx(105,a0,a1,a);bx(685,b0,b1,b);T('mọi tuổi đều có cả hai',350,160,21,col.g,'center',a);T('trên 65: không ai dùng thuốc mới',930,160,21,col.r,'center',b);
+  if(a>0){T('xám: thuốc cũ · vàng: thuốc mới',350,478,18,col.dim,'center',P(t,A,3,1))}
+  const c=P(t,A,4,1);if(c>0)T('trên 65: 377 cũ · 0 mới',930,508,22,col.fg,'center',c);const d=P(t,A,3,1);if(d>0)T('trên 65: 189 cũ · 188 mới',350,508,22,col.fg,'center',d)}},
+{t:'Kiểm tra 3: positivity',d:4,qz:{q:'Trong một hồ sơ bệnh án, trong 377 bệnh nhân trên 65 tuổi không có ai dùng thuốc mới. Kết luận nào hợp lý nhất?',o:['Chắc chắn positivity bị vi phạm trong tổng thể.','Chắc chắn ignorability bị vi phạm.','Positivity luôn đúng khi cỡ mẫu đủ lớn.','Đây là dấu hiệu: cần xem quy tắc kê thuốc hoặc cỡ mẫu trước khi kết luận vi phạm.'],a:3,e:'Đếm được 0 trong mẫu chỉ là dấu hiệu. Có thể do chính sách (vi phạm thật) hoặc chỉ do mẫu nhỏ. Positivity và ignorability là hai giả định riêng, và cỡ mẫu lớn không tự làm positivity đúng.'},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+
+{t:'Chuẩn hóa: hai bước',s:["Bây giờ ta đến cách xử lý một biến gây nhiễu mà ta đã đo được, gọi là chuẩn hóa theo tầng.","Ý tưởng rất tự nhiên: nếu mức bệnh làm hai nhóm không so sánh được với nhau, thì ta chỉ so những người có cùng mức bệnh.","Bước một, so hai can thiệp ngay trong từng tầng, tức là trong những người có cùng giá trị của biến nền.","Bước hai, gộp các chênh lệch theo tầng lại, với trọng số là cơ cấu của tổng thể mục tiêu.","Hai điều cần nhớ: mỗi tầng phải có dữ liệu của cả hai can thiệp, đó là lý do ta cần positivity.","Và trọng số phải là cơ cấu của tổng thể mà ta muốn kết luận, được chọn từ trước, không chọn sau cho kết quả đẹp."],
+ f:(t,A)=>{hd('So trong tầng, rồi gộp');
+  const a=P(t,A,2,1.4);x_box(80,120,520,330,col.b,a);if(a>0){T('① So trong từng tầng',340,155,26,col.b,'center',a);['Nhẹ','Nặng'].forEach((n,i)=>{const y=215+i*110;T(n,150,y+30,24,col.fg,'left',a);D(300,y+30,18*sm(a),col.b,1);D(400,y+30,18*sm(a),col.o,1);ink([[322,y+30],[378,y+30]],a,col.axis,3);T('so',340,y+8,16,col.dim,'center',a)});T('mới',300,408,19,col.b,'center',a);T('cũ',400,408,19,col.o,'center',a)}
+  const b=P(t,A,3,1.4);x_box(680,120,520,330,col.g,b);if(b>0){T('② Gộp theo cơ cấu mục tiêu',940,155,26,col.g,'center',b);x_barH(740,230,400*.5*sm(b),70,col.b,1);x_barH(740+200*sm(b),230,400*.5*sm(b),70,col.o,1);T('nhẹ',840,265,22,col.fg,'center',b);T('nặng',1040,265,22,col.fg,'center',b);x_m('\\sum_x\\ \\text{(hiệu trong tầng)}\\cdot P(X=x)',940,370,24,col.fg,cl(b*1.5-.3))}
+  const c=P(t,A,4,1.2);if(c>0){x_box(240,485,800,64,col.y,c);T('cần cả hai can thiệp trong mỗi tầng: positivity',640,517,24,col.fg,'center',c)}}},
+{t:'Công thức chuẩn hóa',s:["Đây là công thức chuẩn hóa, và ta đọc nó từng phần.","Trong ngoặc là hiệu trong một tầng: trung bình kết quả của nhóm nhận can thiệp mới trừ trung bình của nhóm nhận thuốc cũ, cùng nằm trong tầng x.","Ta nhân hiệu đó với tỉ lệ của tầng x trong tổng thể mục tiêu.","Rồi cộng lại qua tất cả các tầng, ký hiệu bằng dấu tổng sigma.","Cách làm này gọi là chuẩn hóa, tiếng Anh là standardization.","Hãy nhớ thêm: mỗi hiệu trong ngoặc cần có dữ liệu của cả hai can thiệp trong tầng đó, và trọng số là cơ cấu của tổng thể đã chọn từ trước."],
+ f:(t,A)=>{hd('Công thức chuẩn hóa');
+  x_box(80,110,1120,200,col.y,P(t,A,0,1.2));x_ml(['\\text{ATE}=\\sum_{x}\\ \\c{o}{\\Delta(x)}\\ \\c{b}{P(X=x)}'],640,210,52,0,P(t,A,0,2),'center');
+  const a=P(t,A,1,1.3);x_box(80,340,700,200,col.o,a);if(a>0)x_ml(['\\c{o}{\\Delta(x)}=E(Y\\mid Z=1,X=x)','\\quad\\ \\ \\ -\\ E(Y\\mid Z=0,X=x)'],430,440,32,22,a,'center');
+  const b=P(t,A,2,1.3);x_box(820,340,380,200,col.b,b);if(b>0){x_m('\\c{b}{P(X=x)}',1010,420,42,col.fg,b);T('tỉ lệ tầng x',1010,490,22,col.dim,'center',b)}
+  const c=P(t,A,3,1.2);if(c>0){ink(cir(540,190,44,30),c,col.g,4);T('cộng qua mọi tầng',760,285,20,col.g,'center',c)}}},
+{t:'Vì sao? Chuẩn hóa (1)',s:["Bây giờ ta chứng minh công thức, và để ý mỗi giả định được dùng đúng một lần.","Bắt đầu từ trung bình kết quả tiềm năng dưới can thiệp mới: dùng kỳ vọng toàn phần theo biến nền x.","Tiếp theo là giả định ignorability: trong tầng x, kết quả tiềm năng độc lập với việc nhận can thiệp.","Vì độc lập, trung bình của Y một trên cả tầng bằng trung bình của nó chỉ trên phần nhận can thiệp mới của tầng đó.","Đây là bước then chốt: ta thay một đại lượng không quan sát được cho cả tầng bằng đại lượng quan sát được trên một phần của tầng."],
+ f:(t,A)=>{hd('Vì sao? Từng bước');
+  x_box(80,110,1120,120,col.b,P(t,A,1,1.2));x_m('E[Y(1)]=\\sum_{x}E[Y(1)\\mid X=x]\\,P(X=x)',640,170,40,col.fg,P(t,A,1,2));
+  x_box(80,260,1120,150,col.o,P(t,A,2,1.2));if(P(t,A,2,1)>0){T('ignorability',150,285,22,col.o,'left',P(t,A,2,1));x_m('E[Y(1)\\mid X=x]=E[Y(1)\\mid \\c{o}{Z=1},X=x]',640,345,40,col.fg,P(t,A,3,2))}
+  const c=P(t,A,4,1.2);if(c>0){x_box(80,440,1120,100,col.y,c);T('cả tầng  →  chỉ phần nhận Z = 1',640,490,30,col.y,'center',c)}}},
+{t:'Vì sao? Chuẩn hóa (2)',s:["Bước thứ hai dùng consistency: với người có z bằng một, kết quả quan sát được chính là Y một.","Do đó trung bình của Y một trên nhóm nhận thuốc mới trong tầng x bằng trung bình của Y quan sát được trong nhóm đó, và đại lượng này tính được từ dữ liệu.","Bước thứ ba dùng positivity: trong mỗi tầng phải có người nhận z bằng một, nên kỳ vọng có điều kiện này mới xác định.","Làm tương tự cho Y không, rồi trừ đi, ta được đúng công thức chuẩn hóa.","Tóm lại: ignorability để bỏ điều kiện theo z, consistency để thay Y một bằng Y, positivity để kỳ vọng có nghĩa.","Thiếu một trong ba, mắt xích tương ứng bị gãy và công thức không còn là tác động nhân quả."],
+ f:(t,A)=>{hd('Vì sao? Từng bước (tiếp)');
+  x_box(80,110,1120,110,col.g,P(t,A,0,1.2));x_m('E[Y(1)\\mid Z=1,X=x]=E[\\c{g}{Y}\\mid Z=1,X=x]',640,165,38,col.fg,P(t,A,1,2));T('consistency',150,130,22,col.g,'left',P(t,A,0,1));
+  x_box(80,245,1120,100,col.p,P(t,A,2,1.2));if(P(t,A,2,1)>0){T('positivity',150,268,22,col.p,'left',P(t,A,2,1));x_m('P(Z=1\\mid X=x)>0',640,300,36,col.fg,P(t,A,2,1.5))}
+  x_box(80,370,1120,90,col.y,P(t,A,3,1.2));x_m('\\text{ATE}=\\sum_{x}\\big[\\,\\cdots\\big]P(X=x)\\ \\ \\blacksquare'.replace('\\blacksquare','■').replace('\\big[\\,\\cdots\\big]','[\\ \\ldots\\ ]'),640,415,34,col.fg,P(t,A,3,1.5));
+  [['ignorability',col.o],['consistency',col.g],['positivity',col.p]].forEach(([n,k],i)=>{const q=P(t,A,4,1,i*.5);if(q>0){x_box(140+i*350,485,300,56,k,q);T(n,290+i*350,513,24,col.fg,'center',q);T('×1',410+i*350,513,18,k,'right',q)}})}},
+{t:'Ví dụ 4: chênh lệch thô gây hiểu lầm',s:["Ví dụ bốn cho ta thấy chênh lệch thô có thể đánh lừa như thế nào.","Đây là số liệu giả định về huyết áp trung bình, tính bằng mi-li-mét thủy ngân, theo hai mức bệnh ban đầu.","Với bệnh nhẹ, hai mươi người dùng thuốc mới có huyết áp trung bình một trăm hai mươi, và tám mươi người dùng thuốc cũ có một trăm hai mươi lăm.","Với bệnh nặng, tám mươi người dùng thuốc mới có một trăm bốn mươi, và hai mươi người dùng thuốc cũ có một trăm bốn mươi lăm.","Hãy để ý cơ cấu: thuốc mới chủ yếu được kê cho ca nặng, thuốc cũ chủ yếu cho ca nhẹ.","Ba câu hỏi: so sánh thô cho kết luận gì, so sánh trong từng tầng cho kết luận gì, và chuẩn hóa theo cơ cấu chung ra bao nhiêu."],
+ f:(t,A)=>{hd('Ví dụ 4 · thuốc và mức bệnh');
+  x_tb(110,130,[260,210,210,210,210],70,[['Mức bệnh','Mới: n','Mới: TB','Cũ: n','Cũ: TB'],['Nhẹ','20','120','80','125'],['Nặng','80','140','20','145']],col.b,P(t,A,1,3),28,{hl:(i,j)=>(i==1&&j<=2&&P(t,A,2,1)>.4)?col.g:(i==2&&P(t,A,3,1)>.4&&j<=2?col.g:0)});
+  const a=P(t,A,4,1.4);if(a>0){x_box(110,380,500,150,col.b,a);T('thuốc mới',140,410,22,col.b,'left',a);x_barH(300,395,300*.2*sm(a),30,col.g,1);x_barH(300+60*sm(a),395,300*.8*sm(a),30,col.r,1);T('thuốc cũ',140,470,22,col.o,'left',a);x_barH(300,455,300*.8*sm(a),30,col.g,1);x_barH(300+240*sm(a),455,300*.2*sm(a),30,col.r,1);T('xanh: ca nhẹ · đỏ: ca nặng',360,512,17,col.dim,'center',a)}
+  const b=P(t,A,5,1.3);if(b>0){x_box(700,380,500,150,col.y,b);T('① thô?   ② theo tầng?',950,425,28,col.fg,'center',b);T('③ chuẩn hóa?',950,485,28,col.y,'center',b)}}},
+{t:'Ví dụ 4: so sánh thô',s:["Câu một: so sánh thô, gộp hai mức bệnh.","Mỗi nhóm thuốc có một trăm người.","Trung bình của nhóm thuốc mới là hai mươi nhân một trăm hai mươi, cộng tám mươi nhân một trăm bốn mươi, chia một trăm, bằng một trăm ba mươi sáu.","Trung bình của nhóm thuốc cũ là tám mươi nhân một trăm hai mươi lăm, cộng hai mươi nhân một trăm bốn mươi lăm, chia một trăm, bằng một trăm hai mươi chín.","Hiệu thô là một trăm ba mươi sáu trừ một trăm hai mươi chín, bằng cộng bảy.","Nhìn riêng con số này, ta dễ kết luận rằng thuốc mới làm huyết áp tăng bảy mi-li-mét thủy ngân."],
+ f:(t,A)=>{hd('So sánh thô');
+  x_box(80,120,560,175,col.b,P(t,A,2,1.3));x_m('\\bar Y_{\\text{mới}}=\\frac{20\\cdot120+80\\cdot140}{100}=\\c{b}{136}',360,208,32,col.fg,P(t,A,2,2));
+  x_box(80,325,560,175,col.o,P(t,A,3,1.3));x_m('\\bar Y_{\\text{cũ}}=\\frac{80\\cdot125+20\\cdot145}{100}=\\c{o}{129}',360,413,32,col.fg,P(t,A,3,2));
+  const a=P(t,A,4,1.4);x_box(690,120,510,380,col.r,a);if(a>0){x_bar(780,470,100,300*129/150*.0+250*sm(a),col.o,a);x_bar(990,470,100,250*136/129*sm(a),col.b,a);T('cũ 129',830,486,22,col.o,'center',a);T('mới 136',1040,486,22,col.b,'center',a);x_m('136-129=\\c{r}{+7}',945,175,42,col.fg,cl(a*1.5-.3))}}},
+{t:'Ví dụ 4: trong tầng và chuẩn hóa',s:["Câu hai: so sánh trong từng tầng.","Ở tầng nhẹ, một trăm hai mươi trừ một trăm hai mươi lăm bằng âm năm.","Ở tầng nặng, một trăm bốn mươi trừ một trăm bốn mươi lăm cũng bằng âm năm.","Vậy ở cả hai tầng, thuốc mới đều thấp hơn năm mi-li-mét thủy ngân.","Câu ba: cả hai trăm người có một trăm ca nhẹ và một trăm ca nặng, nên mỗi tầng chiếm một nửa.","Ước lượng ATE chuẩn hóa bằng không phẩy năm nhân âm năm, cộng không phẩy năm nhân âm năm, bằng âm năm mi-li-mét thủy ngân."],
+ f:(t,A)=>{hd('Trong từng tầng, rồi chuẩn hóa');
+  x_box(80,120,540,150,col.g,P(t,A,1,1.2));x_m('\\text{Nhẹ:}\\ \\ 120-125=\\c{g}{-5}',350,195,36,col.fg,P(t,A,1,2));
+  x_box(80,300,540,150,col.p,P(t,A,2,1.2));x_m('\\text{Nặng:}\\ \\ 140-145=\\c{p}{-5}',350,375,36,col.fg,P(t,A,2,2));
+  const a=P(t,A,4,1.3);x_box(660,120,540,330,col.y,a);if(a>0){T('cơ cấu chung',930,155,24,col.dim,'center',a);x_barH(740,185,190*sm(a),36,col.g,1);x_barH(930,185,190*sm(a),36,col.p,1);x_ml(['\\hat{\\text{ATE}}','=0{,}5\\,(-5)+0{,}5\\,(-5)'],930,330,32,18,P(t,A,5,2),'center')}
+  const b=P(t,A,5,1.3);if(b>0){x_box(250,475,780,70,col.r,b);T('ATE chuẩn hóa = −5 mmHg',640,510,34,col.y,'center',b)}}},
+{t:'Ví dụ 4: nghịch lý Simpson',s:["Vì sao hiệu thô lại đổi dấu so với kết quả trong từng tầng?","Hình này đặt ba cột: tầng nhẹ, tầng nặng và gộp; mỗi chấm là một nhóm thuốc, chấm càng to thì càng nhiều người.","Ở tầng nhẹ và tầng nặng, chấm xanh của thuốc mới đều nằm thấp hơn chấm cam của thuốc cũ.","Nhưng ở cột gộp, thứ tự đảo ngược: thuốc mới nằm cao hơn.","Lý do là nhóm thuốc mới có tám mươi phần trăm bệnh nặng, nhóm thuốc cũ có tám mươi phần trăm bệnh nhẹ, mà bệnh nặng vốn có huyết áp cao hơn khoảng hai mươi mi-li-mét thủy ngân.","Trung bình gộp bị kéo về phía chấm to. Mức bệnh là biến gây nhiễu, và hiện tượng xu hướng đảo chiều khi gộp nhóm gọi là nghịch lý Simpson."],
+ f:(t,A)=>{hd('Hình 12.4 · mỗi tầng đều giảm');const y=v=>520-(v-115)*11;
+  ink([[150,520],[1180,520]],P(t,A,1,1),col.axis,3);ink([[150,520],[150,140]],P(t,A,1,1),col.axis,3);[120,130,140,150].forEach(v=>{T(String(v),130,y(v),17,col.dim,'right',P(t,A,1,1));L(150,y(v),1180,y(v),col.axis,1,P(t,A,1,1)*.6)});
+  const cols=[['Nhẹ',380],['Nặng',680],['Gộp',980]],dt=[[[120,20],[125,80]],[[140,80],[145,20]],[[136,100],[129,100]]];
+  cols.forEach(([n,x],i)=>{const p=P(t,A,i<2?2:3,1.2);if(p>0){T(n,x,545,24,col.fg,'center',p);dt[i].forEach(([v,m],j)=>{const r=Math.sqrt(m)*3.6*sm(p);D(x+(j?50:-50),y(v),r,j?col.o:col.b,1);T(String(v),x+(j?50:-50),y(v)-r-14,18,col.fg,'center',p)})}});
+  const a=P(t,A,4,1.2);if(a>0){x_box(170,140,420,86,col.r,a);T('mới: 80% ca nặng',380,165,22,col.b,'center',a);T('cũ: 80% ca nhẹ',380,200,22,col.o,'center',a)}
+  T('chấm xanh: thuốc mới · chấm cam: thuốc cũ · to = nhiều người',640,100,19,col.dim,'center',P(t,A,1,1))}},
+{t:'Bài tập 1: tỉ lệ khỏi bệnh',s:["Bài tập một dùng cùng ý tưởng, nhưng với tỉ lệ khỏi bệnh.","Ở mức bệnh nhẹ, thuốc mới khỏi mười chín trên hai mươi ca, thuốc cũ khỏi bảy mươi hai trên tám mươi ca.","Ở mức bệnh nặng, thuốc mới khỏi bốn mươi tám trên tám mươi ca, thuốc cũ khỏi mười trên hai mươi ca.","Câu a: tính tỉ lệ khỏi thô của mỗi thuốc rồi lấy hiệu mới trừ cũ.","Thuốc mới khỏi mười chín cộng bốn mươi tám, tức sáu mươi bảy trên một trăm, bằng không phẩy sáu mươi bảy.","Thuốc cũ khỏi tám mươi hai trên một trăm, bằng không phẩy tám mươi hai, nên hiệu thô là âm không phẩy mười lăm: thuốc mới có vẻ kém hơn mười lăm điểm phần trăm."],
+ f:(t,A)=>{hd('Bài tập 1 · so sánh thô');
+  x_tb(110,120,[260,260,260],70,[['Mức bệnh','Thuốc mới','Thuốc cũ'],['Nhẹ','19/20','72/80'],['Nặng','48/80','10/20']],col.g,P(t,A,1,3),30);
+  const a=P(t,A,4,1.3);x_box(110,360,780,170,col.b,a);if(a>0){x_m('\\text{mới}=\\frac{19+48}{100}=\\c{b}{0{,}67}\\qquad\\text{cũ}=\\frac{72+10}{100}=\\c{o}{0{,}82}',500,440,34,col.fg,a)}
+  const b=P(t,A,5,1.3);x_box(920,120,280,410,col.r,b);if(b>0){T('hiệu thô',1060,170,24,col.dim,'center',b);T('−0,15',1060,260,52,col.r,'center',cl(b*1.4-.2));T('mới kém hơn?',1060,340,22,col.fg,'center',b);x_barH(960,400,200*.67*sm(b),30,col.b,1);x_barH(960,450,200*.82*sm(b),30,col.o,1)}}},
+{t:'Bài tập 1: trong tầng và chuẩn hóa',s:["Câu b: so sánh trong từng tầng.","Ở tầng nhẹ, mười chín trên hai mươi là không phẩy chín mươi lăm, bảy mươi hai trên tám mươi là không phẩy chín, hiệu là cộng không phẩy không năm.","Ở tầng nặng, bốn mươi tám trên tám mươi là không phẩy sáu, mười trên hai mươi là không phẩy năm, hiệu là cộng không phẩy mười.","Vậy thuốc mới tốt hơn ở cả hai tầng.","Câu c: chuẩn hóa theo cơ cấu chung, một trăm ca nhẹ và một trăm ca nặng, mỗi tầng một nửa.","Kết quả là không phẩy năm nhân không phẩy không năm, cộng không phẩy năm nhân không phẩy mười, bằng cộng không phẩy không bảy lăm: dấu đã đảo ngược so với câu a, vì thuốc mới chủ yếu dùng cho ca nặng vốn khó khỏi hơn."],
+ f:(t,A)=>{hd('Bài tập 1 · theo tầng và chuẩn hóa');
+  x_box(80,120,560,120,col.g,P(t,A,1,1.2));x_m('\\text{Nhẹ:}\\ 0{,}95-0{,}90=\\c{g}{+0{,}05}',360,180,34,col.fg,P(t,A,2,2));
+  x_box(80,265,560,120,col.p,P(t,A,2,1.2));x_m('\\text{Nặng:}\\ 0{,}60-0{,}50=\\c{p}{+0{,}10}',360,325,34,col.fg,P(t,A,3,2));
+  const a=P(t,A,5,1.3);x_box(680,120,520,265,col.y,a);if(a>0)x_ml(['\\text{ATE}=0{,}5\\,(0{,}05)+0{,}5\\,(0{,}10)','=\\c{y}{+0{,}075}'],940,252,36,26,a,'center');
+  const b=P(t,A,5,1.3,.8);x_box(80,415,1120,120,col.r,b);if(b>0){T('thô −0,15',330,475,36,col.r,'center',b);T('→',640,475,44,col.y,'center',b);T('chuẩn hóa +0,075',950,475,36,col.g,'center',b)}}},
+{t:'Bài tập 1: thử đổi cơ cấu',s:["Biến target mild trong ô code là tỉ lệ ca nhẹ của tổng thể mục tiêu, và ta thử thay đổi nó.","Hiệu ở tầng nặng, cộng không phẩy mười, lớn hơn hiệu ở tầng nhẹ, cộng không phẩy không năm.","Vì vậy tổng thể có càng nhiều ca nặng thì ATE chuẩn hóa càng lớn.","Đặt tỉ lệ ca nhẹ bằng hai mươi phần trăm, ATE là cộng không phẩy không chín.","Đặt bằng tám mươi phần trăm, ATE giảm xuống cộng không phẩy không sáu.","Bài học: câu hỏi ATE là bao nhiêu chỉ có một đáp án khi đã nói rõ cho tổng thể nào, và đừng lẫn cơ cấu nhóm thực nhận với cơ cấu tổng thể mục tiêu."],
+ f:(t,A)=>{hd('Thử đổi cơ cấu mục tiêu');const k=sg(t,A[3],A[4]+1.5),m=t<A[3]?.5:.2+.6*k,v=.1-.05*m,a=P(t,A,0,1.2);
+  x_box(80,120,1120,170,col.b,a);if(a>0){T('tỉ lệ ca nhẹ',120,160,22,col.dim,'left',a);ink([[260,235],[1120,235]],a,col.axis,6);const X0=260+(m-.0)*860;D(X0,235,16,col.y,1);T(Math.round(m*100)+'%',X0,200,28,col.y,'center',a);[0,.5,1].forEach(u=>T(Math.round(u*100)+'%',260+u*860,268,18,col.dim,'center',a))}
+  x_box(80,320,540,210,col.g,P(t,A,1,1.2));x_ml(['\\text{ATE}=m\\,(0{,}05)+(1-m)\\,(0{,}10)'],350,425,26,0,P(t,A,1,2));
+  x_box(660,320,540,210,col.y,P(t,A,2,1.2));if(P(t,A,2,1)>0){T('ATE chuẩn hóa',930,360,22,col.dim,'center',P(t,A,2,1));T((v>=0?'+':'−')+fmt(Math.abs(v),3),930,440,60,col.y,'center',P(t,A,2,1.2));x_barH(760,490,340*v/.1,22,col.g,1)}}},
+{t:'Bài tập 2: ba giả định và chuẩn hóa',s:["Bài tập hai kết hợp cả ba giả định với công thức chuẩn hóa.","Bệnh viện so sánh thuốc mới với thuốc cũ, kết quả là huyết áp sau ba tháng, và biến nền đã đo là mức nặng bệnh ban đầu.","Câu một: ignorability viết là cặp Y một, Y không độc lập với Z khi đã biết X; nghĩa là trong mỗi mức bệnh, việc kê thuốc nào không liên quan đến kết quả tiềm năng.","Câu hai: positivity đòi hỏi xác suất nhận thuốc mới nằm giữa không và một ở cả mức nhẹ lẫn mức nặng.","Nó bị vi phạm nếu mọi bệnh nhân nặng đều được kê thuốc mới, vì khi đó không còn ai nặng dùng thuốc cũ để so sánh.","Câu ba: nếu cả ba giả định thỏa, ta ước lượng ATE bằng công thức chuẩn hóa với tỉ lệ các tầng trong tổng thể mục tiêu."],
+ f:(t,A)=>{hd('Bài tập 2');
+  const a=P(t,A,2,1.3);x_box(80,110,1120,120,col.o,a);if(a>0){T('① ignorability',110,135,22,col.o,'left',a);x_m('(Y(1),\\ Y(0))\\ \\perp\\ Z\\ \\mid\\ X'.replace('\\perp','⊥'),640,185,38,col.fg,a)}
+  const b=P(t,A,3,1.3);x_box(80,255,1120,120,col.p,b);if(b>0){T('② positivity',110,280,22,col.p,'left',b);x_m('0<P(Z=1\\mid X=x)<1\\quad x\\in\\{\\text{nhẹ, nặng}\\}',640,330,36,col.fg,b);if(P(t,A,4,1)>0){cross(1150,285,14,P(t,A,4,1),col.r);T('vi phạm: mọi ca nặng đều dùng thuốc mới',1170,358,16,col.r,'right',P(t,A,4,1))}}
+  const c=P(t,A,5,1.3);x_box(80,400,1120,140,col.y,c);if(c>0){T('③ chuẩn hóa',110,425,22,col.y,'left',c);x_m('\\hat{\\text{ATE}}=\\sum_{x}\\left(\\bar Y_{Z=1,X=x}-\\bar Y_{Z=0,X=x}\\right)\\hat P(X=x)',640,480,32,col.fg,c)}}},
+{t:'Kiểm tra 4: chuẩn hóa',d:4,qz:{q:'Trong Ví dụ 4, hiệu thô là +7 mmHg nhưng trong cả hai tầng thuốc mới đều thấp hơn 5 mmHg. Điều nào giải thích đúng nhất?',o:['Thuốc mới thực sự làm huyết áp tăng khi gộp dữ liệu','Nhóm thuốc mới có nhiều ca nặng hơn, ca nặng vốn có huyết áp cao, nên mức bệnh là biến gây nhiễu','Mẫu quá nhỏ nên con số bị sai ngẫu nhiên','Phải chuẩn hóa theo cơ cấu nhóm thực nhận thuốc mới'],a:1,e:'Nhóm thuốc mới có 80% ca nặng, nhóm thuốc cũ có 80% ca nhẹ; bệnh nặng vốn cao hơn khoảng 20 mmHg. Hiệu thô chủ yếu đo khác biệt mức bệnh (nghịch lý Simpson). So trong tầng rồi chuẩn hóa theo tổng thể mục tiêu cho −5 mmHg.'},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Vì sao gán ngẫu nhiên giúp ích?',s:["Sang mục sáu, ta hỏi vì sao gán ngẫu nhiên lại giúp ích đến vậy.","Nếu can thiệp được gán bằng tung đồng xu, độc lập với mọi đặc điểm của con người, thì Z độc lập với cặp kết quả tiềm năng.","Khi đó chệch chọn, tức hiệu của trung bình Y không giữa hai nhóm, bằng không.","Hiệu thô lúc này bằng ATT, và cũng bằng ATE.","Điều đáng giá là ignorability đúng mà không cần điều kiện theo biến nền nào, kể cả những biến ta không đo được.","Nhưng chỉ đúng ở mức kỳ vọng: không chệch nghĩa là trung bình qua rất nhiều lần gán bằng tác động thật.","Một lần gán cụ thể vẫn có thể, do may rủi, dồn nhiều người bệnh nặng vào một nhóm."],
+ f:(t,A)=>{hd('Đồng xu làm mất chệch chọn');
+  const a=P(t,A,1,1.3);D(160,230,60*sm(a),col.y,1);ink(cir(160,230,60,30),a,col.y,4);T('Z',160,230,40,'#2c2d31','center',a);
+  if(P(t,A,1,1)>0){ar(230,230,400,230,col.dim,4,P(t,A,1,1.3,.3));x_m('Z\\ \\perp\\ (Y(1),Y(0))'.replace('\\perp','⊥'),700,230,40,col.fg,P(t,A,1,2,.5))}
+  const b=P(t,A,2,1.3);x_box(80,330,1120,110,col.o,b);if(b>0)x_m('E[Y(0)\\mid Z=1]-E[Y(0)\\mid Z=0]=\\c{o}{0}',640,385,36,col.fg,b);
+  const c=P(t,A,3,1.2);x_box(80,465,540,80,col.g,c);if(c>0)x_m('\\text{thô}=\\text{ATT}=\\text{ATE}',350,505,32,col.fg,c);
+  const d=P(t,A,5,1.2);x_box(660,465,540,80,col.y,d);if(d>0)T('đúng ở mức kỳ vọng',930,505,28,col.y,'center',d)}},
+{t:'Thiết kế một thí nghiệm',s:["Một thí nghiệm tốt cần nói rõ năm điều.","Điều thứ nhất là đơn vị thí nghiệm: ai hay cái gì được gán can thiệp, chẳng hạn bệnh nhân hay thửa ruộng.","Điều thứ hai là nghiệm thức và đối chứng: các can thiệp được so sánh với nhau.","Điều thứ ba là biến kết quả, và điều thứ tư là cấp gán ngẫu nhiên: gán theo từng người, từng lớp hay từng nhóm.","Điều thứ năm là phép đo: mọi nhóm phải được đo bằng cùng một quy trình.","Ngẫu nhiên hóa không sửa được phép đo sai, cũng không tự làm kết quả đại diện cho tổng thể ngoài nghiên cứu."],
+ f:(t,A)=>{hd('Năm điều cần nói rõ');const L=[['đơn vị thí nghiệm',col.b],['nghiệm thức · đối chứng',col.o],['biến kết quả',col.g],['cấp gán ngẫu nhiên',col.p],['cùng quy trình đo',col.y]];
+  L.forEach(([n,k],i)=>{const s=[1,2,3,3,4][i],p=P(t,A,s,1.1,i==3?.5:0),cx=i<3?250+i*390:440+(i-3)*400,cy=i<3?190:350;x_box(cx-175,cy-62,350,124,k,p);if(p>0){D(cx-135,cy,22*sm(p),k,1);T(String(i+1),cx-135,cy,24,'#2c2d31','center',p);T(n,cx+28,cy,22,col.fg,'center',cl(p*1.6-.4))}});
+  const a=P(t,A,5,1.3);x_box(80,455,1120,90,col.r,a);if(a>0)T('ngẫu nhiên hóa ≠ sửa phép đo sai · ≠ đại diện cho tổng thể ngoài',640,500,26,col.fg,'center',a)}},
+{t:'Thí nghiệm mô phỏng',s:["Để kiểm chứng lập luận, ta chạy một thí nghiệm tính toán trên hai trăm bệnh nhân giả lập.","Mỗi người có một mức bệnh, và huyết áp nếu dùng thuốc cũ bằng một trăm bốn mươi, cộng mười lần mức bệnh, cộng nhiễu.","Thuốc mới làm giảm đúng tám mi-li-mét thủy ngân cho mọi người, nên Y một bằng Y không trừ tám.","Vì vậy ATE thật bằng âm tám, và ta biết điều này, điều không bao giờ có trong nghiên cứu thật.","Ta so hai cách chọn ai dùng thuốc mới, mỗi cách lặp hai nghìn lần.","Cách thứ nhất là gán ngẫu nhiên, bốc một trăm người dùng thuốc mới; cách thứ hai là chọn theo mức bệnh, người càng nặng càng dễ được kê thuốc mới.","Mỗi lần ta tính hiệu thô, và câu hỏi là cách nào cho các hiệu thô tập trung quanh âm tám."],
+ f:(t,A)=>{hd('Mô phỏng 200 bệnh nhân (minh họa)');
+  x_box(80,110,700,200,col.b,P(t,A,1,1.2));x_ml(['Y(0)=140+10\\cdot\\text{severity}+\\text{nhiễu}','\\c{y}{Y(1)=Y(0)-8}'],430,210,34,24,P(t,A,2,2.5),'center');
+  x_box(820,110,380,200,col.y,P(t,A,3,1.2));if(P(t,A,3,1)>0){T('ATE thật',1010,150,22,col.dim,'center',P(t,A,3,1));T('−8',1010,230,72,col.y,'center',P(t,A,3,1.2));T('mmHg',1010,285,20,col.dim,'center',P(t,A,3,1))}
+  const a=P(t,A,5,1.3);x_box(80,340,540,200,col.g,a);if(a>0){T('① gán ngẫu nhiên 100–100',350,375,26,col.g,'center',a);for(let i=0;i<10;i++)D(170+i*40,450,13*sm(a),i<5?col.b:col.o,1);T('tung đồng xu',350,500,20,col.dim,'center',a)}
+  const b=P(t,A,5,1.3,.5);x_box(660,340,540,200,col.r,b);if(b>0){T('② chọn theo mức bệnh',930,375,26,col.r,'center',b);x_m('P(Z=1)=\\frac{1}{1+e^{-1{,}5\\,\\text{severity}}}',930,460,30,col.fg,b)}}},
+{t:'Kết quả mô phỏng',s:["Đây là kết quả của hai nghìn lần lặp cho mỗi cách, một hình minh họa bằng mô phỏng.","Đường đứt vàng là ATE thật, bằng âm tám.","Với gán ngẫu nhiên, các hiệu thô tạo thành một đống tâm đúng ở khoảng âm tám, độ lệch chuẩn chừng một phẩy bốn.","Với cách chọn theo mức bệnh, cả đống nằm hẳn bên phải, quanh cộng một phẩy bảy, độ lệch chuẩn khoảng không phẩy chín.","Gần như mọi lần, cách này cho kết luận sai rằng thuốc không giúp gì hoặc làm tăng huyết áp.","Người nặng vừa có huyết áp cao vừa hay được kê thuốc mới, nên chệch chọn lấn át tác động thật.","Số liệu mô phỏng của riêng lần chạy này; con số trong notebook gần tương tự nhưng không trùng hoàn toàn."],
+ f:(t,A)=>{hd('Hai nghìn lần × hai cách (mô phỏng minh họa)');const X0=100,wd=1040/D_S.nb,Y0=500,sc_=225/425,xv=v=>X0+(v-D_S.lo)/D_S.w*wd;
+  ink([[90,Y0],[1160,Y0]],P(t,A,0,1),col.axis,3);[-12,-8,-4,0,4].forEach(v=>{T(String(v).replace('-','−'),xv(v),Y0+22,18,col.dim,'center',P(t,A,0,1))});T('hiệu thô mới − cũ (mmHg)',1130,Y0+50,18,col.dim,'right',P(t,A,0,1));
+  const a=P(t,A,2,1.6),b=P(t,A,3,1.6);D_S.hA.forEach((c,i)=>{if(c>0)x_bar(X0+i*wd+1,Y0,wd-2,c*sc_*.0+c*sc_,col.g,a)});D_S.hB.forEach((c,i)=>{if(c>0)x_bar(X0+i*wd+1,Y0,wd-2,c*sc_,col.r,b)});
+  const e=P(t,A,1,1);dash(xv(-8),Y0,xv(-8),150,col.y,e,3);T('ATE = −8',xv(-8),135,22,col.y,'center',e);
+  x_box(80,150,330,76,col.g,a);if(a>0){T('gán ngẫu nhiên',245,175,22,col.g,'center',a);T('TB −'+fmt(Math.abs(D_S.A[0]),2)+' · SD '+fmt(D_S.A[1],2),245,207,20,col.fg,'center',a)}
+  x_box(870,150,330,76,col.r,b);if(b>0){T('chọn theo mức bệnh',1035,175,22,col.r,'center',b);T('TB +'+fmt(D_S.B[0],2)+' · SD '+fmt(D_S.B[1],2),1035,207,20,col.fg,'center',b)}}},
+{t:'Hai điểm cần đọc đúng',s:["Từ mô phỏng này có hai điểm cần đọc đúng.","Điểm thứ nhất: tăng số lần lặp hay tăng cỡ mẫu không sửa được chệch của cách chọn theo mức bệnh.","Đống bên phải sẽ hẹp lại, nhưng vẫn tập trung quanh một tâm sai, giống ý của Tuần chín về mẫu lớn quanh tâm sai.","Điểm thứ hai: với gán ngẫu nhiên, từng lần vẫn dao động, có lần ra gần âm mười một, có lần gần âm năm.","Ngẫu nhiên hóa bảo đảm tâm đúng, chứ không bảo đảm một thí nghiệm cụ thể cho đúng âm tám.","Cuối cùng, mô phỏng kiểm tra được lập luận vì ta biết cả Y không lẫn Y một của mọi người, điều nghiên cứu thật không bao giờ có."],
+ f:(t,A)=>{hd('Đọc đúng mô phỏng');
+  const a=P(t,A,1,1.3);x_box(80,120,540,400,col.r,a);if(a>0){T('① mẫu lớn không sửa chệch',350,160,24,col.r,'center',a);const w1=P(t,A,2,1.4);[[-0,60,.9],[0,110,.5]].forEach(([_,h,s],i)=>{const cx=350,Y=450;const pts=curve(q=>Math.exp(-.5*(q/ (i?.55:1))**2)*(i?200:110),-3,3,60,q=>cx+q*50+190*0,v=>Y-v*sm(a));ink(pts,a,i?col.r:col.dim,4)});T('n = 200',250,495,19,col.dim,'center',a);T('n lớn hơn',250,290,19,col.r,'center',w1);dash(480,235,480,450,col.y,a,3);T('ATE thật',480,222,18,col.y,'center',a)}
+  const b=P(t,A,3,1.3);x_box(660,120,540,400,col.g,b);if(b>0){T('② mỗi lần vẫn dao động',930,160,24,col.g,'center',b);ink([[700,440],[1160,440]],b,col.axis,3);dash(930,200,930,440,col.y,b,3);[-11,-8,-5].forEach((v,i)=>{const q=P(t,A,3+(i>0?1:0),1,i*.3),x=930+(v+8)*38;if(q>0){D(x,440-30*sm(q),14,i==1?col.g:col.o,1);T(String(v).replace('-','−'),x,475,20,col.fg,'center',q)}});T('đúng âm tám ở mức kỳ vọng',930,500,19,col.y,'center',cl(P(t,A,4,1)))}}},
+{t:'Hình tham khảo: hai tuyến đường',s:["Để khép lại, ta nhìn lại vấn đề cơ bản của suy luận nhân quả qua ví dụ hai tuyến đường.","Sáng nay bạn đi tuyến A và mất hai mươi lăm phút.","Câu hỏi nhân quả là: cũng chuyến đi ấy, nếu đi tuyến B thì mất bao lâu? Đó là phản thực.","Hôm sau đi thử tuyến B cũng không trả lời được, vì ngày, giao thông và thời tiết đều đã khác.","Đây chính là hình ảnh của một cá thể, một thời điểm, và chỉ một kết quả quan sát.","Ta không thể quay lại để sống kịch bản kia, nên mọi suy luận nhân quả đều cần thiết kế và giả định, như ba giả định và ngẫu nhiên hóa mà ta vừa học."],
+ f:(t,A)=>{hd('Hai tuyến đường (hình minh họa)');
+  const a=P(t,A,1,1.4);D(160,330,22,col.g,1);T('nhà',160,375,20,col.dim,'center',a);D(1080,330,22,col.y,1);T('lớp',1080,375,20,col.dim,'center',a);
+  ink([[160,330],[300,230],[640,210],[1000,230],[1080,330]],a,col.b,7);T('tuyến A',640,180,26,col.b,'center',a);
+  const b=P(t,A,2,1.4);ink([[160,330],[300,430],[640,450],[1000,430],[1080,330]],b,col.o,7);T('tuyến B',640,490,26,col.o,'center',b);
+  const c=P(t,A,1,1);if(c>0){x_box(450,262,380,56,col.b,c);T('A: 25 phút (quan sát)',640,290,24,col.fg,'center',c)}
+  const d=P(t,A,2,1.2,.6);if(d>0){x_box(450,355,380,56,col.o,d);T('B: ? (phản thực)',640,383,24,col.o,'center',d)}
+  const e=P(t,A,3,1.2);if(e>0){T('hôm sau ≠ cùng ngày',640,540,22,col.r,'center',e)}}},
+
+{t:'Công thức tổng kết: kết quả tiềm năng',s:["Ta tổng kết tuần này bằng hai bảng công thức, bắt đầu với phần kết quả tiềm năng.","Mỗi cá thể i có hai kết quả tiềm năng: Y i của một, nếu nhận can thiệp mới, và Y i của không, nếu nhận đối chứng.","Tác động cá nhân tau i là hiệu của hai số này, lấy mới trừ cũ, nên thuốc hạ huyết áp tốt cho tác động âm.","Nhưng ta chỉ quan sát một trong hai: Y i bằng Z i nhân Y i của một, cộng một trừ Z i nhân Y i của không, đó là tính nhất quán.","Vì không tính được tau i của từng người, ta nhắm tới các trung bình: ATE trên cả tổng thể, ATT trên nhóm đã nhận, và ATC trên nhóm chưa nhận.","Ba đại lượng chỉ khác nhau ở chỗ lấy trung bình trên nhóm nào."],
+ f:(t,A)=>{hd('Tổng kết 1: kết quả tiềm năng');
+  x_box(80,110,540,150,col.b,P(t,A,1,1.2));x_ml([e_r`\tau_i=Y_i(1)-Y_i(0)`],350,185,34,.0,P(t,A,2,1.3),'center',col.fg);if(P(t,A,1,1)>0)T('tác động cá nhân (mới − cũ)',350,132,19,col.b,'center',P(t,A,1,1));
+  x_box(660,110,540,150,col.o,P(t,A,3,1.2));x_m(e_r`Y_i=Z_i\,Y_i(1)+(1-Z_i)\,Y_i(0)`,930,185,28,col.fg,P(t,A,3,1.4));if(P(t,A,3,1)>0)T('kết quả quan sát được',930,132,19,col.o,'center',P(t,A,3,1));
+  x_box(80,290,1120,250,col.g,P(t,A,4,1.2));if(P(t,A,4,1)>0)T('ba trung bình của tác động',640,322,19,col.g,'center',P(t,A,4,1));
+  x_m(e_r`\text{ATE}=E[Y(1)-Y(0)]`,310,400,30,col.fg,P(t,A,4,1.3));x_m(e_r`\text{ATT}=E[Y(1)-Y(0)\mid Z=1]`,310,470,30,col.fg,P(t,A,5,1.3));
+  x_m(e_r`\text{ATC}=E[Y(1)-Y(0)\mid Z=0]`,880,435,30,col.fg,P(t,A,5,1.5,.4))}},
+{t:'Công thức tổng kết: giả định và chuẩn hóa',s:["Bảng thứ hai là phần cầu nối từ dữ liệu quan sát tới tác động.","Trước hết, ATE là trung bình có trọng số của ATT và ATC, trọng số là tỉ lệ mỗi nhóm.","Sau đó, hiệu thô của dữ liệu quan sát bằng ATT cộng chệch chọn, và chệch chọn có thể làm đổi cả dấu.","Muốn hiệu thô trở thành ATT, ta cần ba giả định: SUTVA cùng tính nhất quán, ignorability, và positivity.","Khi ignorability chỉ đúng sau khi biết X, ta so sánh trong từng tầng rồi chuẩn hóa theo cơ cấu của tổng thể mục tiêu.","Nhớ rằng trọng số P của X bằng x phải là cơ cấu của tổng thể mục tiêu, chọn từ trước, không phải cơ cấu của nhóm thực nhận."],
+ f:(t,A)=>{hd('Tổng kết 2: cầu nối tới tác động');
+  x_box(80,105,560,140,col.y,P(t,A,1,1.2));x_m(e_r`\text{ATE}=P(Z{=}1)\,\text{ATT}+P(Z{=}0)\,\text{ATC}`,360,175,26,col.fg,P(t,A,1,1.5));
+  x_box(660,105,540,140,col.r,P(t,A,2,1.2));x_ml([e_r`\text{hiệu thô}=\text{ATT}`,e_r`+\,\c{r}{E[Y(0)\mid Z{=}1]-E[Y(0)\mid Z{=}0]}`],930,175,24,8,P(t,A,2,1.8),'center',col.fg);
+  x_box(80,270,560,270,col.b,P(t,A,3,1.2));if(P(t,A,3,1)>0)T('ba giả định',360,300,20,col.b,'center',P(t,A,3,1));
+  x_ml([e_r`\text{SUTVA}+Y_i=Y_i(Z_i)`,e_r`(Y(1),Y(0))\perp Z\mid X`,e_r`0<P(Z=1\mid X=x)<1`],360,415,26,26,P(t,A,3,2.2),'center',col.fg);
+  x_box(660,270,540,270,col.g,P(t,A,4,1.2));if(P(t,A,4,1)>0)T('chuẩn hóa theo tầng',930,300,20,col.g,'center',P(t,A,4,1));
+  x_m(e_r`\text{ATE}=\sum_x\left[\bar Y_{1,x}-\bar Y_{0,x}\right]P(X=x)`,930,420,24,col.fg,P(t,A,4,1.6))}},
+{t:'Ý chính và lỗi hay gặp (1)',s:["Ta điểm lại tám ý chính, mỗi ý đi kèm một lỗi hay gặp, chia làm hai lượt.","Ý một: tương quan hỏi hai biến có đi cùng nhau không, còn nhân quả hỏi nếu ta thay đổi can thiệp thì kết quả có đổi không. Lỗi hay gặp là đổi chỗ hai vế câu để kiểm tra nhân quả.","Ý hai: mỗi cá thể có hai kết quả tiềm năng nhưng chỉ quan sát một, phản thực không bao giờ có trong dữ liệu. Lỗi hay gặp là lấy kết quả của người khác làm phản thực của một người.","Ý ba: ta không tính được tau i, chỉ ước lượng được trung bình. Lỗi hay gặp là diễn giải ATE như tác động của từng người.","Ý bốn: ATE bằng P của Z bằng một nhân ATT cộng P của Z bằng không nhân ATC. Lỗi hay gặp là nghĩ rằng ATT khác ATE chỉ vì nhóm nhận không đại diện, trong khi nếu tác động đồng nhất thì ba đại lượng bằng nhau."],
+ f:(t,A)=>{hd('Ý chính · lỗi hay gặp (1/2)');const R=[['tương quan ≠ nhân quả','đổi chỗ hai vế để kiểm tra nhân quả',col.b,1],['hai kết quả tiềm năng, thấy một','lấy người khác làm phản thực',col.o,2],['chỉ ước lượng được trung bình','coi ATE là tác động từng người',col.g,3],['ATE = trọng số của ATT và ATC','ATT ≠ ATE chỉ vì nhóm không đại diện',col.p,4]];
+  R.forEach(([a,b,k,s],i)=>{const p=P(t,A,s,1.2),y=115+i*108;x_box(80,y,1120,92,k,p);if(p>0){T(a,115,y+30,25,col.fg,'left',cl(p*1.6-.3));T(b,115,y+64,21,col.r,'left',cl(p*1.6-.5));cross(1150,y+46,14,cl(p*1.4-.4),col.r)}})}},
+{t:'Ý chính và lỗi hay gặp (2)',s:["Nửa còn lại gồm bốn ý nữa.","Ý năm: hiệu thô bằng ATT cộng chệch chọn, và chệch chọn có thể đổi cả dấu. Lỗi hay gặp là dùng hiệu thô của dữ liệu quan sát làm ước lượng tác động.","Ý sáu: cần ba giả định là SUTVA, ignorability theo X và positivity. Lỗi hay gặp là coi việc cân bằng các biến đã đo là bằng chứng không có nhiễu ẩn.","Ý bảy: khi có biến nhiễu đã đo, ta so trong tầng rồi chuẩn hóa theo cơ cấu tổng thể mục tiêu. Lỗi hay gặp là chọn trọng số tùy ý, hoặc lẫn cơ cấu nhóm nhận với tổng thể mục tiêu.","Ý tám: gán ngẫu nhiên làm chệch chọn bằng không ở mức kỳ vọng, kể cả với biến không đo được. Lỗi hay gặp là nghĩ rằng một lần gán ngẫu nhiên bảo đảm hai nhóm giống hệt nhau."],
+ f:(t,A)=>{hd('Ý chính · lỗi hay gặp (2/2)');const R=[['hiệu thô = ATT + chệch chọn','dùng hiệu thô làm tác động',col.b,1],['ba giả định: SUTVA, ignorability, positivity','biến đo cân bằng ⇒ hết nhiễu ẩn',col.o,2],['so trong tầng rồi chuẩn hóa','trọng số tùy ý; lẫn hai cơ cấu',col.g,3],['ngẫu nhiên hóa: chệch chọn = 0 (kỳ vọng)','một lần gán là hai nhóm y hệt',col.p,4]];
+  R.forEach(([a,b,k,s],i)=>{const p=P(t,A,s,1.2),y=115+i*108;x_box(80,y,1120,92,k,p);if(p>0){T(a,115,y+30,25,col.fg,'left',cl(p*1.6-.3));T(b,115,y+64,21,col.r,'left',cl(p*1.6-.5));cross(1150,y+46,14,cl(p*1.4-.4),col.r)}})}},
+{t:'Tự kiểm tra',s:["Bây giờ hãy tự kiểm tra bằng bốn câu hỏi, dừng video và thử trả lời trước khi nghe đáp án.","Câu một: một báo cáo nói ATE bằng không. Điều đó có chứng minh không ai bị can thiệp tác động không? Hãy cho một phản ví dụ.","Câu hai: hai nhóm cân bằng hoàn toàn về tuổi, giới và mức bệnh đã đo. Đã chắc chắn không còn nhiễu ẩn chưa?","Câu ba: với bảng ở Câu hỏi một, chệch chọn bằng bao nhiêu, mang dấu gì, và vì sao?","Câu bốn: trong Ví dụ bốn, nếu tổng thể mục tiêu có chín mươi phần trăm ca nhẹ thì ATE chuẩn hóa bằng bao nhiêu?"],
+ f:(t,A)=>{hd('Bốn câu tự kiểm tra');const Q=[['ATE = 0 ⇒ không ai bị tác động?','phản ví dụ?',col.b,1],['cân bằng biến đã đo ⇒ hết nhiễu ẩn?','',col.o,2],['chệch chọn ở Câu hỏi 1?','dấu và lý do',col.g,3],['Ví dụ 4 với 90% ca nhẹ: ATE?','',col.p,4]];
+  Q.forEach(([a,b,k,s],i)=>{const p=P(t,A,s,1.1),y=120+i*105;x_box(100,y,1080,88,k,p);if(p>0){D(158,y+44,24*sm(p),k,1);T(String(i+1),158,y+44,26,'#2c2d31','center',p);T(a,210,y+(b?32:44),28,col.fg,'left',cl(p*1.6-.4));if(b)T(b,210,y+64,20,col.dim,'left',cl(p*1.6-.5))}})}},
+{t:'Đáp án tự kiểm tra',s:["Đây là đáp án.","Câu một: không. Trong Hình mười hai chấm hai, một nửa số người có tác động âm mười lăm, nửa kia dương mười lăm, trung bình gần không, nhưng gần như không ai có tác động bằng không.","Câu hai: chưa. Ignorability nói về mọi yếu tố ảnh hưởng cả việc chọn thuốc lẫn kết quả, kể cả yếu tố chưa đo như đánh giá trực quan của bác sĩ, và cân bằng biến đã đo không kiểm chứng được biến chưa đo.","Câu ba: chệch chọn bằng trung bình Y của không ở nhóm nhận, một trăm bốn mươi bốn, trừ trung bình ở nhóm chưa nhận, một trăm ba mươi bốn, tức cộng mười mmHg, dương vì nhóm nhận thuốc mới vốn có huyết áp cao hơn.","Câu bốn: vẫn là âm năm, vì cả hai tầng có cùng hiệu âm năm, nên trọng số nào cũng cho cùng kết quả."],
+ f:(t,A)=>{hd('Đáp án');
+  const a=P(t,A,1,1.2);x_box(80,110,560,200,col.b,a);if(a>0){T('1 · phản ví dụ',110,140,20,col.b,'left',a);[-15,15].forEach((m,j)=>{const cx=m<0?230:480;const pts=[];for(let q=0;q<=60;q++){const u=-2.8+5.6*q/60;pts.push([cx+u*50,290-190*Math.exp(-u*u/2)*.7])}ink(pts,P(t,A,1,1.6),j?col.o:col.b,3.5);});ink([[355,170],[355,290]],a,col.dim,2.5);T('−15',230,200+80,22,col.b,'center',a);T('+15',480,280,22,col.o,'center',a);T('ATE ≈ 0',355,155,20,col.y,'center',a)}
+  const b=P(t,A,2,1.2);x_box(660,110,540,200,col.o,b);if(b>0){T('2 · nhiễu ẩn',690,140,20,col.o,'left',b);['đã đo: cân bằng ✓','chưa đo: ?'].forEach((s,i)=>T(s,930,205+i*55,27,i?col.r:col.g,'center',cl(b*1.6-.4-.3*i)))}
+  const c=P(t,A,3,1.2);x_box(80,335,560,205,col.g,c);if(c>0){T('3 · chệch chọn',110,365,20,col.g,'left',c);x_m(e_r`\c{y}{144}-134=+10`,360,455,40,col.fg,P(t,A,3,1.6))}
+  const d=P(t,A,4,1.2);x_box(660,335,540,205,col.p,d);if(d>0){T('4 · chuẩn hóa 90% nhẹ',690,365,20,col.p,'left',d);x_m(e_r`0{,}9(-5)+0{,}1(-5)=\c{y}{-5}`,930,455,32,col.fg,P(t,A,4,1.6))}}},
+{t:'Kiểm tra 5: ATE bằng không',d:4,qz:{q:'Một nghiên cứu cho ATE ≈ 0. Kết luận nào đúng nhất?',o:['Can thiệp không tác động đến bất kỳ cá thể nào','Mẫu quá nhỏ nên ATE luôn bằng 0','Trung bình bằng 0, nhưng các tác động trái dấu của từng cá thể vẫn có thể triệt tiêu nhau','Chắc chắn đã có chệch chọn nên ATE bị đổi dấu'],a:2,e:'ATE chỉ là một trung bình. Nếu một nửa số người có tác động −15 và nửa kia +15, ATE gần 0 dù hầu như ai cũng bị tác động.'},s:['Dừng lại một chút nhé. Hãy thử trả lời nhanh câu hỏi này trước khi đi tiếp.'],f:t=>{hd('Kiểm tra nhanh');ink(cir(640,300,110),sg(t,0,1.5),col.y,4);T('?',640,300,130,col.y,'center',sg(t,.5,1.5))}},
+{t:'Xem trước Tuần 13: thiết kế thí nghiệm',s:["Tuần này ta hỏi cần giả định gì để suy luận nhân quả từ dữ liệu quan sát.","Tuần mười ba đổi hướng: nếu ta chủ động thiết kế thí nghiệm và ngẫu nhiên hóa thì được gì?","Hai khái niệm đầu tiên là hiệu lực nội tại, tức kết luận có đúng với những người trong nghiên cứu không, và hiệu lực khái quát, tức kết luận có mở rộng ra ngoài nghiên cứu không.","Ta cũng sẽ phân biệt đơn vị thí nghiệm, đơn vị được gán can thiệp, với đơn vị quan sát, đơn vị được đo.","Rồi tới thí nghiệm ngẫu nhiên có đối chứng, gọi tắt là RCT, cùng thiết kế khối, thiết kế cụm và thử nghiệm A B."],
+ f:(t,A)=>{hd('Tuần 13: chủ động thiết kế');const a=P(t,A,2,1.3);x_box(80,120,540,180,col.b,a);if(a>0){T('hiệu lực nội tại',350,165,28,col.b,'center',a);T('đúng với người trong mẫu',350,215,21,col.dim,'center',a);T('hiệu lực khái quát',350,255,28,col.o,'center',P(t,A,2,1.3,.5))}
+  const b=P(t,A,3,1.3);x_box(660,120,540,180,col.g,b);if(b>0){T('đơn vị thí nghiệm',930,170,28,col.g,'center',b);T('≠',930,215,26,col.y,'center',b);T('đơn vị quan sát',930,255,28,col.p,'center',b)}
+  const c=P(t,A,4,1.3);[['RCT',col.y],['khối',col.b],['cụm',col.o],['A / B',col.g]].forEach(([s,k],i)=>{const q=P(t,A,4,1.1,.2*i),cx=215+i*283;x_box(cx-110,350,220,170,k,q);if(q>0){T(s,cx,435,40,k,'center',q)}})}},
+{t:'Xem trước Tuần 13: nghiên cứu quan sát',s:["Với dữ liệu quan sát, không phải lúc nào ta cũng có thể ngẫu nhiên hóa.","Tuần mười ba vì vậy cũng giới thiệu ba cách làm cho phép so sánh công bằng hơn.","Cách thứ nhất là ghép cặp: ghép những sinh viên giống nhau về GPA, kinh nghiệm và thư giới thiệu, rồi so sánh trong từng cặp.","Cách thứ hai là so sánh trước và sau can thiệp trên cùng một nhóm.","Cách thứ ba là khác biệt trong khác biệt, so mức thay đổi của nhóm được can thiệp với mức thay đổi của nhóm đối chứng.","Dù vậy, những khác biệt không đo được thì cả ba cách vẫn không loại bỏ hoàn toàn."],
+ f:(t,A)=>{hd('Khi không ngẫu nhiên hóa được');
+  const a=P(t,A,2,1.3);x_box(80,125,360,400,col.b,a);if(a>0){T('ghép cặp',260,160,26,col.b,'center',a);for(let i=0;i<4;i++){const y=235+i*70,q=cl(a*3-i*.3);D(185,y,16*sm(q),col.b,1);D(335,y,16*sm(q),col.o,1);ink([[201,y],[319,y]],q,col.dim,3)}}
+  const b=P(t,A,3,1.3);x_box(460,125,360,400,col.g,b);if(b>0){T('trước – sau',640,160,26,col.g,'center',b);x_bar(520,470,70,120,col.dim,b);x_bar(670,470,70,210,col.g,P(t,A,3,1.3,.4));T('trước',555,495,18,col.dim,'center',b);T('sau',705,495,18,col.g,'center',b)}
+  const c=P(t,A,4,1.3);x_box(840,125,360,400,col.o,c);if(c>0){T('khác biệt trong khác biệt',1020,160,22,col.o,'center',c);ink([[890,430],[1150,380]],c,col.dim,4);ink([[890,400],[1150,250]],P(t,A,4,1.6,.3),col.o,4);T('đối chứng',1020,448,18,col.dim,'center',c);T('can thiệp',1020,300,18,col.o,'center',P(t,A,4,1.6,.4))}}},
+{t:'Tóm tắt tuần 12',s:["Ta tóm tắt tuần này trong một đường thẳng.","Chênh lệch quan sát được là một liên hệ, chưa phải tác động, vì có thể có khác biệt sẵn có giữa hai nhóm.","Muốn nói về tác động, ta dùng kết quả tiềm năng, nhớ rằng mỗi người chỉ có một kết quả quan sát, và ước lượng các trung bình ATE, ATT, ATC.","Hiệu thô bằng ATT cộng chệch chọn, nên nó đúng chỉ khi chệch chọn bằng không, điều mà gán ngẫu nhiên bảo đảm ở mức kỳ vọng.","Với dữ liệu quan sát, ta cần ba giả định SUTVA, ignorability và positivity, rồi so trong tầng và chuẩn hóa.","Tuần sau ta sẽ thiết kế thí nghiệm, và các tài liệu tham khảo là slide tuần mười hai, đề cương học phần, và STAT hai mươi bản tiếng Việt, mục sáu chấm một và sáu chấm hai."],
+ f:(t,A)=>{hd('Một đường thẳng cho tuần 12');const L=[['liên hệ ≠ tác động',col.b,1],['kết quả tiềm năng · ATE ATT ATC',col.o,2],['hiệu thô = ATT + chệch chọn',col.r,3],['3 giả định + chuẩn hóa',col.g,4],['Tuần 13: thiết kế thí nghiệm',col.y,5]];
+  ink([[190,150],[190,470]],P(t,A,0,2),col.axis,3);L.forEach(([s,k,i],j)=>{const p=P(t,A,i,1.1),y=150+j*80;if(p>0){ink(cir(190,y,22,24),p,k,4);T(String(j+1),190,y,22,k,'center',p);x_box(250,y-32,820,64,k,p);T(s,280,y,26,col.fg,'left',cl(p*1.6-.4))}})
+  T('nguồn: slide week12 · đề cương MAT1052 · STAT 20 (6.1–6.2)',640,535,17,col.dim,'center',P(t,A,5,1.2))}},
+
+];
+
+// ============================================================
+sc.forEach(s=>{const n=s.s.join(' ').length;s.D=s.qz?s.d:Math.max(s.d||0,Math.ceil(n/10.5)+2);s.k=s.qz?1:Math.min(2.2,s.D/(s.d||s.D));let c=0;s.s=s.s.map(x=>{const a=s.D*c/n;c+=x.length+1;return [a,x]});s.A=s.s.map(x=>x[0]/s.k)});
+const ST=[];let TOT=0;sc.forEach(s=>{ST.push(TOT);TOT+=s.D});
+const idx=()=>Math.max(0,ST.findLastIndex(x=>x<=g));
+const $=(q)=>document.querySelector(q);
+const pg=$('#pg'),ui=$('#ui'),sub=$('#sub'),bp=$('#bp'),bc=$('#bc'),bs=$('#bs'),bm=$('#bm'),tm=$('#tm');
+const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const IP=ic('M8 5v14l11-7z'),IA=ic('M6 19h4V5H6zm8-14v14h4V5z');
+const IE=ic('M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z'),IC=ic('M5 16h3v3h2v-5H5zm3-8H5v2h5V5H8zm6 11h2v-3h3v-2h-5zm2-11V5h-2v5h5V8z');
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsUp=()=>{bm.innerHTML=fsOn()?IC:IE};fsUp();
+bm.onclick=()=>{const d=document,r=d.documentElement;if(fsOn()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(r.requestFullscreen||r.webkitRequestFullscreen).call(r)}};
+document.addEventListener('fullscreenchange',fsUp);document.addEventListener('webkitfullscreenchange',fsUp);
+
+sc.forEach((s,i)=>{
+  const e=document.createElement('div');e.className='sg';e.style.flexGrow=s.D;e.innerHTML='<i></i>';pg.appendChild(e);
+  });
+const sgs=[...pg.children];
+
+let g=0,pl=1,cc=1,sp=1,lt=0,ht=0,dr=0;
+const sps=[.75,1,1.25,1.5,2];
+const ft=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const sh=()=>{ui.classList.remove('h');clearTimeout(ht);if(pl)ht=setTimeout(()=>ui.classList.add('h'),3000)};
+const up=()=>{bp.innerHTML=pl?IA:IP;if(!pl)ui.classList.remove('h');else sh()};
+
+const qz=document.getElementById('qz');let qi=-1;
+function qshow(i){const z=sc[i].qz;qi=i;pl=0;up();ui.classList.remove('h');
+  qz.innerHTML=`<div class="qh">Kiểm tra nhanh</div><div class="qq">${z.q}</div>`+z.o.map((o,j)=>`<button class="qo" data-j="${j}"><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')+'<div class="qe" hidden></div><button class="qn" hidden>Tiếp tục ▶</button>';
+  qz.classList.add('on');qz.querySelectorAll('.qo').forEach(b=>b.onclick=()=>qans(+b.dataset.j));qz.querySelector('.qn').onclick=qnext}
+function qans(j){const s=sc[qi],z=s.qz;if(s.done)return;s.done=1;
+  qz.querySelectorAll('.qo').forEach((b,k)=>{b.classList.toggle('ok',k===z.a);b.classList.toggle('no',k===j&&j!==z.a);b.disabled=true});
+  const e=qz.querySelector('.qe');e.hidden=0;e.innerHTML=(j===z.a?'<b class="g">Chính xác!</b> ':'<b class="r">Chưa đúng.</b> Đáp án đúng là '+'ABCD'[z.a]+'. ')+z.e;qz.querySelector('.qn').hidden=0}
+function qnext(){const i=qi;qz.classList.remove('on');qi=-1;g=ST[i]+sc[i].D-.01;pl=1;up();lt=0}
+function rs(){
+  const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,r=Math.min(w/W,h/H);
+  C.style.width=W*r+'px';C.style.height=H*r+'px';
+  C.width=Math.round(W*r*dpr);C.height=Math.round(H*r*dpr);
+}
+addEventListener('resize',rs);rs();
+
+let lastSub='',subW=[],subN=-1;
+function rd(){
+  const k=C.width/W;X.setTransform(k,0,0,k,0,0);X.globalAlpha=1;X.fillStyle='#2c2d31';X.fillRect(0,0,W,H);
+  const i=idx(),t=g-ST[i],s=sc[i];
+  if(qi>=0&&qi!==i){qz.classList.remove("on");qi=-1}
+  if(s.qz&&!s.done&&qi!==i)qshow(i);
+  FA=Math.min(cl(t/.4),cl((s.D-t)/.4));
+  s.f(t/s.k,s.A);
+  X.globalAlpha=1;
+  sgs.forEach((e,j)=>{e.firstChild.style.width=(j<i?100:j>i?0:cl(t/s.D)*100)+'%'});
+  tm.textContent=`${ft(g)} / ${ft(TOT)}`;
+  let tx='',a0=0,a1=s.D;
+  if(cc)for(let q=0;q<s.s.length;q++){if(t>=s.s[q][0]){tx=s.s[q][1];a0=s.s[q][0];a1=q+1<s.s.length?s.s[q+1][0]:s.D}}
+  if(tx!==lastSub){lastSub=tx;sub.innerHTML='';subW=[];if(tx){const ws=tx.split(' ');let c=0;const tot=tx.length;ws.forEach((w,j)=>{const e=document.createElement('span');e.textContent=w;sub.appendChild(e);if(j<ws.length-1)sub.appendChild(document.createTextNode(' '));subW.push([e,c/tot]);c+=w.length+1})}subN=-1}
+  if(tx){const f=cl((t-a0)/Math.max(.1,(a1-a0)*.9));let n=0;subW.forEach(([e,r])=>{if(r<=f+1e-6)n++});if(n!==subN){subN=n;subW.forEach(([e],j)=>e.classList.toggle('v',j<n))}}
+}
+
+function lp(n){
+  if(lt&&pl){g+=Math.min(.1,(n-lt)/1000)*sp;if(g>=TOT){g=TOT;pl=0;up()}}
+  lt=n;rd();requestAnimationFrame(lp);
+}
+requestAnimationFrame(lp);up();
+
+const tg=()=>{if(qi>=0)return;if(g>=TOT)g=0;pl^=1;up()};
+bp.onclick=tg;
+bc.onclick=()=>{cc^=1;bc.classList.toggle('on',!!cc);lastSub='__';rd()};
+bs.onclick=()=>{sp=sps[(sps.indexOf(sp)+1)%sps.length];bs.textContent=sp+'×'};
+C.onclick=()=>tg();
+
+const sk=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;rd()};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);sk(e)};
+pg.onpointermove=e=>{if(dr)sk(e)};
+pg.onpointerup=()=>{dr=0};
+addEventListener('pointermove',sh);
+addEventListener('keydown',e=>{
+  if(qi>=0){const z=sc[qi];if(z.done){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();qnext()}}else{const j=/^[1-4]$/.test(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(j>=0&&j<z.qz.o.length)qans(j)}return}
+  if(e.code==='Space'){e.preventDefault();tg()}
+  else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='j'||e.key==='J'){g=Math.max(0,Math.min(TOT,g-5));rd(1);sh();}
+  else if(e.key==='l'||e.key==='L'){g=Math.max(0,Math.min(TOT,g+5));rd(1);sh();}
+  else if(e.key==='f'||e.key==='F')bm.click();
+});
+
+/* ---- Nhạc nền dùng chung + phím tắt J/L ---- */
+const bgm=new Audio('nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true;
+const bgmBtn=document.getElementById('bgm-btn');
+const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+function syncBgm(){
+  if(bgmOn&&pl&&qi<0){if(bgm.paused)bgm.play().catch(()=>{});}
+  else{if(!bgm.paused)bgm.pause();}
+}
+function updateBgmBtn(){
+  if(!bgmBtn)return;
+  bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;
+  bgmBtn.classList.toggle('on',bgmOn);
+  bgmBtn.style.opacity=bgmOn?'1':'.45';
+  bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');
+  bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';
+}
+if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;updateBgmBtn();syncBgm();};
+updateBgmBtn();
+const __origLp=typeof lp==='function'?lp:null;
+if(__origLp){
+  setInterval(syncBgm,200);
+}
+addEventListener('pagehide',()=>bgm.pause());
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@
 html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden;user-select:none}
 #st{position:fixed;inset:0;display:grid;place-items:center}
 canvas{display:block}
-#sub{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1000px,94vw);text-align:center;color:#f1f1f4;font-weight:600;font-size:clamp(16px,2.3vw,26px);line-height:1.5;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 10px #000;pointer-events:none;z-index:5}
+#sub{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1000px,94vw);text-align:center;color:#f1f1f4;font-weight:600;font-size:clamp(16px,2.3vw,26px);line-height:1.5;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 10px #000;pointer-events:none;z-index:5}
 #sub span{opacity:0;transition:opacity .18s}
 #sub span.v{opacity:1}
 #ui{position:fixed;left:0;right:0;bottom:0;padding:20px 0 0;transition:opacity .3s;z-index:10}
@@ -49,6 +49,7 @@ svg{width:24px;height:24px;fill:currentColor}
     <button id="ba" class="on" title="Bật/tắt giọng đọc (A)"></button>
     <button id="bc" class="on" title="Bật/tắt phụ đề (C)">CC</button>
     <button id="bs" title="Tốc độ">1×</button>
+    <button id="bgm-btn" class="on" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
     <button id="bm" title="Phóng to / thu nhỏ (F)"></button>
   </div>
   <div id="pg"></div>
@@ -375,7 +376,7 @@ const sc=[
 ];
 
 // ============================================================
-const AD=[[3.576,5.832,7.584,4.824,4.992,7.152],[6.888,6.84,6.6,4.776,4.752,5.16],[5.52,5.376,7.056,5.496,3.72,6.84],[4.248,5.664,4.92,5.424,4.08,6.696],[5.328,5.544,5.472,4.68,9.744,6.216,8.448],[6.84,5.112,3.552,3.024,6.72,4.008,3.048,3.384,9.096,4.392],[8.064,6.408,3.288,2.952,4.944,4.128,4.44,5.112,8.856,5.544],[7.176,4.584,2.904,4.272,4.512,5.4,5.52,3.12,3.264,8.448,3.432],[4.152,4.824,5.832,7.344,6.6],[11.4,12.432,9.816,6.84,9.12,9.576],[5.184],[4.032,6.504,8.208,4.872,8.04,6.264,5.64],[9.192,5.904,5.064,4.872,5.232,5.04,4.824,4.848,15.672,4.032],[5.304,3.984,7.248,8.16,7.056,5.832,5.928],[5.184],[5.496,5.592,7.464,6.792,6.672,5.088,7.992],[7.584,7.296,3.36,4.44,6.936,5.424,4.104,3.576,5.52,10.608,6.864],[4.872,4.896,6.0,4.704,5.04,6.504,3.72],[10.8,11.904,4.32,4.368,4.32,4.68,5.4,3.24,6.072,5.64,6.048],[17.16,7.032,9.456,9.12,6.12,6.696,9.672],[5.184],[5.28,6.312,4.8,7.512,4.176,6.288,4.224],[7.32,8.88,4.512,2.424,7.584,5.28,4.056,3.36,5.136,4.848],[5.496,7.8,4.608,9.048,5.256,3.144,9.264],[9.408,5.304,3.408,4.296,5.712,5.112,7.368,4.2,2.976,10.92,6.24],[6.0,4.824,9.816,4.152,6.12,3.984,6.432],[10.512,13.848,7.8,6.36,6.984,8.304,6.768,7.512],[13.944,9.144,8.64,9.816,8.088,6.672,12.192],[6.024,6.696,5.28,7.032,4.176,5.976,6.216,4.752],[7.416,6.744,3.072,3.168,3.864,3.36,5.688,7.464,4.68,9.096,4.128],[5.256,5.472,7.416,7.32,4.872,6.192],[12.528,11.208,9.48,9.312,8.304,8.832,6.6],[9.36,10.392,5.784,5.712,4.968,7.656,8.136],[5.184],[6.072,4.032,5.616,7.392,6.288,5.256,6.504],[8.784,7.392,3.672,4.608,4.872,3.36,5.76,4.368,2.736,4.68,7.68],[5.28,6.048,3.792,8.952,6.168],[8.04,5.112,4.416,4.032,3.936,4.224,3.264,3.864,5.64,8.928],[12.624,8.28,11.856,8.736,10.056,7.992,11.304],[11.136,7.824,8.616,6.312,5.712,7.584,7.008],[5.184],[4.848,3.0,3.888,5.016,4.848,4.56,6.432],[3.888,6.048,3.864,6.648,6.168,5.472,4.896],[5.184],[4.512,6.384,4.152,4.08,8.712,4.992,4.704],[3.168,5.52,6.696,6.456,4.8,4.944,6.816]];
+const AD=[[3.2,4.4,7.52,3.84,3.84,6.32],[5.2,5.28,5.2,4.32,4.16,3.84],[4.64,4.88,5.12,4.56,2.64,6],[3.52,4.8,3.6,4.72,3.44,5.76],[4.08,3.68,4.48,3.84,7.76,4.72,6.16],[5.28,4.24,2.88,2.4,6.24,2.56,1.68,2.48,7.28,3.44],[6.56,5.44,2.08,1.92,3.36,3.12,3.28,3.44,6.8,4.08],[5.6,3.6,1.92,3.68,3.52,4.4,4.32,2.08,2.16,6.4,2.16],[3.52,3.76,4.8,6.96,5.92],[8.64,10.08,8.32,5.76,8,7.6],[3.6],[2.72,5.92,6.32,3.6,6.48,4.4,4.48],[7.68,5.28,4.24,3.92,4.8,3.76,3.92,4.08,11.76,2.96],[4.48,2.64,5.28,7.92,4.64,4.8,5.28],[3.52],[4.4,4.64,6.32,6.08,5.04,4.32,6.32],[5.92,6.08,2.72,3.68,6,4.8,3.28,2.4,4.32,7.92,5.92],[4.32,4.08,4.88,3.92,4.8,5.12,2.72],[9.12,10.16,4,2.88,2.96,3.2,4.64,1.92,4.96,4.72,5.12],[14.34,7.12,7.76,7.04,4.96,5.52,8],[3.68],[4.24,5.6,3.68,5.76,3.12,5.04,3.6],[5.52,7.2,3.6,1.6,6,4.64,2.64,2.16,4.16,4],[4.48,6.24,3.68,7.04,4.16,2.4,7.6],[8.56,4.64,2,3.28,4.72,4.4,5.28,2.64,2,8.88,4.88],[5.04,3.76,8.08,3.28,5.28,2.8,6.08],[9.52,10.56,6.8,5.6,5.12,6.4,5.68,5.6],[10.96,5.6,7.76,7.52,6,5.28,9.6],[5.12,5.28,3.92,6.08,3.12,5.2,5.52,3.84],[6,5.04,1.84,2.08,2.32,2.48,3.36,6.08,2.88,7.04,2.88],[3.52,4.48,6.08,5.76,4.16,5.84],[10.08,8.24,7.04,8.16,7.44,8.4,5.52],[7.12,7.04,4.56,4.72,3.92,6.4,6.96],[3.6],[5.12,3.2,4.56,5.36,4.72,4.48,5.84],[7.76,6.4,2.72,3.6,3.52,2.48,4.32,3.6,1.68,3.12,5.6],[5.12,5.2,3.12,9.12,5.6],[6.56,4.32,3.76,3.04,3.2,2.88,2.08,3.04,4,8.32],[9.6,6.32,9.12,6.72,8.08,6.16,9.92],[8.96,6.8,6.88,5.28,4.48,6.64,5.28],[3.68],[3.76,1.92,2.96,4.08,4.32,3.92,5.36],[3.12,5.2,2.88,6.08,5.6,5.36,4.08],[3.52],[3.92,4.8,3.12,3.2,6.88,3.76,3.84],[2.64,4.72,5.76,5.76,3.28,3.76,4.72]];
 const GAP=.28;
 sc.forEach((s,i)=>{
   const ds=AD[i]||[];
@@ -518,8 +519,34 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'){e.preventDefault();const i=Math.max(0,idx()-1);g=ST[i];rd(1);sh()}
   else if(e.key==='ArrowRight'){e.preventDefault();const i=Math.min(sc.length-1,idx()+1);g=ST[i];rd(1);sh()}
   else if(e.key==='c'||e.key==='C')bc.click();
+  else if(e.key==='j'||e.key==='J'){g=Math.max(0,Math.min(TOT,g-5));rd(1);sh();}
+  else if(e.key==='l'||e.key==='L'){g=Math.max(0,Math.min(TOT,g+5));rd(1);sh();}
   else if(e.key==='f'||e.key==='F')bm.click();
 });
+
+/* ---- Nhạc nền dùng chung + phím tắt J/L ---- */
+const bgm=new Audio('nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true;
+const bgmBtn=document.getElementById('bgm-btn');
+const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+function syncBgm(){
+  if(bgmOn&&pl&&qi<0){if(bgm.paused)bgm.play().catch(()=>{});}
+  else{if(!bgm.paused)bgm.pause();}
+}
+function updateBgmBtn(){
+  if(!bgmBtn)return;
+  bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;
+  bgmBtn.classList.toggle('on',bgmOn);
+  bgmBtn.style.opacity=bgmOn?'1':'.45';
+  bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');
+  bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';
+}
+if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;updateBgmBtn();syncBgm();};
+updateBgmBtn();
+const __origLp=typeof lp==='function'?lp:null;
+if(__origLp){
+  setInterval(syncBgm,200);
+}
+addEventListener('pagehide',()=>bgm.pause());
 </script>
 </body>
 </html>
