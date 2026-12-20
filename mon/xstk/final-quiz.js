@@ -61,7 +61,7 @@
   const tabs = byId('fq-tabs');
   const kind = byId('final-kind');
   const filter = byId('fq-filter');
-  const storageKey = 'xstk-final-v1';
+  const storageKey = 'xstk-final-portal-47-v1';
   // Saved progress drives the score and filters. Only this attempt may reveal answers.
   const submitted = new Set();
   let answers = {};
@@ -85,7 +85,7 @@
     focus: q => q.week >= 9 && q.week <= 11,
     priority: q => q.priority,
     code: q => q.code && !q.extra,
-    extra: q => q.extra
+    extra: q => q.pandas
   };
   const inTopic = q => topics[topic] ? topics[topic](q) : !q.extra && q.week === +topic;
   const matchesKind = q => !kind.value || kind.value === (q.choices ? 'choice' : 'number');
@@ -441,7 +441,7 @@ p̂  \hat p
     const label = typeof exercise === 'number' || /^\d/.test(exercise) ? 'Bài ' + exercise : exercise;
     card.innerHTML = `
       <div class="fq-caption"><b>${id}</b> ${label}
-        ${priority ? '<span class="fq-tag" title="Dự đoán theo trọng tâm bài học">Trọng tâm</span>' : ''}
+        ${priority ? '<span class="fq-tag" title="Ý b hoặc c trong bộ luyện tập">Trọng tâm</span>' : ''}
         <button type="button" class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
       <div class="fq-stem"></div>
       <div class="${choices ? 'fq-options' : 'fq-number'}" data-controls>${fields}</div>
@@ -464,12 +464,13 @@ p̂  \hat p
         <ol>${steps.map(() => '<li></li>').join('')}</ol>
         ${refBtn}
       </details>` : ''}`;
-    writeMathText(card.querySelector('.fq-stem'), question);
+    const writePrompt = questions.get(id).code ? ((node, value) => node.textContent = value) : writeMathText;
+    writePrompt(card.querySelector('.fq-stem'), question);
     card.querySelectorAll('.fq-options button').forEach((button, i) => {
-      writeMathText(button, 'ABCD'[i] + '. ' + options[i]);
+      writePrompt(button, 'ABCD'[i] + '. ' + options[i]);
     });
     if (result) {
-      writeMathText(card.querySelector('.fq-feedback b:last-child'), display);
+      writePrompt(card.querySelector('.fq-feedback b:last-child'), display);
       const solution = card.querySelector('.fq-ex');
       writeMathText(solution.querySelector('.fq-principle'), principle);
       solution.querySelectorAll('li').forEach((li, i) => {
@@ -505,9 +506,7 @@ p̂  \hat p
         const heading = document.createElement('strong');
         heading.textContent = 'Dùng trong câu này';
         const purpose = document.createElement('p');
-        writeMathText(purpose, id === '9.1'
-          ? 'Tìm cỡ mẫu để biên sai số không vượt 25 điểm. Chọn mốc chuẩn, tính ngưỡng của n rồi làm tròn lên.'
-          : principle);
+        writeMathText(purpose, principle);
         intro.append(heading);
         if (formula) {
           const rule = document.createElement('div');
@@ -516,7 +515,7 @@ p̂  \hat p
           intro.append(rule);
         }
         intro.append(purpose);
-        if (legend && legend !== principle && id !== '9.1') {
+        if (legend && legend !== principle) {
           const context = document.createElement('p');
           writeMathText(context, legend);
           intro.append(context);
@@ -625,9 +624,9 @@ p̂  \hat p
     tabs.innerHTML = `<option value="all">Ôn cuối kỳ</option>
       <option value="focus">Tuần 9–11 · Ưu tiên</option>
       <option value="priority">Trọng tâm dự kiến</option>
-      <option value="code">Code · Plotnine</option>
+      <option value="code">Code · Python</option>
       <option value="extra">Ôn thêm · Pandas</option>`;
-    rail.insertAdjacentHTML('afterbegin', '<div class="fq-legend" title="Dự đoán theo bài học, ưu tiên tuần 9–11">* Trọng tâm</div>');
+    rail.insertAdjacentHTML('afterbegin', '<div class="fq-legend" title="Luyện nhanh các ý b và c của mỗi dạng">* Trọng tâm</div>');
     for (const week of weeks) {
       const title = XSTK_LESSONS.find(l => l.id === String(week)).title.replace(/^Tuần \d+: /, '');
       tabs.insertAdjacentHTML('beforeend', `<option value="${week}">${week}. ${title}</option>`);
@@ -730,7 +729,7 @@ p̂  \hat p
     postVbar('show');
   });
   function openLinkedTopic() {
-    const target = location.hash.match(/^#quiz-m-(focus|priority|code|extra|[1-79]|1[0-5])$/)?.[1];
+    const target = location.hash.match(/^#quiz-m-(focus|priority|code|extra|[1-9]|1[0-5])$/)?.[1];
     if (!target) return;
     selectedWeek = null;
     topic = target;
