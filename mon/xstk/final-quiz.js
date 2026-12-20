@@ -432,19 +432,23 @@ p̂  \hat p
     }).join('') : `<input aria-label="Đáp số câu ${id}" placeholder="Nhập đáp số" autocomplete="off" inputmode="decimal" ${result ? 'disabled' : ''}>
       ${result ? '' : '<button type="button" class="fq-primary">Kiểm tra</button><small>Số, phân số hoặc %. Làm tròn đến 4 chữ số thập phân nếu cần.</small>'}`;
     const display = choices ? answer : answer.toLocaleString('vi-VN', {maximumFractionDigits:4, useGrouping:false});
+    const feedback = result ? `<div class="fq-feedback" role="status" tabindex="-1"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b></b></div>` : '';
     const refBtn = lesson
       ? `<button type="button" class="fq-lesson-link" data-jump-lesson>📖 Xem bài học: ${lesson.label} →</button>`
       : '';
     const notes = window.XSTK_SYMBOLS?.get(id);
-    const notesOpen = card.querySelector('.fq-notes')?.open;
-    const keepOpen = card.querySelector('.fq-formula')?.open;
+    const notesOpen = !result && card.querySelector('.fq-notes')?.open;
+    const keepOpen = !result && card.querySelector('.fq-formula')?.open;
     const label = typeof exercise === 'number' || /^\d/.test(exercise) ? 'Bài ' + exercise : exercise;
     card.innerHTML = `
       <div class="fq-caption"><b>${id}</b> ${label}
         ${priority ? '<span class="fq-tag" title="Ý b hoặc c trong bộ luyện tập">Trọng tâm</span>' : ''}
         <button type="button" class="fq-reset" title="Làm lại câu ${id}" aria-label="Làm lại câu ${id}">↻</button></div>
       <div class="fq-stem"></div>
-      <div class="${choices ? 'fq-options' : 'fq-number'}" data-controls>${fields}</div>
+      <div class="${choices ? 'fq-options' : 'fq-number'}" data-controls>
+        ${fields}
+        ${feedback}
+      </div>
       <div class="fq-error" role="alert"></div>
       ${formula ? `<details class="fq-formula" ${keepOpen ? 'open' : ''}>
         <summary>Công thức <span>· Casio fx-580VN X</span></summary>
@@ -457,8 +461,7 @@ p̂  \hat p
       ${notes?.length ? `<details class="fq-notes" ${notesOpen ? 'open' : ''}>
         <summary>Ghi chú ký hiệu</summary>
       </details>` : ''}
-      ${result ? `<div class="fq-feedback" role="status"><b class="${status}">${result.correct ? '✓ Đúng' : '✗ Chưa đúng'}</b> · Đáp án <b></b></div>
-      <details open class="fq-ex">
+      ${result ? `<details class="fq-ex">
         <summary>Giải thích</summary>
         <div class="fq-principle"></div>
         <ol>${steps.map(() => '<li></li>').join('')}</ol>
@@ -584,7 +587,7 @@ p̂  \hat p
       save();
       renderQuestion(id);
       updateScore();
-      card.querySelector('.fq-ex summary')?.focus({preventScroll:true});
+      card.querySelector('.fq-feedback')?.focus({preventScroll:true});
     }
     if (options) {
       controls.querySelectorAll('button').forEach((button, i) => {
