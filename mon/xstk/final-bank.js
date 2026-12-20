@@ -257,7 +257,7 @@ window.XSTK_PORTAL = [
       ["Cáp dài X mm, phân phối đều từ 1200 đến 1210. P(X > 1208)?", 0.2, "Đoạn thuận lợi dài 2 mm trên tổng 10 mm."],
       ["Thời gian phản ứng Y chuẩn, trung bình 0,4 s, SD 0,05 s. Chuẩn hóa Y = 0,5 s được z bằng mấy?", 2.0, "Lấy (0,5 − 0,4)/0,05 = 2."],
       ["Thời gian phản ứng Y chuẩn, trung bình 0,4 s, SD 0,05 s. Cho Φ(1) = 0,84. P(Y ≤ 0,45) xấp xỉ bao nhiêu?", 0.84, "Mốc 0,45 cao hơn trung bình một độ lệch chuẩn.", "Tra Φ(1) theo đề."],
-      ["Thời gian phản ứng Y chuẩn, trung bình 0,4 s, SD 0,05 s. Vì sao P(X = 1205) bằng 0?", ["Một điểm có độ dài 0", "1205 ngoài miền", "Mật độ bằng 0 tại đó", "1205 là số lẻ"], "Phân phối liên tục gán xác suất theo diện tích."],
+      ["Chiều dài cáp X phân phối đều liên tục từ 1200 đến 1210 mm. Vì sao P(X = 1205) bằng 0?", ["Một điểm có độ dài 0", "1205 ngoài miền", "Mật độ bằng 0 tại đó", "1205 là số lẻ"], "Phân phối liên tục gán xác suất theo diện tích."],
       ["norm.sf(0.45,loc=0.4,scale=0.05) tính gì?", ["P(Y > 0,45)", "P(Y ≤ 0,45)", "P(Y = 0,45)", "Mật độ tại 0,45"], "sf trả xác suất đuôi phải với scale là độ lệch chuẩn."],
     ]
   },
@@ -375,7 +375,7 @@ window.XSTK_PORTAL = [
       ["Tuổi thọ 80 pin trung bình 412 giờ. Các trung bình bootstrap có SD 8,2 giờ và hai phân vị 2,5%, 97,5% là 396,5 và 428,7 giờ. Khoảng phân vị 95% là khoảng nào?", ["396,5 đến 428,7", "403,8 đến 420,2", "396,5 đến 412", "412 đến 428,7"], "Hai phân vị đã cho chừa 2,5% ở mỗi đuôi."],
       ["Tuổi thọ pin trung bình 412 giờ. SD của các trung bình bootstrap là 8,2 giờ. Với mốc 2, cận dưới khoảng đối xứng theo SE là mấy giờ?", 395.6, "Biên sai số bằng 2 × 8,2 = 16,4 giờ.", "Cận dưới là 412 − 16,4 = 395,6 giờ."],
       ["Tăng số lượt bootstrap chủ yếu làm gì?", ["Giảm dao động do mô phỏng", "Tăng số pin thật", "Xóa thiên lệch chọn mẫu", "Buộc SE về 0"], "Rút lại nhiều hơn làm ước lượng phân vị ổn định hơn trên cùng mẫu gốc."],
-      ["m chứa các trung bình bootstrap. Lệnh nào lấy hai cận?", ["np.quantile(m,[.025,.975])", "np.mean(m)", "np.std(m)", "np.quantile(m,[.05,.95])"], "quantile nhận xác suất từ 0 đến 1. Hai mốc 0,05 và 0,95 chỉ bao giữa 90%."],
+      ["m chứa các trung bình bootstrap. Lệnh nào lấy hai cận của khoảng phân vị 95%?", ["np.quantile(m,[.025,.975])", "np.mean(m)", "np.std(m)", "np.quantile(m,[.05,.95])"], "quantile nhận xác suất từ 0 đến 1. Hai mốc 0,05 và 0,95 chỉ bao giữa 90%."],
     ]
   },
   {

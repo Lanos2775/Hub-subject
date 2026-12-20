@@ -421,7 +421,7 @@ p̂  \hat p
   }
 
   function renderQuestion(id) {
-    const { card, choices, answer, exercise, principle, lesson, steps, question, priority, formula, legend, machine } = questions.get(id);
+    const { card, choices, answer, exercise, hint, principle, lesson, steps, question, priority, formula, legend, machine } = questions.get(id);
     const result = submitted.has(id) ? answers[id] : null;
     const status = !result ? '' : result.correct ? 'ok' : 'bad';
     syncRailButton(id);
@@ -507,21 +507,24 @@ p̂  \hat p
         const intro = document.createElement('section');
         intro.className = 'fq-purpose';
         const heading = document.createElement('strong');
-        heading.textContent = 'Dùng trong câu này';
-        const purpose = document.createElement('p');
-        writeMathText(purpose, principle);
+        heading.textContent = hint.title;
         intro.append(heading);
-        if (formula) {
-          const rule = document.createElement('div');
-          rule.className = 'fq-rule';
-          renderFormula(rule, formula);
-          intro.append(rule);
-        }
-        intro.append(purpose);
-        if (legend && legend !== principle) {
-          const context = document.createElement('p');
-          writeMathText(context, legend);
-          intro.append(context);
+        if (hint.lines) {
+          const terms = document.createElement('dl');
+          for (const [expression, meaning] of hint.lines) {
+            const term = document.createElement('dt');
+            const code = document.createElement('code');
+            code.textContent = expression;
+            term.append(code);
+            const definition = document.createElement('dd');
+            definition.textContent = meaning;
+            terms.append(term, definition);
+          }
+          intro.append(terms);
+        } else {
+          const purpose = document.createElement('p');
+          writeMathText(purpose, hint.text);
+          intro.append(purpose);
         }
         notePanel.append(intro);
         for (const note of notes) {
@@ -555,7 +558,10 @@ p̂  \hat p
             const exercise = document.createElement('button');
             exercise.type = 'button';
             exercise.className = 'fq-practice';
-            exercise.textContent = 'Luyện câu ' + note.practice + ' →';
+            const targetWeek = note.practice.split('.')[0];
+            exercise.textContent = targetWeek !== id.split('.')[0]
+              ? `Luyện câu ${note.practice} · Tuần ${targetWeek} →`
+              : `Luyện câu ${note.practice} →`;
             exercise.title = questions.get(note.practice).question;
             exercise.onclick = () => practice(id, note.practice, exercise);
             item.append(exercise);
