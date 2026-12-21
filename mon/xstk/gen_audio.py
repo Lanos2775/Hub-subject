@@ -16,8 +16,56 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 WEEKS = [int(x) for x in sys.argv[1:]] or [1, 2, 3, 4]
 
 
+def clean_latex_expr(expr: str) -> str:
+    s = expr
+    s = s.replace(r"\{", " ").replace(r"\}", " ")
+    s = re.sub(r"\\text\{([^}]*)\}", r" \1 ", s)
+    s = re.sub(r"\\operatorname\{([^}]*)\}", r" \1 ", s)
+    s = re.sub(r"\\texttt\{([^}]*)\}", r" \1 ", s)
+    s = re.sub(r"\\frac\{([^}]*)\}\{([^}]*)\}", r" \1 phần \2 ", s)
+    s = re.sub(r"\\dfrac\{([^}]*)\}\{([^}]*)\}", r" \1 phần \2 ", s)
+    s = re.sub(r"\\binom\{([^}]*)\}\{([^}]*)\}", r" tổ hợp \1 chập \2 ", s)
+    s = re.sub(r"\\sqrt\{([^}]*)\}", r" căn bậc hai của \1 ", s)
+    s = re.sub(r"\\bar\{?([a-zA-Z])\}?", r" \1 trung bình ", s)
+    s = re.sub(r"\\hat\{?([a-zA-Z])\}?", r" \1 mũ ", s)
+    s = re.sub(r"\\overline\{([^}]*)\}", r" phần bù \1 ", s)
+    latex_map = [
+        (r"\leq", " nhỏ hơn hoặc bằng "), (r"\le", " nhỏ hơn hoặc bằng "),
+        (r"\geq", " lớn hơn hoặc bằng "), (r"\ge", " lớn hơn hoặc bằng "),
+        (r"\neq", " khác "), (r"\ne", " khác "),
+        (r"\approx", " xấp xỉ "), (r"\sim", " theo phân phối "),
+        (r"\mid", " khi biết "), (r"\cap", " giao "), (r"\cup", " hợp "),
+        (r"\subset", " nằm trong "), (r"\in", " thuộc "),
+        (r"\implies", " suy ra "), (r"\iff", " tương đương "),
+        (r"\rightarrow", " suy ra "), (r"\to", " tới "),
+        (r"\times", " nhân "), (r"\cdot", " nhân "), (r"\div", " chia "),
+        (r"\pm", " cộng trừ "), (r"\sum", " tổng "), (r"\int", " tích phân "),
+        (r"\infty", " vô cùng "), (r"\dots", " vân vân "), (r"\ldots", " vân vân "),
+        (r"\qquad", " "), (r"\quad", " "), (r"\;", " "), (r"\,", " "), (r"\!", ""),
+        (r"\%", " phần trăm "), (r"\{,\}", " phẩy "),
+        (r"\Phi", " phi "), (r"\mu", " muy "), (r"\sigma", " sigma "),
+        (r"\rho", " rô "), (r"\lambda", " lambda "), (r"\alpha", " alpha "),
+        (r"\beta", " beta "), (r"\chi", " khi "), (r"\tau", " tô "), (r"\eta", " ê-ta "),
+        (r"\max", " max "), (r"\min", " min "), (r"\ln", " logarit tự nhiên "),
+        (r"\log", " log "), (r"\exp", " hàm mũ "), (r"\mathbb{E}", " E "),
+        (r"\mathbb{P}", " P "), (r"\mathrm{Var}", " Var "), (r"\mathrm{Cov}", " Cov "),
+        (r"\mathrm{SE}", " SE "), (r"\mathrm{SD}", " SD "),
+        (r"^\ast", " sao "), (r"^*", " sao "), (r"^{*}", " sao "),
+        ("^2", " bình phương "), ("^3", " lập phương "), ("^0", " mũ không "),
+    ]
+    for old, new in latex_map:
+        s = s.replace(old, new)
+    s = re.sub(r"\\[a-zA-Z]+", " ", s)
+    s = s.replace("{", "").replace("}", "").replace("$", "").replace("^", " mũ ")
+    return s
+
+
 def clean_spoken(text: str) -> str:
     t = str(text or "")
+    # 0. Chuyển toàn bộ công thức nội dòng $...$, backtick `...` và in đậm **...**
+    t = re.sub(r"\$([^$]+)\$", lambda m: " " + clean_latex_expr(m.group(1)) + " ", t)
+    t = t.replace("**2", " bình phương").replace("**3", " lập phương")
+    t = t.replace("`", " ").replace("**", " ").replace("$", " ").replace("{", " ").replace("}", " ")
     # 1. Xóa ký tự xuống dòng/khoảng trắng thừa
     t = re.sub(r"\s+", " ", t).strip()
 
@@ -276,10 +324,6 @@ def main():
             continue
 
         spoken = clean_spoken(c["text"])
-        if c["kind"] == "prime":
-            spoken = f"{spoken} Bạn đọc qua đề rồi bấm phím bất kỳ để tiếp tục nhé."
-        elif c["kind"] == "formula":
-            spoken = f"{spoken} Bạn tự đọc công thức trên màn hình, xong bấm phím Space nhé."
 
         try:
             audio = v.infer(text=spoken, voice=voice)
