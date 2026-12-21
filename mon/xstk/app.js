@@ -5,7 +5,7 @@
      2) theory : Đọc lý thuyết từng khối (có nút Skip góc phải dưới / giữ Space 2s; gặp công thức dừng đợi Space).
      3) solve  : Đọc hướng dẫn giải từng bước (tô sáng đề bài khi phân tích đề; gặp công thức dừng đợi Space).
      4) answer : Đọc xong hết → bắt buộc chọn đúng/nhập đáp án mới sang tiếp.
-     5) sim    : Câu tự làm (không đọc hướng dẫn; làm sai hoặc bấm Bỏ cuộc mới hiện & đọc hướng dẫn).
+     5) sim    : Câu tự làm (không đọc hướng dẫn; làm xong hiện & đọc hướng dẫn).
    Hết tuần: Bài mẫu PDF (hiện dần chuẩn trình bày bài thi). */
 (() => {
 'use strict';
@@ -62,26 +62,11 @@ const refsStem = s => {
   return /đề bài|theo đề|từ đề|trong đề|đề cho|bảng|dữ kiện|liệt kê/.test(t);
 };
 
-/* ---------- thanh đo âm thanh tần số (bấm để bật/tắt chế độ hướng dẫn) ---------- */
+/* ---------- thanh đo âm thanh tần số (chỉ báo khi đang nói) ---------- */
 function createEq() {
-  const b = el('button', 'fl-eq' + (S.paused ? ' off' : ''));
-  b.type = 'button';
-  b.setAttribute('aria-label', S.paused ? 'Bật hướng dẫn' : 'Tắt hướng dẫn');
-  b.setAttribute('aria-pressed', S.paused ? 'false' : 'true');
+  const b = el('div', 'fl-eq' + (S.paused ? ' off' : ''));
+  b.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 6; i++) b.append(el('i'));
-  b.onclick = () => {
-    S.paused = !S.paused;
-    save();
-    b.classList.toggle('off', !!S.paused);
-    b.setAttribute('aria-pressed', S.paused ? 'false' : 'true');
-    b.setAttribute('aria-label', S.paused ? 'Bật hướng dẫn' : 'Tắt hướng dẫn');
-    if (S.paused) {
-      stop();
-      setPrompt(null);
-      if (mounted.skipEl) mounted.skipEl.hidden = true;
-    }
-    render();
-  };
   return b;
 }
 function setSpeaking(on) {
@@ -437,6 +422,26 @@ function go(d) {
 }
 const jump = (w, u) => { W = w; I = idxOf(w, u); document.body.classList.remove('side-open'); remember(); render(); };
 
+function allNavTargets() {
+  const list = [];
+  for (let w = 1; w <= LAST; w++) {
+    const qs = QS[w] || [];
+    qs.forEach(q => list.push({ w, id: q.id, u: q.id + '|prime|0' }));
+    Object.keys(SMP)
+      .filter(k => k.split('.')[0] == w)
+      .sort((a, b) => (+a.split('.')[1] || 0) - (+b.split('.')[1] || 0))
+      .forEach(k => list.push({ w, id: 's:' + k, u: k + '|smp|-1' }));
+  }
+  return list;
+}
+function stepQuestion(dir, curId) {
+  const list = allNavTargets();
+  const idx = list.findIndex(x => x.id === curId);
+  if (idx < 0) return;
+  const target = list[idx + dir];
+  if (target) jump(target.w, target.u);
+}
+
 function markDone(id, ok) {
   if (!id) return;
   S.done[id] = ok ? 'ok' : 'bad';
@@ -513,26 +518,16 @@ function renderQuiz(b, opts) {
       chat.textContent = a.ok ? '' : ('Đáp án: ' + fmt(val));
     };
     row.append(input, ok);
-    if (opts.onGiveUp) {
-      const gu = el('button', 'fl-btn giveup', 'Bỏ cuộc');
-      gu.onclick = () => opts.onGiveUp();
-      row.append(gu);
-    }
     b.append(row);
     paint();
     if (input && !input.disabled) setTimeout(() => input.focus(), 0);
   }
-  const hasExtras = (multi && opts.onGiveUp && !ANS[opts.key]) || opts.extraAction;
-  if (hasExtras) {
+  if (opts.extraAction) {
     const foot = el('div', 'fl-qfoot');
-    foot.append(chat);
-    if (opts.extraAction) foot.append(opts.extraAction);
-    if (multi && opts.onGiveUp && !ANS[opts.key]) {
-      const gu = el('button', 'fl-btn giveup', 'Bỏ cuộc');
-      gu.onclick = () => opts.onGiveUp();
-      foot.append(gu);
-    }
-    b.append(foot);
+    if (opts.footLeft) foot.append(opts.footLeft);
+    if (opts.footCenter) foot.append(opts.footCenter);
+    if (opts.footRight) foot.append(opts.footRight);
+    b.append(chat, foot);
   } else {
     b.append(chat);
   }
@@ -657,10 +652,29 @@ function fillStep(e, isAppend) {
 
     if (e.st === 'prime' || e.st === 'theory' || e.st === 'solve' || e.st === 'answer') {
       if (S.paused) {
-        /* Tắt chế độ hướng dẫn: chuyển hoàn toàn về quiz thông thường + nút Giải thích & Tự làm dạng chữ (không box) */
+        /* Tắt chế độ hướng dẫn: (trái) Câu trước · Câu tương tự | (giữa) Giải thích | (phải) Làm lại · Câu sau */
         qaEl.replaceChildren();
         solEl.replaceChildren();
-        const actions = el('div', 'fl-row');
+        const prevBtn = el('button', 'fl-textbtn', 'Câu trước');
+        prevBtn.type = 'button';
+        prevBtn.onclick = () => stepQuestion(-1, e.q.id);
+        const nextBtn = el('button', 'fl-textbtn', 'Câu sau');
+        nextBtn.type = 'button';
+        nextBtn.onclick = () => stepQuestion(1, e.q.id);
+        const navList = allNavTargets();
+        const curPos = navList.findIndex(x => x.id === e.q.id);
+        prevBtn.disabled = curPos <= 0;
+        nextBtn.disabled = curPos < 0 || curPos >= navList.length - 1;
+
+        const footLeft = el('div', 'fl-fg');
+        footLeft.append(prevBtn);
+        if (SIM[e.q.id]) {
+          const simBtn = el('button', 'fl-textbtn', 'Câu tương tự');
+          simBtn.type = 'button';
+          simBtn.onclick = () => jump(e.q.w, e.q.id + '|sim|0');
+          footLeft.append(simBtn);
+        }
+
         let expOpen = false;
         const expBtn = el('button', 'fl-textbtn', 'Giải thích');
         expBtn.type = 'button';
@@ -681,14 +695,21 @@ function fillStep(e, isAppend) {
           }
           solEl.scrollTop = 0;
         };
-        actions.append(expBtn);
-        if (SIM[e.q.id]) {
-          const simBtn = el('button', 'fl-textbtn', 'Tự làm');
-          simBtn.type = 'button';
-          simBtn.onclick = () => jump(e.q.w, e.q.id + '|sim|0');
-          actions.append(simBtn);
-        }
-        renderQuiz(qaEl, { item: e.q.it, key: e.q.id, markId: e.q.id, readOnly: false, extraAction: actions });
+
+        const retryBtn = el('button', 'fl-textbtn', 'Làm lại');
+        retryBtn.type = 'button';
+        retryBtn.onclick = () => {
+          delete ANS[e.q.id];
+          solEl.replaceChildren();
+          fillStep(e, false);
+        };
+        const footRight = el('div', 'fl-fg fl-fg-r');
+        footRight.append(retryBtn, nextBtn);
+
+        renderQuiz(qaEl, {
+          item: e.q.it, key: e.q.id, markId: e.q.id, readOnly: false,
+          extraAction: true, footLeft, footCenter: expBtn, footRight
+        });
         if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
         solEl.scrollTop = 0;
         return;
@@ -747,16 +768,40 @@ function fillStep(e, isAppend) {
       solEl.replaceChildren();
       const item = e.useOrig ? e.q.it : SIM[e.q.id];
       const ansKey = e.useOrig ? e.q.id : e.q.id + 's';
-      let backAction = null;
-      if (S.paused && !e.useOrig) {
-        backAction = el('button', 'fl-textbtn', '← Câu gốc');
-        backAction.type = 'button';
-        backAction.onclick = () => jump(e.q.w, e.q.id + '|prime|0');
+      let simExtra = false, simLeft = null, simRight = null;
+      if (S.paused) {
+        const simPrev = el('button', 'fl-textbtn', 'Câu trước');
+        simPrev.type = 'button';
+        simPrev.onclick = () => stepQuestion(-1, e.q.id);
+        const simNext = el('button', 'fl-textbtn', 'Câu sau');
+        simNext.type = 'button';
+        simNext.onclick = () => stepQuestion(1, e.q.id);
+        const navList = allNavTargets();
+        const curPos = navList.findIndex(x => x.id === e.q.id);
+        simPrev.disabled = curPos <= 0;
+        simNext.disabled = curPos < 0 || curPos >= navList.length - 1;
+        simLeft = el('div', 'fl-fg');
+        simLeft.append(simPrev);
+        if (!e.useOrig) {
+          const backBtn = el('button', 'fl-textbtn', '← Câu gốc');
+          backBtn.type = 'button';
+          backBtn.onclick = () => jump(e.q.w, e.q.id + '|prime|0');
+          simLeft.append(backBtn);
+        }
+        const retryBtn = el('button', 'fl-textbtn', 'Làm lại');
+        retryBtn.type = 'button';
+        retryBtn.onclick = () => {
+          delete ANS[ansKey];
+          solEl.replaceChildren();
+          fillStep(e, false);
+        };
+        simRight = el('div', 'fl-fg fl-fg-r');
+        simRight.append(retryBtn, simNext);
+        simExtra = true;
       }
       renderQuiz(qaEl, {
         item, key: ansKey, markId: e.q.id, readOnly: false,
-        extraAction: backAction,
-        onGiveUp: () => { markDone(e.q.id, false); revealSimGuide(e.q); },
+        extraAction: simExtra, footLeft: simLeft, footRight: simRight,
         onAnswer: () => { revealSimGuide(e.q); }
       });
       if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
@@ -904,7 +949,7 @@ function openHelpOverlay() {
     <rect x="160" y="106" width="26" height="26" rx="4" fill="none" stroke="#646669" stroke-width="1.5"/>
     <rect x="192" y="106" width="26" height="26" rx="4" fill="none" stroke="#646669" stroke-width="1.5"/>
     <text x="48" y="168" fill="#7fc29b" font-size="12.5">• Xanh: đúng cả Tự làm</text>
-    <text x="48" y="194" fill="#ca4754" font-size="12.5">• Đỏ: sai / Bỏ cuộc</text>
+    <text x="48" y="194" fill="#ca4754" font-size="12.5">• Đỏ: sai</text>
     <text x="48" y="220" fill="#e2b714" font-size="12.5">• Viền vàng: câu hiện tại</text>
     <text x="48" y="258" fill="#d1d0c5" font-size="12.5">• M1–M5: Bài mẫu PDF</text>
     <text x="60" y="282" fill="#9c9b93" font-size="12">(bấm Lời giải từng ý)</text>
@@ -915,19 +960,20 @@ function openHelpOverlay() {
     <text x="44" y="532" fill="#d1d0c5" font-size="12.5">Đổi mức: chọn lại cấp độ</text>
     <text x="44" y="556" fill="#d1d0c5" font-size="12.5">Đặt lại: xóa tiến độ</text>
     <text x="44" y="580" fill="#7fc29b" font-size="12.5">Âm thanh: bật / tắt giọng</text>
-    <rect x="64" y="610" width="5" height="14" rx="2.5" fill="#e2b714"/>
-    <rect x="74" y="602" width="5" height="22" rx="2.5" fill="#e2b714"/>
-    <rect x="84" y="607" width="5" height="17" rx="2.5" fill="#e2b714"/>
-    <rect x="94" y="598" width="5" height="26" rx="2.5" fill="#e2b714"/>
-    <rect x="104" y="608" width="5" height="16" rx="2.5" fill="#e2b714"/>
-    <text x="122" y="620" fill="#d1d0c5" font-size="12">Bật / tắt Tự học</text>
+    <text x="44" y="604" fill="#e2b714" font-size="12.5">Tự học: bật / tắt hướng dẫn</text>
+    <rect x="64" y="618" width="5" height="10" rx="2.5" fill="#e2b714"/>
+    <rect x="74" y="612" width="5" height="16" rx="2.5" fill="#e2b714"/>
+    <rect x="84" y="615" width="5" height="13" rx="2.5" fill="#e2b714"/>
+    <rect x="94" y="610" width="5" height="18" rx="2.5" fill="#e2b714"/>
+    <rect x="104" y="616" width="5" height="12" rx="2.5" fill="#e2b714"/>
+    <text x="122" y="626" fill="#9c9b93" font-size="11.5">Sóng âm khi đang đọc</text>
 
     <!-- 3. VÙNG GIỮA TRÊN: Đề bài & lựa chọn -->
     <text x="288" y="58" fill="#e2b714" font-size="14" font-weight="700">3. ĐỀ BÀI &amp; CHỌN ĐÁP ÁN</text>
     <text x="288" y="96" fill="#d1d0c5" font-size="13.5">• Đề bài (sáng viền vàng khi đang phân tích dữ kiện)</text>
     <text x="288" y="130" fill="#d1d0c5" font-size="13.5">• Chọn phương án bằng phím 1–4 hoặc ô điền số + Enter</text>
-    <text x="288" y="168" fill="#7fc29b" font-size="13">• Khi tắt Tự học: hiện nút chữ  Giải thích  |  Tự làm</text>
-    <text x="288" y="202" fill="#e0707c" font-size="13">• Ở câu Tự làm: có nút  Bỏ cuộc  và  ← Câu gốc</text>
+    <text x="288" y="168" fill="#7fc29b" font-size="13">• Câu trước | Câu tương tự · Giải thích · Làm lại | Câu sau</text>
+    <text x="288" y="202" fill="#e0707c" font-size="13">• Ở câu tương tự: có nút  ← Câu gốc  và  Làm lại</text>
 
     <!-- 4. VÙNG GIỮA DƯỚI: Giải thích chi tiết -->
     <text x="288" y="302" fill="#7fc29b" font-size="14" font-weight="700">4. HƯỚNG DẪN GIẢI CHI TIẾT (TÍNH TAY)</text>
@@ -1013,6 +1059,7 @@ function side() {
   mounted.eqEl = eq;
   const foot = el('div', 'fl-mf'), hlp = el('button', null, 'Hướng dẫn'), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
   const snd = el('button', null, S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+  const modeBtn = el('button', null, S.paused ? 'Tự học: Tắt' : 'Tự học: Bật');
   hlp.onclick = openHelpOverlay;
   snd.onclick = () => {
     S.soundOn = !S.soundOn;
@@ -1020,12 +1067,22 @@ function side() {
     snd.textContent = S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
     if (!S.soundOn && aud) { aud.onended = null; aud.onerror = null; aud.pause(); aud = null; setSpeaking(false); }
   };
+  modeBtn.onclick = () => {
+    S.paused = !S.paused;
+    save();
+    if (S.paused) {
+      stop();
+      setPrompt(null);
+      if (mounted.skipEl) mounted.skipEl.hidden = true;
+    }
+    render();
+  };
   lv.onclick = () => { S.level = 0; routes = {}; save(); render(); };
   rs.onclick = () => {
     if (rs.dataset.sure) { S.done = {}; S.at = null; W = 1; I = 0; routes = {}; Object.keys(ANS).forEach(k => delete ANS[k]); save(); render(); }
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
-  foot.append(hlp, lv, rs, snd);
+  foot.append(hlp, lv, rs, snd, modeBtn);
   bot.append(foot, eq);
   s.append(sc, bot);
   return s;
@@ -1039,7 +1096,15 @@ function render() {
   if (!S.level) return onboard(app);
   const r = R(W), fl = el('div'); fl.id = 'fl';
   const sd = side(); fl.append(sd, main(r[I])); app.append(fl);
-  const sc = sd.querySelector('.fl-side-scroll'); if (sc) sc.scrollTop = top;
+  const sc = sd.querySelector('.fl-side-scroll');
+  if (sc) {
+    sc.scrollTop = top;
+    if (!old) {
+      const curBtn = sc.querySelector('.fl-cells button.cur');
+      if (curBtn) curBtn.scrollIntoView({ block: 'center' });
+    }
+  }
+  remember();
   arm(r[I]);
 }
 function onboard(app) {
@@ -1151,6 +1216,8 @@ document.addEventListener('keyup', e => {
   }
 });
 
+window.addEventListener('pagehide', () => { if (S.level) remember(); });
+window.addEventListener('beforeunload', () => { if (S.level) remember(); });
 if (S.at && QS[S.at.w]) { W = S.at.w; I = idxOf(W, S.at.u); }
 render();
 })();

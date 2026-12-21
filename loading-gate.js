@@ -46,6 +46,7 @@
   if(autoRun)root.classList.add("gate-on");
 
   function build(){
+    if(box)return;
     var bg="";
     try{bg=getComputedStyle(root).getPropertyValue("--mt-bg").trim()}catch(e){}
     box=document.createElement("div");box.id="hubGate";box.setAttribute("aria-hidden","true");
@@ -93,5 +94,5 @@
     },LOCK_DELAY);
   }
 
-  if(document.body)build();else document.addEventListener("DOMContentLoaded",build);
+  if(autoRun){if(document.body)build();else document.addEventListener("DOMContentLoaded",build);}
 })();
