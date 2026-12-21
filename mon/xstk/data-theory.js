@@ -173,6 +173,28 @@ window.XSTK_THEORY_VIZ = Object.assign(window.XSTK_THEORY_VIZ || {}, {
         <text x="290" y="128" class="vz-t" style="font-size:10.5px">Liên tục</text>
       </svg>`;
     } },
+
+    /* Slide 3: Minh họa công thức Tỷ lệ p̂ vs Trung bình x̄ */
+    { steps: [5], render: activeIdx => {
+      const hl = activeIdx === 5;
+      return `<svg class="fl-viz" viewBox="0 0 340 156" role="img" aria-label="So sánh công thức tỷ lệ và trung bình">
+        <rect x="4" y="4" width="332" height="148" rx="8" fill="var(--card)" stroke="${hl ? 'var(--main)' : 'var(--g)'}"/>
+        <text x="16" y="26" class="vz-tag vz-kw">Tỷ lệ p̂ (biến phân loại)</text>
+        <rect x="16" y="34" width="180" height="24" rx="4" fill="var(--tint)" stroke="var(--g)"/>
+        <rect x="16" y="34" width="108" height="24" rx="4" fill="rgba(226,183,20,.28)" stroke="var(--main)"/>
+        <text x="70" y="50" class="vz-tag vz-kw" text-anchor="middle">có đặc điểm</text>
+        <text x="206" y="50" class="vz-tag">÷ tổng nhóm</text>
+        <line x1="16" y1="76" x2="324" y2="76" stroke="var(--g)" stroke-dasharray="3 3"/>
+        <text x="16" y="96" class="vz-tag vz-ok">Trung bình x̄ (chỉ dùng cho biến số)</text>
+        <rect x="16" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/><text x="38" y="122" class="vz-t">x₁</text>
+        <text x="68" y="122" class="vz-t">+</text>
+        <rect x="76" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/><text x="98" y="122" class="vz-t">x₂</text>
+        <text x="128" y="122" class="vz-t">+</text>
+        <rect x="136" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/><text x="158" y="122" class="vz-t">xₙ</text>
+        <text x="190" y="122" class="vz-tag vz-ok">÷ n</text>
+        <text x="324" y="122" class="vz-tag vz-err" text-anchor="end">≠ mã SV!</text>
+      </svg>`;
+    } },
   ],
 
   "1.3": [
@@ -193,6 +215,24 @@ window.XSTK_THEORY_VIZ = Object.assign(window.XSTK_THEORY_VIZ || {}, {
       return `<svg class="fl-viz" viewBox="0 0 340 156" role="img" aria-label="Bốn loại khẳng định thống kê">
         <rect x="4" y="4" width="332" height="148" rx="8" fill="var(--card)" stroke="var(--g)"/>
         ${boxes}
+      </svg>`;
+    } },
+
+    /* Slide 2: Minh họa trung bình có trọng số theo cỡ nhóm */
+    { steps: [6], render: activeIdx => {
+      const hl = activeIdx === 6;
+      return `<svg class="fl-viz" viewBox="0 0 340 156" role="img" aria-label="Trung bình có trọng số theo cỡ nhóm">
+        <rect x="4" y="4" width="332" height="148" rx="8" fill="var(--card)" stroke="${hl ? 'var(--main)' : 'var(--g)'}"/>
+        <text x="16" y="26" class="vz-tag vz-kw">Trọng số theo cỡ nhóm (tổng N = 240)</text>
+        <rect x="16" y="38" width="96" height="32" rx="4" fill="rgba(143,168,217,.22)" stroke="var(--c5)"/>
+        <rect x="118" y="38" width="120" height="32" rx="4" fill="rgba(226,183,20,.26)" stroke="var(--main)"/>
+        <rect x="244" y="38" width="72" height="32" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/>
+        <text x="64" y="58" class="vz-tag" text-anchor="middle">80 × 2,7</text>
+        <text x="178" y="58" class="vz-tag vz-kw" text-anchor="middle">100 × 3,0</text>
+        <text x="280" y="58" class="vz-tag vz-ok" text-anchor="middle">60 × 3,2</text>
+        <line x1="16" y1="88" x2="316" y2="88" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="166" y="108" class="vz-t">80 + 100 + 60 = 240</text>
+        <text x="166" y="136" class="vz-tag vz-kw" text-anchor="middle">Nhóm đông (100) kéo trung bình mạnh nhất → 2,95</text>
       </svg>`;
     } },
   ],
