@@ -905,7 +905,12 @@ function main(e) {
   const skip = el('button', 'fl-skip', 'Skip →'); skip.type = 'button'; skip.hidden = e.st !== 'theory';
   skip.onclick = skipTheory;
   const sb = el('button', 'fl-sidebtn', 'Câu');
-  sb.onclick = () => document.body.classList.toggle('side-open');
+  sb.onclick = ev => { ev.stopPropagation(); document.body.classList.toggle('side-open'); };
+  m.addEventListener('click', ev => {
+    if (document.body.classList.contains('side-open') && ev.target === m) {
+      document.body.classList.remove('side-open');
+    }
+  });
 
   m.append(cols, thBtn, prompt, skip, sb);
   mounted = { key: uid(e), qid: qid(e), solEl: sol, qaEl: qa, tagEl: tag, thEl: showTh ? rt : null, eqEl: mounted.eqEl, promptEl: prompt, skipEl: skip, stemEl: null };

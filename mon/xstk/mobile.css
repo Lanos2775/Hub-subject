@@ -1,0 +1,218 @@
+/* ==========================================================================
+   mobile.css — Giao diện riêng cho điện thoại (<= 760px)
+   100% bọc trong @media (max-width: 760px): KHÔNG tác động tới bố cục laptop.
+   ========================================================================== */
+@media (max-width: 760px) {
+  html, body, #app {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #fl {
+    height: 100dvh;
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Nút mở danh sách câu nổi góc trái trên (né tai thỏ / status bar) */
+  .fl-sidebtn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+  }
+
+  /* Thanh chọn bài bên trái chuyển thành ngăn kéo (drawer) trượt từ mép trái */
+  .fl-side {
+    display: none !important;
+    position: fixed !important;
+    z-index: 95;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(220px, 72vw);
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    border-right: 1px solid var(--g);
+    box-shadow: 8px 0 28px rgba(0, 0, 0, .55);
+  }
+  body.side-open .fl-side {
+    display: flex !important;
+    flex-direction: column;
+  }
+  body.side-open .fl-main::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(0, 0, 0, .5);
+    backdrop-filter: blur(2px);
+  }
+
+  /* Các nút điều khiển ghim đáy ngăn kéo đủ lớn để bấm bằng ngón tay */
+  .fl-mf button {
+    padding: 9px 8px;
+    font-size: 13px;
+  }
+  .fl-cells button {
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  /* Vùng học chính cuộn dọc mượt, không ép 2 cột chật chội */
+  .fl-main {
+    height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fl-cols {
+    height: auto !important;
+    min-height: 100dvh;
+    display: flex !important;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Khối câu hỏi + giải thích */
+  .fl-left {
+    flex: none;
+    overflow: visible !important;
+    padding: calc(54px + env(safe-area-inset-top, 0px)) 12px 14px 12px;
+    gap: 10px;
+  }
+  .fl-tag {
+    font-size: 12px;
+    padding-left: 2px;
+  }
+  .fl-stem {
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .fl-choices {
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+  }
+  .fl-opt {
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .fl-row {
+    gap: 8px;
+  }
+  .fl-in {
+    width: 100%;
+    flex: 1 1 140px;
+    height: 44px;
+    font-size: 16px; /* tránh iOS tự zoom khi focus input */
+  }
+  #app .fl-btn {
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  /* Hàng nút dưới câu hỏi: gọn gàng, dễ bấm ngón tay, không tràn lề */
+  .fl-qfoot {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 4px 0 2px;
+  }
+  .fl-fg,
+  .fl-fg-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  #app .fl-textbtn {
+    padding: 6px 2px;
+    font-size: 13.5px;
+  }
+
+  /* Khối giải thích tự giãn theo nội dung */
+  .fl-sol {
+    flex: none;
+    overflow: visible !important;
+    max-height: none;
+    padding-top: 10px;
+    gap: 8px;
+  }
+  .fl-blk {
+    padding: 10px 12px;
+  }
+
+  /* Khối lý thuyết + SVG xếp bên dưới, cuộn liền mạch */
+  .fl-right {
+    flex: none;
+    overflow: visible !important;
+    border-left: 0 !important;
+    border-top: 2px solid var(--g);
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+  .fl-viz-stage {
+    padding: 8px 6px 10px;
+  }
+  .fl-viz-arrow {
+    width: 24px;
+    height: 48px;
+  }
+  .fl-th-list {
+    overflow: visible !important;
+    padding: 10px 12px 18px;
+  }
+
+  /* Nút mở/ẩn Lý thuyết ở góc phải dưới để không che chữ giữa màn hình */
+  .fl-th-toggle {
+    top: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    height: 44px;
+    width: 24px;
+  }
+
+  /* Thông báo phím cơ & nút skip né home indicator */
+  #app .fl-keyprompt,
+  .fl-keyprompt {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+    gap: 6px;
+    max-width: 92vw;
+  }
+  .fl-keyprompt .keycap svg {
+    height: 32px;
+  }
+  #app .fl-skip {
+    right: 10px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  /* Overlay sơ đồ Hướng dẫn SVG cuộn ngang nhẹ nếu màn hình quá bé */
+  .fl-help-card {
+    overflow: auto;
+    padding: 10px;
+  }
+  .fl-help-svg {
+    width: min(96vw, 900px);
+    min-width: 340px;
+  }
+
+  /* Màn hình chọn mức độ lần đầu */
+  .fl-ob {
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .fl-big {
+    padding: 16px;
+    font-size: 15.5px;
+  }
+}
