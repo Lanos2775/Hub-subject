@@ -74,80 +74,89 @@ button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transpare
 const CUES_SRC=[];const ACTS=[];
 /* A: mở đầu, cân bằng động, ánh sáng, tái hợp */
 CUES_SRC.push(
-['b0_1','Chào bạn, mình quay lại với buổi tám đây. Hai buổi trước mình đã làm hai việc: đếm hạt tải khi chất bán dẫn nằm yên, rồi xem hạt tải chạy thế nào khi có điện trường hay chênh lệch nồng độ.'],
-['b0_2','Nhưng nói thật, bán dẫn nằm yên thì chẳng làm được gì hết. Pin mặt trời thì phải hứng nắng, đèn LED thì phải bơm điện vào, cảm biến ảnh thì phải bắt photon. Cái nào cũng đang bị [[khuấy động]].'],
-['b0_3','Khuấy động nghĩa là có thêm hạt tải vượt quá mức cân bằng. Cả buổi này mình đi theo một chuỗi câu hỏi: hạt dư sinh ra và mất đi thế nào, chúng chạy ra sao, và cuối cùng, giản đồ năng lượng cũ còn đúng không.'],
+['b0_1','Chào bạn, mình quay lại với buổi tám đây. Hai buổi trước mình đã làm hai việc: ⟪slab,e,h⟫đếm hạt tải khi chất bán dẫn nằm yên, rồi ⟪e,h⟫xem hạt tải chạy thế nào khi có điện trường hay chênh lệch nồng độ.'],
+['b0_2','Nhưng nói thật, bán dẫn nằm yên thì chẳng làm được gì hết. ⟪props⟫Pin mặt trời thì phải hứng nắng, ⟪led⟫đèn LED thì phải bơm điện vào, ⟪props⟫cảm biến ảnh thì phải bắt photon. ⟪x⟫Cái nào cũng đang bị [[khuấy động]].'],
+['b0_3','⟪x,e,h⟫Khuấy động nghĩa là có thêm hạt tải vượt quá mức cân bằng. Cả buổi này mình đi theo một chuỗi câu hỏi: ⟪e,h⟫hạt dư sinh ra và mất đi thế nào, ⟪e,h⟫chúng chạy ra sao, và cuối cùng, giản đồ năng lượng cũ còn đúng không.'],
 ['b0_4','Đây là toàn bộ chương sáu trong giáo trình, và cũng là chương mà đề kiểm tra rất hay hỏi. Nên bạn ráng đi cùng mình tới cuối nhé.'],
-['b1_1','Bắt đầu từ một câu hỏi nghe có vẻ ngớ ngẩn: cân bằng nhiệt là gì? Nhiều bạn nghĩ là mọi thứ đứng yên. Không phải đâu. Nó giống một cái bể nước có vòi chảy vào và lỗ thoát chảy ra.'],
-['b1_2','Mực nước đứng yên không phải vì nước không chảy, mà vì lượng vào đúng bằng lượng ra. Hạt tải trong bán dẫn cũng y hệt vậy: luôn có cặp hạt mới được sinh ra, và luôn có cặp hạt cũ biến mất.'],
-['b1_3','Sinh hạt tải là thế này: một electron ở dải hóa trị nhận đủ năng lượng, ít nhất bằng độ rộng vùng cấm {E_g|e gờ}, thì nhảy lên dải dẫn. Nó bỏ lại một chỗ trống ở dưới, chính là lỗ trống. Nên hạt tải [[luôn sinh ra theo cặp]].'],
-['b1_4','Tái hợp là chiều ngược lại. Electron ở trên rơi xuống lấp đúng chỗ trống ở dưới. Cả hai cùng biến mất, và năng lượng cỡ {E_g|e gờ} được trả ra dưới dạng ánh sáng hoặc nhiệt.'],
-['b1_5','Mình gọi bốn tốc độ: sinh electron, sinh lỗ trống, tái hợp electron, tái hợp lỗ trống. Vì luôn đi theo cặp nên ở cân bằng chúng [[bằng nhau hết]]. Và chính sự bù trừ này đẻ ra hệ thức {n_0 p_0 = n_i²|en không nhân pê không bằng en i bình}.'],
-['b2_1','Bây giờ mình phá cân bằng bằng một chùm sáng. Mỗi photon có năng lượng từ {E_g|e gờ} trở lên, khi bị hấp thụ, sẽ đá một electron từ dải hóa trị lên dải dẫn, giống hệt kích thích nhiệt, chỉ khác là do bên ngoài.'],
-['b2_2','Những hạt thêm vào ngoài lượng cân bằng gọi là [[hạt tải dư]]. Mỗi photon cho đúng một cặp, nên số electron dư luôn bằng số lỗ trống dư, mình viết là {δn = δp|đen ta en bằng đen ta pê}.'],
-['b2_3','Nồng độ tổng bằng cân bằng cộng phần dư: {n = n_0 + δn|en bằng en không cộng đen ta en}, và {p = p_0 + δp|pê bằng pê không cộng đen ta pê}. Dấu phẩy trên đầu ký hiệu nghĩa là phần dư do kích thích ngoài, nhớ giúp mình.'],
-['b2_4','Hệ quả là tích {n p|en nhân pê} bị phá khóa, không còn bằng {n_i²|en i bình} nữa. Lấy ví dụ silic loại P: lỗ trống cỡ năm nhân mười mũ mười sáu, electron chỉ vài nghìn. Chiếu sáng cho một trăm nghìn tỉ electron dư.'],
-['b2_5','Nhìn xem: biển lỗ trống chỉ dâng thêm khoảng không phẩy hai phần trăm, gần như không nhúc nhích. Nhưng electron nhảy từ vài nghìn lên mười mũ mười bốn, tăng hàng chục tỉ lần. Tích {n p|en nhân pê} vượt cân bằng hơn [[mười bậc độ lớn]]. Nhớ nhé: hạt thiểu số mới là bên nhạy.'],
-['b3_1','Hạt dư không sống mãi, hệ luôn muốn về cân bằng bằng con đường tái hợp. Với tái hợp trực tiếp, electron rơi thẳng xuống gặp lỗ trống. Muốn gặp nhau thì phải có cả hai, nên tốc độ tái hợp tỉ lệ với tích {n p|en nhân pê}.'],
-['b3_2','Còn sinh do nhiệt thì chẳng quan tâm đang có bao nhiêu hạt. Gộp hai vế lại ta có {dn/dt = α_r (n_i² − n p)|đê en trên đê tê bằng an pha r nhân mở ngoặc en i bình trừ en pê}. Hệ số {α_r|an pha r} là của vật liệu; gali asenua vùng cấm thẳng có hệ số rất lớn nên phát sáng giỏi.'],
-['b3_3','Thay {n = n_0 + δn|en bằng en không cộng đen ta en} và dùng {n_0 p_0 = n_i²|en không pê không bằng en i bình}, phần cân bằng triệt tiêu hết. Còn lại một phương trình có thêm số hạng {δn²|đen ta en bình}, phi tuyến, khá khó chịu.'],
-['b3_4','Mình gỡ bằng [[kích thích mức thấp]]: hạt dư nhỏ hơn rất nhiều so với hạt đa số. Với loại P, {δn ≪ p_0|đen ta en rất nhỏ so với pê không}. Lúc đó trong ngoặc chỉ còn {p_0|pê không} và phương trình thành tuyến tính. Chú ý: so với hạt đa số, chứ không phải so với {n_0|en không}.'],
-['b3_5','Nghiệm là hàm mũ giảm: {δn(t) = δn(0) e^(−t/τ)|đen ta en của tê bằng đen ta en không nhân e mũ trừ tê trên tau}, với {τ_n0 = 1/(α_r p_0)|tau en không bằng một trên an pha r nhân pê không}. Đây là thời gian sống: sau một tau còn ba mươi bảy phần trăm, sau ba tau còn năm phần trăm, sau bốn phẩy sáu tau còn một phần trăm.'],
-['b3_6','Vì sao {τ|tau} tỉ lệ nghịch với {p_0|pê không}? Hình dung electron dư đi lạc trong một biển lỗ trống. Biển càng đông thì càng dễ đụng, càng chết sớm. Biển loãng thì sống lâu. Loại N thì đảo lại: {τ_p0 = 1/(α_r n_0)|tau pê không bằng một trên an pha r nhân en không}.'],
-['b3_7','Tốc độ tái hợp dư là phần nước rỉ ra khỏi bể: {R′ = δn/τ|rờ phẩy bằng đen ta en chia tau}. Còn nếu chiếu sáng đều liên tục với tốc độ {g′|gờ phẩy}, bể dâng cho tới khi rỉ bằng rót, nên mức ổn định là [[sinh nhân thời gian sống]], {δn = g′τ|đen ta en bằng gờ phẩy nhân tau}.'],
-['b3_8','Còn nếu hạt không rơi thẳng xuống thì sao? Có hai cách đi vòng nữa, mình chỉ nói tên thôi. Tái hợp [[SRH]]: electron rơi vào một cái bẫy do khuyết tật tạo ra giữa vùng cấm, rồi mới rơi tiếp. Silic chủ yếu chết theo kiểu này.'],
-['b3_9','Còn tái hợp [[Auger]]: năng lượng giải phóng không thành ánh sáng mà hất tung một hạt thứ ba lên cao. Chỉ đáng kể khi hạt tải cực đông. Dù cơ chế nào, trong vùng kích thích thấp, mình vẫn gói hết vào một con số {τ|tau}.']
+['b1_1','Bắt đầu từ một câu hỏi nghe có vẻ ngớ ngẩn: cân bằng nhiệt là gì? Nhiều bạn nghĩ là mọi thứ đứng yên. Không phải đâu. ⟪tk⟫Nó giống một cái bể nước có vòi chảy vào và lỗ thoát chảy ra.'],
+['b1_2','Mực nước đứng yên không phải vì nước không chảy, mà vì ⟪di⟫lượng vào đúng bằng ⟪do⟫lượng ra. Hạt tải trong bán dẫn cũng y hệt vậy: ⟪E,H⟫luôn có cặp hạt mới được sinh ra, và ⟪E,H⟫luôn có cặp hạt cũ biến mất.'],
+['b1_3','Sinh hạt tải là thế này: ⟪pl⟫một electron ở dải hóa trị nhận đủ năng lượng, ít nhất bằng độ rộng vùng cấm {E_g|e gờ}, ⟪E⟫thì nhảy lên dải dẫn. ⟪H⟫Nó bỏ lại một chỗ trống ở dưới, chính là lỗ trống. ⟪eg⟫Nên hạt tải [[luôn sinh ra theo cặp]].'],
+['b1_4','Tái hợp là chiều ngược lại. ⟪E⟫Electron ở trên rơi xuống lấp đúng chỗ trống ở dưới. ⟪E,H⟫Cả hai cùng biến mất, và ⟪ph⟫năng lượng cỡ {E_g|e gờ} được trả ra dưới dạng ánh sáng hoặc nhiệt.'],
+['b1_5','⟪E,H,ph⟫Mình gọi bốn tốc độ: sinh electron, sinh lỗ trống, tái hợp electron, tái hợp lỗ trống. ⟪E,H⟫Vì luôn đi theo cặp nên ở cân bằng chúng [[bằng nhau hết]]. Và chính sự bù trừ này đẻ ra hệ thức {n_0 p_0 = n_i²|en không nhân pê không bằng en i bình}.'],
+['b2_1','Bây giờ mình phá cân bằng bằng một ⟪P⟫chùm sáng. ⟪P⟫Mỗi photon có năng lượng từ {E_g|e gờ} trở lên, khi bị hấp thụ, sẽ ⟪ce⟫đá một electron từ dải hóa trị lên dải dẫn, giống hệt kích thích nhiệt, chỉ khác là do bên ngoài.'],
+['b2_2','⟪ce,ch⟫Những hạt thêm vào ngoài lượng cân bằng gọi là [[hạt tải dư]]. ⟪P,ce,ch⟫Mỗi photon cho đúng một cặp, nên số electron dư luôn bằng số lỗ trống dư, mình viết là {δn = δp|đen ta en bằng đen ta pê}.'],
+['b2_3','⟪ce,ch⟫Nồng độ tổng bằng cân bằng cộng phần dư: {n = n_0 + δn|en bằng en không cộng đen ta en}, và {p = p_0 + δp|pê bằng pê không cộng đen ta pê}. Dấu phẩy trên đầu ký hiệu nghĩa là phần dư do kích thích ngoài, nhớ giúp mình.'],
+['b2_4','⟪lkl,lk⟫Hệ quả là tích {n p|en nhân pê} bị phá khóa, không còn bằng {n_i²|en i bình} nữa. ⟪t1⟫Lấy ví dụ silic loại P: lỗ trống cỡ năm nhân mười mũ mười sáu, ⟪t2⟫electron chỉ vài nghìn. ⟪t2⟫Chiếu sáng cho một trăm nghìn tỉ electron dư.'],
+['b2_5','Nhìn xem: ⟪t1⟫biển lỗ trống chỉ dâng thêm khoảng không phẩy hai phần trăm, gần như không nhúc nhích. Nhưng ⟪t2⟫electron nhảy từ vài nghìn lên mười mũ mười bốn, tăng hàng chục tỉ lần. ⟪lk,lkl⟫Tích {n p|en nhân pê} vượt cân bằng hơn [[mười bậc độ lớn]]. ⟪t2⟫Nhớ nhé: hạt thiểu số mới là bên nhạy.'],
+['b3_1','Hạt dư không sống mãi, hệ luôn muốn về cân bằng bằng con đường tái hợp. Với tái hợp trực tiếp, ⟪me⟫electron rơi thẳng xuống ⟪mh⟫gặp lỗ trống. ⟪me,mh⟫Muốn gặp nhau thì phải có cả hai, nên tốc độ tái hợp tỉ lệ với tích {n p|en nhân pê}.'],
+['b3_2','⟪sp⟫Còn sinh do nhiệt thì chẳng quan tâm đang có bao nhiêu hạt. ⟪sw⟫Gộp hai vế lại ta có {dn/dt = α_r (n_i² − n p)|đê en trên đê tê bằng an pha r nhân mở ngoặc en i bình trừ en pê}. Hệ số {α_r|an pha r} là của vật liệu; ⟪me,mh⟫gali asenua vùng cấm thẳng có hệ số rất lớn nên phát sáng giỏi.'],
+['b3_3','Thay {n = n_0 + δn|en bằng en không cộng đen ta en} và dùng {n_0 p_0 = n_i²|en không pê không bằng en i bình}, ⟪sw⟫phần cân bằng triệt tiêu hết. ⟪dn2,dl⟫Còn lại một phương trình có thêm số hạng {δn²|đen ta en bình}, phi tuyến, khá khó chịu.'],
+['b3_4','⟪sea⟫Mình gỡ bằng [[kích thích mức thấp]]: ⟪sc⟫hạt dư nhỏ hơn rất nhiều so với hạt đa số. ⟪sea⟫Với loại P, {δn ≪ p_0|đen ta en rất nhỏ so với pê không}. Lúc đó trong ngoặc chỉ còn {p_0|pê không} và phương trình thành tuyến tính. Chú ý: so với hạt đa số, chứ không phải so với {n_0|en không}.'],
+['b3_5','⟪dt⟫Nghiệm là hàm mũ giảm: {δn(t) = δn(0) e^(−t/τ)|đen ta en của tê bằng đen ta en không nhân e mũ trừ tê trên tau}, với {τ_n0 = 1/(α_r p_0)|tau en không bằng một trên an pha r nhân pê không}. ⟪mkB⟫Đây là thời gian sống: ⟪mkB⟫sau một tau còn ba mươi bảy phần trăm, sau ba tau còn năm phần trăm, sau bốn phẩy sáu tau còn một phần trăm.'],
+['b3_6','Vì sao {τ|tau} tỉ lệ nghịch với {p_0|pê không}? ⟪rc⟫Hình dung electron dư đi lạc trong một biển lỗ trống. ⟪r1⟫Biển càng đông thì càng dễ đụng, càng chết sớm. ⟪r2⟫Biển loãng thì sống lâu. Loại N thì đảo lại: {τ_p0 = 1/(α_r n_0)|tau pê không bằng một trên an pha r nhân en không}.'],
+['b3_7','⟪fo⟫Tốc độ tái hợp dư là phần nước rỉ ra khỏi bể: {R′ = δn/τ|rờ phẩy bằng đen ta en chia tau}. ⟪fi⟫Còn nếu chiếu sáng đều liên tục với tốc độ {g′|gờ phẩy}, ⟪ft⟫bể dâng cho tới khi rỉ bằng rót, nên mức ổn định là [[sinh nhân thời gian sống]], {δn = g′τ|đen ta en bằng gờ phẩy nhân tau}.'],
+['b3_8','Còn nếu hạt không rơi thẳng xuống thì sao? ⟪Sr⟫Có hai cách đi vòng nữa, mình chỉ nói tên thôi. Tái hợp [[SRH]]: ⟪Sr⟫electron rơi vào một cái bẫy do khuyết tật tạo ra giữa vùng cấm, ⟪se⟫rồi mới rơi tiếp. Silic chủ yếu chết theo kiểu này.'],
+['b3_9','⟪aa,ah⟫Còn tái hợp [[Auger]]: năng lượng giải phóng không thành ánh sáng mà ⟪ab,tg⟫hất tung một hạt thứ ba lên cao. Chỉ đáng kể khi hạt tải cực đông. Dù cơ chế nào, trong vùng kích thích thấp, mình vẫn gói hết vào một con số {τ|tau}.'],
+['n1_1','Có một điều mình nói vội ở mục ba: vì sao hạt dư tắt theo hàm mũ? Đừng học thuộc, hãy nhìn đám electron dư này. ⟪pop⟫Mỗi hạt không có đồng hồ hay trí nhớ. Trong mỗi giây, nó có một xác suất cố định để tình cờ gặp một lỗ trống và biến mất, hạt mới sinh hay đã sống lâu đều y như nhau. ⟪half⟫Cố định nghĩa là: sau mỗi khoảng thời gian {τ|tau}, đám đông còn lại một phần e so với lúc đầu, rồi sau thêm một {τ|tau} lại còn một phần e của số còn lại. Mỗi bậc thời gian bằng nhau được nhân với cùng một hệ số. Đó chính là [[hàm mũ]].'],
+['n1_2','Vậy {τ|tau} là gì? ⟪life⟫Nó là tuổi thọ trung bình của một hạt dư. Có hạt chết sau vài phần mười {τ|tau}, có hạt sống gấp ba gấp bốn, nhưng tính trung bình thì là {τ|tau}. Số hạt chết mỗi giây tỷ lệ với số hạt còn sống: đông thì chết nhiều, thưa thì chết ít, nên đường đi xuống thoải dần mà không bao giờ chạm không. Và cũng vì thế, biển lỗ trống càng đông thì mỗi electron dư càng dễ gặp bạn đời, {τ|tau} càng ngắn.'],
 );
 
 /* B: phương trình liên tục, khuếch tán, lưỡng cực, bốn bài toán */
 CUES_SRC.push(
-['b4_1','Mới nãy mình coi hạt dư đứng yên một chỗ. Thực tế chúng còn chạy đi chạy lại, nên số hạt trong một vùng nhỏ thay đổi vì hạt chạy vào và chạy ra. Mình cần một cuốn sổ kế toán ghi đủ mọi nguyên nhân.'],
-['b4_2','Hãy coi lỗ trống như tiền trong tài khoản ngân hàng. Tiền tăng khi chuyển vào hoặc gửi thêm, giảm khi chuyển ra hoặc rút đi. Lỗ trống trong một khối nhỏ cũng vậy: chạy vào, chạy ra, được sinh thêm, bị tái hợp. Không có con nào tự nhiên biến mất.'],
-['b4_3','Lấy một khối nhỏ bề dày {dx|đê x}. Thông lượng đi vào mặt trái là {F(x)|ép của x}, đi ra mặt phải là {F(x+dx)|ép của x cộng đê x}. Khai triển Taylor: giá trị mới bằng giá trị cũ cộng độ dốc nhân khoảng dịch. Vào trừ ra chính là trừ độ dốc của thông lượng.'],
-['b4_4','Cộng thêm sinh, trừ tái hợp bên trong, ta được [[phương trình liên tục]]: {∂p/∂t = −∂F/∂x + g − R|đạo hàm riêng của pê theo tê bằng trừ đạo hàm riêng của ép theo x cộng gờ trừ rờ}. Electron cũng viết y như vậy.'],
-['b4_5','Kiểm tra nhanh: nếu mẫu đều, không có dòng hạt, thì chỉ còn sinh trừ tái hợp, đúng bằng kết quả ở mục ba. Nên mục ba chỉ là trường hợp riêng của phương trình này.'],
-['b5_1','Phương trình liên tục còn một ẩn là thông lượng. May là buổi bảy cho mình sẵn: dòng gồm trôi cộng khuếch tán. Chia mật độ dòng cho điện tích mỗi hạt là ra thông lượng.'],
-['b5_2','Lỗ trống trôi cùng chiều điện trường và khuếch tán xuôi chiều nồng độ giảm. Electron trôi ngược chiều điện trường, nhưng khuếch tán thì vẫn xuôi chiều nồng độ giảm. Khuếch tán chẳng quan tâm hạt mang điện gì.'],
-['b5_3','Thế vào, mình được phương trình khuếch tán phụ thuộc thời gian. Bốn vai: khuếch tán làm đỉnh bị loang, trôi làm cả cụm dịch theo điện trường, sinh trừ tái hợp làm thêm bớt, và vế phải là kết quả.'],
-['b5_4','Còn một rắc rối: hai phương trình, cho electron và cho lỗ trống, đều chứa điện trường {E|e}, mà chính hạt dư lại tự làm đổi {E|e}. Hai phương trình, thêm một ẩn. Mục sáu sẽ gỡ nút thắt này.'],
-['b6_1','Thử tưởng tượng một cụm electron dư và lỗ trống dư vừa sinh ra cùng chỗ, rồi mình đặt điện trường ngoài lên. Electron nhẹ, linh động hơn nên muốn chạy trước, lỗ trống thì chậm hơn.'],
-['b6_2','Nhưng nếu chúng tách ra, phía electron tích âm, phía lỗ trống tích dương, và sinh ra một điện trường nội kéo hai bên lại. Giống hai người nối nhau bằng sợi dây thun: người khỏe bị kéo lại, người yếu bị kéo theo.'],
-['b6_3','Điện trường nội liên hệ với điện tích thừa qua phương trình Poisson: {∂E/∂x = e(δp − δn)/ε|đạo hàm của e theo x bằng e nhân đen ta pê trừ đen ta en chia epsilon}. Chỉ cần lệch một xíu, điện trường nội đã rất mạnh vì hệ số {e/ε|e chia epsilon} rất lớn.'],
-['b6_4','Nên mình được dùng [[gần trung hòa điện]]: coi {δn ≈ δp|đen ta en xấp xỉ đen ta pê} trong khuếch tán và tái hợp. Nhưng đừng sai lầm: điều đó không có nghĩa điện trường nội bằng không. Chênh lệch nhỏ xíu của nồng độ vẫn đẻ ra điện trường đáng kể.'],
-['b6_5','Giờ nhân phương trình lỗ trống với {μ_n n|muy en nhân en}, nhân phương trình electron với {μ_p p|muy pê nhân pê}, rồi cộng lại. Số hạng chứa điện trường nội hai bên ngược dấu nên triệt tiêu. Còn một phương trình, một ẩn, với {D′|đê phẩy} và {μ′|muy phẩy} là trung bình có trọng số của hai loại hạt.'],
-['b6_6','Đến lúc đơn giản hóa. Loại P, kích thích thấp: lỗ trống đông áp đảo, nên {D′ ≈ D_n|đê phẩy xấp xỉ đê en} và {μ′ ≈ μ_n|muy phẩy xấp xỉ muy en}. Cả cụm chạy theo electron, tức hạt [[thiểu số]]. Loại N thì ngược lại: chạy theo lỗ trống, {μ′ ≈ −μ_p|muy phẩy xấp xỉ trừ muy pê}.'],
-['b6_7','Đó là [[quy tắc hạt thiểu số]]: trôi, khuếch tán, tái hợp của hạt dư đều do hạt thiểu số quyết định. Hạt đa số chỉ lẳng lặng đi theo cho đủ trung hòa. Với bán dẫn thuần thì khác: không ai là thiểu số, và {μ′|muy phẩy} bằng không.'],
-['b7_1','Có phương trình rồi, giờ giải bốn bài toán. Mẹo là bài nào cũng chỉ việc gạch bớt số hạng không có mặt. Bài đầu: mẫu loại P được chiếu sáng đều tới ổn định, rồi mình tắt đèn tại thời điểm không.'],
-['b7_2','Đều theo x, không có điện trường, không còn sinh. Chỉ còn tái hợp, nghiệm là {δn(t) = δn(0) e^(−t/τ)|đen ta en của tê bằng đen ta en không nhân e mũ trừ tê trên tau}. Đèn tắt, hạt dư tụt dần theo hàm mũ. Đúng kết quả mục ba, nhưng giờ mình đã chứng minh từ phương trình tổng quát.'],
-['b7_3','Bài hai ngược lại: mẫu đang tối, bật đèn đều tại thời điểm không. Lúc đầu tái hợp còn yếu nên hạt dư tăng gần như thẳng. Càng đông thì càng rỉ nhiều, đường cong cong xuống và tiến tới mức trần {g′τ|gờ phẩy tau}. Bật thì đi lên, tắt thì đi về không, cùng một hằng số thời gian.'],
-['b7_4','Bài ba: mẫu rất dài, chỉ đầu x bằng không được chiếu sáng liên tục, ở trạng thái dừng. Chỉ còn khuếch tán cân với tái hợp. Đặt [[độ dài khuếch tán]] {L = √(D_n τ_n0)|ell bằng căn của đê en nhân tau en không} thì nghiệm là {δn(x) = δn_0 e^(−x/L)|đen ta en của x bằng đen ta en không nhân e mũ trừ x trên ell}.'],
-['b7_5','Hình thức y hệt bài một, chỉ là thời gian đổi thành vị trí, và tau đổi thành {L|ell}. {L|ell} là quãng đường trung bình hạt thiểu số khuếch tán được trước khi tái hợp. Tới đúng {L|ell} còn ba mươi bảy phần trăm, quá vài {L|ell} coi như hết hạt dư.'],
-['b7_6','Ví dụ: silic loại P có hệ số khuếch tán ba mươi lăm xen-ti-mét vuông trên giây, thời gian sống năm micro giây. Độ dài khuếch tán cỡ một trăm ba mươi hai micro mét. Giảm thời gian sống mười lần thì quãng đường chỉ giảm căn mười, tức ba lần rưỡi, còn bốn mươi hai micro mét.'],
-['b7_7','Bài bốn khó nhất: một xung sáng cực hẹp tại x bằng không, rồi để yên. Hạt dư vừa loang ra vừa chết dần. Nghiệm là tích ba thừa số: biên độ giảm theo một trên căn thời gian, hình chuông Gauss rộng ra theo căn thời gian, và hàm mũ tái hợp.'],
-['b7_8','Chú ý nhé: đỉnh xung thấp xuống không có nghĩa hạt biến mất. Phần lớn lúc đầu chỉ là hạt trải rộng ra, vẫn còn nguyên đó. Chỉ thừa số mũ tái hợp mới làm mất hạt thật. Tổng số hạt là {N e^(−t/τ)|en nhân e mũ trừ tê trên tau}.']
+['b4_1','Mới nãy mình coi hạt dư đứng yên một chỗ. Thực tế chúng còn chạy đi chạy lại, nên ⟪cb⟫số hạt trong một vùng nhỏ thay đổi vì ⟪fi,ai⟫hạt chạy vào và ⟪fo,ao⟫chạy ra. Mình cần một cuốn sổ kế toán ghi đủ mọi nguyên nhân.'],
+['b4_2','Hãy coi lỗ trống như tiền trong tài khoản ngân hàng. ⟪fi,ai⟫Tiền tăng khi chuyển vào ⟪ag⟫hoặc gửi thêm, ⟪fo,ao⟫giảm khi chuyển ra ⟪ar⟫hoặc rút đi. Lỗ trống trong một khối nhỏ cũng vậy: chạy vào, chạy ra, được sinh thêm, bị tái hợp. Không có con nào tự nhiên biến mất.'],
+['b4_3','⟪cb⟫Lấy một khối nhỏ bề dày {dx|đê x}. Thông lượng ⟪fi,ai⟫đi vào mặt trái là {F(x)|ép của x}, ⟪fo,ao⟫đi ra mặt phải là {F(x+dx)|ép của x cộng đê x}. Khai triển Taylor: giá trị mới bằng giá trị cũ cộng độ dốc nhân khoảng dịch. Vào trừ ra chính là trừ độ dốc của thông lượng.'],
+['b4_4','⟪ag⟫Cộng thêm sinh, ⟪ar⟫trừ tái hợp bên trong, ta được [[phương trình liên tục]]: {∂p/∂t = −∂F/∂x + g − R|đạo hàm riêng của pê theo tê bằng trừ đạo hàm riêng của ép theo x cộng gờ trừ rờ}. Electron cũng viết y như vậy.'],
+['b4_5','Kiểm tra nhanh: ⟪cb⟫nếu mẫu đều, không có dòng hạt, ⟪ag,ar⟫thì chỉ còn sinh trừ tái hợp, đúng bằng kết quả ở mục ba. Nên mục ba chỉ là trường hợp riêng của phương trình này.'],
+['b5_1','Phương trình liên tục còn một ẩn là thông lượng. May là ⟪ea⟫buổi bảy cho mình sẵn: dòng gồm trôi cộng khuếch tán. ⟪p,n⟫Chia mật độ dòng cho điện tích mỗi hạt là ra thông lượng.'],
+['b5_2','⟪p,dr⟫Lỗ trống trôi cùng chiều điện trường và ⟪s1,s2⟫khuếch tán xuôi chiều nồng độ giảm. ⟪n⟫Electron trôi ngược chiều điện trường, nhưng khuếch tán thì vẫn xuôi chiều nồng độ giảm. ⟪s1,s2⟫Khuếch tán chẳng quan tâm hạt mang điện gì.'],
+['b5_3','⟪p,n⟫Thế vào, mình được phương trình khuếch tán phụ thuộc thời gian. Bốn vai: ⟪s1,s2⟫khuếch tán làm đỉnh bị loang, ⟪dr,ea⟫trôi làm cả cụm dịch theo điện trường, sinh trừ tái hợp làm thêm bớt, và vế phải là kết quả.'],
+['b5_4','Còn một rắc rối: hai phương trình, cho electron và cho lỗ trống, ⟪ea,el⟫đều chứa điện trường {E|e}, mà ⟪p,n,ei⟫chính hạt dư lại tự làm đổi {E|e}. Hai phương trình, thêm một ẩn. Mục sáu sẽ gỡ nút thắt này.'],
+['b6_1','Thử tưởng tượng ⟪ce⟫một cụm electron dư và ⟪ch⟫lỗ trống dư vừa sinh ra cùng chỗ, rồi mình đặt ⟪E,El⟫điện trường ngoài lên. ⟪ce⟫Electron nhẹ, linh động hơn nên muốn chạy trước, ⟪ch⟫lỗ trống thì chậm hơn.'],
+['b6_2','Nhưng nếu chúng tách ra, ⟪sn⟫phía electron tích âm, ⟪sp⟫phía lỗ trống tích dương, và sinh ra ⟪cE⟫một điện trường nội kéo hai bên lại. Giống hai người nối nhau bằng ⟪band⟫sợi dây thun: người khỏe bị kéo lại, người yếu bị kéo theo.'],
+['b6_3','⟪cE⟫Điện trường nội liên hệ với điện tích thừa qua phương trình Poisson: {∂E/∂x = e(δp − δn)/ε|đạo hàm của e theo x bằng e nhân đen ta pê trừ đen ta en chia epsilon}. ⟪sp,sn⟫Chỉ cần lệch một xíu, điện trường nội đã rất mạnh vì hệ số {e/ε|e chia epsilon} rất lớn.'],
+['b6_4','⟪ta,tb⟫Nên mình được dùng [[gần trung hòa điện]]: coi {δn ≈ δp|đen ta en xấp xỉ đen ta pê} trong khuếch tán và tái hợp. Nhưng đừng sai lầm: ⟪cE⟫điều đó không có nghĩa điện trường nội bằng không. Chênh lệch nhỏ xíu của nồng độ vẫn đẻ ra điện trường đáng kể.'],
+['b6_5','Giờ ⟪ta⟫nhân phương trình lỗ trống với {μ_n n|muy en nhân en}, ⟪tb⟫nhân phương trình electron với {μ_p p|muy pê nhân pê}, rồi cộng lại. ⟪tE⟫Số hạng chứa điện trường nội hai bên ngược dấu nên triệt tiêu. ⟪xg⟫Còn một phương trình, một ẩn, với {D′|đê phẩy} và {μ′|muy phẩy} là trung bình có trọng số của hai loại hạt.'],
+['b6_6','Đến lúc đơn giản hóa. ⟪sea⟫Loại P, kích thích thấp: lỗ trống đông áp đảo, nên {D′ ≈ D_n|đê phẩy xấp xỉ đê en} và {μ′ ≈ μ_n|muy phẩy xấp xỉ muy en}. ⟪xe⟫Cả cụm chạy theo electron, tức hạt [[thiểu số]]. ⟪xh⟫Loại N thì ngược lại: chạy theo lỗ trống, {μ′ ≈ −μ_p|muy phẩy xấp xỉ trừ muy pê}.'],
+['b6_7','⟪xe⟫Đó là [[quy tắc hạt thiểu số]]: trôi, khuếch tán, tái hợp của hạt dư đều do hạt thiểu số quyết định. ⟪sea⟫Hạt đa số chỉ lẳng lặng đi theo cho đủ trung hòa. Với ⟪xa,xb⟫bán dẫn thuần thì khác: không ai là thiểu số, và {μ′|muy phẩy} bằng không.'],
+['n2_1','Mình còn nợ bạn một điều: hạt đa số chạy theo hạt thiểu số bằng cách nào? ⟪sea⟫Đây là biển lỗ trống của mẫu loại P, đông gấp hàng triệu lần ⟪cl⟫cụm electron dư này. Đặt điện trường, cụm electron bị kéo sang phải. Nếu lỗ trống đứng yên, phía sau cụm sẽ lộ ra một vệt điện tích dương, phía trước dồn lại điện tích âm, và điện trường nội sinh ra ngay để kéo cụm lại.'],
+['n2_2','⟪shift⟫Nhưng biển lỗ trống rất linh hoạt. Vì số lỗ trống quá đông, chỉ cần mỗi lỗ trống nhích một chút xíu về phía cụm, cả biển đã dồn thêm đúng một lượng bằng số electron dư, đủ để che điện tích. ⟪move⟫Cụm electron đi tới đâu, chỗ lỗ trống dồn đi theo tới đó, như một con sóng. Hạt đa số không bị kéo đi xa, chúng chỉ tự điều chỉnh tại chỗ để giữ trung hòa. Nhờ vậy điện trường nội gần như triệt tiêu. [[Hạt thiểu số dẫn đường, hạt đa số giữ trung hòa.]]'],
+['n3_1','Còn một con số bạn sẽ dùng rất nhiều: độ dài khuếch tán. Hình dung ⟪src⟫một nguồn liên tục phun hạt dư ra từ mép trái. ⟪why⟫Mỗi hạt vừa đi lang thang ngẫu nhiên, vừa có đồng hồ tử thần của riêng nó. ⟪dead⟫Chỗ nó chết, mình đánh dấu bằng một chấm sáng. Bạn thấy gì? Chấm dày đặc gần nguồn và thưa dần khi ra xa. Vì sao lại thế?'],
+['n3_2','Đi xa cần hai thứ cùng lúc. Một: hạt phải sống đủ lâu. Hai: đi ngẫu nhiên thì quãng đường chỉ tăng theo căn bậc hai của thời gian, nên muốn đi xa gấp đôi phải sống lâu gấp bốn. Mà sống lâu gấp bốn thì xác suất giảm theo hàm mũ rất mạnh. Hai điều ấy ghép lại cho số chấm thưa dần theo hàm mũ của khoảng cách. ⟪L⟫Thước đo của nó là độ dài khuếch tán {L = √(Dτ)|ê lờ bằng căn của đê nhân tau}: {D|đê} là mức loạng choạng, {τ|tau} là thời gian sống. Tới khoảng cách {L|ê lờ}, số chấm chỉ còn khoảng một phần e.'],
+['b7_1','Có phương trình rồi, giờ giải bốn bài toán. Mẹo là bài nào cũng chỉ việc gạch bớt số hạng không có mặt. ⟪R1⟫Bài đầu: mẫu loại P được ⟪lamp,ms⟫chiếu sáng đều tới ổn định, rồi mình ⟪lamp⟫tắt đèn tại thời điểm không.'],
+['b7_2','⟪R1⟫Đều theo x, không có điện trường, không còn sinh. ⟪ms⟫Chỉ còn tái hợp, nghiệm là {δn(t) = δn(0) e^(−t/τ)|đen ta en của tê bằng đen ta en không nhân e mũ trừ tê trên tau}. ⟪lamp,R1⟫Đèn tắt, hạt dư tụt dần theo hàm mũ. Đúng kết quả mục ba, nhưng giờ mình đã chứng minh từ phương trình tổng quát.'],
+['b7_3','⟪R1⟫Bài hai ngược lại: mẫu đang tối, ⟪lamp⟫bật đèn đều tại thời điểm không. Lúc đầu tái hợp còn yếu nên hạt dư tăng gần như thẳng. Càng đông thì càng rỉ nhiều, đường cong cong xuống và ⟪cl,cll⟫tiến tới mức trần {g′τ|gờ phẩy tau}. Bật thì đi lên, tắt thì đi về không, cùng một hằng số thời gian.'],
+['b7_4','⟪R2,lamp⟫Bài ba: mẫu rất dài, chỉ đầu x bằng không được chiếu sáng liên tục, ở trạng thái dừng. ⟪ms⟫Chỉ còn khuếch tán cân với tái hợp. Đây chính là cảnh các chấm sáng vừa rồi. Đặt [[độ dài khuếch tán]] {L = √(D_n τ_n0)|ê lờ bằng căn của đê en nhân tau en không} thì nghiệm là {δn(x) = δn_0 e^(−x/L)|đen ta en của x bằng đen ta en không nhân e mũ trừ x trên ê lờ}.'],
+['b7_5','Hình thức y hệt bài một, chỉ là thời gian đổi thành vị trí, và tau đổi thành {L|ell}. {L|ell} ⟪p1⟫là quãng đường trung bình hạt thiểu số khuếch tán được trước khi tái hợp. ⟪p1,pl1⟫Tới đúng {L|ell} còn ba mươi bảy phần trăm, ⟪p3,pl3⟫quá vài {L|ell} coi như hết hạt dư.'],
+['b7_6','⟪t1⟫Ví dụ: silic loại P có hệ số khuếch tán ba mươi lăm xen-ti-mét vuông trên giây, thời gian sống năm micro giây. Độ dài khuếch tán cỡ một trăm ba mươi hai micro mét. ⟪t2⟫Giảm thời gian sống mười lần thì quãng đường chỉ giảm căn mười, tức ba lần rưỡi, còn bốn mươi hai micro mét.'],
+['b7_7','⟪R2⟫Bài bốn khó nhất: một xung sáng cực hẹp tại x bằng không, rồi để yên. ⟪R2,ms⟫Hạt dư vừa loang ra vừa chết dần. Nghiệm là tích ba thừa số: biên độ giảm theo một trên căn thời gian, hình chuông Gauss rộng ra theo căn thời gian, và hàm mũ tái hợp.'],
+['b7_8','Chú ý nhé: ⟪R2⟫đỉnh xung thấp xuống không có nghĩa hạt biến mất. Phần lớn lúc đầu chỉ là hạt trải rộng ra, vẫn còn nguyên đó. ⟪ms⟫Chỉ thừa số mũ tái hợp mới làm mất hạt thật. Tổng số hạt là {N e^(−t/τ)|en nhân e mũ trừ tê trên tau}.']
 );
 
 /* C: phục hồi điện môi, Haynes–Shockley, mức Fermi giả, bài tập, tổng kết */
 CUES_SRC.push(
-['b8_1','Toàn bộ phần lưỡng cực dựa trên giả thiết gần trung hòa điện. Nhưng nó có thật đúng không? Giả sử mình bơm đột ngột vào mẫu loại N chỉ toàn lỗ trống, không có electron đi kèm. Mẫu mất trung hòa trong bao lâu?'],
-['b8_2','Dùng ba định luật quen: Poisson nói điện tích thừa đẻ ra điện trường, Ohm nói điện trường đẩy dòng của hạt đa số, và liên tục nói điện tích thừa giảm khi dòng chảy đi. Ghép lại, điện tích thừa giảm mũ với hằng số {τ_d = ε/σ|tau đê bằng epsilon chia xích ma}.'],
-['b8_3','Tính cho silic loại N, mười mũ mười sáu, độ linh động một nghìn hai trăm. Độ dẫn khoảng một phẩy chín hai, hằng số điện môi cỡ một phẩy không ba sáu nhân mười mũ trừ mười hai. Chia ra: không phẩy năm ba chín pi-cô-giây.'],
-['b8_4','Nửa pi-cô-giây! Thời gian sống hạt dư cỡ phần mười micro giây, chậm hơn hàng trăm nghìn lần. Điện tích thừa bị hạt đa số lao tới dập tắt gần như tức thì. Nên dùng gần trung hòa điện là hoàn toàn chính đáng.'],
-['b9_1','Giờ làm ngược lại: đo xung rồi suy ra thông số vật liệu. Đó là thí nghiệm Haynes–Shockley. Một thanh bán dẫn loại N, bơm một xung lỗ trống tại tiếp điểm A, một điện trường ngoài quét xung chạy dọc thanh tới tiếp điểm B cách A một đoạn {d|đê}.'],
-['b9_2','Nghiệm là chuông Gauss giống bài bốn, chỉ khác là {x|x} đổi thành {x − μ_p E t|x trừ muy pê nhân e nhân tê}: chuông trượt đi với vận tốc trôi {μ_p E|muy pê nhân e}, trong khi vẫn bè ra và thấp đi.'],
-['b9_3','Đo thứ nhất, độ linh động. Đỉnh xung tới B vào thời điểm {t_0|tê không}, nên vận tốc là {d|đê} chia {t_0|tê không}, chia thêm {E|e}: {μ_p = d/(E t_0)|muy pê bằng đê chia e nhân tê không}. Toàn đại lượng đo trực tiếp được.'],
-['b9_4','Đo thứ hai, khuếch tán. Xung càng rộng theo thời gian thì khuếch tán càng mạnh: {D_p = (μ_p E)² (Δt)² / (16 t_0)|đê pê bằng muy pê e bình nhân đen ta tê bình chia mười sáu tê không}. Rồi kiểm lại bằng hệ thức Einstein từ buổi bảy.'],
-['b9_5','Đo thứ ba, thời gian sống. Đổi điện trường để xung chạy nhanh hay chậm. Chạy chậm thì ở lâu trên đường, mất nhiều hạt hơn, diện tích xung nhỏ hơn. So hai lần đo: {τ = (t_02 − t_01)/ln(A_1/A_2)|tau bằng hiệu hai thời gian trôi chia lôga tự nhiên của tỉ số hai diện tích}.'],
-['b10_1','Chặng cuối: giản đồ năng lượng. Ở cân bằng, một mức Fermi duy nhất lo được cả hai nồng độ electron và lỗ trống. Nó nằm cao thì nhiều electron, nằm thấp thì nhiều lỗ trống.'],
-['b10_2','Nhưng khi có hạt dư, {n p ≠ n_i²|en pê khác en i bình}, một con số không đủ mô tả hai nồng độ độc lập nữa. Mình cần hai mức: [[mức Fermi giả]] của electron {E_Fn|e ép en} và của lỗ trống {E_Fp|e ép pê}, định nghĩa sao cho công thức cũ vẫn dùng được với nồng độ tổng mới.'],
-['b10_3','Ví dụ: silic loại N ở ba trăm kelvin, electron mười mũ mười lăm, {n_i|en i} mười mũ mười, nên lỗ trống chỉ mười mũ năm. Chiếu sáng cho mười mũ mười ba cặp dư. Trước hết, ở cân bằng, mức Fermi nằm trên mức thuần không phẩy hai chín tám electron vôn.'],
-['b10_4','Electron đa số chỉ tăng một phần trăm, nên {E_Fn|e ép en} chỉ nhích lên không phẩy không không không hai electron vôn. Gần như đứng yên.'],
-['b10_5','Lỗ trống thiểu số thì tăng tám bậc độ lớn, từ mười mũ năm lên mười mũ mười ba, nên {E_Fp|e ép pê} bị hất hẳn xuống dưới mức thuần không phẩy một bảy chín electron vôn. Hai mức tách ra.'],
-['b10_6','Độ tách này đo mức mất cân bằng: {n p = n_i² e^((E_Fn − E_Fp)/kT)|en pê bằng en i bình nhân e mũ hiệu hai mức Fermi giả chia ka tê}. Tách không phẩy bốn bảy bảy electron vôn cho tích khoảng mười mũ hai mươi tám, khớp với tính trực tiếp. Đây chính là quy tắc hạt thiểu số nhìn trên giản đồ năng lượng.'],
-['b11_1','Làm một bài mẫu nhé. Silic loại P, mười mũ mười sáu, thời gian sống mười micro giây, chiếu sáng đều được một trăm nghìn tỉ electron dư rồi tắt. Electron cân bằng là hai phẩy hai lăm nhân mười mũ bốn, và dư chỉ bằng một phần trăm hạt đa số, nên đúng là kích thích mức thấp.'],
-['b11_2','Sau mười micro giây, tức một tau, còn một phần e, khoảng ba phẩy sáu tám nhân mười mũ mười ba. Tốc độ tái hợp dư lúc mới tắt bằng dư chia tau, cỡ mười mũ mười chín. Muốn còn một phần trăm thì chờ tau nhân lôga tự nhiên của một trăm, khoảng bốn mươi sáu micro giây.'],
-['b11_3','Tổng kết nhé. Một: cân bằng là sinh bằng tái hợp. Hai: hạt dư tắt theo hàm mũ với thời gian sống tau, bật thì lên mức {g′τ|gờ phẩy tau}. Ba: phương trình liên tục cộng trôi và khuếch tán cho một phương trình lưỡng cực, với hạt thiểu số làm chủ.'],
-['b11_4','Bốn: electron và lỗ trống dư đi chung nhờ phục hồi điện môi cực nhanh, và Haynes–Shockley đo được cả ba thông số. Năm: khi mất cân bằng, một mức Fermi tách thành hai. Hẹn gặp bạn ở buổi sau!']
+['b8_1','Toàn bộ phần lưỡng cực dựa trên giả thiết gần trung hòa điện. Nhưng nó có thật đúng không? Giả sử mình ⟪bl⟫bơm đột ngột vào ⟪sea⟫mẫu loại N chỉ toàn lỗ trống, không có electron đi kèm. Mẫu mất trung hòa trong bao lâu?'],
+['b8_2','Dùng ba định luật quen: ⟪bl,au⟫Poisson nói điện tích thừa đẻ ra điện trường, ⟪ar⟫Ohm nói điện trường đẩy dòng của hạt đa số, và ⟪sea⟫liên tục nói điện tích thừa giảm khi dòng chảy đi. Ghép lại, điện tích thừa giảm mũ với hằng số {τ_d = ε/σ|tau đê bằng epsilon chia xích ma}.'],
+['b8_3','⟪sea⟫Tính cho silic loại N, mười mũ mười sáu, độ linh động một nghìn hai trăm. Độ dẫn khoảng một phẩy chín hai, hằng số điện môi cỡ một phẩy không ba sáu nhân mười mũ trừ mười hai. ⟪ta⟫Chia ra: không phẩy năm ba chín pi-cô-giây.'],
+['b8_4','⟪ta⟫Nửa pi-cô-giây! ⟪tb⟫Thời gian sống hạt dư cỡ phần mười micro giây, chậm hơn hàng trăm nghìn lần. ⟪ar,bl⟫Điện tích thừa bị hạt đa số lao tới dập tắt gần như tức thì. Nên dùng gần trung hòa điện là hoàn toàn chính đáng.'],
+['b9_1','Giờ làm ngược lại: đo xung rồi suy ra thông số vật liệu. Đó là thí nghiệm Haynes–Shockley. Một ⟪r1⟫thanh bán dẫn loại N, ⟪gh⟫bơm một xung lỗ trống tại tiếp điểm A, một ⟪ea,el⟫điện trường ngoài quét xung chạy dọc thanh tới tiếp điểm B ⟪rll,rl⟫cách A một đoạn {d|đê}.'],
+['b9_2','⟪gh⟫Nghiệm là chuông Gauss giống bài bốn, chỉ khác là {x|x} đổi thành {x − μ_p E t|x trừ muy pê nhân e nhân tê}: ⟪gh,ea⟫chuông trượt đi với vận tốc trôi {μ_p E|muy pê nhân e}, trong khi vẫn bè ra và thấp đi.'],
+['b9_3','Đo thứ nhất, độ linh động. ⟪sw,hand⟫Đỉnh xung tới B vào thời điểm {t_0|tê không}, ⟪rl,rl2⟫nên vận tốc là {d|đê} chia {t_0|tê không}, chia thêm {E|e}: {μ_p = d/(E t_0)|muy pê bằng đê chia e nhân tê không}. Toàn đại lượng đo trực tiếp được.'],
+['b9_4','Đo thứ hai, khuếch tán. ⟪gh⟫Xung càng rộng theo thời gian thì khuếch tán càng mạnh: {D_p = (μ_p E)² (Δt)² / (16 t_0)|đê pê bằng muy pê e bình nhân đen ta tê bình chia mười sáu tê không}. Rồi kiểm lại bằng ⟪gh⟫hệ thức Einstein từ buổi bảy.'],
+['b9_5','Đo thứ ba, thời gian sống. ⟪r2,q1,q2⟫Đổi điện trường để xung chạy nhanh hay chậm. ⟪r2⟫Chạy chậm thì ở lâu trên đường, mất nhiều hạt hơn, ⟪gh⟫diện tích xung nhỏ hơn. So hai lần đo: {τ = (t_02 − t_01)/ln(A_1/A_2)|tau bằng hiệu hai thời gian trôi chia lôga tự nhiên của tỉ số hai diện tích}.'],
+['n4_1','Trước khi vào chặng cuối, mình cần bạn thấy vì sao một mức Fermi không còn đủ. ⟪dark⟫Nhìn hai cái bể: bể trên là dải dẫn, bể dưới là dải hóa trị, giữa là vùng cấm. Trong bóng tối, có một mặt nước chung nằm giữa vùng cấm. Bể trên gần như trống, chỉ vài electron. Bể dưới gần như đầy, chỉ vài chỗ trống. Hai con số đó, electron ở bể trên và chỗ trống ở bể dưới, đều được quyết định bởi mặt nước chung ấy.'],
+['n4_2','⟪light⟫Bật đèn. Photon bơm electron từ bể dưới lên bể trên, mỗi lần một cặp. ⟪fast⟫Bên trong mỗi bể, electron va chạm nhau và va chạm với mạng tinh thể rất nhanh, cỡ một phần nghìn tỷ giây, nên chúng nhanh chóng san đều năng lượng và tạo ra mặt nước phẳng riêng của bể đó. ⟪slow⟫Còn đường ống nối hai bể, tức quá trình tái hợp, hẹp hơn rất nhiều, cỡ phần triệu giây hoặc lâu hơn. Mỗi bể có đủ thời gian lập cân bằng riêng, trong khi bể này chưa kịp thông sang bể kia.'],
+['n4_3','⟪split⟫Kết quả: mặt nước bể trên dâng lên, mặt nước bể dưới tụt xuống, hai mức Fermi giả tách ra. Độ tách đo mức bị khuấy động: càng sáng, càng tách. ⟪rate⟫Tắt đèn thì ống nhỏ giọt cho tới khi hai mặt nước lại về chung một mức. Và điều hay là công thức cũ vẫn dùng được: chỉ cần thay mức Fermi chung bằng mức của đúng bể mà mình đang đếm.'],
+['b10_1','Chặng cuối: giản đồ năng lượng. Ở cân bằng, ⟪fg⟫một mức Fermi duy nhất lo được cả hai nồng độ electron và lỗ trống. Nó ⟪fg,ce⟫nằm cao thì nhiều electron, ⟪ch⟫nằm thấp thì nhiều lỗ trống.'],
+['b10_2','Nhưng khi có hạt dư, {n p ≠ n_i²|en pê khác en i bình}, ⟪fg⟫một con số không đủ mô tả hai nồng độ độc lập nữa. Mình cần hai mức: [[mức Fermi giả]] ⟪fn⟫của electron {E_Fn|e ép en} và ⟪fp⟫của lỗ trống {E_Fp|e ép pê}, định nghĩa sao cho công thức cũ vẫn dùng được với nồng độ tổng mới.'],
+['b10_3','Ví dụ: silic loại N ở ba trăm kelvin, electron mười mũ mười lăm, {n_i|en i} mười mũ mười, nên lỗ trống chỉ mười mũ năm. ⟪ce,ch⟫Chiếu sáng cho mười mũ mười ba cặp dư. Trước hết, ở cân bằng, mức Fermi ⟪br,brl⟫nằm trên mức thuần không phẩy hai chín tám electron vôn.'],
+['b10_4','⟪fn⟫Electron đa số chỉ tăng một phần trăm, nên {E_Fn|e ép en} chỉ nhích lên không phẩy không không không hai electron vôn. Gần như đứng yên.'],
+['b10_5','⟪ch⟫Lỗ trống thiểu số thì tăng tám bậc độ lớn, từ mười mũ năm lên mười mũ mười ba, nên {E_Fp|e ép pê} ⟪fp⟫bị hất hẳn xuống dưới mức thuần không phẩy một bảy chín electron vôn. ⟪fn,fp⟫Hai mức tách ra.'],
+['b10_6','⟪sp,spl⟫Độ tách này đo mức mất cân bằng: {n p = n_i² e^((E_Fn − E_Fp)/kT)|en pê bằng en i bình nhân e mũ hiệu hai mức Fermi giả chia ka tê}. Tách không phẩy bốn bảy bảy electron vôn cho tích khoảng mười mũ hai mươi tám, khớp với tính trực tiếp. Đây chính là ⟪fn,fp⟫quy tắc hạt thiểu số nhìn trên giản đồ năng lượng.'],
+['b11_1','Làm một bài mẫu nhé. ⟪sea⟫Silic loại P, mười mũ mười sáu, thời gian sống mười micro giây, ⟪ct⟫chiếu sáng đều được một trăm nghìn tỉ electron dư rồi tắt. Electron cân bằng là hai phẩy hai lăm nhân mười mũ bốn, và dư chỉ bằng một phần trăm hạt đa số, nên đúng là kích thích mức thấp.'],
+['b11_2','⟪ct⟫Sau mười micro giây, tức một tau, còn một phần e, khoảng ba phẩy sáu tám nhân mười mũ mười ba. Tốc độ tái hợp dư lúc mới tắt bằng dư chia tau, cỡ mười mũ mười chín. Muốn còn một phần trăm thì chờ tau nhân lôga tự nhiên của một trăm, khoảng bốn mươi sáu micro giây.'],
+['b11_3','⟪or⟫Tổng kết nhé. Một: cân bằng là sinh bằng tái hợp. Hai: hạt dư tắt theo hàm mũ với thời gian sống tau, bật thì lên mức {g′τ|gờ phẩy tau}. Ba: phương trình liên tục cộng trôi và khuếch tán cho một phương trình lưỡng cực, với hạt thiểu số làm chủ.'],
+['b11_4','⟪or⟫Bốn: electron và lỗ trống dư đi chung nhờ phục hồi điện môi cực nhanh, và Haynes–Shockley đo được cả ba thông số. Năm: khi mất cân bằng, một mức Fermi tách thành hai. Hẹn gặp bạn ở buổi sau!']
 );
 
 /* ================= LÕI DỰNG PHIM ================= */
@@ -188,10 +197,125 @@ function fxRuns(seg){const w=seg.split(/\s+/).filter(Boolean),items=[];let run=[
 function fxLines(s){return String(s||'').split(/\s{2,}/).map(x=>x.replace(/^[\s·•]+|[\s·•]+$/g,'')).filter(Boolean).map(x=>'<span class="fxln">'+fxRuns(x)+'</span>').join('');}
 /* ---- Cue: tách lời đọc / phụ đề, ước lượng thời lượng ---- */
 const CUES=[]; const CID={};
-CUES_SRC.forEach(([id,raw])=>{
+CUES_SRC.forEach(([id,raw0])=>{
+  const hlm=[];let raw='',spoken=0;
+  raw0.split(/(⟪[^⟫]*⟫)/).forEach(p=>{if(p[0]==='⟪'){hlm.push({pos:spoken,keys:p.slice(1,-1).split(',').map(s=>s.trim()).filter(Boolean)});}
+    else{raw+=p;spoken+=p.replace(/\{[^|}]*\|([^}]*)\}/g,'$1').replace(/\[\[|\]\]/g,'').length;}});
   const say=raw.replace(/\{[^|}]*\|([^}]*)\}/g,'$1').replace(/\[\[|\]\]/g,'');
-  const fms=[];const sub=raw.replace(/\{([^|}]*)\|[^}]*\}/g,(m,f)=>'\u0001'+(fms.push(f)-1)+'\u0002');
-  CID[id]=CUES.length; CUES.push({id,say,sub,fm:fms,words:say.split(/\s+/).length});
+  /*BD_SUB_CLEAN*/function _cleanSub(s){
+  const D={không:'0',một:'1',mốt:'1',hai:'2',ba:'3',bốn:'4',tư:'4',năm:'5',lăm:'5',sáu:'6',bảy:'7',tám:'8',chín:'9'};
+  const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  const toSup=x=>String(x).split('').map(c=>SUP[c]||c).join('');
+  const pInt=str=>{
+    const w=str.trim().toLowerCase().split(/\s+/);
+    if(w.length===1&&D[w[0]]!==undefined)return parseInt(D[w[0]],10);
+    if(w.length===1&&w[0]==='mười')return 10;
+    let total=0,cur=0,ok=false;
+    for(let i=0;i<w.length;i++){
+      const t=w[i];
+      if(D[t]!==undefined){cur=parseInt(D[t],10);ok=true;}
+      else if(t==='mười'){total+=10;cur=0;ok=true;}
+      else if(t==='mươi'){total+=(cur||1)*10;cur=0;ok=true;}
+      else if(t==='trăm'){total+=(cur||1)*100;cur=0;ok=true;}
+      else if(t==='nghìn'||t==='ngàn'){total=(total+cur||1)*1000;cur=0;ok=true;}
+      else return null;
+    }
+    return ok?total+cur:null;
+  };
+  const B='(^|[\\s,.;:!?()\\[\\]—–-])';
+  const E='(?=$|[\\s,.;:!?()\\[\\]—–-])';
+  const wr=(pat,to)=>new RegExp(B+'('+pat+')'+E,'gi');
+  const nw='(?:không|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn)';
+  const numP=`(${nw}(?:\\s+${nw}){0,4})`;
+  // 1. mười mũ (trừ) Z -> 10^Z
+  s=s.replace(new RegExp(B+'mười mũ (trừ )?(mười lăm|mười sáu|mười bảy|mười tám|mười chín|hai mươi|mười|hai|ba|bốn|năm|sáu|bảy|tám|chín|một)'+E,'gi'),(m,pre,neg,p)=>{
+    const v=pInt(p);return v===null?m:pre+'10'+toSup((neg?'-':'')+v);
+  });
+  // 2. Số thập phân tiếng Việt: "không phẩy bảy mười ba" -> "0,713", "không phẩy hai lăm" -> "0,25"
+  s=s.replace(new RegExp(B+numP+'\\s+phẩy\\s+((?:không|một|hai|ba|bốn|năm|lăm|sáu|bảy|tám|chín|mười|mươi|tư|mốt)(?:\\s+(?:không|một|hai|ba|bốn|năm|lăm|sáu|bảy|tám|chín|mười|mươi|tư|mốt)){0,3})'+E,'gi'),(m,pre,a,b)=>{
+    const ia=pInt(a);if(ia===null)return m;
+    const bt=b.trim().toLowerCase().split(/\s+/);
+    let ds='';
+    if(bt.length===1){const v=pInt(b);ds=v!==null?String(v):b;}
+    else if(bt.length>=3&&D[bt[0]]!==undefined&&bt[1]==='mười'){
+      const v=pInt(bt.slice(1).join(' '));ds=v!==null?(D[bt[0]]+String(v)):bt.map(x=>D[x]!==undefined?D[x]:x).join('');
+    } else if(bt.includes('mươi')||bt.includes('mười')){
+      const v=pInt(b);ds=v!==null?String(v):bt.map(x=>D[x]!==undefined?D[x]:x).join('');
+    } else {
+      ds=bt.map(x=>D[x]!==undefined?D[x]:x).join('');
+    }
+    return /^\d+$/.test(ds)?(pre+ia+','+ds):m;
+  });
+  // 3. "X nhân 10^Y" -> "X×10^Y"
+  s=s.replace(new RegExp(B+'(\\d+(?:,\\d+)?|'+nw+'(?:\\s+'+nw+'){0,2})\\s+nhân\\s+(10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)','gi'),(m,pre,a,p10)=>{
+    const v=/^\d/.test(a)?a:pInt(a);return v===null?m:(pre+v+'×'+p10);
+  });
+  // 4. Số nguyên trước đơn vị / từ đếm
+  s=s.replace(new RegExp(B+numP+'(?=\\s*(?:kenvin|K\\b|xen-ti-mét|nano-mét|micro[\\s-]mét|micro[\\s-]giây|ăng-xtơ-rôm|mili electron vôn|electron vôn|vôn|ôm|giây|phần trăm|lần|độ|bậc|tau))','gi'),(m,pre,a)=>{
+    const v=pInt(a);return v===null?m:(pre+v);
+  });
+  // 5. Số nguyên sau từ so sánh/ước lượng
+  s=s.replace(new RegExp(B+'(cỡ|bằng|khoảng|còn|sau|gấp|hơn|dưới|trên|âm|cộng)\\s+'+numP+E,'gi'),(m,pre,kw,a)=>{
+    const v=pInt(a);return v===null?m:(pre+kw+' '+v);
+  });
+  // 6. Đơn vị & ký hiệu phiên âm -> ký tự chuẩn (Unicode-safe)
+  const rep=[
+    ['ôm\\s+xen-ti-mét','Ω·cm'],
+    ['xen-ti-mét\\s+vuông\\s+trên\\s+giây','cm²/s'],
+    ['xen-ti-mét\\s+trên\\s+giây','cm/s'],
+    ['vôn\\s+trên\\s+xen-ti-mét','V/cm'],
+    ['xen-ti-mét\\s+khối','cm³'],
+    ['xen-ti-mét','cm'],
+    ['nano-mét','nm'],
+    ['micro[\\s-]mét','μm'],
+    ['micro[\\s-]giây','μs'],
+    ['ăng-xtơ-rôm','Å'],
+    ['mili\\s+electron\\s+vôn','meV'],
+    ['electron\\s+vôn','eV'],
+    ['kenvin','K'],
+    ['vôn','V'],
+    ['phần\\s+trăm','%'],
+    ['gali\\s+asenua','GaAs'],
+    ['géc-ma-ni','Ge'],
+    ['lô-ga-rít','ln'],
+    ['lôga','ln'],
+    ['e\\s+ép\\s+i','E_Fi'],
+    ['e\\s+ép\\s+en','E_Fn'],
+    ['e\\s+ép\\s+pê','E_Fp'],
+    ['e\\s+ép','E_F'],
+    ['e\\s+gờ','E_g'],
+    ['e\\s+xê','E_c'],
+    ['e\\s+vê','E_v'],
+    ['e\\s+tới\\s+hạn','E_crit'],
+    ['en\\s+không','n₀'],
+    ['pê\\s+không','p₀'],
+    ['en\\s+xê','N_c'],
+    ['en\\s+vê','N_v'],
+    ['en\\s+đê','N_d'],
+    ['en\\s+a','N_a'],
+    ['en\\s+bê','N_B'],
+    ['en\\s+i','n_i'],
+    ['ka\\s+tê','kT'],
+    ['vê\\s+bi','V_bi'],
+    ['vê\\s+tê','V_t'],
+    ['vê\\s+bê','V_B'],
+    ['vê\\s+đê','v_d'],
+    ['ê-sờ','ε'],
+    ['tau','τ'],
+    ['xích\\s+ma','σ'],
+    ['muy','μ'],
+  ];
+  for(const [pat,to] of rep){
+    s=s.replace(wr(pat,to),(m,pre)=>pre+to);
+  }
+  s=s.replace(/(\d)\s+%/g,'$1%');
+  s=s.replace(/(\d)\s+×/g,'$1×');
+  s=s.replace(/\s+([,.;:?!])/g,'$1');
+  s=s.replace(/:\s*([.?!]|$)/g,'$1');
+  s=s.replace(/\s{2,}/g,' ');
+  return s.trim();
+}const _SM={"g(E)": "g(E)", "f(E)": "f(E)", "n₀": "n₀", "p₀": "p₀", "kT": "kT", "N_c": "N_c", "n_i": "n_i", "E_Fi": "E_Fi", "n_i²": "n_i²", "η_F": "η_F", "E_d": "E_d", "E_a": "E_a", "g": "g", "μ": "μ", "v_d": "v_d", "τ_c": "τ_c", "L": "L", "A": "A", "N_d": "N_d", "N_a": "N_a", "v_sat": "v_sat", "ℓ": "ℓ", "D": "D", "x": "x", "d": "d", "E_g": "E_g", "α_r": "α_r", "δn²": "δn²", "p_0": "p₀", "n_0": "n₀", "τ": "τ", "g′": "g′", "dx": "dx", "E": "E", "D′": "D′", "μ′": "μ′", "t_0": "t₀", "E_Fn": "E_Fn", "E_Fp": "E_Fp", "e": "e", "σ²": "σ²", "V_bi": "V_bi", "V_t": "V_t", "x_p": "x_p", "x_n": "x_n", "E_max": "E_max", "W": "W", "N": "N", "V_R": "V_R", "C": "C", "W²": "W²", "V_B": "V_B", "E_crit": "E_crit", "N_B": "N_B", "kT ln10 ≈ 0,0596 eV": "≈ 0,0596 eV", "g = 4": "g = 4", "E_g/kT": "E_g/kT", "T^(3/2)": "T^(3/2)", "T^(−3/2)": "T^(−3/2)", "V_T / L": "V_T/L", "V_bi + V_R": "V_bi + V_R"};const fms=[];const sub=_cleanSub(raw.replace(/\s*\{([^|}]*)\|[^}]*\}\s*/g,(m,f)=>_SM[f]?(' '+_SM[f]+' '):' ').replace(/hàm Fermi–Dirac f\(E\)/g,'hàm Fermi–Dirac'));
+CID[id]=CUES.length; CUES.push({id,say,sub,fm:fms,words:say.split(/\s+/).length,hl:hlm.map(h=>({f:h.pos/Math.max(1,spoken),keys:h.keys}))});
 });
 const TIM=(window.B8_TIMINGS&&window.B8_TIMINGS.cues)||[]; const TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
 let TOT=0;
@@ -215,6 +339,31 @@ let T=0; // thời gian toàn cục hiện tại
 const K=(id,a=0,b=1)=>{const c=cue(id);return invLerp(c.start+a*c.dur,c.start+b*c.dur,T)};      // tiến độ trong 1 cue
 const KR=(i0,i1,a=0,b=1)=>{const s=cue(i0).start,e=cue(i1).end;return invLerp(s+a*(e-s),s+b*(e-s),T)}; // tiến độ qua nhiều cue
 const KS=(id,sec)=>cue(id).start+sec; // mốc tuyệt đối tính từ đầu cue
+const HI=id=>{const c=cue(id),f=(T-c.start)/c.dur+.015;let k=[];for(const h of c.hl)if(f>=h.f)k=h.keys;return k;};
+const curOf=ids=>{let r=ids[0];for(const i of ids)if(T>=cue(i).start-.05)r=i;return r;};
+const HLT={},HP=.55;
+function hlFn(scope,keys,t){const st=HLT[scope]||(HLT[scope]={last:-9,on:{}});
+  if(t<st.last-.001||t-st.last>.5)st.on={};st.last=t;
+  Object.keys(st.on).forEach(k=>{if(keys.indexOf(k)<0)delete st.on[k];});
+  keys.forEach(k=>{if(st.on[k]===undefined)st.on[k]=t;});
+  return k=>{const a=st.on[k];if(a===undefined)return 0;const d=t-a;return d<2.5*HP?.5-.5*Math.cos(2*Math.PI*d/HP):1;};}
+function hkAdd(S,key,...o){const h=S.hk||(S.hk={});(h[key]||(h[key]=[])).push(...o);return S;}
+function hlObj(o,h){if(!o)return;if(Array.isArray(o)){o.forEach(x=>hlObj(x,h));return;}
+  const u=o.userData||(o.userData={});if(u.isInk||o.isLine||o.isLineSegments)return;
+  if(u.core&&u.glow){const r=u.r;u.core.scale.setScalar(r*(1+.55*h));if(h>.01)u.glow.scale.setScalar(r*2.4*(1+1.4*h));return;}
+  if(o.isSprite){if(!u.s0)u.s0=o.scale.clone();o.scale.copy(u.s0).multiplyScalar(1+.32*h);return;}
+  if(o.isMesh&&o.material&&!Array.isArray(o.material)){const m=o.material;
+    if(m.isMeshBasicMaterial){if(!u.c0)u.c0=m.color.clone();m.color.copy(u.c0).lerp(new THREE.Color(0xffffff),.6*h);}
+    else if(m.emissive!==undefined){if(!u.emInit){u.emInit=1;if(m.emissive.getHex()===0){m.emissive.copy(m.color);m.emissiveIntensity=0;}}
+      const cur=m.emissiveIntensity,base=(u.hLast!==undefined&&cur===u.hLast)?u.hBase:cur;u.hBase=base;m.emissiveIntensity=base+1.25*h;u.hLast=m.emissiveIntensity;}}
+  if(o.children&&!(u.core))o.children.forEach(c=>hlObj(c,h));}
+function HL(scope,ids,t,...models){const cur=curOf(ids),f=hlFn(scope,HI(cur),t);
+  models.forEach(m=>{if(m&&m.hk)for(const k in m.hk)hlObj(m.hk[k],f(k));});return f;}
+
+/* mốc thời gian tuyệt đối của khóa trong cue; KM = tiến độ 0→1 sau mốc trong 'secs' giây */
+const MT=(id,key)=>{const c=cue(id);const h=c.hl.find(h=>h.keys.indexOf(key)>=0);return h?c.start+h.f*c.dur:1e9;};
+const KM=(id,key,secs=1)=>{const a=MT(id,key);return a>1e8?0:easeInOut(invLerp(a,a+secs,T));};
+const HAS=(id,key)=>HI(id).indexOf(key)>=0;
 
 /* ---- Three.js ---- */
 const st=document.getElementById('st'),canvas=document.getElementById('gl');
@@ -396,7 +545,7 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
 
 /* ---- Âm thanh (tùy chọn): audio/b8/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
-const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../../nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true,ccOn=true,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true,ccOn=true,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
 function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
   if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end-.02){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
@@ -585,6 +734,69 @@ function VArrow(g,col,x,y,z){const a=Arrow(col);a.rotation.z=Math.PI/2;a.positio
 function HArrow(g,col,x,y,z){const a=Arrow(col);a.position.set(x,y,z||0);g.add(a);return a;}
 function Sun(g,x,y,z,r=.6){const s=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),toon({color:0xfdcf47,emissive:0xf5bb0b,emissiveIntensity:1.2}));s.position.set(x,y,z);g.add(s);const gl=GL(0xfbc524,r*6,x,y,z,g);return {s,gl};}
 
+/* ================= MÔ HÌNH MỚI: NỀN MÓNG BUỔI 8 ================= */
+const PA=(id,key)=>KM(id,key,.6)*(1-K(id,.93,1));
+/* Đám hạt dư: mỗi hạt có đồng hồ riêng, không nhớ gì, chết ở thời điểm ngẫu nhiên (phân bố mũ) */
+function Decay(g){const S={vis:1,t0:0,tau:5,N:140,alive:140,cyc:20};const W=9,H=2.4,D=2.4;
+  const bx=glass(W,H,D,0x93c5fd,.1);bx.position.y=H/2;g.add(bx);
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D)),new THREE.LineBasicMaterial({color:0xbfdbfe,transparent:true,opacity:.6}));ed.position.y=H/2;g.add(ed);
+  S.m=[];S.life=[];for(let i=0;i<S.N;i++){const m=marble(COL.e,.13,2.6);g.add(m);S.m.push(m);S.life.push(-S.tau*Math.log(.02+.97*rnd(i+3,17)));}
+  S.frame=function(t){const v=S.vis,s=Math.max(0,(T-S.t0))%S.cyc;let n=0;
+    S.m.forEach((m,i)=>{m.position.set((rnd(i,1)-.5)*(W-.6)+Math.sin(t*1.6+i)*.18,.2+rnd(i,2)*(H-.4)+Math.sin(t*2.1+i*1.7)*.15,(rnd(i,3)-.5)*(D-.6)+Math.cos(t*1.3+i)*.15);
+      const L=S.life[i];if(s<L){n++;plainGlow(m);setMarble(m,v);}else if(s<L+.35)dieFx(m,(s-L)/.35,v);else setMarble(m,0);});S.alive=n;};
+  return S;}
+
+/* Biển lỗ trống + cụm electron dư: hạt đa số chỉ dồn nhẹ để che chắn, đi cùng cụm như một con sóng */
+function Screen(g){const S={vis:1,c:-3,s:0,N:64};const SL=glass(11,1.6,2.2,0xfda4af,.08);SL.position.y=.8;g.add(SL);
+  S.h=[];for(let i=0;i<S.N;i++){const m=marble(HOLE,.095,2.2);g.add(m);S.h.push(m);}
+  S.e=[];for(let i=0;i<7;i++){const m=marble(COL.e,.15,3.2);g.add(m);S.e.push(m);}
+  S.gp=glow(0xfa4c78,2.8);S.gn=glow(0x38def8,2.8);g.add(S.gp,S.gn);S.bl=glow(0xfdcf47,3.6);g.add(S.bl);
+  S.fa=Arrow(0xfdcf47);S.fa.position.set(-5,2.6,0);S.fa.setLen(3.2);g.add(S.fa);S.fl=LB(g,'điện trường ngoài','#fde68a',.45,-3.4,3.3);
+  S.frame=function(t){const v=S.vis,c=S.c;
+    S.h.forEach((m,i)=>{const x0=-5+(i+.5)/S.N*10+(rnd(i,3)-.5)*.1,d=x0-c,pull=S.s*.55*(-d)*Math.exp(-d*d/1.4);
+      m.position.set(x0+pull+Math.sin(t*2+i)*.05,.3+rnd(i,2)*1.2+Math.sin(t*2.3+i*1.3)*.06,(rnd(i,5)-.5)*1.6);plainGlow(m);setMarble(m,v);});
+    S.e.forEach((m,i)=>{m.position.set(c+(rnd(i,7)-.5)*.9+Math.sin(t*3+i)*.07,.5+rnd(i,8)*.9+Math.sin(t*2.7+i)*.07,(rnd(i,9)-.5)*1.2);plainGlow(m);setMarble(m,v);});
+    const q=1-S.s;S.gp.visible=S.gn.visible=v>.02&&q>.05;S.gp.material.opacity=.5*q;S.gn.material.opacity=.5*q;S.gp.position.set(c-1.4,.8,0);S.gn.position.set(c+1.2,.8,0);
+    S.bl.visible=v>.02&&S.s>.05;S.bl.material.opacity=.35*S.s;S.bl.position.set(c,.8,0);};
+  return S;}
+
+/* Hạt phun ra từ nguồn, đi lang thang (quãng đường ~ căn thời gian), chết ở lúc ngẫu nhiên, để lại chấm sáng nơi chết */
+function Walk2(g){const S={vis:1,t0:0,tau:3,N:90,A:1.3,cyc:26,on:1,Lm:0};const fl=box(11,.12,2.6,0x1f2a3a,{metalness:.5});fl.position.set(4.2,-.06,0);g.add(fl);
+  S.src=box(.6,1.2,2.6,0xf5bb0b,{emissive:0xce5109,emissiveIntensity:.8});S.src.position.set(-.5,.6,0);g.add(S.src);
+  S.p=[];S.d=[];S.lf=[];S.ls=[];S.gv=[];
+  for(let i=0;i<S.N;i++){const m=marble(COL.e,.1,2.6),d=marble(AMB,.07,2);g.add(m,d);S.p.push(m);S.d.push(d);S.lf.push(Math.min(10,-S.tau*Math.log(.02+.97*rnd(i+5,23))));S.ls.push(rnd(i,31)*16);S.gv.push(Math.abs(gz(i+7)));}
+  S.Lb=bar(1,0x32f684,.05);S.Lb.rotation.z=-Math.PI/2;g.add(S.Lb);S.Lt=bar(1.6,0x32f684,.06);g.add(S.Lt);S.Ll=LB(g,'L','#4ff895',.8,0,1.9);
+  S.frame=function(t){const v=S.vis,cs=Math.max(0,T-S.t0)%S.cyc;let near=0;
+    S.p.forEach((m,i)=>{const s=cs-S.ls[i],L=S.lf[i],z=(rnd(i,4)-.5)*2;const d=S.d[i];
+      const xf=s=>.1+S.A*Math.sqrt(Math.max(0,s))*S.gv[i];
+      if(s>=0&&s<L){m.position.set(xf(s)+Math.sin(t*5+i)*.07,.2+Math.abs(Math.sin(t*4+i))*.15,z+Math.sin(t*3+i)*.07);plainGlow(m);setMarble(m,v);setMarble(d,0);}
+      else if(s>=L){const x=xf(L);const q=cl((s-L)/.3);setMarble(m,q<1?v*(1-q):0);if(q<1&&q>0){m.position.set(x,.2,z);plainGlow(m);}d.position.set(x,.12,z);plainGlow(d);setMarble(d,v*Math.min(1,q*2));}
+      else{setMarble(m,0);setMarble(d,0);}});
+    const L=S.A*Math.sqrt(S.tau)/Math.SQRT2;S.Lm=L;S.Lb.visible=S.Lt.visible=S.Ll.visible=S.on>.02&&v>.02;S.Lb.scale.y=Math.max(.01,L*S.on);S.Lb.position.set(0,1.25,1.4);S.Lt.position.set(L*S.on,1.25-.1,1.4);S.Lt.scale.y=.2;S.Ll.position.set(L*S.on,1.8,1.4);};
+  return S;}
+
+/* Hai bể: bể trên = dải dẫn, bể dưới = dải hóa trị; trong mỗi bể hạt trộn rất nhanh, ống nối giữa hai bể rất hẹp */
+function Dual(g){const S={vis:1,common:1,efc:2.8,efv:2.8,pump:0,drip:0};const W=9;
+  S.cbv=glass(W,2.2,2.4,0x38def8,.12);S.cbv.position.y=4.5;S.vbv=glass(W,2.2,2.4,0xfa4c78,.12);S.vbv.position.y=1.1;g.add(S.cbv,S.vbv);
+  [4.5,1.1].forEach((y,i)=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,2.2,2.4)),new THREE.LineBasicMaterial({color:i?0xfda4af:0x7dd3fc,transparent:true,opacity:.7}));e.position.y=y;g.add(e);});
+  S.gap=new THREE.Mesh(new THREE.BoxGeometry(W+.05,1.2,2.45),toon({color:0x64748b,transparent:true,opacity:.35,roughness:1,metalness:0}));S.gap.position.y=2.8;g.add(S.gap);LB(g,'vùng cấm','#e2e8f0',.5,-3.4,2.8,1.3);
+  LB(g,'bể trên · dải dẫn','#4ce3fb',.5,-3,5.9);LB(g,'bể dưới · dải hóa trị','#fda4af',.5,-3,-.4);
+  S.pipe=cyl(.1,.1,1.4,0x94a3b8,{metalness:.6,transparent:true,opacity:.85});S.pipe.position.set(4.9,2.8,0);g.add(S.pipe);
+  const pl=(col)=>{const b=box(W+.3,.07,2.55,col,{emissive:col,emissiveIntensity:.9,transparent:true,opacity:.9});g.add(b);return b;};
+  S.pg=pl(COL.fermi);S.pc=pl(0x4ce3fb);S.pv=pl(0xfb7185);
+  S.ce=[];S.vh=[];for(let i=0;i<36;i++){const a=marble(COL.e,.1,2.4),b=marble(HOLE,.1,2.4);g.add(a,b);S.ce.push(a);S.vh.push(b);}
+  S.pm=[];for(let i=0;i<5;i++){const m=marble(AMB,.12,3);g.add(m);S.pm.push(m);}S.dm=[];for(let i=0;i<2;i++){const m=marble(COL.e,.1,2.6);g.add(m);S.dm.push(m);}
+  const sm=x=>{x=cl(x);return x*x*(3-2*x);};
+  S.frame=function(t){const v=S.vis,cm=S.common;
+    S.pg.visible=v>.02&&cm>.02;S.pg.position.y=2.8;S.pg.material.opacity=.9*cm;
+    S.pc.visible=S.pv.visible=v>.02&&cm<.98;S.pc.position.y=S.efc;S.pv.position.y=S.efv;S.pc.material.opacity=S.pv.material.opacity=.9*(1-cm);
+    const nE=2+Math.round(34*sm((S.efc-2.8)/1.4)),nH=2+Math.round(34*sm((2.8-S.efv)/1.4));
+    S.ce.forEach((m,i)=>{m.position.set((rnd(i,1)-.5)*(W-.7)+Math.sin(t*6+i*1.3)*.5,3.55+rnd(i,2)*1.8+Math.sin(t*7.5+i)*.3,(rnd(i,3)-.5)*1.8);plainGlow(m);setMarble(m,i<nE?v:0);});
+    S.vh.forEach((m,i)=>{m.position.set((rnd(i,4)-.5)*(W-.7)+Math.sin(t*6+i*1.1)*.5,.4+rnd(i,5)*1.8+Math.sin(t*7+i)*.3,(rnd(i,6)-.5)*1.8);plainGlow(m);setMarble(m,i<nH?v:0);});
+    S.pm.forEach((m,i)=>{const ph=(t*.55+i/5)%1;m.position.set(-3.6+i*1.6+Math.sin(t+i)*.1,lerp(1.9,3.9,ph),0);plainGlow(m);setMarble(m,S.pump*Math.sin(Math.PI*ph)*v);});
+    S.dm.forEach((m,i)=>{const ph=(t*.08+i/2)%1;m.position.set(4.9,lerp(3.45,2.15,ph),0);plainGlow(m);setMarble(m,S.drip*Math.sin(Math.PI*ph)*v);});};
+  return S;}
+
 /* ===== b0: mở đầu ===== */
 ACTS.push({id:'b0',from:'b0_1',to:'b0_4',
 cam:CK([['b0_1',[0,3.2,11],[0,1.2,0],[0,3.4,11.5],[0,1.4,0]],['b0_2',[0,3.6,13],[0,2,0],[0,3.8,13],[0,2.2,0]],['b0_3',[0,3.4,11.5],[0,1.8,0],[0,3.2,10.5],[0,1.4,0]],['b0_4',[0,3.8,13.5],[0,2,0],[0,4,14],[0,2,0]]]),
@@ -593,7 +805,7 @@ build(g){const S={};S.slab=glass(8.6,2.2,2.6,0x4ce3fb,.16);S.slab.position.y=1.1
   S.e=M(g,14,COL.e,.09);S.h=M(g,14,HOLE,.09);S.x=M(g,10,AMB,.09);
   S.props=new THREE.Group();g.add(S.props);const sun=Sun(S.props,-5,4.3,-.5,.55);LB(S.props,'Ánh sáng','#fde68a',.5,-5,5.2,-.5);
   S.led=new THREE.Mesh(new THREE.SphereGeometry(.5,20,14),toon({color:0xfdcf47,emissive:0xf5bb0b,emissiveIntensity:1}));S.led.position.set(0,4.3,0);S.props.add(S.led);GL(0xfbc524,3.4,0,4.3,0,S.props);LB(S.props,'LED','#fde68a',.5,0,5.2);
-  const sol=box(2.2,.1,1.6,0x0a4deb,{metalness:.7,roughness:.25});sol.rotation.set(-.6,0,.15);sol.position.set(5,4.2,0);S.props.add(sol);for(let i=1;i<4;i++){const l=box(.03,.12,1.6,0x93c5fd);l.rotation.copy(sol.rotation);l.position.set(3.9+i*.55,4.2,0);S.props.add(l);}LB(S.props,'Pin mặt trời','#93c5fd',.5,5,5.3);return S;},
+  const sol=box(2.2,.1,1.6,0x0a4deb,{metalness:.7,roughness:.25});sol.rotation.set(-.6,0,.15);sol.position.set(5,4.2,0);S.props.add(sol);for(let i=1;i<4;i++){const l=box(.03,.12,1.6,0x93c5fd);l.rotation.copy(sol.rotation);l.position.set(3.9+i*.55,4.2,0);S.props.add(l);}LB(S.props,'Pin mặt trời','#93c5fd',.5,5,5.3);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);const ag=easeInOut(K('b0_3',0,.5));
   S.e.forEach((m,i)=>{W3(m,i,t,(rnd(i,1)-.5)*7.4,.45+rnd(i,2)*1.3,(rnd(i,3)-.5)*1.7,.25+ag*.8,.15+ag*.3,.3,.5+ag*2.2);setMarble(m,1);});
   S.h.forEach((m,i)=>{W3(m,i+20,t,(rnd(i,11)-.5)*7.4,.45+rnd(i,12)*1.3,(rnd(i,13)-.5)*1.7,.25+ag*.8,.15+ag*.3,.3,.5+ag*2.2);setMarble(m,1);});
@@ -602,6 +814,7 @@ update(S,u,t){const c=id=>cue(id);const ag=easeInOut(K('b0_3',0,.5));
   pin(0,V3(0,4.3,0),'LED: bơm hạt tải vào','','amber',NA('b0_2',.3,.45,.9,1),-60,60);pin(1,V3(5,4.2,0),'Pin mặt trời: hứng photon','','',NA('b0_2',.5,.65,.9,1),-20,70);pin(2,V3(-5,4.3,-.5),'Cảm biến ảnh: bắt photon','','rose',NA('b0_2',.65,.8,.9,1),60,70);
   stat('Hạt tải dư','thêm vào ngoài mức cân bằng',NA('b0_3',.35,.5,.93,1));
   pin(0,V3(-3.4,1.6,1),'Mục 1–3 · sinh · tái hợp · τ','','amber',NA('b0_4',.1,.25,.93,1),-20,-60);pin(1,V3(0,2.2,1),'Mục 4–7 · liên tục · lưỡng cực','','green',NA('b0_4',.3,.45,.93,1),0,-100);pin(2,V3(3.4,1.6,1),'Mục 8–11 · bài toán · Haynes–Shockley · Fermi giả','','rose',NA('b0_4',.5,.65,.93,1),-10,-60);
+  HL('b0',['b0_1','b0_2','b0_3','b0_4'],t,S);
 }});
 
 /* ===== b1: cân bằng động ===== */
@@ -612,7 +825,7 @@ build(g){const S={};S.tk=mkTank(g,-4.6,-.2,0,2.4,3.2,1.6,90,0x4d81f9);
   LB(g,'vòi: sinh','#fde68a',.5,-6.1,4.5);LB(g,'lỗ thoát: tái hợp','#fda4af',.5,-2.2,-.4);
   S.di=M(g,7,0x4d81f9,.08,2);S.do=M(g,7,0x4d81f9,.08,2);
   S.L=SUB(g);S.pl=Plates(S.L,{x0:-1.2,x1:6.4,yc:3.4,yv:0});S.E=M(S.L,6,COL.e,.11);S.H=M(S.L,6,HOLE,.11);S.ph=[];for(let i=0;i<6;i++){const s=glow(0xfdcf47,1.2);s.visible=false;S.L.add(s);S.ph.push(s);}
-  S.eg=VArrow(S.L,0xfdcf47,-.9,0,0);S.eg.setLen(3.4);S.egl=LB(S.L,'E_g','#fde68a',.55,-.5,1.7);return S;},
+  S.eg=VArrow(S.L,0xfdcf47,-.9,0,0);S.eg.setLen(3.4);S.egl=LB(S.L,'E_g','#fde68a',.55,-.5,1.7);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);tankSet(S.tk,.62,t);
   S.di.forEach((m,i)=>{const ph=(t*.7+i/7)%1;m.position.set(-4.6,lerp(3.6,2.3,ph),0);plainGlow(m);setMarble(m,1);});
   S.do.forEach((m,i)=>{const ph=(t*.7+i/7)%1;m.position.set(-2.95+ph*.5,.5-ph*ph*1.8,0);plainGlow(m);setMarble(m,1-ph*.6);});
@@ -628,6 +841,7 @@ update(S,u,t){const c=id=>cue(id);tankSet(S.tk,.62,t);
   if(T>=c('b1_3').start)stat('Sinh theo cặp','1 electron + 1 lỗ trống',NA('b1_3',.65,.78,.93,1));
   pin(0,V3(2.5,1.8,.5),'Rơi xuống lấp chỗ trống','','rose',NA('b1_4',.2,.35,.9,1),-110,-40);pin(1,V3(3.7,1.3,0),'Giải phóng ≈ E_g: ánh sáng / nhiệt','','amber',NA('b1_4',.45,.6,.9,1),80,-60);
   if(T>=c('b1_5').start){const k=K('b1_5',.2,1);stat(k<.55?'G_n0 = G_p0 = R_n0 = R_p0':'n₀·p₀ = nᵢ²',k<.55?'sinh bằng tái hợp':'hệ quả của sự bù trừ',k<.55?K('b1_5',.2,.3):NA('b1_5',.6,.72,.95,1));}
+  HL('b1',['b1_1','b1_2','b1_3','b1_4','b1_5'],t,S);
 }});
 
 /* ===== b2: ánh sáng sinh hạt dư ===== */
@@ -638,7 +852,7 @@ build(g){const S={};S.A=SUB(g);const sl=glass(9,2.4,2.6,0x4ce3fb,.16);sl.positio
   LB(S.A,'Ánh sáng chiếu đều','#fde68a',.55,-4.8,4.3);S.B=SUB(g);
   S.t1=mkTank(S.B,-3.6,-.2,0,3.4,4.2,2,170,HOLE);S.t2=mkTank(S.B,3.6,-.2,0,3.4,4.2,2,170,COL.e);LB(S.B,'Biển lỗ trống p₀ (đa số)','#fda4af',.5,-3.6,4.5);LB(S.B,'Electron n₀ (thiểu số)','#4ce3fb',.5,3.6,4.5);
   S.lk=new THREE.Group();S.B.add(S.lk);const lb=box(.8,.6,.5,0xcbd5e1,{metalness:.8,roughness:.3});lb.position.y=.3;S.lk.add(lb);S.sh=new THREE.Mesh(new THREE.TorusGeometry(.26,.06,10,20,Math.PI),toon({color:0xe2e8f0,metalness:.9,roughness:.2}));S.sh.position.y=.6;S.lk.add(S.sh);S.lk.position.set(0,1.6,0);S.lkl=LB(S.B,'n·p = nᵢ²','#fde68a',.55,0,2.9);
-  S.mk=bar(.05,0xfdcf47,.7);S.mk.scale.set(1,.03,1);S.B.add(S.mk);return S;},
+  S.mk=bar(.05,0xfdcf47,.7);S.mk.scale.set(1,.03,1);S.B.add(S.mk);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);const aOn=T<c('b2_4').start-.1;S.A.visible=aOn;S.B.visible=!aOn;
   const s=T-c('b2_1').start,span=(c('b2_3').end-c('b2_1').start)*.8;
   for(let i=0;i<16;i++){const hit=1+i*span/16,a=s-hit;const x=-4+rnd(i,1)*8,y=.5+rnd(i,2)*1.4,z=(rnd(i,3)-.5)*1.6;const ph=S.P[i];
@@ -654,6 +868,7 @@ update(S,u,t){const c=id=>cue(id);const aOn=T<c('b2_4').start-.1;S.A.visible=aOn
   pin(0,V3(-3.6,3.1,1),'Lỗ trống p₀ ≈ 5×10¹⁶','','rose',NA('b2_4',.3,.45,.93,1),-20,-70);pin(1,V3(3.6,.3,1),'Electron n₀ ≈ 4,5×10³','chỉ vài hạt','',NA('b2_4',.5,.65,.93,1),20,-70);
   pin(0,V3(-3.6,3.3,1),'Chỉ tăng 0,2%','biển gần như không nhúc nhích','rose',NA('b2_5',.2,.35,.93,1),-10,-70);pin(1,V3(3.6,3.3,1),'Từ ~10³ lên 10¹⁴','gấp hàng chục tỉ lần · minh họa','',NA('b2_5',.3,.45,.93,1),-10,-60);
   if(T>=c('b2_5').start)stat('n·p ≈ 5×10³⁰  ≫  nᵢ² = 2,25×10²⁰','vượt hơn 10 bậc độ lớn',NA('b2_5',.55,.7,.95,1));
+  HL('b2',['b2_1','b2_2','b2_3','b2_4','b2_5'],t,S);
 }});
 
 /* ===== b3: tái hợp, LLI, thời gian sống ===== */
@@ -672,7 +887,7 @@ build(g){const S={};
   S.fi=M(S.F,7,0xfbc524,.09,2.4);S.fo=M(S.F,8,COL.e,.08,2);const ce=box(3.3,.05,.15,0xfdcf47);ce.position.set(0,-.1+.8*3.4,.9);S.F.add(ce);LB(S.F,'mức trần g′τ','#fde68a',.5,-2.6,-.1+.8*3.4);LB(S.F,'vòi g′ (ánh sáng)','#fde68a',.5,-2.4,5);LB(S.F,'rỉ R′ = δn/τ','#4ce3fb',.5,3.6,.1);
   S.B=SUB(g);S.pl=Plates(S.B,{x0:-5,x1:5,yc:3.4,yv:0});
   S.Sr=SUB(S.B);const tr=glass(2,.12,2,0xfbc524,.55);tr.position.set(0,1.7,0);S.Sr.add(tr);LB(S.Sr,'bẫy (khuyết tật)','#fde68a',.5,0,2.3);S.se=marble(COL.e,.13,3);S.sh=marble(HOLE,.13,3);S.Sr.add(S.se,S.sh);
-  S.Au=SUB(S.B);S.aa=marble(COL.e,.13,3);S.ab=marble(COL.e,.13,3);S.ah=marble(HOLE,.13,3);S.Au.add(S.aa,S.ab,S.ah);S.tg=glow(0xfdcf47,2.6);S.Au.add(S.tg);S.Au.add(LB(S.Au,'hạt thứ ba','#fde68a',.5,1.4,5.2));return S;},
+  S.Au=SUB(S.B);S.aa=marble(COL.e,.13,3);S.ab=marble(COL.e,.13,3);S.ah=marble(HOLE,.13,3);S.Au.add(S.aa,S.ab,S.ah);S.tg=glow(0xfdcf47,2.6);S.Au.add(S.tg);S.Au.add(LB(S.Au,'hạt thứ ba','#fde68a',.5,1.4,5.2));Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);const inM=T<c('b3_4').start-.05,inS=T>=c('b3_4').start-.05&&T<c('b3_5').start-.05,inD=T>=c('b3_5').start-.05&&T<c('b3_6').start-.05,inR=T>=c('b3_6').start-.05&&T<c('b3_7').start-.05,inF=T>=c('b3_7').start-.05&&T<c('b3_8').start-.05,inB=T>=c('b3_8').start-.05;
   S.M.visible=inM;S.S.visible=inS;S.D.visible=inD;S.R.visible=inR;S.F.visible=inF;S.B.visible=inB;S.Sr.visible=T<c('b3_9').start-.05;S.Au.visible=T>=c('b3_9').start-.05;
   if(inM){const nA=T<c('b3_1').end?2+Math.floor(4*K('b3_1',.3,.9)):6;
@@ -711,7 +926,20 @@ update(S,u,t){const c=id=>cue(id);const inM=T<c('b3_4').start-.05,inS=T>=c('b3_4
       if(ph>=.45&&ph<.6){dieFx(a,(ph-.45)/.15,1);dieFx(h,(ph-.45)/.15,1);}
       S.tg.position.set(-1.2,.3,0);S.tg.material.opacity=ph>.45&&ph<.6?.9*Math.sin(Math.PI*(ph-.45)/.15):0;S.tg.scale.setScalar(2+4*(ph-.45)*3);
       pin(0,V3(1.2,5,0),'Bị hất lên cao','','rose',NA('b3_9',.3,.45,.93,1),-100,0);if(T>=c('b3_9').start+c('b3_9').dur*.5)stat('Auger · hạt tải rất đông','vẫn gói vào một τ',K('b3_9',.5,.65));}}
+  HL('b3',['b3_1','b3_2','b3_3','b3_4','b3_5','b3_6','b3_7','b3_8','b3_9'],t,S);
 }});
+
+/* ===== n1: vì sao hàm mũ ===== */
+ACTS.push({id:'n1',from:'n1_1',to:'n1_2',
+cam:CK([['n1_1',[0,3.2,12],[0,1.3,0],[0,3.2,11.5],[0,1.3,0]],['n1_2',[0,3.2,11.5],[0,1.3,0],[0,3.4,12],[0,1.3,0]]]),
+build(g){const S={};S.D=Decay(g);hkAdd(S,'pop',S.D.m);hkAdd(S,'half',S.D.m);hkAdd(S,'life',S.D.m.filter((m,i)=>S.D.life[i]>6));return S;},
+update(S,u,t){const c=id=>cue(id),D=S.D;D.vis=1;D.t0=MT('n1_1','pop');D.cyc=c('n1_2').start+1-D.t0;D.frame(t);
+  const tm=Math.max(0,T-D.t0);if(T>=MT('n1_1','half')){stat('sau '+(tm/D.tau).toFixed(1).replace('.',',')+' τ · còn '+Math.round(100*D.alive/D.N)+'%','mỗi τ: nhân với 1/e',KM('n1_1','half',1)*(1-K('n1_2',.2,.3)));}
+  pin(0,V3(0,2.9,0),'Mỗi hạt: xác suất chết mỗi giây như nhau','không nhớ tuổi','amber',PA('n1_1','pop')*(T<MT('n1_1','half')?1:0),0,-40);
+  pin(0,V3(2.5,2.2,0),'Tuổi thọ trung bình = τ','','green',PA('n1_2','life'),40,-60);
+  HL('n1',['n1_1','n1_2'],t,S);
+}});
+
 
 /* ===== b4: phương trình liên tục ===== */
 ACTS.push({id:'b4',from:'b4_1',to:'b4_5',
@@ -719,7 +947,7 @@ cam:CK([['b4_1',[0,3.4,13],[0,1.8,0],[0,3.4,12.2],[0,1.8,0]],['b4_2',[0,3.6,12.5
 build(g){const S={};S.cb=mkTank(g,0,0,0,3,3,3,70,HOLE);S.fi=M(g,16,HOLE,.1);S.fo=M(g,16,HOLE,.1);
   const p1=glass(5.2,.5,.5,0xbfdbfe,.15);p1.position.set(-4.1,1.5,0);const p2=glass(5.2,.5,.5,0xbfdbfe,.15);p2.position.set(4.1,1.5,0);g.add(p1,p2);
   S.ai=HArrow(g,0x32f684,-4.6,3.7);S.ao=HArrow(g,0xf73c6b,1.7,3.7);S.ag=VArrow(g,0xfbc524,-.8,5.3);S.ag.rotation.z=-Math.PI/2;S.ar=VArrow(g,0xfa4c78,.8,3.4);
-  S.lc=LB(g,'khối nhỏ dx·dy·dz','#bfdbfe',.5,0,-.12,1.6);return S;},
+  S.lc=LB(g,'khối nhỏ dx·dy·dz','#bfdbfe',.5,0,-.12,1.6);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);let fi=.6,fo=.6,gg=0,rr=0,lv=.5;const k2=T>=c('b4_2').start;
   if(T>=c('b4_2').start&&T<c('b4_3').start){gg=K('b4_2',.45,.6);rr=K('b4_2',.6,.75);}
   if(T>=c('b4_3').start&&T<c('b4_4').start){fi=.95;fo=.45;lv=lerp(.25,.8,K('b4_3',.2,.9));}
@@ -735,6 +963,7 @@ update(S,u,t){const c=id=>cue(id);let fi=.6,fo=.6,gg=0,rr=0,lv=.5;const k2=T>=c(
   if(T>=c('b4_3').start)stat('vào − ra = −(∂F/∂x) · dx','độ dốc của thông lượng',NA('b4_3',.55,.7,.95,1));
   if(T>=c('b4_4').start&&T<c('b4_5').start)stat('∂p/∂t = −∂F/∂x + g − R','phương trình liên tục',NA('b4_4',.35,.5,.95,1));
   if(T>=c('b4_5').start)stat('d(δp)/dt = g′ − R′','mẫu đều: bỏ phần dòng hạt → đúng mục 3',NA('b4_5',.3,.45,.95,1));
+  HL('b4',['b4_1','b4_2','b4_3','b4_4','b4_5'],t,S);
 }});
 
 /* ===== b5: trôi + khuếch tán ===== */
@@ -744,7 +973,7 @@ const clamp2=(v,a,b)=>Math.max(a,Math.min(b,v));
 ACTS.push({id:'b5',from:'b5_1',to:'b5_4',
 cam:CK([['b5_1',[0,3.4,11.5],[0,1.4,0],[0,3.2,10.5],[0,1.4,0]],['b5_2',[0,4,13],[0,1.6,0],[0,4,13],[0,1.6,0]],['b5_3',[0,3.2,10.5],[0,1.4,0],[0,3.2,10],[0,1.4,0]],['b5_4',[0,4,12.5],[0,1.8,0],[0,4,12.5],[0,1.8,0]]]),
 build(g){const S={};S.p=Lump(g,0xce093a,-.9,0xfa4c78);S.n=Lump(g,0x04b7d2,.9,0x38def8);S.ea=HArrow(g,0xfdcf47,-1.5,4.6);S.ea.setLen(3);S.el=LB(g,'điện trường E','#fde68a',.5,0,5.2);
-  S.s1=HArrow(g,0xfbc524,.4,-.3);S.s2=HArrow(g,0xfbc524,-.4,-.3);S.s2.rotation.y=Math.PI;S.dr=HArrow(g,0x32f684,0,3.6);S.dr.visible=false;S.qm=LB(g,'?','#fde68a',1.4,0,3);S.ei=VArrow(g,0xfa4c78,0,.3);return S;},
+  S.s1=HArrow(g,0xfbc524,.4,-.3);S.s2=HArrow(g,0xfbc524,-.4,-.3);S.s2.rotation.y=Math.PI;S.dr=HArrow(g,0x32f684,0,3.6);S.dr.visible=false;S.qm=LB(g,'?','#fde68a',1.4,0,3);S.ei=VArrow(g,0xfa4c78,0,.3);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});hkAdd(S,'p',S.p.L.group,S.p.ms);hkAdd(S,'n',S.n.L.group,S.n.ms);return S;},
 update(S,u,t){const c=id=>cue(id);S.n.L.group.visible=S.n.ms[0].visible=true;
   const t1=T<c('b5_2').start,t2=T>=c('b5_2').start&&T<c('b5_3').start,t3=T>=c('b5_3').start&&T<c('b5_4').start,t4=T>=c('b5_4').start;
   S.p.L.group.visible=true;S.n.L.group.visible=!t1&&!t3;S.n.ms.forEach(m=>m.visible=false);S.ea.visible=S.el.visible=t2||t4;S.s1.visible=S.s2.visible=S.dr.visible=false;S.qm.visible=S.ei.visible=false;
@@ -758,6 +987,7 @@ update(S,u,t){const c=id=>cue(id);S.n.L.group.visible=S.n.ms[0].visible=true;
     pin(0,V3(-1.2+.55*s+sg*1.6,.2,0),'khuếch tán: loang đỉnh','','amber',NA('b5_3',.1,.25,.45,.55),60,60);pin(1,V3(-1.2+.55*s,A+1,0),'trôi: cả cụm dịch theo E','','green',NA('b5_3',.35,.5,.7,.8),0,-60);pin(2,V3(-1.2+.55*s,A*.5,.5),'sinh − tái hợp: thêm bớt','','rose',NA('b5_3',.65,.8,.93,1),90,-60);}
   if(t4){const s=1.4;lumpSet(S.p,.3,.9,2,t);lumpSet(S.n,-.3,.9,2,t);S.n.ms.forEach(m=>m.visible=true);S.qm.visible=true;S.qm.position.y=3.2+.15*Math.sin(t*3);S.ei.visible=true;S.ei.setLen(.6+.5*Math.sin(t*2)+.5);S.ei.position.set(0,.3,0);
     pin(0,V3(0,3.2,0),'E phụ thuộc cả hai ẩn','hạt dư tự đổi E','amber',NA('b5_4',.2,.4,.93,1),90,-30);stat('2 phương trình · 3 ẩn: δn, δp, E','mục 6 sẽ gỡ nút thắt',NA('b5_4',.5,.65,.95,1));}
+  HL('b5',['b5_1','b5_2','b5_3','b5_4'],t,S);
 }});
 
 /* ===== b6: lưỡng cực ===== */
@@ -769,7 +999,7 @@ build(g){const S={};S.B=glass(12,2.4,2.6,0x4ce3fb,.14);S.B.position.y=1.2;g.add(
   S.C=SUB(g);const sp=box(.12,2.8,2.4,0xfa4c78,{emissive:0xfa4c78,emissiveIntensity:.6,transparent:true,opacity:.7});S.sp=sp;const sn=box(.12,2.8,2.4,0x38def8,{emissive:0x38def8,emissiveIntensity:.6,transparent:true,opacity:.7});S.sn=sn;sp.position.y=sn.position.y=1.5;S.C.add(sp,sn);S.cE=HArrow(S.C,0xfdcf47,-1,1.5);LB(S.C,'+  lỗ trống dư','#fda4af',.5,3.2,3.1);LB(S.C,'−  electron dư','#4ce3fb',.5,-3.2,3.1);
   S.T=SUB(g);S.ta=mkTank(S.T,-2.6,-.2,0,2.4,3,1.8,60,HOLE);S.tb=mkTank(S.T,2.6,-.2,0,2.4,3,1.8,60,COL.e);S.tE=HArrow(S.T,0xfdcf47,-1,3.9);LB(S.T,'δp','#fda4af',.55,-2.6,3.4);LB(S.T,'δn','#4ce3fb',.55,2.6,3.4);
   S.X=SUB(g);S.xa=HArrow(S.X,0xfbc524,-3,2);S.xb=HArrow(S.X,0xfbc524,3,2);S.xb.rotation.y=Math.PI;S.xg=GL(0xfdcf47,1,0,2,0,S.X);
-  S.sea=M(g,70,HOLE,.07,2);S.xe=M(g,8,COL.e,.14,3);S.xh=M(g,8,HOLE,.14,3);return S;},
+  S.sea=M(g,70,HOLE,.07,2);S.xe=M(g,8,COL.e,.14,3);S.xh=M(g,8,HOLE,.14,3);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);const sEnd=c('b6_2').start,inA=T<c('b6_3').start-.05,inP=T>=c('b6_3').start-.05&&T<c('b6_4').start-.05,inT=T>=c('b6_4').start-.05&&T<c('b6_5').start-.05,inX=T>=c('b6_5').start-.05&&T<c('b6_6').start-.05,inQ=T>=c('b6_6').start-.05;
   S.B.visible=inA||inQ;S.C.visible=inP;S.T.visible=inT;S.X.visible=inX;S.sea.forEach(m=>m.visible=inQ);S.xe.forEach(m=>m.visible=inQ);S.xh.forEach(m=>m.visible=inQ);
   S.E.visible=S.El.visible=inA||inQ;S.ce.forEach(m=>m.visible=inA);S.ch.forEach(m=>m.visible=inA);S.band.visible=S.pa.visible=S.pb.visible=false;
@@ -795,14 +1025,35 @@ update(S,u,t){const c=id=>cue(id);const sEnd=c('b6_2').start,inA=T<c('b6_3').sta
     if(isN){pin(0,V3(cc+.4,2,0),'Loại N: lỗ trống dẫn đầu','D′ ≈ D_p · μ′ ≈ −μ_p','rose',NA('b6_6',.6,.7,.93,1),80,-80);}
     if(T>=c('b6_7').start&&!intr)stat('Hạt thiểu số lái · đa số theo','quy tắc hạt thiểu số',NA('b6_7',.1,.25,.93,1));
     if(intr)stat('bán dẫn thuần: μ′ = 0','không ai là thiểu số',NA('b6_7',.5,.62,.95,1));}
+  HL('b6',['b6_1','b6_2','b6_3','b6_4','b6_5','b6_6','b6_7'],t,S);
 }});
+
+/* ===== n2: che chắn của hạt đa số + độ dài khuếch tán ===== */
+ACTS.push({id:'n2',from:'n2_1',to:'n3_2',
+cam(){return camT([['n2_1',0,[0,2.6,12],[0,.9,0],40],['n2_2',1,[0,2.6,12],[0,.9,0],40],['n3_1',0,[4.2,3.6,11.5],[4.2,.5,0],40],['n3_2',1,[4.2,3.6,11.5],[4.2,.5,0],40]]);},
+build(g){const S={};S.g1=new THREE.Group();g.add(S.g1);S.sc=Screen(S.g1);S.g2=new THREE.Group();g.add(S.g2);S.wk=Walk2(S.g2);
+  hkAdd(S,'sea',S.sc.h);hkAdd(S,'cl',S.sc.e,S.sc.gp,S.sc.gn);hkAdd(S,'shift',S.sc.h);hkAdd(S,'move',S.sc.e,S.sc.bl);
+  hkAdd(S,'src',S.wk.src);hkAdd(S,'why',S.wk.p);hkAdd(S,'dead',S.wk.d);hkAdd(S,'L',S.wk.Lb,S.wk.Lt,S.wk.Ll);return S;},
+update(S,u,t){const c=id=>cue(id),a1=T<c('n3_1').start-.3;S.g1.visible=a1;S.g2.visible=!a1;
+  if(a1){const sc=S.sc,s0=c('n2_1').start,ts=MT('n2_2','shift');sc.vis=1;sc.c=-3+6*easeInOut(cl((T-s0)/(c('n2_2').end-s0-1.5)));sc.s=T<ts?0:easeInOut(invLerp(ts,ts+2,T));sc.frame(t);
+    const pre=T<ts?1:0;pin(0,V3(sc.c-1.4,1.5,0),'Vệt điện tích dương','nếu lỗ trống đứng yên','rose',K('n2_1',.65,.75)*pre,-60,-70);pin(1,V3(sc.c+1.2,1.5,0),'Điện tích âm dồn lại','','',K('n2_1',.7,.8)*pre,60,-70);
+    pin(2,V3(-4.2,1.6,0),'Biển lỗ trống p₀','đông gấp triệu lần','rose',PA('n2_1','sea')*pre,0,-60);
+    pin(0,V3(sc.c,1.6,0),'Lỗ trống chỉ dồn nhẹ về phía cụm','đủ che điện tích','amber',PA('n2_2','shift')*(T<MT('n2_2','move')?1:0),0,-80);
+    if(T>=MT('n2_2','move'))stat('Cụm electron + vệt lỗ trống = một khối trung hòa','thiểu số dẫn đường, đa số giữ trung hòa',KM('n2_2','move',1)*(1-K('n2_2',.95,1)));}
+  else{const w=S.wk;w.vis=1;w.t0=c('n3_1').start;w.cyc=26;w.on=T<MT('n3_2','L')?0:easeOut(KM('n3_2','L',1.5));w.frame(t);
+    pin(0,V3(-.5,1.5,0),'Nguồn phun hạt dư','','amber',PA('n3_1','src')*(T<MT('n3_1','dead')?1:0),-40,-60);
+    pin(1,V3(2.4,1.0,0),'Chấm sáng = nơi hạt chết','dày gần nguồn, thưa dần','',PA('n3_1','dead'),40,-80);
+    if(T>=MT('n3_2','L'))stat('L = √(Dτ)','tới L còn khoảng 1/e số chấm',KM('n3_2','L',1)*(1-K('n3_2',.96,1)));}
+  HL('n2',['n2_1','n2_2','n3_1','n3_2'],t,S);
+}});
+
 
 /* ===== b7: bốn bài toán ===== */
 ACTS.push({id:'b7',from:'b7_1',to:'b7_8',
 cam:CK([['b7_1',[0,3.8,12],[0,1.6,0],[0,3.6,11.5],[0,1.6,0]],['b7_2',[0,3.4,11],[0,1.6,0],[0,3.4,11],[0,1.6,0]],['b7_3',[0,3.6,11.5],[0,1.7,0],[0,3.6,11.5],[0,1.7,0]],['b7_4',[0,3.6,12],[0,1.6,0],[0,3.4,11.5],[0,1.6,0]],['b7_5',[0,3.4,11.5],[0,1.5,0],[0,3.4,11.5],[0,1.5,0]],['b7_6',[0,4.2,12.5],[0,1.4,0],[0,4.2,12.5],[0,1.4,0]],['b7_7',[0,3.8,12.5],[0,1.7,0],[0,3.6,12],[0,1.7,0]],['b7_8',[0,3.8,12.5],[0,1.7,0],[0,3.8,12.5],[0,1.7,0]]]),
 build(g){const S={};S.R1=Land({x0:-6.5,x1:6.5,n:130,zw:2,yb:0,color:0x04b7d2,opacity:.6,edge:0x4ce3fb});g.add(S.R1.group);S.R2=Land({x0:-6.5,x1:6.5,n:130,zw:2,yb:0,color:0xf5bb0b,opacity:.3,edge:0xfbc524});g.add(S.R2.group);
   S.lamp=Sun(g,0,5,0,.5);LB(g,'đèn','#fde68a',.45,1,5.1);S.ms=M(g,40,COL.e,.1,2.6);S.cl=box(13,.04,.1,0xfdcf47);g.add(S.cl);S.cll=LB(g,'mức trần g′τ','#fde68a',.5,5.6,3.3);
-  S.p1=bar(3.2,0xfdcf47,.05);S.p3=bar(3.2,0xfdcf47,.05);g.add(S.p1,S.p3);S.pl1=LB(g,'L · 36,8%','#fde68a',.5,0,3.5);S.pl3=LB(g,'3L · 5%','#fde68a',.5,0,3.5);S.wk=M(g,3,COL.e,.15,3.4);S.t1=LB(g,'τ = 5 µs → L ≈ 132 µm','#4ce3fb',.5,0,3.6);S.t2=LB(g,'τ = 0,5 µs → L ≈ 42 µm','#fda4af',.5,0,3.6);return S;},
+  S.p1=bar(3.2,0xfdcf47,.05);S.p3=bar(3.2,0xfdcf47,.05);g.add(S.p1,S.p3);S.pl1=LB(g,'L · 36,8%','#fde68a',.5,0,3.5);S.pl3=LB(g,'3L · 5%','#fde68a',.5,0,3.5);S.wk=M(g,3,COL.e,.15,3.4);S.t1=LB(g,'τ = 5 µs → L ≈ 132 µm','#4ce3fb',.5,0,3.6);S.t2=LB(g,'τ = 0,5 µs → L ≈ 42 µm','#fda4af',.5,0,3.6);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});hkAdd(S,'R1',S.R1.group);hkAdd(S,'R2',S.R2.group);hkAdd(S,'lamp',S.lamp.s,S.lamp.gl);return S;},
 update(S,u,t){const c=id=>cue(id);const id=['b7_1','b7_2','b7_3','b7_4','b7_5','b7_6','b7_7','b7_8'];const cur=id.filter(k=>T>=c(k).start-.05).pop()||'b7_1';
   const lampOn=(a)=>{S.lamp.s.material.emissiveIntensity=.2+1.1*a;S.lamp.gl.material.opacity=.8*a;S.lamp.s.visible=true;};
   S.cl.visible=S.cll.visible=false;S.p1.visible=S.p3.visible=S.pl1.visible=S.pl3.visible=false;S.R2.group.visible=false;S.wk.forEach(m=>m.visible=false);S.ms.forEach(m=>m.visible=false);S.t1.visible=S.t2.visible=false;S.R1.group.position.z=0;S.R2.group.position.z=0;S.lamp.s.position.set(0,5,0);S.lamp.gl.position.set(0,5,0);
@@ -825,6 +1076,7 @@ update(S,u,t){const c=id=>cue(id);const id=['b7_1','b7_2','b7_3','b7_4','b7_5','
     S.ms.forEach((m,i)=>{const x=clamp2(sg*gz(i),-6.3,6.3);const hh=A*Math.exp(-x*x/(4*D*tp));m.position.set(x,hh*(.15+.75*rnd(i,2)),(rnd(i,3)-.5)*1.4);plainGlow(m);const lim=sp?40*dec:40,rk=(i*7)%40;if(rk<lim-1)setMarble(m,1);else if(rk<lim)dieFx(m,1-(lim-rk),1);else setMarble(m,0);});
     if(!sp){pin(0,V3(0,A+.2,1),'đỉnh ∝ 1/√t · thấp xuống','','amber',NA('b7_7',.2,.35,.6,.7),-90,-40);pin(1,V3(sg*1.5,.6,1),'bề rộng ∝ √t','','green',NA('b7_7',.45,.6,.93,1),90,-50);stat('xung Gauss: N/√(4πDt) · e^(−x²/4Dt) · e^(−t/τ)','vừa loang vừa tắt',NA('b7_7',.65,.78,.95,1));}
     else{pin(0,V3(0,A+.3,1),'vùng vàng: chỉ loang · hạt còn nguyên','','amber',NA('b7_8',.1,.25,.55,.65),-100,-30);pin(1,V3(0,A*dec*.6,1),'vùng xanh: mất hạt thật','nhờ thừa số e^(−t/τ)','',NA('b7_8',.35,.5,.93,1),100,-20);stat('Tổng hạt = N · e^(−t/τ)','',NA('b7_8',.65,.78,.95,1));}}
+  HL('b7',['b7_1','b7_2','b7_3','b7_4','b7_5','b7_6','b7_7','b7_8'],t,S);
 }});
 
 /* ===== b8: thời gian phục hồi điện môi ===== */
@@ -832,7 +1084,7 @@ ACTS.push({id:'b8',from:'b8_1',to:'b8_4',
 cam:CK([['b8_1',[0,3.4,12],[0,1.4,0],[0,3.2,10.5],[0,1.4,0]],['b8_2',[0,3.2,10.5],[0,1.4,0],[0,3.2,10],[0,1.4,0]],['b8_3',[0,3.2,10],[0,1.4,0],[0,3.4,11],[0,1.4,0]],['b8_4',[0,3.2,12],[0,1,0],[3,10,14],[3,8,0]]]),
 build(g){const S={};S.A=SUB(g);const bx=glass(12,2.4,2.6,0x4ce3fb,.14);bx.position.y=1.2;S.A.add(bx);const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(12,2.4,2.6)),new THREE.LineBasicMaterial({color:0xbfdbfe,transparent:true,opacity:.5}));ed.position.y=1.2;S.A.add(ed);
   S.sea=M(S.A,60,COL.e,.08,2);S.bl=M(S.A,8,HOLE,.14,3);S.au=GL(0xfa4c78,5,0,1.2,0,S.A);S.ar=[];for(let i=0;i<8;i++){const a=Arrow(0xfdcf47);S.A.add(a);S.ar.push(a);}LB(S.A,'bán dẫn loại N · electron đa số','#4ce3fb',.5,0,3.3);
-  S.K=SUB(g);S.ta=box(1.2,.3,1.2,0xfdcf47,{emissive:0xf5bb0b,emissiveIntensity:.8});S.ta.position.set(-3,-2.05,0);S.K.add(S.ta);S.tb=box(1.2,16,1.2,0x38def8,{metalness:.4,roughness:.4,transparent:true,opacity:.8});S.tb.position.set(3,5.8,0);S.K.add(S.tb);LB(S.K,'τ_d ≈ 0,5 ps','#fde68a',.6,-3,-1.1);LB(S.K,'thời gian sống τ ≈ 0,1 µs','#4ce3fb',.6,3,11);LB(S.K,'chậm hơn hàng trăm nghìn lần','#fda4af',.55,3,10);return S;},
+  S.K=SUB(g);S.ta=box(1.2,.3,1.2,0xfdcf47,{emissive:0xf5bb0b,emissiveIntensity:.8});S.ta.position.set(-3,-2.05,0);S.K.add(S.ta);S.tb=box(1.2,16,1.2,0x38def8,{metalness:.4,roughness:.4,transparent:true,opacity:.8});S.tb.position.set(3,5.8,0);S.K.add(S.tb);LB(S.K,'τ_d ≈ 0,5 ps','#fde68a',.6,-3,-1.1);LB(S.K,'thời gian sống τ ≈ 0,1 µs','#4ce3fb',.6,3,11);LB(S.K,'chậm hơn hàng trăm nghìn lần','#fda4af',.55,3,10);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);const inK=T>=c('b8_4').start-.05;S.A.visible=!inK;S.K.visible=inK;
   if(!inK){const loop=T>=c('b8_2').start-.05;const q=loop?((t-c('b8_2').start)%3.4)/3.4:0;const nn=loop?easeInOut(cl((q-.28)/.42)):0;const inj=T<c('b8_2').start?K('b8_1',.25,.45):1;
     S.sea.forEach((m,i)=>{let x=(rnd(i,1)-.5)*11,y=.3+rnd(i,2)*1.8,z=(rnd(i,3)-.5)*2;const rush=i<18?nn:0;x=lerp(x,(rnd(i,5)-.5)*1.6,rush);y=lerp(y,.7+rnd(i,6)*1.2,rush);m.position.set(x+Math.sin(t*1.2+i)*.1,y+Math.sin(t*1.5+i*1.7)*.08,z*(1-rush*.5));plainGlow(m);setMarble(m,.6);});
@@ -844,6 +1096,7 @@ update(S,u,t){const c=id=>cue(id);const inK=T>=c('b8_4').start-.05;S.A.visible=!
     if(T>=c('b8_2').start+c('b8_2').dur*.6)stat('τ_d = ε_s / σ','điện tích thừa ∝ e^(−t/τ_d)',K('b8_2',.6,.72));
     if(T>=c('b8_3').start){const k=K('b8_3',0,1);stat(k<.33?'σ ≈ eμₙN_d ≈ 1,92 (Ω·cm)⁻¹':k<.66?'ε_s = 11,7·ε₀ ≈ 1,036×10⁻¹² F/cm':'τ_d ≈ 5,39×10⁻¹³ s = 0,539 ps',k<.33?'Si loại N · N_d = 10¹⁶ · μₙ = 1200':'',NA('b8_3',.08,.15,.93,1));}}
   else{pin(0,V3(-3,-1.6,0),'τ_d','','amber',NA('b8_4',.05,.15,.42,.52),0,-60);stat('gần trung hòa điện: hoàn toàn chính đáng','',NA('b8_4',.6,.75,.95,1));}
+  HL('b8',['b8_1','b8_2','b8_3','b8_4'],t,S);
 }});
 
 /* ===== b9: Haynes–Shockley ===== */
@@ -859,7 +1112,7 @@ build(g){const S={};S.r1=HS(g,0);S.r2=HS(g,-3.4);S.ea=HArrow(g,0xfdcf47,-5.5,3,0
   S.rl=HArrow(g,0x32f684,-5.5,-.25,1.3);S.rl.setLen(9.5);S.rl2=HArrow(g,0x32f684,4,-.25,1.3);S.rl2.rotation.y=Math.PI;S.rl2.setLen(9.5);S.rll=LB(g,'d','#4ff895',.7,-.8,-.7,1.3);
   S.sw=new THREE.Group();g.add(S.sw);const dk=cyl(.8,.8,.2,0x0f172a,{metalness:.3});dk.rotation.x=Math.PI/2;S.sw.add(dk);const rm=new THREE.Mesh(new THREE.TorusGeometry(.8,.07,10,32),toon({color:0xcbd5e1,metalness:.9,roughness:.25}));rm.position.z=.1;S.sw.add(rm);S.hand=box(.07,.65,.05,0xfdcf47);S.hand.geometry.translate(0,.3,0);S.hand.position.z=.15;S.sw.add(S.hand);S.sw.position.set(-3.2,5,0);LB(S.sw,'t₀','#fde68a',.5,0,-1.2);
   S.gh=[];for(let i=0;i<3;i++){const L=Land({x0:-6.5,x1:6.5,n:130,zw:1.6,yb:0,color:0xce093a,opacity:.28,edge:0xfa4c78});L.group.position.set(0,1.2,0);g.add(L.group);S.gh.push(L);}
-  S.q1=LB(g,'chạy nhanh · E lớn','#fda4af',.5,-4,4.2,0);S.q2=LB(g,'chạy chậm · E nhỏ','#fda4af',.5,-4,4.2,-3.4);return S;},
+  S.q1=LB(g,'chạy nhanh · E lớn','#fda4af',.5,-4,4.2,0);S.q2=LB(g,'chạy chậm · E nhỏ','#fda4af',.5,-4,4.2,-3.4);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});hkAdd(S,'r1',S.r1.slab,S.r1.L.group,S.r1.ms);hkAdd(S,'r2',S.r2.slab,S.r2.L.group,S.r2.ms);hkAdd(S,'gh',S.gh.map(L=>L.group));return S;},
 update(S,u,t){const c=id=>cue(id);const B=T>=c('b9_5').start-.05;S.r2.slab.visible=S.r2.L.group.visible=S.r2.ms.forEach?B:B;S.r2.pa.visible=S.r2.pb.visible=S.r2.lamp.visible=S.r2.lg.visible=B;S.r2.ms.forEach(m=>m.visible=B);S.q1.visible=S.q2.visible=B;
   S.rl.visible=S.rl2.visible=S.rll.visible=T<c('b9_4').start&&!(T>=c('b9_2').start&&T<c('b9_3').start);S.sw.visible=T>=c('b9_3').start&&T<c('b9_5').start;S.gh.forEach(L=>L.group.visible=false);S.r1.slab.position.z=B?1.7:0;
   let ts=0,v=3.17;const z1=B?1.7:0;S.r1.L.group.position.z=z1;S.r1.pa.position.z=S.r1.pb.position.z=S.r1.lamp.position.z=z1;S.r1.lg.position.z=z1;S.r1.z=z1;
@@ -876,6 +1129,23 @@ update(S,u,t){const c=id=>cue(id);const B=T>=c('b9_5').start-.05;S.r2.slab.visib
   if(T>=c('b9_4').start)stat('D_p = (μ_pE)²(Δt)² / 16t₀','xung càng rộng, khuếch tán càng mạnh',NA('b9_4',.55,.7,.95,1));
   pin(0,V3(2,3.4,1.7),'nhanh: mất ít hạt → xung lớn','','green',NA('b9_5',.2,.35,.93,1),-120,-30);pin(1,V3(-1,3,-1.7),'chậm: ở lâu → mất nhiều → xung nhỏ','','rose',NA('b9_5',.45,.6,.93,1),-100,-60);
   if(T>=c('b9_5').start)stat('τ = (t₀₂ − t₀₁) / ln(A₁/A₂)','so diện tích xung hai lần đo',NA('b9_5',.7,.82,.95,1));
+  HL('b9',['b9_1','b9_2','b9_3','b9_4','b9_5'],t,S);
+}});
+
+/* ===== n4: hai bể — vì sao một mức Fermi tách thành hai ===== */
+ACTS.push({id:'n4',from:'n4_1',to:'n4_3',
+cam(){return camT([['n4_1',0,[0,3.2,15.5],[0,2.8,0],40],['n4_3',1,[0,3.2,15.5],[0,2.8,0],40]]);},
+build(g){const S={};S.d=Dual(g);const d=S.d;hkAdd(S,'dark',d.pg,d.ce,d.vh);hkAdd(S,'light',d.pm);hkAdd(S,'fast',d.ce,d.vh);hkAdd(S,'slow',d.pipe);hkAdd(S,'split',d.pc,d.pv);hkAdd(S,'rate',d.pipe,d.dm);return S;},
+update(S,u,t){const c=id=>cue(id),d=S.d;d.vis=1;const tl=MT('n4_2','light')+1,tr=MT('n4_3','rate')+2;
+  const up=T<tl?0:easeInOut(invLerp(tl,tl+6,T)),dn=T<tr?0:easeInOut(invLerp(tr,tr+6,T));const lv=up*(1-dn);
+  d.common=1-cl(lv*3);d.efc=lerp(2.8,3.9,lv);d.efv=lerp(2.8,1.7,lv);d.pump=T<MT('n4_2','light')?0:(T<tr?cl((T-MT('n4_2','light'))/1.5):0);d.drip=T>=MT('n4_2','slow')?(T<tr+6?1:0)*cl((T-MT('n4_2','slow'))/1.5):0;d.frame(t);
+  pin(0,V3(-4.2,2.8,1.3),'Mặt nước chung','mức Fermi','amber',PA('n4_1','dark')*(T<tl?1:0),-60,-30);
+  pin(1,V3(3.5,4.4,1.3),'Rất ít electron','','',K('n4_1',.5,.6)*(T<tl?1:0),0,-50);pin(2,V3(3.5,1.2,1.3),'Rất ít chỗ trống','','rose',K('n4_1',.6,.7)*(T<tl?1:0),0,-50);
+  pin(0,V3(4.9,2.8,0),'Ống hẹp: tái hợp, rất chậm','','rose',PA('n4_2','slow')*(T<MT('n4_3','split')?1:0),70,0);
+  pin(1,V3(-3,4.4,1.3),'Trộn rất nhanh (~10⁻¹² s)','mỗi bể tự lập cân bằng','green',PA('n4_2','fast')*(T<MT('n4_3','split')?1:0),-60,-50);
+  pin(0,V3(0,d.efc,1.3),'E_Fn','','',PA('n4_3','split')*(T<tr?1:0)*lv,-100,-30);pin(1,V3(0,d.efv,1.3),'E_Fp','','rose',PA('n4_3','split')*(T<tr?1:0)*lv,-100,30);
+  if(T>=MT('n4_3','split')+4&&T<tr)stat('E_Fn − E_Fp lớn = khuấy động mạnh','n·p = nᵢ² · e^((E_Fn − E_Fp)/kT)',cl((T-MT('n4_3','split')-4)/1));
+  HL('n4',['n4_1','n4_2','n4_3'],t,S);
 }});
 
 /* ===== b10: mức Fermi giả ===== */
@@ -883,7 +1153,7 @@ ACTS.push({id:'b10',from:'b10_1',to:'b10_6',
 cam:CK([['b10_1',[0,5.6,13],[0,1.7,0],[0,5.4,12.5],[0,1.7,0]],['b10_2',[0,5.4,12.5],[0,1.7,0],[0,5.4,12.5],[0,1.7,0]],['b10_3',[0,5.4,12.5],[0,1.7,0],[.8,5.2,13.2],[.6,1.7,0]],['b10_4',[.8,5.2,13.2],[.6,1.8,0],[.8,5.2,13.2],[.6,1.8,0]],['b10_5',[.8,5.2,13.2],[.6,1.6,0],[.8,5.2,13.2],[.6,1.6,0]],['b10_6',[.8,5.4,13.5],[.6,1.7,0],[.5,5.4,13.8],[.5,1.7,0]]]),
 build(g){const S={};S.pl=Plates(g,{x0:-5,x1:5,yc:3.36,yv:0});S.fg=fermiPlane(10,2.2,2.574,COL.fermi,.3);S.fn=fermiPlane(10,2.2,2.574,0x38def8,.3);S.fp=fermiPlane(10,2.2,2.574,0xfa4c78,.3);g.add(S.fg,S.fn,S.fp);
   S.ei=box(10,.03,.05,0xffffff,{transparent:true,opacity:.55});S.ei.position.set(0,1.68,1.1);g.add(S.ei);LB(g,'E_Fi (mức thuần)','#e2e8f0',.45,-4.2,1.9,1.1);
-  S.ce=M(g,16,COL.e,.12,3);S.ch=M(g,16,HOLE,.12,3);S.sp=VArrow(g,0xfdcf47,5.4,1.143);S.spl=LB(g,'E_Fn − E_Fp = 0,477 eV','#fde68a',.5,5.9,2.2);S.br=VArrow(g,0x32f684,-5.4,1.68);S.brl=LB(g,'+0,298 eV','#4ff895',.5,-6.1,2.1);return S;},
+  S.ce=M(g,16,COL.e,.12,3);S.ch=M(g,16,HOLE,.12,3);S.sp=VArrow(g,0xfdcf47,5.4,1.143);S.spl=LB(g,'E_Fn − E_Fp = 0,477 eV','#fde68a',.5,5.9,2.2);S.br=VArrow(g,0x32f684,-5.4,1.68);S.brl=LB(g,'+0,298 eV','#4ff895',.5,-6.1,2.1);Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});return S;},
 update(S,u,t){const c=id=>cue(id);let fn=2.574,fp=2.574,np=3;
   if(T>=c('b10_2').start&&T<c('b10_3').start){const k=easeInOut(K('b10_2',.3,.85));fn=2.574+.45*k;fp=2.574-1.3*k;}
   else if(T>=c('b10_3').start&&T<c('b10_4').start){const k=easeInOut(K('b10_3',0,.25));fn=lerp(3.024,2.574,k);fp=lerp(1.274,2.574,k);}
@@ -899,18 +1169,20 @@ update(S,u,t){const c=id=>cue(id);let fn=2.574,fp=2.574,np=3;
   pin(0,V3(4,2.5755,1),'E_Fn: +0,2984 eV','chỉ nhích 0,0002 eV','',NA('b10_4',.25,.4,.93,1),-20,-70);stat('n tăng 1% → E_Fn gần như đứng yên','',NA('b10_4',.55,.7,.95,1));
   pin(0,V3(4,fp,1),'E_Fp: −0,179 eV','bị hất xuống gần dải hóa trị','rose',NA('b10_5',.5,.65,.93,1),-20,70);stat('p tăng 8 bậc → E_Fp rời hẳn','10⁵ → 10¹³',NA('b10_5',.2,.35,.9,1));
   if(T>=c('b10_6').start)stat('n·p = nᵢ² · e^((E_Fn − E_Fp)/kT) ≈ 10²⁸','giản đồ của quy tắc hạt thiểu số',NA('b10_6',.4,.55,.95,1));
+  HL('b10',['b10_1','b10_2','b10_3','b10_4','b10_5','b10_6'],t,S);
 }});
 
 /* ===== b11: bài tập + tổng kết ===== */
 ACTS.push({id:'b11',from:'b11_1',to:'b11_4',
 cam:CK([['b11_1',[0,3.6,13.5],[0,1.8,0],[0,3.4,12.5],[0,1.8,0]],['b11_2',[1,3.4,12],[1,1.6,0],[1,3.4,11],[1,1.6,0]],['b11_3',[0,3,13.5],[0,2.2,0],[0,3,13.5],[0,2.2,0]],['b11_4',[0,3,13.5],[0,2.2,0],[0,3.6,15.5],[0,2.2,0]]]),
 build(g){const S={};S.A=SUB(g);S.sea=mkTank(S.A,-3.4,-.2,0,4.4,4.4,2.6,230,HOLE);S.ct=mkTank(S.A,3.6,-.2,0,1.8,2.4,1.3,60,COL.e);LB(S.A,'p₀ = 10¹⁶ (biển)','#fda4af',.55,-3.4,4.7);LB(S.A,'δn = 10¹⁴ (chỉ 1%)','#4ce3fb',.55,3.6,2.9);
-  S.B=SUB(g);S.or=[];const nm=['G = R','e^(−t/τ)','liên tục + lưỡng cực','τ_d · Haynes–Shockley','E_Fn ≠ E_Fp'],cs=[0xfbc524,0x38def8,0x32f684,0xfa4c78,0xc084fc];for(let i=0;i<5;i++){const o=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),toon({color:cs[i],emissive:cs[i],emissiveIntensity:.1,roughness:.3}));o.position.set(-6+i*3,2.2+Math.sin(i*1.3)*.5,0);S.B.add(o);const gl=GL(cs[i],3,o.position.x,o.position.y,0,S.B);gl.material.opacity=0;S.or.push({o,gl});LB(S.B,nm[i],'#e2e8f0',.75,o.position.x,o.position.y-1.1);}return S;},
+  S.B=SUB(g);S.or=[];const nm=['G = R','e^(−t/τ)','liên tục + lưỡng cực','τ_d · Haynes–Shockley','E_Fn ≠ E_Fp'],cs=[0xfbc524,0x38def8,0x32f684,0xfa4c78,0xc084fc];for(let i=0;i<5;i++){const o=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),toon({color:cs[i],emissive:cs[i],emissiveIntensity:.1,roughness:.3}));o.position.set(-6+i*3,2.2+Math.sin(i*1.3)*.5,0);S.B.add(o);const gl=GL(cs[i],3,o.position.x,o.position.y,0,S.B);gl.material.opacity=0;S.or.push({o,gl});LB(S.B,nm[i],'#e2e8f0',.75,o.position.x,o.position.y-1.1);}Object.keys(S).forEach(k=>{const v=S[k];if(v&&(v.isObject3D||(Array.isArray(v)&&v.length&&v[0]&&v[0].isObject3D)))hkAdd(S,k,v);});hkAdd(S,'or',S.or.map(x=>[x.o,x.gl]));return S;},
 update(S,u,t){const c=id=>cue(id);const A=T<c('b11_3').start-.05;S.A.visible=A;S.B.visible=!A;
   if(A){const uu=T>=c('b11_2').start?4.6*K('b11_2',.05,.9):0;tankSet(S.sea,1,t);tankSet(S.ct,Math.exp(-uu),t);
     pin(0,V3(3.6,1.6,.7),'δn/p₀ = 1% ≪ 1','kích thích mức thấp ✓','green',NA('b11_1',.5,.65,.93,1),-20,-80);pin(1,V3(-3.4,2,1.3),'n₀ = nᵢ²/N_a = 2,25×10⁴','','',NA('b11_1',.3,.45,.93,1),-100,-70);
     if(T>=c('b11_2').start){const k=K('b11_2',0,1);stat(k<.36?'δn(τ = 10 µs) ≈ 3,68×10¹³ cm⁻³':k<.68?'R′(0) = δn/τ ≈ 10¹⁹ cm⁻³s⁻¹':'t = τ·ln100 ≈ 46 µs → còn 1%',k<.36?'một τ → còn 1/e':'',NA('b11_2',.1,.18,.93,1));}}
   else{const st=[[ 'b11_3',.1],['b11_3',.45],['b11_3',.75],['b11_4',.1],['b11_4',.45]];S.or.forEach((r,i)=>{const k=K(st[i][0],st[i][1],st[i][1]+.1);const fl=T>=c('b11_4').end-1.2?.5+.5*Math.sin(t*4):0;r.o.material.emissiveIntensity=.1+1.2*k;r.gl.material.opacity=.8*k;r.o.position.y=2.2+Math.sin(i*1.3)*.5+Math.sin(t*1.3+i)*.1*k;r.gl.position.y=r.o.position.y;r.gl.scale.setScalar(1.8+k*.7+fl*.3);});}
+  HL('b11',['b11_1','b11_2','b11_3','b11_4'],t,S);
 }});
 
 /* ================= KHỞI ĐỘNG + ĐIỀU KHIỂN ================= */
