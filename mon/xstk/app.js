@@ -25,6 +25,91 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (
 if (S.soundOn === undefined) S.soundOn = true;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const ANS = {}, open = {}, vizIdx = {}, thSel = {};
+const SC_KEY = 'xstk.scratch.notes';
+let scratchOpen = false, scratchNotes = [];
+try { scratchNotes = JSON.parse(localStorage.getItem(SC_KEY) || '[]'); if (!Array.isArray(scratchNotes)) scratchNotes = []; } catch (e) { scratchNotes = []; }
+const saveScratch = () => { try { localStorage.setItem(SC_KEY, JSON.stringify(scratchNotes)); } catch (e) {} };
+function buildScratchOverlay(stage) {
+  const ov = el('div', 'fl-scratch');
+  ov.hidden = !scratchOpen;
+  const board = el('div', 'fl-scratch-board');
+  const bar = el('div', 'fl-scratch-bar');
+  const clrBtn = el('button', 'fl-sc-btn', 'Xóa');
+  clrBtn.type = 'button';
+  const clsBtn = el('button', 'fl-sc-btn fl-sc-x', '×');
+  clsBtn.type = 'button'; clsBtn.title = 'Đóng nháp';
+
+  const makeNoteEl = note => {
+    const inp = document.createElement('textarea');
+    inp.className = 'fl-sc-note';
+    inp.rows = 1;
+    inp.spellcheck = false;
+    inp.value = note.text || '';
+    inp.style.left = note.x + 'px';
+    inp.style.top = note.y + 'px';
+    const fit = () => {
+      inp.style.width = 'auto';
+      inp.style.height = 'auto';
+      const lines = inp.value.split('\n');
+      const maxLen = Math.max(1, ...lines.map(l => l.length));
+      inp.style.width = Math.max(40, maxLen * 9 + 14) + 'px';
+      inp.style.height = Math.max(24, lines.length * 24) + 'px';
+    };
+    inp.addEventListener('input', () => {
+      note.text = inp.value;
+      fit();
+      saveScratch();
+    });
+    inp.addEventListener('keydown', ev => { ev.stopPropagation(); });
+    inp.addEventListener('keyup', ev => { ev.stopPropagation(); });
+    inp.addEventListener('mousedown', ev => { ev.stopPropagation(); });
+    inp.addEventListener('blur', () => {
+      if (!inp.value.trim()) {
+        scratchNotes = scratchNotes.filter(n => n !== note);
+        inp.remove();
+        saveScratch();
+      }
+    });
+    board.append(inp);
+    fit();
+    return inp;
+  };
+
+  scratchNotes.forEach(makeNoteEl);
+
+  // Bấm vào bất kỳ tọa độ (x, y) nào trên bảng -> đặt ô gõ đúng vị trí đó (căn hàng 24px)
+  board.addEventListener('mousedown', ev => {
+    if (ev.target !== board) return;
+    ev.preventDefault();
+    const r = board.getBoundingClientRect();
+    const x = Math.max(6, Math.min(Math.round(r.width - 48), Math.round(ev.clientX - r.left)));
+    const rawY = Math.max(26, Math.round(ev.clientY - r.top));
+    const y = Math.min(Math.max(26, Math.round(r.height - 28)), 26 + Math.round((rawY - 26) / 24) * 24);
+    const note = { x, y, text: '' };
+    scratchNotes.push(note);
+    saveScratch();
+    const inp = makeNoteEl(note);
+    setTimeout(() => inp.focus(), 0);
+  });
+
+  clrBtn.onclick = () => {
+    scratchNotes = [];
+    saveScratch();
+    board.replaceChildren();
+  };
+  clsBtn.onclick = () => {
+    scratchOpen = false;
+    ov.hidden = true;
+    const btn = document.querySelector('.fl-mf .fl-sc-toggle');
+    if (btn) btn.classList.remove('active');
+  };
+
+  bar.append(clrBtn, clsBtn);
+  ov.append(board, bar);
+  ov._focus = () => {};
+  stage.append(ov);
+  return ov;
+}
 let thOpen = false;
 let timer = null, aud = null, pendingUnlock = null;
 let holdStart = 0, holdRaf = null;
@@ -599,6 +684,7 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
     stage.append(prev, wrap, next);
     if (dots) stage.append(dots);
     drawSlide();
+    buildScratchOverlay(stage);
     thEl.append(stage);
   }
 
@@ -1063,9 +1149,20 @@ function side() {
   const eq = createEq();
   mounted.eqEl = eq;
   const foot = el('div', 'fl-mf'), hlp = el('button', null, 'Hướng dẫn'), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
+  const scBtn = el('button', 'fl-sc-toggle' + (scratchOpen ? ' active' : ''), 'Nháp');
   const snd = el('button', null, S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
   const modeBtn = el('button', null, S.paused ? 'Tự học: Tắt' : 'Tự học: Bật');
   hlp.onclick = openHelpOverlay;
+  scBtn.onclick = () => {
+    scratchOpen = !scratchOpen;
+    scBtn.classList.toggle('active', scratchOpen);
+    document.body.classList.remove('side-open');
+    const ov = document.querySelector('.fl-viz-stage .fl-scratch');
+    if (ov) {
+      ov.hidden = !scratchOpen;
+      if (scratchOpen && ov._focus) ov._focus();
+    }
+  };
   snd.onclick = () => {
     S.soundOn = !S.soundOn;
     save();
@@ -1087,7 +1184,7 @@ function side() {
     if (rs.dataset.sure) { S.done = {}; S.at = null; W = 1; I = 0; routes = {}; Object.keys(ANS).forEach(k => delete ANS[k]); save(); render(); }
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
-  foot.append(hlp, lv, rs, snd, modeBtn);
+  foot.append(hlp, lv, rs, scBtn, snd, modeBtn);
   bot.append(foot, eq);
   s.append(sc, bot);
   return s;
