@@ -868,6 +868,104 @@ function main(e) {
   return m;
 }
 
+/* ---------- sơ đồ SVG hướng dẫn tổng quát ---------- */
+function openHelpOverlay() {
+  const old = document.querySelector('.fl-help-ov');
+  if (old) { old.remove(); return; }
+  const ov = el('div', 'fl-help-ov');
+  const card = el('div', 'fl-help-card');
+  const close = el('button', 'fl-help-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Đóng hướng dẫn');
+  const remove = () => { ov.remove(); document.removeEventListener('keydown', onEsc); };
+  const onEsc = e => { if (e.key === 'Escape') remove(); };
+  close.onclick = remove;
+  ov.onclick = e => { if (e.target === ov) remove(); };
+  card.onclick = e => e.stopPropagation();
+  document.addEventListener('keydown', onEsc);
+
+  const svg = document.createElement('div');
+  svg.innerHTML = `<svg class="fl-help-svg" viewBox="0 0 1200 680" role="img" aria-label="Sơ đồ hướng dẫn giao diện XSTK">
+    <rect x="0" y="0" width="1200" height="680" rx="10" fill="#2c2e31"/>
+
+    <!-- Vạch chia tối giản thay cho các khung viền lồng nhau -->
+    <line x1="258" y1="24" x2="258" y2="656" stroke="#46484c" stroke-width="1"/>
+    <line x1="24" y1="438" x2="258" y2="438" stroke="#46484c" stroke-width="1"/>
+    <line x1="790" y1="24" x2="790" y2="554" stroke="#46484c" stroke-width="1"/>
+    <line x1="258" y1="258" x2="1176" y2="258" stroke="#46484c" stroke-width="1"/>
+    <line x1="258" y1="554" x2="1176" y2="554" stroke="#46484c" stroke-width="1"/>
+
+    <!-- 1. CỘT TRÁI: Danh sách câu -->
+    <text x="140" y="58" fill="#8fa8d9" font-size="14" font-weight="700" text-anchor="middle">1. DANH SÁCH CÂU</text>
+    <text x="140" y="84" fill="#d1d0c5" font-size="13" text-anchor="middle">Tuần 1 – 15 (4 Chặng)</text>
+    <rect x="64" y="106" width="26" height="26" rx="4" fill="#7fc29b"/>
+    <rect x="96" y="106" width="26" height="26" rx="4" fill="#ca4754"/>
+    <rect x="128" y="106" width="26" height="26" rx="4" fill="none" stroke="#e2b714" stroke-width="2"/>
+    <rect x="160" y="106" width="26" height="26" rx="4" fill="none" stroke="#646669" stroke-width="1.5"/>
+    <rect x="192" y="106" width="26" height="26" rx="4" fill="none" stroke="#646669" stroke-width="1.5"/>
+    <text x="48" y="168" fill="#7fc29b" font-size="12.5">• Xanh: đúng cả Tự làm</text>
+    <text x="48" y="194" fill="#ca4754" font-size="12.5">• Đỏ: sai / Bỏ cuộc</text>
+    <text x="48" y="220" fill="#e2b714" font-size="12.5">• Viền vàng: câu hiện tại</text>
+    <text x="48" y="258" fill="#d1d0c5" font-size="12.5">• M1–M5: Bài mẫu PDF</text>
+    <text x="60" y="282" fill="#9c9b93" font-size="12">(bấm Lời giải từng ý)</text>
+
+    <!-- 2. GÓC DƯỚI TRÁI: Thanh điều khiển cố định -->
+    <text x="140" y="476" fill="#e2b714" font-size="13.5" font-weight="700" text-anchor="middle">2. ĐIỀU KHIỂN GHIM</text>
+    <text x="44" y="508" fill="#d1d0c5" font-size="12.5">Hướng dẫn: mở sơ đồ này</text>
+    <text x="44" y="532" fill="#d1d0c5" font-size="12.5">Đổi mức: chọn lại cấp độ</text>
+    <text x="44" y="556" fill="#d1d0c5" font-size="12.5">Đặt lại: xóa tiến độ</text>
+    <text x="44" y="580" fill="#7fc29b" font-size="12.5">Âm thanh: bật / tắt giọng</text>
+    <rect x="64" y="610" width="5" height="14" rx="2.5" fill="#e2b714"/>
+    <rect x="74" y="602" width="5" height="22" rx="2.5" fill="#e2b714"/>
+    <rect x="84" y="607" width="5" height="17" rx="2.5" fill="#e2b714"/>
+    <rect x="94" y="598" width="5" height="26" rx="2.5" fill="#e2b714"/>
+    <rect x="104" y="608" width="5" height="16" rx="2.5" fill="#e2b714"/>
+    <text x="122" y="620" fill="#d1d0c5" font-size="12">Bật / tắt Tự học</text>
+
+    <!-- 3. VÙNG GIỮA TRÊN: Đề bài & lựa chọn -->
+    <text x="288" y="58" fill="#e2b714" font-size="14" font-weight="700">3. ĐỀ BÀI &amp; CHỌN ĐÁP ÁN</text>
+    <text x="288" y="96" fill="#d1d0c5" font-size="13.5">• Đề bài (sáng viền vàng khi đang phân tích dữ kiện)</text>
+    <text x="288" y="130" fill="#d1d0c5" font-size="13.5">• Chọn phương án bằng phím 1–4 hoặc ô điền số + Enter</text>
+    <text x="288" y="168" fill="#7fc29b" font-size="13">• Khi tắt Tự học: hiện nút chữ  Giải thích  |  Tự làm</text>
+    <text x="288" y="202" fill="#e0707c" font-size="13">• Ở câu Tự làm: có nút  Bỏ cuộc  và  ← Câu gốc</text>
+
+    <!-- 4. VÙNG GIỮA DƯỚI: Giải thích chi tiết -->
+    <text x="288" y="302" fill="#7fc29b" font-size="14" font-weight="700">4. HƯỚNG DẪN GIẢI CHI TIẾT (TÍNH TAY)</text>
+    <text x="288" y="340" fill="#d1d0c5" font-size="13.5">• Hiện từng bước rõ ràng, không làm tắt, đủ công thức</text>
+    <text x="288" y="374" fill="#d1d0c5" font-size="13.5">• Chế độ Tự học: tự chạy khớp giọng đọc Hải Đăng</text>
+    <text x="288" y="408" fill="#d1d0c5" font-size="13.5">• Tắt Tự học + bật Âm thanh: bấm từng bước để nghe</text>
+    <text x="288" y="442" fill="#d1d0c5" font-size="13.5">• Ở câu Tự làm: trả lời đúng hay sai đều hiện lời giải</text>
+    <text x="288" y="486" fill="#f2f1e9" font-size="13">• Viền trắng mảnh đánh dấu bước/ý đang được chọn</text>
+    <text x="302" y="514" fill="#9c9b93" font-size="12">(giữ nguyên vị trí cuộn khi bấm chọn ý bên Lý thuyết)</text>
+
+    <!-- 5. CỘT PHẢI TRÊN: Sân khấu SVG ghim cố định -->
+    <text x="820" y="58" fill="#e8975a" font-size="14" font-weight="700">5. HÌNH SVG MINH HỌA (GHIM)</text>
+    <text x="816" y="152" fill="#e8975a" font-size="28" font-weight="700">‹</text>
+    <text x="1144" y="152" fill="#e8975a" font-size="28" font-weight="700">›</text>
+    <text x="986" y="138" fill="#d1d0c5" font-size="13.5" text-anchor="middle">Minh họa trực quan theo dạng bài</text>
+    <text x="986" y="168" fill="#9c9b93" font-size="12.5" text-anchor="middle">Tự sáng đúng chỗ &amp; tự lật slide ‹ ›</text>
+    <text x="986" y="218" fill="#9c9b93" font-size="12" text-anchor="middle">Ghim cố định, không trôi khi cuộn</text>
+
+    <!-- 6. CỘT PHẢI DƯỚI: Lý thuyết -->
+    <text x="820" y="302" fill="#e0707c" font-size="14" font-weight="700">6. LÝ THUYẾT &amp; CÔNG THỨC</text>
+    <text x="820" y="340" fill="#d1d0c5" font-size="13.5">• Tự tô màu vàng từ khóa chính</text>
+    <text x="820" y="374" fill="#d1d0c5" font-size="13.5">• Bấm dòng bất kỳ để tô sáng SVG</text>
+    <text x="832" y="400" fill="#d1d0c5" font-size="13.5">và nghe diễn giải thuần tiếng Việt</text>
+    <text x="820" y="436" fill="#d1d0c5" font-size="13.5">• Tự học chỉ đọc lý thuyết ở câu đầu (a)</text>
+    <text x="820" y="474" fill="#e2b714" font-size="13.5">• Mức Đã học hết: mũi tên dẹt mép</text>
+    <text x="832" y="500" fill="#e2b714" font-size="13.5">phải để ẩn / mở cột Lý thuyết</text>
+
+    <!-- 7. ĐÁY GIỮA: Phím cơ & phím tắt -->
+    <text x="288" y="592" fill="#f2f1e9" font-size="14" font-weight="700">7. PHÍM TẮT &amp; THÔNG BÁO PHÍM CƠ (KHI BẬT TỰ HỌC)</text>
+    <text x="288" y="620" fill="#d1d0c5" font-size="13">Space: xong công thức / mở tiếng   ·   Giữ Space 2s (hoặc Skip): bỏ qua lý thuyết</text>
+    <text x="288" y="644" fill="#d1d0c5" font-size="13">j: đọc lại câu / lùi   ·   k: dừng / tiếp tục   ·   l: sang bước sau   ·   1–4: chọn đáp án</text>
+  </svg>`;
+
+  card.append(close, svg);
+  ov.append(card);
+  document.body.append(ov);
+}
+
 /* ---------- cột trái danh sách câu (icon giọng cố định ở đáy) ---------- */
 const unlocked = w => w === 1 || QS[w - 1].every(q => S.done[q.id]);
 function side() {
@@ -913,8 +1011,9 @@ function side() {
   const bot = el('div', 'fl-side-bot');
   const eq = createEq();
   mounted.eqEl = eq;
-  const foot = el('div', 'fl-mf'), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
+  const foot = el('div', 'fl-mf'), hlp = el('button', null, 'Hướng dẫn'), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
   const snd = el('button', null, S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+  hlp.onclick = openHelpOverlay;
   snd.onclick = () => {
     S.soundOn = !S.soundOn;
     save();
@@ -926,7 +1025,7 @@ function side() {
     if (rs.dataset.sure) { S.done = {}; S.at = null; W = 1; I = 0; routes = {}; Object.keys(ANS).forEach(k => delete ANS[k]); save(); render(); }
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
-  foot.append(lv, rs, snd);
+  foot.append(hlp, lv, rs, snd);
   bot.append(foot, eq);
   s.append(sc, bot);
   return s;
