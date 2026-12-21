@@ -146,12 +146,51 @@ function richText(cls, text) {
   return p;
 }
 
+/* ---------- render inline math ($...$), code (`...`), bold (**...**) an toàn ---------- */
+const INLINE_RE = /(\$[^$]+\$|`[^`]+`|\*\*[^*]+\*\*)/g;
+function richInline(cls, text, highlightKw) {
+  const p = el('p', cls);
+  const str = String(text || '');
+  let last = 0, m;
+  INLINE_RE.lastIndex = 0;
+  const appendPlain = seg => {
+    if (!seg) return;
+    if (!highlightKw) { p.append(seg); return; }
+    let l2 = 0, m2;
+    KW_RE.lastIndex = 0;
+    while ((m2 = KW_RE.exec(seg)) !== null) {
+      if (m2.index > l2) p.append(seg.slice(l2, m2.index));
+      p.append(el('span', 'fl-kw', m2[0]));
+      l2 = m2.index + m2[0].length;
+    }
+    if (l2 < seg.length) p.append(seg.slice(l2));
+  };
+  while ((m = INLINE_RE.exec(str)) !== null) {
+    if (m.index > last) appendPlain(str.slice(last, m.index));
+    const tok = m[0];
+    if (tok[0] === '$') {
+      const expr = tok.slice(1, -1);
+      const sp = el('span', 'fl-im');
+      try { sp.innerHTML = window.temml.renderToString(expr, { displayMode: false, throwOnError: false }); }
+      catch (e) { sp.textContent = expr; }
+      p.append(sp);
+    } else if (tok[0] === '`') {
+      p.append(el('code', 'fl-ic', tok.slice(1, -1)));
+    } else if (tok.startsWith('**')) {
+      p.append(el('strong', null, tok.slice(2, -2)));
+    }
+    last = m.index + tok.length;
+  }
+  if (last < str.length) appendPlain(str.slice(last));
+  return p;
+}
+
 /* ---------- khối nội dung ---------- */
 function blk(s, cls, highlightKw) {
   const d = el('div', 'fl-blk' + (cls ? ' ' + cls : ''));
   if (s.h) d.append(el('div', 'fl-h', s.h));
-  if (s.pairs) s.pairs.forEach(([c, p]) => d.append(el('div', 'fl-code', c), el('p', 'fl-p', p)));
-  if (s.p) d.append(highlightKw ? richText('fl-p', s.p) : el('p', 'fl-p', s.p));
+  if (s.pairs) s.pairs.forEach(([c, p]) => d.append(el('div', 'fl-code', c), richInline('fl-p', p, false)));
+  if (s.p) d.append(richInline('fl-p', s.p, highlightKw));
   if (s.pre) d.append(el('pre', 'fl-pre', s.pre));
   if (s.tex) d.append(tex(s.tex));
   if (s.opts) { const o = el('ul', 'fl-opts'); s.opts.forEach(x => o.append(el('li', null, x))); d.append(o); }
