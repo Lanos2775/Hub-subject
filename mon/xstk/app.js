@@ -20,8 +20,9 @@ const CHANG = [
 const STAGE = { prime: 'Đọc đề', theory: 'Lý thuyết', solve: 'Hướng dẫn', answer: 'Chọn đáp án', sim: 'Tự làm', smp: 'Bài mẫu' };
 const LEVELS = ['Chưa học gì', 'Đã học một số phần', 'Đã học hết, chỉ luyện đề'];
 
-let S = { level: 0, done: {}, at: null };
+let S = { level: 0, done: {}, at: null, soundOn: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+if (S.soundOn === undefined) S.soundOn = true;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const ANS = {}, open = {}, vizIdx = {}, thSel = {};
 let thOpen = false;
@@ -242,8 +243,11 @@ const build = w => {
       return;
     }
     r.push({ q, st: 'prime', i: 0 });
-    const th = theoryItems(q.w + '.' + q.g.topic);
-    th.forEach((_, i) => r.push({ q, st: 'theory', i }));
+    /* Chỉ tự đọc lý thuyết ở câu đầu tiên (ý a) của mỗi dạng bài; các câu sau dùng chung không đọc lặp */
+    if (q.part === 'a') {
+      const th = theoryItems(q.w + '.' + q.g.topic);
+      th.forEach((_, i) => r.push({ q, st: 'theory', i }));
+    }
     solveItems(q).forEach((_, i) => r.push({ q, st: 'solve', i }));
     r.push({ q, st: 'answer', i: 0 });
     if (SIM[q.id]) r.push({ q, st: 'sim', i: 0 });
@@ -282,7 +286,7 @@ function showUnlock(e) {
 function playAudio(src, fallbackMs, after, curEntry) {
   stop();
   if (S.paused) return;
-  if (!src) { runTimer(fallbackMs, after); return; }
+  if (!src || !S.soundOn) { runTimer(fallbackMs, after); return; }
   const a = new Audio();
   a.preload = 'auto';
   a.src = src;
@@ -302,27 +306,43 @@ function playAudio(src, fallbackMs, after, curEntry) {
       else runTimer(fallbackMs, after);
     });
   };
-  /* Chờ nhẹ 220ms sau khi buffer sẵn sàng để không bị mất âm đầu của WAV */
+  /* Chờ nhẹ 220ms sau khi buffer sẵn sàng để không bị mất âm đầu của WAV/MP3 */
   timer = setTimeout(startPlay, 220);
 }
 
-function playVoiceOnly(src, curEntry) {
-  if (!src || S.paused) return;
+function playVoiceOnly(src, curEntry, allowInNormalMode, afterPromptSrc) {
+  if (!src || !S.soundOn) return;
+  if (S.paused && !allowInNormalMode) return;
+  if (aud) { aud.onended = null; aud.onerror = null; aud.pause(); aud = null; }
   const a = new Audio();
   a.preload = 'auto';
   a.src = src;
   aud = a;
   setSpeaking(true);
-  a.onended = () => { if (aud === a) setSpeaking(false); };
+  a.onended = () => {
+    if (aud !== a) return;
+    /* Chỉ phát câu nhắc bấm phím khi đang ở chế độ hướng dẫn học */
+    if (!S.paused && afterPromptSrc && S.soundOn) {
+      const p = new Audio();
+      p.preload = 'auto';
+      p.src = afterPromptSrc;
+      aud = p;
+      p.onended = () => { if (aud === p) setSpeaking(false); };
+      p.onerror = () => { if (aud === p) setSpeaking(false); };
+      p.play().catch(() => { if (aud === p) setSpeaking(false); });
+      return;
+    }
+    setSpeaking(false);
+  };
   a.onerror = () => { if (aud === a) setSpeaking(false); };
   timer = setTimeout(() => {
-    if (aud !== a || S.paused) return;
+    if (aud !== a || (!allowInNormalMode && S.paused)) return;
     a.play().catch(err => {
       if (aud !== a) return;
       if (err && err.name === 'NotAllowedError' && curEntry) showUnlock(curEntry);
       else setSpeaking(false);
     });
-  }, 220);
+  }, 160);
 }
 
 /* ---------- Skip lý thuyết (nút góc phải dưới / giữ Space 2s) ---------- */
@@ -347,18 +367,18 @@ function arm(e) {
   if (e.st === 'prime') {
     setPrompt({ key: 'Phím bất kỳ', label: 'Tiếp tục', onClick: () => go(1) });
     waitingMode = 'any';
-    playVoiceOnly(AUD[uid(e)], e);
+    playVoiceOnly(AUD[uid(e)], e, false, AUD['_prompt_any']);
     return;
   }
 
   if (e.st === 'theory') {
     const thKey = e.q.w + '.' + e.q.g.topic;
     const item = theoryItems(thKey)[e.i];
-    const tSrc = AUD[uid(e)] || AUD[thKey + '|theory|' + e.i];
+    const tSrc = AUD[thKey + '|theory|' + e.i] || AUD[uid(e)];
     if (item && item.tex) {
       waitingMode = 'formula';
       setPrompt({ key: 'Space', label: 'Đọc xong công thức', altKey: 'Giữ Space 2s', altLabel: 'Skip', onClick: () => go(1) });
-      playVoiceOnly(tSrc, e);
+      playVoiceOnly(tSrc, e, false, AUD['_prompt_space']);
       return;
     }
     setPrompt({ key: 'Giữ Space 2s', label: 'Skip lý thuyết', onClick: skipTheory });
@@ -371,7 +391,7 @@ function arm(e) {
     if (item && item.tex) {
       waitingMode = 'formula';
       setPrompt({ key: 'Space', label: 'Đọc xong công thức', onClick: () => go(1) });
-      playVoiceOnly(AUD[uid(e)], e);
+      playVoiceOnly(AUD[uid(e)], e, false, AUD['_prompt_space']);
       return;
     }
     setPrompt(null);
@@ -595,8 +615,28 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
     const cls = 'fl-th-item' + (isAct ? (isWaitFormula && idx === activeIdx ? ' formula-wait new' : ' active') : '');
     const b = blk(item, cls, true);
     b.onclick = () => {
-      thSel[thKey] = thSel[thKey] === idx ? -1 : idx;
+      const cur = R(W)[I];
+      /* Khi đang bật chế độ hướng dẫn:
+         - Nếu đang ở bước đọc lý thuyết của cùng dạng bài -> nhảy đúng tới bước đó để tiếp tục tự chạy mượt.
+         - Nếu đang ở bước khác (solve/answer/sim) -> chỉ tô sáng SVG tham khảo, KHÔNG ngắt giọng/timer đang chạy! */
+      if (!S.paused) {
+        if (cur && cur.st === 'theory' && cur.q && (cur.q.w + '.' + cur.q.g.topic) === thKey) {
+          const target = R(W).find(r => r.q && r.q.id === cur.q.id && r.st === 'theory' && r.i === idx);
+          if (target) { jump(W, uid(target)); return; }
+        }
+        const opening = thSel[thKey] !== idx;
+        thSel[thKey] = opening ? idx : -1;
+        paintTheoryPanel(thEl, thKey, -1, false);
+        return;
+      }
+      const opening = thSel[thKey] !== idx;
+      thSel[thKey] = opening ? idx : -1;
       paintTheoryPanel(thEl, thKey, -1, false);
+      /* Khi tắt chế độ tự học mà vẫn bật âm thanh -> bấm dòng nào đọc thuần dòng đó */
+      if (opening && S.soundOn) {
+        const tSrc = AUD[thKey + '|theory|' + idx];
+        if (tSrc) playVoiceOnly(tSrc, null, true);
+      }
     };
     list.append(b);
   });
@@ -628,12 +668,22 @@ function fillStep(e, isAppend) {
           expOpen = !expOpen;
           expBtn.textContent = expOpen ? 'Ẩn giải thích' : 'Giải thích';
           solEl.replaceChildren();
-          if (expOpen) solveItems(e.q).forEach(s => solEl.append(blk(s, 'new')));
+          if (expOpen) {
+            solveItems(e.q).forEach((s, idx) => {
+              const sb = blk(s, 'new');
+              sb.style.cursor = 'pointer';
+              sb.onclick = () => {
+                if (S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|' + idx], null, true);
+              };
+              solEl.append(sb);
+            });
+            if (S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|0'], null, true);
+          }
           solEl.scrollTop = 0;
         };
         actions.append(expBtn);
         if (SIM[e.q.id]) {
-          const simBtn = el('button', 'fl-textbtn', 'Tự làm →');
+          const simBtn = el('button', 'fl-textbtn', 'Tự làm');
           simBtn.type = 'button';
           simBtn.onclick = () => jump(e.q.w, e.q.id + '|sim|0');
           actions.append(simBtn);
@@ -864,12 +914,19 @@ function side() {
   const eq = createEq();
   mounted.eqEl = eq;
   const foot = el('div', 'fl-mf'), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
+  const snd = el('button', null, S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+  snd.onclick = () => {
+    S.soundOn = !S.soundOn;
+    save();
+    snd.textContent = S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+    if (!S.soundOn && aud) { aud.onended = null; aud.onerror = null; aud.pause(); aud = null; setSpeaking(false); }
+  };
   lv.onclick = () => { S.level = 0; routes = {}; save(); render(); };
   rs.onclick = () => {
     if (rs.dataset.sure) { S.done = {}; S.at = null; W = 1; I = 0; routes = {}; Object.keys(ANS).forEach(k => delete ANS[k]); save(); render(); }
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
-  foot.append(lv, rs);
+  foot.append(lv, rs, snd);
   bot.append(foot, eq);
   s.append(sc, bot);
   return s;
