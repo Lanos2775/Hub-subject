@@ -45,6 +45,16 @@ html *::-webkit-scrollbar{display:none;width:0;height:0}
 .fl-viz-dots{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:none}
 .fl-viz-dots i{width:5px;height:5px;border-radius:50%;background:var(--g);transition:background .15s}
 .fl-viz-dots i.on{background:var(--main)}
+/* Bảng nháp text nền đặc (không kẻ ngang), bấm bất cứ tọa độ nào cũng gõ đúng chỗ & đúng hàng */
+.fl-scratch{position:absolute;inset:0;z-index:6;background:var(--bg);overflow:hidden}
+.fl-scratch[hidden]{display:none!important}
+.fl-scratch-board{position:relative;width:100%;height:100%;cursor:text;overflow:hidden}
+.fl-sc-note{position:absolute;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:var(--ink);font:500 14.5px/24px 'Roboto Mono',monospace;white-space:pre;max-width:calc(100% - 12px)}
+.fl-scratch-bar{position:absolute;top:5px;right:6px;display:inline-flex;align-items:center;gap:6px;z-index:2;background:var(--bg);padding-left:6px}
+.fl-sc-btn{appearance:none;border:0;background:transparent;color:var(--mut);font:600 11px/1.1 var(--font-ui);padding:2px 5px;cursor:pointer;border-radius:4px}
+.fl-sc-btn:hover,.fl-sc-btn.on{color:var(--main)}
+.fl-sc-btn.fl-sc-x{font-size:15px;padding:0 4px}
+.fl-mf button.active{color:var(--main)}
 .fl-th-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
 .fl-th-item{cursor:pointer}
 .fl-th-item:hover{background:rgba(255,255,255,.04)}
