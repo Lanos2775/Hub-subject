@@ -215,7 +215,7 @@
       ? `<button type="button" class="qm-lesson-link" data-jump-lesson>Xem bài học: ${task.lesson.label}</button>`
       : '';
     const diagramHtml = task.diagram
-      ? `<a class="qm-eb-link" href="diagrams/${task.diagram}" target="_blank" rel="noopener" title="Bấm để mở hình phóng to ở tab mới"><img class="qm-eb-img" src="diagrams/${task.diagram}" alt="Giản đồ năng lượng 2D · ${task.title}" loading="lazy"><span>Bấm vào hình để mở kích thước lớn (đối chiếu nét vẽ &amp; nhãn thi)</span></a>`
+      ? `<a class="qm-eb-link" href="diagrams/${task.diagram}" target="_blank" rel="noopener" title="Bấm để mở hình phóng to ở tab mới"><img class="qm-eb-img" src="diagrams/${task.diagram}" alt="Sơ đồ 2D trực quan · ${task.title}" loading="lazy"><span>Bấm vào hình để mở kích thước lớn (đối chiếu đại lượng &amp; công thức)</span></a>`
       : '';
     entry.solEl.innerHTML = `
       <h3>Bản chất</h3>
@@ -223,8 +223,7 @@
       ${refBtn}
       <h3>Giải</h3>
       <ol>${task.steps.map(step => '<li>' + wrapMath(step) + '</li>').join('')}</ol>
-      ${diagramHtml}
-      ${key === '15-1' ? '<img src="quiz/profile.svg" alt="Phân bố hạt thiểu số qua ba vùng emitter, base và collector">' : ''}`;
+      ${diagramHtml}`;
     const btn = entry.solEl.querySelector('[data-jump-lesson]');
     if (btn) btn.onclick = () => jumpToLesson(task.lesson);
   }
