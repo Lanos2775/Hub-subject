@@ -586,7 +586,7 @@ function renderQuiz(b, opts) {
       const a = ANS[opts.key]; if (!a) return;
       btns.forEach(([x, oi]) => { x.disabled = true; if (oi === 0) x.classList.add('ok'); else if (oi === a.pick) x.classList.add('bad'); });
       chat.className = 'fl-chat ' + (a.ok ? 'ok' : 'bad');
-      chat.textContent = (a.ok ? 'Chính xác · Đáp án: ' : 'Đáp án: ') + val[0];
+      chat.textContent = 'Đáp án: ' + val[0];
       if (opts.retryBtn) opts.retryBtn.disabled = !!a.ok;
     };
     b.append(grid);
@@ -609,7 +609,7 @@ function renderQuiz(b, opts) {
       const a = ANS[opts.key]; if (!a) return;
       input.value = a.v; input.disabled = ok.disabled = true; input.classList.add(a.ok ? 'ok' : 'bad');
       chat.className = 'fl-chat ' + (a.ok ? 'ok' : 'bad');
-      chat.textContent = (a.ok ? 'Chính xác · Đáp án: ' : 'Đáp án: ') + fmt(val);
+      chat.textContent = 'Đáp án: ' + fmt(val);
       if (opts.retryBtn) opts.retryBtn.disabled = !!a.ok;
     };
     row.append(input, ok);
