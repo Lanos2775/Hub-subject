@@ -134,6 +134,10 @@
         entry.mjRef = true;
         todo.push(entry.refEl);
       }
+      if (entry.symEl?.open && !entry.mjSym) {
+        entry.mjSym = true;
+        todo.push(entry.symEl);
+      }
       if (!entry.solEl.hidden && entry.solEl.innerHTML && !entry.mjSol) {
         entry.mjSol = true;
         todo.push(entry.solEl);
@@ -439,6 +443,24 @@
           </div>`;
         }).join('');
 
+        const symData = window.QuizMSymbols?.[key];
+        const renderSymGroup = (heading, items, isAsk = false) => items?.length
+          ? `<div class="qm-sym-group${isAsk ? ' qm-sym-ask' : ''}">
+              <h4>${heading}</h4>
+              <dl class="qm-sym-list">${items.map(it => `<div class="qm-sym-item">
+                <dt><span class="qm-sym-code">${it.sym}</span>${it.unit && it.unit !== '—' ? `<span class="qm-sym-unit">${it.unit}</span>` : ''}</dt>
+                <dd><b class="qm-sym-name">${it.name}</b><p>${wrapMath(it.desc)}</p></dd>
+              </div>`).join('')}</dl>
+            </div>`
+          : '';
+        const symbolsHtml = symData
+          ? `<details class="qm-symbols">
+              <summary>Chú thích ký hiệu</summary>
+              ${renderSymGroup(symData.askTitle || 'Đại lượng cần tính', symData.ask, true)}
+              ${renderSymGroup('Ký hiệu trong đề &amp; công thức', symData.ctx, false)}
+            </details>`
+          : '';
+
         const controlsHtml = task.choices
           ? `<div class="qm-choices" role="group" aria-label="Phương án bài ${code}">
               ${task.choices.map((c, idx) => `<button type="button" class="qm-choice" data-choice="${idx}">
@@ -470,10 +492,13 @@
             ${controlsHtml}
             <div class="qm-error" role="alert"></div>
           </div>
-          <details class="qm-reference">
-            <summary>Công thức</summary>
-            ${formulaHtml}
-          </details>
+          <div class="qm-helpers">
+            <details class="qm-reference">
+              <summary>Công thức</summary>
+              ${formulaHtml}
+            </details>
+            ${symbolsHtml}
+          </div>
           <div class="qm-result-row" hidden>
             <span class="qm-status" role="status"></span>
             <button type="button" class="qm-explain" data-explain aria-expanded="false">Giải thích</button>
@@ -493,12 +518,13 @@
           checkBtn: card.querySelector('[data-check]'),
           errEl: card.querySelector('.qm-error'),
           refEl: card.querySelector('.qm-reference'),
+          symEl: card.querySelector('.qm-symbols'),
           resultRow: card.querySelector('.qm-result-row'),
           statusEl: card.querySelector('.qm-status'),
           explainBtn: card.querySelector('[data-explain]'),
           retryBtn: card.querySelector('[data-retry]'),
           solEl: card.querySelector('.qm-solution'),
-          mjBase: false, mjRef: false, mjSol: false,
+          mjBase: false, mjRef: false, mjSym: false, mjSol: false,
         };
         entries.set(key, entry);
         allKeys.push(key);
@@ -537,6 +563,13 @@
           if (entry.refEl.open && !entry.mjRef) {
             entry.mjRef = true;
             typeset(entry.refEl);
+          }
+        });
+
+        entry.symEl?.addEventListener('toggle', () => {
+          if (entry.symEl.open && !entry.mjSym) {
+            entry.mjSym = true;
+            typeset(entry.symEl);
           }
         });
 
