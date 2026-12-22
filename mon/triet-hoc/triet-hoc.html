@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triết học Mác – Lênin · 3 Chương</title>
+<script src="../../theme.js"></script>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="apple-touch-icon" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lexend+Deca:wght@500;600;700&family=Roboto+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="triet-hoc.css">
+<link rel="stylesheet" href="quiz/quiz.css">
+<link rel="stylesheet" href="../../themes.css">
+</head>
+<body>
+
+<!-- Thanh công cụ trên cùng chuẩn Lanos Hub-subject -->
+<div id="tb" role="toolbar" aria-label="Thanh công cụ Triết học">
+  <button id="mb" class="tb-b tb-logo" type="button" aria-label="Mở menu bài học và mục lục" aria-expanded="false" aria-controls="mn" title="Menu 9 bài & Mục lục (Esc để đóng)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="17" height="15" rx="3.5"/><path d="M5.5 7h9M5.5 13h9"/></svg>
+  </button>
+  <span id="tb-badge" class="tb-badge">CH.1 · B1</span>
+  <span id="tb-title" class="tb-title">Triết học Mác – Lênin</span>
+
+  <button id="tb-quiz" class="tb-b tb-accent" type="button" aria-haspopup="dialog" title="Mở ngân hàng 2.232 câu trắc nghiệm & Thi thử 60 câu (Phím M)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 0 1 3.4.7c0 1.1-1.7 1.4-1.7 2.4"/><circle cx="8" cy="11.4" r=".8" fill="currentColor" stroke="none"/></svg>
+    <span class="tb-label-hide">Quiz 2.232</span>
+    <span class="tb-kbd">M</span>
+  </button>
+
+  <button id="tb-hb" class="tb-b" type="button" aria-haspopup="dialog" title="Sổ tay Từ khóa Bẫy & Bảng so sánh 3 chương (Phím H)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5a2 2 0 0 1 2 2V13.5H5a2 2 0 0 0-2 2z"/><path d="M3 12.5a1.5 1.5 0 0 1 1.5-1.5h8"/></svg>
+    <span class="tb-label-hide">Sổ bẫy</span>
+    <span class="tb-kbd">H</span>
+  </button>
+
+  <span class="tb-sp"></span>
+
+  <div class="tb-r">
+    <button id="tb-theme" class="tb-b" type="button" title="Đổi giao diện Serika Dark ↔ GitHub Dark (Phím T)" aria-label="Đổi giao diện">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+    </button>
+    <button id="tb-prev" class="tb-b" type="button" aria-label="Bài trước" title="Bài trước (←)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+    </button>
+    <button id="tb-next" class="tb-b" type="button" aria-label="Bài sau" title="Bài sau (→)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Menu dropdown chọn 9 bài + Mục lục bài đang mở -->
+<nav id="mn" hidden aria-label="Danh sách bài và mục lục">
+  <div id="ls"></div>
+  <div id="toc-links"></div>
+</nav>
+
+<!-- Khu vực hiển thị nội dung bài học đang chọn -->
+<main id="app-content"></main>
+
+<!-- Lưới chọn nhanh toàn bộ 3 chương + mở Quiz M -->
+<div id="lesson-picker" aria-label="Chọn bài học Triết học Mác – Lênin"></div>
+
+<!-- Dialog H: Sổ tay Từ khóa Bẫy & Bảng so sánh 3 chương -->
+<dialog id="hb" aria-label="Sổ tay từ khóa bẫy 3 chương">
+  <div class="hb-head">
+    <span class="k b3">PHÍM H</span>
+    <h2>Sổ tay Từ khóa Bẫy &amp; Bảng So Sánh 3 Chương</h2>
+    <button id="hb-close" class="tb-b" type="button" style="margin-left:auto" aria-label="Đóng">✕</button>
+  </div>
+  <div class="hb-body">
+    <input id="hb-search" class="hb-search" type="search" placeholder="Lọc nhanh từ khóa: duy tâm, điểm nút, phủ định, LLSX, CSHT, chân lý...">
+    <div id="hb-list"></div>
+  </div>
+</dialog>
+
+<!-- Dialog M: Quiz M toàn màn hình (2.232 câu thật từ file zip + Thi thử 60 câu / 45p) -->
+<dialog id="qm" aria-label="Ngân hàng trắc nghiệm Triết học Mác – Lênin"></dialog>
+
+<!-- =========================================================================
+     CHƯƠNG 1 · BÀI 1: KHÁI LƯỢC VỀ TRIẾT HỌC & VẤN ĐỀ CƠ BẢN CỦA TRIẾT HỌC
+========================================================================= -->
+<template id="tpl-b1">
+  <header class="lesson-head">
+    <span class="k b1">CHƯƠNG 1 · BÀI 1</span>
+    <h1>Khái Lược Về Triết Học &amp; Vấn Đề Cơ Bản Của Triết Học</h1>
+    <p class="mut">Hiểu đúng triết học sinh ra từ đâu, khác khoa học cụ thể ở chỗ nào, và cách nhận diện lập tức Duy vật – Duy tâm – Biện chứng – Siêu hình trong mọi câu TTM.</p>
+    <div class="roadmap">
+      <p><b>Bản đồ Bài 1:</b></p>
+      <ol>
+        <li><b>Mục 1:</b> Nguồn gốc nhận thức &amp; nguồn gốc xã hội của triết học (từ thế kỷ VIII – VI TCN).</li>
+        <li><b>Mục 2:</b> Khái niệm, đối tượng nghiên cứu qua 5 thời kỳ lịch sử &amp; hạt nhân của thế giới quan.</li>
+        <li><b>Mục 3:</b> <b>Vấn đề cơ bản của triết học</b> (2 mặt → chia trường phái CNDV, CNDT, Khả tri, Bất khả tri).</li>
+        <li><b>Mục 4:</b> Phép Biện chứng vs. Phương pháp Siêu hình + <b>Lab 1: Máy Phân Loại Trường Phái</b>.</li>
+      </ol>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Nguồn Gốc &amp; Khái Niệm Triết Học</h2>
+    <div class="box analogy">
+      <b>Ẩn dụ dễ nhớ:</b> Nếu mỗi môn khoa học (Vật lý, Sinh học, Kinh tế...) là một <i>kính hiển vi</i> soi rất kỹ vào một lĩnh vực cụ thể, thì <b>Triết học</b> là <i>bản đồ vệ tinh tổng thể</i> nghiên cứu những quy luật <b>chung nhất</b> chi phối cả Tự nhiên, Xã hội và Tư duy!
+    </div>
+    <ul>
+      <li><b>Thời điểm ra đời:</b> Khoảng <b>thế kỷ VIII – VI TCN</b> ở cả phương Đông (Ấn Độ: <i>Darshana</i> – chiêm ngưỡng; Trung Quốc: <i>Triết</i> – trí tuệ) và phương Tây (Hy Lạp: <i>Philosophia</i> – yêu mến sự thông thái). <b>Lưu ý bẫy TTM:</b> Triết học <i>KHÔNG</i> ra đời cùng lúc với loài người!</li>
+      <li><b>2 nguồn gốc ra đời (đều bắt buộc):</b>
+        <ul>
+          <li><span class="k b1">Nguồn gốc nhận thức</span> Tư duy con người đạt trình độ <b>trừu tượng hóa, khái quát hóa</b> cao, đủ sức rút ra cái chung từ vô vàn sự vật rời rạc.</li>
+          <li><span class="k b2">Nguồn gốc xã hội</span> Xuất hiện <b>chế độ tư hữu, phân chia giai cấp</b> và đặc biệt là sự tách rời giữa <b>lao động trí óc</b> với <b>lao động chân tay</b> (xuất hiện tầng lớp trí thức chuyên tư duy).</li>
+        </ul>
+      </li>
+      <li><b>Trình tự 3 hình thức thế giới quan trong lịch sử:</b> <code>Thần thoại → Tôn giáo → Triết học</code> (Triết học là <b>hạt nhân lý luận</b> của thế giới quan).</li>
+    </ul>
+
+    <div class="tw">
+      <table>
+        <tr><th>Thời kỳ lịch sử</th><th>Đối tượng nghiên cứu của Triết học</th></tr>
+        <tr><td><b>Cổ đại</b></td><td>"Khoa học của mọi khoa học" — bao trùm toàn bộ tri thức tự nhiên, xã hội, chưa phân ngành.</td></tr>
+        <tr><td><b>Trung cổ (Tây Âu)</b></td><td>Triết học kinh viện — trở thành <b>"nô tỳ của thần học"</b>, chứng minh sự tồn tại của Chúa.</td></tr>
+        <tr><td><b>Phục Hưng – Cận đại</b></td><td>Khoa học tự nhiên tách dần ra; triết học bàn về phương pháp nhận thức, duy vật siêu hình.</td></tr>
+        <tr><td><b>Cổ điển Đức (Hêghen)</b></td><td>Đỉnh cao cuối cùng của tham vọng coi triết học là "khoa học của mọi khoa học".</td></tr>
+        <tr><td><b>Triết học Mác–Lênin</b></td><td>Giải quyết mối quan hệ vật chất – ý thức trên lập trường DVBC và nghiên cứu <b>những quy luật vận động, phát triển chung nhất</b> của tự nhiên, xã hội và tư duy.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec-c3">
+    <h2>2. Vấn Đề Cơ Bản Của Triết Học (Trọng Tâm Số 1 Chương 1)</h2>
+    <figure class="fl">
+      <svg viewBox="0 0 760 225" role="img" aria-label="Sơ đồ 2 mặt vấn đề cơ bản của triết học">
+        <rect x="210" y="10" width="340" height="44" rx="8" fill="var(--sub-alt)" stroke="var(--main)" stroke-width="2"/>
+        <text x="380" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="var(--main)">VẤN ĐỀ CƠ BẢN CỦA TRIẾT HỌC (Ph. Ăngghen)</text>
+        <text x="380" y="46" text-anchor="middle" font-size="11.5" fill="var(--mut)">Mối quan hệ giữa Tư duy &amp; Tồn tại (Ý thức &amp; Vật chất)</text>
+        <line x1="290" y1="54" x2="185" y2="86" stroke="var(--c1)" stroke-width="2"/>
+        <line x1="470" y1="54" x2="575" y2="86" stroke="var(--c2)" stroke-width="2"/>
+        <rect x="20" y="86" width="330" height="126" rx="8" fill="var(--sub-alt)" stroke="var(--c1)" stroke-width="2"/>
+        <text x="185" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--c1)">MẶT THỨ NHẤT (Bản thể luận)</text>
+        <text x="185" y="126" text-anchor="middle" font-size="11.5" fill="var(--ink)">Giữa Vật chất và Ý thức, cái nào có trước &amp; quyết định?</text>
+        <rect x="35" y="138" width="145" height="62" rx="6" fill="var(--bg)" stroke="var(--c2)"/>
+        <text x="107" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c2)">CHỦ NGHĨA DUY VẬT</text>
+        <text x="107" y="173" text-anchor="middle" font-size="10.5" fill="var(--mut)">Vật chất có trước</text>
+        <text x="107" y="189" text-anchor="middle" font-size="10.5" fill="var(--mut)">3 hình thức (Cổ·SH·BC)</text>
+        <rect x="190" y="138" width="145" height="62" rx="6" fill="var(--bg)" stroke="var(--c4)"/>
+        <text x="262" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c4)">CHỦ NGHĨA DUY TÂM</text>
+        <text x="262" y="173" text-anchor="middle" font-size="10.5" fill="var(--mut)">Ý thức có trước</text>
+        <text x="262" y="189" text-anchor="middle" font-size="10.5" fill="var(--mut)">Chủ quan vs Khách quan</text>
+
+        <rect x="410" y="86" width="330" height="126" rx="8" fill="var(--sub-alt)" stroke="var(--c2)" stroke-width="2"/>
+        <text x="575" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--c2)">MẶT THỨ HAI (Nhận thức luận)</text>
+        <text x="575" y="126" text-anchor="middle" font-size="11.5" fill="var(--ink)">Con người có khả năng nhận thức được thế giới không?</text>
+        <rect x="425" y="138" width="145" height="62" rx="6" fill="var(--bg)" stroke="var(--c2)"/>
+        <text x="497" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c2)">THUYẾT KHẢ TRI</text>
+        <text x="497" y="173" text-anchor="middle" font-size="10.5" fill="var(--mut)">Nhận thức ĐƯỢC</text>
+        <text x="497" y="189" text-anchor="middle" font-size="10.5" fill="var(--mut)">(Đa số DV &amp; DT)</text>
+        <rect x="580" y="138" width="145" height="62" rx="6" fill="var(--bg)" stroke="var(--c4)"/>
+        <text x="652" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c4)">BẤT KHẢ TRI / HOÀI NGHI</text>
+        <text x="652" y="173" text-anchor="middle" font-size="10.5" fill="var(--mut)">KHÔNG biết bản chất</text>
+        <text x="652" y="189" text-anchor="middle" font-size="10.5" fill="var(--mut)">(Hium, Cantơ "vật tự nó")</text>
+      </svg>
+      <figcaption>Chỉ có <b>1 vấn đề cơ bản</b> nhưng gồm <b>2 mặt</b> — nắm chắc sơ đồ này ăn gọn 30% câu hỏi Chương 1.</figcaption>
+    </figure>
+
+    <div class="tw">
+      <table>
+        <tr><th>Trường phái</th><th>Các hình thức cơ bản</th><th>Đặc điểm nhận diện &amp; Đại biểu kinh điển</th></tr>
+        <tr>
+          <td><span class="k b2">Duy vật</span></td>
+          <td>1. DV chất phác (Cổ đại)<br>2. DV siêu hình (TK XVII–XVIII)<br>3. <b>DV biện chứng</b> (Mác–Ăngghen)</td>
+          <td>• <b>Chất phác:</b> đồng nhất VC với 1 vài vật thể cụ thể (nước – Talét, lửa – Hêraclít, nguyên tử – Đêmôcrít).<br>• <b>Siêu hình:</b> máy móc, nhìn thế giới như cỗ máy bất biến, cô lập.<br>• <b>Biện chứng:</b> hình thức <b>cao nhất</b>, gắn liền khoa học &amp; thực tiễn.</td>
+        </tr>
+        <tr>
+          <td><span class="k b4">Duy tâm</span></td>
+          <td>1. <b>DT chủ quan</b><br>2. <b>DT khách quan</b></td>
+          <td>• <b>DT chủ quan:</b> thừa nhận tính thứ nhất của <b>ý thức con người / cảm giác cá nhân</b> (Béccli: <i>"Tồn tại là được tri giác"</i>, Hium, Nguyễn Du: <i>"Người buồn cảnh có vui đâu bao giờ"</i>).<br>• <b>DT khách quan:</b> thừa nhận <b>tinh thần khách quan độc lập ngoài con người</b> (Platôn – "Ý niệm", Hêghen – "Ý niệm tuyệt đối", Trời/Chúa).</td>
+        </tr>
+        <tr>
+          <td><span class="k b3">Nhị nguyên</span></td>
+          <td>Đềcáctơ (Descartes)</td>
+          <td>Coi vật chất và tinh thần tồn tại song song độc lập (cuối cùng thường trượt sang duy tâm).</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="key">
+      <b>Bẫy kinh điển TTM:</b><br>
+      • Hỏi <i>"Có mấy vấn đề cơ bản của triết học?"</i> → <b>CHỈ CÓ 1</b> (nhưng có <b>2 mặt</b>!).<br>
+      • Hỏi <i>"Đề cao cảm giác, ý chí cá nhân là duy tâm gì?"</i> → <b>Duy tâm chủ quan</b>. Còn <i>"Ý niệm tuyệt đối / Đấng sáng thế / Số mệnh bên ngoài con người"</i> → <b>Duy tâm khách quan</b>.<br>
+      • <i>"Thuyết Nhị nguyên"</i> KHÔNG phải nhất nguyên; cả CNDV và CNDT đều là <b>Nhất nguyên luận</b> (chỉ thừa nhận 1 bản nguyên gốc)!
+    </div>
+  </section>
+
+  <section class="sec-c2">
+    <h2>3. Phương Pháp Biện Chứng vs. Phương Pháp Siêu Hình</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Tiêu chí</th><th>Phương pháp Siêu hình</th><th>Phương pháp Biện chứng</th></tr>
+        <tr><td><b>Cách nhìn sự vật</b></td><td>Cô lập, tách rời, đứng yên tuyệt đối; "hoặc là... hoặc là...".</td><td>Trong <b>mối liên hệ phổ biến</b>, ràng buộc, chuyển hóa lẫn nhau.</td></tr>
+        <tr><td><b>Cách nhìn vận động</b></td><td>Chỉ thừa nhận tăng/giảm đơn thuần về <b>lượng</b>; nguyên nhân biến đổi nằm <b>bên ngoài</b>.</td><td>Vận động tạo ra cái mới về <b>chất</b>; nguồn gốc là <b>mâu thuẫn bên trong</b> sự vật.</td></tr>
+        <tr><td><b>3 hình thức PBC</b></td><td colspan="2">1. <b>PBC tự phát cổ đại</b> (Hêraclít, Lão Tử) → 2. <b>PBC duy tâm cổ điển Đức</b> (Cantơ, đỉnh cao Hêghen) → 3. <b>PBC duy vật</b> (Mác–Ăngghen xây dựng, Lênin phát triển — <b>hình thức cao nhất</b>).</td></tr>
+      </table>
+    </div>
+
+    <!-- LAB 1: INTERACTIVE CLASSIFIER -->
+    <div class="sim-card" id="lab-schools">
+      <div class="sim-head">
+        <h3>Lab 1 · Máy Phân Loại Trường Phái Triết Học (Luyện phản xạ TTM)</h3>
+        <span class="k b2">TƯƠNG TÁC</span>
+      </div>
+      <p class="mut" style="margin-top:0">Chọn 1 câu nhận định kinh điển hoặc thực tế dưới đây để xem cách mổ xẻ 2 mặt vấn đề cơ bản và chốt đáp án không bị bẫy:</p>
+      <div class="sim-tabs" id="lab1-tabs"></div>
+      <div class="sim-out" id="lab1-out"></div>
+    </div>
+
+    <div class="mini-q" data-ans="1" data-fb="Đúng! Hêghen cho rằng 'Ý niệm tuyệt đối' có trước và sinh ra tự nhiên – đây là tinh thần tồn tại độc lập bên ngoài con người → Duy tâm khách quan.">
+      <div class="mq-title">Tự kiểm nhanh 1.1: Quan điểm của Hêghen coi "Ý niệm tuyệt đối" là bản nguyên sinh ra thế giới tự nhiên thuộc trường phái nào?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Chủ nghĩa duy tâm chủ quan</button>
+        <button class="mq-opt" data-i="1">B. Chủ nghĩa duy tâm khách quan</button>
+        <button class="mq-opt" data-i="2">C. Chủ nghĩa duy vật siêu hình</button>
+        <button class="mq-opt" data-i="3">D. Thuyết bất khả tri</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 1 · BÀI 2: SỰ RA ĐỜI & VAI TRÒ CỦA TRIẾT HỌC MÁC – LÊNIN
+========================================================================= -->
+<template id="tpl-b2">
+  <header class="lesson-head">
+    <span class="k b1">CHƯƠNG 1 · BÀI 2</span>
+    <h1>Triết Học Mác – Lênin &amp; Vai Trò Trong Đời Sống Xã Hội</h1>
+    <p class="mut">Tóm gọn trọn bộ điều kiện lịch sử (thập niên 40 thế kỷ XIX), 3 nguồn gốc lý luận, 3 tiền đề khoa học tự nhiên, bước ngoặt cách mạng và chức năng cốt lõi.</p>
+    <div class="roadmap">
+      <p><b>Bản đồ Bài 2:</b></p>
+      <ol>
+        <li><b>Mục 1:</b> Điều kiện kinh tế – xã hội, <b>3 nguồn gốc lý luận</b> và <b>3 phát minh KHTN</b> vĩ đại.</li>
+        <li><b>Mục 2:</b> Thực chất cuộc cách mạng trong triết học do Mác &amp; Ăngghen thực hiện + giai đoạn Lênin.</li>
+        <li><b>Mục 3:</b> Đối tượng và <b>2 chức năng cơ bản</b> của Triết học Mác–Lênin.</li>
+      </ol>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Điều Kiện &amp; Tiền Đề Ra Đời (Những Năm 40 Thế Kỷ XIX)</h2>
+    <figure class="fl">
+      <svg viewBox="0 0 760 215" role="img" aria-label="3 trụ cột tiền đề ra đời Triết học Mác">
+        <rect x="16" y="16" width="228" height="128" rx="8" fill="var(--sub-alt)" stroke="var(--c1)" stroke-width="2"/>
+        <text x="130" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c1)">1. ĐIỀU KIỆN KT – XH</text>
+        <text x="130" y="60" text-anchor="middle" font-size="11">• CNTB phát triển mạnh</text>
+        <text x="130" y="80" text-anchor="middle" font-size="11">• Giai cấp vô sản bước lên</text>
+        <text x="130" y="96" text-anchor="middle" font-size="11">vũ đài lịch sử độc lập</text>
+        <text x="130" y="116" text-anchor="middle" font-size="10.5" fill="var(--mut)">(Lyông · Xilêdi · Hiến chương)</text>
+
+        <rect x="266" y="16" width="228" height="128" rx="8" fill="var(--sub-alt)" stroke="var(--main)" stroke-width="2"/>
+        <text x="380" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--main)">2. TIỀN ĐỀ LÝ LUẬN (3)</text>
+        <text x="380" y="60" text-anchor="middle" font-size="11" font-weight="700">★ Triết học cổ điển Đức</text>
+        <text x="380" y="77" text-anchor="middle" font-size="10.5" fill="var(--mut)">(Hêghen + Phoiơbắc · Trực tiếp!)</text>
+        <text x="380" y="99" text-anchor="middle" font-size="11">• KTCT cổ điển Anh</text>
+        <text x="380" y="119" text-anchor="middle" font-size="11">• CNXH không tưởng Pháp</text>
+
+        <rect x="516" y="16" width="228" height="128" rx="8" fill="var(--sub-alt)" stroke="var(--c2)" stroke-width="2"/>
+        <text x="630" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c2)">3. TIỀN ĐỀ KHTN (3)</text>
+        <text x="630" y="62" text-anchor="middle" font-size="11">• Định luật bảo toàn năng lượng</text>
+        <text x="630" y="84" text-anchor="middle" font-size="11">• Học thuyết tế bào</text>
+        <text x="630" y="106" text-anchor="middle" font-size="11">• Học thuyết tiến hóa (Đácuyn)</text>
+        <text x="630" y="128" text-anchor="middle" font-size="10.5" fill="var(--mut)">→ Phá tan tư duy siêu hình!</text>
+
+        <line x1="130" y1="144" x2="380" y2="168" stroke="var(--g)" stroke-width="2"/>
+        <line x1="380" y1="144" x2="380" y2="168" stroke="var(--main)" stroke-width="2"/>
+        <line x1="630" y1="144" x2="380" y2="168" stroke="var(--g)" stroke-width="2"/>
+        <rect x="190" y="168" width="380" height="36" rx="8" fill="var(--main)"/>
+        <text x="380" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#1a1b1d">TRIẾT HỌC MÁC (1844 – 1848 · Tuyên ngôn ĐCS)</text>
+      </svg>
+      <figcaption>Nguồn gốc lý luận <b>trực tiếp nhất</b> của Triết học Mác là <b>Triết học cổ điển Đức</b> (Hêghen &amp; Phoiơbắc).</figcaption>
+    </figure>
+
+    <div class="key">
+      <b>Phân biệt kế thừa "hạt nhân hợp lý" (cực hay ra TTM):</b><br>
+      • Từ <b>Hêghen</b>: Kế thừa <b>Phép biện chứng</b> — gạt bỏ vỏ bọc <i>duy tâm</i>.<br>
+      • Từ <b>Phoiơbắc</b>: Kế thừa <b>Chủ nghĩa duy vật</b> — gạt bỏ tính <i>siêu hình</i> và duy tâm về lịch sử.<br>
+      • <b>3 phong trào công nhân tiêu biểu</b>: Khởi nghĩa thợ dệt Lyông (Pháp, 1831–1834), Khởi nghĩa thợ dệt Xilêdi (Đức, 1844), Phong trào Hiến chương (Anh, 1836–1848).
+    </div>
+  </section>
+
+  <section class="sec-c2">
+    <h2>2. Bước Ngoặt Cách Mạng &amp; Các Tác Phẩm Mốc Son</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Giai đoạn / Tác phẩm</th><th>Ý nghĩa cốt lõi cần nhớ khi thi TTM</th></tr>
+        <tr><td><b>Luận cương về Phoiơbắc (1845)</b></td><td>Lần đầu đưa phạm trù <b>thực tiễn</b> vào trung tâm: <i>"Các nhà triết học chỉ giải thích thế giới... vấn đề là cải tạo thế giới"</i>.</td></tr>
+        <tr><td><b>Hệ tư tưởng Đức (1845–1846)</b></td><td>Trình bày có hệ thống quan điểm <b>duy vật lịch sử</b>.</td></tr>
+        <tr><td><b>Tuyên ngôn của Đảng Cộng sản (2/1848)</b></td><td>Đánh dấu sự ra đời chính thức của <b>Chủ nghĩa Mác với tư cách một học thuyết hoàn chỉnh</b>.</td></tr>
+        <tr><td><b>Bộ Tư bản (1867)</b></td><td>Vận dụng triệt để phép biện chứng duy vật phân tích phương thức sản xuất TBCN.</td></tr>
+        <tr><td><b>Giai đoạn V.I. Lênin (cuối XIX – 1924)</b></td><td>Bảo vệ &amp; phát triển chủ nghĩa Mác trong thời đại đế quốc chủ nghĩa và Cách mạng Tháng Mười (1917). Hai tác phẩm triết học đỉnh cao: <b><i>Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán</i> (1909)</b> (đưa ra Định nghĩa Vật chất) &amp; <b><i>Bút ký triết học</i> (1914–1916)</b>.</td></tr>
+      </table>
+    </div>
+    <div class="box why">
+      <b>Thực chất cuộc cách mạng trong triết học của Mác–Ăngghen:</b><br>
+      1. Khắc phục sự tách rời giữa CNDV siêu hình và PBC duy tâm → sáng tạo <b>CNDV biện chứng</b>.<br>
+      2. Mở rộng CNDV sang lĩnh vực xã hội → sáng tạo <b>CNDV lịch sử</b> (<b>phát kiến vĩ đại nhất</b> về triết học!).<br>
+      3. Thống nhất lý luận với <b>thực tiễn</b>, biến triết học thành vũ khí cải tạo thế giới của giai cấp vô sản.
+    </div>
+  </section>
+
+  <section class="sec-c3">
+    <h2>3. Hai Chức Năng Cơ Bản Của Triết Học Mác – Lênin</h2>
+    <div class="formula-meta">
+      <div>
+        <span class="k b1">Chức năng 1: Thế giới quan</span><br>
+        Đem lại thế giới quan <b>duy vật biện chứng</b> — giúp con người nhìn nhận đúng bản chất thế giới, định hướng thái độ sống, niềm tin khoa học, chống mê tín &amp; bi quan.
+      </div>
+      <div>
+        <span class="k b2">Chức năng 2: Phương pháp luận chung nhất</span><br>
+        Trang bị hệ thống nguyên tắc chung nhất (toàn diện, lịch sử–cụ thể, phát triển, thực tiễn) định hướng mọi hoạt động nhận thức và thực tiễn — <b>KHÔNG thay thế</b> phương pháp riêng của từng khoa học cụ thể!
+      </div>
+    </div>
+    <div class="mini-q" data-ans="2" data-fb="Chính xác! Tác phẩm 'Tuyên ngôn của Đảng Cộng sản' (tháng 2/1848) đánh dấu sự ra đời chính thức của chủ nghĩa Mác như một học thuyết hoàn chỉnh.">
+      <div class="mq-title">Tự kiểm nhanh 1.2: Tác phẩm nào đánh dấu sự ra đời chính thức của chủ nghĩa Mác với tư cách học thuyết hoàn chỉnh?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Bản thảo kinh tế – triết học năm 1844</button>
+        <button class="mq-opt" data-i="1">B. Luận cương về Phoiơbắc (1845)</button>
+        <button class="mq-opt" data-i="2">C. Tuyên ngôn của Đảng Cộng sản (1848)</button>
+        <button class="mq-opt" data-i="3">D. Bộ Tư bản (1867)</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 2 · BÀI 3: VẬT CHẤT, Ý THỨC & MỐI QUAN HỆ BIỆN CHỨNG
+========================================================================= -->
+<template id="tpl-b3">
+  <header class="lesson-head">
+    <span class="k b2">CHƯƠNG 2 · BÀI 3</span>
+    <h1>Vật Chất, Ý Thức &amp; Mối Quan Hệ Biện Chứng</h1>
+    <p class="mut">Mổ xẻ từng cụm từ trong Định nghĩa Vật chất của Lênin, 5 hình thức vận động, nguồn gốc tự nhiên &amp; xã hội của Ý thức, và nguyên tắc phương pháp luận.</p>
+    <div class="roadmap">
+      <p><b>Bản đồ Bài 3:</b></p>
+      <ol>
+        <li><b>Mục 1:</b> Định nghĩa Vật chất của V.I. Lênin (3 nội dung cốt lõi + phương pháp định nghĩa đặc biệt).</li>
+        <li><b>Mục 2:</b> Phương thức tồn tại của vật chất: <b>Vận động</b> (5 hình thức), <b>Đứng im</b>, Không gian – Thời gian.</li>
+        <li><b>Mục 3:</b> <b>Ý thức</b>: 2 nguồn gốc (tự nhiên &amp; xã hội), bản chất và kết cấu.</li>
+        <li><b>Mục 4:</b> Mối quan hệ biện chứng Vật chất ↔ Ý thức &amp; Ý nghĩa phương pháp luận.</li>
+      </ol>
+    </div>
+  </header>
+
+  <section class="sec-c2">
+    <h2>1. Định Nghĩa Vật Chất Của V.I. Lênin (1909)</h2>
+    <div class="formula-card">
+      <h3>Định nghĩa kinh điển (thuộc từng cụm từ khóa!)</h3>
+      <div class="f-banner">
+        “Vật chất là một <b>phạm trù triết học</b> dùng để chỉ <b>thực tại khách quan</b> được đem lại cho con người trong <b>cảm giác</b>, được cảm giác của chúng ta <b>chép lại, chụp lại, phản ánh</b>, và tồn tại <b>không lệ thuộc vào cảm giác</b>.”
+      </div>
+      <div class="formula-meta">
+        <div>
+          <b>① Phương pháp định nghĩa đặc biệt:</b><br>
+          Không thể quy vật chất về 1 khái niệm rộng hơn (vì nó đã rộng nhất!), nên Lênin định nghĩa bằng cách <b>đối lập trực tiếp với Ý thức</b> trên phương diện nhận thức luận.
+        </div>
+        <div>
+          <b>② Thuộc tính cơ bản nhất (tiêu chuẩn phân biệt):</b><br>
+          <b>Thực tại khách quan</b> — tức tồn tại hiện thực bên ngoài và <b>độc lập với ý thức</b>. (Đừng nhầm với "vật thể có khối lượng"!)
+        </div>
+        <div>
+          <b>③ Ý nghĩa chống cả 2 sai lầm:</b><br>
+          • Bác bỏ CNDT (vì VC tồn tại không lệ thuộc cảm giác).<br>
+          • Bác bỏ Thuyết bất khả tri (vì cảm giác <i>chép lại, chụp lại, phản ánh</i> được VC).<br>
+          • Khắc phục khủng hoảng vật lý cuối XIX (phát hiện tia X, phóng xạ, điện tử).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Vận Động, Đứng Im &amp; Không Gian – Thời Gian</h2>
+    <ul>
+      <li><b>Vận động là phương thức tồn tại của vật chất</b> và là thuộc tính <b>cố hữu</b> (tự thân vận động, không cần "cú hích của Thượng đế"). <b>Vận động là tuyệt đối, vĩnh viễn.</b></li>
+      <li><b>5 hình thức vận động cơ bản (Ăngghen · từ THẤP đến CAO):</b>
+        <code>① Cơ học → ② Vật lý → ③ Hóa học → ④ Sinh học → ⑤ Xã hội</code>. Hình thức cao <b>bao hàm</b> hình thức thấp, nhưng <b>không thể quy giản</b> hình thức cao về thấp (vd: không thể lấy quy luật sinh học/đấu tranh sinh tồn giải thích xã hội loài người!).</li>
+      <li><b>Đứng im là tương đối, tạm thời:</b> Chỉ xảy ra trong <b>1 quan hệ nhất định</b> và đối với <b>1 hình thức vận động nhất định</b>. Đứng im thực chất là <b>vận động trong trạng thái cân bằng</b> (nhờ có đứng im sự vật mới phân hóa thành chất xác định).</li>
+      <li><b>Không gian – Thời gian:</b> Là <b>hình thức tồn tại</b> của vật chất; có tính khách quan, vĩnh cửu, vô tận. <i>Không gian có 3 chiều</i> (dài–rộng–cao), <i>thời gian chỉ có 1 chiều</i> (quá khứ → hiện tại → tương lai).</li>
+      <li><b>Tính thống nhất của thế giới nằm ở tính vật chất</b> (không phải ở "sự tồn tại" chung chung như Đuyrinh nói!).</li>
+    </ul>
+  </section>
+
+  <section class="sec-c3">
+    <h2>3. Nguồn Gốc, Bản Chất &amp; Kết Cấu Của Ý Thức</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Nội dung</th><th>Các yếu tố cấu thành &amp; Từ khóa quyết định</th></tr>
+        <tr>
+          <td><b>Nguồn gốc TỰ NHIÊN</b><br><i>(Điều kiện CẦN)</i></td>
+          <td><b>① Bộ óc người</b> (vật chất có tổ chức cao nhất) + <b>② Thế giới khách quan</b> tác động lên bộ óc thông qua thuộc tính <b>phản ánh</b>.<br><i>Tiến hóa phản ánh:</i> Vật lý–hóa học → Sinh học (kích thích/cảm ứng/tâm lý động vật) → <b>Ý thức</b> (phản ánh cao nhất, chỉ có ở người).</td>
+        </tr>
+        <tr>
+          <td><b>Nguồn gốc XÃ HỘI</b><br><i>(Quyết định TRỰC TIẾP)</i></td>
+          <td><b>① Lao động</b> (nguồn gốc quan trọng nhất, biến vượn thành người, phát triển bộ óc) + <b>② Ngôn ngữ</b> (<b>"vỏ vật chất của tư duy"</b>, công cụ giao tiếp &amp; khái quát hóa).</td>
+        </tr>
+        <tr>
+          <td><b>Bản chất Ý thức</b></td>
+          <td>Là <b>hình ảnh chủ quan của thế giới khách quan</b> (nội dung khách quan, hình thức chủ quan); mang tính <b>tích cực, năng động, sáng tạo</b> và mang bản chất <b>xã hội</b>.</td>
+        </tr>
+        <tr>
+          <td><b>Kết cấu Ý thức</b></td>
+          <td>• <b>Chiều ngang:</b> <b>Tri thức</b> (<i>yếu tố cốt lõi, quan trọng nhất!</i>), Tình cảm, Niềm tin, Ý chí.<br>• <b>Chiều dọc:</b> Tự ý thức, Tiềm thức, Vô thức.</td>
+        </tr>
+      </table>
+    </div>
+    <div class="key">
+      <b>Mối quan hệ biện chứng Vật chất ↔ Ý thức &amp; Nguyên tắc PPL:</b><br>
+      1. <b>Vật chất quyết định Ý thức</b> (quyết định nguồn gốc, nội dung, bản chất, sự biến đổi).<br>
+      2. <b>Ý thức có tính độc lập tương đối và tác động trở lại vật chất</b> thông qua <b>hoạt động thực tiễn</b> của con người (đúng → thúc đẩy; sai → kìm hãm).<br>
+      → <b>Nguyên tắc PPL:</b> <b>Tôn trọng tính khách quan</b> kết hợp <b>phát huy tính năng động chủ quan</b>. Chống 2 bệnh: <i>chủ quan duy ý chí</i> (coi thường quy luật khách quan) và <i>thụ động, ỷ lại, bảo thủ</i>.
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 2 · BÀI 4: 2 NGUYÊN LÝ & 3 QUY LUẬT CƠ BẢN CỦA PBCDV
+========================================================================= -->
+<template id="tpl-b4">
+  <header class="lesson-head">
+    <span class="k b2">CHƯƠNG 2 · BÀI 4</span>
+    <h1>2 Nguyên Lý &amp; 3 Quy Luật Cơ Bản Của Phép Biện Chứng</h1>
+    <p class="mut">Trái tim của Chương 2: 2 nguyên lý nền tảng, phân biệt chính xác vị trí của 3 quy luật cơ bản, cùng <b>Lab 2: Mô phỏng Quy luật Lượng – Chất</b> tương tác.</p>
+    <div class="roadmap">
+      <p><b>Bản đồ Bài 4:</b></p>
+      <ol>
+        <li><b>Mục 1:</b> 2 Nguyên lý (Mối liên hệ phổ biến · Sự phát triển) &amp; 3 quan điểm PPL rút ra.</li>
+        <li><b>Mục 2:</b> <b>Quy luật Lượng – Chất</b> (chỉ ra <i>cách thức</i> phát triển) + <b>Lab 2 tương tác</b>.</li>
+        <li><b>Mục 3:</b> <b>Quy luật Mâu thuẫn</b> (hạt nhân PBCDV — chỉ ra <i>nguồn gốc, động lực</i>).</li>
+        <li><b>Mục 4:</b> <b>Quy luật Phủ định của phủ định</b> (chỉ ra <i>khuynh hướng</i> — đường xoáy ốc).</li>
+      </ol>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Hai Nguyên Lý Cơ Bản Của Phép Biện Chứng Duy Vật</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Nguyên lý</th><th>3 Tính chất</th><th>Quan điểm PPL rút ra &amp; Chống sai lầm</th></tr>
+        <tr>
+          <td><span class="k b1">1. Mối liên hệ phổ biến</span><br>Mọi sự vật đều tác động, quy định, chuyển hóa lẫn nhau.</td>
+          <td>• Khách quan<br>• Phổ biến<br>• Đa dạng, phong phú</td>
+          <td>• <b>Quan điểm toàn diện</b> (xem xét đủ các mặt, có trọng tâm — chống <i>phiến diện, chiết trung, ngụy biện</i>).<br>• <b>Quan điểm lịch sử – cụ thể</b> (gắn đúng không gian, thời gian, điều kiện — chống <i>giáo điều, rập khuôn</i>).</td>
+        </tr>
+        <tr>
+          <td><span class="k b2">2. Sự phát triển</span><br>Vận động theo khuynh hướng đi lên (từ thấp → cao, kém hoàn thiện → hoàn thiện hơn).</td>
+          <td>• Khách quan<br>• Phổ biến<br>• <b>Kế thừa</b><br>• Đa dạng, phong phú</td>
+          <td>• <b>Quan điểm phát triển</b> (nhìn sự vật trong xu hướng vận động tương lai, ủng hộ cái mới hợp quy luật — chống <i>bảo thủ, trì trệ, định kiến</i>).<br><i>Chú ý: Phát triển KHÔNG theo đường thẳng mà quanh co, phức tạp!</i></td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec-c2">
+    <h2>2. Bảng Phân Biệt Vị Trí 3 Quy Luật Cơ Bản (Học Thuộc Chắc Ăn 100%)</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Quy luật</th><th>Chỉ ra điều gì của sự phát triển?</th><th>Khái niệm chốt &amp; Chống bệnh sai lầm</th></tr>
+        <tr>
+          <td><b>1. Lượng – Chất</b></td>
+          <td><span class="k b1">CÁCH THỨC</span> chung nhất</td>
+          <td><b>Chất</b> (tính quy định khách quan vốn có), <b>Lượng</b> (quy mô, trình độ, tốc độ), <b>Độ</b> (khoảng Lượng đổi mà Chất <i>chưa đổi</i>), <b>Điểm nút</b> (giới hạn tại đó xảy ra bước nhảy), <b>Bước nhảy</b> (chuyển hóa về Chất).<br>→ Chống <b>Tả khuynh</b> (nóng vội, đốt cháy giai đoạn) &amp; <b>Hữu khuynh</b> (bảo thủ, không dám nhảy khi đã chín muồi).</td>
+        </tr>
+        <tr>
+          <td><b>2. Mâu thuẫn</b><br><i>(Hạt nhân của PBCDV!)</i></td>
+          <td><span class="k b4">NGUỒN GỐC &amp; ĐỘNG LỰC</span></td>
+          <td><b>Mặt đối lập</b> (khuynh hướng trái ngược trong cùng chỉnh thể).<br>• <b>Thống nhất</b> của các mặt đối lập: <i>tương đối, tạm thời</i> (nương tựa nhau).<br>• <b>Đấu tranh</b> của các mặt đối lập: <i>tuyệt đối, vĩnh viễn</i> (tạo động lực phát triển).<br>→ Giải quyết mâu thuẫn bằng <b>đấu tranh</b>, không điều hòa mâu thuẫn đối kháng.</td>
+        </tr>
+        <tr>
+          <td><b>3. Phủ định của phủ định</b></td>
+          <td><span class="k b5">KHUYNH HƯỚNG</span> (Đường xoáy ốc)</td>
+          <td><b>Phủ định biện chứng</b> có 2 đặc trưng: <b>Tính khách quan</b> (tự thân) &amp; <b>Tính kế thừa</b> (giữ lại yếu tố tích cực, lọc bỏ tiêu cực — khác phủ định sạch trơn!).<br>Sau ít nhất <b>2 lần phủ định</b>, sự vật <i>dường như quay lại cái ban đầu nhưng trên cơ sở cao hơn</i> (<b>đường xoáy ốc</b>).</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- LAB 2: LUONG - CHAT INTERACTIVE SIMULATOR -->
+    <div class="sim-card" id="lab-luongchat">
+      <div class="sim-head">
+        <h3>Lab 2 · Mô Phỏng Quy Luật Lượng – Chất (Độ · Điểm Nút · Bước Nhảy)</h3>
+        <span class="k b3">SLIDER TƯƠNG TÁC</span>
+      </div>
+      <div class="sim-tabs" id="lab2-tabs">
+        <button class="sim-tab active" data-mode="water">Nước (0°C → 100°C)</button>
+        <button class="sim-tab" data-mode="study">Ôn thi Triết (0 → 600 câu)</button>
+      </div>
+      <div class="ctrl-row">
+        <div>
+          <label><span id="l2-lbl">Thay đổi LƯỢNG:</span> <b id="l2-val" style="color:var(--main)">25°C</b></label>
+          <input type="range" id="l2-slider" min="-20" max="120" value="25">
+        </div>
+        <div id="l2-status" style="font-size:13.5px"></div>
+      </div>
+      <svg id="l2-svg" viewBox="0 0 740 165" style="width:100%;height:auto;background:var(--sub-alt);border:1px solid var(--g);border-radius:6px"></svg>
+      <div class="sim-out" id="l2-out"></div>
+    </div>
+
+    <div class="key">
+      <b>Mẹo nhớ siêu tốc 3 từ khóa vị trí (không bao giờ lẫn):</b><br>
+      • <b>Lượng – Chất</b> = <b>CÁCH THỨC</b> ("Lượng đổi dần → nhảy chất").<br>
+      • <b>Mâu thuẫn</b> = <b>NGUỒN GỐC &amp; ĐỘNG LỰC</b> (và là <b>HẠT NHÂN</b> của phép biện chứng!).<br>
+      • <b>Phủ định của phủ định</b> = <b>KHUYNH HƯỚNG</b> (hình <b>xoáy ốc</b>, tiến lên có kế thừa).
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 2 · BÀI 5: 6 CẶP PHẠM TRÙ CƠ BẢN CỦA PBCDV
+========================================================================= -->
+<template id="tpl-b5">
+  <header class="lesson-head">
+    <span class="k b2">CHƯƠNG 2 · BÀI 5</span>
+    <h1>6 Cặp Phạm Trù Cơ Bản Của Phép Biện Chứng Duy Vật</h1>
+    <p class="mut">Tất cả những gì cần nhớ để phân biệt rạch ròi 6 cặp phạm trù, tránh dính bẫy đổi vế trong đề thi trên máy.</p>
+  </header>
+
+  <section class="sec-c2">
+    <h2>1. Lab 3 · Trình Phân Tích Tương Tác 6 Cặp Phạm Trù</h2>
+    <div class="sim-card" id="lab-categories">
+      <div class="sim-head">
+        <h3>Chọn 1 trong 6 cặp phạm trù để xem Định nghĩa · Quan hệ biện chứng · Bẫy TTM</h3>
+        <span class="k b2">6 CẶP PHẠM TRÙ</span>
+      </div>
+      <div class="sim-tabs" id="lab3-tabs"></div>
+      <svg id="lab3-svg" viewBox="0 0 740 155" style="width:100%;height:auto;background:var(--sub-alt);border:1px solid var(--g);border-radius:6px"></svg>
+      <div class="sim-out" id="lab3-out"></div>
+    </div>
+
+    <h2>2. Bảng Tóm Tắt Một Trang Toàn Bộ 6 Cặp Phạm Trù</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Cặp phạm trù</th><th>Mối quan hệ biện chứng cốt lõi</th><th>Bẫy TTM cực hay gài</th></tr>
+        <tr>
+          <td><b>1. Cái riêng – Cái chung – Cái đơn nhất</b></td>
+          <td>• Cái chung <b>chỉ tồn tại trong cái riêng</b>, thông qua cái riêng biểu hiện.<br>• Cái riêng <b>phong phú hơn</b> cái chung; cái chung <b>sâu sắc, bản chất hơn</b> cái riêng.<br>• <b>Cái đơn nhất ↔ Cái chung</b> có thể chuyển hóa cho nhau!</td>
+          <td>❌ <i>"Cái chung tồn tại độc lập bên ngoài cái riêng"</i> (→ Duy tâm!).<br>❌ <i>"Cái riêng chuyển hóa thành cái chung"</i> (SAI — phải là <b>Cái đơn nhất ↔ Cái chung</b>!).</td>
+        </tr>
+        <tr>
+          <td><b>2. Nguyên nhân – Kết quả</b></td>
+          <td>• Nguyên nhân <b>sinh ra</b> kết quả (có trước về thời gian, <i>nhưng không phải cứ có trước là nguyên nhân!</i>).<br>• Kết quả tác động trở lại nguyên nhân; nhân–quả chuyển hóa thành chuỗi vô tận.</td>
+          <td>❌ Nhầm <b>Nguyên nhân</b> với <b>Nguyên cớ</b> (bên ngoài, giả tạo) hoặc <b>Điều kiện</b> (không trực tiếp sinh ra kết quả).<br>Ví dụ: Ngày đến trước đêm nhưng ngày KHÔNG là nguyên nhân của đêm!</td>
+        </tr>
+        <tr>
+          <td><b>3. Tất nhiên – Ngẫu nhiên</b></td>
+          <td>• Tất nhiên do <b>nguyên nhân bên trong</b> quyết định; ngẫu nhiên do <b>nguyên nhân bên ngoài</b>.<br>• Tất nhiên vạch đường đi cho mình <b>thông qua vô số cái ngẫu nhiên</b>; trong ngẫu nhiên ẩn giấu tất nhiên.</td>
+          <td>❌ <i>"Chỉ tất nhiên mới có nguyên nhân, ngẫu nhiên thì không"</i> (SAI — <b>cả hai đều có nguyên nhân</b>!).</td>
+        </tr>
+        <tr>
+          <td><b>4. Nội dung – Hình thức</b></td>
+          <td>• <b>Nội dung quyết định hình thức</b> (nội dung biến đổi trước, hình thức ổn định hơn).<br>• Hình thức tác động trở lại nội dung (phù hợp → thúc đẩy; lạc hậu → kìm hãm).</td>
+          <td>Cùng 1 nội dung có thể có nhiều hình thức, và ngược lại (vd: cùng 1 bài giảng có thể là PDF, video, web).</td>
+        </tr>
+        <tr>
+          <td><b>5. Bản chất – Hiện tượng</b></td>
+          <td>• Bản chất luôn bộc lộ qua hiện tượng; hiện tượng nào cũng biểu hiện bản chất (kể cả <b>giả tượng</b> — biểu hiện xuyên tạc!).<br>• Bản chất tương đối ổn định, sâu sắc; hiện tượng phong phú, hay thay đổi.</td>
+          <td>❌ <i>"Giả tượng không liên quan gì đến bản chất"</i> (SAI — giả tượng vẫn là sự biểu hiện xuyên tạc của bản chất!).</td>
+        </tr>
+        <tr>
+          <td><b>6. Khả năng – Hiện thực</b></td>
+          <td>• Hiện thực là cái <b>đang tồn tại thực sự</b>; khả năng là cái <b>chưa xảy ra nhưng sẽ xảy ra khi đủ điều kiện</b>.<br>• Trong xã hội, chuyển khả năng thành hiện thực cần có <b>hoạt động thực tiễn</b> của con người.</td>
+          <td>Phải phân biệt <b>khả năng thực tế</b> (gần/xa, tất nhiên/ngẫu nhiên) với <b>ảo tưởng</b> (không có căn cứ hiện thực).</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 2 · BÀI 6: LÝ LUẬN NHẬN THỨC DUY VẬT BIỆN CHỨNG
+========================================================================= -->
+<template id="tpl-b6">
+  <header class="lesson-head">
+    <span class="k b2">CHƯƠNG 2 · BÀI 6</span>
+    <h1>Lý Luận Nhận Thức Duy Vật Biện Chứng</h1>
+    <p class="mut">Thực tiễn là gì, 3 hình thức cơ bản, con đường biện chứng "Từ trực quan sinh động đến tư duy trừu tượng, và từ tư duy trừu tượng đến thực tiễn", và 4 tính chất của Chân lý.</p>
+  </header>
+
+  <section class="sec-c2">
+    <h2>1. Thực Tiễn &amp; Vai Trò Của Thực Tiễn Đối Với Nhận Thức</h2>
+    <div class="box explain">
+      <b>Định nghĩa Thực tiễn:</b> Là toàn bộ những <b>hoạt động vật chất – cảm tính, có tính lịch sử – xã hội</b> của con người nhằm <b>cải tạo tự nhiên và xã hội</b> phục vụ nhân loại. <i>(Chú ý: Hoạt động tư duy thuần túy trong đầu KHÔNG phải thực tiễn!)</i>
+    </div>
+    <ul>
+      <li><b>3 hình thức cơ bản của thực tiễn:</b>
+        <ol>
+          <li><span class="k b3">Hoạt động sản xuất vật chất</span> — <b>hình thức cơ bản nhất, quan trọng nhất, có sớm nhất</b>, quyết định 2 hình thức kia!</li>
+          <li><span class="k b1">Hoạt động chính trị – xã hội</span> — đấu tranh giai cấp, cách mạng, xây dựng thể chế.</li>
+          <li><span class="k b2">Hoạt động thực nghiệm khoa học</span> — hình thức đặc biệt, ngày càng quan trọng trong thời đại KHKT.</li>
+        </ol>
+      </li>
+      <li><b>4 vai trò của thực tiễn đối với nhận thức:</b> <b>① Cơ sở</b> (nguồn gốc trực tiếp), <b>② Động lực</b> (đặt ra nhu cầu &amp; tạo công cụ), <b>③ Mục đích</b> của nhận thức, và <b>④ Tiêu chuẩn DUY NHẤT kiểm tra chân lý</b> (có tính vừa tuyệt đối vừa tương đối!).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Con Đường Biện Chứng Của Quá Trình Nhận Thức (V.I. Lênin)</h2>
+    <figure class="fl">
+      <svg viewBox="0 0 760 190" role="img" aria-label="Chu trình nhận thức biện chứng">
+        <rect x="20" y="34" width="215" height="106" rx="8" fill="var(--sub-alt)" stroke="var(--c1)" stroke-width="2"/>
+        <text x="127" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c1)">① NHẬN THỨC CẢM TÍNH</text>
+        <text x="127" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)">(Trực quan sinh động)</text>
+        <text x="127" y="96" text-anchor="middle" font-size="11.5">1. <b>Cảm giác</b> (từng thuộc tính)</text>
+        <text x="127" y="114" text-anchor="middle" font-size="11.5">2. <b>Tri giác</b> (hình ảnh toàn vẹn)</text>
+        <text x="127" y="132" text-anchor="middle" font-size="11.5">3. <b>Biểu tượng</b> (tái hiện lại)</text>
+
+        <line x1="235" y1="87" x2="275" y2="87" stroke="var(--main)" stroke-width="2.5"/>
+        <polygon points="275,82 285,87 275,92" fill="var(--main)"/>
+
+        <rect x="285" y="34" width="215" height="106" rx="8" fill="var(--sub-alt)" stroke="var(--main)" stroke-width="2"/>
+        <text x="392" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--main)">② NHẬN THỨC LÝ TÍNH</text>
+        <text x="392" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)">(Tư duy trừu tượng)</text>
+        <text x="392" y="96" text-anchor="middle" font-size="11.5">1. <b>Khái niệm</b> (thuộc tính bản chất)</text>
+        <text x="392" y="114" text-anchor="middle" font-size="11.5">2. <b>Phán đoán</b> (liên kết khái niệm)</text>
+        <text x="392" y="132" text-anchor="middle" font-size="11.5">3. <b>Suy lý</b> (rút ra tri thức mới)</text>
+
+        <line x1="500" y1="87" x2="540" y2="87" stroke="var(--c2)" stroke-width="2.5"/>
+        <polygon points="540,82 550,87 540,92" fill="var(--c2)"/>
+
+        <rect x="550" y="34" width="190" height="106" rx="8" fill="var(--sub-alt)" stroke="var(--c2)" stroke-width="2"/>
+        <text x="645" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--c2)">③ THỰC TIỄN</text>
+        <text x="645" y="88" text-anchor="middle" font-size="11">Kiểm nghiệm chân lý</text>
+        <text x="645" y="106" text-anchor="middle" font-size="11">&amp; Mở ra chu trình mới</text>
+        <text x="645" y="124" text-anchor="middle" font-size="10.5" fill="var(--mut)">(cao hơn theo xoáy ốc)</text>
+
+        <path d="M 645 140 C 645 176, 127 176, 127 142" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="385" y="172" text-anchor="middle" font-size="11" fill="var(--mut)">Lặp lại không ngừng ở trình độ sâu sắc hơn</text>
+      </svg>
+      <figcaption><b>Biểu tượng</b> là khâu trung gian cao nhất của nhận thức cảm tính, chuyển tiếp lên tư duy trừu tượng.</figcaption>
+    </figure>
+
+    <div class="key">
+      <b>Chân lý &amp; 4 tính chất hay hỏi nhất:</b> Chân lý là tri thức <b>phù hợp với hiện thực khách quan</b> và đã được <b>thực tiễn kiểm nghiệm</b>.<br>
+      1. <b>Tính khách quan</b> (nội dung không phụ thuộc ý muốn chủ quan — <i>nhớ: "Chân lý là khách quan, còn nhận thức chân lý có tính chủ quan"</i>).<br>
+      2. <b>Tính tương đối</b> (đúng nhưng chưa hoàn toàn đầy đủ) &amp; <b>Tính tuyệt đối</b> (tổng số các chân lý tương đối tiến tới sự phản ánh đầy đủ).<br>
+      3. <b>Tính cụ thể</b> ("Không có chân lý trừu tượng, chân lý luôn luôn là cụ thể" — Lênin).
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 3 · BÀI 7: HỌC THUYẾT HÌNH THÁI KINH TẾ – XÃ HỘI
+========================================================================= -->
+<template id="tpl-b7">
+  <header class="lesson-head">
+    <span class="k b5">CHƯƠNG 3 · BÀI 7</span>
+    <h1>Học Thuyết Hình Thái Kinh Tế – Xã Hội</h1>
+    <p class="mut">Trụ cột số 1 của Duy vật lịch sử (chiếm mật độ câu hỏi cao nhất Chương 3!): Sản xuất vật chất, quy luật LLSX–QHSX, CSHT–KTTT và quá trình lịch sử – tự nhiên.</p>
+    <div class="roadmap">
+      <p><b>Bản đồ Bài 7:</b></p>
+      <ol>
+        <li><b>Mục 1:</b> Sản xuất vật chất — nền tảng tồn tại và phát triển của xã hội.</li>
+        <li><b>Mục 2:</b> <b>Quy luật QHSX phù hợp trình độ phát triển của LLSX</b> (quy luật cơ bản nhất của xã hội!).</li>
+        <li><b>Mục 3:</b> <b>Biện chứng giữa Cơ sở hạ tầng (CSHT) và Kiến trúc thượng tầng (KTTT)</b>.</li>
+        <li><b>Mục 4:</b> <b>Lab 4: Mô phỏng Động lực HTKT–XH</b> &amp; ý nghĩa "bỏ qua chế độ TBCN" ở Việt Nam.</li>
+      </ol>
+    </div>
+  </header>
+
+  <section class="sec-c5">
+    <h2>1. Lực Lượng Sản Xuất (LLSX) &amp; Quan Hệ Sản Xuất (QHSX)</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Phạm trù</th><th>Kết cấu bên trong (thuộc từng nhánh!)</th><th>Yếu tố QUYẾT ĐỊNH / ĐỘNG NHẤT</th></tr>
+        <tr>
+          <td><span class="k b2">LLSX</span><br><i>Mối quan hệ Con người ↔ Tự nhiên</i></td>
+          <td><b>1. Người lao động</b> (thể lực, trí lực, kỹ năng)<br><b>2. Tư liệu sản xuất (TLSX):</b><br>&nbsp;• Đối tượng lao động (tự nhiên / nhân tạo)<br>&nbsp;• Tư liệu lao động: <b>Công cụ lao động</b> + phương tiện lao động.<br><i>(Ngày nay: Khoa học trở thành LLSX trực tiếp!)</i></td>
+          <td>• <b>Người lao động</b> giữ vai trò <b>quyết định nhất</b>.<br>• <b>Công cụ lao động</b> là yếu tố <b>động nhất, cách mạng nhất</b> (thước đo trình độ chinh phục tự nhiên!).</td>
+        </tr>
+        <tr>
+          <td><span class="k b3">QHSX</span><br><i>Mối quan hệ Người ↔ Người trong SX</i></td>
+          <td>1. Quan hệ <b>sở hữu</b> đối với TLSX<br>2. Quan hệ <b>tổ chức, quản lý</b> sản xuất<br>3. Quan hệ <b>phân phối</b> sản phẩm lao động</td>
+          <td>• <b>Quan hệ sở hữu về TLSX</b> giữ vai trò <b>quyết định, xuất phát, trung tâm</b>!</td>
+        </tr>
+      </table>
+    </div>
+    <div class="box explain">
+      <b>Phương thức sản xuất = LLSX + QHSX</b> (LLSX là <i>nội dung vật chất</i>, QHSX là <i>hình thức xã hội</i>).<br>
+      <b>Quy luật cơ bản nhất:</b> <b>LLSX quyết định QHSX</b>; QHSX có tính độc lập tương đối và tác động trở lại LLSX (phù hợp → thúc đẩy; lạc hậu <i>hoặc vượt trước giả tạo</i> → kìm hãm!).
+    </div>
+  </section>
+
+  <section class="sec-c3">
+    <h2>2. Cơ Sở Hạ Tầng (CSHT) &amp; Kiến Trúc Thượng Tầng (KTTT)</h2>
+    <div class="key">
+      <b>CẢNH BÁO BẪY TTM SỐ 1 CHƯƠNG 3 (90% sinh viên mới học bị lừa!):</b><br>
+      • Trong Triết học Mác–Lênin, <b>Cơ sở hạ tầng (CSHT) KHÔNG PHẢI là đường sá, cầu cống, điện nước</b>!<br>
+      • <b>CSHT</b> là toàn bộ những <b>Quan hệ sản xuất (QHSX)</b> hợp thành cơ cấu kinh tế của một xã hội (gồm 3 loại QHSX: <b>thống trị</b> [đặc trưng nhất], tàn dư, mầm mống).<br>
+      • <b>KTTT</b> là toàn bộ hệ thống <b>hình thái ý thức xã hội</b> (chính trị, pháp quyền, đạo đức, tôn giáo, nghệ thuật, triết học) cùng với <b>các thiết chế chính trị – xã hội tương ứng</b> (<b>Nhà nước</b>, đảng phái, giáo hội, đoàn thể). Trong KTTT, <b>Nhà nước là bộ phận có quyền lực mạnh nhất, tác động trực tiếp nhất</b>!
+    </div>
+
+    <!-- LAB 4: HTKT-XH INTERACTIVE SIMULATOR -->
+    <div class="sim-card" id="lab-htkt">
+      <div class="sim-head">
+        <h3>Lab 4 · Mô Phỏng Động Lực Hình Thái KT–XH (LLSX → QHSX → CSHT → KTTT)</h3>
+        <span class="k b5">SLIDER TƯƠNG TÁC</span>
+      </div>
+      <div class="ctrl-row">
+        <div>
+          <label><span>Trình độ LLSX (Công cụ lao động):</span> <b id="l4-llsx-lbl" style="color:var(--c2)">Máy móc cơ khí</b></label>
+          <input type="range" id="l4-llsx" min="1" max="5" value="4">
+        </div>
+        <div>
+          <label><span>Mức độ tương thích của QHSX:</span> <b id="l4-qhsx-lbl" style="color:var(--main)">Phù hợp</b></label>
+          <input type="range" id="l4-qhsx" min="1" max="3" value="2">
+        </div>
+      </div>
+      <svg id="l4-svg" viewBox="0 0 740 185" style="width:100%;height:auto;background:var(--sub-alt);border:1px solid var(--g);border-radius:6px"></svg>
+      <div class="sim-out" id="l4-out"></div>
+    </div>
+
+    <div class="box why">
+      <b>3 yếu tố cấu thành Hình thái KT–XH:</b> <code>① LLSX + ② QHSX (CSHT) + ③ KTTT</code>.<br>
+      <b>Quá trình lịch sử – tự nhiên:</b> Lịch sử nhân loại đi qua tuần tự 5 HTKT–XH: <code>Cộng sản nguyên thủy → Chiếm hữu nô lệ → Phong kiến → TBCN → CSCN</code>. Tuy nhiên, 1 quốc gia cụ thể có thể <b>"bỏ qua"</b> một vài hình thái (như Việt Nam quá độ lên CNXH <b>bỏ qua chế độ TBCN</b> — tức bỏ qua việc xác lập vị trí thống trị của QHSX và KTTT TBCN, nhưng <b>kế thừa thành tựu KHKT &amp; quản lý</b> mà nhân loại đạt được dưới CNTB!).
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 3 · BÀI 8: GIAI CẤP, DÂN TỘC, NHÀ NƯỚC & CÁCH MẠNG XÃ HỘI
+========================================================================= -->
+<template id="tpl-b8">
+  <header class="lesson-head">
+    <span class="k b5">CHƯƠNG 3 · BÀI 8</span>
+    <h1>Giai Cấp, Dân Tộc, Nhà Nước &amp; Cách Mạng Xã Hội</h1>
+    <p class="mut">Trọng tâm thi TTM Chương 3 phần II–III: Định nghĩa giai cấp của Lênin, nguồn gốc &amp; 3 đặc trưng Nhà nước, và phân biệt Cách mạng xã hội với Cải cách/Tiến hóa.</p>
+  </header>
+
+  <section class="sec-c5">
+    <h2>1. Giai Cấp &amp; Đấu Tranh Giai Cấp</h2>
+    <ul>
+      <li><b>Nguyên nhân ra đời giai cấp:</b>
+        <ul>
+          <li><b>Nguyên nhân sâu xa:</b> Sự phát triển của <b>lực lượng sản xuất</b> làm năng suất tăng, xuất hiện <b>của cải dư thừa</b>.</li>
+          <li><b>Nguyên nhân trực tiếp:</b> Sự xuất hiện <b>chế độ tư hữu về tư liệu sản xuất</b>.</li>
+        </ul>
+      </li>
+      <li><b>4 đặc trưng giai cấp (Định nghĩa V.I. Lênin):</b> Khác nhau về ① Địa vị trong hệ thống SX, ② <b>Quan hệ sở hữu đối với TLSX</b> (<i>đặc trưng giữ vai trò quyết định, bản chất nhất!</i>), ③ Vai trò tổ chức lao động XH, ④ Cách thức &amp; quy mô hưởng thụ của cải.</li>
+      <li><b>Thực chất đấu tranh giai cấp:</b> Là cuộc đấu tranh giải quyết mâu thuẫn về <b>lợi ích kinh tế</b> giữa giai cấp bị áp bức với giai cấp thống trị → là <b>động lực trực tiếp, quan trọng</b> của lịch sử trong xã hội có giai cấp đối kháng.</li>
+      <li><b>Quan hệ Giai cấp – Dân tộc – Nhân loại:</b> Giai cấp quyết định khuynh hướng phát triển của dân tộc; nhưng vấn đề dân tộc có tác động to lớn trở lại vấn đề giai cấp. Ở châu Âu, dân tộc hình thành gắn với sự ra đời của <b>CNTB</b>; ở phương Đông (như Việt Nam), dân tộc hình thành <b>sớm hơn CNTB</b> (do nhu cầu trị thủy &amp; chống ngoại xâm).</li>
+    </ul>
+  </section>
+
+  <section class="sec-c4">
+    <h2>2. Nhà Nước &amp; Cách Mạng Xã Hội</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Chủ đề</th><th>Nội dung cốt lõi hay ra TTM</th></tr>
+        <tr>
+          <td><b>Nguồn gốc Nhà nước</b></td>
+          <td>• <b>Sâu xa:</b> LLSX phát triển, xuất hiện của dư &amp; chế độ tư hữu.<br>• <b>Trực tiếp:</b> <b>Mâu thuẫn giai cấp phát triển gay gắt không thể điều hòa được</b> (Lênin).</td>
+        </tr>
+        <tr>
+          <td><b>Bản chất Nhà nước</b></td>
+          <td>Là một <b>tổ chức chính trị của giai cấp thống trị về mặt kinh tế</b> nhằm bảo vệ trật tự hiện hành và đàn áp sự phản kháng của các giai cấp khác.</td>
+        </tr>
+        <tr>
+          <td><b>3 Đặc trưng cơ bản của Nhà nước</b></td>
+          <td>1. Quản lý cư dân theo <b>lãnh thổ</b> (khác thị tộc theo huyết thống).<br>2. Có <b>hệ thống cơ quan quyền lực chuyên nghiệp mang tính cưỡng chế</b> (quân đội, cảnh sát, nhà tù, tòa án).<br>3. Có <b>hệ thống thuế khóa</b> để nuôi bộ máy chính quyền.</td>
+        </tr>
+        <tr>
+          <td><b>Chức năng Nhà nước</b></td>
+          <td>• <b>Thống trị chính trị (giai cấp)</b> [giữ vai trò cơ bản nhất] ↔ <b>Chức năng xã hội</b>.<br>• Chức năng đối nội ↔ đối ngoại. <i>(Nhà nước XHCN là "nửa nhà nước" / nhà nước không còn nguyên nghĩa!)</i></td>
+        </tr>
+        <tr>
+          <td><b>Cách mạng xã hội (CMXH)</b></td>
+          <td>• <b>Vấn đề cơ bản của mọi cuộc CMXH:</b> <b>Chính quyền nhà nước!</b><br>• <b>Nguyên nhân sâu xa:</b> Mâu thuẫn giữa LLSX tiên tiến với QHSX lạc hậu.<br>• <b>Phân biệt:</b> <i>CMXH</i> thay đổi căn bản về <b>chất</b> (lật đổ chế độ cũ → chế độ mới); <i>Tiến hóa XH</i> đổi dần về <b>lượng</b>; <i>Cải cách XH</i> sửa đổi bộ phận trong khuôn khổ chế độ cũ; <i>Đảo chính</i> chỉ là đổi người cầm quyền (không phải CMXH!).</td>
+        </tr>
+      </table>
+    </div>
+    <div class="mini-q" data-ans="1" data-fb="Đúng! Vấn đề cơ bản của mọi cuộc cách mạng xã hội là vấn đề giành chính quyền nhà nước về tay giai cấp cách mạng.">
+      <div class="mq-title">Tự kiểm nhanh 3.2: Vấn đề cơ bản của mọi cuộc cách mạng xã hội là gì?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Cải cách hệ thống giáo dục và văn hóa</button>
+        <button class="mq-opt" data-i="1">B. Vấn đề chính quyền nhà nước</button>
+        <button class="mq-opt" data-i="2">C. Thay đổi người đứng đầu chính phủ</button>
+        <button class="mq-opt" data-i="3">D. Mở rộng biên giới lãnh thổ</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     CHƯƠNG 3 · BÀI 9: Ý THỨC XÃ HỘI & TRIẾT HỌC VỀ CON NGƯỜI
+========================================================================= -->
+<template id="tpl-b9">
+  <header class="lesson-head">
+    <span class="k b5">CHƯƠNG 3 · BÀI 9</span>
+    <h1>Ý Thức Xã Hội &amp; Triết học Về Con Người</h1>
+    <p class="mut">Chốt sổ Chương 3: Tồn tại XH quyết định Ý thức XH, 5 biểu hiện của Tính độc lập tương đối của YTXH, Bản chất con người và vai trò của Quần chúng nhân dân.</p>
+  </header>
+
+  <section class="sec-c5">
+    <h2>1. Tồn Tại Xã Hội (TTXH) &amp; Ý Thức Xã Hội (YTXH)</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Khái niệm</th><th>Các yếu tố / Cấu trúc</th><th>Yếu tố cốt lõi hay hỏi</th></tr>
+        <tr>
+          <td><span class="k b2">Tồn tại XH</span><br><i>(Đời sống vật chất)</i></td>
+          <td>1. <b>Phương thức sản xuất vật chất</b><br>2. Điều kiện tự nhiên – hoàn cảnh địa lý<br>3. Dân số và mật độ dân số</td>
+          <td><b>Phương thức sản xuất vật chất</b> là yếu tố <b>cơ bản nhất, quyết định nhất</b>!</td>
+        </tr>
+        <tr>
+          <td><span class="k b3">Ý thức XH</span><br><i>(Đời sống tinh thần)</i></td>
+          <td>• <b>Theo trình độ phản ánh:</b> Ý thức XH thông thường vs Ý thức lý luận.<br>• <b>Theo tính tự giác:</b> <b>Tâm lý xã hội</b> (trực tiếp, tự phát: thói quen, tình cảm) vs <b>Hệ tư tưởng</b> (tự giác, hệ thống hóa bởi nhà tư tưởng).<br>• <b>7 hình thái YTXH:</b> Chính trị, Pháp quyền, Đạo đức, Khoa học, Thẩm mỹ, Tôn giáo, Triết học.</td>
+          <td>Trong xã hội có giai cấp, <b>Ý thức xã hội luôn mang tính giai cấp</b> (nhất là Hệ tư tưởng &amp; Ý thức chính trị, pháp quyền).</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="key">
+      <b>5 biểu hiện Tính độc lập tương đối của Ý thức xã hội (HỌC THUỘC KỸ — RẤT HAY RA TTM!):</b><br>
+      1. <b>YTXH thường lạc hậu hơn TTXH</b> (do TTXH biến đổi nhanh, sức ỳ của thói quen/tập quán, và lợi ích giai cấp bảo thủ níu giữ).<br>
+      2. <b>YTXH có thể vượt trước TTXH</b> (những tư tưởng <b>khoa học tiên tiến</b> dự báo đúng tương lai — nhưng vẫn bắt nguồn từ hiện thực!).<br>
+      3. <b>YTXH có tính kế thừa</b> trong sự phát triển (giải thích vì sao nước kinh tế kém phát triển hơn vẫn có thể đạt đỉnh cao tư tưởng/nghệ thuật!).<br>
+      4. <b>Sự tác động qua lại giữa các hình thái YTXH</b> (mỗi thời đại thường có 1 hình thái nổi lên chi phối; ngày nay <b>ý thức chính trị</b> giữ vai trò định hướng quan trọng).<br>
+      5. <b>YTXH tác động trở lại TTXH</b> (tư tưởng tiến bộ → thúc đẩy; tư tưởng lạc hậu → kìm hãm).
+    </div>
+  </section>
+
+  <section class="sec-c2">
+    <h2>2. Triết Học Về Con Người &amp; Vai Trò Quần Chúng Nhân Dân</h2>
+    <ul>
+      <li><b>Con người là thực thể sinh học – xã hội:</b> Mặt sinh học là tiền đề tự nhiên; mặt xã hội (lao động, ngôn ngữ, quan hệ XH) quy định bản chất người.</li>
+      <li><b>Luận điểm nổi tiếng của C. Mác:</b> <i>“Trong tính hiện thực của nó, <b>bản chất con người là tổng hòa những quan hệ xã hội</b>.”</i> (Không có con người trừu tượng, phi lịch sử; bản chất con người biến đổi khi các quan hệ xã hội thay đổi!).</li>
+      <li><b>Quần chúng nhân dân là chủ thể sáng tạo chân chính ra lịch sử</b> (3 bộ phận, nòng cốt là <b>người lao động sản xuất ra của cải vật chất</b>) — quyết định: ① sản xuất vật chất, ② động lực mọi cuộc CMXH, ③ sáng tạo giá trị tinh thần.</li>
+      <li><b>Vai trò Lãnh tụ / Vĩ nhân:</b> Là sản phẩm của thời đại và phong trào quần chúng; không thể thay thế quần chúng nhưng có vai trò <b>thúc đẩy nhanh hoặc làm chậm</b> tiến trình lịch sử, định hướng và tổ chức phong trào.</li>
+    </ul>
+
+    <div class="mini-q" data-ans="2" data-fb="Chính xác! Trong 3 yếu tố cấu thành Tồn tại xã hội, Phương thức sản xuất vật chất giữ vai trò cơ bản nhất và quyết định nhất.">
+      <div class="mq-title">Tự kiểm nhanh 3.3: Yếu tố nào giữ vai trò cơ bản nhất, quyết định nhất trong cấu trúc của Tồn tại xã hội?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Điều kiện tự nhiên và hoàn cảnh địa lý</button>
+        <button class="mq-opt" data-i="1">B. Dân số và mật độ dân số</button>
+        <button class="mq-opt" data-i="2">C. Phương thức sản xuất vật chất</button>
+        <button class="mq-opt" data-i="3">D. Trình độ dân trí và hệ tư tưởng</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
+<script src="quiz/bank-data.js"></script>
+<script src="handbook.js"></script>
+<script src="triet-hoc.js"></script>
+<script src="quiz/quiz.js"></script>
+</body>
+</html>
