@@ -20,11 +20,12 @@ const CHANG = [
 const STAGE = { prime: 'Đọc đề', theory: 'Lý thuyết', solve: 'Hướng dẫn', answer: 'Chọn đáp án', sim: 'Tự làm', smp: 'Bài mẫu' };
 const LEVELS = ['Chưa học gì', 'Đã học một số phần', 'Đã học hết, chỉ luyện đề'];
 
-let S = { level: 0, done: {}, at: null, soundOn: true };
+let S = { level: 0, done: {}, ans: {}, at: null, soundOn: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (S.soundOn === undefined) S.soundOn = true;
+if (!S.ans || typeof S.ans !== 'object') S.ans = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const ANS = {}, open = {}, vizIdx = {}, thSel = {};
+const ANS = S.ans, open = {}, vizIdx = {}, thSel = {};
 const SC_KEY = 'xstk.scratch.notes';
 let scratchOpen = false, scratchNotes = [];
 try { scratchNotes = JSON.parse(localStorage.getItem(SC_KEY) || '[]'); if (!Array.isArray(scratchNotes)) scratchNotes = []; } catch (e) { scratchNotes = []; }
@@ -529,6 +530,7 @@ function stepQuestion(dir, curId) {
 
 function markDone(id, ok) {
   if (!id) return;
+  if (S.done[id] === 'ok' && !ok) return; /* không cho ghi đè câu đã đúng thành sai */
   S.done[id] = ok ? 'ok' : 'bad';
   save();
   const btn = document.querySelector(`.fl-cells button[data-qid="${id}"]`);
@@ -571,7 +573,9 @@ function renderQuiz(b, opts) {
     order(val.length, opts.key).forEach((oi, k) => {
       const x = el('button', 'fl-opt', (k + 1) + '.  ' + val[oi]);
       x.onclick = () => {
+        if (ANS[opts.key]) return;
         ANS[opts.key] = { pick: oi, ok: oi === 0 };
+        save();
         paint();
         if (opts.markId) markDone(opts.markId, oi === 0);
         opts.onAnswer && opts.onAnswer(ANS[opts.key]);
@@ -581,7 +585,9 @@ function renderQuiz(b, opts) {
     const paint = () => {
       const a = ANS[opts.key]; if (!a) return;
       btns.forEach(([x, oi]) => { x.disabled = true; if (oi === 0) x.classList.add('ok'); else if (oi === a.pick) x.classList.add('bad'); });
-      chat.textContent = a.ok ? '' : ('Đáp án: ' + val[0]);
+      chat.className = 'fl-chat ' + (a.ok ? 'ok' : 'bad');
+      chat.textContent = (a.ok ? 'Chính xác · Đáp án: ' : 'Đáp án: ') + val[0];
+      if (opts.retryBtn) opts.retryBtn.disabled = !!a.ok;
     };
     b.append(grid);
     paint();
@@ -589,9 +595,11 @@ function renderQuiz(b, opts) {
     const row = el('div', 'fl-row'); input = el('input', 'fl-in'); input.inputMode = 'decimal'; input.autocomplete = 'off';
     const ok = el('button', 'fl-btn main', 'Kiểm tra');
     const check = () => {
+      if (ANS[opts.key]) return;
       const x = num(input.value); if (!isFinite(x)) return;
       const isOk = Math.abs(x - val) <= Math.max(1e-6, Math.abs(val) * 0.005);
       ANS[opts.key] = { v: input.value, ok: isOk };
+      save();
       paint();
       if (opts.markId) markDone(opts.markId, isOk);
       opts.onAnswer && opts.onAnswer(ANS[opts.key]);
@@ -600,7 +608,9 @@ function renderQuiz(b, opts) {
     const paint = () => {
       const a = ANS[opts.key]; if (!a) return;
       input.value = a.v; input.disabled = ok.disabled = true; input.classList.add(a.ok ? 'ok' : 'bad');
-      chat.textContent = a.ok ? '' : ('Đáp án: ' + fmt(val));
+      chat.className = 'fl-chat ' + (a.ok ? 'ok' : 'bad');
+      chat.textContent = (a.ok ? 'Chính xác · Đáp án: ' : 'Đáp án: ') + fmt(val);
+      if (opts.retryBtn) opts.retryBtn.disabled = !!a.ok;
     };
     row.append(input, ok);
     b.append(row);
@@ -784,8 +794,11 @@ function fillStep(e, isAppend) {
 
         const retryBtn = el('button', 'fl-textbtn', 'Làm lại');
         retryBtn.type = 'button';
+        retryBtn.disabled = !!(ANS[e.q.id] && ANS[e.q.id].ok);
         retryBtn.onclick = () => {
+          if (ANS[e.q.id] && ANS[e.q.id].ok) return;
           delete ANS[e.q.id];
+          save();
           solEl.replaceChildren();
           fillStep(e, false);
         };
@@ -794,7 +807,7 @@ function fillStep(e, isAppend) {
 
         renderQuiz(qaEl, {
           item: e.q.it, key: e.q.id, markId: e.q.id, readOnly: false,
-          extraAction: true, footLeft, footCenter: expBtn, footRight
+          extraAction: true, footLeft, footCenter: expBtn, footRight, retryBtn
         });
         if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
         solEl.scrollTop = 0;
@@ -854,7 +867,7 @@ function fillStep(e, isAppend) {
       solEl.replaceChildren();
       const item = e.useOrig ? e.q.it : SIM[e.q.id];
       const ansKey = e.useOrig ? e.q.id : e.q.id + 's';
-      let simExtra = false, simLeft = null, simRight = null;
+      let simExtra = false, simLeft = null, simRight = null, simRetryBtn = null;
       if (S.paused) {
         const simPrev = el('button', 'fl-textbtn', 'Câu trước');
         simPrev.type = 'button';
@@ -874,20 +887,23 @@ function fillStep(e, isAppend) {
           backBtn.onclick = () => jump(e.q.w, e.q.id + '|prime|0');
           simLeft.append(backBtn);
         }
-        const retryBtn = el('button', 'fl-textbtn', 'Làm lại');
-        retryBtn.type = 'button';
-        retryBtn.onclick = () => {
+        simRetryBtn = el('button', 'fl-textbtn', 'Làm lại');
+        simRetryBtn.type = 'button';
+        simRetryBtn.disabled = !!(ANS[ansKey] && ANS[ansKey].ok);
+        simRetryBtn.onclick = () => {
+          if (ANS[ansKey] && ANS[ansKey].ok) return;
           delete ANS[ansKey];
+          save();
           solEl.replaceChildren();
           fillStep(e, false);
         };
         simRight = el('div', 'fl-fg fl-fg-r');
-        simRight.append(retryBtn, simNext);
+        simRight.append(simRetryBtn, simNext);
         simExtra = true;
       }
       renderQuiz(qaEl, {
         item, key: ansKey, markId: e.q.id, readOnly: false,
-        extraAction: simExtra, footLeft: simLeft, footRight: simRight,
+        extraAction: simExtra, footLeft: simLeft, footRight: simRight, retryBtn: simRetryBtn,
         onAnswer: () => { revealSimGuide(e.q); }
       });
       if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
