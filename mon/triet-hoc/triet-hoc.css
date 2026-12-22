@@ -1,0 +1,731 @@
+/* ===== LANOS NaN THEME — Monkeytype Serika Dark Palette (Triết học Mác–Lênin) ===== */
+:root {
+  --bg: #323437;
+  --main: #e2b714;
+  --sub: #646669;
+  --sub-alt: #2c2e31;
+  --text: #d1d0c5;
+  --error: #ca4754;
+  --error-extra: #7e2a33;
+  --radius: .5rem;
+
+  --card: #2c2e31;
+  --ink: #d1d0c5;
+  --mut: #8e9196;
+  --tint: #25272a;
+  --g: #3d4042;
+  --border: #3d4042;
+
+  --c1: #6ea0ff; /* Chương 1 / Khái lược */
+  --c2: #38d9a9; /* Chương 2 / DVBC & Thực tiễn */
+  --c3: #e2b714; /* Điểm nhấn chính */
+  --c4: #ca4754; /* Cảnh báo / Bẫy TTM */
+  --c5: #c084fc; /* Chương 3 / DVLS */
+
+  color-scheme: dark;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 58px;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.78 "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.005em;
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+
+/* ===== STICKY TOPBAR (#tb — Lanos Ban-Dan / TRR signature) ===== */
+#tb {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 48px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--g);
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(10px, 2.5vw, 24px);
+  gap: 8px;
+}
+
+.tb-b {
+  appearance: none;
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink);
+  font: 600 12.5px/1 "Roboto Mono", ui-monospace, monospace;
+  transition: border-color .15s, color .15s, background .15s, transform .12s;
+  flex-shrink: 0;
+}
+.tb-b svg { width: 15px; height: 15px; display: block; flex-shrink: 0; }
+.tb-b:hover:not(:disabled) { border-color: var(--main); color: var(--main); }
+.tb-b:disabled { opacity: .35; cursor: default; }
+.tb-b.tb-logo {
+  border: 2px solid var(--main);
+  color: var(--main);
+  padding: 0 7px;
+}
+.tb-b.tb-logo:hover { border-color: var(--text); color: var(--text); transform: scale(1.03); }
+.tb-b.tb-accent {
+  border-color: var(--main);
+  color: var(--main);
+}
+.tb-b.tb-accent:hover {
+  background: var(--main);
+  color: var(--bg);
+}
+
+.tb-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font: 700 11.5px/1.45 "Roboto Mono", monospace;
+  background: var(--main);
+  color: var(--bg);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tb-title {
+  font-family: "Lexend Deca", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(13px, 1.7vw, 15px);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.tb-sp { flex: 1; }
+.tb-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.tb-kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--g);
+  font: 700 10.5px/1.2 "Roboto Mono", monospace;
+  color: var(--mut);
+}
+.tb-b.tb-accent:hover .tb-kbd {
+  background: rgba(0,0,0,.22);
+  border-color: transparent;
+  color: var(--bg);
+}
+
+/* ===== SLIDE-OUT MENU & TOC (#mn) ===== */
+#mn {
+  position: fixed;
+  top: 52px;
+  left: clamp(8px, 2vw, 20px);
+  z-index: 60;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 68px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--g);
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+}
+#mn[hidden] { display: none; }
+.mn-sec-title {
+  font: 700 11px/1.2 "Roboto Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--mut);
+  margin: 10px 4px 6px;
+}
+.mn-sec-title:first-child { margin-top: 2px; }
+.mn-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  margin: 2px 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1.35 "Be Vietnam Pro", sans-serif;
+  transition: background .12s, border-color .12s;
+}
+.mn-item:hover { background: var(--bg); border-color: var(--g); }
+.mn-item.active {
+  background: var(--bg);
+  border-color: var(--main);
+  color: var(--main);
+  font-weight: 700;
+}
+.mn-num {
+  flex: none;
+  font: 700 11px/1 "Roboto Mono", monospace;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--mut);
+  border: 1px solid var(--g);
+}
+.mn-item.active .mn-num { background: var(--main); color: var(--bg); border-color: var(--main); }
+.mn-done {
+  margin-left: auto;
+  font: 700 11px/1 "Roboto Mono", monospace;
+  color: var(--c2);
+}
+.mn-toc-a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--mut);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mn-toc-a:hover { background: var(--bg); color: var(--main); }
+
+/* ===== MAIN CONTENT ===== */
+main#app-content {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px clamp(12px, 3vw, 34px) 24px;
+}
+
+header.lesson-head { padding: 6px 0 10px; }
+h1 {
+  font: 700 clamp(23px, 4.2vw, 34px)/1.25 "Lexend Deca", "Be Vietnam Pro", sans-serif;
+  margin: 10px 0 12px;
+  letter-spacing: -0.02em;
+  color: var(--main);
+}
+h2 {
+  font: 700 clamp(18px, 3vw, 22px)/1.35 "Lexend Deca", "Be Vietnam Pro", sans-serif;
+  margin: 24px 0 12px;
+  color: var(--main);
+  scroll-margin-top: 62px;
+}
+h3 {
+  font: 700 16.5px/1.45 "Lexend Deca", "Be Vietnam Pro", sans-serif;
+  margin: 20px 0 8px;
+  color: var(--ink);
+  scroll-margin-top: 62px;
+}
+p { margin: 10px 0; }
+.mut { color: var(--mut); font-size: 14.5px; }
+strong, b { font-weight: 700; color: var(--text); }
+ul, ol { padding-left: 22px; }
+li { margin: 7px 0; }
+li::marker { color: var(--main); }
+
+code {
+  background: var(--bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: 500 .88em "Roboto Mono", ui-monospace, monospace;
+  color: var(--c2);
+  border: 1px solid var(--g);
+}
+
+/* ===== BADGES ===== */
+.k {
+  display: inline-block;
+  padding: 2.5px 9px;
+  border-radius: 5px;
+  color: var(--bg);
+  font: 700 12px/1.35 "Roboto Mono", monospace;
+  background: var(--main);
+  vertical-align: middle;
+  margin: 2px 4px 2px 0;
+}
+.b1 { background: var(--c1); color: #0d1117; }
+.b2 { background: var(--c2); color: #0d1117; }
+.b3 { background: var(--c3); color: #1a1b1d; }
+.b4 { background: var(--c4); color: #fff; }
+.b5 { background: var(--c5); color: #0d1117; }
+
+/* ===== SECTIONS & LANOS CONTENT BLOCKS ===== */
+section {
+  background: var(--sub-alt);
+  border-radius: var(--radius);
+  padding: 22px clamp(14px, 2.6vw, 34px);
+  margin: 18px 0;
+  border-left: 4px solid var(--c1);
+  border-top: 1px solid var(--g);
+  border-right: 1px solid var(--g);
+  border-bottom: 1px solid var(--g);
+  display: flow-root;
+}
+section.sec-c2 { border-left-color: var(--c2); }
+section.sec-c3 { border-left-color: var(--c3); }
+section.sec-c4 { border-left-color: var(--c4); }
+section.sec-c5 { border-left-color: var(--c5); }
+
+.roadmap {
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  border-left: 4px solid var(--main);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 14px 0 18px;
+  font-size: 14.5px;
+}
+.roadmap ol { margin: 6px 0 8px; }
+
+.box {
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  margin: 14px 0;
+  background: var(--bg);
+  border: 1px solid var(--g);
+  border-left: 4px solid var(--main);
+  font-size: 14.8px;
+  line-height: 1.72;
+}
+.box.why     { border-left-color: var(--c1); }
+.box.analogy { border-left-color: var(--c2); }
+.box.explain { border-left-color: var(--c3); }
+.box.trap    { border-left-color: var(--c4); background: rgba(202, 71, 84, .08); }
+
+.key {
+  border: 1px solid var(--error);
+  background: var(--bg);
+  position: relative;
+  padding: 32px 16px 14px;
+  margin: 16px 0;
+  border-radius: var(--radius);
+  font-size: 14.8px;
+}
+.key::before {
+  content: "★ PHẢI NHỚ · BẪY TTM";
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  background: var(--error);
+  color: #fff;
+  font: 700 11px/1 "Roboto Mono", monospace;
+  padding: 5px 10px;
+  border-radius: 0 0 6px 6px;
+}
+
+.formula-card {
+  background: var(--bg);
+  border: 1px solid var(--g);
+  border-top: 3px solid var(--main);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 16px 0;
+}
+.formula-card h3 { margin-top: 0; color: var(--main); }
+.f-banner {
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 10px 0 12px;
+  font: 600 15px/1.65 "Roboto Mono", "Be Vietnam Pro", monospace;
+  color: var(--text);
+  text-align: center;
+}
+.formula-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.formula-meta > div {
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  padding: 12px 14px;
+  border-radius: 6px;
+}
+
+/* ===== SVG FIGURES ===== */
+figure.fl {
+  margin: 14px 0;
+  background: var(--bg);
+  border: 1px solid var(--g);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+figure.fl svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+figure.fl svg text {
+  fill: var(--ink);
+  font-family: "Be Vietnam Pro", "Roboto Mono", sans-serif;
+}
+figure.fl figcaption {
+  font-size: 12.8px;
+  color: var(--mut);
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* ===== TABLES ===== */
+.tw {
+  overflow-x: auto;
+  margin: 14px 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--g);
+  background: var(--bg);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14.2px;
+  min-width: 460px;
+  line-height: 1.62;
+}
+th, td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--g);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: var(--main);
+  font: 700 13px/1.4 "Roboto Mono", monospace;
+  background: var(--sub-alt);
+}
+tr:last-child td { border-bottom: 0; }
+
+/* ===== INTERACTIVE SIMULATOR CARDS (LANOS LABS) ===== */
+.sim-card {
+  border: 1px solid var(--g);
+  border-top: 3px solid var(--c2);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 18px 0;
+  background: var(--bg);
+}
+.sim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sim-head h3 { margin: 0; color: var(--c2); font-size: 16px; }
+.sim-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 4px;
+  background: var(--sub-alt);
+  border-radius: var(--radius);
+  border: 1px solid var(--g);
+}
+.sim-tab {
+  appearance: none;
+  flex: 1 1 130px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 7px 10px;
+  background: transparent;
+  color: var(--mut);
+  font: 600 12.5px/1.3 "Roboto Mono", monospace;
+  transition: all .14s ease;
+  text-align: center;
+}
+.sim-tab:hover { border-color: var(--main); color: var(--main); }
+.sim-tab.active { background: var(--main); color: var(--bg); font-weight: 700; }
+
+.ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0;
+  background: var(--sub-alt);
+  padding: 11px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--g);
+}
+.ctrl-row label {
+  font: 700 13px/1.4 "Roboto Mono", monospace;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+input[type=range] {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--g);
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--main);
+  border: 2px solid var(--bg);
+}
+.sim-out {
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-size: 14.3px;
+  line-height: 1.68;
+}
+
+/* ===== EXPANDABLE PANELS & BUTTONS ===== */
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.btn {
+  appearance: none;
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  padding: 7px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 13px/1.35 "Roboto Mono", monospace;
+  transition: all .14s ease;
+}
+.btn:hover { border-color: var(--main); color: var(--main); }
+.btn.primary { background: var(--main); color: var(--bg); border-color: var(--main); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--bg); }
+
+.panel {
+  display: none;
+  background: var(--bg);
+  border: 1px solid var(--g);
+  border-left: 3px solid var(--c2);
+  border-radius: 6px;
+  padding: 12px 15px;
+  margin: 8px 0 12px;
+  font-size: 14.2px;
+}
+.panel.open { display: block; }
+
+/* ===== QUICK SELF-CHECK MINI QUIZ IN LESSON ===== */
+.mini-q {
+  background: var(--bg);
+  border: 1px solid var(--g);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+.mini-q .mq-title { font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.mini-q .mq-opts { display: grid; gap: 6px; }
+.mini-q .mq-opt {
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--g);
+  background: var(--sub-alt);
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color .12s;
+}
+.mini-q .mq-opt:hover:not(:disabled) { border-color: var(--main); }
+.mini-q .mq-opt.ok  { border-color: var(--c2); background: rgba(56, 217, 169, .14); color: var(--c2); font-weight: 600; }
+.mini-q .mq-opt.bad { border-color: var(--c4); background: rgba(202, 71, 84, .14); color: var(--c4); }
+.mini-q .mq-fb { margin-top: 8px; font-size: 13.5px; color: var(--mut); }
+
+/* ===== LESSON BOTTOM NAV & PICKER (#lesson-picker) ===== */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--g);
+}
+
+#lesson-picker {
+  max-width: 1080px;
+  margin: 0 auto 44px;
+  padding: 0 clamp(12px, 3vw, 34px);
+}
+.lp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.lp-head h2 { margin: 0; font-size: 16px; color: var(--mut); font-family: "Roboto Mono", monospace; text-transform: uppercase; letter-spacing: .04em; }
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  padding: 13px 15px;
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  border-radius: var(--radius);
+  transition: border-color .15s, transform .12s;
+}
+.lp-card:hover { border-color: var(--main); transform: translateY(-1px); }
+.lp-card.active { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.lp-card.quiz-hero { border-color: var(--main); background: linear-gradient(135deg, var(--sub-alt), var(--bg)); }
+.lp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.lp-title { font: 700 14.5px/1.35 "Lexend Deca", "Be Vietnam Pro", sans-serif; color: var(--text); }
+.lp-sub { font-size: 12.6px; color: var(--mut); line-height: 1.45; }
+
+/* ===== HANDBOOK DIALOG (H KEY — SỔ TAY TỪ KHÓA BẪY) ===== */
+dialog#hb {
+  width: min(980px, 95vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--g);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.65);
+}
+dialog#hb::backdrop { background: rgba(0,0,0,.72); }
+dialog#hb[open] { display: flex; flex-direction: column; }
+.hb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--g);
+}
+.hb-head h2 { margin: 0; font-size: 16px; color: var(--main); }
+.hb-body {
+  padding: 14px 18px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+.hb-search {
+  width: 100%;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--card);
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  font: 500 13.5px "Roboto Mono", "Be Vietnam Pro", monospace;
+}
+.hb-search:focus { border-color: var(--main); outline: none; }
+.hb-card {
+  background: var(--card);
+  border: 1px solid var(--g);
+  border-left: 3px solid var(--main);
+  border-radius: 6px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  font-size: 13.8px;
+}
+.hb-card h4 { margin: 0 0 5px; color: var(--main); font-size: 14.5px; }
+.hb-jump {
+  appearance: none;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid rgba(110, 160, 255, .4);
+  color: var(--c1);
+  font: 600 11.5px/1.3 "Roboto Mono", monospace;
+}
+.hb-jump:hover { border-color: var(--c1); background: rgba(110, 160, 255, .1); }
+
+/* ===== STUDY DASHBOARD (Tiến độ ôn thi ngay trên trang bài học) ===== */
+.study-dash {
+  background: var(--sub-alt);
+  border: 1px solid var(--g);
+  border-left: 4px solid var(--main);
+  border-radius: var(--radius);
+  padding: 15px 18px;
+  margin-bottom: 18px;
+}
+.sd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sd-kicker {
+  font: 700 11.5px/1.3 "Roboto Mono", monospace;
+  color: var(--main);
+  letter-spacing: .04em;
+  margin-bottom: 3px;
+}
+.sd-stats {
+  font: 500 13.5px/1.5 "Roboto Mono", "Be Vietnam Pro", sans-serif;
+  color: var(--mut);
+}
+.sd-bar {
+  display: flex;
+  height: 7px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+  border: 1px solid var(--g);
+}
+.sd-bar-ok { background: var(--c2); transition: width .25s ease; }
+.sd-bar-bad { background: var(--c4); transition: width .25s ease; }
+.sd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.btn.sd-danger {
+  border-color: var(--c4);
+  color: #ff8787;
+  background: rgba(202, 71, 84, .14);
+}
+.btn.sd-danger:hover { background: var(--c4); color: #fff; border-color: var(--c4); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+@media (max-width: 640px) {
+  .tb-kbd, .tb-label-hide { display: none; }
+  section { padding: 16px 13px; }
+  main#app-content { padding: 12px 10px 20px; }
+}
+
+/* GitHub Dark overrides bổ sung cho các biến màu riêng của môn Triết học */
+:root[data-theme="github-dark"] body {
+  --c3: #58a6ff;
+  --c4: #f85149;
+}
+:root[data-theme="github-dark"] .key::before {
+  color: #fff;
+}
