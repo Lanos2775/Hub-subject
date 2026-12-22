@@ -166,7 +166,35 @@ function artStats(){
   return o;
 }
 
-const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats};
+/* Triết học Mác – Lênin: đường xoáy ốc biện chứng đi lên qua các nút phủ định */
+function artPhilosophy(){
+  const cx=136;
+  const pt=t=>{
+    const a=Math.PI+t*4.5*Math.PI,rx=26+56*t,ry=10+8*t,cy=154-114*t;
+    return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)];
+  };
+  let sp="";
+  for(let k=0;k<=120;k++){
+    const [x,y]=pt(k/120);
+    sp+=(k?"L":"M")+N(x)+" "+N(y);
+  }
+  const axis=`M${cx} 166V36`,head=`M${cx-6} 44L${cx} 35L${cx+6} 44`;
+  const chords=[[0.0,0.222],[0.444,0.667]].map(([a,b])=>{
+    const [x1,y1]=pt(a),[x2,y2]=pt(b);
+    return `M${N(x1)} ${N(y1)}L${N(x2)} ${N(y2)}`;
+  });
+  const nodes=[0,0.222,0.444,0.667,0.889,1];
+  let o=ol(axis," dash")+ol(head)+ink(axis,0,.45,1.6,";opacity:.55")+ink(head,.42,.25,2);
+  chords.forEach((d,i)=>{o+=ol(d," dash")+ink(d,.35+i*.32,.35,1.5,";opacity:.5")});
+  o+=ol(sp)+ink(sp,.08,1.35,2.6,";--e:linear");
+  nodes.forEach((t,i)=>{
+    const [x,y]=pt(t),r=i===nodes.length-1?7.5:5.5,dl=.12+t*1.25;
+    o+=ol(circ(x,y,r))+ink(circ(x,y,r),dl,.28)+fl(circ(x,y,r),dl+.08,.26,"pop",i===nodes.length-1?.85:.55);
+  });
+  return o;
+}
+
+const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats,"triet-hoc":artPhilosophy};
 const artCache={};
 /* align: "xMaxYMid" (dính mép phải, dùng trong thẻ) hoặc "xMidYMid" (giữa, dùng cho hình lớn ở lớp chuyển cảnh).
    framed=true: thêm khung bút bi nhỏ quanh hình và thu hình lại 80% để lọt trong khung (dùng ở màn hình mở đầu). */
