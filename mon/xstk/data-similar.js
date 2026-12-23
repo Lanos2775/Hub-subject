@@ -10,28 +10,28 @@ window.XSTK_SIMILAR = Object.assign(window.XSTK_SIMILAR || {}, {
   "1.7": ["Hạng huy chương (vàng, bạc, đồng) thuộc loại nào?", ["Thứ bậc", "Danh nghĩa", "Liên tục", "Nhị phân"], "Các hạng có thứ tự, nhưng khoảng cách giữa các hạng không xác định."],
   "1.8": ["Số lỗi trong một đoạn mã và thời gian chạy lần lượt thuộc loại nào?", ["Rời rạc rồi liên tục", "Hai biến liên tục", "Hai biến thứ bậc", "Liên tục rồi rời rạc"], "Số lỗi là số đếm. Thời gian chạy là đại lượng đo liên tục."],
   "1.9": ["Cột số đơn hàng có 0 và ô trống. Chúng khác gì?", ["0 là không có đơn, trống là chưa biết", "Cả hai đều bằng 0", "Cả hai đều thiếu", "0 là lỗi nhập"], "Số 0 là giá trị hợp lệ. Ô trống chưa cho biết số đơn."],
-  "1.10": ["df.dtypes cho biết gì về cột ma_don?", ["Kiểu lưu trữ", "Tính duy nhất", "Ý nghĩa thống kê", "Số mã khác nhau"], "int64 chỉ mô tả cách lưu, dù cột chỉ chứa mã."],
+  "1.10": ["Trong pandas, thuộc tính `df.dtypes` cho biết thông tin gì về cột mã đơn hàng `ma_don`?", ["Kiểu lưu trữ", "Tính duy nhất", "Ý nghĩa thống kê", "Số mã khác nhau"], "int64 chỉ mô tả cách lưu, dù cột chỉ chứa mã."],
   "1.11": ["Nhóm tự nguyện học lớp phụ đạo có 4/20 người trượt, nhóm còn lại có 15/30. Tỉ lệ trượt chung?", 0.38, "Cộng số trượt được 19.", "Chia cho 20 + 30 = 50."],
   "1.12": ["Nhóm tự nguyện học lớp phụ đạo có 4/20 người trượt, nhóm còn lại có 15/30. Nhóm học có tỉ lệ thấp hơn mấy điểm phần trăm?", 30, "Tỉ lệ lần lượt là 20% và 50%. Hiệu là 30 điểm phần trăm."],
   "1.13": ["Nhóm tự nguyện học lớp phụ đạo có 4/20 người trượt, nhóm còn lại có 15/30. “Lớp phụ đạo làm giảm tỉ lệ trượt” là khẳng định gì?", ["Nhân quả", "Mô tả mẫu", "Dự đoán cá nhân", "Đếm tần số"], "Từ “làm” quy sự thay đổi cho lớp phụ đạo."],
   "1.14": ["Nhóm tự nguyện học lớp phụ đạo có 4/20 người trượt, nhóm còn lại có 15/30. Vì sao chưa thể kết luận nhân quả?", ["Sự chăm chỉ có thể ảnh hưởng cả lựa chọn và kết quả", "Hai nhóm khác cỡ", "Tỉ lệ đều dương", "Số đếm là số nguyên"], "Người tự chọn học có thể đã khác nhóm kia từ đầu."],
-  "1.15": ["Nhóm tự nguyện học lớp phụ đạo có 4/20 người trượt, nhóm còn lại có 15/30. df.groupby(\"hoc\").truot.mean() với truot là 0 hoặc 1 cho gì?", ["Tỉ lệ trượt từng nhóm", "Tổng số trượt", "Tác động nhân quả", "Tỉ lệ tham gia"], "Trung bình của cột chỉ báo là tỉ lệ giá trị 1 trong mỗi nhóm."],
+  "1.15": ["Nhóm tự nguyện học lớp phụ đạo có 4/20 người trượt, nhóm còn lại có 15/30. Với cột `truot` nhận `1` (trượt) hoặc `0` (đạt), lệnh `df.groupby(\"hoc\").truot.mean()` trả về gì?", ["Tỉ lệ trượt từng nhóm", "Tổng số trượt", "Tác động nhân quả", "Tỉ lệ tham gia"], "Trung bình của cột chỉ báo là tỉ lệ giá trị 1 trong mỗi nhóm."],
 });
 
 /* ==================== TUẦN 2–5 ==================== */
 Object.assign(window.XSTK_SIMILAR, {
   /* W2.1 Chọn mẫu số */
   "2.1": ["Trong 500 hồ sơ, có 200 sinh viên năm nhất, 120 bạn đăng ký CLB và 80 sinh viên năm nhất đăng ký CLB. Tỉ lệ đăng ký CLB trong sinh viên năm nhất?", 0.4, "80 / 200 = 0,4."],
-  "2.2": ["Cùng dữ liệu (200 năm nhất, 120 đăng ký CLB, 80 thuộc cả hai). Tỉ lệ sinh viên năm nhất trong nhóm đăng ký CLB?", 0.6667, "80 / 120 = 2/3 ≈ 0,6667."],
-  "2.3": ["Cùng dữ liệu (200 năm nhất, 80 đã đăng ký CLB). Có bao nhiêu sinh viên năm nhất KHÔNG đăng ký CLB?", 120, "200 − 80 = 120."],
-  "2.4": ["Vì sao P(CLB | năm nhất) khác P(năm nhất | CLB)?", ["Hai phép chia dùng hai mẫu số khác nhau", "Tử số khác nhau", "Tổng mẫu số luôn bằng 1", "Số sinh viên năm nhất nhỏ hơn 0"], "Cùng tử số 80 nhưng mẫu số lần lượt là 200 và 120."],
-  "2.5": ["Bảng t có hàng là khóa học, cột là kết quả đạt/trượt (không có cột tổng). t.loc[\"K1\"].sum() đếm gì?", ["Tổng số sinh viên khóa K1", "Số sinh viên đạt cả trường", "Tỉ lệ đạt khóa K1", "Tổng số cột"], "sum() trên một hàng cộng tất cả cột của hàng K1."],
+  "2.2": ["Trong 500 hồ sơ (có 200 sinh viên năm nhất, 120 bạn đăng ký CLB và 80 sinh viên năm nhất đăng ký CLB), tỉ lệ sinh viên năm nhất trong nhóm đăng ký CLB là bao nhiêu?", 0.6667, "80 / 120 = 2/3 ≈ 0,6667."],
+  "2.3": ["Trong 200 sinh viên năm nhất, có 80 bạn đã đăng ký CLB. Có bao nhiêu sinh viên năm nhất KHÔNG đăng ký CLB?", 120, "200 − 80 = 120."],
+  "2.4": ["Vì sao $P(\\text{CLB} \\mid \\text{năm nhất})$ khác với $P(\\text{năm nhất} \\mid \\text{CLB})$?", ["Hai phép chia dùng hai mẫu số khác nhau", "Tử số khác nhau", "Tổng mẫu số luôn bằng 1", "Số sinh viên năm nhất nhỏ hơn 0"], "Cùng tử số 80 nhưng mẫu số lần lượt là 200 và 120."],
+  "2.5": ["Bảng `t` có các hàng là khóa học và các cột là kết quả đạt/trượt (không có cột tổng). Lệnh `t.loc[\"K1\"].sum()` đếm đại lượng nào?", ["Tổng số sinh viên khóa K1", "Số sinh viên đạt cả trường", "Tỉ lệ đạt khóa K1", "Tổng số cột"], "sum() trên một hàng cộng tất cả cột của hàng K1."],
   /* W2.2 So sánh độ phân tán */
   "2.6": ["Điểm nhóm A là 6, 7, 8 và nhóm B là 5, 7, 9. Trung bình chung của cả 6 điểm?", 7, "(6+7+8+5+7+9)/6 = 42/6 = 7."],
   "2.7": ["Điểm nhóm A là 6, 7, 8. Phương sai mẫu của A (chia n − 1)?", 1, "((−1)² + 0² + 1²)/2 = 1."],
   "2.8": ["Điểm nhóm B là 5, 7, 9. Phương sai mẫu của B (chia n − 1)?", 4, "((−2)² + 0² + 2²)/2 = 4."],
   "2.9": ["Với s²(A) = 1 và s²(B) = 4, nhóm nào ổn định (ít biến động) hơn?", ["A", "B", "Hai nhóm bằng nhau", "Chưa kết luận được"], "Phương sai mẫu nhỏ hơn nghĩa là dữ liệu tập trung sát trung bình hơn."],
-  "2.10": ["df.groupby(\"lop\").diem.var(ddof=1) trả về gì?", ["Phương sai mẫu từng lớp", "Độ lệch chuẩn tổng thể", "Phương sai của các trung bình lớp", "Khoảng biến thiên"], "ddof=1 dùng mẫu số n − 1 trong mỗi nhóm."],
+  "2.10": ["Trong pandas, lệnh `df.groupby(\"lop\").diem.var(ddof=1)` trả về đại lượng nào?", ["Phương sai mẫu từng lớp", "Độ lệch chuẩn tổng thể", "Phương sai của các trung bình lớp", "Khoảng biến thiên"], "ddof=1 dùng mẫu số n − 1 trong mỗi nhóm."],
   /* W2.3 Ngoại lai */
   "2.11": ["Sửa giá trị cuối của dãy 10, 11, 14, 15, 18, 20 thành 32. Trung bình tăng thêm bao nhiêu?", 2, "Tổng tăng 32 − 20 = 12. Chia cho 6 được tăng 2."],
   "2.12": ["Sửa giá trị cuối của dãy 10, 11, 14, 15, 18, 20 thành 32. Trung vị mới là bao nhiêu?", 14.5, "Hai số giữa vẫn là 14 và 15 → (14+15)/2 = 14,5."],
@@ -67,7 +67,7 @@ Object.assign(window.XSTK_SIMILAR, {
   /* W4.2 Biến chỉ báo */
   "4.6": ["Mô hình $\\hat{y} = 2 + 3x + 4D$ ($D = 1$ là nhóm B, $D = 0$ là nhóm A). Độ dốc của nhóm B?", 3, "Không có tương tác $D\\cdot x$ nên hai nhóm chung độ dốc 3."],
   "4.7": ["Mô hình $\\hat{y} = 2 + 3x + 4D$. Hệ số chặn của nhóm A ($D = 0$)?", 2, "Thay $D = 0$ được $\\hat{y} = 2 + 3x$."],
-  "4.8": ["Mô hình $\\hat{y} = 2 + 3x + 4D$. Với cùng giá trị $x$, nhóm B cao hơn nhóm A bao nhiêu?", 4, "Khi $D$ tăng từ 0 lên 1, $\\hat{y}$ tăng thêm 4."],
+  "4.8": ["Cho mô hình $\\hat{y} = 2 + 3x + 4D$ ($D = 1$ cho nhóm B, $D = 0$ cho nhóm A). Với cùng giá trị $x$, giá trị dự đoán của nhóm B cao hơn nhóm A bao nhiêu?", 4, "Khi $D$ tăng từ 0 lên 1, $\\hat{y}$ tăng thêm 4."],
   "4.9": ["Khi nào cần thêm số hạng tương tác $D\\cdot x$ vào mô hình hồi quy?", ["Khi hai nhóm có độ dốc khác nhau", "Khi chỉ có 1 nhóm", "Khi $r = 0$", "Khi không có hệ số chặn"], "$D\\cdot x$ cho phép đổi cả độ dốc theo nhóm."],
   "4.10": ["Với mô hình $\\hat{y} = 5 + 2x - 1D - 2D\\cdot x$, khi $D = 1$ đường dự đoán rút gọn thành?", ["4", "$4 + 2x$", "$5 + 2x$", "$5 - 2x$"], "$(5-1) + (2-2)x = 4$."],
   /* W4.3 Tương quan và phi tuyến */
@@ -79,10 +79,10 @@ Object.assign(window.XSTK_SIMILAR, {
 
   /* W5.1 Giao và hợp */
   "5.1": ["Trong 50 mẫu, P(A) = 0,4, P(B) = 0,5, P(A ∪ B) = 0,7. Tính P(A ∩ B).", 0.2, "0,4 + 0,5 − 0,7 = 0,2."],
-  "5.2": ["Từ số liệu trên (P(B) = 0,5, P(A ∩ B) = 0,2), tính xác suất chỉ xảy ra B.", 0.3, "0,5 − 0,2 = 0,3."],
-  "5.3": ["Từ số liệu trên (P(A) = 0,4, P(A ∩ B) = 0,2), tính P(B | A).", 0.5, "0,2 / 0,4 = 0,5."],
-  "5.4": ["Với P(A) = 0,4, P(B) = 0,5, P(A ∩ B) = 0,2, hai biến cố có quan hệ gì?", ["Độc lập và không xung khắc", "Xung khắc và độc lập", "Xung khắc, không độc lập", "Không độc lập, không xung khắc"], "0,4 × 0,5 = 0,2 (độc lập) và ≠ 0 (không xung khắc)."],
-  "5.5": ["A, B là mảng Boolean của 100 phần tử, có 15 phần tử cùng True. (A & B).mean() trả về?", ["0,15", "0,5", "0,85", "15"], "Trung bình mảng Boolean là tỷ lệ phần tử True."],
+  "5.2": ["Cho hai biến cố có $P(B) = 0{,}5$ và $P(A \\cap B) = 0{,}2$. Tính xác suất CHỈ xảy ra $B$ (không xảy ra $A$).", 0.3, "0,5 − 0,2 = 0,3."],
+  "5.3": ["Cho hai biến cố có $P(A) = 0{,}4$ và $P(A \\cap B) = 0{,}2$. Tính xác suất có điều kiện $P(B \\mid A)$.", 0.5, "0,2 / 0,4 = 0,5."],
+  "5.4": ["Với $P(A) = 0{,}4$, $P(B) = 0{,}5$ và $P(A \\cap B) = 0{,}2$, hai biến cố $A$ và $B$ có quan hệ gì?", ["Độc lập và không xung khắc", "Xung khắc và độc lập", "Xung khắc, không độc lập", "Không độc lập, không xung khắc"], "0,4 × 0,5 = 0,2 (độc lập) và ≠ 0 (không xung khắc)."],
+  "5.5": ["Gọi `A` và `B` là hai mảng Boolean gồm 100 phần tử, trong đó có 15 vị trí cùng `True`. Biểu thức `(A & B).mean()` trả về giá trị nào?", ["0,15", "0,5", "0,85", "15"], "Trung bình mảng Boolean là tỷ lệ phần tử True."],
   /* W5.2 Rút thẻ */
   "5.6": ["Hộp có 3 bi đỏ, 2 bi xanh. Rút không hoàn lại 2 bi. Biết bi đầu đỏ, xác suất bi sau đỏ?", 0.5, "Còn 2 đỏ trong tổng 4 bi → 2/4 = 0,5."],
   "5.7": ["Hộp có 3 bi đỏ, 2 bi xanh. Rút không hoàn lại 2 bi. Xác suất cả hai bi đỏ?", 0.3, "(3/5) × (2/4) = 6/20 = 0,3."],
@@ -91,10 +91,10 @@ Object.assign(window.XSTK_SIMILAR, {
   "5.10": ["Lệnh nào mô phỏng rút 2 thẻ khác nhau (không hoàn lại) từ mảng cards?", ["rng.choice(cards, 2, replace=False)", "rng.choice(cards, 2, replace=True)", "rng.choice(cards, 1, replace=False)", "cards[:2]"], "replace=False đảm bảo không lặp phần tử."],
   /* W5.3 Bayes */
   "5.11": ["Nguồn A chiếm 40% (lỗi 10%), nguồn B chiếm 60% (lỗi 5%). Xác suất chọn được sản phẩm lỗi từ A?", 0.04, "0,4 × 0,1 = 0,04."],
-  "5.12": ["Cùng số liệu (A: 40%, lỗi 10%; B: 60%, lỗi 5%). Xác suất sản phẩm bị lỗi P(F)?", 0.07, "0,4×0,1 + 0,6×0,05 = 0,04 + 0,03 = 0,07."],
+  "5.12": ["Trong một lô hàng, nguồn A chiếm 40% (tỉ lệ lỗi 10%) và nguồn B chiếm 60% (tỉ lệ lỗi 5%). Chọn ngẫu nhiên một sản phẩm, xác suất bị lỗi $P(F)$ là bao nhiêu?", 0.07, "0,4×0,1 + 0,6×0,05 = 0,04 + 0,03 = 0,07."],
   "5.13": ["Nguồn A chiếm 40% (lỗi 10%), nguồn B chiếm 60% (lỗi 5%). Biết sản phẩm bị lỗi, xác suất đến từ nguồn A?", 0.5714, "$\\dfrac{0{,}04}{0{,}07} = \\dfrac{4}{7} \\approx 0{,}5714$."],
   "5.14": ["Trong bài toán Bayes tính $P(A\\mid F)$ (F là biến cố sản phẩm lỗi), mẫu số $P(F)$ phải là gì?", ["Xác suất phát hiện lỗi cộng từ mọi nguồn", "Xác suất lỗi riêng của nguồn A", "Tỷ trọng nguồn A trong tổng sản phẩm", "Luôn cố định bằng 1"], "Áp dụng công thức xác suất toàn phần $P(F) = \\sum_i P(A_i)P(F\\mid A_i)$."],
-  "5.15": ["p là mảng tỷ trọng nguồn, q là tỷ lệ lỗi mỗi nguồn. w = p*q; w[0]/w.sum() tính gì?", ["P(nguồn 0 khi biết lỗi)", "P(lỗi)", "P(lỗi khi biết nguồn 0)", "P(nguồn 0 và lỗi)"], "Chia tử số giao cho tổng xác suất lỗi."],
+  "5.15": ["Gọi `p` là mảng tỷ trọng các nguồn hàng và `q` là mảng tỷ lệ lỗi của từng nguồn. Sau khi đặt `w = p*q`, biểu thức `w[0]/w.sum()` tính xác suất nào?", ["P(nguồn 0 khi biết lỗi)", "P(lỗi)", "P(lỗi khi biết nguồn 0)", "P(nguồn 0 và lỗi)"], "Chia tử số giao cho tổng xác suất lỗi."],
 });
 
 /* ==================== TUẦN 6–10 ==================== */
@@ -104,19 +104,19 @@ Object.assign(window.XSTK_SIMILAR, {
   "6.2": ["Gieo 2 xúc xắc cân đối độc lập, M là mặt lớn nhất. Tính P(M = 3).", 0.1389, "P(M ≤ 3) − P(M ≤ 2) = 9/36 − 4/36 = 5/36 ≈ 0,1389."],
   "6.3": ["Gieo 2 xúc xắc cân đối độc lập, M là mặt lớn nhất. Tính P(M = 3 | M ≤ 3).", 0.5556, "(5/36) / (9/36) = 5/9 ≈ 0,5556."],
   "6.4": ["Gieo 2 xúc xắc cân đối độc lập, $M$ là mặt lớn nhất. Vì sao 6 giá trị của $M$ không đồng khả năng?", ["Mỗi giá trị ứng với số cặp kết quả khác nhau", "Hai xúc xắc phụ thuộc lẫn nhau", "Hai xúc xắc bị lệch không cân đối", "Tổng các xác suất của M khác 1"], "$M=1$ chỉ có 1 cặp còn $M=6$ có 11 cặp."],
-  "6.5": ["a, b là hai mảng kết quả 2 xúc xắc. np.mean(np.maximum(a, b) == 5) ước lượng gì?", ["P(M = 5)", "P(M ≤ 5)", "P(M ≥ 5)", "E(M)"], "Tỉ lệ lần giá trị lớn nhất đúng bằng 5."],
+  "6.5": ["Gọi `a` và `b` là hai mảng kết quả mô phỏng của hai con xúc xắc. Biểu thức `np.mean(np.maximum(a, b) == 5)` ước lượng xác suất nào?", ["P(M = 5)", "P(M ≤ 5)", "P(M ≥ 5)", "E(M)"], "Tỉ lệ lần giá trị lớn nhất đúng bằng 5."],
   /* W6.2 Chọn ban tổ chức */
   "6.6": ["Rút 3 sản phẩm không hoàn lại từ lô 10 sản phẩm có 4 lỗi. Số lỗi X theo phân phối nào?", ["Siêu bội", "Nhị thức", "Poisson", "Đều liên tục"], "Không hoàn lại trên lô hữu hạn nên dùng siêu bội."],
   "6.7": ["Rút 2 bi không hoàn lại từ hộp 2 đỏ, 3 xanh. Tính P(đúng 1 đỏ).", 0.6, "C(2,1)C(3,1)/C(5,2) = 6/10 = 0,6."],
   "6.8": ["Rút 2 bi CÓ hoàn lại từ hộp 2 đỏ, 3 xanh. Tính P(đúng 1 đỏ).", 0.48, "C(2,1)×0,4×0,6 = 0,48."],
   "6.9": ["Vì sao rút không hoàn lại không dùng phân phối nhị thức?", ["Lượt sau phụ thuộc kết quả lượt trước", "Số lượt là ngẫu nhiên", "Có 3 màu bi", "Xác suất luôn bằng 0"], "Tỷ lệ đỏ/xanh thay đổi sau mỗi lượt rút."],
-  "6.10": ["hypergeom.pmf(2, 5, 2, 2) tính xác suất nào (lô 5, có 2 đỏ, rút 2)?", ["Cả hai bi đều đỏ", "Đúng 1 bi đỏ", "Không có bi đỏ nào", "Ít nhất 1 bi đỏ"], "k = 2 lỗi/đỏ trong n = 2 lượt rút không hoàn lại."],
+  "6.10": ["Với lô gồm 5 bi (có 2 bi đỏ) và rút 2 bi không hoàn lại, lệnh SciPy `hypergeom.pmf(2, 5, 2, 2)` tính xác suất của biến cố nào?", ["Cả hai bi đều đỏ", "Đúng 1 bi đỏ", "Không có bi đỏ nào", "Ít nhất 1 bi đỏ"], "k = 2 lỗi/đỏ trong n = 2 lượt rút không hoàn lại."],
   /* W6.3 Poisson có điều kiện */
   "6.11": ["X ~ Poisson(3), đặt a = exp(−3). P(X ≥ 1) bằng biểu thức nào?", ["1 − a", "1 − 4a", "3a", "a"], "1 − P(X = 0) = 1 − a."],
   "6.12": ["X ~ Poisson(3), đặt a = exp(−3). P(X ≥ 2) bằng biểu thức nào?", ["1 − 4a", "1 − a", "1 − 3a", "4a"], "P(X=0) + P(X=1) = a + 3a = 4a."],
   "6.13": ["X ~ Poisson(3), đặt a = exp(−3). Tính P(X = 1 | X ≥ 1).", ["3a ÷ (1 − a)", "3a ÷ (1 − 4a)", "a ÷ (1 − a)", "3a"], "P(X=1) / P(X≥1) = 3a / (1−a)."],
   "6.14": ["Với $X \\sim \\mathrm{Poisson}(3)$, so với $P(X = 2 \\mid X \\ge 1)$, giá trị $P(X = 2 \\mid X \\ge 2)$ thế nào?", ["Lớn hơn", "Nhỏ hơn", "Bằng nhau", "Bằng 0"], "Mẫu số $P(X\\ge 2) < P(X\\ge 1)$ nhỏ hơn nên thương lớn hơn."],
-  "6.15": ["Với X ~ Poisson(3), poisson.sf(0, 3) tính gì?", ["P(X ≥ 1)", "P(X = 0)", "P(X ≤ 1)", "P(X = 1)"], "sf(k) = P(X > k), với k = 0 là P(X ≥ 1)."],
+  "6.15": ["Với biến ngẫu nhiên $X \\sim \\mathrm{Poisson}(3)$, lệnh `poisson.sf(0, 3)` trong SciPy tính xác suất nào?", ["P(X ≥ 1)", "P(X = 0)", "P(X ≤ 1)", "P(X = 1)"], "sf(k) = P(X > k), với k = 0 là P(X ≥ 1)."],
 
   /* W7.1 Mật độ */
   "7.1": ["Mật độ f(x) = c trên đoạn [0, 4], bằng 0 ngoài đoạn. Tìm c.", 0.25, "Diện tích hình chữ nhật = 4c = 1 → c = 0,25."],
@@ -129,7 +129,7 @@ Object.assign(window.XSTK_SIMILAR, {
   "7.7": ["Y ~ N(50, 4²) (SD = 4). Chuẩn hóa Y = 58 thành z.", 2, "z = (58 − 50)/4 = 2."],
   "7.8": ["Cho $Y \\sim N(\\mu, \\sigma^2)$ và $\\Phi(1) = 0{,}8413$. Tính $P(Y \\le \\mu - \\sigma)$.", 0.1587, "Chuẩn hóa mốc $\\mu - \\sigma$ cho $z = -1$, nên $\\Phi(-1) = 1 - \\Phi(1) = 0{,}1587$."],
   "7.9": ["Vì sao P(X = 15) = 0 với X ~ Uniform(10, 20)?", ["Một điểm có độ dài bằng 0", "X không thể nhận 15", "Mật độ âm", "Không có kỳ vọng"], "Xác suất là diện tích dưới đường mật độ."],
-  "7.10": ["norm.cdf(58, loc=50, scale=4) tính xác suất nào?", ["P(Y ≤ 58)", "P(Y > 58)", "P(Y = 58)", "P(50 ≤ Y ≤ 58)"], "cdf là xác suất tích lũy bên trái."],
+  "7.10": ["Với $Y \\sim N(50, 4^2)$, lệnh SciPy `norm.cdf(58, loc=50, scale=4)` tính xác suất nào?", ["P(Y ≤ 58)", "P(Y > 58)", "P(Y = 58)", "P(50 ≤ Y ≤ 58)"], "cdf là xác suất tích lũy bên trái."],
   /* W7.3 Giới hạn trung tâm */
   "7.11": ["Đo độc lập $n = 25$ lần, phương sai mỗi lần $\\sigma^2 = 100$. Phương sai của trung bình mẫu $M_{25}$?", 4, "$\\mathrm{Var}(M_n) = \\dfrac{\\sigma^2}{n} = \\dfrac{100}{25} = 4$."],
   "7.12": ["Đo độc lập $n = 25$ lần, độ lệch chuẩn mỗi lần $\\sigma = 10$. Sai số chuẩn $\\mathrm{SE}$ của $M_{25}$?", 2, "$\\mathrm{SE} = \\dfrac{10}{\\sqrt{25}} = 2$."],
@@ -139,14 +139,14 @@ Object.assign(window.XSTK_SIMILAR, {
 
   /* W8.1 Tần số thực nghiệm */
   "8.1": ["Tám ngày có số lỗi: 0, 0, 1, 1, 2, 2, 3, 7. Trung bình số lỗi mỗi ngày?", 2, "Tổng = 16, chia 8 = 2."],
-  "8.2": ["Cùng 8 ngày (0, 0, 1, 1, 2, 2, 3, 7). Trung vị?", 1.5, "Hai số giữa là 1 và 2 → 1,5."],
+  "8.2": ["Tám ngày ghi nhận số lỗi lần lượt là: 0, 0, 1, 1, 2, 2, 3, 7. Trung vị số lỗi mỗi ngày là bao nhiêu?", 1.5, "Hai số giữa là 1 và 2 → 1,5."],
   "8.3": ["Tám ngày có số lỗi: 0, 0, 1, 1, 2, 2, 3, 7. Chọn ngẫu nhiên 1 ngày, xác suất có ít nhất 2 lỗi?", 0.5, "Có 4 ngày (2, 2, 3, 7) trong 8 ngày nên $\\dfrac{4}{8} = 0{,}5$."],
   "8.4": ["Tám ngày có số lỗi: 0, 0, 1, 1, 2, 2, 3, 7. Biết ngày đó có lỗi ($> 0$), xác suất có ít nhất 2 lỗi?", 0.6667, "$\\dfrac{4}{6} = \\dfrac{2}{3} \\approx 0{,}6667$."],
   "8.5": ["`f` chứa tần số từ 0 đến 5. Biểu thức `f[3:].sum()/f.sum()` tính gì?", ["Tỷ lệ ngày có ít nhất 3", "Tỷ lệ ngày có đúng 3", "Tỷ lệ ngày dưới 3", "Trung bình"], "`f[3:]` lấy các ô có chỉ số 3, 4, 5."],
   /* W8.2 Cập nhật xác suất */
-  "8.6": ["10% sản phẩm lỗi. Máy báo dương với 90% sản phẩm lỗi và 10% sản phẩm tốt. Xác suất vừa lỗi vừa dương?", 0.09, "$0{,}1 \\times 0{,}9 = 0{,}09$."],
-  "8.7": ["10% sản phẩm lỗi; máy báo dương 90% khi lỗi và 10% khi tốt. Xác suất máy báo dương tính?", 0.18, "$0{,}1\\times 0{,}9 + 0{,}9\\times 0{,}1 = 0{,}09 + 0{,}09 = 0{,}18$."],
-  "8.8": ["10% sản phẩm lỗi; máy báo dương 90% khi lỗi và 10% khi tốt. Biết máy báo dương, xác suất sản phẩm lỗi thật?", 0.5, "$\\dfrac{0{,}09}{0{,}18} = 0{,}5$."],
+  "8.6": ["Trong một dây chuyền sản xuất, 10% sản phẩm bị lỗi và 90% sản phẩm đạt chuẩn. Máy kiểm tra báo dương tính với 90% sản phẩm lỗi và báo nhầm (dương giả) với 10% sản phẩm đạt chuẩn. Chọn ngẫu nhiên một sản phẩm, xác suất sản phẩm đó vừa bị lỗi vừa bị máy báo dương tính là bao nhiêu?", 0.09, "$0{,}1 \\times 0{,}9 = 0{,}09$."],
+  "8.7": ["Trong dây chuyền trên (10% sản phẩm lỗi, 90% đạt chuẩn), máy kiểm tra báo dương tính với 90% sản phẩm lỗi và 10% sản phẩm đạt chuẩn. Chọn ngẫu nhiên một sản phẩm, xác suất máy báo dương tính là bao nhiêu?", 0.18, "$0{,}1\\times 0{,}9 + 0{,}9\\times 0{,}1 = 0{,}09 + 0{,}09 = 0{,}18$."],
+  "8.8": ["Trong dây chuyền có 10% sản phẩm lỗi (máy báo dương với 90% sản phẩm lỗi và 10% sản phẩm đạt chuẩn), giả sử một sản phẩm bị máy báo dương tính. Xác suất sản phẩm đó thực sự bị lỗi là bao nhiêu?", 0.5, "$\\dfrac{0{,}09}{0{,}18} = 0{,}5$."],
   "8.9": ["Khi tỷ lệ bệnh nền giảm mạnh (giữ nguyên độ nhạy/đặc hiệu), xác suất bệnh thật khi dương tính thế nào?", ["Giảm xuống", "Tăng lên", "Không đổi", "Bằng 1"], "Số ca dương giả từ nhóm khỏe chiếm tỷ trọng lớn hơn."],
   "8.10": ["Với tỷ lệ bệnh nền $p$, độ nhạy $s$, tỷ lệ dương giả $f$, đặt `a = p*s`, `b = (1-p)*f`. Biểu thức `a/(a+b)` tính gì?", ["PPV: xác suất thật sự bệnh khi dương tính", "Độ nhạy của xét nghiệm", "Tỷ lệ dương giả trên nhóm khỏe", "Tỷ lệ âm giả trên nhóm bệnh"], "Tử số là dương thật, mẫu số là tổng dương."],
   /* W8.3 Lợi nhuận nhiều lần bán */
@@ -200,7 +200,7 @@ Object.assign(window.XSTK_SIMILAR, {
   /* W11.1 Kiểm định trung bình */
   "11.1": ["Muốn kiểm tra thời gian xử lý trung bình có thấp hơn 40 giây không. Đối thuyết H₁?", ["μ < 40", "μ > 40", "μ ≠ 40", "μ = 40"], "Theo đúng hướng câu hỏi 'thấp hơn 40'."],
   "11.2": ["Mẫu $n = 16$, $\\bar{x} = 46$, $s = 8$, kiểm định $H_0: \\mu = 40$. Tính thống kê $t$.", 3, "$t = \\dfrac{46 - 40}{8 / \\sqrt{16}} = \\dfrac{6}{2} = 3$."],
-  "11.3": ["Cùng mẫu n = 16, bậc tự do df của kiểm định t là?", 15, "df = n − 1 = 15."],
+  "11.3": ["Trong kiểm định $t$ cho một trung bình tổng thể với cỡ mẫu $n = 16$, số bậc tự do $\\mathrm{df}$ bằng mấy?", 15, "df = n − 1 = 15."],
   "11.4": ["Kiểm định đuôi phải ($H_1: \\mu > \\mu_0$) hoặc hai phía với $t = 1{,}9$; ngưỡng 1 phía là $1{,}753$, hai phía là $2{,}131$ ở mức 5%. Kết luận?", ["Bác bỏ 1 phía, chưa bác bỏ 2 phía", "Bác bỏ cả hai", "Chưa bác bỏ cả hai", "Chỉ bác bỏ 2 phía"], "$1{,}753 < 1{,}9 < 2{,}131$."],
   "11.5": ["T > 0 là thống kê t, dfree là bậc tự do. Lệnh tính p-value kiểm định 1 phía '>'?", ["t.sf(T, dfree)", "2*t.sf(T, dfree)", "t.cdf(T, dfree)", "norm.sf(T)"], "sf cho xác suất đuôi phải P(t > T)."],
   /* W11.2 Kiểm định một tỉ lệ */
@@ -218,22 +218,22 @@ Object.assign(window.XSTK_SIMILAR, {
 
   /* W12.1 Kết quả tiềm năng */
   "12.1": ["Cá thể có Y(1) = 75, Y(0) = 69, được gán Z = 0. Điểm quan sát được là?", 69, "Khi Z = 0 chỉ quan sát được Y(0) = 69."],
-  "12.2": ["Tác động cá thể τ = Y(1) − Y(0) của cá thể trên (Y(1) = 75, Y(0) = 69)?", 6, "75 − 69 = 6."],
+  "12.2": ["Một cá thể có kết quả tiềm năng $Y(1) = 75$ (nhận can thiệp) và $Y(0) = 69$ (đối chứng). Tính tác động cá thể $\\tau = Y(1) - Y(0)$.", 6, "75 − 69 = 6."],
   "12.3": ["Nhóm Z = 1 (3 người) có ATT = 4; nhóm Z = 0 (2 người) có ATC = 9. Tính ATE.", 6, "(3×4 + 2×9)/5 = 30/5 = 6."],
   "12.4": ["Nếu ATE = +5, điều nào vẫn có thể xảy ra?", ["Một số cá thể có tác động âm", "Mọi cá thể đều tăng đúng 5", "Không ai giảm điểm", "Chênh lệch quan sát luôn bằng 5"], "ATE chỉ là trung bình trên toàn bộ cá thể."],
-  "12.5": ["tau = Y1 - Y0. Biểu thức tau[Z == 0].mean() tính gì?", ["ATC", "ATT", "ATE", "Chênh lệch quan sát"], "Trung bình τ trên nhóm đối chứng Z = 0."],
+  "12.5": ["Đặt `tau = Y1 - Y0` là mảng tác động cá thể và `Z` là chỉ báo nhận can thiệp (`1` hoặc `0`). Biểu thức `tau[Z == 0].mean()` tính đại lượng nào?", ["ATC", "ATT", "ATE", "Chênh lệch quan sát"], "Trung bình τ trên nhóm đối chứng Z = 0."],
   /* W12.2 Giả định nhân quả */
   "12.6": ["Học sinh giỏi tự chọn lớp mới còn yếu tự chọn lớp cũ; năng lực nền không đo. Giả định nào vi phạm?", ["Ignorability", "SUTVA", "Positivity", "Cả ba đều thỏa"], "Biến nhiễu ẩn ảnh hưởng đồng thời tới lựa chọn và điểm số (vi phạm không nhiễu có điều kiện)."],
   "12.7": ["Quy định bắt buộc 100% lớp năm nhất dùng cách mới. Giả định nào bị vi phạm?", ["Positivity", "SUTVA", "Ignorability", "Tính tuyến tính"], "Xác suất vào nhóm cũ bằng 0 (vi phạm điều kiện chồng lấn)."],
   "12.8": ["Nhóm điều trị chia sẻ bí kíp học sang nhóm đối chứng. Giả định nào bị đe dọa?", ["SUTVA", "Positivity", "Cỡ mẫu lớn", "Hiệu lực bên ngoài"], "Xử lý của người này lây sang kết quả người kia."],
   "12.9": ["Một tầng mẫu nhỏ gồm 3 người tình cờ đều chọn nhóm A. Có kết luận tổng thể vi phạm positivity không?", ["Không, cần biết cơ chế phân bổ trong tổng thể", "Có, chắc chắn vi phạm", "Đã chứng minh SUTVA", "Đã hết nhiễu"], "Ngẫu nhiên mẫu nhỏ có thể khuyết 1 nhóm dù xác suất > 0."],
-  "12.10": ["pd.crosstab(df[\"tang\"], df[\"phuong_phap\"]) dùng để kiểm tra nhanh điều gì?", ["Có chồng lấn trong từng tầng mẫu không", "SUTVA đúng tuyệt đối", "Không còn biến nhiễu ẩn", "ATE bằng 0"], "Cho biết số lượng mỗi phương pháp trong từng tầng."],
+  "12.10": ["Lệnh `pd.crosstab(df[\"tang\"], df[\"phuong_phap\"])` dùng để kiểm tra nhanh điều gì trong dữ liệu mẫu?", ["Có chồng lấn trong từng tầng mẫu không", "SUTVA đúng tuyệt đối", "Không còn biến nhiễu ẩn", "ATE bằng 0"], "Cho biết số lượng mỗi phương pháp trong từng tầng."],
   /* W12.3 Thiết kế bắt chéo */
   "12.11": ["Có 30 người tham gia thí nghiệm bắt chéo, mỗi người thử cả 2 cách. Có bao nhiêu cặp quan sát?", 30, "Mỗi người tạo 1 cặp đo (cách 1, cách 2)."],
   "12.12": ["Một người hoàn thành cách mới trong 14 giây và cách cũ trong 18 giây. Hiệu mới trừ cũ?", -4, "14 − 18 = −4 giây."],
   "12.13": ["Chia đều ngẫu nhiên 30 người cho 2 thứ tự thử. Mỗi thứ tự có mấy người?", 15, "30 / 2 = 15."],
   "12.14": ["Vì sao cần ngẫu nhiên hóa thứ tự thử trong thiết kế bắt chéo?", ["Tránh lẫn tác động phương pháp với mệt mỏi/quen tay", "Tăng số lượng người tham gia", "Bỏ được đối chứng", "Đảm bảo p < 0,05"], "Cân bằng hiệu ứng thứ tự giữa hai nhóm."],
-  "12.15": ["ids có 30 mã khác nhau. rng.choice(ids, size=15, replace=False) trả về gì?", ["15 mã ngẫu nhiên không trùng", "30 mã", "15 mã có thể lặp", "15 mã đầu tiên"], "replace=False chọn không hoàn lại."],
+  "12.15": ["Mảng `ids` chứa 30 mã cá thể khác nhau. Lệnh `rng.choice(ids, size=15, replace=False)` trả về kết quả nào?", ["15 mã ngẫu nhiên không trùng", "30 mã", "15 mã có thể lặp", "15 mã đầu tiên"], "replace=False chọn không hoàn lại."],
 
   /* W13.1 Hai loại ngẫu nhiên */
   "13.1": ["6 lớp được chia đều ngẫu nhiên vào nhóm mới và cũ. Mỗi nhóm mấy lớp?", 3, "6 / 2 = 3 lớp."],
@@ -246,19 +246,19 @@ Object.assign(window.XSTK_SIMILAR, {
   "13.7": ["Nhóm mới có 40 trẻ và 60 già. Tỷ lệ người trẻ trong nhóm mới?", 0.4, "40 / (40 + 60) = 0,4."],
   "13.8": ["Chuẩn hóa với cơ cấu 50% trẻ (hiệu quả 80%), 50% già (hiệu quả 40%). Tỷ lệ chuẩn hóa?", 0.6, "0,5×0,8 + 0,5×0,4 = 0,6."],
   "13.9": ["Hai nhóm có mặt ở mọi tầng tuổi nhưng vẫn là nghiên cứu quan sát. Điều gì đúng?", ["So sánh được trong tầng nhưng vẫn có thể còn biến nhiễu khác", "Đã hết mọi nhiễu", "Cơ cấu tuổi chắc chắn giống hệt", "Đã gán ngẫu nhiên"], "Chồng lấn chưa bảo đảm không nhiễu ẩn."],
-  "13.10": ["g = df.groupby(\"dieu_tri\") với v là số khỏi, n là tổng người từng tầng. Công thức tỷ lệ thô?", ["g[\"v\"].sum()/g[\"n\"].sum()", "(df.v/df.n).mean()", "g[\"n\"].sum()/g[\"v\"].sum()", "g[\"v\"].mean()"], "Cộng tử chia cộng mẫu theo đúng trọng số."],
+  "13.10": ["Đặt `g = df.groupby(\"dieu_tri\")` với cột `v` là số ca khỏi bệnh và `n` là tổng số người ở từng tầng. Công thức nào tính đúng tỷ lệ khỏi bệnh thô của mỗi nhóm điều trị?", ["g[\"v\"].sum()/g[\"n\"].sum()", "(df.v/df.n).mean()", "g[\"n\"].sum()/g[\"v\"].sum()", "g[\"v\"].mean()"], "Cộng tử chia cộng mẫu theo đúng trọng số."],
   /* W13.3 Thí nghiệm phân khối */
   "13.11": ["Khối cao có hiệu mới − cũ là 4; khối thấp là 8. Có 50% sinh viên mỗi khối. ATE?", 6, "0,5×4 + 0,5×8 = 6."],
   "13.12": ["Khối cao (20% quần thể) có τ = 5; khối thấp (80%) có τ = 10. ATE cho quần thể đích?", 9, "0,2×5 + 0,8×10 = 1 + 8 = 9."],
   "13.13": ["Với khối cao τ = 4 (2 lớp) và khối thấp τ = 6 (8 lớp), trung bình không trọng số là?", 5, "(4 + 6)/2 = 5."],
   "13.14": ["Vì sao ATE theo cơ cấu mẫu và ATE trên quần thể mới khác nhau?", ["Tác động khác nhau giữa các khối và cơ cấu khối thay đổi", "Cần nhân đôi sĩ số", "Do lỗi làm tròn", "Hai khối luôn cùng tác động"], "Trọng số mới đặt lên hai giá trị τ khác nhau."],
-  "13.15": ["np.average([a, b], weights=[7, 3]) tính trung bình cho quần thể nào?", ["70% khối 1 và 30% khối 2", "50% khối 1 và 50% khối 2", "Chỉ khối 1", "Chỉ khối 2"], "Trọng số chuẩn hóa 7/(7+3) và 3/(7+3)."],
+  "13.15": ["Lệnh NumPy `np.average([a, b], weights=[7, 3])` đang tính trung bình có trọng số cho quần thể có cơ cấu nào?", ["70% khối 1 và 30% khối 2", "50% khối 1 và 50% khối 2", "Chỉ khối 1", "Chỉ khối 2"], "Trọng số chuẩn hóa 7/(7+3) và 3/(7+3)."],
   /* W13.4 Thử nghiệm A và B */
   "13.16": ["A chuyển đổi 50/1000 (5%), B chuyển đổi 80/1000 (8%). B hơn A bao nhiêu điểm %?", 3, "8% − 5% = 3 điểm phần trăm."],
-  "13.17": ["Cùng số liệu (A: 50/1000, B: 80/1000). Mức tăng tương đối so với A (%)?", 60, "(8 − 5)/5 = 0,6 = 60%."],
+  "13.17": ["Trong thử nghiệm A/B, giao diện A chuyển đổi 50/1.000 (5%) và giao diện B chuyển đổi 80/1.000 (8%). Mức tăng tương đối của B so với A là bao nhiêu phần trăm (%)?", 60, "(8 − 5)/5 = 0,6 = 60%."],
   "13.18": ["Thử nghiệm A/B: A chuyển đổi 50/1000, B chuyển đổi 80/1000. Tỷ lệ gộp $\\hat{p}$ dưới $H_0: p_A = p_B$?", 0.065, "$\\dfrac{50 + 80}{1000 + 1000} = \\dfrac{130}{2000} = 0{,}065$."],
   "13.19": ["Trong thử nghiệm A/B tỷ lệ chuyển đổi hai giao diện, $z = 2{,}6$ vượt ngưỡng hai phía $1{,}96$ (mức 5%). Kết luận nào phù hợp?", ["Có bằng chứng hai giao diện có tỷ lệ chuyển đổi khác nhau", "Doanh thu toàn công ty chắc chắn tăng 60%", "Mọi người dùng đều thích giao diện B hơn", "Chưa đủ bằng chứng bác bỏ giả thuyết không"], "Chỉ suy luận trên biến đã đo trong thử nghiệm."],
-  "13.20": ["k = np.array([50, 80]); n = np.array([1000, 1000]). Lệnh 100*np.diff(k/n)[0] trả?", ["3 (điểm phần trăm)", "60 (%)", "0,03", "0,065"], "np.diff lấy phần tử sau trừ trước."],
+  "13.20": ["Đặt `k = np.array([50, 80])` và `n = np.array([1000, 1000])`. Biểu thức `100*np.diff(k/n)[0]` trả về giá trị nào?", ["3 (điểm phần trăm)", "60 (%)", "0,03", "0,065"], "np.diff lấy phần tử sau trừ trước."],
   /* W13.5 Thuần tập và bệnh–chứng */
   "13.21": ["Theo dõi 2 nhóm phơi nhiễm/không phơi nhiễm để đếm ca mắc mới. Đây là thiết kế?", ["Thuần tập", "Bệnh–chứng", "Cắt ngang", "Thử nghiệm mù đôi"], "Đi từ phơi nhiễm theo thời gian tới kết quả bệnh."],
   "13.22": ["Nhóm phơi nhiễm mắc 30/100, nhóm không phơi nhiễm mắc 15/100. Tỷ số nguy cơ RR?", 2, "(0,30) / (0,15) = 2."],
@@ -290,7 +290,7 @@ Object.assign(window.XSTK_SIMILAR, {
   "15.2": ["Bậc 8 có RMSE ngoài mẫu 1,50 và RMSE huấn luyện 0,10. Chênh lệch?", 1.4, "1,50 − 0,10 = 1,40."],
   "15.3": ["Tập ngoài mẫu có n = 100 quan sát và RMSE = 0,4. Tổng bình phương sai số RSS?", 16, "RSS = n × RMSE² = 100 × 0,16 = 16."],
   "15.4": ["Khi tăng bậc đa thức, dấu hiệu nào cảnh báo bắt đầu quá khớp?", ["RMSE huấn luyện giảm nhưng RMSE ngoài mẫu tăng", "Cả hai cùng tăng", "Cả hai cùng giảm", "Hai giá trị bằng 0"], "Mô hình bắt đầu học thuộc nhiễu của tập huấn luyện."],
-  "15.5": ["bac = np.array([1,2,4,8]); loi = np.array([.9,.5,.3,1.5]). Lệnh bac[loi.argmin()] trả?", ["4", "0,3", "8", "1"], "argmin() trả vị trí có lỗi nhỏ nhất (index 2 → bậc 4)."],
+  "15.5": ["Đặt `bac = np.array([1, 2, 4, 8])` và `loi = np.array([0.9, 0.5, 0.3, 1.5])`. Biểu thức `bac[loi.argmin()]` trả về giá trị nào?", ["4", "0,3", "8", "1"], "argmin() trả vị trí có lỗi nhỏ nhất (index 2 → bậc 4)."],
   /* W15.2 Hồi quy logistic */
   "15.6": ["Mô hình logistic có log-odds η = 0 tại x = 20. Xác suất dự đoán tại x = 20?", 0.5, "1/(1 + exp(0)) = 1/2 = 0,5."],
   "15.7": ["Hệ số của x là 0,5. Khi x tăng thêm 2, odds nhân lên với exp(1) ≈ 2,72 lần. Nếu odds ban đầu là 1, odds mới là?", 2.72, "1 × exp(0,5 × 2) = exp(1) ≈ 2,72."],
