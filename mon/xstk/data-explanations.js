@@ -1480,24 +1480,24 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     "steps": [
       [
         "Áp dụng công thức xác suất toàn phần:",
-        "P(\\text{tin}) = P(\\text{lỗi})P(\\text{tin} \\mid \\text{lỗi}) + P(\\text{tốt})P(\\text{tin} \\mid \\text{tốt})"
+        "P(\\text{nhận tin}) = P(\\text{lỗi})P(\\text{nhận tin} \\mid \\text{lỗi}) + P(\\text{tốt})P(\\text{nhận tin} \\mid \\text{tốt})"
       ],
       [
-        "Thay $P(\\text{lỗi}) = 0.2$, $P(\\text{tốt}) = 1 - 0.2 = 0.8$, $P(\\text{tin} \\mid \\text{lỗi}) = 0$, $P(\\text{tin} \\mid \\text{tốt}) = 0.5$:",
-        "P(\\text{tin}) = 0.2 \\times 0 + 0.8 \\times 0.5 = 0.4"
+        "Thay $P(\\text{lỗi}) = 0{,}2$, $P(\\text{tốt}) = 1 - 0{,}2 = 0{,}8$, $P(\\text{nhận tin} \\mid \\text{lỗi}) = 0$, $P(\\text{nhận tin} \\mid \\text{tốt}) = 0{,}5$:",
+        "P(\\text{nhận tin}) = 0{,}2 \\times 0 + 0{,}8 \\times 0{,}5 = 0{,}4"
       ]
     ]
   },
   "8.7": {
-    "principle": "Biến cố \"không nhận tin\" có thể tính theo hai cách hoàn toàn khớp nhau: lấy phần bù của câu 8.6 ($1 - P(\\text{tin})$), hoặc cộng xác suất của hai nhánh rời rạc dẫn đến không nhận tin (mọi bản lỗi + một nửa số bản tốt).",
+    "principle": "Biến cố \"không nhận tin\" có thể tính theo hai cách hoàn toàn khớp nhau: lấy phần bù của câu 8.6 ($1 - P(\\text{nhận tin})$), hoặc cộng xác suất của hai nhánh rời rạc dẫn đến không nhận tin (mọi bản lỗi + một nửa số bản tốt).",
     "steps": [
       [
         "Cách 1 (xác suất toàn phần — thấy rõ 2 nguồn gây không nhận tin):",
-        "P(\\overline{\\text{tin}}) = 0.2 \\times 1 + 0.8 \\times 0.5 = 0.2 + 0.4 = 0.6"
+        "P(\\text{không nhận tin}) = 0{,}2 \\times 1 + 0{,}8 \\times 0{,}5 = 0{,}2 + 0{,}4 = 0{,}6"
       ],
       [
         "Cách 2 (kiểm chứng bằng phần bù từ câu 8.6):",
-        "P(\\overline{\\text{tin}}) = 1 - P(\\text{tin}) = 1 - 0.4 = 0.6"
+        "P(\\text{không nhận tin}) = 1 - P(\\text{nhận tin}) = 1 - 0{,}4 = 0{,}6"
       ]
     ]
   },
@@ -1506,30 +1506,30 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     "steps": [
       [
         "Áp dụng định lý Bayes:",
-        "P(\\text{lỗi} \\mid \\overline{\\text{tin}}) = \\frac{P(\\text{lỗi}) \\cdot P(\\overline{\\text{tin}} \\mid \\text{lỗi})}{P(\\overline{\\text{tin}})}"
+        "P(\\text{lỗi} \\mid \\text{không nhận tin}) = \\frac{P(\\text{lỗi}) \\cdot P(\\text{không nhận tin} \\mid \\text{lỗi})}{P(\\text{không nhận tin})}"
       ],
       [
-        "Thay $P(\\text{lỗi}) = 0.2$, $P(\\overline{\\text{tin}} \\mid \\text{lỗi}) = 1$ (vì chỉ bản tốt mới có thể nhận tin), và $P(\\overline{\\text{tin}}) = 0.6$:",
-        "P(\\text{lỗi} \\mid \\overline{\\text{tin}}) = \\frac{0{,}2 \\times 1}{0{,}6} = \\frac{1}{3} \\approx 0{,}3333"
+        "Thay $P(\\text{lỗi}) = 0{,}2$, $P(\\text{không nhận tin} \\mid \\text{lỗi}) = 1$ (vì bản lỗi chắc chắn không nhận tin), và $P(\\text{không nhận tin}) = 0{,}6$:",
+        "P(\\text{lỗi} \\mid \\text{không nhận tin}) = \\frac{0{,}2 \\times 1}{0{,}6} = \\frac{1}{3} \\approx 0{,}3333"
       ],
-      "Trực giác tần suất tự nhiên (100 bản): có 20 bản lỗi (tất cả im lặng) và 80 bản tốt (40 bản im lặng). Trong 60 bản im lặng, chỉ có $20/60 = 1/3$ thực sự bị lỗi."
+      "Trực giác tần suất tự nhiên (100 bản): có 20 bản lỗi (tất cả đều không nhận tin) và 80 bản tốt (40 bản không nhận tin). Trong 60 bản không nhận tin, chỉ có $\\dfrac{20}{60} = \\dfrac{1}{3}$ thực sự bị lỗi."
     ]
   },
   "8.9": {
-    "principle": "Việc quan sát thấy tín hiệu \"không nhận tin\" làm tăng xác suất có lỗi từ $20\\%$ (tiên nghiệm) lên $33.3\\%$ (hậu nghiệm), nhưng chưa hề đạt $100\\%$ vì bản tốt vẫn tạo ra rất nhiều \"báo động giả\" (tới một nửa số bản tốt cũng im lặng).",
+    "principle": "Việc quan sát thấy tín hiệu \"không nhận tin\" làm tăng xác suất có lỗi từ $20\\%$ (tiên nghiệm) lên $33{,}3\\%$ (hậu nghiệm), nhưng chưa hề đạt $100\\%$ vì bản tốt vẫn tạo ra rất nhiều trường hợp \"không nhận tin\" (tới một nửa số bản tốt cũng không nhận tin).",
     "steps": [
-      "Xét 100 bản phần mềm điển hình: 20 bản lỗi im lặng, còn 40 trong 80 bản tốt cũng im lặng.",
-      "Do số bản tốt im lặng (40) thậm chí gấp đôi số bản lỗi im lặng (20), nên im lặng chỉ là bằng chứng một phần chứ không thể kết luận chắc chắn có lỗi.",
+      "Xét 100 bản phần mềm điển hình: 20 bản lỗi không nhận tin, còn 40 trong 80 bản tốt cũng không nhận tin.",
+      "Do số bản tốt không nhận tin (40) thậm chí gấp đôi số bản lỗi (20), nên việc không nhận tin chỉ là bằng chứng một phần chứ không thể kết luận chắc chắn có lỗi.",
       "Đáp án đúng là \"Một nửa số bản tốt cũng không nhận tin\"."
     ]
   },
   "8.10": {
     "principle": "Trong lập trình NumPy/Pandas, biểu thức lọc mặt nạ `loi[~tin]` chính là thao tác điều kiện hóa: dấu `~` (NOT) chọn ra đúng các phần tử có `tin == False`. Lấy `.mean()` của mảng Boolean `loi` bên trong tập đã lọc sẽ cho tỉ lệ phần tử bị lỗi trong nhóm không nhận tin.",
     "steps": [
-      "Biểu thức `~tin` tạo mặt nạ Boolean chọn các bản KHÔNG nhận tin (ứng với biến cố điều kiện $B = \\{\\overline{\\text{tin}}\\}$).",
+      "Biểu thức `~tin` tạo mặt nạ Boolean chọn các bản KHÔNG nhận tin (ứng với biến cố điều kiện $B = \\{\\text{không nhận tin}\\}$).",
       [
         "`loi[~tin].mean()` chia số bản vừa lỗi vừa không nhận tin cho tổng số bản không nhận tin:",
-        "\\frac{\\text{số bản (lỗi} \\cap \\overline{\\text{tin}})}{\\text{số bản } \\overline{\\text{tin}}} \\approx P(\\text{lỗi} \\mid \\overline{\\text{tin}})"
+        "\\frac{\\text{số bản (lỗi} \\cap \\text{không nhận tin)}}{\\text{số bản không nhận tin}} \\approx P(\\text{lỗi} \\mid \\text{không nhận tin})"
       ],
       "Đáp án đúng là \"$P(\\text{lỗi khi không nhận tin})$\". Bẫy sai kinh điển là đảo ngược điều kiện thành \"$P(\\text{không nhận tin khi lỗi})$\" (lẽ ra phải viết `(~tin)[loi].mean()`)."
     ]
