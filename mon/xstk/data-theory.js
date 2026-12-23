@@ -32,6 +32,8 @@ window.XSTK_THEORY = Object.assign(window.XSTK_THEORY || {}, {
 
 // Minh họa trực quan (SVG gọn, tự ăn theo màu theme) gắn theo khóa "tuần.dạng".
 // Mỗi khóa là mảng slide: { steps: [0,1,...], render: activeIdx => svgString } (hoặc hàm thuần).
+const _fo = (x, y, w, h, cls, txt) =>
+  `<foreignObject class="fl-viz-fo" x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fl-viz-math${cls ? ' ' + cls : ''}" data-viz-math="${txt.replace(/"/g, '&quot;')}"></div></foreignObject>`;
 window.XSTK_THEORY_VIZ = Object.assign(window.XSTK_THEORY_VIZ || {}, {
   "1.1": [
     /* Slide 1: Bảng đo lặp & khóa tổng hợp */
@@ -174,23 +176,23 @@ window.XSTK_THEORY_VIZ = Object.assign(window.XSTK_THEORY_VIZ || {}, {
       </svg>`;
     } },
 
-    /* Slide 3: Minh họa công thức Tỷ lệ p̂ vs Trung bình x̄ */
+    /* Slide 3: Minh họa công thức Tỷ lệ p-hat vs Trung bình x-bar */
     { steps: [5], render: activeIdx => {
       const hl = activeIdx === 5;
       return `<svg class="fl-viz" viewBox="0 0 340 156" role="img" aria-label="So sánh công thức tỷ lệ và trung bình">
         <rect x="4" y="4" width="332" height="148" rx="8" fill="var(--card)" stroke="${hl ? 'var(--main)' : 'var(--g)'}"/>
-        <text x="16" y="26" class="vz-tag vz-kw">Tỷ lệ p̂ (biến phân loại)</text>
+        ${_fo(16, 10, 260, 22, 'left vz-kw', 'Tỷ lệ $\\hat{p}$ (biến phân loại)')}
         <rect x="16" y="34" width="180" height="24" rx="4" fill="var(--tint)" stroke="var(--g)"/>
         <rect x="16" y="34" width="108" height="24" rx="4" fill="rgba(226,183,20,.28)" stroke="var(--main)"/>
         <text x="70" y="50" class="vz-tag vz-kw" text-anchor="middle">có đặc điểm</text>
         <text x="206" y="50" class="vz-tag">÷ tổng nhóm</text>
-        <line x1="16" y1="76" x2="324" y2="76" stroke="var(--g)" stroke-dasharray="3 3"/>
-        <text x="16" y="96" class="vz-tag vz-ok">Trung bình x̄ (chỉ dùng cho biến số)</text>
-        <rect x="16" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/><text x="38" y="122" class="vz-t">x₁</text>
+        <line x1="16" y1="74" x2="324" y2="74" stroke="var(--g)" stroke-dasharray="3 3"/>
+        ${_fo(16, 80, 300, 22, 'left vz-ok', 'Trung bình $\\bar{x}$ (chỉ dùng cho biến số)')}
+        <rect x="16" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/>${_fo(16, 106, 44, 24, 'vz-t', '$x_1$')}
         <text x="68" y="122" class="vz-t">+</text>
-        <rect x="76" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/><text x="98" y="122" class="vz-t">x₂</text>
+        <rect x="76" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/>${_fo(76, 106, 44, 24, 'vz-t', '$x_2$')}
         <text x="128" y="122" class="vz-t">+</text>
-        <rect x="136" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/><text x="158" y="122" class="vz-t">xₙ</text>
+        <rect x="136" y="106" width="44" height="24" rx="4" fill="rgba(127,194,155,.22)" stroke="var(--c2)"/>${_fo(136, 106, 44, 24, 'vz-t', '$x_n$')}
         <text x="190" y="122" class="vz-tag vz-ok">÷ n</text>
         <text x="324" y="122" class="vz-tag vz-err" text-anchor="end">≠ mã SV!</text>
       </svg>`;
@@ -199,7 +201,7 @@ window.XSTK_THEORY_VIZ = Object.assign(window.XSTK_THEORY_VIZ || {}, {
 
   "1.3": [
     /* Slide 1: 4 loại khẳng định */
-    { steps: [0, 1, 2, 3, 4], render: activeIdx => {
+    { steps: [0, 1, 2, 3, 4, 5, 7], render: activeIdx => {
       const items = [
         { k: 0, label: 'Mô tả', sub: 'trong mẫu', x: 16, y: 16 },
         { k: 1, label: 'Khái quát', sub: 'ra tổng thể', x: 176, y: 16 },
@@ -263,7 +265,7 @@ Object.assign(window.XSTK_THEORY, {
     "Python: np.median(y)-np.median(x) là hiệu trung vị; y.mean()-x.mean() là hiệu trung bình.",
   ],
   "3.1": [
-    ["Khi trục tung bị cắt ở đáy h, chiều cao phần cột nhìn thấy chỉ còn h_thấy = y − h.", "h_{\\text{thấy}}=y-h"],
+    ["Khi trục tung bị cắt ở đáy $h$, chiều cao phần cột nhìn thấy chỉ còn $h_{\\text{thấy}} = y - h$.", "h_{\\text{thấy}}=y-h"],
     ["Tỷ số nhìn thấy bị phóng đại so với tỷ số thật khi h > 0.", "\\dfrac{y_2-h}{y_1-h} \\ne \\dfrac{y_2}{y_1}"],
     "Biểu đồ cột luôn phải đặt gốc trục tung từ 0 để chiều cao cột tỷ lệ đúng với giá trị.",
     "Đổi đơn vị (tỷ → triệu) không khắc phục được lỗi cắt trục.",
@@ -287,7 +289,7 @@ Object.assign(window.XSTK_THEORY, {
     ["Tính tâm và các tổng bình phương, tổng tích độ lệch (tính tay không máy tính).", "S_{xx}=\\sum(x_i-\\bar x)^2,\\quad S_{xy}=\\sum(x_i-\\bar x)(y_i-\\bar y)"],
     ["Đường hồi quy bình phương tối thiểu (OLS) luôn đi qua điểm trung bình.", "b=\\dfrac{S_{xy}}{S_{xx}},\\quad a=\\bar y-b\\bar x,\\quad \\hat y=a+bx"],
     ["Phần dư tại quan sát i là sai lệch theo phương thẳng đứng: thật trừ dự đoán.", "e_i=y_i-\\hat y_i,\\quad \\text{SSE}=\\sum e_i^2"],
-    "Đổi đơn vị y (nhân c): a, b nhân c; SSE nhân c²; nhưng hệ số tương quan r giữ nguyên.",
+    "Đổi đơn vị $y$ (nhân $c > 0$): $a, b$ nhân $c$; $\\mathrm{SSE}$ nhân $c^2$; nhưng hệ số tương quan $r$ giữ nguyên.",
     "Python: (u*v).sum()/(u*u).sum() với u=x-x.mean(), v=y-y.mean() tính đúng hệ số góc b.",
   ],
   "4.2": [
@@ -302,7 +304,7 @@ Object.assign(window.XSTK_THEORY, {
     "Dữ liệu dạng chữ U đối xứng (như y = x² trên [−2, 2]) có r = 0 dù liên hệ rất chặt.",
     "Tương quan r = 0 không chứng minh hai biến độc lập — luôn phải nhìn biểu đồ phân tán.",
     "Thu hẹp phạm vi về một nhánh (như x ≥ 0) sẽ lộ rõ dấu tương quan dương hoặc âm.",
-    "Python: np.corrcoef(x, x**2)[0, 1] trả hệ số tương quan tuyến tính giữa x và x².",
+    "Python: `np.corrcoef(x, x**2)[0, 1]` trả hệ số tương quan tuyến tính giữa $x$ và $x^2$.",
   ],
   "5.1": [
     ["Quy tắc cộng cho xác suất hợp hai biến cố bất kỳ.", "P(A\\cup B)=P(A)+P(B)-P(A\\cap B)"],
@@ -369,7 +371,7 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <text x="${toX(70)}" y="130" class="vz-tag" text-anchor="middle">70</text>
         <text x="${toX(80)}" y="130" class="vz-tag" text-anchor="middle">80</text>
         <text x="${toX(90)}" y="130" class="vz-tag" text-anchor="middle">90</text>
-        <text x="322" y="22" class="vz-tag vz-ok" text-anchor="end">s²(A) nhỏ → ổn định hơn</text>
+        ${_fo(132, 8, 192, 22, 'right vz-ok', '$s^2(A)$ nhỏ → ổn định hơn')}
       </svg>`;
     } },
   ],
@@ -379,16 +381,16 @@ Object.assign(window.XSTK_THEORY_VIZ, {
       const toX = v => 20 + (v / 32) * 300;
       return `<svg class="fl-viz" viewBox="0 0 340 132" role="img" aria-label="Hàng rào ngoại lai Q3 + 1.5 IQR">
         <rect x="4" y="4" width="332" height="124" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <line x1="20" y1="68" x2="320" y2="68" stroke="var(--g)" stroke-width="1.5"/>
+        <line x1="20" y1="80" x2="320" y2="80" stroke="var(--g)" stroke-width="1.5"/>
         <line x1="${toX(4)}" y1="54" x2="${toX(5)}" y2="54" stroke="var(--c5)" stroke-width="2"/>
         <rect x="${toX(5)}" y="38" width="${toX(8) - toX(5)}" height="32" rx="3" fill="rgba(143,168,217,.22)" stroke="var(--c5)" stroke-width="1.6"/>
         <line x1="${toX(6.5)}" y1="38" x2="${toX(6.5)}" y2="70" stroke="var(--c2)" stroke-width="2.4"/>
         <line x1="${toX(8)}" y1="54" x2="${toX(9)}" y2="54" stroke="var(--c5)" stroke-width="2"/>
-        <line x1="${toX(12.5)}" y1="22" x2="${toX(12.5)}" y2="86" stroke="${hlOut ? 'var(--main)' : 'var(--mut)'}" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <line x1="${toX(12.5)}" y1="26" x2="${toX(12.5)}" y2="84" stroke="${hlOut ? 'var(--main)' : 'var(--mut)'}" stroke-width="1.8" stroke-dasharray="4 3"/>
         <circle cx="${toX(30)}" cy="54" r="6" fill="${hlOut ? 'var(--err)' : 'var(--mut)'}"/>
-        <text x="${toX(6.5)}" y="96" class="vz-tag vz-ok" text-anchor="middle">Med</text>
-        <text x="${toX(12.5)}" y="18" class="vz-tag${hlOut ? ' vz-kw' : ''}" text-anchor="middle">U = Q3+1.5·IQR</text>
-        <text x="${toX(30)}" y="96" class="vz-tag vz-err" text-anchor="middle">30 (ngoại lai)</text>
+        <text x="${toX(6.5)}" y="102" class="vz-tag vz-ok" text-anchor="middle">Med</text>
+        ${_fo(48, 8, 180, 20, hlOut ? 'vz-kw' : '', '$U = Q_3 + 1{,}5\\,\\mathrm{IQR}$')}
+        <text x="326" y="102" class="vz-tag vz-err" text-anchor="end">30 (ngoại lai)</text>
       </svg>`;
     } },
   ],
@@ -440,7 +442,7 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <rect x="122" y="102" width="22" height="14" fill="var(--c5)"/><rect x="148" y="92" width="22" height="24" fill="var(--c3)"/>
         <text x="66" y="130" class="vz-tag" text-anchor="middle">Dễ</text><text x="146" y="130" class="vz-tag" text-anchor="middle">Khó</text>
         <text x="274" y="22" class="vz-tag${hlSim ? ' vz-kw' : ''}" text-anchor="middle">Khi gộp (A &gt; B!)</text>
-        <rect x="236" y="42" width="28" height="74" fill="${hlSim ? 'var(--main)' : 'var(--c5)'}"/>
+        <rect x="236" y="54" width="28" height="62" fill="${hlSim ? 'var(--main)' : 'var(--c5)'}"/>
         <rect x="278" y="76" width="28" height="40" fill="var(--c3)"/>
         <text x="250" y="130" class="vz-tag" text-anchor="middle">A</text><text x="292" y="130" class="vz-tag" text-anchor="middle">B</text>
       </svg>`;
@@ -450,19 +452,20 @@ Object.assign(window.XSTK_THEORY_VIZ, {
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       const hlRes = activeIdx === 2;
       const pts = [[54, 112], [112, 92], [170, 56], [228, 76], [286, 36]];
-      const lineY = x => 112 - ((x - 54) / (286 - 54)) * 72;
+      const lineY = x => 74.4 - (42 / 145) * (x - 170);
       const res = pts.map(([x, y]) => {
         const ly = lineY(x);
         return (hlRes ? `<line x1="${x}" y1="${y}" x2="${x}" y2="${ly.toFixed(1)}" stroke="var(--err)" stroke-width="2.2"/>` : '') +
           `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--c5)"/>`;
       }).join('');
-      return `<svg class="fl-viz" viewBox="0 0 340 148" role="img" aria-label="Đường hồi quy OLS và phần dư">
-        <rect x="4" y="4" width="332" height="140" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <line x1="34" y1="126" x2="314" y2="126" stroke="var(--g)"/>
-        <line x1="34" y1="18" x2="34" y2="126" stroke="var(--g)"/>
+      return `<svg class="fl-viz" viewBox="0 0 340 152" role="img" aria-label="Đường hồi quy OLS và phần dư">
+        <rect x="4" y="4" width="332" height="144" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <line x1="34" y1="122" x2="314" y2="122" stroke="var(--g)"/>
+        <line x1="34" y1="18" x2="34" y2="122" stroke="var(--g)"/>
         <line x1="44" y1="${lineY(44).toFixed(1)}" x2="298" y2="${lineY(298).toFixed(1)}" stroke="var(--main)" stroke-width="2"/>
         ${res}
-        <text x="174" y="140" class="vz-tag${hlRes ? ' vz-err' : ''}" text-anchor="middle">${hlRes ? 'eᵢ = yᵢ − ŷᵢ (đoạn đỏ thẳng đứng)' : 'ŷ = a + bx đi qua (x̄, ȳ)'}</text>
+        <circle cx="170" cy="74.4" r="4" fill="var(--card)" stroke="var(--main)" stroke-width="1.8"/>
+        ${_fo(16, 125, 308, 22, hlRes ? 'vz-err' : '', hlRes ? '$e_i = y_i - \\hat{y}_i$ (đoạn đỏ thẳng đứng)' : '$\\hat{y} = a + bx$ đi qua $(\\bar{x},\\, \\bar{y})$')}
       </svg>`;
     } },
   ],
@@ -475,8 +478,9 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <line x1="34" y1="18" x2="34" y2="124" stroke="var(--g)"/>
         <line x1="50" y1="92" x2="290" y2="30" stroke="var(--main)" stroke-width="2"/>
         <line x1="50" y1="112" x2="290" y2="${hlInt ? '86' : '50'}" stroke="var(--c2)" stroke-width="2"/>
-        <line x1="120" y1="74" x2="120" y2="94" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="3 2"/>
-        <text x="128" y="88" class="vz-tag vz-err">c</text>
+        ${hlInt
+          ? `<line x1="50" y1="92" x2="50" y2="112" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="3 2"/><text x="58" y="106" class="vz-tag vz-err">c</text>`
+          : `<line x1="120" y1="74" x2="120" y2="94" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="3 2"/><text x="128" y="88" class="vz-tag vz-err">c</text>`}
         <text x="296" y="34" class="vz-tag vz-kw">D=1</text>
         <text x="296" y="${hlInt ? '90' : '54'}" class="vz-tag vz-ok">D=0</text>
         <text x="174" y="138" class="vz-tag" text-anchor="middle">${hlInt ? 'Thêm D·x → hai độ dốc khác nhau' : 'Mô hình song song: cùng độ dốc b'}</text>
@@ -522,7 +526,8 @@ Object.assign(window.XSTK_THEORY_VIZ, {
   ],
   "5.2": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
-      const hlNoRep = activeIdx === 1;
+      const hlRep = activeIdx === 2;
+      const hlNoRep = !hlRep;
       return `<svg class="fl-viz" viewBox="0 0 340 148" role="img" aria-label="Cây xác suất hai lượt rút">
         <rect x="4" y="4" width="332" height="140" rx="8" fill="var(--card)" stroke="var(--g)"/>
         <circle cx="38" cy="74" r="5" fill="var(--main)"/>
@@ -530,11 +535,11 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <line x1="43" y1="74" x2="140" y2="108" stroke="var(--mut)" stroke-width="1.8"/>
         <text x="86" y="48" class="vz-tag vz-ok" text-anchor="middle">Trắng 6/15</text>
         <text x="86" y="106" class="vz-tag" text-anchor="middle">Đen 9/15</text>
-        <line x1="140" y1="40" x2="262" y2="24" stroke="${hlNoRep ? 'var(--main)' : 'var(--c2)'}" stroke-width="1.8"/>
+        <line x1="140" y1="40" x2="262" y2="24" stroke="${activeIdx === 1 ? 'var(--main)' : 'var(--c2)'}" stroke-width="1.8"/>
         <line x1="140" y1="40" x2="262" y2="56" stroke="var(--mut)" stroke-width="1.4"/>
         <line x1="140" y1="108" x2="262" y2="92" stroke="var(--c2)" stroke-width="1.4"/>
         <line x1="140" y1="108" x2="262" y2="124" stroke="var(--mut)" stroke-width="1.4"/>
-        <text x="270" y="28" class="vz-tag${hlNoRep ? ' vz-kw' : ''}">${hlNoRep ? 'T: 5/14' : 'T: 6/15'}</text>
+        <text x="270" y="28" class="vz-tag${activeIdx === 1 || hlRep ? ' vz-kw' : ''}">${hlNoRep ? 'T: 5/14' : 'T: 6/15'}</text>
         <text x="270" y="60" class="vz-tag">${hlNoRep ? 'Đ: 9/14' : 'Đ: 9/15'}</text>
         <text x="270" y="96" class="vz-tag">${hlNoRep ? 'T: 6/14' : 'T: 6/15'}</text>
         <text x="270" y="128" class="vz-tag">${hlNoRep ? 'Đ: 8/14' : 'Đ: 9/15'}</text>
@@ -544,19 +549,19 @@ Object.assign(window.XSTK_THEORY_VIZ, {
   "5.3": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       const hlRev = activeIdx === 1 || activeIdx === 2;
-      return `<svg class="fl-viz" viewBox="0 0 340 144" role="img" aria-label="Sơ đồ suy ngược Bayes">
-        <rect x="4" y="4" width="332" height="136" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <rect x="20" y="22" width="76" height="28" rx="5" fill="var(--tint)" stroke="${hlRev ? 'var(--main)' : 'var(--c5)'}"/>
-        <rect x="20" y="58" width="76" height="28" rx="5" fill="var(--tint)" stroke="var(--g)"/>
-        <rect x="20" y="94" width="76" height="28" rx="5" fill="var(--tint)" stroke="var(--g)"/>
-        <text x="58" y="40" class="vz-t">A</text><text x="58" y="76" class="vz-t">B</text><text x="58" y="112" class="vz-t">C</text>
-        <line x1="96" y1="36" x2="220" y2="72" stroke="${hlRev ? 'var(--main)' : 'var(--mut)'}" stroke-width="2"/>
-        <line x1="96" y1="72" x2="220" y2="72" stroke="var(--mut)" stroke-width="1.5"/>
-        <line x1="96" y1="108" x2="220" y2="72" stroke="var(--mut)" stroke-width="1.5"/>
-        <rect x="220" y="48" width="96" height="48" rx="7" fill="rgba(226,183,20,.14)" stroke="var(--main)" stroke-width="1.8"/>
-        <text x="268" y="70" class="vz-t vz-kw">F (lỗi)</text>
-        <text x="268" y="86" class="vz-tag" text-anchor="middle">mẫu số P(F)</text>
-        <text x="170" y="132" class="vz-tag${hlRev ? ' vz-kw' : ''}" text-anchor="middle">P(A|F) = P(A∩F) / [P(A∩F)+P(B∩F)+P(C∩F)]</text>
+      return `<svg class="fl-viz" viewBox="0 0 340 164" role="img" aria-label="Sơ đồ suy ngược Bayes">
+        <rect x="4" y="4" width="332" height="156" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <rect x="20" y="18" width="76" height="26" rx="5" fill="var(--tint)" stroke="${hlRev ? 'var(--main)' : 'var(--c5)'}"/>
+        <rect x="20" y="52" width="76" height="26" rx="5" fill="var(--tint)" stroke="var(--g)"/>
+        <rect x="20" y="86" width="76" height="26" rx="5" fill="var(--tint)" stroke="var(--g)"/>
+        <text x="58" y="35" class="vz-t">A</text><text x="58" y="69" class="vz-t">B</text><text x="58" y="103" class="vz-t">C</text>
+        <line x1="96" y1="31" x2="220" y2="65" stroke="${hlRev ? 'var(--main)' : 'var(--mut)'}" stroke-width="2"/>
+        <line x1="96" y1="65" x2="220" y2="65" stroke="var(--mut)" stroke-width="1.5"/>
+        <line x1="96" y1="99" x2="220" y2="65" stroke="var(--mut)" stroke-width="1.5"/>
+        <rect x="220" y="41" width="96" height="48" rx="7" fill="rgba(226,183,20,.14)" stroke="var(--main)" stroke-width="1.8"/>
+        <text x="268" y="63" class="vz-t vz-kw">F (lỗi)</text>
+        <text x="268" y="79" class="vz-tag" text-anchor="middle">mẫu số P(F)</text>
+        ${_fo(8, 120, 324, 36, hlRev ? 'vz-kw' : '', '$P(A\\mid F) = \\dfrac{P(A\\cap F)}{P(A\\cap F)+P(B\\cap F)+P(C\\cap F)}$')}
       </svg>`;
     } },
   ],
@@ -603,8 +608,8 @@ Object.assign(window.XSTK_THEORY, {
     ["Với n phép đo độc lập cùng phân phối, trung bình mẫu Mₙ có kỳ vọng giữ nguyên và phương sai chia n.", "E(M_n)=\\mu,\\quad \\mathrm{Var}(M_n)=\\dfrac{\\sigma^2}{n}"],
     ["Bất đẳng thức Chebyshev cho cận trên (không phải xác suất chính xác).", "P(|M_n-\\mu|\\ge h)\\le \\dfrac{\\sigma^2}{n h^2}"],
     "Luật số lớn: khi n → ∞, xác suất Mₙ lệch khỏi μ quá h tiến về 0.",
-    ["Định lý giới hạn trung tâm (CLT): chuẩn hóa trung bình mẫu bằng sai số chuẩn SE = σ/√n.", "P(M_n\\le c)\\approx \\Phi\\!\\left(\\dfrac{c-\\mu}{\\sigma/\\sqrt n}\\right)"],
-    "Python: min(1, v/(n*h**2)) cho cận trên Chebyshev không vượt quá 1.",
+    ["Định lý giới hạn trung tâm (CLT): chuẩn hóa trung bình mẫu bằng sai số chuẩn $\\mathrm{SE} = \\dfrac{\\sigma}{\\sqrt{n}}$.", "P(M_n\\le c)\\approx \\Phi\\!\\left(\\dfrac{c-\\mu}{\\sigma/\\sqrt n}\\right)"],
+    "Python: `min(1, v/(n*h**2))` cho cận trên Chebyshev không vượt quá 1.",
   ],
   "8.1": [
     "Từ bảng tần số: cỡ mẫu n = Σ fᵢ; tổng = Σ xᵢ·fᵢ; trung vị là giá trị tại vị trí giữa sau khi trải dữ liệu.",
@@ -635,18 +640,18 @@ Object.assign(window.XSTK_THEORY, {
     "Python: x.std(ddof=1)/np.sqrt(x.size) tính sai số chuẩn SE trên mẫu đã khôi phục từ tần số.",
   ],
   "9.2": [
-    ["Điều kiện xấp xỉ chuẩn cho tỷ lệ: số thành công và số thất bại đều ≥ 10.", "n\\hat p\\ge 10,\\quad n(1-\\hat p)\\ge 10"],
-    ["Khoảng tin cậy xấp xỉ chuẩn cho tỷ lệ tổng thể p.", "\\hat p \\pm z_{\\alpha/2}\\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}"],
-    ["Đối xứng bù: nếu CI(p) = [L, U] thì CI(1 − p) = [1 − U, 1 − L].", "n\\ge \\left(\\dfrac{z_{\\alpha/2}}{ME}\\right)^2 p^*(1-p^*)"],
+    ["Điều kiện xấp xỉ chuẩn cho tỷ lệ: số thành công và số thất bại đều $\\ge 10$.", "n\\hat p\\ge 10,\\quad n(1-\\hat p)\\ge 10"],
+    ["Khoảng tin cậy xấp xỉ chuẩn cho tỷ lệ tổng thể $p$.", "\\hat p \\pm z_{\\alpha/2}\\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}"],
+    ["Đối xứng bù: nếu $\\mathrm{CI}(p) = [L, U]$ thì $\\mathrm{CI}(1 - p) = [1 - U, 1 - L]$.", "\\mathrm{CI}(1-p)=[1-U,\\; 1-L]"],
     "Nếu mẫu tự nguyện (không ngẫu nhiên), biên sai số không lượng hóa được sai lệch tự chọn.",
-    "Python: np.ceil(...) làm tròn lên để đảm bảo cỡ mẫu nguyên đạt đúng biên sai số tối đa.",
+    "Python: `np.ceil(...)` làm tròn lên cỡ mẫu tối thiểu $n \\ge \\left(\\dfrac{z_{\\alpha/2}}{\\mathrm{ME}}\\right)^2 p^*(1-p^*)$ để đảm bảo biên sai số tối đa.",
   ],
   "9.3": [
-    ["Sai số chuẩn SE chỉ phụ thuộc p̂ và n; biên sai số ME = z · SE phụ thuộc cả mức tin cậy.", "SE=\\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}},\\quad ME=z\\cdot SE"],
-    "Tăng cỡ mẫu n gấp 4 lần → SE và độ rộng khoảng giảm một nửa (tỷ lệ nghịch với √n).",
-    "Muốn giảm biên sai số xuống 1/3 (giữ nguyên mức tin cậy) thì phải tăng cỡ mẫu gấp 9 lần.",
+    ["Sai số chuẩn $\\mathrm{SE}$ chỉ phụ thuộc $\\hat{p}$ và $n$; biên sai số $\\mathrm{ME} = z \\cdot \\mathrm{SE}$ phụ thuộc cả mức tin cậy.", "SE=\\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}},\\quad ME=z\\cdot SE"],
+    "Tăng cỡ mẫu $n$ gấp 4 lần → $\\mathrm{SE}$ và độ rộng khoảng giảm một nửa (tỷ lệ nghịch với $\\sqrt{n}$).",
+    "Muốn giảm biên sai số xuống $1/3$ (giữ nguyên mức tin cậy) thì phải tăng cỡ mẫu gấp 9 lần.",
     "Mức tin cậy 95% là tỷ lệ dài hạn các khoảng chứa tham số thật qua rất nhiều lần lấy mẫu.",
-    "Python: z*np.sqrt(0.25*0.75/n) trả về biên sai số ME (độ rộng toàn khoảng là 2·ME).",
+    "Python: `z*np.sqrt(0.25*0.75/n)` trả về biên sai số $\\mathrm{ME}$ (độ rộng toàn khoảng là $2\\cdot \\mathrm{ME}$).",
   ],
   "10.1": [
     "Mẫu bootstrap rút n phần tử CÓ hoàn lại từ n vị trí của mẫu gốc (mỗi vị trí xác suất 1/n).",
@@ -663,11 +668,11 @@ Object.assign(window.XSTK_THEORY, {
     "Python: np.quantile(med, [0.025, 0.975]) trả hai đầu mút khoảng phân vị 95%.",
   ],
   "10.3": [
-    "Giả thuyết không H₀ và đối thuyết H₁ phải xác định theo câu hỏi TRƯỚC khi xem dữ liệu.",
-    ["Dưới H₀: p = 0,5, số mặt ngửa X ~ Binomial(n, 0,5); p-value là xác suất ra kết quả cực đoan ít nhất như quan sát.", "p_{\\text{1 phía}}=P_{H_0}(X\\ge k),\\quad p_{\\text{2 phía}}=2\\min(P(X\\le k),P(X\\ge k))"],
-    "Quy tắc quyết định: p-value ≤ α thì bác bỏ H₀; p-value > α thì chưa đủ bằng chứng bác bỏ H₀.",
-    "p-value KHÔNG phải là xác suất H₀ đúng sau thí nghiệm.",
-    "Python: X.sf(15) tính P(X > 15) = P(X ≥ 16) — nhớ trừ 1 so với mốc 16!",
+    "Giả thuyết không $H_0$ và đối thuyết $H_1$ phải xác định theo câu hỏi TRƯỚC khi xem dữ liệu.",
+    ["Dưới $H_0: p = p_0$, số thành công $X \\sim \\mathrm{Binomial}(n, p_0)$; p-value là xác suất ra kết quả cực đoan ít nhất như quan sát (đuôi phải $P_{H_0}(X \\ge k)$ hoặc đuôi trái $P_{H_0}(X \\le k)$).", "p_{\\text{1 phía}}=P_{H_0}(X\\ge k),\\quad p_{\\text{2 phía}}=\\min\\!\\big(1,\\;2\\min(P(X\\le k),\\,P(X\\ge k))\\big)"],
+    "Quy tắc quyết định: $\\text{p-value} \\le \\alpha$ thì bác bỏ $H_0$; $\\text{p-value} > \\alpha$ thì chưa đủ bằng chứng bác bỏ $H_0$.",
+    "p-value KHÔNG phải là xác suất $H_0$ đúng sau thí nghiệm.",
+    "Python: `X.sf(15)` tính $P(X > 15) = P(X \\ge 16)$ (nhớ trừ 1 so với mốc 16); đuôi trái $P(X \\le k)$ dùng `binom.cdf(k, n, p0)`.",
   ],
 });
 
@@ -678,7 +683,7 @@ Object.assign(window.XSTK_THEORY_VIZ, {
       const counts = [1, 3, 5, 7, 9, 11];
       const hlCond = activeIdx === 3;
       const bars = cols.map((k, i) => {
-        const h = counts[i] * 7.5;
+        const h = counts[i] * 6.4;
         const hi = hlCond && k === 5;
         const fade = hlCond && k === 6;
         return `<rect x="${28 + i * 48}" y="${116 - h}" width="32" height="${h}" rx="3" fill="${hi ? 'var(--main)' : (fade ? 'var(--sub)' : 'var(--c5)')}"/>` +
@@ -719,7 +724,7 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <rect x="130" y="40" width="36" height="68" fill="var(--main)"/>
         <rect x="178" y="40" width="36" height="68" fill="var(--c5)"/>
         <rect x="226" y="60" width="36" height="48" fill="var(--c5)"/>
-        <rect x="274" y="84" width="36" height="24" fill="var(--c5)"/>
+        <rect x="274" y="54" width="36" height="54" fill="var(--c5)"/>
         <line x1="124" y1="22" x2="124" y2="114" stroke="var(--err)" stroke-width="1.8" stroke-dasharray="4 3"/>
         <text x="52" y="123" class="vz-tag" text-anchor="middle">0</text><text x="100" y="123" class="vz-tag" text-anchor="middle">1</text>
         <text x="148" y="123" class="vz-tag vz-kw" text-anchor="middle">2</text><text x="196" y="123" class="vz-tag" text-anchor="middle">3</text>
@@ -784,12 +789,12 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         }
         return `<path d="${a}L300 112 Z" fill="${fill}"/><path d="${p}" fill="none" stroke="${col}" stroke-width="2"/>`;
       };
-      return `<svg class="fl-viz" viewBox="0 0 340 144" role="img" aria-label="Phân phối M_n co hẹp khi n tăng">
-        <rect x="4" y="4" width="332" height="136" rx="8" fill="var(--card)" stroke="var(--g)"/>
+      return `<svg class="fl-viz" viewBox="0 0 340 164" role="img" aria-label="Phân phối M_n co hẹp khi n tăng">
+        <rect x="4" y="4" width="332" height="156" rx="8" fill="var(--card)" stroke="var(--g)"/>
         <line x1="28" y1="112" x2="312" y2="112" stroke="var(--g)"/>
         ${bell(62, 'var(--c5)', 'rgba(143,168,217,.14)')}
         ${bell(28, hlClt ? 'var(--main)' : 'var(--c2)', hlClt ? 'rgba(226,183,20,.22)' : 'rgba(127,194,155,.16)')}
-        <text x="170" y="128" class="vz-tag vz-kw" text-anchor="middle">n lớn → SE = σ/√n co hẹp quanh μ</text>
+        ${_fo(8, 116, 324, 38, 'vz-kw', '$n$ lớn → $\\mathrm{SE} = \\dfrac{\\sigma}{\\sqrt{n}}$ co hẹp quanh $\\mu$')}
       </svg>`;
     } },
   ],
@@ -815,21 +820,21 @@ Object.assign(window.XSTK_THEORY_VIZ, {
   "8.2": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       const hlLow = activeIdx === 1 || activeIdx === 3;
-      return `<svg class="fl-viz" viewBox="0 0 340 144" role="img" aria-label="Bảng 2x2 xét nghiệm theo tỷ lệ nền">
-        <rect x="4" y="4" width="332" height="136" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <line x1="170" y1="26" x2="170" y2="132" stroke="var(--g)" stroke-dasharray="3 3"/>
-        <text x="88" y="24" class="vz-tag${hlLow ? ' vz-kw' : ''}" text-anchor="middle">Tỷ lệ nền 2%</text>
-        <rect x="28" y="98" width="44" height="16" fill="var(--c2)"/>
-        <rect x="86" y="40" width="44" height="74" fill="var(--err)"/>
-        <text x="50" y="92" class="vz-tag vz-ok" text-anchor="middle">192</text>
-        <text x="108" y="34" class="vz-tag vz-err" text-anchor="middle">784</text>
-        <text x="88" y="130" class="vz-tag" text-anchor="middle">Thật / Giả (+)</text>
-        <text x="252" y="24" class="vz-tag vz-ok" text-anchor="middle">Tỷ lệ nền 10%</text>
-        <rect x="198" y="36" width="44" height="78" fill="var(--c2)"/>
-        <rect x="256" y="54" width="44" height="60" fill="var(--err)"/>
-        <text x="220" y="32" class="vz-tag vz-ok" text-anchor="middle">960</text>
-        <text x="278" y="48" class="vz-tag vz-err" text-anchor="middle">720</text>
-        <text x="252" y="130" class="vz-tag" text-anchor="middle">PPV tăng mạnh</text>
+      return `<svg class="fl-viz" viewBox="0 0 340 148" role="img" aria-label="Bảng 2x2 xét nghiệm theo tỷ lệ nền">
+        <rect x="4" y="4" width="332" height="140" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <line x1="170" y1="24" x2="170" y2="136" stroke="var(--g)" stroke-dasharray="3 3"/>
+        <text x="88" y="21" class="vz-tag${hlLow ? ' vz-kw' : ''}" text-anchor="middle">Tỷ lệ nền 2%</text>
+        <rect x="28" y="102" width="44" height="14" fill="var(--c2)"/>
+        <rect x="86" y="54" width="44" height="62" fill="var(--err)"/>
+        <text x="50" y="96" class="vz-tag vz-ok" text-anchor="middle">192</text>
+        <text x="108" y="48" class="vz-tag vz-err" text-anchor="middle">784</text>
+        <text x="88" y="133" class="vz-tag" text-anchor="middle">Thật / Giả (+)</text>
+        <text x="252" y="21" class="vz-tag vz-ok" text-anchor="middle">Tỷ lệ nền 10%</text>
+        <rect x="198" y="50" width="44" height="66" fill="var(--c2)"/>
+        <rect x="256" y="66" width="44" height="50" fill="var(--err)"/>
+        <text x="220" y="44" class="vz-tag vz-ok" text-anchor="middle">960</text>
+        <text x="278" y="60" class="vz-tag vz-err" text-anchor="middle">720</text>
+        <text x="252" y="133" class="vz-tag" text-anchor="middle">PPV tăng mạnh</text>
       </svg>`;
     } },
   ],
@@ -851,15 +856,15 @@ Object.assign(window.XSTK_THEORY_VIZ, {
   "9.1": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       const hl = activeIdx === 1 || activeIdx === 3;
-      return `<svg class="fl-viz" viewBox="0 0 340 128" role="img" aria-label="Khoảng tin cậy t cho trung bình">
-        <rect x="4" y="4" width="332" height="120" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <line x1="28" y1="68" x2="312" y2="68" stroke="var(--g)" stroke-width="1.5"/>
-        <line x1="86" y1="68" x2="254" y2="68" stroke="${hl ? 'var(--main)' : 'var(--c2)'}" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="170" cy="68" r="7" fill="var(--main)"/>
-        <text x="86" y="48" class="vz-tag" text-anchor="middle">x̄ − t·SE</text>
-        <text x="170" y="48" class="vz-tag vz-kw" text-anchor="middle">x̄</text>
-        <text x="254" y="48" class="vz-tag" text-anchor="middle">x̄ + t·SE</text>
-        <text x="170" y="106" class="vz-tag" text-anchor="middle">CI 95% ước lượng μ (df = n − 1)</text>
+      return `<svg class="fl-viz" viewBox="0 0 340 132" role="img" aria-label="Khoảng tin cậy t cho trung bình">
+        <rect x="4" y="4" width="332" height="124" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <line x1="28" y1="70" x2="312" y2="70" stroke="var(--g)" stroke-width="1.5"/>
+        <line x1="86" y1="70" x2="254" y2="70" stroke="${hl ? 'var(--main)' : 'var(--c2)'}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="170" cy="70" r="7" fill="var(--main)"/>
+        ${_fo(28, 30, 116, 26, '', '$\\bar{x} - t^*\\cdot\\mathrm{SE}$')}
+        ${_fo(146, 30, 48, 26, 'vz-kw', '$\\bar{x}$')}
+        ${_fo(196, 30, 116, 26, '', '$\\bar{x} + t^*\\cdot\\mathrm{SE}$')}
+        ${_fo(20, 96, 300, 24, '', '$\\mathrm{CI}\\;95\\%$ ước lượng $\\mu$ ($\\mathrm{df} = n - 1$)')}
       </svg>`;
     } },
   ],
@@ -958,14 +963,14 @@ Object.assign(window.XSTK_THEORY, {
   "11.1": [
     "Chọn đối thuyết H₁ (một phía hay hai phía) theo câu hỏi nghiên cứu TRƯỚC khi xem dữ liệu.",
     ["Thống kê kiểm định t cho một trung bình tổng thể (df = n − 1).", "t=\\dfrac{\\bar x-\\mu_0}{s/\\sqrt n}"],
-    "Một phía (>): bác bỏ khi t > t_tới hạn (1 phía). Hai phía (≠): bác bỏ khi |t| > t_tới hạn (2 phía).",
-    "So sánh ngưỡng: t_tới hạn 2 phía luôn lớn hơn 1 phía nên kiểm định 2 phía khó bác bỏ hơn.",
-    "Python: t.sf(T, dfree) cho p-value đuôi phải (1 phía >); 2*t.sf(T, dfree) cho 2 phía.",
+    "Một phía ($>$): bác bỏ khi $t > t_{\\text{tới hạn}}$ (1 phía). Hai phía ($\\ne$): bác bỏ khi $|t| > t_{\\text{tới hạn}}$ (2 phía).",
+    "So sánh ngưỡng: $t_{\\text{tới hạn}}$ 2 phía luôn lớn hơn 1 phía nên kiểm định 2 phía khó bác bỏ hơn.",
+    "Python: `t.sf(T, dfree)` cho p-value đuôi phải (1 phía $>$); `2*t.sf(abs(T), dfree)` cho kiểm định 2 phía.",
   ],
   "11.2": [
     ["Điều kiện xấp xỉ chuẩn theo giả thuyết không H₀: p = p₀.", "np_0\\ge 10,\\quad n(1-p_0)\\ge 10"],
-    ["Thống kê kiểm định z dùng sai số chuẩn theo p₀ (không dùng p̂!).", "z=\\dfrac{\\hat p-p_0}{\\sqrt{p_0(1-p_0)/n}}"],
-    ["Tìm số thành công nhỏ nhất k để bác bỏ z > z_α: giải bất phương trình.", "k > np_0+z_\\alpha\\sqrt{np_0(1-p_0)}"],
+    ["Thống kê kiểm định $z$ dùng sai số chuẩn theo $p_0$ (không dùng $\\hat{p}$!).", "z=\\dfrac{\\hat p-p_0}{\\sqrt{p_0(1-p_0)/n}}"],
+    ["Tìm số thành công nhỏ nhất $k$ để bác bỏ $z > z_\\alpha$: giải bất phương trình.", "k > np_0+z_\\alpha\\sqrt{np_0(1-p_0)}"],
     "Chưa bác bỏ H₀ KHÔNG chứng minh H₀ đúng hay p thật ≤ p₀ — chỉ nói bằng chứng chưa đủ.",
     "Python: (p_hat-p0)/np.sqrt(p0*(1-p0)/n) tính đúng thống kê z.",
   ],
@@ -991,11 +996,11 @@ Object.assign(window.XSTK_THEORY, {
     "Python: pd.crosstab(df[\"nam_hoc\"], df[\"phuong_phap\"]) kiểm tra chồng lấn trong từng tầng mẫu.",
   ],
   "12.3": [
-    "Ngẫu nhiên hóa bảo đảm mỗi đơn vị có cùng xác suất vào nhóm can thiệp (ví dụ 1/2), giúp cân bằng cả biến nền chưa đo theo kỳ vọng.",
-    "Gán theo thứ tự đến sớm bị nhiễu bởi động cơ/thái độ — không còn là thí nghiệm ngẫu nhiên.",
-    "Bảng 2×2 giữa phương pháp ĐƯỢC GÁN và THỰC DÙNG giúp phát hiện không tuân thủ; phân tích theo thực dùng làm mất lợi thế ngẫu nhiên.",
+    "Ngẫu nhiên hóa (phân nhóm hoặc ngẫu nhiên hóa thứ tự thử trong thiết kế bắt chéo $D_i = T_{i,1} - T_{i,2}$) giúp cân bằng biến nền và hiệu ứng thứ tự theo kỳ vọng.",
+    "Gán theo thứ tự đến sớm (hay luôn thử cùng một thứ tự trước–sau) gây nhiễu do động cơ, mệt mỏi hoặc quen tay — không còn là thí nghiệm ngẫu nhiên.",
+    "Bảng $2\\times 2$ giữa phương pháp ĐƯỢC GÁN và THỰC DÙNG giúp phát hiện không tuân thủ; phân tích theo thực dùng làm mất lợi thế ngẫu nhiên.",
     "Ngẫu nhiên hóa không bảo đảm mọi đặc điểm nền giống hệt nhau trong 1 mẫu cụ thể.",
-    "Python: rng.choice(ids, size=40, replace=False) chọn ngẫu nhiên 40 mã không trùng.",
+    "Python: `rng.choice(ids, size=40, replace=False)` hoặc `rng.permutation(ids)[:10]` chọn ngẫu nhiên không lặp.",
   ],
   "13.1": [
     "Gán can thiệp ngẫu nhiên → hiệu lực nội tại (cơ sở suy luận nhân quả trong mẫu).",
@@ -1020,10 +1025,10 @@ Object.assign(window.XSTK_THEORY, {
   ],
   "13.4": [
     ["Chênh lệch tuyệt đối (điểm phần trăm) và mức tăng tương đối trong A/B test.", "\\Delta = \\hat p_B-\\hat p_A,\\quad \\text{tương đối}=\\dfrac{\\hat p_B-\\hat p_A}{\\hat p_A}"],
-    ["Dưới H₀: p_A = p_B, dùng tỷ lệ gộp p̂_gộp để tính kỳ vọng và sai số chuẩn gộp.", "\\hat p=\\dfrac{k_A+k_B}{n_A+n_B},\\quad SE_{\\text{gộp}}=\\sqrt{\\hat p(1-\\hat p)\\left(\\dfrac{1}{n_A}+\\dfrac{1}{n_B}\\right)}"],
-    ["Thống kê kiểm định z hai tỷ lệ độc lập.", "z=\\dfrac{\\hat p_B-\\hat p_A}{SE_{\\text{gộp}}}"],
+    ["Dưới $H_0: p_A = p_B$, dùng tỷ lệ gộp $\\hat{p}_{\\text{gộp}}$ để tính kỳ vọng và sai số chuẩn gộp.", "\\hat p=\\dfrac{k_A+k_B}{n_A+n_B},\\quad SE_{\\text{gộp}}=\\sqrt{\\hat p(1-\\hat p)\\left(\\dfrac{1}{n_A}+\\dfrac{1}{n_B}\\right)}"],
+    ["Thống kê kiểm định $z$ hai tỷ lệ độc lập.", "z=\\dfrac{\\hat p_B-\\hat p_A}{SE_{\\text{gộp}}}"],
     "Chỉ kết luận được trên biến đã đo trong phạm vi thử nghiệm — không suy diễn sang doanh thu năm sau.",
-    "Python: 100*np.diff(k/n)[0] trả chênh lệch p̂_B − p̂_A theo điểm phần trăm.",
+    "Python: `100*np.diff(k/n)[0]` trả chênh lệch $\\hat{p}_B - \\hat{p}_A$ theo điểm phần trăm.",
   ],
   "13.5": [
     "Nghiên cứu thuần tập: chọn theo phơi nhiễm rồi theo dõi mắc mới → tính được nguy cơ, RR và OR.",
@@ -1033,8 +1038,8 @@ Object.assign(window.XSTK_THEORY, {
     "Python: (case[0]*ctrl[1])/(case[1]*ctrl[0]) tính đúng OR từ bảng ca–chứng.",
   ],
   "14.1": [
-    ["Từ bảng tần số (x, y, f): cỡ mẫu n = Σ fᵢ (không phải số hàng bảng!).", "r=\\dfrac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}"],
-    ["Phương trình đường hồi quy OLS từ các tổng S_xx, S_xy.", "b=\\dfrac{S_{xy}}{S_{xx}},\\quad a=\\bar y-b\\bar x"],
+    ["Từ bảng tần số $(x, y, f)$: cỡ mẫu $n = \\sum f_i$ (không phải số hàng bảng!).", "r=\\dfrac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}"],
+    ["Phương trình đường hồi quy OLS từ các tổng $S_{xx}, S_{xy}$.", "b=\\dfrac{S_{xy}}{S_{xx}},\\quad a=\\bar y-b\\bar x"],
     ["Kiểm định t cho hệ số tương quan tổng thể H₀: ρ = 0 (df = n − 2).", "t=r\\sqrt{\\dfrac{n-2}{1-r^2}}"],
     "Bác bỏ H₀ chỉ cho bằng chứng có liên hệ tuyến tính — không suy ra nhân quả hay dự đoán chính xác từng người.",
     "Python: df.loc[df.index.repeat(df[\"f\"]), [\"x\",\"y\"]].corr() khôi phục đúng n cá nhân trước khi tính r.",
@@ -1044,7 +1049,7 @@ Object.assign(window.XSTK_THEORY, {
     ["Hệ số xác định R² so với dự đoán hằng bằng trung bình y.", "R^2=1-\\dfrac{\\text{RSS}}{\\text{TSS}}"],
     "Nếu đổi đơn vị nhân c: RSS và TSS nhân c², nhưng R² giữ nguyên (không có đơn vị).",
     "Trên cùng dữ liệu, R² cao hơn đồng nghĩa RSS nhỏ hơn (không chứng minh nhân quả hay dự báo ngoài mẫu tốt hơn).",
-    "Python: 1-((y-pred)**2).sum()/((y-y.mean())**2).sum() tính đúng R².",
+    "Python: `1 - ((y-pred)**2).sum()/((y-y.mean())**2).sum()` tính đúng $R^2$.",
   ],
   "14.3": [
     ["Sai số chuẩn phần dư (RSE) đo độ phân tán điển hình quanh đường hồi quy (cùng đơn vị với y).", "\\text{RSE}=\\sqrt{\\dfrac{\\text{RSS}}{n-2}}"],
@@ -1080,18 +1085,22 @@ Object.assign(window.XSTK_THEORY_VIZ, {
   "11.1": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       const hlTwo = activeIdx === 2 || activeIdx === 3;
-      let path = '';
-      for (let x = 26; x <= 314; x += 4) {
-        const z = (x - 170) / 48;
-        path += (x === 26 ? 'M' : 'L') + x + ' ' + (112 - 78 * Math.exp(-0.5 * z * z)).toFixed(1) + ' ';
-      }
+      const yAt = x => 112 - 78 * Math.exp(-0.5 * ((x - 170) / 48) ** 2);
+      const curve = (x0, x1) => {
+        let s = '';
+        for (let x = x0; x <= x1; x += 2) s += (x === x0 ? 'M' : 'L') + x + ' ' + yAt(x).toFixed(1) + ' ';
+        return s;
+      };
+      const tail = (x0, x1) => `M${x0} 112 ` + curve(x0, x1).replace(/^M/, 'L') + `L${x1} 112 Z`;
+      const cutR = hlTwo ? 256 : 242;
+      const cutL = 84;
       return `<svg class="fl-viz" viewBox="0 0 340 142" role="img" aria-label="Miền bác bỏ t một phía và hai phía">
         <rect x="4" y="4" width="332" height="134" rx="8" fill="var(--card)" stroke="var(--g)"/>
         <line x1="22" y1="112" x2="318" y2="112" stroke="var(--g)"/>
-        <path d="${path}" fill="none" stroke="var(--c5)" stroke-width="2"/>
-        ${hlTwo ? `<rect x="26" y="96" width="54" height="16" fill="var(--err)" opacity=".65"/>` : ''}
-        <rect x="${hlTwo ? 260 : 248}" y="92" width="${hlTwo ? 54 : 66}" height="20" fill="var(--main)" opacity=".65"/>
-        <line x1="${hlTwo ? 260 : 248}" y1="30" x2="${hlTwo ? 260 : 248}" y2="112" stroke="var(--main)" stroke-width="1.6" stroke-dasharray="4 3"/>
+        ${hlTwo ? `<path d="${tail(26, cutL)}" fill="var(--err)" opacity=".65"/><line x1="${cutL}" y1="30" x2="${cutL}" y2="112" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3"/>` : ''}
+        <path d="${tail(cutR, 314)}" fill="var(--main)" opacity=".65"/>
+        <path d="${curve(26, 314)}" fill="none" stroke="var(--c5)" stroke-width="2"/>
+        <line x1="${cutR}" y1="30" x2="${cutR}" y2="112" stroke="var(--main)" stroke-width="1.6" stroke-dasharray="4 3"/>
         <text x="170" y="128" class="vz-tag vz-kw" text-anchor="middle">${hlTwo ? '2 phía: |t| > 2,064 (ngưỡng chặt hơn)' : '1 phía: t > 1,711 (đuôi phải)'}</text>
       </svg>`;
     } },
@@ -1099,16 +1108,16 @@ Object.assign(window.XSTK_THEORY_VIZ, {
   "11.2": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       const hl = activeIdx === 1 || activeIdx === 2;
-      return `<svg class="fl-viz" viewBox="0 0 340 128" role="img" aria-label="Kiểm định z một tỷ lệ dùng SE theo p0">
-        <rect x="4" y="4" width="332" height="120" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <line x1="24" y1="68" x2="316" y2="68" stroke="var(--g)"/>
-        <circle cx="130" cy="68" r="6" fill="var(--c5)"/>
-        <circle cx="206" cy="68" r="6" fill="var(--main)"/>
-        <line x1="246" y1="32" x2="246" y2="96" stroke="var(--err)" stroke-width="1.8" stroke-dasharray="4 3"/>
-        <text x="130" y="50" class="vz-tag" text-anchor="middle">p₀ = 0,60</text>
-        <text x="206" y="50" class="vz-tag vz-kw" text-anchor="middle">p̂ = 0,65</text>
-        <text x="246" y="26" class="vz-tag vz-err" text-anchor="middle">z = 1,645</text>
-        <text x="170" y="110" class="vz-tag${hl ? ' vz-kw' : ''}" text-anchor="middle">Mẫu số dùng SE(p₀), không dùng SE(p̂)</text>
+      return `<svg class="fl-viz" viewBox="0 0 340 132" role="img" aria-label="Kiểm định z một tỷ lệ dùng SE theo p0">
+        <rect x="4" y="4" width="332" height="124" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <line x1="24" y1="70" x2="316" y2="70" stroke="var(--g)"/>
+        <circle cx="126" cy="70" r="6" fill="var(--c5)"/>
+        <circle cx="204" cy="70" r="6" fill="var(--main)"/>
+        <line x1="252" y1="34" x2="252" y2="96" stroke="var(--err)" stroke-width="1.8" stroke-dasharray="4 3"/>
+        ${_fo(74, 34, 104, 24, '', '$p_0 = 0{,}60$')}
+        ${_fo(152, 34, 104, 24, 'vz-kw', '$\\hat{p} = 0{,}65$')}
+        ${_fo(204, 10, 96, 22, 'vz-err', '$z = 1{,}645$')}
+        ${_fo(16, 100, 308, 22, hl ? 'vz-kw' : '', 'Mẫu số dùng $\\mathrm{SE}(p_0)$, không dùng $\\mathrm{SE}(\\hat{p})$')}
       </svg>`;
     } },
   ],
@@ -1117,16 +1126,16 @@ Object.assign(window.XSTK_THEORY_VIZ, {
       const hlPow = activeIdx === 2;
       return `<svg class="fl-viz" viewBox="0 0 340 144" role="img" aria-label="Ma trận sai lầm loại I, II và lực kiểm định">
         <rect x="4" y="4" width="332" height="136" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <text x="150" y="24" class="vz-h">H₀ đúng</text><text x="262" y="24" class="vz-h">H₀ sai</text>
-        <text x="52" y="64" class="vz-h">Không bác bỏ</text><text x="52" y="106" class="vz-h">Bác bỏ</text>
-        <rect x="102" y="34" width="98" height="44" rx="5" fill="rgba(127,194,155,.15)" stroke="var(--c2)"/>
-        <text x="151" y="60" class="vz-tag vz-ok" text-anchor="middle">Đúng (1−α)</text>
-        <rect x="210" y="34" width="114" height="44" rx="5" fill="rgba(202,71,84,.16)" stroke="var(--err)"/>
-        <text x="267" y="60" class="vz-tag vz-err" text-anchor="middle">Loại II (β · bỏ sót)</text>
-        <rect x="102" y="86" width="98" height="44" rx="5" fill="rgba(202,71,84,.16)" stroke="var(--err)"/>
-        <text x="151" y="112" class="vz-tag vz-err" text-anchor="middle">Loại I (α · giả)</text>
-        <rect x="210" y="86" width="114" height="44" rx="5" fill="${hlPow ? 'rgba(226,183,20,.26)' : 'rgba(127,194,155,.18)'}" stroke="${hlPow ? 'var(--main)' : 'var(--c2)'}" stroke-width="${hlPow ? 2 : 1}"/>
-        <text x="267" y="112" class="vz-tag${hlPow ? ' vz-kw' : ' vz-ok'}" text-anchor="middle">Lực (1−β)</text>
+        <text x="145" y="24" class="vz-h">H₀ đúng</text><text x="266" y="24" class="vz-h">H₀ sai</text>
+        <text x="48" y="60" class="vz-h" style="font-size:10.5px">Không bác bỏ</text><text x="48" y="108" class="vz-h" style="font-size:10.5px">Bác bỏ</text>
+        <rect x="92" y="34" width="106" height="44" rx="5" fill="rgba(127,194,155,.15)" stroke="var(--c2)"/>
+        <text x="145" y="60" class="vz-tag vz-ok" text-anchor="middle">Đúng (1−α)</text>
+        <rect x="204" y="34" width="124" height="44" rx="5" fill="rgba(202,71,84,.16)" stroke="var(--err)"/>
+        <text x="266" y="60" class="vz-tag vz-err" text-anchor="middle">Loại II (β · sót)</text>
+        <rect x="92" y="86" width="106" height="44" rx="5" fill="rgba(202,71,84,.16)" stroke="var(--err)"/>
+        <text x="145" y="112" class="vz-tag vz-err" text-anchor="middle">Loại I (α · giả)</text>
+        <rect x="204" y="86" width="124" height="44" rx="5" fill="${hlPow ? 'rgba(226,183,20,.26)' : 'rgba(127,194,155,.18)'}" stroke="${hlPow ? 'var(--main)' : 'var(--c2)'}" stroke-width="${hlPow ? 2 : 1}"/>
+        <text x="266" y="112" class="vz-tag${hlPow ? ' vz-kw' : ' vz-ok'}" text-anchor="middle">Lực (1−β)</text>
       </svg>`;
     } },
   ],
@@ -1179,19 +1188,31 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <text x="170" y="122" class="vz-tag" text-anchor="middle">Phân tích theo nhóm được gán để giữ cân bằng</text>
       </svg>`;
     } },
+    { steps: [0, 1], render: activeIdx => {
+      return `<svg class="fl-viz" viewBox="0 0 340 132" role="img" aria-label="Thiết kế bắt chéo và ngẫu nhiên hóa thứ tự">
+        <rect x="4" y="4" width="332" height="124" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <rect x="16" y="22" width="144" height="34" rx="6" fill="rgba(226,183,20,.14)" stroke="var(--main)"/>
+        <text x="88" y="43" class="vz-t vz-kw">Nửa 1: Mới → Cũ</text>
+        <rect x="180" y="22" width="144" height="34" rx="6" fill="rgba(127,194,155,.14)" stroke="var(--c2)"/>
+        <text x="252" y="43" class="vz-t vz-ok">Nửa 2: Cũ → Mới</text>
+        ${_fo(16, 68, 308, 26, 'vz-ink', 'Mỗi người tạo 1 cặp đo: $D_i = T_{i,1} - T_{i,2}$')}
+        <text x="170" y="114" class="vz-tag" text-anchor="middle">Ngẫu nhiên hóa thứ tự để tách hiệu ứng mệt/quen</text>
+      </svg>`;
+    } },
   ],
   "13.1": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
+      const hlIn = activeIdx === 0, hlOut = activeIdx === 1;
       return `<svg class="fl-viz" viewBox="0 0 340 138" role="img" aria-label="Hiệu lực nội tại và bên ngoài">
         <rect x="4" y="4" width="332" height="130" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <rect x="18" y="24" width="144" height="90" rx="7" fill="${activeIdx === 0 ? 'rgba(226,183,20,.14)' : 'var(--tint)'}" stroke="${activeIdx === 0 ? 'var(--main)' : 'var(--c2)'}"/>
-        <text x="90" y="54" class="vz-t vz-kw">Gán ngẫu nhiên</text>
+        <rect x="18" y="24" width="144" height="90" rx="7" fill="${hlIn ? 'rgba(226,183,20,.14)' : 'var(--tint)'}" stroke="${hlIn ? 'var(--main)' : 'var(--c2)'}"/>
+        <text x="90" y="54" class="vz-t${hlIn ? ' vz-kw' : ''}">Gán ngẫu nhiên</text>
         <text x="90" y="74" class="vz-tag" text-anchor="middle">→ Hiệu lực nội tại</text>
-        <text x="90" y="94" class="vz-tag vz-ok" text-anchor="middle">(suy luận nhân quả)</text>
-        <rect x="178" y="24" width="144" height="90" rx="7" fill="${activeIdx === 1 ? 'rgba(226,183,20,.14)' : 'var(--tint)'}" stroke="${activeIdx === 1 ? 'var(--main)' : 'var(--c5)'}"/>
-        <text x="250" y="54" class="vz-t">Chọn mẫu NN</text>
+        <text x="90" y="94" class="vz-tag${hlIn ? ' vz-ok' : ''}" text-anchor="middle">(suy luận nhân quả)</text>
+        <rect x="178" y="24" width="144" height="90" rx="7" fill="${hlOut ? 'rgba(226,183,20,.14)' : 'var(--tint)'}" stroke="${hlOut ? 'var(--main)' : 'var(--c5)'}"/>
+        <text x="250" y="54" class="vz-t${hlOut ? ' vz-kw' : ''}">Chọn mẫu NN</text>
         <text x="250" y="74" class="vz-tag" text-anchor="middle">→ Hiệu lực bên ngoài</text>
-        <text x="250" y="94" class="vz-tag" text-anchor="middle">(khái quát tổng thể)</text>
+        <text x="250" y="94" class="vz-tag${hlOut ? ' vz-ok' : ''}" text-anchor="middle">(khái quát tổng thể)</text>
       </svg>`;
     } },
   ],
@@ -1248,24 +1269,24 @@ Object.assign(window.XSTK_THEORY_VIZ, {
         <text x="90" y="70" class="vz-tag" text-anchor="middle">Phơi nhiễm → Bệnh</text>
         <text x="90" y="94" class="vz-tag vz-ok" text-anchor="middle">Tính được RR &amp; OR</text>
         <rect x="178" y="22" width="144" height="94" rx="7" fill="var(--tint)" stroke="var(--main)"/>
-        <text x="250" y="48" class="vz-t vz-kw">Bệnh – chứng</text>
-        <text x="250" y="70" class="vz-tag" text-anchor="middle">Bệnh → Hỏi lại</text>
-        <text x="250" y="94" class="vz-tag vz-kw" text-anchor="middle">Chỉ tính OR = ad/bc</text>
+        <text x="250" y="46" class="vz-t vz-kw">Bệnh – chứng</text>
+        <text x="250" y="66" class="vz-tag" text-anchor="middle">Bệnh → Hỏi lại</text>
+        ${_fo(182, 76, 136, 36, 'vz-kw', 'Chỉ tính $\\mathrm{OR} = \\dfrac{ad}{bc}$')}
       </svg>`;
     } },
   ],
   "14.1": [
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
-      return `<svg class="fl-viz" viewBox="0 0 340 128" role="img" aria-label="Kiểm định t cho tương quan Pearson">
-        <rect x="4" y="4" width="332" height="120" rx="8" fill="var(--card)" stroke="var(--g)"/>
+      return `<svg class="fl-viz" viewBox="0 0 340 132" role="img" aria-label="Kiểm định t cho tương quan Pearson">
+        <rect x="4" y="4" width="332" height="124" rx="8" fill="var(--card)" stroke="var(--g)"/>
         <line x1="28" y1="68" x2="312" y2="68" stroke="var(--g)"/>
-        <line x1="90" y1="30" x2="90" y2="96" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3"/>
-        <line x1="250" y1="30" x2="250" y2="96" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <line x1="90" y1="30" x2="90" y2="94" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <line x1="250" y1="30" x2="250" y2="94" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3"/>
         <circle cx="170" cy="68" r="5" fill="var(--c5)"/>
         <text x="90" y="24" class="vz-tag vz-err" text-anchor="middle">−t*</text>
         <text x="170" y="52" class="vz-tag" text-anchor="middle">ρ = 0</text>
         <text x="250" y="24" class="vz-tag vz-err" text-anchor="middle">+t*</text>
-        <text x="170" y="110" class="vz-tag vz-kw" text-anchor="middle">Cỡ mẫu n = Σ fᵢ (df = n − 2), không phải số hàng!</text>
+        ${_fo(8, 98, 324, 24, 'vz-kw', 'Cỡ mẫu $n = \\sum f_i$ ($\\mathrm{df} = n - 2$), không phải số hàng!')}
       </svg>`;
     } },
   ],
@@ -1273,9 +1294,9 @@ Object.assign(window.XSTK_THEORY_VIZ, {
     { steps: [0, 1, 2, 3, 4], render: activeIdx => {
       return `<svg class="fl-viz" viewBox="0 0 340 130" role="img" aria-label="Biểu diễn R² = 1 - RSS/TSS">
         <rect x="4" y="4" width="332" height="122" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <text x="20" y="38" class="vz-tag">TSS (so với ȳ)</text>
+        ${_fo(20, 22, 160, 20, 'left', 'TSS (so với $\\bar{y}$)')}
         <rect x="20" y="46" width="300" height="24" rx="4" fill="var(--c5)" opacity=".55"/>
-        <text x="20" y="92" class="vz-tag vz-kw">Phần giải thích được (R²)</text>
+        ${_fo(20, 76, 220, 20, 'left vz-kw', 'Phần giải thích được ($R^2$)')}
         <rect x="20" y="100" width="210" height="20" rx="4" fill="var(--main)"/>
         <rect x="230" y="100" width="90" height="20" rx="4" fill="var(--err)"/>
         <text x="275" y="114" class="vz-tag" text-anchor="middle" style="fill:var(--bg)">RSS</text>
@@ -1314,15 +1335,15 @@ Object.assign(window.XSTK_THEORY_VIZ, {
       for (let x = 28; x <= 312; x += 4) {
         const z = (x - 170) / 38;
         const p = 1 / (1 + Math.exp(-z));
-        path += (x === 28 ? 'M' : 'L') + x + ' ' + (112 - p * 84).toFixed(1) + ' ';
+        path += (x === 28 ? 'M' : 'L') + x + ' ' + (108 - p * 84).toFixed(1) + ' ';
       }
-      return `<svg class="fl-viz" viewBox="0 0 340 140" role="img" aria-label="Hàm sigmoid trong hồi quy logistic">
-        <rect x="4" y="4" width="332" height="132" rx="8" fill="var(--card)" stroke="var(--g)"/>
-        <line x1="24" y1="112" x2="316" y2="112" stroke="var(--g)"/>
-        <line x1="24" y1="49" x2="316" y2="49" stroke="var(--err)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      return `<svg class="fl-viz" viewBox="0 0 340 158" role="img" aria-label="Hàm sigmoid trong hồi quy logistic">
+        <rect x="4" y="4" width="332" height="150" rx="8" fill="var(--card)" stroke="var(--g)"/>
+        <line x1="24" y1="108" x2="316" y2="108" stroke="var(--g)"/>
+        <line x1="24" y1="45" x2="316" y2="45" stroke="var(--err)" stroke-width="1.2" stroke-dasharray="4 3"/>
         <path d="${path}" fill="none" stroke="var(--main)" stroke-width="2.4"/>
-        <text x="312" y="44" class="vz-tag vz-err" text-anchor="end">p = 0,75</text>
-        <text x="170" y="128" class="vz-tag" text-anchor="middle">p = 1 / (1 + e⁻ᶯ) luôn nằm trong (0, 1)</text>
+        <text x="312" y="40" class="vz-tag vz-err" text-anchor="end">p = 0,75</text>
+        ${_fo(8, 112, 324, 38, 'vz-ink', '$p = \\dfrac{1}{1 + e^{-\\eta}}$ luôn nằm trong $(0, 1)$')}
       </svg>`;
     } },
   ],
