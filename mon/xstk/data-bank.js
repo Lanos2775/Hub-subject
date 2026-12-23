@@ -6,7 +6,7 @@ window.XSTK_PORTAL = [
     week: 1, topic: 1, title: "Phép đo lặp",
     source: "Dựa trên PS01 · Bài 3", lessonWeek: "1", section: 4,
     formula: "M=\\frac1k\\sum_i\\bar x_i",
-    legend: "k là số pin, x̄ᵢ là nhiệt độ trung bình của pin i.",
+    legend: "$k$ là số pin, $\\bar{x}_i$ là nhiệt độ trung bình của pin $i$.",
     items: [
       ["Ba pin P1, P2, P3 được đo lần lượt 2, 4, 1 lần. Mỗi hàng là một lượt đo. Khóa nào phân biệt các lượt?", ["Mã pin và số thứ tự lượt trong pin", "Mã pin", "Nhiệt độ", "Số thứ tự trong pin"], "Mã pin lặp, số lượt có thể trùng giữa các pin. Ghép hai trường để phân biệt."],
       ["Ba pin P1, P2, P3 được đo lần lượt 2, 4, 1 lần. Có mấy hàng nếu mỗi lượt một hàng?", 7.0, "Ba pin đóng góp 2 + 4 + 1 = 7 lượt."],
@@ -154,7 +154,7 @@ window.XSTK_PORTAL = [
       ["Năm chim có độ lệch chiều dài mỏ x = −2, −1, 0, 1, 2 mm so với mốc 39 mm. Cánh dài y = 180 + x² mm. Tương quan Pearson r?", 0.0, "Trung bình x bằng 0. Tích độ lệch ở hai phía triệt tiêu.", "Sxy = 0 và hai phương sai dương."],
       ["Năm chim có độ lệch chiều dài mỏ x = −2, −1, 0, 1, 2 mm so với mốc 39 mm. Cánh dài y = 180 + x² mm. Hồi quy tuyến tính đơn có chặn dự đoán y tại x = 2 bằng mấy mm?", 182.0, "Dốc bằng 0 vì Sxy = 0. Đường ngang qua trung bình y = 182."],
       ["Năm chim có độ lệch chiều dài mỏ x = −2, −1, 0, 1, 2 mm so với mốc 39 mm. Cánh dài y = 180 + x² mm. r bằng 0 cho thấy gì?", ["Không có xu hướng tuyến tính", "Hai biến độc lập", "y luôn bằng 0", "Không thể dự đoán y"], "Đồ thị chữ U đối xứng vẫn có quan hệ hàm số."],
-      ["Cho x = np.arange(-2,3) và y = 180 + x**2. plt.scatter(x,y) hiện hình gì?", ["Chữ U", "Đường ngang", "Đường thẳng tăng", "Đường thẳng giảm"], "Hai đầu có y = 184 và điểm giữa có y = 180."],
+      ["Cho `x = np.arange(-2,3)` và `y = 180 + x**2`. `plt.scatter(x,y)` hiện hình gì?", ["Chữ U", "Đường ngang", "Đường thẳng tăng", "Đường thẳng giảm"], "Hai đầu có y = 184 và điểm giữa có y = 180."],
     ]
   },
   {
@@ -245,7 +245,7 @@ window.XSTK_PORTAL = [
       ["f(x) = cx trên (0,1), bằng 0 bên ngoài. Tính P(X < 0,5).", 0.25, "Chuẩn hóa được c = 2. Nguyên hàm của 2x là x².", "Thay 0,5 được 0,25."],
       ["f(x) = cx trên (0,1), bằng 0 bên ngoài. Tính phương sai X.", 0.05555555555555555, "Với c = 2, tích phân 2x² cho kỳ vọng 2/3, tích phân 2x³ cho mômen hai 1/2.", "Lấy 1/2 − 4/9 = 1/18."],
       ["f(x) = cx trên (0,1), bằng 0 bên ngoài. f(0,75) = 1,5 có hợp lệ không?", ["Có, mật độ có thể vượt 1", "Không, mọi mật độ tối đa 1", "Không, vì c dương", "Có, xác suất điểm là 1,5"], "Xác suất là diện tích. Tại một điểm xác suất bằng 0."],
-      ["f(x) = cx trên (0,1), bằng 0 bên ngoài. Với X là mảng mẫu, np.mean(X**2) ước lượng gì?", ["E(X²)", "E(X)²", "Var(X)", "F(2)"], "Bình phương từng quan sát trước khi lấy trung bình."],
+      ["$f(x) = cx$ trên $(0,1)$, bằng $0$ bên ngoài. Với $X$ là mảng mẫu, `np.mean(X**2)` ước lượng gì?", ["$E(X^2)$", "$E(X)^2$", "$\\mathrm{Var}(X)$", "$F(2)$"], "Bình phương từng quan sát trước khi lấy trung bình."],
     ]
   },
   {
@@ -258,18 +258,18 @@ window.XSTK_PORTAL = [
       ["Thời gian phản ứng Y chuẩn, trung bình 0,4 s, SD 0,05 s. Chuẩn hóa Y = 0,5 s được z bằng mấy?", 2.0, "Lấy (0,5 − 0,4)/0,05 = 2."],
       ["Thời gian phản ứng Y chuẩn, trung bình 0,4 s, SD 0,05 s. Cho Φ(1) = 0,84. P(Y ≤ 0,45) xấp xỉ bao nhiêu?", 0.84, "Mốc 0,45 cao hơn trung bình một độ lệch chuẩn.", "Tra Φ(1) theo đề."],
       ["Chiều dài cáp X phân phối đều liên tục từ 1200 đến 1210 mm. Vì sao P(X = 1205) bằng 0?", ["Một điểm có độ dài 0", "1205 ngoài miền", "Mật độ bằng 0 tại đó", "1205 là số lẻ"], "Phân phối liên tục gán xác suất theo diện tích."],
-      ["norm.sf(0.45,loc=0.4,scale=0.05) tính gì?", ["P(Y > 0,45)", "P(Y ≤ 0,45)", "P(Y = 0,45)", "Mật độ tại 0,45"], "sf trả xác suất đuôi phải với scale là độ lệch chuẩn."],
+      ["Với $Y \\sim N(0{,}4;\\, 0{,}05^2)$, lệnh `norm.sf(0.45, loc=0.4, scale=0.05)` tính gì?", ["$P(Y > 0{,}45)$", "$P(Y \\le 0{,}45)$", "$P(Y = 0{,}45)$", "Mật độ tại 0,45"], "sf trả xác suất đuôi phải với scale là độ lệch chuẩn."],
     ]
   },
   {
     week: 7, topic: 3, title: "Giới hạn trung tâm",
     source: "Điều chỉnh dữ kiện từ PS07 · Bài 12 + 13", lessonWeek: "7", section: 4,
     formula: "SE(\\bar X)=\\sigma/\\sqrt n,\\quad P(\\vert \\bar X-\\mu\\vert \\ge a)\\le\\frac{\\sigma^2}{na^2}",
-    legend: "a là mức lệch dương, X̄ là trung bình n phép đo độc lập cùng phân phối.",
+    legend: "$a$ là mức lệch dương, $\\bar{X}$ là trung bình $n$ phép đo độc lập cùng phân phối.",
     items: [
-      ["100 sản phẩm đo độc lập cùng phân phối, trung bình tổng thể 100, phương sai 25. Theo Chebyshev, cận trên của P(∣X̄ − 100∣ ≥ 2) bằng mấy?", 0.0625, "Phương sai trung bình là 25/100 = 0,25.", "Chia cho 2² được 1/16."],
+      ["100 sản phẩm đo độc lập cùng phân phối, trung bình tổng thể 100, phương sai 25. Theo Chebyshev, cận trên của $P(|\\bar{X} - 100| \\ge 2)$ bằng mấy?", 0.0625, "Phương sai trung bình là 25/100 = 0,25.", "Chia cho 2² được 1/16."],
       ["100 sản phẩm đo độc lập cùng phân phối, trung bình tổng thể 100, phương sai 25. Sai số chuẩn của trung bình?", 0.5, "Lấy 5 chia căn 100 được 0,5."],
-      ["100 sản phẩm đo độc lập cùng phân phối, trung bình tổng thể 100, phương sai 25. Dùng CLT và Φ(2) ≈ 0,977. P(X̄ > 101) xấp xỉ bao nhiêu?", 0.023, "Chuẩn hóa được (101 − 100)/0,5 = 2.", "Đuôi phải bằng 1 − 0,977."],
+      ["100 sản phẩm đo độc lập cùng phân phối, trung bình tổng thể 100, phương sai 25. Dùng CLT và $\\Phi(2) \\approx 0{,}977$. $P(\\bar{X} > 101)$ xấp xỉ bao nhiêu?", 0.023, "Chuẩn hóa được (101 − 100)/0,5 = 2.", "Đuôi phải bằng 1 − 0,977."],
       ["100 sản phẩm đo độc lập cùng phân phối, trung bình tổng thể 100, phương sai 25. Luật số lớn nói gì khi tăng cỡ mẫu?", ["Trung bình mẫu tiến gần 100", "Từng số đo tiến về 100", "Tổng tiến về 100", "Phương sai tổng thể giảm"], "Luật áp dụng cho trung bình qua nhiều lần đo, từng số đo vẫn biến động."],
       ["x có 500 hàng, mỗi hàng một mẫu 100 sản phẩm. x.mean(axis=1) cho gì?", ["500 trung bình mẫu", "100 trung bình cột", "Một tổng", "500 phương sai"], "axis=1 gộp các cột trong từng hàng."],
     ]
@@ -330,7 +330,7 @@ window.XSTK_PORTAL = [
     week: 9, topic: 2, title: "Khoảng cho tỉ lệ",
     source: "Điều chỉnh dữ kiện từ PS09 · Bài 13", lessonWeek: "9", section: 4,
     formula: "\\hat p\\pm z^*\\sqrt{\\hat p(1-\\hat p)/n}",
-    legend: "p̂ là tỉ lệ mẫu. z* là phân vị chuẩn cho mức tin cậy đã chọn.",
+    legend: "$\\hat{p}$ là tỉ lệ mẫu. $z^*$ là phân vị chuẩn cho mức tin cậy đã chọn.",
     items: [
       ["Trong 100 vi mạch độc lập, 80 qua kiểm tra. Dùng khoảng Wald 95%, z* = 1,96. Tỉ lệ đạt mẫu?", 0.8, "Lấy 80/100 = 0,8."],
       ["Trong 100 vi mạch độc lập, 80 qua kiểm tra. Dùng khoảng Wald 95%, z* = 1,96. Sai số chuẩn ước lượng?", 0.04, "Tính 0,8 × 0,2 rồi chia 100 được 0,0016.", "Lấy căn được 0,04."],
@@ -371,10 +371,10 @@ window.XSTK_PORTAL = [
     formula: "CI=[q_{.025},q_{.975}]",
     legend: "q là phân vị của các trung bình bootstrap. Độ lệch chuẩn của chúng ước lượng SE.",
     items: [
-      ["Tuổi thọ pin trung bình 412 giờ. SD của các trung bình bootstrap là 8,2 giờ. SE bootstrap bằng mấy giờ?", 8.2, "Dùng trực tiếp SD của các trung bình đã lấy mẫu lại."],
+      ["Tuổi thọ 80 pin trung bình 412 giờ. SD của các trung bình bootstrap là 8,2 giờ. SE bootstrap bằng mấy giờ?", 8.2, "Dùng trực tiếp SD của các trung bình đã lấy mẫu lại."],
       ["Tuổi thọ 80 pin trung bình 412 giờ. Các trung bình bootstrap có SD 8,2 giờ và hai phân vị 2,5%, 97,5% là 396,5 và 428,7 giờ. Khoảng phân vị 95% là khoảng nào?", ["396,5 đến 428,7", "403,8 đến 420,2", "396,5 đến 412", "412 đến 428,7"], "Hai phân vị đã cho chừa 2,5% ở mỗi đuôi."],
-      ["Tuổi thọ pin trung bình 412 giờ. SD của các trung bình bootstrap là 8,2 giờ. Với mốc 2, cận dưới khoảng đối xứng theo SE là mấy giờ?", 395.6, "Biên sai số bằng 2 × 8,2 = 16,4 giờ.", "Cận dưới là 412 − 16,4 = 395,6 giờ."],
-      ["Tăng số lượt bootstrap chủ yếu làm gì?", ["Giảm dao động do mô phỏng", "Tăng số pin thật", "Xóa thiên lệch chọn mẫu", "Buộc SE về 0"], "Rút lại nhiều hơn làm ước lượng phân vị ổn định hơn trên cùng mẫu gốc."],
+      ["Tuổi thọ 80 pin trung bình 412 giờ. SD của các trung bình bootstrap là 8,2 giờ. Với mốc 2, cận dưới khoảng đối xứng theo SE là mấy giờ?", 395.6, "Biên sai số bằng 2 × 8,2 = 16,4 giờ.", "Cận dưới là 412 − 16,4 = 395,6 giờ."],
+      ["Trong bài toán tuổi thọ pin trên, tăng số lượt bootstrap chủ yếu làm gì?", ["Giảm dao động do mô phỏng", "Tăng số pin thật", "Xóa thiên lệch chọn mẫu", "Buộc SE về 0"], "Rút lại nhiều hơn làm ước lượng phân vị ổn định hơn trên cùng mẫu gốc."],
       ["m chứa các trung bình bootstrap. Lệnh nào lấy hai cận của khoảng phân vị 95%?", ["np.quantile(m,[.025,.975])", "np.mean(m)", "np.std(m)", "np.quantile(m,[.05,.95])"], "quantile nhận xác suất từ 0 đến 1. Hai mốc 0,05 và 0,95 chỉ bao giữa 90%."],
     ]
   },
@@ -498,7 +498,7 @@ window.XSTK_PORTAL = [
     week: 13, topic: 3, title: "Thí nghiệm phân khối",
     source: "Dựa trên PS13 · Bài 10", lessonWeek: "13", section: 2,
     formula: "\\Delta=\\sum_g(n_g/n)\\Delta_g",
-    legend: "n_g đếm người trong khối g. Δ_g là điểm mới trừ cũ trong khối.",
+    legend: "$n_g$ đếm người trong khối $g$. $\\Delta_g$ là điểm mới trừ cũ trong khối.",
     items: [
       ["Khối cao, vừa, thấp có 30, 50, 20 người. Điểm mới và cũ lần lượt (78,72), (72,68), (60,62). Hiệu mới trừ cũ ở khối thấp?", -2.0, "Điểm mới 60 trừ 62 bằng −2."],
       ["Khối cao, vừa, thấp có 30, 50, 20 người. Điểm mới và cũ lần lượt (78,72), (72,68), (60,62). Hiệu trung bình theo số người?", 3.4, "Ba hiệu là 6, 4, −2.", "Tính 0,3 × 6 + 0,5 × 4 − 0,2 × 2 = 3,4."],
@@ -556,7 +556,7 @@ window.XSTK_PORTAL = [
       ["Hai mô hình cùng mẫu có RSS lần lượt 60 và 90, TSS = 300. R² của B (mô hình sau)?", 0.7, "Lấy 1 − 90/300 = 0,7."],
       ["Hai mô hình cùng mẫu có RSS lần lượt 60 và 90, TSS = 300. Đổi cả số đo lẫn dự đoán từ kg sang g. RSS tăng mấy lần?", 1000000.0, "Phần dư nhân 1000. Bình phương làm RSS nhân 1000²."],
       ["Hai mô hình cùng mẫu có RSS lần lượt 60 và 90, TSS = 300. R² của A cao hơn cho thấy gì?", ["A có RSS nhỏ hơn trên mẫu này", "A luôn tốt hơn ngoài mẫu", "A xác định nhân quả", "A không còn sai số"], "Cùng TSS nên R² cao hơn tương ứng RSS thấp hơn."],
-      ["y và pred là mảng NumPy. 1-((y-pred)**2).sum()/((y-y.mean())**2).sum() tính gì?", ["R²", "RSE", "RSS", "TSS"], "Tử là tổng bình phương sai số, mẫu là tổng biến thiên. Lấy 1 trừ tỉ số."],
+      ["`y` và `pred` là mảng NumPy. `1 - ((y-pred)**2).sum()/((y-y.mean())**2).sum()` tính gì?", ["$R^2$", "RSE", "RSS", "TSS"], "Tử là tổng bình phương sai số, mẫu là tổng biến thiên. Lấy 1 trừ tỉ số."],
     ]
   },
   {
@@ -607,7 +607,7 @@ window.XSTK_PORTAL = [
       ["Xác suất 0,20, 0,35, 0,55, 0,80 ứng với nhãn thật 0, 1, 0, 1. Gán 1 khi đạt ngưỡng. Ở ngưỡng 0,5, dãy nhãn dự đoán là gì?", ["0 0 1 1", "0 1 1 1", "0 1 0 1", "1 1 0 0"], "Chỉ hai xác suất cuối đạt 0,5."],
       ["Xác suất 0,20, 0,35, 0,55, 0,80 ứng với nhãn thật 0, 1, 0, 1. Gán 1 khi đạt ngưỡng. Tỉ lệ sai ở ngưỡng 0,5?", 0.5, "Sai ở vị trí 2 và 3. Chia 2 cho 4 được 0,5."],
       ["Xác suất 0,20, 0,35, 0,55, 0,80 ứng với nhãn thật 0, 1, 0, 1. Gán 1 khi đạt ngưỡng. Ngưỡng 0,3, mỗi dương giả tốn 2, âm giả tốn 10, đúng không tốn phí. Tổng phí?", 2.0, "Dự đoán 0, 1, 1, 1 nên có một dương giả và không có âm giả.", "Tổng phí bằng 1 × 2 + 0 × 10 = 2."],
-      ["Dự đoán 1 nếu xác suất đạt ngưỡng. Hạ ngưỡng từ 0,5 xuống 0,3 làm thay đổi gì?", ["Bớt một âm tính giả", "Thêm một dương tính giả", "Mất một dương tính thật", "Không đổi nhãn"], "Chỉ 0,35 vượt ngưỡng mới mà chưa đạt ngưỡng cũ. Nhãn thật là 1."],
+      ["Xác suất 0,20; 0,35; 0,55; 0,80 ứng với nhãn thật 0, 1, 0, 1. Dự đoán 1 nếu xác suất đạt ngưỡng. Hạ ngưỡng từ 0,5 xuống 0,3 làm thay đổi gì?", ["Bớt một âm tính giả", "Thêm một dương tính giả", "Mất một dương tính thật", "Không đổi nhãn"], "Chỉ 0,35 vượt ngưỡng mới mà chưa đạt ngưỡng cũ. Nhãn thật là 1."],
       ["p là mảng xác suất, y là nhãn thật. Ngưỡng là 0,3. ((p>=.3) & (y==0)).sum() đếm gì?", ["Dương tính giả", "Âm tính giả", "Dương tính thật", "Âm tính thật"], "Điều kiện đầu dự đoán 1, điều kiện sau yêu cầu nhãn thật 0. Chỉ vị trí 3 thỏa."],
     ]
   },
