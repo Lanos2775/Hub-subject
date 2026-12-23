@@ -25,7 +25,15 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (
 if (S.soundOn === undefined) S.soundOn = true;
 if (!S.ans || typeof S.ans !== 'object') S.ans = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const ANS = S.ans, open = {}, vizIdx = {}, thSel = {};
+const ANS = S.ans, open = {}, vizIdx = {}, thSel = {}, hintOpen = {};
+const HL_KEY = 'xstk.hl.v1';
+let hlStore = {};
+try { hlStore = JSON.parse(localStorage.getItem(HL_KEY) || '{}') || {}; } catch (e) { hlStore = {}; }
+const saveHl = () => { try { localStorage.setItem(HL_KEY, JSON.stringify(hlStore)); } catch (e) {} };
+const hasSelText = () => {
+  const s = window.getSelection && window.getSelection();
+  return !!(s && !s.isCollapsed && s.toString().trim());
+};
 const SC_KEY = 'xstk.scratch.notes';
 let scratchOpen = false, scratchNotes = [];
 try { scratchNotes = JSON.parse(localStorage.getItem(SC_KEY) || '[]'); if (!Array.isArray(scratchNotes)) scratchNotes = []; } catch (e) { scratchNotes = []; }
@@ -206,20 +214,66 @@ function setPrompt(cfg) {
   elp.hidden = false;
 }
 
-/* ---------- tô màu vàng keyword trong lý thuyết (DOM an toàn, không innerHTML) ---------- */
-const KW_RE = /(Đơn vị quan sát|Khung dữ liệu gọn|Khóa nhận diện|Dữ liệu đo lặp|Số hàng|Trung bình gộp|trung bình của các trung bình nhóm|Biến phân loại|Biến số|danh nghĩa|thứ bậc|rời rạc|liên tục|Mã nhận diện|Số 0|Ô thiếu|Tỷ lệ|trung bình|Mô tả|Khái quát|Liên hệ|Nhân quả|Dự đoán|Python|df\.shape|df\.dtypes|df\.head\(\)|mẫu ngẫu nhiên|tổng thể|phương sai|độ lệch chuẩn|IQR|phần dư|tương quan|xác suất|Bayes|độc lập|xung khắc|Poisson|nhị thức|siêu bội|phân phối chuẩn|CLT|bootstrap|giả thuyết không|đối thuyết|p-value|SUTVA|positivity|ignorability|ATE|ATT|ATC|RSE|RMSE|logistic|ma trận nhầm lẫn|Nghịch lý Simpson|Hàng rào trên|ngoại lai|biến chỉ báo|tương tác|Chebyshev|Luật số lớn|sai số chuẩn|biên sai số|bậc tự do|lực kiểm định|Precision|Recall|quá khớp|overfitting|sigmoid|odds|log-odds|hiệu lực nội tại|hiệu lực bên ngoài|chuẩn hóa|thuần tập|bệnh–chứng|RR|OR|RSS|TSS|R²|OLS|Pearson|hypergeom\.pmf|poisson\.sf|poisson\.pmf|poisson\.cdf|norm\.cdf|np\.ceil|np\.quantile|np\.corrcoef|np\.average|np\.sqrt|pd\.crosstab|rng\.choice)/gi;
-function richText(cls, text) {
-  const p = el('p', cls);
+/* ---------- tô màu vàng thuật ngữ chính (giới hạn ranh giới từ nghiêm ngặt, ưu tiên cụm đầy đủ) ---------- */
+const KW_CS = ['PPV', 'SUTVA', 'ATE', 'ATT', 'ATC', 'CLT', 'IQR', 'RSE', 'RMSE', 'RSS', 'TSS', 'OLS', 'PMF', 'CDF', 'SE', 'ME', 'SD', 'RR', 'OR', 'R²'];
+const KW_CI = [
+  'trung bình của các trung bình nhóm', 'đường hồi quy bình phương tối thiểu', 'giá trị tiên đoán dương (PPV)',
+  'hiệu ứng tỷ lệ nền (base rate)', 'tỷ lệ mắc nền (base rate)', 'định lý giới hạn trung tâm (CLT)', 'định lý giới hạn trung tâm',
+  'khoảng tin cậy bootstrap phân vị', 'không can nhiễu giữa người', 'xác suất sai lầm loại II',
+  'xác suất sai lầm loại I', 'tổng bình phương độ lệch', 'tổng bình phương phần dư',
+  'hệ số tương quan Pearson', 'tỷ lệ dương tính giả', 'tỷ lệ phân loại sai', 'hiệu ứng tỷ lệ nền',
+  'gán can thiệp ngẫu nhiên', 'bảng tần số hai chiều', 'sai số chuẩn bootstrap', 'sai số chuẩn phần dư',
+  'quá khớp (overfitting)', 'chọn mẫu ngẫu nhiên', 'xác suất có điều kiện', 'hàm phân phối tích lũy',
+  'trung bình có trọng số', 'nghiên cứu bệnh–chứng', 'tỷ lệ nền (base rate)', 'nghịch lý Simpson',
+  'sai lệch chọn nhóm', 'tỷ lệ có điều kiện', 'xác suất hậu nghiệm', 'xác suất tiên nghiệm',
+  'xác suất toàn phần', 'nghiên cứu thuần tập', 'bất đẳng thức Chebyshev', 'phân phối Student t',
+  'phân phối nhị thức', 'phân phối siêu bội', 'phân phối Poisson', 'phân phối chuẩn', 'phân phối đều',
+  'khung dữ liệu gọn', 'hiệu lực bên ngoài', 'hiệu lực khái quát', 'hiệu lực nội tại',
+  'thí nghiệm phân khối', 'biểu đồ phân tán', 'ma trận nhầm lẫn', 'kết quả tiềm năng',
+  'tác động trung bình', 'thiết kế bắt chéo', 'phương sai tổng thể', 'trung bình tổng thể',
+  'sai số chuẩn gộp', 'số hạng tương tác', 'tần suất tự nhiên', 'đơn vị quan sát',
+  'khoảng biến thiên', 'hồi quy tuyến tính', 'tỷ lệ bệnh nền', 'tỷ lệ dương giả',
+  'tác động cá thể', 'hồi quy logistic', 'hàm khối xác suất', 'sai lầm loại II',
+  'sai lầm loại I', 'khóa nhận diện', 'dữ liệu đo lặp', 'trung bình gộp', 'trung bình mẫu',
+  'phương sai mẫu', 'độ lệch chuẩn', 'biến phân loại', 'mã nhận diện', 'hàng rào trên',
+  'mẫu ngẫu nhiên', 'giả thuyết không', 'hệ số xác định', 'khoảng tin cậy', 'ngẫu nhiên hóa',
+  'biến nhiễu ẩn', 'selection bias', 'công thức Bayes', 'định lý Bayes', 'bảng tần số',
+  'biến chỉ báo', 'luật số lớn', 'sai số chuẩn', 'biên sai số', 'lực kiểm định',
+  'mẫu tự nguyện', 'giá trị thiếu', 'mức tin cậy', 'tỷ lệ nền', 'tỷ lệ gộp', 'tỷ lệ mẫu',
+  'hàm mật độ', 'không nhiễu', 'ignorability', 'overfitting', 'danh nghĩa', 'bậc tự do',
+  'positivity', 'chồng lấn', 'tứ phân vị', 'đối thuyết', 'biến nhiễu', 'chuẩn hóa',
+  'tổng thể', 'ngoại lai', 'xung khắc', 'nhị thức', 'siêu bội', 'quá khớp', 'tương quan',
+  'base rate', 'trung vị', 'phần dư', 'trục tung', 'bootstrap', 'Precision', 'log-odds',
+  'thứ bậc', 'rời rạc', 'liên tục', 'độc lập', 'biến số', 'ô thiếu', 'p-value', 'Poisson',
+  'sigmoid', 'Chebyshev', 'Recall', 'Bayes', 'số 0', 'odds'
+];
+const _escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const KW_CS_RE = new RegExp(`(?<![\\p{L}\\p{N}_])(${KW_CS.map(_escRe).join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
+const KW_CI_RE = new RegExp(`(?<![\\p{L}\\p{N}_])(${KW_CI.map(_escRe).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
+
+function appendKwText(parent, seg) {
+  if (!seg) return;
+  const spans = [];
+  const collect = re => {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(seg)) !== null) {
+      spans.push([m.index, m.index + m[0].length]);
+    }
+  };
+  collect(KW_CI_RE);
+  collect(KW_CS_RE);
+  if (!spans.length) { parent.append(seg); return; }
+  /* Ưu tiên khớp bắt đầu sớm hơn, nếu trùng điểm đầu ưu tiên cụm dài hơn */
+  spans.sort((a, b) => a[0] - b[0] || (b[1] - b[0]) - (a[1] - a[0]));
   let last = 0;
-  KW_RE.lastIndex = 0;
-  let m;
-  while ((m = KW_RE.exec(text)) !== null) {
-    if (m.index > last) p.append(text.slice(last, m.index));
-    p.append(el('span', 'fl-kw', m[0]));
-    last = m.index + m[0].length;
+  for (const [s, e] of spans) {
+    if (s < last) continue;
+    if (s > last) parent.append(seg.slice(last, s));
+    parent.append(el('span', 'fl-kw', seg.slice(s, e)));
+    last = e;
   }
-  if (last < text.length) p.append(text.slice(last));
-  return p;
+  if (last < seg.length) parent.append(seg.slice(last));
 }
 
 /* ---------- render inline math ($...$), code (`...`), bold (**...**) an toàn ---------- */
@@ -231,14 +285,7 @@ function fillInline(parent, text, highlightKw) {
   const appendPlain = seg => {
     if (!seg) return;
     if (!highlightKw) { parent.append(seg); return; }
-    let l2 = 0, m2;
-    const kwRe = new RegExp(KW_RE.source, 'gi');
-    while ((m2 = kwRe.exec(seg)) !== null) {
-      if (m2.index > l2) parent.append(seg.slice(l2, m2.index));
-      parent.append(el('span', 'fl-kw', m2[0]));
-      l2 = m2.index + m2[0].length;
-    }
-    if (l2 < seg.length) parent.append(seg.slice(l2));
+    appendKwText(parent, seg);
   };
   while ((m = re.exec(str)) !== null) {
     if (m.index > last) appendPlain(str.slice(last, m.index));
@@ -265,8 +312,316 @@ function richInline(cls, text, highlightKw) {
   return fillInline(el('p', cls), text, highlightKw);
 }
 
+/* ---------- chức năng người dùng tự bôi đen để highlight (lưu localStorage) ---------- */
+function hlUnits(root) {
+  const units = [];
+  const walk = node => {
+    if (node.nodeType === 3) {
+      const len = node.nodeValue ? node.nodeValue.length : 0;
+      if (len > 0) units.push({ type: 'text', node, len });
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName;
+    if (tag === 'SVG' || tag === 'MATH' || tag === 'SCRIPT' || tag === 'STYLE') return;
+    if (node !== root && tag === 'BUTTON') return;
+    if (node.classList.contains('fl-tex') || node.classList.contains('fl-hl-pop')) return;
+    if (node.classList.contains('fl-im')) {
+      const len = (node.textContent || '').length;
+      if (len > 0) units.push({ type: 'elem', node, len });
+      return;
+    }
+    for (let c = node.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  walk(root);
+  return units;
+}
+
+function unwrapHighlights(root) {
+  root.querySelectorAll('.fl-im.fl-uh').forEach(sp => {
+    sp.classList.remove('fl-uh', 'fl-uh-y', 'fl-uh-g', 'fl-uh-b', 'fl-uh-r');
+    sp.removeAttribute('data-hl-idx');
+  });
+  root.querySelectorAll('mark.fl-uh').forEach(mk => {
+    const p = mk.parentNode;
+    if (!p) return;
+    while (mk.firstChild) p.insertBefore(mk.firstChild, mk);
+    p.removeChild(mk);
+  });
+  root.normalize();
+}
+
+function mergeHlList(list) {
+  const clean = (list || []).filter(r => r && r.e > r.s && r.c).sort((a, b) => a.s - b.s || a.e - b.e);
+  const out = [];
+  for (const r of clean) {
+    const prev = out[out.length - 1];
+    if (prev && prev.c === r.c && r.s <= prev.e) prev.e = Math.max(prev.e, r.e);
+    else out.push({ s: r.s, e: r.e, c: r.c });
+  }
+  return out;
+}
+
+function applyHighlights(root) {
+  if (!root || !root.dataset || !root.dataset.hlKey) return;
+  const key = root.dataset.hlKey;
+  unwrapHighlights(root);
+  const list = hlStore[key];
+  if (!list || !list.length) return;
+  const units = hlUnits(root);
+  let pos = 0;
+  const mapped = units.map(u => { const item = { ...u, s: pos, e: pos + u.len }; pos += u.len; return item; });
+  /* Xử lý từ cuối về đầu để splitText không làm lệch vị trí nút phía trước */
+  for (let ui = mapped.length - 1; ui >= 0; ui--) {
+    const u = mapped[ui];
+    const hits = [];
+    list.forEach((r, idx) => {
+      const os = Math.max(u.s, r.s), oe = Math.min(u.e, r.e);
+      if (oe > os) hits.push({ s: os - u.s, e: oe - u.s, c: r.c, idx });
+    });
+    if (!hits.length) continue;
+    if (u.type === 'elem') {
+      const h = hits[hits.length - 1];
+      u.node.classList.add('fl-uh', 'fl-uh-' + h.c);
+      u.node.dataset.hlIdx = String(h.idx);
+    } else {
+      let curNode = u.node;
+      for (let hi = hits.length - 1; hi >= 0; hi--) {
+        const h = hits[hi];
+        if (h.e < curNode.nodeValue.length) curNode.splitText(h.e);
+        const mid = h.s > 0 ? curNode.splitText(h.s) : curNode;
+        const mk = document.createElement('mark');
+        mk.className = 'fl-uh fl-uh-' + h.c;
+        mk.dataset.hlIdx = String(h.idx);
+        mid.parentNode.insertBefore(mk, mid);
+        mk.appendChild(mid);
+      }
+    }
+  }
+}
+
+function setHlKey(node, key) {
+  if (!node || !key) return node;
+  node.dataset.hlKey = key;
+  applyHighlights(node);
+  return node;
+}
+
+function getBlockOffsetsFromRange(block, range) {
+  const units = hlUnits(block);
+  let pos = 0, start = null, end = null;
+  for (const u of units) {
+    const ur = document.createRange();
+    if (u.type === 'elem') ur.selectNode(u.node);
+    else ur.selectNodeContents(u.node);
+    /* W3C DOM: END_TO_START so sánh range.start vs ur.end (<0 là start < ur.end);
+       START_TO_END so sánh range.end vs ur.start (>0 là end > ur.start). */
+    const startBeforeUnitEnd = range.compareBoundaryPoints(Range.END_TO_START, ur) < 0;
+    const endAfterUnitStart = range.compareBoundaryPoints(Range.START_TO_END, ur) > 0;
+    if (startBeforeUnitEnd && endAfterUnitStart) {
+      let ls = 0, le = u.len;
+      if (u.type === 'text') {
+        if (range.startContainer === u.node) ls = range.startOffset;
+        else if (range.compareBoundaryPoints(Range.START_TO_START, ur) > 0) {
+          const tmp = document.createRange();
+          tmp.selectNodeContents(u.node);
+          tmp.setEnd(range.startContainer, range.startOffset);
+          ls = Math.min(u.len, tmp.toString().length);
+        }
+        if (range.endContainer === u.node) le = range.endOffset;
+        else if (range.compareBoundaryPoints(Range.END_TO_END, ur) < 0) {
+          const tmp = document.createRange();
+          tmp.selectNodeContents(u.node);
+          tmp.setEnd(range.endContainer, range.endOffset);
+          le = Math.min(u.len, tmp.toString().length);
+        }
+      }
+      if (le > ls) {
+        if (start === null) start = pos + ls;
+        end = pos + le;
+      }
+    }
+    pos += u.len;
+  }
+  return (start !== null && end !== null && end > start) ? { s: start, e: end } : null;
+}
+
+function addHighlightRange(key, s, e, color) {
+  const prev = hlStore[key] || [];
+  const next = [];
+  for (const r of prev) {
+    if (r.e <= s || r.s >= e) { next.push(r); continue; }
+    if (r.s < s) next.push({ s: r.s, e: s, c: r.c });
+    if (r.e > e) next.push({ s: e, e: r.e, c: r.c });
+  }
+  next.push({ s, e, c: color });
+  hlStore[key] = mergeHlList(next);
+  saveHl();
+}
+
+function removeHighlightSpan(key, s, e) {
+  const prev = hlStore[key] || [];
+  const next = [];
+  for (const r of prev) {
+    if (r.e <= s || r.s >= e) { next.push(r); continue; }
+    if (r.s < s) next.push({ s: r.s, e: s, c: r.c });
+    if (r.e > e) next.push({ s: e, e: r.e, c: r.c });
+  }
+  if (next.length) hlStore[key] = mergeHlList(next);
+  else delete hlStore[key];
+  saveHl();
+}
+
+let hlPop = null, hlCtx = null; /* { mode: 'sel'|'mark', items: [{ block, key, s, e }], markIdx? } */
+function hideHlPop() {
+  if (hlPop) hlPop.hidden = true;
+  hlCtx = null;
+}
+function countVisibleHighlights() {
+  let n = 0;
+  document.querySelectorAll('[data-hl-key]').forEach(b => {
+    const arr = hlStore[b.dataset.hlKey];
+    if (arr) n += arr.length;
+  });
+  return n;
+}
+function ensureHlPop() {
+  if (hlPop) return hlPop;
+  const pop = el('div', 'fl-hl-pop');
+  pop.hidden = true;
+  pop.setAttribute('role', 'toolbar');
+  pop.setAttribute('aria-label', 'Tô sáng văn bản');
+  pop.addEventListener('mousedown', ev => { ev.preventDefault(); ev.stopPropagation(); });
+  pop.append(el('span', 'fl-hl-lbl', 'Highlight'));
+  [
+    ['y', 'Tô vàng'], ['g', 'Tô xanh lá'], ['b', 'Tô xanh dương'], ['r', 'Tô hồng']
+  ].forEach(([c, title]) => {
+    const btn = el('button', 'fl-hl-sw');
+    btn.type = 'button';
+    btn.dataset.c = c;
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+    btn.onclick = () => {
+      if (!hlCtx) return;
+      hlCtx.items.forEach(it => {
+        addHighlightRange(it.key, it.s, it.e, c);
+        applyHighlights(it.block);
+      });
+      const sel = window.getSelection && window.getSelection();
+      if (sel) sel.removeAllRanges();
+      hideHlPop();
+    };
+    pop.append(btn);
+  });
+  const sep = el('span', 'fl-hl-sep');
+  const rmBtn = el('button', 'fl-hl-act', 'Gỡ');
+  rmBtn.type = 'button';
+  rmBtn.onclick = () => {
+    if (!hlCtx) return;
+    hlCtx.items.forEach(it => {
+      removeHighlightSpan(it.key, it.s, it.e);
+      applyHighlights(it.block);
+    });
+    const sel = window.getSelection && window.getSelection();
+    if (sel) sel.removeAllRanges();
+    hideHlPop();
+  };
+  const clrBtn = el('button', 'fl-hl-act danger', 'Xóa hết');
+  clrBtn.type = 'button';
+  clrBtn.onclick = () => {
+    document.querySelectorAll('[data-hl-key]').forEach(b => {
+      if (hlStore[b.dataset.hlKey]) {
+        delete hlStore[b.dataset.hlKey];
+        applyHighlights(b);
+      }
+    });
+    saveHl();
+    hideHlPop();
+  };
+  pop.append(sep, rmBtn, clrBtn);
+  pop._sep = sep; pop._rm = rmBtn; pop._clr = clrBtn;
+  document.body.append(pop);
+  hlPop = pop;
+  return pop;
+}
+
+function showHlPop(rect, ctx, hasExisting) {
+  const pop = ensureHlPop();
+  hlCtx = ctx;
+  const totalVis = countVisibleHighlights();
+  pop._rm.hidden = !hasExisting;
+  pop._clr.hidden = !(ctx.mode === 'mark' && totalVis > 1);
+  pop._sep.hidden = pop._rm.hidden && pop._clr.hidden;
+  pop.hidden = false;
+  const pw = pop.offsetWidth || 210, ph = pop.offsetHeight || 34;
+  const left = Math.max(8, Math.min(window.innerWidth - pw - 8, rect.left + rect.width / 2 - pw / 2));
+  const top = rect.top - ph - 8 >= 8 ? rect.top - ph - 8 : Math.min(window.innerHeight - ph - 8, rect.bottom + 8);
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(top) + 'px';
+}
+
+function checkSelectionHighlight() {
+  if (document.querySelector('.fl-help-ov')) { hideHlPop(); return; }
+  const sel = window.getSelection && window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()) {
+    if (hlCtx && hlCtx.mode === 'sel') hideHlPop();
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const anc = range.commonAncestorContainer;
+  const ancEl = anc.nodeType === 1 ? anc : anc.parentElement;
+  if (!ancEl || ancEl.closest('.fl-hl-pop, .fl-scratch, input, textarea')) { hideHlPop(); return; }
+  const blocks = [];
+  const direct = ancEl.closest('[data-hl-key]');
+  if (direct) blocks.push(direct);
+  else {
+    document.querySelectorAll('[data-hl-key]').forEach(b => {
+      try { if (range.intersectsNode(b)) blocks.push(b); } catch (e) {}
+    });
+  }
+  const items = [];
+  let hasExisting = false;
+  blocks.forEach(b => {
+    const off = getBlockOffsetsFromRange(b, range);
+    if (off) {
+      const key = b.dataset.hlKey;
+      items.push({ block: b, key, s: off.s, e: off.e });
+      const arr = hlStore[key] || [];
+      if (arr.some(r => r.e > off.s && r.s < off.e)) hasExisting = true;
+    }
+  });
+  if (!items.length) { hideHlPop(); return; }
+  const rect = range.getBoundingClientRect();
+  if (!rect || (!rect.width && !rect.height)) { hideHlPop(); return; }
+  showHlPop(rect, { mode: 'sel', items }, hasExisting);
+}
+
+document.addEventListener('mouseup', () => { setTimeout(checkSelectionHighlight, 10); });
+document.addEventListener('keyup', ev => {
+  if (ev.key === 'Escape') { hideHlPop(); return; }
+  if (ev.shiftKey || ev.key.startsWith('Arrow')) setTimeout(checkSelectionHighlight, 10);
+});
+document.addEventListener('touchend', () => { setTimeout(checkSelectionHighlight, 60); });
+document.addEventListener('mousedown', ev => {
+  if (hlPop && !hlPop.hidden && !hlPop.contains(ev.target) && !ev.target.closest('.fl-uh')) hideHlPop();
+});
+document.addEventListener('click', ev => {
+  const mk = ev.target && ev.target.closest && ev.target.closest('.fl-uh[data-hl-idx]');
+  if (!mk || hasSelText()) return;
+  const block = mk.closest('[data-hl-key]');
+  if (!block) return;
+  const key = block.dataset.hlKey;
+  const idx = Number(mk.dataset.hlIdx);
+  const arr = hlStore[key];
+  if (!arr || !arr[idx]) return;
+  ev.stopPropagation();
+  ev.preventDefault();
+  showHlPop(mk.getBoundingClientRect(), { mode: 'mark', items: [{ block, key, s: arr[idx].s, e: arr[idx].e }] }, true);
+}, true);
+document.addEventListener('scroll', () => { if (hlPop && !hlPop.hidden) hideHlPop(); }, true);
+
 /* ---------- khối nội dung ---------- */
-function blk(s, cls, highlightKw) {
+function blk(s, cls, highlightKw, hlKey) {
   const d = el('div', 'fl-blk' + (cls ? ' ' + cls : ''));
   if (s.h) d.append(fillInline(el('div', 'fl-h'), s.h, false));
   if (s.pairs) s.pairs.forEach(([c, p]) => d.append(el('div', 'fl-code', c), richInline('fl-p', p, false)));
@@ -274,6 +629,7 @@ function blk(s, cls, highlightKw) {
   if (s.pre) d.append(el('pre', 'fl-pre', s.pre));
   if (s.tex) d.append(tex(s.tex));
   if (s.opts) { const o = el('ul', 'fl-opts'); s.opts.forEach(x => o.append(fillInline(el('li'), x, false))); d.append(o); }
+  if (hlKey) setHlKey(d, hlKey);
   return d;
 }
 function theoryItems(key) {
@@ -337,6 +693,23 @@ const build = w => {
 const R = w => routes[w] || (routes[w] = build(w));
 const idxOf = (w, u) => Math.max(0, R(w).findIndex(e => uid(e) === u));
 const remember = () => { S.at = { w: W, u: uid(R(W)[I]) }; save(); };
+function activeAnsKey(e) {
+  if (!e || !e.q) return null;
+  if (e.st === 'sim') return e.useOrig ? e.q.id : e.q.id + 's';
+  if (S.paused) return e.q.id;
+  if (e.st === 'answer') return e.q.id + '_ans';
+  return null;
+}
+function clearWrongAnswersExcept(keepKey) {
+  let changed = false;
+  for (const k of Object.keys(ANS)) {
+    if (k !== keepKey && ANS[k] && !ANS[k].ok) {
+      delete ANS[k];
+      changed = true;
+    }
+  }
+  if (changed) save();
+}
 
 /* ---------- điều khiển tự chạy & âm thanh ---------- */
 function stop() {
@@ -518,10 +891,16 @@ function go(d) {
   if (n < 0) { if (W > 1) { W--; I = R(W).length - 1; } else return; }
   else if (n >= r.length) { if (W < LAST) { W++; I = 0; } else { save(); stop(); setPrompt(null); return; } }
   else I = n;
+  clearWrongAnswersExcept(activeAnsKey(R(W)[I]));
   remember();
   update(prev, d);
 }
-const jump = (w, u) => { W = w; I = idxOf(w, u); document.body.classList.remove('side-open'); remember(); render(); };
+const jump = (w, u) => {
+  W = w; I = idxOf(w, u);
+  clearWrongAnswersExcept(activeAnsKey(R(W)[I]));
+  document.body.classList.remove('side-open');
+  remember(); render();
+};
 
 function allNavTargets() {
   const list = [];
@@ -567,7 +946,9 @@ function markDone(id, ok) {
 /* ---------- quiz ---------- */
 function renderQuiz(b, opts) {
   const [stem, val] = opts.item, multi = Array.isArray(val);
+  const stemHlKey = opts.hlPrefix ? opts.hlPrefix + ':stem' : null;
   const stemEl = fillInline(el('p', 'fl-stem' + (opts.highlightStem ? ' stem-hl' : '')), stem, false);
+  if (stemHlKey) setHlKey(stemEl, stemHlKey);
   b.append(stemEl);
   const chat = el('p', 'fl-chat');
   const setChatAns = ansText => {
@@ -583,6 +964,7 @@ function renderQuiz(b, opts) {
         const x = el('button', 'fl-opt' + (opts.peekCorrect && oi === 0 ? ' peek' : ''));
         x.append((k + 1) + '. ');
         fillInline(x, val[oi], false);
+        if (opts.hlPrefix) setHlKey(x, opts.hlPrefix + ':opt:' + oi);
         x.disabled = true; grid.append(x);
       });
       b.append(grid);
@@ -599,8 +981,9 @@ function renderQuiz(b, opts) {
       const x = el('button', 'fl-opt');
       x.append((k + 1) + '. ');
       fillInline(x, val[oi], false);
+      if (opts.hlPrefix) setHlKey(x, opts.hlPrefix + ':opt:' + oi);
       x.onclick = () => {
-        if (ANS[opts.key]) return;
+        if (hasSelText() || ANS[opts.key]) return;
         ANS[opts.key] = { pick: oi, ok: oi === 0 };
         save();
         paint();
@@ -661,11 +1044,12 @@ function revealSimGuide(q, useOrig, silent) {
   const solEl = mounted.solEl;
   if (!solEl) return;
   solEl.replaceChildren();
+  const pref = (useOrig ? 'q:' : 'sim:') + q.id + ':sol:';
   simHintItems(q, useOrig).forEach((s, idx) => {
-    const sb = blk(s, silent ? '' : 'new');
+    const sb = blk(s, silent ? '' : 'new', false, pref + idx);
     if (useOrig) {
       sb.style.cursor = 'pointer';
-      sb.onclick = () => { if (S.soundOn) playVoiceOnly(AUD[q.id + '|solve|' + idx], null, true); };
+      sb.onclick = () => { if (!hasSelText() && S.soundOn) playVoiceOnly(AUD[q.id + '|solve|' + idx], null, true); };
     }
     solEl.append(sb);
   });
@@ -684,7 +1068,7 @@ function getVizSlides(thKey) {
   return arr.map(s => typeof s === 'function' ? { steps: null, render: s } : s);
 }
 
-function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
+function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
   const prevList = thEl.querySelector('.fl-th-list');
   const prevScroll = (prevList && thEl.dataset.thKey === thKey) ? prevList.scrollTop : 0;
   thEl.dataset.thKey = thKey;
@@ -739,12 +1123,52 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
 
   /* Danh sách ý lý thuyết cuộn riêng, bấm vào ý nào tô sáng tương ứng trên SVG */
   const list = el('div', 'fl-th-list');
-  list.append(el('div', 'fl-h', 'Lý thuyết'));
+  const g = grp(thKey);
+  list.append(el('div', 'fl-h', g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết'));
+
+  /* Thẻ nối trực tiếp giữa Lý thuyết và đề đang làm: Công thức trọng tâm + Gợi ý không lộ đáp án */
+  if (g && (g.formula || g.legend || (curQ && !isSim))) {
+    const bridge = el('div', 'fl-th-bridge');
+    bridge.append(el('div', 'fl-th-btag', isSim ? `Áp dụng cho dạng ${thKey} (bài tương tự)` : `Áp dụng cho dạng ${thKey}`));
+    if (g.formula) bridge.append(tex(g.formula));
+    if (g.legend) {
+      const leg = fillInline(el('p', 'fl-p fl-th-leg'), g.legend, false);
+      setHlKey(leg, 'th:' + thKey + ':bridge');
+      bridge.append(leg);
+    }
+    if (curQ && !isSim) {
+      let guide = null;
+      try { guide = G(curQ.g, curQ.part, Array.isArray(curQ.it[1]) ? curQ.it[1] : null); } catch (e) { guide = null; }
+      if (guide && guide.hint) {
+        const lbl = `${curQ.w}.${curQ.g.topic}${curQ.part}`;
+        const hBtn = el('button', 'fl-th-hintbtn', hintOpen[curQ.id] ? `Ẩn gợi ý câu ${lbl}` : `Gợi ý câu ${lbl} (không lộ đáp án)`);
+        hBtn.type = 'button';
+        const hBox = el('div', 'fl-th-hintbox');
+        hBox.hidden = !hintOpen[curQ.id];
+        hBox.append(fillInline(el('div', 'fl-h'), guide.hint.title, false));
+        if (guide.hint.lines) {
+          guide.hint.lines.forEach(([c, p]) => hBox.append(el('div', 'fl-code', c), richInline('fl-p', p, false)));
+        } else if (guide.hint.text) {
+          hBox.append(richInline('fl-p', guide.hint.text, false));
+        }
+        setHlKey(hBox, 'q:' + curQ.id + ':hint');
+        hBtn.onclick = () => {
+          hintOpen[curQ.id] = !hintOpen[curQ.id];
+          hBox.hidden = !hintOpen[curQ.id];
+          hBtn.textContent = hintOpen[curQ.id] ? `Ẩn gợi ý câu ${lbl}` : `Gợi ý câu ${lbl} (không lộ đáp án)`;
+        };
+        bridge.append(hBtn, hBox);
+      }
+    }
+    list.append(bridge);
+  }
+
   theoryItems(thKey).forEach((item, idx) => {
     const isAct = idx === effIdx;
     const cls = 'fl-th-item' + (isAct ? (isWaitFormula && idx === activeIdx ? ' formula-wait new' : ' active') : '');
-    const b = blk(item, cls, true);
+    const b = blk(item, cls, true, 'th:' + thKey + ':item:' + idx);
     b.onclick = () => {
+      if (hasSelText()) return;
       const cur = R(W)[I];
       /* Khi đang bật chế độ hướng dẫn:
          - Nếu đang ở bước đọc lý thuyết của cùng dạng bài -> nhảy đúng tới bước đó để tiếp tục tự chạy mượt.
@@ -756,12 +1180,12 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
         }
         const opening = thSel[thKey] !== idx;
         thSel[thKey] = opening ? idx : -1;
-        paintTheoryPanel(thEl, thKey, -1, false);
+        paintTheoryPanel(thEl, thKey, -1, false, curQ, isSim);
         return;
       }
       const opening = thSel[thKey] !== idx;
       thSel[thKey] = opening ? idx : -1;
-      paintTheoryPanel(thEl, thKey, -1, false);
+      paintTheoryPanel(thEl, thKey, -1, false, curQ, isSim);
       /* Khi tắt chế độ tự học mà vẫn bật âm thanh -> bấm dòng nào đọc thuần dòng đó */
       if (opening && S.soundOn) {
         const tSrc = AUD[thKey + '|theory|' + idx];
@@ -814,22 +1238,29 @@ function fillStep(e, isAppend) {
         let expOpen = false;
         const expBtn = el('button', 'fl-textbtn', 'Giải thích');
         expBtn.type = 'button';
-        expBtn.onclick = () => {
-          expOpen = !expOpen;
-          expBtn.textContent = expOpen ? 'Ẩn giải thích' : 'Giải thích';
+        const showExp = playFirst => {
+          expOpen = true;
+          expBtn.textContent = 'Ẩn giải thích';
           solEl.replaceChildren();
-          if (expOpen) {
-            solveItems(e.q).forEach((s, idx) => {
-              const sb = blk(s, 'new');
-              sb.style.cursor = 'pointer';
-              sb.onclick = () => {
-                if (S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|' + idx], null, true);
-              };
-              solEl.append(sb);
-            });
-            if (S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|0'], null, true);
-          }
+          solveItems(e.q).forEach((s, idx) => {
+            const sb = blk(s, 'new', false, 'q:' + e.q.id + ':sol:' + idx);
+            sb.style.cursor = 'pointer';
+            sb.onclick = () => {
+              if (!hasSelText() && S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|' + idx], null, true);
+            };
+            solEl.append(sb);
+          });
+          if (playFirst && S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|0'], null, true);
           solEl.scrollTop = 0;
+        };
+        expBtn.onclick = () => {
+          if (expOpen) {
+            expOpen = false;
+            expBtn.textContent = 'Giải thích';
+            solEl.replaceChildren();
+          } else {
+            showExp(true);
+          }
         };
 
         const retryBtn = el('button', 'fl-textbtn', 'Làm lại');
@@ -846,10 +1277,14 @@ function fillStep(e, isAppend) {
         footRight.append(retryBtn, nextBtn);
 
         renderQuiz(qaEl, {
-          item: e.q.it, key: e.q.id, markId: e.q.id, readOnly: false,
-          extraAction: true, footLeft, footCenter: expBtn, footRight, retryBtn
+          item: e.q.it, key: e.q.id, hlPrefix: 'q:' + e.q.id, markId: e.q.id, readOnly: false,
+          extraAction: true, footLeft, footCenter: expBtn, footRight, retryBtn,
+          onAnswer: ans => {
+            if (!ans.ok && !expOpen) showExp(false);
+          }
         });
-        if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
+        if (ANS[e.q.id] && !ANS[e.q.id].ok) showExp(false);
+        if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
         solEl.scrollTop = 0;
         return;
       }
@@ -857,18 +1292,18 @@ function fillStep(e, isAppend) {
 
     if (e.st === 'prime') {
       qaEl.replaceChildren();
-      renderQuiz(qaEl, { item: e.q.it, key: e.q.id + '_p', readOnly: true, peekCorrect: false });
+      renderQuiz(qaEl, { item: e.q.it, key: e.q.id + '_p', hlPrefix: 'q:' + e.q.id, readOnly: true, peekCorrect: false });
       solEl.replaceChildren();
-      if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
+      if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
     } else if (e.st === 'theory') {
       if (!isAppend) {
         qaEl.replaceChildren();
-        renderQuiz(qaEl, { item: e.q.it, key: e.q.id + '_p', readOnly: true, peekCorrect: false });
+        renderQuiz(qaEl, { item: e.q.it, key: e.q.id + '_p', hlPrefix: 'q:' + e.q.id, readOnly: true, peekCorrect: false });
         solEl.replaceChildren();
       }
       if (thEl) {
         const cur = theoryItems(thKey)[e.i];
-        paintTheoryPanel(thEl, thKey, e.i, !!(cur && cur.tex));
+        paintTheoryPanel(thEl, thKey, e.i, !!(cur && cur.tex), e.q, false);
       }
     } else if (e.st === 'solve') {
       const steps = solveItems(e.q);
@@ -876,28 +1311,28 @@ function fillStep(e, isAppend) {
       const hlStem = curStep ? refsStem(curStep) : false;
       if (!isAppend) {
         qaEl.replaceChildren();
-        mounted.stemEl = renderQuiz(qaEl, { item: e.q.it, key: e.q.id + '_p', readOnly: true, peekCorrect: false, highlightStem: hlStem });
+        mounted.stemEl = renderQuiz(qaEl, { item: e.q.it, key: e.q.id + '_p', hlPrefix: 'q:' + e.q.id, readOnly: true, peekCorrect: false, highlightStem: hlStem });
         solEl.replaceChildren();
-        steps.slice(0, e.i + 1).forEach((s, idx) => solEl.append(blk(s, idx === e.i ? (s.tex ? 'formula-wait new' : 'active new') : '')));
+        steps.slice(0, e.i + 1).forEach((s, idx) => solEl.append(blk(s, idx === e.i ? (s.tex ? 'formula-wait new' : 'active new') : '', false, 'q:' + e.q.id + ':sol:' + idx)));
       } else {
         if (mounted.stemEl) mounted.stemEl.classList.toggle('stem-hl', hlStem);
         solEl.querySelectorAll('.active, .formula-wait').forEach(x => x.classList.remove('active', 'formula-wait'));
-        solEl.append(blk(curStep, curStep.tex ? 'formula-wait new' : 'active new'));
+        solEl.append(blk(curStep, curStep.tex ? 'formula-wait new' : 'active new', false, 'q:' + e.q.id + ':sol:' + e.i));
       }
-      if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
+      if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
     } else if (e.st === 'answer') {
       const ansKey = e.q.id + '_ans';
       const hasSim = !!SIM[e.q.id];
       qaEl.replaceChildren();
       renderQuiz(qaEl, {
-        item: e.q.it, key: ansKey, markId: hasSim ? null : e.q.id, readOnly: false,
+        item: e.q.it, key: ansKey, hlPrefix: 'q:' + e.q.id, markId: hasSim ? null : e.q.id, readOnly: false,
         onAnswer: ans => {
           playAudio(AUD[uid(e) + (ans.ok ? ':ok' : ':bad')], 1200, () => go(1), e);
         }
       });
       solEl.replaceChildren();
-      solveItems(e.q).forEach(s => solEl.append(blk(s, '')));
-      if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
+      solveItems(e.q).forEach((s, idx) => solEl.append(blk(s, '', false, 'q:' + e.q.id + ':sol:' + idx)));
+      if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
       if (ANS[ansKey]) {
         setPrompt({ key: 'Phím bất kỳ', label: 'Tiếp tục', onClick: () => go(1) });
         waitingMode = 'any';
@@ -953,7 +1388,7 @@ function fillStep(e, isAppend) {
         simExtra = true;
       }
       renderQuiz(qaEl, {
-        item, key: ansKey, markId: e.q.id, readOnly: false,
+        item, key: ansKey, hlPrefix: (e.useOrig ? 'q:' : 'sim:') + e.q.id, markId: e.q.id, readOnly: false,
         extraAction: simExtra, footLeft: simLeft, footCenter: simCenter, footRight: simRight, retryBtn: simRetryBtn,
         onAnswer: () => {
           revealSimGuide(e.q, e.useOrig, false);
@@ -965,19 +1400,21 @@ function fillStep(e, isAppend) {
         revealSimGuide(e.q, e.useOrig, true);
         if (simCenter) simCenter.textContent = 'Ẩn giải thích';
       }
-      if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
+      if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, !e.useOrig);
     }
   } else {
     const sm = SMP[e.key];
     tagEl.textContent = `Tuần ${W} · Bài mẫu ${e.key}`;
     if (!isAppend) {
-      qaEl.replaceChildren(blk({ h: sm.title, p: sm.stem, pre: sm.pre }));
+      qaEl.replaceChildren(blk({ h: sm.title, p: sm.stem, pre: sm.pre }, '', false, 'smp:' + e.key + ':stem'));
       solEl.replaceChildren();
       if (S.paused || S.level === 3) {
         /* Chế độ không hướng dẫn: hiện ĐỦ đề bài các ý a–e (chữ vàng, gộp "a. ..."); lời giải ẩn cho tới khi bấm nút Lời giải */
-        sm.parts.forEach(pt => {
+        sm.parts.forEach((pt, pi) => {
           const card = el('div', 'fl-blk');
-          card.append(fillInline(el('p', 'fl-smp-q'), pt.k + '. ' + pt.q, false));
+          const qp = fillInline(el('p', 'fl-smp-q'), pt.k + '. ' + pt.q, false);
+          setHlKey(qp, 'smp:' + e.key + ':p' + pi + ':q');
+          card.append(qp);
           if (pt.opts) {
             const o = el('ul', 'fl-opts');
             pt.opts.forEach(x => o.append(fillInline(el('li'), x, false)));
@@ -985,7 +1422,7 @@ function fillStep(e, isAppend) {
           }
           const solWrap = el('div', 'fl-smp-sol');
           solWrap.hidden = true;
-          pt.sol.forEach(l => solWrap.append(blk(lineItem(l))));
+          pt.sol.forEach((l, li) => solWrap.append(blk(lineItem(l), '', false, 'smp:' + e.key + ':p' + pi + ':sol:' + li)));
           const btn = el('button', 'fl-textbtn', 'Lời giải');
           btn.type = 'button';
           btn.onclick = () => {
@@ -1009,21 +1446,23 @@ function fillStep(e, isAppend) {
       } else if (e.pi >= 0) {
         const pt = sm.parts[e.pi];
         const pq = el('div', 'fl-blk new');
-        pq.append(fillInline(el('p', 'fl-smp-q'), pt.k + '. ' + pt.q, false));
+        const qp = fillInline(el('p', 'fl-smp-q'), pt.k + '. ' + pt.q, false);
+        setHlKey(qp, 'smp:' + e.key + ':p' + e.pi + ':q');
+        pq.append(qp);
         if (pt.opts) {
           const o = el('ul', 'fl-opts');
           pt.opts.forEach(x => o.append(fillInline(el('li'), x, false)));
           pq.append(o);
         }
         qaEl.append(pq);
-        pt.sol.slice(0, e.n).forEach((l, idx) => solEl.append(blk(lineItem(l), idx === e.n - 1 ? 'active new' : '')));
+        pt.sol.slice(0, e.n).forEach((l, idx) => solEl.append(blk(lineItem(l), idx === e.n - 1 ? 'active new' : '', false, 'smp:' + e.key + ':p' + e.pi + ':sol:' + idx)));
       }
-      if (thEl) paintTheoryPanel(thEl, e.key, -1, false);
+      if (thEl) paintTheoryPanel(thEl, e.key, -1, false, null, false);
     } else {
       const pt = sm.parts[e.pi];
       solEl.querySelectorAll('.active, .formula-wait').forEach(x => x.classList.remove('active', 'formula-wait'));
       const it = lineItem(pt.sol[e.n - 1]);
-      solEl.append(blk(it, it.tex ? 'formula-wait new' : 'active new'));
+      solEl.append(blk(it, it.tex ? 'formula-wait new' : 'active new', false, 'smp:' + e.key + ':p' + e.pi + ':sol:' + (e.n - 1)));
     }
   }
   solEl.scrollTop = (S.paused || S.level === 3) && !e.q ? 0 : solEl.scrollHeight;
@@ -1069,7 +1508,7 @@ function main(e) {
     mounted.thEl = thOpen ? rt : null;
     if (thOpen) {
       const thKey = e.q ? e.q.w + '.' + e.q.g.topic : e.key;
-      paintTheoryPanel(rt, thKey, -1, false);
+      paintTheoryPanel(rt, thKey, -1, false, e.q || null, !!(e.q && e.st === 'sim' && !e.useOrig));
     }
   };
 
@@ -1148,10 +1587,11 @@ function openHelpOverlay() {
 
     <!-- 3. VÙNG GIỮA TRÊN: Đề bài & lựa chọn -->
     <text x="288" y="58" fill="#e2b714" font-size="14" font-weight="700">3. ĐỀ BÀI &amp; CHỌN ĐÁP ÁN</text>
-    <text x="288" y="96" fill="#d1d0c5" font-size="13.5">• Đề bài (sáng viền vàng khi đang phân tích dữ kiện)</text>
-    <text x="288" y="130" fill="#d1d0c5" font-size="13.5">• Chọn phương án bằng phím 1–4 hoặc ô điền số + Enter</text>
-    <text x="288" y="168" fill="#7fc29b" font-size="13">• Câu trước | Câu tương tự · Giải thích · Làm lại | Câu sau</text>
-    <text x="288" y="202" fill="#e0707c" font-size="13">• Ở câu tương tự: có nút  ← Câu gốc  và  Làm lại</text>
+    <text x="288" y="92" fill="#d1d0c5" font-size="13">• Đề bài (bôi đen chữ bất kỳ để tự Highlight 4 màu, tự lưu)</text>
+    <text x="288" y="124" fill="#d1d0c5" font-size="13">• Chọn phương án bằng phím 1–4 hoặc ô điền số + Enter</text>
+    <text x="288" y="158" fill="#7fc29b" font-size="13">• Câu trước | Câu tương tự · Giải thích · Làm lại | Câu sau</text>
+    <text x="288" y="190" fill="#e0707c" font-size="13">• Ở câu tương tự: có nút  ← Câu gốc  và  Làm lại</text>
+    <text x="288" y="222" fill="#8fa8d9" font-size="12.5">• Bấm lại đoạn đã Highlight để đổi màu hoặc bấm Gỡ</text>
 
     <!-- 4. VÙNG GIỮA DƯỚI: Giải thích chi tiết -->
     <text x="288" y="302" fill="#7fc29b" font-size="14" font-weight="700">4. HƯỚNG DẪN GIẢI CHI TIẾT (TÍNH TAY)</text>
@@ -1171,13 +1611,14 @@ function openHelpOverlay() {
     <text x="986" y="218" fill="#9c9b93" font-size="12" text-anchor="middle">Ghim cố định, không trôi khi cuộn</text>
 
     <!-- 6. CỘT PHẢI DƯỚI: Lý thuyết -->
-    <text x="820" y="302" fill="#e0707c" font-size="14" font-weight="700">6. LÝ THUYẾT &amp; CÔNG THỨC</text>
-    <text x="820" y="340" fill="#d1d0c5" font-size="13.5">• Tự tô màu vàng từ khóa chính</text>
-    <text x="820" y="374" fill="#d1d0c5" font-size="13.5">• Bấm dòng bất kỳ để tô sáng SVG</text>
-    <text x="832" y="400" fill="#d1d0c5" font-size="13.5">và nghe diễn giải thuần tiếng Việt</text>
-    <text x="820" y="436" fill="#d1d0c5" font-size="13.5">• Tự học chỉ đọc lý thuyết ở câu đầu (a)</text>
-    <text x="820" y="474" fill="#e2b714" font-size="13.5">• Mức Đã học hết: mũi tên dẹt mép</text>
-    <text x="832" y="500" fill="#e2b714" font-size="13.5">phải để ẩn / mở cột Lý thuyết</text>
+    <text x="820" y="302" fill="#e0707c" font-size="14" font-weight="700">6. LÝ THUYẾT &amp; GỢI Ý</text>
+    <text x="820" y="336" fill="#7fc29b" font-size="13">• Thẻ Áp dụng: công thức trọng tâm &amp;</text>
+    <text x="832" y="360" fill="#7fc29b" font-size="13">nút Gợi ý cho câu đang làm (không lộ ĐA)</text>
+    <text x="820" y="394" fill="#d1d0c5" font-size="13">• Bấm dòng bất kỳ để tô sáng SVG</text>
+    <text x="832" y="418" fill="#d1d0c5" font-size="13">và nghe diễn giải thuần tiếng Việt</text>
+    <text x="820" y="452" fill="#d1d0c5" font-size="13">• Bôi đen bất kỳ đoạn nào để Highlight</text>
+    <text x="820" y="486" fill="#e2b714" font-size="13">• Mức Đã học hết: mũi tên dẹt mép</text>
+    <text x="832" y="510" fill="#e2b714" font-size="13">phải để ẩn / mở cột Lý thuyết</text>
 
     <!-- 7. ĐÁY GIỮA: Phím cơ & phím tắt -->
     <text x="288" y="592" fill="#f2f1e9" font-size="14" font-weight="700">7. PHÍM TẮT &amp; THÔNG BÁO PHÍM CƠ (KHI BẬT TỰ HỌC)</text>
@@ -1273,7 +1714,7 @@ function side() {
     }
     render();
   };
-  lv.onclick = () => { S.level = 0; routes = {}; save(); render(); };
+  lv.onclick = () => { clearWrongAnswersExcept(null); S.level = 0; routes = {}; save(); render(); };
   rs.onclick = () => {
     if (rs.dataset.sure) { S.done = {}; S.at = null; W = 1; I = 0; routes = {}; Object.keys(ANS).forEach(k => delete ANS[k]); save(); render(); }
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
@@ -1286,6 +1727,7 @@ function side() {
 
 function render() {
   stop();
+  hideHlPop();
   const app = $('#app'), old = $('.fl-side-scroll'), top = old ? old.scrollTop : 0;
   app.replaceChildren();
   mounted = { key: null, qid: null, solEl: null, qaEl: null, tagEl: null, thEl: null, eqEl: null, promptEl: null, skipEl: null, stemEl: null };
@@ -1431,5 +1873,6 @@ document.addEventListener('keyup', e => {
 window.addEventListener('pagehide', () => { if (S.level) remember(); });
 window.addEventListener('beforeunload', () => { if (S.level) remember(); });
 if (S.at && QS[S.at.w]) { W = S.at.w; I = idxOf(W, S.at.u); }
+if (S.level) clearWrongAnswersExcept(activeAnsKey(R(W)[I]));
 render();
 })();
