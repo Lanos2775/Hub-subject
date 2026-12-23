@@ -1126,42 +1126,6 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
   const g = grp(thKey);
   list.append(el('div', 'fl-h', g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết'));
 
-  /* Thẻ nối trực tiếp giữa Lý thuyết và đề đang làm: Công thức trọng tâm + Gợi ý không lộ đáp án */
-  if (g && (g.formula || g.legend || (curQ && !isSim))) {
-    const bridge = el('div', 'fl-th-bridge');
-    if (g.formula) bridge.append(tex(g.formula));
-    if (g.legend) {
-      const leg = fillInline(el('p', 'fl-p fl-th-leg'), g.legend, false);
-      setHlKey(leg, 'th:' + thKey + ':bridge');
-      bridge.append(leg);
-    }
-    if (curQ && !isSim) {
-      let guide = null;
-      try { guide = G(curQ.g, curQ.part, Array.isArray(curQ.it[1]) ? curQ.it[1] : null); } catch (e) { guide = null; }
-      if (guide && guide.hint) {
-        const lbl = `${curQ.w}.${curQ.g.topic}${curQ.part}`;
-        const hBtn = el('button', 'fl-th-hintbtn', hintOpen[curQ.id] ? `Ẩn gợi ý câu ${lbl}` : `Gợi ý câu ${lbl} (không lộ đáp án)`);
-        hBtn.type = 'button';
-        const hBox = el('div', 'fl-th-hintbox');
-        hBox.hidden = !hintOpen[curQ.id];
-        hBox.append(fillInline(el('div', 'fl-h'), guide.hint.title, false));
-        if (guide.hint.lines) {
-          guide.hint.lines.forEach(([c, p]) => hBox.append(el('div', 'fl-code', c), richInline('fl-p', p, false)));
-        } else if (guide.hint.text) {
-          hBox.append(richInline('fl-p', guide.hint.text, false));
-        }
-        setHlKey(hBox, 'q:' + curQ.id + ':hint');
-        hBtn.onclick = () => {
-          hintOpen[curQ.id] = !hintOpen[curQ.id];
-          hBox.hidden = !hintOpen[curQ.id];
-          hBtn.textContent = hintOpen[curQ.id] ? `Ẩn gợi ý câu ${lbl}` : `Gợi ý câu ${lbl} (không lộ đáp án)`;
-        };
-        bridge.append(hBtn, hBox);
-      }
-    }
-    list.append(bridge);
-  }
-
   theoryItems(thKey).forEach((item, idx) => {
     const isAct = idx === effIdx;
     const cls = 'fl-th-item' + (isAct ? (isWaitFormula && idx === activeIdx ? ' formula-wait new' : ' active') : '');
