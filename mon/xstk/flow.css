@@ -64,14 +64,28 @@ html *::-webkit-scrollbar{display:none;width:0;height:0}
 .fl-th{display:flex;flex-direction:column;gap:10px}
 .fl-kw{color:var(--main);font-weight:600}
 .fl-ic{font:500 .92em var(--font-ui);color:var(--c2);background:rgba(127,194,155,.1);padding:1px 5px;border-radius:4px}
-.fl-p math{font-size:1.05em}
-.fl-viz{width:100%;height:auto;display:block;margin:2px 0 4px}
+.fl-p math,.fl-im math,.fl-tex math,.fl-viz-fo math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math","DejaVu Math TeX Gyre",math}
+.fl-im{display:inline}
+.fl-p .fl-im math,.fl-opt .fl-im math,.fl-chat .fl-im math,.fl-smp-q .fl-im math,.fl-opts .fl-im math{font-size:1.08em}
+.fl-stem .fl-im math{font-size:1.04em;font-weight:400}
+.fl-viz{width:100%;height:auto;display:block;margin:0;background:transparent;border:0;border-radius:0}
 .fl-viz .vz-h{fill:var(--mut);font:700 11.5px var(--font-ui);text-anchor:middle}
 .fl-viz .vz-t{fill:var(--ink);font:500 12px var(--font-ui);text-anchor:middle;font-variant-numeric:tabular-nums}
 .fl-viz .vz-tag{fill:var(--mut);font:700 10.5px var(--font-ui)}
-.fl-viz .vz-kw{fill:var(--main)!important}
-.fl-viz .vz-ok{fill:var(--c2)!important}
-.fl-viz .vz-err{fill:var(--err)!important}
+.fl-viz .vz-kw{fill:var(--main)}
+.fl-viz .vz-ok{fill:var(--c2)}
+.fl-viz .vz-err{fill:var(--err)}
+.fl-viz-fo{overflow:visible;pointer-events:none}
+.fl-viz-math{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 10.5px/1.15 var(--font-ui);color:var(--mut);white-space:nowrap}
+.fl-viz-math.left{justify-content:flex-start}
+.fl-viz-math.right{justify-content:flex-end}
+.fl-viz-math.vz-t{font:500 12px/1.15 var(--font-ui);color:var(--ink)}
+.fl-viz-math.vz-kw{color:var(--main)}
+.fl-viz-math.vz-ok{color:var(--c2)}
+.fl-viz-math.vz-err{color:var(--err)}
+.fl-viz-math.vz-ink{color:var(--ink)}
+.fl-viz-math math{font-size:1.12em;font-weight:400}
+.fl-blk>.fl-textbtn{align-self:flex-start;margin-top:2px}
 .fl-smp-q{margin:0;font:600 16.5px/1.55 var(--font-svg);color:var(--main)}
 .fl-smp-sol{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding-left:10px;border-left:2px solid var(--g)}
 .fl-smp-sol[hidden]{display:none}
@@ -159,7 +173,8 @@ html *::-webkit-scrollbar{display:none;width:0;height:0}
 .fl-help-card{position:relative;display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;background:transparent;border:0;border-radius:0;padding:0;cursor:default;box-shadow:none}
 .fl-help-close{position:fixed;top:10px;right:14px;appearance:none;border:0;background:transparent;color:var(--mut);font:700 24px/1 var(--font-ui);cursor:pointer;padding:4px 8px;z-index:3}
 .fl-help-close:hover{color:var(--main)}
-.fl-help-svg{display:block;width:min(98vw, calc(96vh * 1200 / 680));height:auto;max-height:96vh}
+.fl-smp-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px;padding-top:8px;border-top:1px solid var(--g)}
+.fl-help-svg{display:block;width:min(98vw, calc(96vh * 1200 / 680));height:auto;max-height:96vh;margin:0;border:0;border-radius:10px;background:transparent}
 .fl-help-svg text{font-family:var(--font-ui)}
 /* Nút mũi tên dẹt mở/ẩn Lý thuyết ở mép phải (dùng cho mức đã học hết) */
 .fl-th-toggle{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:84;appearance:none;border:1px solid var(--g);border-right:0;border-radius:6px 0 0 6px;width:18px;height:56px;background:var(--card);color:var(--mut);font:700 18px/1 var(--font-ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:color .15s,border-color .15s,background .15s}

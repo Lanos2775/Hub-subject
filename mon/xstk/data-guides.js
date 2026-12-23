@@ -5,7 +5,7 @@ window.XSTK_GUIDES = (() => {
     "1.1": {
       a: { title: "Khóa của một lượt đo", text: "Khóa là tập cột có giá trị không trùng giữa hai hàng. Thử xem hai pin có thể cùng có lượt số 1 hay một pin có thể cho hai nhiệt độ bằng nhau." },
       b: { title: "Số hàng", text: "nᵢ là số lần đo pin thứ i. Viết mỗi lượt thành một hàng, kể cả khi nhiệt độ lặp lại. Cộng các nᵢ để đếm số hàng." },
-      c: { title: "Trung bình theo pin", text: "Gọi x̄ᵢ là nhiệt độ trung bình riêng của pin i. Muốn mỗi pin có một phiếu ngang nhau, lấy tổng các x̄ᵢ chia cho số pin." },
+      c: { title: "Trung bình theo pin", text: "Gọi $\\bar{x}_i$ là nhiệt độ trung bình riêng của pin $i$. Muốn mỗi pin có một phiếu ngang nhau, lấy tổng các $\\bar{x}_i$ chia cho số pin." },
       d: { title: "Trọng số", text: "Trọng số là phần đóng góp vào trung bình. So sánh nᵢ/N khi gộp N lượt với 1/k khi chia đều cho k pin. Hãy xét riêng pin P2." },
       e: { title: "Kích thước bảng pandas", lines: [
         ["df", "DataFrame là bảng dữ liệu. Ở đây một hàng ghi một lượt đo, một cột ghi một thuộc tính."],
@@ -36,7 +36,7 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "2.1": {
-      a: { title: "Điều kiện là hồ sơ chung", text: "Gọi A là thuê nhà, B là hồ sơ chung. Trong P(A ∣ B), phần sau vạch dọc xác định những hồ sơ được giữ. Đếm số thuê nhà trong số đó." },
+      a: { title: "Điều kiện là hồ sơ chung", text: "Gọi $A$ là thuê nhà, $B$ là hồ sơ chung. Trong $P(A \\mid B)$, phần sau vạch dọc xác định những hồ sơ được giữ. Đếm số thuê nhà trong số đó." },
       b: { title: "Điều kiện là thuê nhà", text: "Bắt đầu từ danh sách người thuê nhà. Tử số là phần giao giữa thuê nhà và hồ sơ chung. Mẫu số đếm toàn bộ danh sách vừa lọc." },
       c: { title: "Phần còn lại của một nhóm", text: "Chia các hồ sơ chung thành hai phần rời nhau, thuê và không thuê. Lấy tổng của nhóm chung trừ phần đã biết." },
       d: { title: "Đảo điều kiện", text: "Vẽ hai vòng tròn cho hai loại hồ sơ. Khi đổi chiều câu hỏi, vùng giao giữ nguyên. Kiểm tra xem vòng tròn dùng để so với vùng giao có đổi không." },
@@ -48,8 +48,8 @@ window.XSTK_GUIDES = (() => {
     },
     "2.2": {
       a: { title: "Trung bình gộp", text: "Đơn vị quan sát là từng con chim. Cộng khối lượng của cả hai nhóm rồi chia cho tổng số con. Kết quả vẫn tính bằng kg." },
-      b: { title: "Phương sai mẫu A", text: "x̄ là trung bình riêng của A. Lấy từng khối lượng A trừ x̄, bình phương rồi cộng. Chia cho số chim A trừ một. Đơn vị là kg²." },
-      c: { title: "Phương sai mẫu B", text: "Tìm tâm của B trước. Hai số đo ngoài cùng cách tâm bằng nhau nên có thể tính một bình phương độ lệch rồi nhân đôi. Mẫu số là n_B − 1." },
+      b: { title: "Phương sai mẫu A", text: "$\\bar{x}$ là trung bình riêng của A. Lấy từng khối lượng A trừ $\\bar{x}$, bình phương rồi cộng. Chia cho số chim A trừ một. Đơn vị là $\\text{kg}^2$." },
+      c: { title: "Phương sai mẫu B", text: "Tìm tâm của B trước. Hai số đo ngoài cùng cách tâm bằng nhau nên có thể tính một bình phương độ lệch rồi nhân đôi. Mẫu số là $n_B - 1$." },
       d: { title: "So độ biến động", text: "Phương sai đo mức phân tán quanh tâm từng nhóm. Khi cùng đơn vị, so các bình phương độ lệch trung bình đã hiệu chỉnh. Hai nhóm có thể cùng tâm nhưng khác độ phân tán." },
       e: { title: "Phương sai theo nhóm trong pandas", lines: [
         ["df.groupby(\"nhom\").kg", "Tách bảng theo nhóm rồi lấy riêng cột khối lượng kg."],
@@ -102,15 +102,15 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "4.1": {
-      a: { title: "Tổng tích độ lệch", text: "x là điểm món ăn, y là giá USD. x̄ và ȳ là trung bình hai cột. Với từng nhà hàng, nhân (xᵢ − x̄) với (yᵢ − ȳ) rồi cộng các tích để được Sxy. Giữ dấu của mỗi tích." },
-      b: { title: "Hệ số góc OLS", text: "OLS chọn đường có tổng bình phương phần dư nhỏ nhất. Sxy là tổng tích độ lệch của điểm và giá. Sxx là tổng bình phương độ lệch của điểm. Lấy Sxy chia Sxx để được độ dốc b₁." },
-      c: { title: "Phần dư tại một điểm", text: "ŷ là giá mà đường hồi quy dự đoán tại đúng điểm x của nhà hàng. Phần dư e = y − ŷ. Với chỉ hai mức x, đường có chặn đi qua giá trung bình của mỗi mức." },
-      d: { title: "Đơn vị của độ dốc", text: "Trong ŷ = b₀ + b₁x, b₀ là giá dự đoán tại x = 0, b₁ đo thay đổi của giá dự đoán khi điểm tăng một đơn vị. Đọc đơn vị theo thứ tự USD trên điểm." },
+      a: { title: "Tổng tích độ lệch", text: "$x$ là điểm món ăn, $y$ là giá USD. $\\bar{x}$ và $\\bar{y}$ là trung bình hai cột. Với từng nhà hàng, nhân $(x_i - \\bar{x})$ với $(y_i - \\bar{y})$ rồi cộng các tích để được $S_{xy}$. Giữ dấu của mỗi tích." },
+      b: { title: "Hệ số góc OLS", text: "OLS chọn đường có tổng bình phương phần dư nhỏ nhất. $S_{xy}$ là tổng tích độ lệch của điểm và giá. $S_{xx}$ là tổng bình phương độ lệch của điểm. Lấy $S_{xy}$ chia $S_{xx}$ để được độ dốc $b_1$." },
+      c: { title: "Phần dư tại một điểm", text: "$\\hat{y}$ là giá mà đường hồi quy dự đoán tại đúng điểm $x$ của nhà hàng. Phần dư $e = y - \\hat{y}$. Với chỉ hai mức $x$, đường có chặn đi qua giá trung bình của mỗi mức." },
+      d: { title: "Đơn vị của độ dốc", text: "Trong $\\hat{y} = b_0 + b_1 x$, $b_0$ là giá dự đoán tại $x = 0$, $b_1$ đo thay đổi của giá dự đoán khi điểm tăng một đơn vị. Đọc đơn vị theo thứ tự USD trên điểm." },
       e: { title: "Khớp đường thẳng bằng NumPy", lines: [
-        ["np.polyfit(x, y, 1)", "np là NumPy. polyfit tìm đa thức có tổng bình phương sai số nhỏ nhất. Số 1 chỉ bậc của đa thức, nên ta khớp đường thẳng ŷ = b₁x + b₀."],
-        ["x, y", "x chứa điểm món ăn, y chứa giá USD. Hai phần tử cùng vị trí thuộc cùng một nhà hàng."],
-        ["b₁, b₀", "b₁ là hệ số góc, tính bằng USD trên điểm. b₀ là hệ số chặn, tức giá dự đoán khi x = 0. NumPy trả hệ số từ bậc cao xuống thấp, nên hệ số của x đứng trước hằng số."],
-        ["Sxy, Sxx", "Trừ trung bình khỏi từng cột. Sxy cộng các tích độ lệch của x và y theo cặp. Sxx cộng các bình phương độ lệch của x. Dùng b₁ = Sxy/Sxx rồi b₀ = ȳ − b₁x̄."],
+        ["np.polyfit(x, y, 1)", "`np` là NumPy. `polyfit` tìm đa thức có tổng bình phương sai số nhỏ nhất. Số 1 chỉ bậc của đa thức, nên ta khớp đường thẳng $\\hat{y} = b_1 x + b_0$."],
+        ["x, y", "`x` chứa điểm món ăn, `y` chứa giá USD. Hai phần tử cùng vị trí thuộc cùng một nhà hàng."],
+        ["b₁, b₀", "$b_1$ là hệ số góc, tính bằng USD trên điểm. $b_0$ là hệ số chặn, tức giá dự đoán khi $x = 0$. NumPy trả hệ số từ bậc cao xuống thấp, nên hệ số của $x$ đứng trước hằng số."],
+        ["Sxy, Sxx", "Trừ trung bình khỏi từng cột. $S_{xy}$ cộng các tích độ lệch của $x$ và $y$ theo cặp. $S_{xx}$ cộng các bình phương độ lệch của $x$. Dùng $b_1 = \\dfrac{S_{xy}}{S_{xx}}$ rồi $b_0 = \\bar{y} - b_1\\bar{x}$."],
       ] },
     },
     "4.2": {
@@ -126,8 +126,8 @@ window.XSTK_GUIDES = (() => {
     },
     "4.3": {
       a: { title: "Trung bình của hàm số", text: "Tính yᵢ = 180 + xᵢ² ở từng vị trí rồi lấy trung bình các yᵢ. Bình phương từng số trước khi cộng khác với bình phương của số trung bình." },
-      b: { title: "Đối xứng và Pearson", text: "r dùng tổng tích độ lệch Sxy ở tử. Ghép hai điểm có x đối nhau, so giá trị y và dấu của hai tích (xᵢ − x̄)(yᵢ − ȳ)." },
-      c: { title: "Đường thẳng khớp dữ liệu cong", text: "Câu hỏi yêu cầu dự đoán bằng đường OLS. Dùng b₁ = Sxy/Sxx và ŷ = ȳ + b₁(x − x̄). Phân biệt giá trị khớp với y thật từ hàm bậc hai." },
+      b: { title: "Đối xứng và Pearson", text: "$r$ dùng tổng tích độ lệch $S_{xy}$ ở tử. Ghép hai điểm có $x$ đối nhau, so giá trị $y$ và dấu của hai tích $(x_i - \\bar{x})(y_i - \\bar{y})$." },
+      c: { title: "Đường thẳng khớp dữ liệu cong", text: "Câu hỏi yêu cầu dự đoán bằng đường OLS. Dùng $b_1 = \\dfrac{S_{xy}}{S_{xx}}$ và $\\hat{y} = \\bar{y} + b_1(x - \\bar{x})$. Phân biệt giá trị khớp với $y$ thật từ hàm bậc hai." },
       d: { title: "Giới hạn của r", text: "Pearson đo xu hướng tuyến tính. Để kiểm tra còn quan hệ nào khác hay không, thử xem biết x có xác định được y qua công thức đã cho không." },
       e: { title: "Dựng đồ thị điểm", lines: [
         ["np.arange(-2,3)", "NumPy tạo dãy bắt đầu ở −2, bước mặc định 1 và dừng trước 3."],
@@ -138,7 +138,7 @@ window.XSTK_GUIDES = (() => {
     "5.1": {
       a: { title: "Đếm phần giao", text: "A ∩ B gồm mối hàn cả hai cùng đánh dấu. A ∪ B gồm mối có ít nhất một dấu. Cộng hai số đếm riêng sẽ tính phần giao hai lần, nên so tổng đó với số thuộc hợp." },
       b: { title: "Chỉ có dấu B", text: "Từ số mối B đánh dấu, trừ số có cả hai dấu. Muốn tìm xác suất khi chọn đều từ cả lô, chia số còn lại cho tổng số mối của lô." },
-      c: { title: "Biết A đã đánh dấu", text: "Trong P(B ∣ A), A là điều kiện. Chỉ xét mối có dấu A rồi đếm số cũng có dấu B. Phần giao có thể tìm bằng cách cộng hai số riêng và trừ hợp." },
+      c: { title: "Biết A đã đánh dấu", text: "Trong $P(B \\mid A)$, $A$ là điều kiện. Chỉ xét mối có dấu $A$ rồi đếm số cũng có dấu $B$. Phần giao có thể tìm bằng cách cộng hai số riêng và trừ hợp." },
       d: { title: "Hai phép kiểm tra riêng", text: "Xung khắc đòi hỏi giao rỗng. Độc lập đòi hỏi xác suất giao bằng tích hai xác suất riêng. Tính số mối trùng rồi kiểm tra lần lượt cả hai điều kiện." },
       e: { title: "Phép giao trên mảng Boolean", lines: [
         ["A, B", "Mỗi vị trí ứng với một mối hàn. True nghĩa là người đó đã đánh dấu, False nghĩa là chưa đánh dấu."],
@@ -158,7 +158,7 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "5.3": {
-      a: { title: "Xác suất một nhánh", text: "Gọi M là mưa, T là đi muộn. Đi theo nhánh mưa rồi nhánh muộn khi đã mưa. Nhân P(M) với P(T ∣ M) để được xác suất cùng xảy ra." },
+      a: { title: "Xác suất một nhánh", text: "Gọi $M$ là mưa, $T$ là đi muộn. Đi theo nhánh mưa rồi nhánh muộn khi đã mưa. Nhân $P(M)$ với $P(T \\mid M)$ để được xác suất cùng xảy ra." },
       b: { title: "Cộng hai nhánh thời tiết", text: "Trong mỗi nhánh mưa hoặc khô, lấy 1 trừ xác suất muộn để được xác suất không muộn. Nhân với xác suất nhánh thời tiết tương ứng rồi cộng." },
       c: { title: "Suy ngược từ việc đúng giờ", text: "Mẫu số là xác suất không muộn, gồm cả ngày mưa và ngày khô. Tử số chỉ giữ nhánh vừa mưa vừa không muộn. Điều kiện ở đây là không muộn." },
       d: { title: "Cập nhật xác suất mưa", text: "So khả năng đi muộn trong ngày mưa với ngày khô. Nếu một dấu hiệu xuất hiện thường hơn dưới một giả thuyết, quan sát dấu hiệu đó làm giả thuyết ấy có trọng lượng hơn." },
@@ -208,8 +208,8 @@ window.XSTK_GUIDES = (() => {
       d: { title: "Chiều cao và diện tích", text: "f(x) là độ cao đường mật độ. Xác suất của một khoảng là diện tích dưới đường đó. Thử nghĩ đến một hình chữ nhật rất hẹp có diện tích bằng 1." },
       e: { title: "Bình phương trước khi lấy trung bình", lines: [
         ["X", "Mảng NumPy chứa nhiều giá trị quan sát từ cùng phân phối."],
-        ["X**2", "Dấu ** là phép nâng lũy thừa. Mỗi giá trị được bình phương riêng, vẫn giữ nguyên số phần tử."],
-        ["np.mean(X**2)", "mean cộng các bình phương rồi chia cho số quan sát. So thứ tự với np.mean(X)**2, nơi cả mẫu được lấy trung bình trước."],
+        ["X**2", "Dấu `**` là phép nâng lũy thừa. Mỗi giá trị được bình phương riêng, vẫn giữ nguyên số phần tử."],
+        ["np.mean(X**2)", "`mean` cộng các bình phương rồi chia cho số quan sát. So thứ tự với `np.mean(X)**2`, nơi cả mẫu được lấy trung bình trước."],
       ] },
     },
     "7.2": {
@@ -224,10 +224,10 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "7.3": {
-      a: { title: "Cận Chebyshev", text: "X̄ là trung bình của n sản phẩm độc lập. Phương sai của X̄ là σ²/n. Với mức lệch a, chia phương sai này cho a² để chặn xác suất lệch ít nhất a về hai phía." },
-      b: { title: "Sai số chuẩn", text: "SE là độ lệch chuẩn của các trung bình mẫu nếu lặp lấy mẫu. Khi đề cho phương sai σ², lấy căn để có σ rồi chia cho căn bậc hai của n." },
-      c: { title: "Xấp xỉ trung bình bằng chuẩn", text: "CLT là định lý giới hạn trung tâm. Chuẩn hóa mốc bằng (mốc − μ)/SE với SE của trung bình. Φ cho đuôi trái, nên xem có cần phần bù không." },
-      d: { title: "Luật số lớn", text: "Phân biệt một phép đo Xᵢ, tổng Sₙ và trung bình X̄. Khi n tăng, định luật mô tả khả năng X̄ lệch khỏi trung bình tổng thể quá một mức cố định." },
+      a: { title: "Cận Chebyshev", text: "$\\bar{X}$ là trung bình của $n$ sản phẩm độc lập. Phương sai của $\\bar{X}$ là $\\dfrac{\\sigma^2}{n}$. Với mức lệch $a$, chia phương sai này cho $a^2$ để chặn xác suất lệch ít nhất $a$ về hai phía." },
+      b: { title: "Sai số chuẩn", text: "$\\mathrm{SE}$ là độ lệch chuẩn của các trung bình mẫu nếu lặp lấy mẫu. Khi đề cho phương sai $\\sigma^2$, lấy căn để có $\\sigma$ rồi chia cho $\\sqrt{n}$." },
+      c: { title: "Xấp xỉ trung bình bằng chuẩn", text: "CLT là định lý giới hạn trung tâm. Chuẩn hóa mốc bằng $\\dfrac{\\text{mốc} - \\mu}{\\mathrm{SE}}$ với $\\mathrm{SE}$ của trung bình. $\\Phi$ cho đuôi trái, nên xem có cần phần bù không." },
+      d: { title: "Luật số lớn", text: "Phân biệt một phép đo $X_i$, tổng $S_n$ và trung bình $\\bar{X}$. Khi $n$ tăng, định luật mô tả khả năng $\\bar{X}$ lệch khỏi trung bình tổng thể quá một mức cố định." },
       e: { title: "Chọn trục trong NumPy", lines: [
         ["x.shape", "Kích thước (500, 100) nghĩa là 500 hàng và 100 cột. Mỗi hàng là một lần lấy mẫu."],
         ["x.mean(axis=1)", "axis xác định chiều bị gộp. Với axis=1, NumPy đi dọc các cột trong từng hàng để lấy trung bình."],
@@ -248,7 +248,7 @@ window.XSTK_GUIDES = (() => {
     "8.2": {
       a: { title: "Nhánh có thể nhận tin", text: "Gọi L là có lỗi và T là nhận tin. Bản lỗi không thể nhận tin. Xác suất đi theo nhánh tốt rồi nhận tin là xác suất tốt nhân xác suất nhận tin khi tốt." },
       b: { title: "Phần bù của nhận tin", text: "Không nhận tin có hai đường đi, bản lỗi và bản tốt nhưng không được gửi tin. Có thể cộng hai nhánh hoặc lấy 1 trừ xác suất nhận tin." },
-      c: { title: "Xác suất lỗi sau khi quan sát", text: "Gọi N là không nhận tin. P(L ∣ N) chỉ xét các bản thuộc N. Tử số cần cả lỗi lẫn không tin, mẫu số còn bao gồm bản tốt không nhận tin." },
+      c: { title: "Xác suất lỗi sau khi quan sát", text: "Gọi $N$ là không nhận tin. $P(L \\mid N)$ chỉ xét các bản thuộc $N$. Tử số cần cả lỗi lẫn không tin, mẫu số còn bao gồm bản tốt không nhận tin." },
       d: { title: "Điều kiện một chiều", text: "Quy tắc «có lỗi thì không nhận tin» có đảo ngược được không? Tìm một tình huống bản tốt cũng dẫn đến việc không nhận được thông báo." },
       e: { title: "Lọc bằng điều kiện phủ định", lines: [
         ["~tin", "Với mảng Boolean, dấu ~ đảo True thành False và ngược lại. Các vị trí được giữ là bản không nhận tin."],
@@ -270,7 +270,7 @@ window.XSTK_GUIDES = (() => {
     "9.1": {
       a: { title: "Tâm khoảng t", text: "Gọi L và U là cận dưới và cận trên. Vì hai cận cách trung bình mẫu một khoảng bằng nhau, lấy trung điểm của L và U." },
       b: { title: "Biên sai số", text: "Biên E là khoảng cách từ tâm đến một cận. Chiều dài U − L gồm hai đoạn như vậy. Phân biệt E với toàn bộ độ rộng." },
-      c: { title: "Khôi phục độ lệch chuẩn", text: "Khoảng t có biên E = t* × s/√n. Tính nửa độ rộng, chia cho mốc t* để được sai số chuẩn, rồi nhân √n để khôi phục s." },
+      c: { title: "Khôi phục độ lệch chuẩn", text: "Khoảng $t$ có biên $E = t^* \\cdot \\dfrac{s}{\\sqrt{n}}$. Tính nửa độ rộng, chia cho mốc $t^*$ để được sai số chuẩn, rồi nhân $\\sqrt{n}$ để khôi phục $s$." },
       d: { title: "Chọn t hay z", text: "σ mô tả toàn bộ tổng thể, còn s được ước lượng từ mẫu. Với mẫu chuẩn độc lập, kiểm tra đại lượng nào đã biết khi chuẩn hóa trung bình. Việc dùng s làm thay đổi phân phối của thống kê." },
       e: { title: "Tìm phân vị trong SciPy", lines: [
         ["t.ppf(q, df)", "t là phân phối Student. ppf tìm mốc có diện tích bên trái bằng q. df là số bậc tự do. Với trung bình một mẫu, df = n − 1."],
@@ -279,9 +279,9 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "9.2": {
-      a: { title: "Ước lượng tỉ lệ", text: "k là số vi mạch qua kiểm tra, n là số được kiểm tra. p̂ = k/n là tỉ lệ quan sát được. Dùng giá trị từ 0 đến 1 khi thay vào công thức." },
-      b: { title: "Độ dao động của tỉ lệ", text: "SE ước lượng độ lệch chuẩn của p̂ qua các mẫu cùng cỡ. Nhân p̂ với tỉ lệ trượt 1 − p̂, chia cho n rồi lấy căn toàn bộ." },
-      c: { title: "Cận dưới Wald", text: "Tâm là tỉ lệ mẫu p̂. Biên sai số bằng mốc z* nhân SE. Từ tâm đi về phía nhỏ hơn một đoạn đúng bằng biên." },
+      a: { title: "Ước lượng tỉ lệ", text: "$k$ là số vi mạch qua kiểm tra, $n$ là số được kiểm tra. $\\hat{p} = \\dfrac{k}{n}$ là tỉ lệ quan sát được. Dùng giá trị từ 0 đến 1 khi thay vào công thức." },
+      b: { title: "Độ dao động của tỉ lệ", text: "$\\mathrm{SE}$ ước lượng độ lệch chuẩn của $\\hat{p}$ qua các mẫu cùng cỡ. Nhân $\\hat{p}$ với tỉ lệ trượt $1 - \\hat{p}$, chia cho $n$ rồi lấy căn bậc hai toàn bộ." },
+      c: { title: "Cận dưới Wald", text: "Tâm là tỉ lệ mẫu $\\hat{p}$. Biên sai số bằng mốc $z^*$ nhân $\\mathrm{SE}$. Từ tâm đi về phía nhỏ hơn một đoạn đúng bằng biên." },
       d: { title: "Kiểm tra xấp xỉ", text: "Đếm riêng số vi mạch qua và trượt. So từng số với ngưỡng 10. Điều kiện về số đếm bổ sung cho giả định độc lập của các phép thử." },
       e: { title: "Đọc căn bậc hai trong NumPy", lines: [
         ["p, n", "Trong đoạn mã, p lưu tỉ lệ đạt của mẫu và n là cỡ mẫu. 1-p là tỉ lệ trượt."],
@@ -292,7 +292,7 @@ window.XSTK_GUIDES = (() => {
     "9.3": {
       a: { title: "Tâm khoảng đối xứng", text: "Hai cận có dạng ước lượng trừ biên và ước lượng cộng biên. Cộng chúng để hai phần biên triệt tiêu, sau đó chia đôi. Đơn vị là phút." },
       b: { title: "Khoảng cách đến cận", text: "Từ cận dưới đến cận trên đi qua tâm, nên độ rộng bằng hai lần biên sai số. Đề hỏi một đoạn từ tâm đến cận." },
-      c: { title: "Cỡ mẫu và độ chính xác", text: "Khi mốc và độ phân tán giữ nguyên, E_mới/E_cũ = √(n_cũ/n_mới). Lấy nửa độ rộng ban đầu rồi nhân với tỉ số này." },
+      c: { title: "Cỡ mẫu và độ chính xác", text: "Khi mốc và độ phân tán giữ nguyên, $\\dfrac{E_{\\text{mới}}}{E_{\\text{cũ}}} = \\sqrt{\\dfrac{n_{\\text{cũ}}}{n_{\\text{mới}}}}$. Lấy nửa độ rộng ban đầu rồi nhân với tỉ số này." },
       d: { title: "Ý nghĩa mức tin cậy", text: "Hình dung mỗi lần chọn 64 người lại dựng một khoảng mới. Thời gian chờ trung bình của tổng thể là mốc cố định. Theo dõi những khoảng đi qua mốc đó." },
       e: { title: "Đo độ bao phủ bằng mô phỏng", lines: [
         ["cover", "Mỗi vị trí ứng với một lần lấy mẫu và lập khoảng. True nếu khoảng đó chứa trung bình tổng thể μ, False nếu bỏ sót."],
@@ -334,7 +334,7 @@ window.XSTK_GUIDES = (() => {
     },
     "11.1": {
       a: { title: "Đổi đơn vị trước khi so", text: "μ là thời gian thoát trung bình của tổng thể. Đổi mốc phút sang giây bằng cách nhân 60. Dùng từ «vượt» để đặt hướng của H₁." },
-      b: { title: "Thống kê một mẫu", text: "x̄ là trung bình mẫu, μ₀ là mốc đã đổi ra giây. s là độ lệch chuẩn mẫu. Lấy x̄ − μ₀ chia cho s/√n để biết chênh lệch bằng bao nhiêu sai số chuẩn." },
+      b: { title: "Thống kê một mẫu", text: "$\\bar{x}$ là trung bình mẫu, $\\mu_0$ là mốc đã đổi ra giây, $s$ là độ lệch chuẩn mẫu. Lấy $\\bar{x} - \\mu_0$ chia cho $\\dfrac{s}{\\sqrt{n}}$ để biết chênh lệch bằng bao nhiêu sai số chuẩn." },
       c: { title: "So hai miền bác bỏ", text: "Tính t từ số liệu. Kiểm định phía phải so t với mốc một phía, còn kiểm định hai phía so trị tuyệt đối của t với mốc hai phía. Xét từng phép so sánh riêng." },
       d: { title: "Chọn hướng trước khi xem mẫu", text: "α là xác suất bác bỏ nhầm H₀ khi H₀ đúng. Hãy hình dung người nghiên cứu nhìn dấu của t rồi mới chọn đuôi thuận lợi. Khi đó cả hai phía đều có cơ hội được chọn." },
       e: { title: "Đuôi phải của phân phối t", lines: [
@@ -344,9 +344,9 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "11.2": {
-      a: { title: "Tỉ lệ quan sát", text: "p̂ là số khách thích công thức mới chia cho số khách được hỏi. p₀ là tỉ lệ tham chiếu đặt trước. Hai đại lượng này đóng vai trò khác nhau." },
-      b: { title: "Kỳ vọng theo mốc", text: "Dưới H₀, mỗi khách có xác suất thích bằng p₀. Nhân xác suất này với n để được số người dự kiến. Số thực tế là dữ liệu dùng để so sánh sau đó." },
-      c: { title: "Chuẩn hóa chênh lệch", text: "Lấy p̂ − p₀ rồi chia toàn bộ hiệu cho SE₀ đã cho. Đổi các phần trăm về số thập phân để tử và mẫu cùng thang đo." },
+      a: { title: "Tỉ lệ quan sát", text: "$\\hat{p}$ là số khách thích công thức mới chia cho số khách được hỏi. $p_0$ là tỉ lệ tham chiếu đặt trước. Hai đại lượng này đóng vai trò khác nhau." },
+      b: { title: "Kỳ vọng theo mốc", text: "Dưới $H_0$, mỗi khách có xác suất thích bằng $p_0$. Nhân xác suất này với $n$ để được số người dự kiến. Số thực tế là dữ liệu dùng để so sánh sau đó." },
+      c: { title: "Chuẩn hóa chênh lệch", text: "Lấy $\\hat{p} - p_0$ rồi chia toàn bộ hiệu cho $\\mathrm{SE}_0$ đã cho. Đổi các phần trăm về số thập phân để tử và mẫu cùng thang đo." },
       d: { title: "Kiểm định phía phải", text: "z cho biết tỉ lệ quan sát nằm cao hơn mốc bao nhiêu sai số chuẩn. Bằng chứng ủng hộ hướng tăng phải nằm bên phải ngưỡng bác bỏ." },
       e: { title: "Sai số chuẩn dưới giả thuyết không", lines: [
         ["p0 và n", "p0 ký hiệu tỉ lệ giả định khi H₀ đúng, n là số lần thử. Trong mã Python, .24 viết gọn cho 0.24."],
@@ -379,7 +379,7 @@ window.XSTK_GUIDES = (() => {
     "12.2": {
       a: { title: "Ảnh hưởng giữa các cá nhân", text: "Giả sử giữ nguyên can thiệp của một người và chỉ đổi can thiệp của hàng xóm. Nếu kết quả người đó thay đổi thì mô hình chỉ dùng can thiệp của chính họ đã bỏ sót điều gì?" },
       b: { title: "Yếu tố gây nhiễu", text: "Một yếu tố có trước điều trị có thể đồng thời tác động đến quyết định chọn thuốc và kết quả sức khỏe. Hãy kiểm tra dữ liệu có ghi yếu tố đó để điều chỉnh không." },
-      c: { title: "Khả năng nhận can thiệp", text: "Với mỗi nhóm đặc điểm X, xét khả năng nhận thuốc mới P(Z = 1 ∣ X). Phân biệt trường hợp quy định cấm với tình cờ chưa quan sát người nhận trong mẫu nhỏ." },
+      c: { title: "Khả năng nhận can thiệp", text: "Với mỗi nhóm đặc điểm $X$, xét khả năng nhận thuốc mới $P(Z = 1 \\mid X)$. Phân biệt trường hợp quy định cấm với tình cờ chưa quan sát người nhận trong mẫu nhỏ." },
       d: { title: "Thiếu chồng lấn do quy định", text: "Đặt câu hỏi một người mới thuộc đúng tầng này có được phép nhận thuốc mới không. Tăng số người quan sát không làm thay đổi quy tắc phân thuốc." },
       e: { title: "Kiểm tra chồng lấn trong pandas", lines: [
         ["df.groupby(\"tang\")", "Tách người theo từng tầng đặc điểm nền. Mỗi tầng được tính riêng."],
@@ -422,7 +422,7 @@ window.XSTK_GUIDES = (() => {
     },
     "13.3": {
       a: { title: "Chiều của tác động", text: "Trong khối thấp, đọc số trước là điểm mới, số sau là điểm cũ. Lấy mới trừ cũ, không lấy trị tuyệt đối vì dấu cho biết hướng thay đổi." },
-      b: { title: "Trung bình theo người", text: "Δ_g là hiệu điểm mới trừ cũ ở khối g. Nhân từng hiệu với số người trong khối, cộng các tích rồi chia tổng số người. Khối đông hơn đóng góp nhiều hơn." },
+      b: { title: "Trung bình theo người", text: "$\\Delta_g$ là hiệu điểm mới trừ cũ ở khối $g$. Nhân từng hiệu với số người trong khối, cộng các tích rồi chia tổng số người. Khối đông hơn đóng góp nhiều hơn." },
       c: { title: "Trung bình theo khối", text: "Mỗi khối đóng góp đúng một hiệu dù số người khác nhau. Tính ba hiệu, giữ dấu của khối thấp rồi chia tổng cho số khối." },
       d: { title: "Đổi quần thể đích", text: "Hãy giữ nguyên hiệu điểm trong từng khối và thử tăng tỉ trọng khối có hiệu âm. Xem đại lượng nào trong tổng có trọng số đã thay đổi." },
       e: { title: "Trung bình có trọng số trong NumPy", lines: [
@@ -465,15 +465,15 @@ window.XSTK_GUIDES = (() => {
       ] },
     },
     "14.2": {
-      a: { title: "Phần biến thiên do A giải thích", text: "RSS_A cộng bình phương phần dư của mô hình đầu. TSS đo tổng biến thiên quanh trung bình. RSS_A/TSS là phần còn lại, nên lấy phần bù để ra R²." },
-      b: { title: "Đánh giá B trên cùng mẫu", text: "Chọn RSS thứ hai và giữ nguyên TSS vì dữ liệu thật không đổi. Lấy 1 trừ tỉ lệ giữa sai số bình phương của B và tổng biến thiên." },
-      c: { title: "Đổi thang đo", text: "Gọi c là hệ số đổi kg sang g. Cả y và ŷ đều nhân c nên hiệu của chúng cũng nhân c. RSS cộng các hiệu đã bình phương, vì vậy phải xét c²." },
-      d: { title: "So R² của hai mô hình", text: "Khi cùng dữ liệu thật, hai mô hình có chung TSS. Xem 1 − RSS/TSS thay đổi thế nào khi RSS giảm. Phạm vi so sánh là chính mẫu đang có." },
+      a: { title: "Phần biến thiên do A giải thích", text: "$\\mathrm{RSS}_A$ cộng bình phương phần dư của mô hình đầu. $\\mathrm{TSS}$ đo tổng biến thiên quanh trung bình. $\\dfrac{\\mathrm{RSS}_A}{\\mathrm{TSS}}$ là phần còn lại, nên lấy phần bù để ra $R^2$." },
+      b: { title: "Đánh giá B trên cùng mẫu", text: "Chọn $\\mathrm{RSS}$ thứ hai và giữ nguyên $\\mathrm{TSS}$ vì dữ liệu thật không đổi. Lấy $1$ trừ tỉ lệ giữa sai số bình phương của B và tổng biến thiên." },
+      c: { title: "Đổi thang đo", text: "Gọi $c$ là hệ số đổi kg sang g. Cả $y$ và $\\hat{y}$ đều nhân $c$ nên hiệu của chúng cũng nhân $c$. $\\mathrm{RSS}$ cộng các hiệu đã bình phương, vì vậy phải xét $c^2$." },
+      d: { title: "So R² của hai mô hình", text: "Khi cùng dữ liệu thật, hai mô hình có chung $\\mathrm{TSS}$. Xem $1 - \\dfrac{\\mathrm{RSS}}{\\mathrm{TSS}}$ thay đổi thế nào khi $\\mathrm{RSS}$ giảm. Phạm vi so sánh là chính mẫu đang có." },
       e: { title: "Đọc biểu thức đánh giá dự đoán", lines: [
-        ["y - pred", "NumPy trừ theo từng vị trí. y chứa giá trị thật, pred chứa dự đoán tương ứng. Hiệu là phần dư."],
-        ["((y-pred)**2).sum()", "**2 bình phương từng phần dư. sum cộng các bình phương thành RSS."],
-        ["((y-y.mean())**2).sum()", "mean lấy trung bình giá trị thật. Trừ trung bình, bình phương rồi cộng cho tổng biến thiên TSS."],
-        ["1 - ...", "Dấu / lấy tỉ số giữa hai tổng. Phép trừ ngoài cùng lấy phần bù của tỉ lệ sai số so với dự đoán hằng bằng trung bình."],
+        ["y - pred", "NumPy trừ theo từng vị trí. `y` chứa giá trị thật, `pred` chứa dự đoán tương ứng. Hiệu là phần dư."],
+        ["((y-pred)**2).sum()", "`**2` bình phương từng phần dư. `sum` cộng các bình phương thành $\\mathrm{RSS}$."],
+        ["((y-y.mean())**2).sum()", "`mean` lấy trung bình giá trị thật. Trừ trung bình, bình phương rồi cộng cho tổng biến thiên $\\mathrm{TSS}$."],
+        ["1 - ...", "Dấu `/` lấy tỉ số giữa hai tổng. Phép trừ ngoài cùng lấy phần bù của tỉ lệ sai số so với dự đoán hằng bằng trung bình."],
       ] },
     },
     "14.3": {

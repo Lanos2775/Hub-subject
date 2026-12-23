@@ -141,7 +141,11 @@ const order = (n, key) => {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
-const num = s => { s = s.trim().replace(',', '.'); const m = s.match(/^(-?[\d.]+)\/([\d.]+)$/); return m ? m[1] / m[2] : s === '' ? NaN : Number(s); };
+const num = s => {
+  s = String(s || '').trim().replace(/\u2212/g, '-').replace(/,/g, '.');
+  const m = s.match(/^([+-]?\d*\.?\d+)\s*\/\s*([+-]?\d*\.?\d+)$/);
+  return m ? Number(m[1]) / Number(m[2]) : (s === '' ? NaN : Number(s));
+};
 const lineItem = l => Array.isArray(l) ? { p: l[0], tex: l[1] } : { p: l };
 const refsStem = s => {
   const t = ((s.h || '') + ' ' + (s.p || '')).toLowerCase();
@@ -219,53 +223,57 @@ function richText(cls, text) {
 }
 
 /* ---------- render inline math ($...$), code (`...`), bold (**...**) an toàn ---------- */
-const INLINE_RE = /(\$[^$]+\$|`[^`]+`|\*\*[^*]+\*\*)/g;
-function richInline(cls, text, highlightKw) {
-  const p = el('p', cls);
+const INLINE_RE = /(`[^`]+`|\$[^$]+\$|(?<![\w)])\*\*(?!\d)([^\n*]+?)\*\*(?!\w))/g;
+function fillInline(parent, text, highlightKw) {
   const str = String(text || '');
   let last = 0, m;
-  INLINE_RE.lastIndex = 0;
+  const re = new RegExp(INLINE_RE.source, 'g');
   const appendPlain = seg => {
     if (!seg) return;
-    if (!highlightKw) { p.append(seg); return; }
+    if (!highlightKw) { parent.append(seg); return; }
     let l2 = 0, m2;
-    KW_RE.lastIndex = 0;
-    while ((m2 = KW_RE.exec(seg)) !== null) {
-      if (m2.index > l2) p.append(seg.slice(l2, m2.index));
-      p.append(el('span', 'fl-kw', m2[0]));
+    const kwRe = new RegExp(KW_RE.source, 'gi');
+    while ((m2 = kwRe.exec(seg)) !== null) {
+      if (m2.index > l2) parent.append(seg.slice(l2, m2.index));
+      parent.append(el('span', 'fl-kw', m2[0]));
       l2 = m2.index + m2[0].length;
     }
-    if (l2 < seg.length) p.append(seg.slice(l2));
+    if (l2 < seg.length) parent.append(seg.slice(l2));
   };
-  while ((m = INLINE_RE.exec(str)) !== null) {
+  while ((m = re.exec(str)) !== null) {
     if (m.index > last) appendPlain(str.slice(last, m.index));
     const tok = m[0];
-    if (tok[0] === '$') {
+    if (tok[0] === '`') {
+      parent.append(el('code', 'fl-ic', tok.slice(1, -1)));
+    } else if (tok[0] === '$') {
       const expr = tok.slice(1, -1);
       const sp = el('span', 'fl-im');
       try { sp.innerHTML = window.temml.renderToString(expr, { displayMode: false, throwOnError: false }); }
       catch (e) { sp.textContent = expr; }
-      p.append(sp);
-    } else if (tok[0] === '`') {
-      p.append(el('code', 'fl-ic', tok.slice(1, -1)));
+      parent.append(sp);
     } else if (tok.startsWith('**')) {
-      p.append(el('strong', null, tok.slice(2, -2)));
+      const st = el('strong');
+      fillInline(st, m[2] != null ? m[2] : tok.slice(2, -2), false);
+      parent.append(st);
     }
     last = m.index + tok.length;
   }
   if (last < str.length) appendPlain(str.slice(last));
-  return p;
+  return parent;
+}
+function richInline(cls, text, highlightKw) {
+  return fillInline(el('p', cls), text, highlightKw);
 }
 
 /* ---------- khối nội dung ---------- */
 function blk(s, cls, highlightKw) {
   const d = el('div', 'fl-blk' + (cls ? ' ' + cls : ''));
-  if (s.h) d.append(el('div', 'fl-h', s.h));
+  if (s.h) d.append(fillInline(el('div', 'fl-h'), s.h, false));
   if (s.pairs) s.pairs.forEach(([c, p]) => d.append(el('div', 'fl-code', c), richInline('fl-p', p, false)));
   if (s.p) d.append(richInline('fl-p', s.p, highlightKw));
   if (s.pre) d.append(el('pre', 'fl-pre', s.pre));
   if (s.tex) d.append(tex(s.tex));
-  if (s.opts) { const o = el('ul', 'fl-opts'); s.opts.forEach(x => o.append(el('li', null, x))); d.append(o); }
+  if (s.opts) { const o = el('ul', 'fl-opts'); s.opts.forEach(x => o.append(fillInline(el('li'), x, false))); d.append(o); }
   return d;
 }
 function theoryItems(key) {
@@ -288,12 +296,12 @@ function solveItems(q) {
   out.push({ h: 'Đáp án', p: fmt(Array.isArray(q.it[1]) ? q.it[1][0] : q.it[1]) });
   return out;
 }
-function simHintItems(q) {
-  const out = []; let g;
-  try { g = G(q.g, q.part, Array.isArray(q.it[1]) ? q.it[1] : null); } catch (e) { g = null; }
-  if (g && g.hint) out.push(g.hint.lines ? { h: 'Hướng dẫn · ' + g.hint.title, pairs: g.hint.lines } : { h: 'Hướng dẫn · ' + g.hint.title, p: g.hint.text });
+function simHintItems(q, useOrig) {
+  if (useOrig) return solveItems(q);
+  const out = [];
   const s = SIM[q.id];
   if (s && s[2]) out.push({ h: 'Cách làm', p: s.slice(2).join(' ') });
+  if (s) out.push({ h: 'Đáp án', p: fmt(Array.isArray(s[1]) ? s[1][0] : s[1]) });
   return out;
 }
 
@@ -384,6 +392,7 @@ function playAudio(src, fallbackMs, after, curEntry) {
 function playVoiceOnly(src, curEntry, allowInNormalMode, afterPromptSrc) {
   if (!src || !S.soundOn) return;
   if (S.paused && !allowInNormalMode) return;
+  clearTimeout(timer); timer = null;
   if (aud) { aud.onended = null; aud.onerror = null; aud.pause(); aud = null; }
   const a = new Audio();
   a.preload = 'auto';
@@ -471,6 +480,11 @@ function arm(e) {
   }
 
   if (e.st === 'answer') {
+    if (ANS[e.q.id + '_ans']) {
+      waitingMode = 'any';
+      setPrompt({ key: 'Phím bất kỳ', label: 'Tiếp tục', onClick: () => go(1) });
+      return;
+    }
     waitingMode = 'answer';
     setPrompt({ key: 'Chọn đáp án', label: 'Để tiếp tục' });
     return;
@@ -483,6 +497,7 @@ function arm(e) {
 
   if (e.st === 'smp') {
     setPrompt(null);
+    if (S.level === 3) return;
     const sm = SMP[e.key];
     const item = e.pi < 0 ? { p: sm.stem } : (e.n === 0 ? { p: sm.parts[e.pi].q } : lineItem(sm.parts[e.pi].sol[e.n - 1]));
     if (item.tex) {
@@ -490,7 +505,7 @@ function arm(e) {
       setPrompt({ key: 'Space', label: 'Đọc xong công thức', onClick: () => go(1) });
       return;
     }
-    playAudio(AUD[uid(e)], waitMs(item), () => go(1));
+    playAudio(AUD[uid(e)], waitMs(item), () => go(1), e);
   }
 }
 
@@ -512,11 +527,15 @@ function allNavTargets() {
   const list = [];
   for (let w = 1; w <= LAST; w++) {
     const qs = QS[w] || [];
-    qs.forEach(q => list.push({ w, id: q.id, u: q.id + '|prime|0' }));
+    const rw = R(w);
+    qs.forEach(q => list.push({ w, id: q.id, u: q.id + (S.level === 3 ? '|sim|0' : '|prime|0') }));
     Object.keys(SMP)
       .filter(k => k.split('.')[0] == w)
       .sort((a, b) => (+a.split('.')[1] || 0) - (+b.split('.')[1] || 0))
-      .forEach(k => list.push({ w, id: 's:' + k, u: k + '|smp|-1' }));
+      .forEach(k => {
+        const target = rw.find(r => !r.q && r.key === k);
+        if (target) list.push({ w, id: 's:' + k, u: uid(target) });
+      });
   }
   return list;
 }
@@ -548,21 +567,27 @@ function markDone(id, ok) {
 /* ---------- quiz ---------- */
 function renderQuiz(b, opts) {
   const [stem, val] = opts.item, multi = Array.isArray(val);
-  const stemEl = el('p', 'fl-stem' + (opts.highlightStem ? ' stem-hl' : ''), stem);
+  const stemEl = fillInline(el('p', 'fl-stem' + (opts.highlightStem ? ' stem-hl' : '')), stem, false);
   b.append(stemEl);
   const chat = el('p', 'fl-chat');
+  const setChatAns = ansText => {
+    chat.replaceChildren('Đáp án: ');
+    fillInline(chat, ansText, false);
+  };
   let input;
 
   if (opts.readOnly) {
     if (multi) {
       const grid = el('div', 'fl-choices');
       order(val.length, opts.key).forEach((oi, k) => {
-        const x = el('button', 'fl-opt' + (opts.peekCorrect && oi === 0 ? ' peek' : ''), (k + 1) + '.  ' + val[oi]);
+        const x = el('button', 'fl-opt' + (opts.peekCorrect && oi === 0 ? ' peek' : ''));
+        x.append((k + 1) + '. ');
+        fillInline(x, val[oi], false);
         x.disabled = true; grid.append(x);
       });
       b.append(grid);
     } else if (opts.peekCorrect) {
-      chat.textContent = 'Đáp án: ' + fmt(val);
+      setChatAns(fmt(val));
       b.append(chat);
     }
     return stemEl;
@@ -571,7 +596,9 @@ function renderQuiz(b, opts) {
   if (multi) {
     const grid = el('div', 'fl-choices'), btns = [];
     order(val.length, opts.key).forEach((oi, k) => {
-      const x = el('button', 'fl-opt', (k + 1) + '.  ' + val[oi]);
+      const x = el('button', 'fl-opt');
+      x.append((k + 1) + '. ');
+      fillInline(x, val[oi], false);
       x.onclick = () => {
         if (ANS[opts.key]) return;
         ANS[opts.key] = { pick: oi, ok: oi === 0 };
@@ -586,7 +613,7 @@ function renderQuiz(b, opts) {
       const a = ANS[opts.key]; if (!a) return;
       btns.forEach(([x, oi]) => { x.disabled = true; if (oi === 0) x.classList.add('ok'); else if (oi === a.pick) x.classList.add('bad'); });
       chat.className = 'fl-chat ' + (a.ok ? 'ok' : 'bad');
-      chat.textContent = 'Đáp án: ' + val[0];
+      setChatAns(val[0]);
       if (opts.retryBtn) opts.retryBtn.disabled = !!a.ok;
     };
     b.append(grid);
@@ -609,7 +636,7 @@ function renderQuiz(b, opts) {
       const a = ANS[opts.key]; if (!a) return;
       input.value = a.v; input.disabled = ok.disabled = true; input.classList.add(a.ok ? 'ok' : 'bad');
       chat.className = 'fl-chat ' + (a.ok ? 'ok' : 'bad');
-      chat.textContent = 'Đáp án: ' + fmt(val);
+      setChatAns(fmt(val));
       if (opts.retryBtn) opts.retryBtn.disabled = !!a.ok;
     };
     row.append(input, ok);
@@ -630,17 +657,24 @@ function renderQuiz(b, opts) {
 }
 
 /* ---------- vẽ nội dung theo giai đoạn ---------- */
-function revealSimGuide(q) {
+function revealSimGuide(q, useOrig, silent) {
   const solEl = mounted.solEl;
   if (!solEl) return;
   solEl.replaceChildren();
-  simHintItems(q).forEach(s => solEl.append(blk(s, 'new')));
-  if (!S.paused) {
+  simHintItems(q, useOrig).forEach((s, idx) => {
+    const sb = blk(s, silent ? '' : 'new');
+    if (useOrig) {
+      sb.style.cursor = 'pointer';
+      sb.onclick = () => { if (S.soundOn) playVoiceOnly(AUD[q.id + '|solve|' + idx], null, true); };
+    }
+    solEl.append(sb);
+  });
+  if (!silent && !S.paused && S.level !== 3) {
     setPrompt({ key: 'Phím bất kỳ', label: 'Tiếp tục', onClick: () => go(1) });
     waitingMode = 'any';
     playVoiceOnly(AUD[q.id + '|sim|hint'], R(W)[I]);
   }
-  solEl.scrollTop = solEl.scrollHeight;
+  solEl.scrollTop = useOrig ? 0 : solEl.scrollHeight;
 }
 
 function getVizSlides(thKey) {
@@ -684,6 +718,11 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
     const drawSlide = () => {
       const si = vizIdx[thKey] || 0;
       wrap.innerHTML = slides[si].render(effIdx);
+      wrap.querySelectorAll('[data-viz-math]').forEach(node => {
+        const span = el('span');
+        fillInline(span, node.getAttribute('data-viz-math'), false);
+        node.replaceChildren(span);
+      });
       if (dots) {
         dots.replaceChildren();
         slides.forEach((_, k) => dots.append(el('i', k === si ? 'on' : '')));
@@ -743,7 +782,8 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula) {
 function fillStep(e, isAppend) {
   const { solEl, qaEl, tagEl, thEl } = mounted;
   if (e.q) {
-    tagEl.textContent = `${e.q.w}.${e.q.g.topic}${e.q.part} · ${STAGE[e.st]}`;
+    const stageLabel = e.useOrig ? 'Luyện đề' : (S.paused && e.st !== 'sim' ? 'Luyện tập' : STAGE[e.st]);
+    tagEl.textContent = `${e.q.w}.${e.q.g.topic}${e.q.part} · ${stageLabel}`;
     const thKey = e.q.w + '.' + e.q.g.topic;
 
     if (e.st === 'prime' || e.st === 'theory' || e.st === 'solve' || e.st === 'answer') {
@@ -867,8 +907,8 @@ function fillStep(e, isAppend) {
       solEl.replaceChildren();
       const item = e.useOrig ? e.q.it : SIM[e.q.id];
       const ansKey = e.useOrig ? e.q.id : e.q.id + 's';
-      let simExtra = false, simLeft = null, simRight = null, simRetryBtn = null;
-      if (S.paused) {
+      let simExtra = false, simLeft = null, simCenter = null, simRight = null, simRetryBtn = null, expOpen = !!ANS[ansKey];
+      if (S.paused || e.useOrig) {
         const simPrev = el('button', 'fl-textbtn', 'Câu trước');
         simPrev.type = 'button';
         simPrev.onclick = () => stepQuestion(-1, e.q.id);
@@ -887,6 +927,17 @@ function fillStep(e, isAppend) {
           backBtn.onclick = () => jump(e.q.w, e.q.id + '|prime|0');
           simLeft.append(backBtn);
         }
+        if (e.useOrig) {
+          const expBtn = el('button', 'fl-textbtn', expOpen ? 'Ẩn giải thích' : 'Giải thích');
+          expBtn.type = 'button';
+          expBtn.onclick = () => {
+            expOpen = !expOpen;
+            expBtn.textContent = expOpen ? 'Ẩn giải thích' : 'Giải thích';
+            if (expOpen) revealSimGuide(e.q, true, true);
+            else solEl.replaceChildren();
+          };
+          simCenter = expBtn;
+        }
         simRetryBtn = el('button', 'fl-textbtn', 'Làm lại');
         simRetryBtn.type = 'button';
         simRetryBtn.disabled = !!(ANS[ansKey] && ANS[ansKey].ok);
@@ -903,9 +954,17 @@ function fillStep(e, isAppend) {
       }
       renderQuiz(qaEl, {
         item, key: ansKey, markId: e.q.id, readOnly: false,
-        extraAction: simExtra, footLeft: simLeft, footRight: simRight, retryBtn: simRetryBtn,
-        onAnswer: () => { revealSimGuide(e.q); }
+        extraAction: simExtra, footLeft: simLeft, footCenter: simCenter, footRight: simRight, retryBtn: simRetryBtn,
+        onAnswer: () => {
+          revealSimGuide(e.q, e.useOrig, false);
+          if (simCenter) { simCenter.textContent = 'Ẩn giải thích'; }
+          if (e.useOrig) expOpen = true;
+        }
       });
+      if (ANS[ansKey]) {
+        revealSimGuide(e.q, e.useOrig, true);
+        if (simCenter) simCenter.textContent = 'Ẩn giải thích';
+      }
       if (thEl) paintTheoryPanel(thEl, thKey, -1, false);
     }
   } else {
@@ -914,14 +973,14 @@ function fillStep(e, isAppend) {
     if (!isAppend) {
       qaEl.replaceChildren(blk({ h: sm.title, p: sm.stem, pre: sm.pre }));
       solEl.replaceChildren();
-      if (S.paused) {
+      if (S.paused || S.level === 3) {
         /* Chế độ không hướng dẫn: hiện ĐỦ đề bài các ý a–e (chữ vàng, gộp "a. ..."); lời giải ẩn cho tới khi bấm nút Lời giải */
         sm.parts.forEach(pt => {
           const card = el('div', 'fl-blk');
-          card.append(el('p', 'fl-smp-q', pt.k + '. ' + pt.q));
+          card.append(fillInline(el('p', 'fl-smp-q'), pt.k + '. ' + pt.q, false));
           if (pt.opts) {
             const o = el('ul', 'fl-opts');
-            pt.opts.forEach(x => o.append(el('li', null, x)));
+            pt.opts.forEach(x => o.append(fillInline(el('li'), x, false)));
             card.append(o);
           }
           const solWrap = el('div', 'fl-smp-sol');
@@ -936,13 +995,24 @@ function fillStep(e, isAppend) {
           card.append(btn, solWrap);
           solEl.append(card);
         });
+        const navList = allNavTargets();
+        const curPos = navList.findIndex(x => x.id === 's:' + e.key);
+        const navRow = el('div', 'fl-smp-nav');
+        const prevBtn = el('button', 'fl-textbtn', 'Câu trước');
+        prevBtn.type = 'button'; prevBtn.disabled = curPos <= 0;
+        prevBtn.onclick = () => stepQuestion(-1, 's:' + e.key);
+        const nextBtn = el('button', 'fl-textbtn', 'Câu sau');
+        nextBtn.type = 'button'; nextBtn.disabled = curPos < 0 || curPos >= navList.length - 1;
+        nextBtn.onclick = () => stepQuestion(1, 's:' + e.key);
+        navRow.append(prevBtn, nextBtn);
+        solEl.append(navRow);
       } else if (e.pi >= 0) {
         const pt = sm.parts[e.pi];
         const pq = el('div', 'fl-blk new');
-        pq.append(el('p', 'fl-smp-q', pt.k + '. ' + pt.q));
+        pq.append(fillInline(el('p', 'fl-smp-q'), pt.k + '. ' + pt.q, false));
         if (pt.opts) {
           const o = el('ul', 'fl-opts');
-          pt.opts.forEach(x => o.append(el('li', null, x)));
+          pt.opts.forEach(x => o.append(fillInline(el('li'), x, false)));
           pq.append(o);
         }
         qaEl.append(pq);
@@ -956,7 +1026,7 @@ function fillStep(e, isAppend) {
       solEl.append(blk(it, it.tex ? 'formula-wait new' : 'active new'));
     }
   }
-  solEl.scrollTop = solEl.scrollHeight;
+  solEl.scrollTop = (S.paused || S.level === 3) && !e.q ? 0 : solEl.scrollHeight;
 }
 
 function update(prev, d) {
@@ -1062,18 +1132,19 @@ function openHelpOverlay() {
     <text x="60" y="282" fill="#9c9b93" font-size="12">(bấm Lời giải từng ý)</text>
 
     <!-- 2. GÓC DƯỚI TRÁI: Thanh điều khiển cố định -->
-    <text x="140" y="476" fill="#e2b714" font-size="13.5" font-weight="700" text-anchor="middle">2. ĐIỀU KHIỂN GHIM</text>
-    <text x="44" y="508" fill="#d1d0c5" font-size="12.5">Hướng dẫn: mở sơ đồ này</text>
-    <text x="44" y="532" fill="#d1d0c5" font-size="12.5">Đổi mức: chọn lại cấp độ</text>
-    <text x="44" y="556" fill="#d1d0c5" font-size="12.5">Đặt lại: xóa tiến độ</text>
-    <text x="44" y="580" fill="#7fc29b" font-size="12.5">Âm thanh: bật / tắt giọng</text>
-    <text x="44" y="604" fill="#e2b714" font-size="12.5">Tự học: bật / tắt hướng dẫn</text>
-    <rect x="64" y="618" width="5" height="10" rx="2.5" fill="#e2b714"/>
-    <rect x="74" y="612" width="5" height="16" rx="2.5" fill="#e2b714"/>
-    <rect x="84" y="615" width="5" height="13" rx="2.5" fill="#e2b714"/>
-    <rect x="94" y="610" width="5" height="18" rx="2.5" fill="#e2b714"/>
-    <rect x="104" y="616" width="5" height="12" rx="2.5" fill="#e2b714"/>
-    <text x="122" y="626" fill="#9c9b93" font-size="11.5">Sóng âm khi đang đọc</text>
+    <text x="140" y="468" fill="#e2b714" font-size="13.5" font-weight="700" text-anchor="middle">2. ĐIỀU KHIỂN GHIM</text>
+    <text x="36" y="498" fill="#d1d0c5" font-size="12">Hướng dẫn: mở sơ đồ này</text>
+    <text x="36" y="520" fill="#d1d0c5" font-size="12">Đổi mức: chọn lại cấp độ</text>
+    <text x="36" y="542" fill="#d1d0c5" font-size="12">Đặt lại: xóa tiến độ</text>
+    <text x="36" y="564" fill="#8fa8d9" font-size="12">Nháp: mở bảng ghi chú</text>
+    <text x="36" y="586" fill="#7fc29b" font-size="12">Âm thanh: bật / tắt giọng</text>
+    <text x="36" y="608" fill="#e2b714" font-size="12">Tự học: bật / tắt hướng dẫn</text>
+    <rect x="44" y="628" width="5" height="10" rx="2.5" fill="#e2b714"/>
+    <rect x="54" y="622" width="5" height="16" rx="2.5" fill="#e2b714"/>
+    <rect x="64" y="625" width="5" height="13" rx="2.5" fill="#e2b714"/>
+    <rect x="74" y="620" width="5" height="18" rx="2.5" fill="#e2b714"/>
+    <rect x="84" y="626" width="5" height="12" rx="2.5" fill="#e2b714"/>
+    <text x="98" y="636" fill="#9c9b93" font-size="11">Sóng âm khi đang đọc</text>
 
     <!-- 3. VÙNG GIỮA TRÊN: Đề bài & lựa chọn -->
     <text x="288" y="58" fill="#e2b714" font-size="14" font-weight="700">3. ĐỀ BÀI &amp; CHỌN ĐÁP ÁN</text>
@@ -1173,10 +1244,17 @@ function side() {
     scratchOpen = !scratchOpen;
     scBtn.classList.toggle('active', scratchOpen);
     document.body.classList.remove('side-open');
+    if (scratchOpen && S.level === 3 && !thOpen) {
+      const thBtn = document.querySelector('.fl-th-toggle');
+      if (thBtn) thBtn.click();
+    }
     const ov = document.querySelector('.fl-viz-stage .fl-scratch');
     if (ov) {
       ov.hidden = !scratchOpen;
-      if (scratchOpen && ov._focus) ov._focus();
+      if (scratchOpen) {
+        if (window.innerWidth <= 760) ov.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (ov._focus) ov._focus();
+      }
     }
   };
   snd.onclick = () => {
@@ -1212,7 +1290,9 @@ function render() {
   app.replaceChildren();
   mounted = { key: null, qid: null, solEl: null, qaEl: null, tagEl: null, thEl: null, eqEl: null, promptEl: null, skipEl: null, stemEl: null };
   if (!S.level) return onboard(app);
-  const r = R(W), fl = el('div'); fl.id = 'fl';
+  const r = R(W);
+  if (I < 0 || I >= r.length) I = 0;
+  const fl = el('div'); fl.id = 'fl';
   const sd = side(); fl.append(sd, main(r[I])); app.append(fl);
   const sc = sd.querySelector('.fl-side-scroll');
   if (sc) {
@@ -1229,7 +1309,18 @@ function onboard(app) {
   const b = el('div', 'fl-ob'); b.append(el('h1', null, 'Bạn đang ở mức nào?'));
   LEVELS.forEach((t, i) => {
     const x = el('button', 'fl-big', t);
-    x.onclick = () => { S.level = i + 1; thOpen = false; routes = {}; save(); render(); };
+    x.onclick = () => {
+      const prevId = S.at && S.at.u ? S.at.u.split('|')[0] : null;
+      S.level = i + 1; thOpen = false; routes = {};
+      const rw = R(W);
+      if (prevId) {
+        const hit = rw.findIndex(e => (e.q ? e.q.id : 'S' + e.key) === prevId);
+        I = hit >= 0 ? hit : 0;
+      } else {
+        I = 0;
+      }
+      save(); render();
+    };
     b.append(x);
   });
   app.append(b);
@@ -1282,7 +1373,8 @@ function clearHold() {
 }
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || !S.level) return;
-  const t = e.target; if (t.tagName === 'INPUT') return;
+  if (document.querySelector('.fl-help-ov')) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   const cur = R(W)[I];
 
   if (e.key === 'j' || e.key === 'J') { e.preventDefault(); rewindStep(); return; }
@@ -1290,6 +1382,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'l' || e.key === 'L') { e.preventDefault(); go(1); return; }
 
   if (waitingMode === 'unlock') {
+    if (e.key === 'Escape' || e.key === 'Tab' || e.key.length > 1 && e.key !== 'Enter') return;
     e.preventDefault();
     const fn = pendingUnlock; pendingUnlock = null;
     if (fn) fn();
@@ -1297,6 +1390,7 @@ document.addEventListener('keydown', e => {
   }
 
   if (waitingMode === 'any') {
+    if (/^(Shift|Control|Alt|Meta|CapsLock|Tab|Escape|F\d+|Audio|Media|Page|Home|End|Insert|Delete)/.test(e.key)) return;
     e.preventDefault();
     go(1);
     return;
