@@ -102,7 +102,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       "Xét 'Nhiệt độ': đây là đại lượng vật lý đo lường, có thể nhận vô số giá trị trong một khoảng như 20°C, 20,1°C, 20,13°C, ... → biến số liên tục.",
       "Ghép đúng thứ tự 'lần lượt': Rời rạc rồi liên tục.",
       "Loại 'Hai biến liên tục': sai vì số người không thể nhận giá trị lẻ liên tục.",
-      "Loại 'Hai biến thứ bậc': cả hai đều là đại lượng định lượng có hiệu và tỉ lệ có nghĩa, không chỉ là nhãn xếp hạng.",
+      "Loại 'Hai biến thứ bậc': cả hai đều là biến định lượng (số đếm hoặc số đo có hiệu mang ý nghĩa thực), không chỉ là nhãn xếp hạng thứ bậc.",
       "Loại 'Liên tục rồi rời rạc': đảo ngược thứ tự hỏi của đề bài."
     ]
   },
@@ -295,7 +295,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "2.8": {
-    "principle": "Áp dụng công thức phương sai mẫu s² = Σ(xᵢ − x̄)² / (n − 1). Nhóm B trải rộng gấp đôi nhóm A (độ lệch ±2 thay vì ±1) nên phương sai lớn gấp 2² = 4 lần.",
+    "principle": "Áp dụng công thức phương sai mẫu $s^2 = \\dfrac{\\sum (x_i - \\bar{x})^2}{n - 1}$. Nhóm B trải rộng gấp đôi nhóm A (độ lệch $\\pm 2$ thay vì $\\pm 1$) nên phương sai lớn gấp $2^2 = 4$ lần.",
     "steps": [
       [
         "Tính trung bình mẫu của nhóm B (2, 4, 6):",
@@ -318,8 +318,8 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
   "2.9": {
     "principle": "Phương sai (hay độ lệch chuẩn) càng nhỏ thì các giá trị càng tụ gần quanh trung bình, nghĩa là độ biến động (phân tán) càng ít. So sánh trực tiếp hai nhóm có cùng đơn vị và cùng trung bình 4 kg.",
     "steps": [
-      "Nhóm A có phương sai s_A² = 1 kg² (độ lệch chuẩn s_A = 1 kg), trải từ 3 đến 5 kg.",
-      "Nhóm B có phương sai s_B² = 4 kg² (độ lệch chuẩn s_B = 2 kg), trải từ 2 đến 6 kg.",
+      "Nhóm A có phương sai $s_A^2 = 1\\text{ kg}^2$ (độ lệch chuẩn $s_A = 1\\text{ kg}$), trải từ 3 đến 5 kg.",
+      "Nhóm B có phương sai $s_B^2 = 4\\text{ kg}^2$ (độ lệch chuẩn $s_B = 2\\text{ kg}$), trải từ 2 đến 6 kg.",
       "Vì 1 < 4 (và 1 kg < 2 kg), nhóm A ít biến động hơn nhóm B.",
       "Loại 'B': B phân tán rộng hơn gấp đôi về độ lệch chuẩn.",
       "Loại 'Bằng nhau': chỉ có trung bình bằng nhau (cùng là 4 kg), còn độ phân tán khác nhau.",
@@ -331,7 +331,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     "steps": [
       "df.groupby('nhom') tách bảng theo giá trị cột 'nhom' (thành hai nhóm A và B).",
       ".kg chọn cột khối lượng 'kg' trong mỗi nhóm.",
-      ".var(ddof=1) tính tổng bình phương độ lệch quanh trung bình nhóm rồi chia cho n − 1 (ddof viết tắt của Delta Degrees of Freedom, ở pandas mặc định ddof=1) → trả về s_A² = 1 và s_B² = 4.",
+      "`.var(ddof=1)` tính tổng bình phương độ lệch quanh trung bình nhóm rồi chia cho $n - 1$ (`ddof` viết tắt của Delta Degrees of Freedom, ở pandas mặc định `ddof=1`) → trả về $s_A^2 = 1$ và $s_B^2 = 4$.",
       "Loại 'Độ lệch chuẩn từng nhóm': phải dùng .std(ddof=1) thay vì .var(ddof=1).",
       "Loại 'Phương sai gộp': nếu gộp chung không có groupby thì chỉ dùng df.kg.var(ddof=1).",
       "Loại 'Trung vị': phải dùng .median()."
@@ -482,10 +482,10 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     "principle": "Trong matplotlib, lệnh plt.ylim(ymin, ymax) đặt giới hạn dưới và trên của trục tung. Đặt ymin = 0 khôi phục gốc tọa độ chuẩn cho biểu đồ cột, giúp chiều cao hiển thị đúng tỉ lệ với giá trị thực.",
     "steps": [
       "plt.ylim(0, 40) đặt đáy trục y về 0 và đỉnh trục y lên 40 (đủ lớn để chứa cả cột 35).",
-      "Chiều cao cột Adelie: 35 − 0 = 35.",
-      "Chiều cao cột Chinstrap: 15 − 0 = 15.",
+      "Chiều cao cột đầu (giá trị 35): 35 − 0 = 35.",
+      "Chiều cao cột sau (giá trị 15): 15 − 0 = 15.",
       "Kết quả: hai cột hiện đúng 35 và 15.",
-      "Loại '25 và 5': đó là khi đáy vẫn bị cắt ở 10.",
+      "Loại '25 và 5': đó là khi đáy bị cắt ở 10 (như ở các câu trên).",
       "Loại '40 và 40': 40 chỉ là giới hạn trên khung hình, không phải chiều cao cột.",
       "Loại '35 và 5': chỉ có thể xảy ra nếu hai cột có hai đáy khác nhau (vô lý trên cùng một trục)."
     ]
@@ -616,22 +616,22 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.1": {
-    "principle": "Tổng tích độ lệch Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ) đo mức độ hai biến cùng biến thiên theo một chiều tuyến tính. Nếu các điểm cùng nằm trên hoặc dưới tâm (x̄, ȳ) thì tích dương (tương quan dương); nếu ngược chiều thì tích âm.",
+    "principle": "Tổng tích độ lệch $S_{xy} = \\sum (x_i - \\bar{x})(y_i - \\bar{y})$ đo mức độ hai biến cùng biến thiên theo một chiều tuyến tính. Nếu các điểm cùng nằm trên hoặc dưới tâm $(\\bar{x}, \\bar{y})$ thì tích dương (tương quan dương); nếu ngược chiều thì tích âm.",
     "steps": [
       [
-        "Tính trung bình mẫu x̄ của 4 điểm (22, 20, 20, 22):",
+        "Tính trung bình mẫu $\\bar{x}$ của 4 điểm (22, 20, 20, 22):",
         "\\bar{x} = \\frac{22 + 20 + 20 + 22}{4} = \\frac{84}{4} = 21"
       ],
       [
-        "Tính trung bình mẫu ȳ của 4 giá (43, 32, 34, 39):",
+        "Tính trung bình mẫu $\\bar{y}$ của 4 giá (43, 32, 34, 39):",
         "\\bar{y} = \\frac{43 + 32 + 34 + 39}{4} = \\frac{148}{4} = 37"
       ],
       [
-        "Tính tích độ lệch (xᵢ − x̄)(yᵢ − ȳ) cho từng điểm thứ 1 và 2:",
+        "Tính tích độ lệch $(x_i - \\bar{x})(y_i - \\bar{y})$ cho từng điểm thứ 1 và 2:",
         "(22 - 21)(43 - 37) = (1)(6) = 6;\\quad (20 - 21)(32 - 37) = (-1)(-5) = 5"
       ],
       [
-        "Tính tích độ lệch (xᵢ − x̄)(yᵢ − ȳ) cho từng điểm thứ 3 và 4:",
+        "Tính tích độ lệch $(x_i - \\bar{x})(y_i - \\bar{y})$ cho từng điểm thứ 3 và 4:",
         "(20 - 21)(34 - 37) = (-1)(-3) = 3;\\quad (22 - 21)(39 - 37) = (1)(2) = 2"
       ],
       [
@@ -641,11 +641,11 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.2": {
-    "principle": "Hệ số góc OLS (bình phương tối thiểu) được suy ra từ điều kiện đạo hàm riêng của tổng bình phương phần dư theo hệ số góc bằng 0, cho công thức b̂₁ = Sxy / Sxx.",
+    "principle": "Hệ số góc OLS (bình phương tối thiểu) được suy ra từ điều kiện đạo hàm riêng của tổng bình phương phần dư theo hệ số góc bằng 0, cho công thức $\\hat{b}_1 = \\dfrac{S_{xy}}{S_{xx}}$.",
     "steps": [
-      "Từ câu 4.1 ta đã có tâm (x̄, ȳ) = (21, 37) và Sxy = 16.",
+      "Từ câu 4.1 ta đã có tâm $(\\bar{x}, \\bar{y}) = (21, 37)$ và $S_{xy} = 16$.",
       [
-        "Tính tổng bình phương độ lệch Sxx = Σ(xᵢ − x̄)²:",
+        "Tính tổng bình phương độ lệch $S_{xx} = \\sum (x_i - \\bar{x})^2$:",
         "S_{xx} = (22-21)^2 + (20-21)^2 + (20-21)^2 + (22-21)^2 = 1 + 1 + 1 + 1 = 4"
       ],
       [
@@ -656,14 +656,14 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.3": {
-    "principle": "Phần dư (residual) tại điểm quan sát thứ i được định nghĩa là giá trị thực trừ đi giá trị dự đoán trên đường hồi quy: eᵢ = yᵢ − ŷᵢ. Dấu dương nghĩa là đường hồi quy dự đoán thấp hơn thực tế.",
+    "principle": "Phần dư (residual) tại điểm quan sát thứ $i$ được định nghĩa là giá trị thực trừ đi giá trị dự đoán trên đường hồi quy: $e_i = y_i - \\hat{y}_i$. Dấu dương nghĩa là đường hồi quy dự đoán thấp hơn thực tế.",
     "steps": [
       [
-        "Tính hệ số chặn β̂₀ từ tính chất đường OLS luôn đi qua tâm (x̄, ȳ) = (21, 37):",
+        "Tính hệ số chặn $\\hat{\\beta}_0$ từ tính chất đường OLS luôn đi qua tâm $(\\bar{x}, \\bar{y}) = (21, 37)$:",
         "\\hat{\\beta}_0 = \\bar{y} - \\hat{\\beta}_1 \\bar{x} = 37 - 4 \\times 21 = 37 - 84 = -47"
       ],
       [
-        "Tính giá trị dự đoán ŷ tại x = 22:",
+        "Tính giá trị dự đoán $\\hat{y}$ tại $x = 22$:",
         "\\hat{y}(22) = -47 + 4 \\times 22 = -47 + 88 = 41"
       ],
       [
@@ -673,7 +673,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.4": {
-    "principle": "Trong mô hình hồi quy tuyến tính ŷ = β̂₀ + β̂₁x, hệ số góc β̂₁ = Δŷ / Δx đo mức thay đổi kỳ vọng (dự đoán) của biến phản hồi y khi biến giải thích x tăng thêm 1 đơn vị. Nó chỉ mô tả xu hướng trung bình của mô hình, không ép từng quan sát thật phải tăng chính xác như vậy.",
+    "principle": "Trong mô hình hồi quy tuyến tính $\\hat{y} = \\hat{\\beta}_0 + \\hat{\\beta}_1 x$, hệ số góc $\\hat{\\beta}_1 = \\dfrac{\\Delta\\hat{y}}{\\Delta x}$ đo mức thay đổi kỳ vọng (dự đoán) của biến phản hồi $y$ khi biến giải thích $x$ tăng thêm 1 đơn vị. Nó chỉ mô tả xu hướng trung bình của mô hình, không ép từng quan sát thật phải tăng chính xác như vậy.",
     "steps": [
       [
         "Khi x tăng từ x₀ lên x₀ + 1:",
@@ -686,17 +686,17 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.5": {
-    "principle": "Hàm numpy.polyfit(x, y, deg) khớp đa thức bậc deg theo bình phương tối thiểu và trả về mảng hệ số theo thứ tự bậc giảm dần (từ hệ số của x^deg đến hằng số). Với deg = 1 (đường thẳng y = a·x + b), nó trả về [a, b] = [hệ số góc, hệ số chặn].",
+    "principle": "Hàm `numpy.polyfit(x, y, deg)` khớp đa thức bậc `deg` theo bình phương tối thiểu và trả về mảng hệ số theo thứ tự bậc giảm dần (từ hệ số của $x^{\\text{deg}}$ đến hằng số). Với `deg = 1` (đường thẳng $y = ax + b$), nó trả về `[a, b]` = [hệ số góc, hệ số chặn].",
     "steps": [
-      "Đã tính từ câu 4.2: hệ số góc a = 4.",
+      "Đã tính từ câu 4.2: hệ số góc $a = 4$.",
       [
-        "Tính hệ số chặn b = ȳ − a·x̄:",
+        "Tính hệ số chặn $b = \\bar{y} - a\\bar{x}$:",
         "b = 37 - 4 \\times 21 = 37 - 84 = -47"
       ],
-      "np.polyfit(x, y, 1) trả về mảng [a, b] theo thứ tự bậc cao trước → [4, −47].",
+      "`np.polyfit(x, y, 1)` trả về mảng `[a, b]` theo thứ tự bậc cao trước → `[4, -47]`.",
       "Loại '−47 và 4': đảo ngược thứ tự (bậc 0 trước bậc 1).",
-      "Loại '4 và 37': nhầm trung bình ȳ = 37 thành hệ số chặn (chỉ đúng khi x̄ = 0).",
-      "Loại '21 và 37': đó là tọa độ tâm (x̄, ȳ), không phải hệ số đường thẳng."
+      "Loại '4 và 37': nhầm trung bình $\\bar{y} = 37$ thành hệ số chặn (chỉ đúng khi $\\bar{x} = 0$).",
+      "Loại '21 và 37': đó là tọa độ tâm $(\\bar{x}, \\bar{y})$, không phải hệ số đường thẳng."
     ]
   },
   "4.6": {
@@ -796,18 +796,18 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.12": {
-    "principle": "Hệ số tương quan Pearson r = Sxy / √(Sxx · Syy) chỉ đo mức độ liên hệ TUYẾN TÍNH giữa hai biến. Với một quan hệ cong đối xứng hoàn toàn qua trục y (như parabol y = 180 + x² trên tập x đối xứng quanh 0), phần tăng bên phải và phần giảm bên trái triệt tiêu nhau hoàn toàn làm Sxy = 0 và r = 0.",
+    "principle": "Hệ số tương quan Pearson $r = \\dfrac{S_{xy}}{\\sqrt{S_{xx} S_{yy}}}$ chỉ đo mức độ liên hệ TUYẾN TÍNH giữa hai biến. Với một quan hệ cong đối xứng hoàn toàn qua trục $y$ (như parabol $y = 180 + x^2$ trên tập $x$ đối xứng quanh 0), phần tăng bên phải và phần giảm bên trái triệt tiêu nhau hoàn toàn làm $S_{xy} = 0$ và $r = 0$.",
     "steps": [
       [
-        "Tính trung bình x̄ (với x = −2, −1, 0, 1, 2) và ȳ (từ câu 4.11):",
+        "Tính trung bình $\\bar{x}$ (với $x = -2, -1, 0, 1, 2$) và $\\bar{y}$ (từ câu 4.11):",
         "\\bar{x} = 0,\\quad \\bar{y} = 182"
       ],
       [
-        "Tính độ lệch yᵢ − ȳ:",
+        "Tính độ lệch $y_i - \\bar{y}$:",
         "2,\\ -1,\\ -2,\\ -1,\\ 2"
       ],
       [
-        "Tính tổng tích độ lệch Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ):",
+        "Tính tổng tích độ lệch $S_{xy} = \\sum (x_i - \\bar{x})(y_i - \\bar{y})$:",
         "S_{xy} = (-2)(2) + (-1)(-1) + (0)(-2) + (1)(-1) + (2)(2) = -4 + 1 + 0 - 1 + 4 = 0"
       ],
       [
@@ -817,7 +817,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.13": {
-    "principle": "Khi Sxy = 0 thì hệ số góc đường hồi quy tuyến tính đơn β̂₁ = Sxy / Sxx = 0. Đường hồi quy tốt nhất theo bình phương tối thiểu trở thành đường nằm ngang y = ȳ đi qua trung bình của y tại mọi giá trị x.",
+    "principle": "Khi $S_{xy} = 0$ thì hệ số góc đường hồi quy tuyến tính đơn $\\hat{\\beta}_1 = \\dfrac{S_{xy}}{S_{xx}} = 0$. Đường hồi quy tốt nhất theo bình phương tối thiểu trở thành đường nằm ngang $y = \\bar{y}$ đi qua trung bình của $y$ tại mọi giá trị $x$.",
     "steps": [
       [
         "Từ câu 4.12 ta có Sxy = 0 nên hệ số góc OLS:",
@@ -846,12 +846,12 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "4.15": {
-    "principle": "Hàm np.arange(-2, 3) sinh các số nguyên từ −2 đến 2 (không bao gồm 3). Hàm y = 180 + x**2 là một hàm bậc hai (parabol bề lõm hướng lên) nên plt.scatter(x, y) vẽ ra các điểm tạo thành hình chữ U đối xứng.",
+    "principle": "Hàm `np.arange(-2, 3)` sinh các số nguyên từ $-2$ đến $2$ (không bao gồm $3$). Hàm `y = 180 + x**2` là một hàm bậc hai (parabol bề lõm hướng lên) nên `plt.scatter(x, y)` vẽ ra các điểm tạo thành hình chữ U đối xứng.",
     "steps": [
-      "np.arange(-2, 3) trả về mảng [-2, -1, 0, 1, 2].",
-      "y = 180 + x**2 thực hiện bình phương từng phần tử rồi cộng 180 → mảng [184, 181, 180, 181, 184].",
-      "plt.scatter(x, y) chấm 5 điểm: (−2, 184), (−1, 181), (0, 180), (1, 181), (2, 184) → hình chữ U (parabol quay lên).",
-      "Loại 'Đường ngang', 'Đường thẳng tăng', 'Đường thẳng giảm': đều là mô hình tuyến tính, sai với bậc hai x**2."
+      "`np.arange(-2, 3)` trả về mảng `[-2, -1, 0, 1, 2]`.",
+      "`y = 180 + x**2` thực hiện bình phương từng phần tử rồi cộng 180 → mảng `[184, 181, 180, 181, 184]`.",
+      "`plt.scatter(x, y)` chấm 5 điểm: $(-2, 184), (-1, 181), (0, 180), (1, 181), (2, 184)$ → hình chữ U (parabol quay lên).",
+      "Loại 'Đường ngang', 'Đường thẳng tăng', 'Đường thẳng giảm': đều là mô hình tuyến tính, sai với bậc hai `x**2`."
     ]
   },
   "5.1": {
@@ -865,7 +865,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "5.2": {
-    "principle": "Biến cố 'chỉ B đánh dấu' là tập hiệu B \\ A, tức là các mối hàn thuộc B nhưng không nằm trong phần giao A ∩ B. Khi chọn đều trong 100 mối hàn, xác suất bằng số phần tử thỏa mãn chia 100.",
+    "principle": "Biến cố 'chỉ B đánh dấu' là tập hiệu $B \\setminus A$, tức là các mối hàn thuộc $B$ nhưng không nằm trong phần giao $A \\cap B$. Khi chọn đều trong 100 mối hàn, xác suất bằng số phần tử thỏa mãn chia 100.",
     "steps": [
       [
         "Tính số mối hàn chỉ do B đánh dấu (trừ phần giao 6 từ câu 5.1):",
@@ -1073,7 +1073,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       ],
       [
         "Trừ hai xác suất tích lũy để thu về phần tăng thêm (chính là 7 cặp có ít nhất một mặt 4 và không có mặt nào $> 4$):",
-        "P(M = 4) = \\frac{16}{36} - \\frac{9}{36} = \\frac{7}{36} \\approx 0.19444444444444445"
+        "P(M = 4) = \\frac{16}{36} - \\frac{9}{36} = \\frac{7}{36} \\approx 0{,}1944"
       ]
     ]
   },
@@ -1086,7 +1086,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       ],
       [
         "Tính $F(4)$ bằng cách nhân xác suất từng xúc xắc không vượt quá 4:",
-        "F(4) = \\left(\\frac{4}{6}\\right)^2 = \\frac{16}{36} = \\frac{4}{9} \\approx 0.4444444444444444"
+        "F(4) = \\left(\\frac{4}{6}\\right)^2 = \\frac{16}{36} = \\frac{4}{9} \\approx 0{,}4444"
       ]
     ]
   },
@@ -1110,7 +1110,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "Bước 3: Lấy trung bình mảng nhị phân cho tần suất tương đối, theo luật số lớn hội tụ về xác suất lý thuyết:",
         "\\operatorname{mean}(\\mathbf{1}\\{\\max(a_i, b_i) = 6\\}) = \\frac{\\text{số lượt } M=6}{N} \\approx P(M = 6)"
       ],
-      "Các bẫy sai: `P(cả hai bằng 6)` phải dùng `(a==6) & (b==6)`; `P(M dưới 6)` phải dùng `< 6`; `Kỳ vọng M` chỉ là `np.mean(np.maximum(a, b))` không có `== 6`."
+      "Các bẫy sai: \"P(cả hai bằng 6)\" phải dùng `(a==6) & (b==6)`; \"P(M dưới 6)\" phải dùng `< 6`; \"Kỳ vọng M\" chỉ là `np.mean(np.maximum(a, b))` không có `== 6`."
     ]
   },
   "6.6": {
@@ -1278,7 +1278,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       ],
       [
         "Áp dụng công thức $\\text{Var}(X) = E(X^2) - [E(X)]^2$ và quy đồng mẫu số 18:",
-        "\\operatorname{Var}(X) = \\frac{1}{2} - \\left(\\frac{2}{3}\\right)^2 = \\frac{1}{2} - \\frac{4}{9} = \\frac{9 - 8}{18} = \\frac{1}{18} \\approx 0.05555555555555555"
+        "\\operatorname{Var}(X) = \\frac{1}{2} - \\left(\\frac{2}{3}\\right)^2 = \\frac{1}{2} - \\frac{4}{9} = \\frac{9 - 8}{18} = \\frac{1}{18} \\approx 0{,}0556"
       ]
     ]
   },
@@ -1301,7 +1301,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "\\frac{1}{n} \\sum_{i=1}^{n} X_i^2 \\xrightarrow{\\text{LLN}} E(X^2)"
       ],
       "Đáp án đúng là \"$E(X^2)$\".",
-      "Cảnh báo bẫy ký hiệu kinh điển: `$E(X)^2$` phải viết là `np.mean(X)**2` (lấy trung bình trước rồi mới bình phương); `Var(X)` là `np.var(X)` = `np.mean(X**2) - np.mean(X)**2`; còn `F(2)` là xác suất $P(X \\leq 2)$."
+      "Cảnh báo bẫy ký hiệu kinh điển: $E(X)^2$ phải viết là `np.mean(X)**2` (lấy trung bình trước rồi mới bình phương); $\\mathrm{Var}(X)$ là `np.var(X)` = `np.mean(X**2) - np.mean(X)**2`; còn $F(2)$ là xác suất $P(X \\leq 2)$."
     ]
   },
   "7.6": {
@@ -1363,7 +1363,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "Gọi `.sf(0.45)` trả về xác suất vượt quá mốc $0.45$:",
         "\\operatorname{norm.sf}(0.45, 0.4, 0.05) = 1 - \\Phi\\!\\left(\\frac{0.45 - 0.4}{0.05}\\right) = P(Y > 0.45)"
       ],
-      "Đáp án đúng là \"$P(Y > 0.45)$\". Các bẫy sai: `$P(Y \\leq 0.45)$` là `norm.cdf`; `$P(Y = 0.45)$` luôn bằng 0 với biến liên tục; \"Mật độ tại 0,45\" là `norm.pdf`."
+      "Đáp án đúng là \"$P(Y > 0{,}45)$\". Các bẫy sai: $P(Y \\leq 0{,}45)$ là `norm.cdf`; $P(Y = 0{,}45)$ luôn bằng 0 với biến liên tục; \"Mật độ tại 0,45\" là `norm.pdf`."
     ]
   },
   "7.11": {
@@ -1404,7 +1404,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "Dùng phần bù vì đề hỏi đuôi phải $P(\\bar{X} > 101)$:",
         "P(\\bar{X} > 101) \\approx 1 - \\Phi(2) \\approx 1 - 0.977 = 0.023"
       ],
-      "So sánh thú vị với câu 7.11: Chebyshev cho cận trên lỏng $6.25\\%$ (vì đúng cho mọi phân phối), còn CLT cho xấp xỉ sát hơn rất nhiều ($2.3\\%$)."
+      "So sánh CLT và Chebyshev trên cùng mức lệch: với $|\\bar{X} - 100| \\ge 1$ ($2\\,\\text{SE}$), Chebyshev cho cận trên hai phía rất lỏng là $\\frac{0{,}25}{1^2} = 25\\%$ (vì đúng cho mọi phân phối), trong khi CLT cho đuôi phải chỉ khoảng $2{,}3\\%$ (hai phía $\\approx 4{,}6\\%$); còn với biến cố $|\\bar{X} - 100| \\ge 2$ ở câu 7.11 ($4\\,\\text{SE}$), Chebyshev cho $6{,}25\\%$ còn CLT chỉ khoảng $0{,}0063\\%$."
     ]
   },
   "7.14": {
@@ -1510,7 +1510,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       ],
       [
         "Thay $P(\\text{lỗi}) = 0.2$, $P(\\overline{\\text{tin}} \\mid \\text{lỗi}) = 1$ (vì chỉ bản tốt mới có thể nhận tin), và $P(\\overline{\\text{tin}}) = 0.6$:",
-        "P(\\text{lỗi} \\mid \\overline{\\text{tin}}) = \\frac{0.2 \\times 1}{0.6} = \\frac{1}{3} \\approx 0.3333333333333333"
+        "P(\\text{lỗi} \\mid \\overline{\\text{tin}}) = \\frac{0{,}2 \\times 1}{0{,}6} = \\frac{1}{3} \\approx 0{,}3333"
       ],
       "Trực giác tần suất tự nhiên (100 bản): có 20 bản lỗi (tất cả im lặng) và 80 bản tốt (40 bản im lặng). Trong 60 bản im lặng, chỉ có $20/60 = 1/3$ thực sự bị lỗi."
     ]
@@ -1690,7 +1690,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     "steps": [
       "Kiểm tra hai số đếm: số vi mạch đạt là $n\\hat{p} = 80 \\geq 10$, và số vi mạch trượt là $n(1-\\hat{p}) = 20 \\geq 10$.",
       "Ngoài ra các vi mạch được kiểm tra độc lập nên thỏa mãn điều kiện sử dụng xấp xỉ chuẩn Wald.",
-      "Đáp án đúng là \"Có, 80 đạt và 20 trượt\". Các bẫy sai: không cần $n \\geq 1000$, không cần $p = 0.5$ (trái lại $p$ càng gần $0.5$ càng đối xứng), và chỉ cần \"$n$ dương\" là sai hoàn toàn nếu số trượt chỉ là 1 hay 2."
+      "Đáp án đúng là \"Có, 80 đạt và 20 trượt\". Các bẫy sai: không cần $n \\geq 1000$; dù $p$ càng gần $0{,}5$ thì phân phối càng đối xứng, ta không bắt buộc $p = 0{,}5$ miễn là cả $n\\hat{p} \\ge 10$ và $n(1-\\hat{p}) \\ge 10$; và chỉ cần \"$n$ dương\" là sai hoàn toàn nếu số trượt chỉ là 1 hay 2."
     ]
   },
   "9.10": {
@@ -1701,7 +1701,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "\\operatorname{np.sqrt}(p(1-p)/n) = \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}} = \\operatorname{SE}"
       ],
       "Với $p = 0.8, n = 100$, lệnh này trả về $0.04$ (chính là kết quả câu 9.7).",
-      "Đáp án đúng là \"Sai số chuẩn\". Bẫy sai: \"Phương sai mẫu\" không có `np.sqrt`; \"Biên 95%\" phải nhân thêm `1.96`; \"Cận trên\" phải viết `p + 1.96 * se`."
+      "Đáp án đúng là \"Sai số chuẩn\". Bẫy sai: bỏ `np.sqrt` cho phương sai ước lượng của $\\hat{p}$ ($\\mathrm{SE}^2 = \\frac{\\hat{p}(1-\\hat{p})}{n}$), không phải phương sai mẫu của dữ liệu; \"Biên 95%\" phải nhân thêm `1.96`; \"Cận trên\" phải viết `p + 1.96 * se`."
     ]
   },
   "9.11": {
@@ -1912,9 +1912,9 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "11.1": {
-    "principle": "Khi đặt giả thuyết thống kê, mọi đại lượng (trung bình mẫu, mốc kiểm định μ₀, độ lệch chuẩn) phải cùng đơn vị đo để phép hiệu (x̄ − μ₀) có ý nghĩa. Đối thuyết H₁ luôn diễn tả điều ta muốn tìm bằng chứng ủng hộ — cụm \"vượt 6 phút\" là bất đẳng thức chặt về phía lớn hơn nên ứng với kiểm định đuôi phải.",
+    "principle": "Khi đặt giả thuyết thống kê, mọi đại lượng (trung bình mẫu, mốc kiểm định $\\mu_0$, độ lệch chuẩn) phải cùng đơn vị đo để phép hiệu $(\\bar{x} - \\mu_0)$ có ý nghĩa. Đối thuyết $H_1$ luôn diễn tả điều ta muốn tìm bằng chứng ủng hộ — cụm \"vượt 6 phút\" là bất đẳng thức chặt về phía lớn hơn nên ứng với kiểm định đuôi phải.",
     "steps": [
-      "Quy đổi mốc thời gian từ phút sang giây để đồng nhất với x̄ = 370 giây và s = 25 giây:",
+      "Quy đổi mốc thời gian từ phút sang giây để đồng nhất với $\\bar{x} = 370$ giây và $s = 25$ giây:",
       [
         "Mốc H₀ theo giây:",
         "6 \\text{ phút} = 6 \\times 60 = 360 \\text{ giây}"
@@ -1928,9 +1928,9 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "11.2": {
-    "principle": "Vì chưa biết độ lệch chuẩn tổng thể σ mà phải ước lượng bằng s từ mẫu, ta dùng kiểm định t một mẫu với độ lệch chuẩn của x̄ là SE = s/√n (từ Var(x̄) = σ²/n). Chia độ lệch (x̄ − μ₀) cho SE giúp quy về thang không đơn vị đo xem mẫu cách H₀ bao nhiêu \"sai số chuẩn\".",
+    "principle": "Vì chưa biết độ lệch chuẩn tổng thể $\\sigma$ mà phải ước lượng bằng $s$ từ mẫu, ta dùng kiểm định $t$ một mẫu với sai số chuẩn của $\\bar{x}$ là $\\mathrm{SE} = \\dfrac{s}{\\sqrt{n}}$ (từ $\\mathrm{Var}(\\bar{x}) = \\dfrac{\\sigma^2}{n}$). Chia độ lệch $(\\bar{x} - \\mu_0)$ cho $\\mathrm{SE}$ giúp quy về thang không đơn vị đo xem mẫu cách $H_0$ bao nhiêu \"sai số chuẩn\".",
     "steps": [
-      "Xác định dữ kiện: x̄ = 370 giây, μ₀ = 360 giây, s = 25 giây, cỡ mẫu n = 25 (bậc tự do df = n − 1 = 24).",
+      "Xác định dữ kiện: $\\bar{x} = 370$ giây, $\\mu_0 = 360$ giây, $s = 25$ giây, cỡ mẫu $n = 25$ (bậc tự do $\\mathrm{df} = n - 1 = 24$).",
       [
         "Tính sai số chuẩn của trung bình mẫu:",
         "\\mathrm{SE} = \\frac{s}{\\sqrt{n}} = \\frac{25}{\\sqrt{25}} = \\frac{25}{5} = 5 \\text{ giây}"
@@ -1958,7 +1958,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "11.4": {
-    "principle": "Mức ý nghĩa α là xác suất sai loại I (bác bỏ nhầm H₀ khi H₀ đúng) được đảm bảo khi quy tắc quyết định cố định trước khi nhìn dữ liệu. Nếu xem dữ liệu thấy x̄ > μ₀ rồi mới chọn kiểm định đuôi phải để \"dễ\" đạt p < 0,05, thực chất ta đang cho phép bác bỏ ở cả hai phía với mốc một phía — làm α thực tế phình gấp đôi (lên tới 10%).",
+    "principle": "Mức ý nghĩa $\\alpha$ là xác suất sai loại I (bác bỏ nhầm $H_0$ khi $H_0$ đúng) được đảm bảo khi quy tắc quyết định cố định trước khi nhìn dữ liệu. Nếu xem dữ liệu thấy $\\bar{x} > \\mu_0$ rồi mới chọn kiểm định đuôi phải để \"dễ\" đạt $p < 0{,}05$, thực chất ta đang cho phép bác bỏ ở cả hai phía với mốc một phía — làm $\\alpha$ thực tế phình gấp đôi (lên tới 10%).",
     "steps": [
       "Quy trình kiểm định hợp lệ yêu cầu chốt H₁ (một phía hay hai phía) dựa thuần túy trên câu hỏi nghiên cứu trước khi quan sát mẫu.",
       [
@@ -1970,7 +1970,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "11.5": {
-    "principle": "Giá trị p (p-value) là xác suất thu được thống kê cực đoan ít nhất bằng giá trị quan sát khi H₀ đúng. Với đối thuyết đuôi phải μ > 360 và phân phối t có df = n − 1 = 24 (mất 1 bậc tự do vì đã dùng x̄ để ước lượng μ khi tính s), ta cần diện tích P(T₂₄ ≥ 2), tương ứng hàm survival function t.sf(2, 24).",
+    "principle": "Giá trị $p$ (p-value) là xác suất thu được thống kê cực đoan ít nhất bằng giá trị quan sát khi $H_0$ đúng. Với đối thuyết đuôi phải $\\mu > 360$ và phân phối $t$ có $\\mathrm{df} = n - 1 = 24$ (mất 1 bậc tự do vì đã dùng $\\bar{x}$ để ước lượng $\\mu$ khi tính $s$), ta cần diện tích $P(T_{24} \\ge 2)$, tương ứng hàm survival function `t.sf(2, 24)`.",
     "steps": [
       [
         "Xác định bậc tự do của phân phối t một mẫu:",
@@ -1985,7 +1985,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "11.6": {
-    "principle": "Tỉ lệ mẫu p̂ là ước lượng điểm không chệch cho tỉ lệ tổng thể p, bằng số quan sát \"thành công\" chia cho tổng cỡ mẫu n.",
+    "principle": "Tỉ lệ mẫu $\\hat{p}$ là ước lượng điểm không chệch cho tỉ lệ tổng thể $p$, bằng số quan sát \"thành công\" chia cho tổng cỡ mẫu $n$.",
     "steps": [
       "Xác định số khách thích công thức mới: x = 300 và tổng số khách độc lập: n = 1000.",
       [
@@ -2007,33 +2007,33 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "11.8": {
-    "principle": "Thống kê z đo khoảng cách giữa tỉ lệ mẫu p̂ và giá trị giả thuyết p₀ theo đơn vị sai số chuẩn SE₀ dưới H₀. Việc dùng p₀ (thay vì p̂) ở mẫu số là bắt buộc vì phân phối chuẩn tắc của z được xây dựng trên giả định H₀ đang đúng.",
+    "principle": "Thống kê $z$ đo khoảng cách giữa tỉ lệ mẫu $\\hat{p}$ và giá trị giả thuyết $p_0$ theo đơn vị sai số chuẩn $\\mathrm{SE}_0$ dưới $H_0$. Việc dùng $p_0$ (thay vì $\\hat{p}$) ở mẫu số là bắt buộc vì phân phối chuẩn tắc của $z$ được xây dựng trên giả định $H_0$ đang đúng.",
     "steps": [
       [
-        "Hiệu tỉ lệ giữa mẫu và mốc H₀:",
+        "Hiệu tỉ lệ giữa mẫu và mốc $H_0$:",
         "\\hat{p} - p_0 = 0{,}30 - 0{,}24 = 0{,}06"
       ],
-      "Sai số chuẩn dưới H₀ được đề bài cho là SE₀ ≈ 0,0135 (tính chính xác từ √(0,24 × 0,76 / 1000) ≈ 0,013506).",
+      "Sai số chuẩn dưới $H_0$ được đề bài cho là $\\mathrm{SE}_0 \\approx 0{,}0135$ (tính chính xác từ $\\sqrt{\\dfrac{0{,}24 \\times 0{,}76}{1000}} \\approx 0{,}013506$).",
       [
         "Tính thống kê z:",
-        "z = \\frac{\\hat{p} - p_0}{\\mathrm{SE}_0} = \\frac{0{,}06}{0{,}0135} = 4{,}444444444444445 \\approx 4{,}44"
+        "z = \\frac{\\hat{p} - p_0}{\\mathrm{SE}_0} = \\frac{0{,}06}{0{,}0135} = \\frac{40}{9} \\approx 4{,}4444"
       ],
       "Ý nghĩa: tỉ lệ mẫu nằm cách xa mốc 24% hơn 4,4 sai số chuẩn về phía phải — một kết quả cực kỳ khó xảy ra ngẫu nhiên nếu p thực sự bằng 0,24."
     ]
   },
   "11.9": {
-    "principle": "Vì z ≈ 4,44 vượt xa mốc tới hạn đuôi phải 5% là z₀,₀₅ = 1,645 (tức p-value ≤ α), ta bác bỏ H₀ và kết luận có bằng chứng thống kê cho H₁ (p > 0,24). Tuy nhiên bác bỏ H₀ không chứng minh tỉ lệ tổng thể chính xác bằng 30% (p̂ chỉ là ước lượng điểm có sai số mẫu).",
+    "principle": "Vì $z \\approx 4{,}44$ vượt xa mốc tới hạn đuôi phải 5% là $z_{0{,}05} = 1{,}645$ (tức $\\text{p-value} \\le \\alpha$), ta bác bỏ $H_0$ và kết luận có bằng chứng thống kê cho $H_1$ ($p > 0{,}24$). Tuy nhiên bác bỏ $H_0$ không chứng minh tỉ lệ tổng thể chính xác bằng 30% ($\\hat{p}$ chỉ là ước lượng điểm có sai số mẫu).",
     "steps": [
       [
         "So sánh thống kê quan sát với mốc tới hạn phải ở mức α = 0,05:",
         "z \\approx 4{,}44 > z_{0{,}05} = 1{,}645 \\implies \\text{Bác bỏ } H_0: p = 0{,}24"
       ],
       "Kết luận đúng theo đối thuyết H₁: có bằng chứng mạnh cho thấy tỉ lệ khách thích công thức mới vượt mốc cố định 24%.",
-      "Phân tích bẫy phương án sai: \"chứng minh p bằng 30%\" nhầm ước lượng mẫu p̂ thành tham số tổng thể p; \"không bác bỏ H₀\" và \"chắc chắn dưới 24%\" ngược hoàn toàn với dấu z dương rất lớn."
+      "Phân tích bẫy phương án sai: \"chứng minh $p$ bằng 30%\" nhầm ước lượng mẫu $\\hat{p}$ thành tham số tổng thể $p$; \"không bác bỏ $H_0$\" và \"chắc chắn dưới 24%\" ngược hoàn toàn với dấu $z$ dương rất lớn."
     ]
   },
   "11.10": {
-    "principle": "Trong kiểm định giả thuyết cho một tỉ lệ, phương sai của p̂ phải được tính tại giá trị tham số giả định p₀ dưới H₀: Var(p̂ | H₀) = p₀(1 − p₀)/n. Lấy căn bậc hai ta được sai số chuẩn SE₀.",
+    "principle": "Trong kiểm định giả thuyết cho một tỉ lệ, phương sai của $\\hat{p}$ phải được tính tại giá trị tham số giả định $p_0$ dưới $H_0$: $\\mathrm{Var}(\\hat{p} \\mid H_0) = \\dfrac{p_0(1 - p_0)}{n}$. Lấy căn bậc hai ta được sai số chuẩn $\\mathrm{SE}_0$.",
     "steps": [
       [
         "Công thức sai số chuẩn dưới H₀:",
@@ -2043,7 +2043,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "Thay p₀ = 0,24, 1 − p₀ = 0,76 và n = 1000:",
         "\\mathrm{SE}_0 = \\sqrt{\\frac{0{,}24 \\times 0{,}76}{1000}} \\leftrightarrow \\texttt{np.sqrt(.24*.76/1000)}"
       ],
-      "Phân tích bẫy phương án sai: np.sqrt(.3*.7/1000) dùng p̂ = 0,30 (chỉ hợp với khoảng tin cậy, không dùng cho kiểm định giả thuyết); .24*.76 quên chia n và quên lấy căn; np.sqrt(300) là sai số chuẩn xấp xỉ của số đếm Poisson, không phải tỉ lệ."
+      "Phân tích bẫy phương án sai: `np.sqrt(.3*.7/1000)` dùng $\\hat{p} = 0{,}30$ (chỉ hợp với khoảng tin cậy, không dùng cho kiểm định giả thuyết); `.24*.76` quên chia $n$ và quên lấy căn; `np.sqrt(300)` là sai số chuẩn xấp xỉ của số đếm Poisson, không phải tỉ lệ."
     ]
   },
   "11.11": {
@@ -2323,7 +2323,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       ],
       [
         "Tỉ lệ người trên 65 tuổi trong nhóm thuốc cũ:",
-        "P(\\text{tuổi} > 65 \\mid \\text{cũ}) = \\frac{40}{90} = \\frac{4}{9} \\approx 0{,}4444444444444444"
+        "P(\\text{tuổi} > 65 \\mid \\text{cũ}) = \\frac{40}{90} = \\frac{4}{9} \\approx 0{,}4444"
       ],
       "So sánh với nhóm thuốc mới: P(tuổi > 65 | mới) = 0/50 = 0. Sự mất cân bằng này (44,4% so với 0%) gây nhiễu nghiêm trọng nếu so sánh trung bình gộp hai thuốc."
     ]
@@ -2343,7 +2343,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     "principle": "Muốn ước lượng hiệu ứng chung (ATE) cho toàn mẫu bằng phân tầng, ta cần ước lượng được hiệu điều trị Δₓ ở TẤT CẢ các tầng x. Khi tầng trên 65 tuổi có 0 người dùng thuốc mới, trung bình phản thực của thuốc mới ở tầng đó hoàn toàn không quan sát được.",
     "steps": [
       "Ở tầng > 65 tuổi: có 40 người thuốc cũ (trung bình 150 mmHg) nhưng 0 người thuốc mới.",
-      "Do thiếu dữ liệu nhóm thuốc mới ở người cao tuổi, ta không thể tính Δ_{>65} để gộp với Δ_{≤65} = −8.",
+      "Do thiếu dữ liệu nhóm thuốc mới ở người cao tuổi, ta không thể tính $\\Delta_{>65}$ để gộp với $\\Delta_{\\le 65} = -8$.",
       "Phân tích bẫy phương án sai: tầng trẻ có đủ 50 người mỗi thuốc (không thiếu người trẻ); cùng cỡ ở tầng trẻ là ưu điểm chứ không phải nhược điểm; huyết áp là biến số liên tục hoàn toàn bình thường."
     ]
   },
@@ -2389,24 +2389,24 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
       "Ba hiệu điều trị theo khối là 6, 4 và −2.",
       [
         "Tính trung bình với trọng số bằng nhau (1/3 mỗi khối):",
-        "\\hat{\\Delta}_{\\text{đều}} = \\frac{6 + 4 + (-2)}{3} = \\frac{8}{3} \\approx 2{,}6666666666666665"
+        "\\hat{\\Delta}_{\\text{đều}} = \\frac{6 + 4 + (-2)}{3} = \\frac{8}{3} \\approx 2{,}6667"
       ],
       "So sánh: khi trọng số khối thấp tăng từ 20% lên 33,3%, hiệu chung bị kéo giảm từ 3,4 xuống 2,67."
     ]
   },
   "13.14": {
-    "principle": "Hiệu điều trị trung bình tổng hợp là tổ hợp lồi ∑ wₖ Δₖ. Khi hiệu ứng điều trị KHÔNG đồng nhất giữa các khối (treatment effect heterogeneity: 6, 4, −2), thay đổi cơ cấu dân số đích (đổi bộ trọng số wₖ) sẽ làm giá trị tổng hợp thay đổi theo.",
+    "principle": "Hiệu điều trị trung bình tổng hợp là tổ hợp lồi $\\sum w_k \\Delta_k$. Khi hiệu ứng điều trị KHÔNG đồng nhất giữa các khối (treatment effect heterogeneity: 6, 4, −2), thay đổi cơ cấu dân số đích (đổi bộ trọng số $w_k$) sẽ làm giá trị tổng hợp thay đổi theo.",
     "steps": [
       [
         "Công thức tổng quát:",
         "\\mathrm{ATE}_{\\text{đích}} = \\sum_{k} w_k \\Delta_k"
       ],
-      "Ở đây Δ_cao = 6, Δ_vừa = 4, Δ_thấp = −2 khác nhau rõ rệt nên tăng tỉ trọng khối thấp sẽ kéo ATE xuống, tăng tỉ trọng khối cao sẽ đẩy ATE lên.",
-      "Phân tích bẫy phương án sai: nếu cả ba khối có cùng Δₖ như nhau thì dù có bao nhiêu khối, tên khối gì hay điểm nguyên hay thực, đổi trọng số vẫn cho đúng cùng một ATE."
+      "Ở đây $\\Delta_{\\text{cao}} = 6$, $\\Delta_{\\text{vừa}} = 4$, $\\Delta_{\\text{thấp}} = -2$ khác nhau rõ rệt nên tăng tỉ trọng khối thấp sẽ kéo ATE xuống, tăng tỉ trọng khối cao sẽ đẩy ATE lên.",
+      "Phân tích bẫy phương án sai: nếu cả ba khối có cùng $\\Delta_k$ như nhau thì dù có bao nhiêu khối, tên khối gì hay điểm nguyên hay thực, đổi trọng số vẫn cho đúng cùng một ATE."
     ]
   },
   "13.15": {
-    "principle": "Hàm np.average(a, weights=w) tự động chuẩn hóa mảng trọng số w bằng cách chia từng phần tử cho tổng ∑ wᵢ, rồi tính ∑ (wᵢ / ∑ w) · aᵢ. Do đó người dùng không bắt buộc phải tự chia trước cho tổng.",
+    "principle": "Hàm `np.average(a, weights=w)` tự động chuẩn hóa mảng trọng số `w` bằng cách chia từng phần tử cho tổng $\\sum w_i$, rồi tính $\\sum \\dfrac{w_i}{\\sum w} \\cdot a_i$. Do đó người dùng không bắt buộc phải tự chia trước cho tổng.",
     "steps": [
       [
         "Tính tổng trọng số:",
@@ -2424,7 +2424,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "13.16": {
-    "principle": "Hiệu tuyệt đối giữa hai tỉ lệ phần trăm được đo bằng \"điểm phần trăm\" (percentage points, pp), khác với phần trăm tăng tương đối (relative change = (p_B − p_A)/p_A).",
+    "principle": "Hiệu tuyệt đối giữa hai tỉ lệ phần trăm được đo bằng \"điểm phần trăm\" (percentage points, pp), khác với phần trăm tăng tương đối (relative change $= \\dfrac{p_B - p_A}{p_A}$).",
     "steps": [
       [
         "Tính hai tỉ lệ chuyển đổi mẫu:",
@@ -2438,10 +2438,10 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "13.17": {
-    "principle": "Trong kiểm định hai tỉ lệ với H₀: p_A = p_B = p, ta giả định hai nhóm cùng đến từ một tổng thể chung có tỉ lệ chuyển đổi p. Do đó ước lượng tốt nhất cho p dưới H₀ là tỉ lệ gộp (pooled proportion) từ cả hai mẫu cộng lại.",
+    "principle": "Trong kiểm định hai tỉ lệ với $H_0: p_A = p_B = p$, ta giả định hai nhóm cùng đến từ một tổng thể chung có tỉ lệ chuyển đổi $p$. Do đó ước lượng tốt nhất cho $p$ dưới $H_0$ là tỉ lệ gộp (pooled proportion) từ cả hai mẫu cộng lại.",
     "steps": [
-      "Tổng số chuyển đổi ở cả hai nhóm: x_A + x_B = 90 + 126 = 216.",
-      "Tổng số người dùng ở cả hai nhóm: n_A + n_B = 1200 + 1200 = 2400.",
+      "Tổng số chuyển đổi ở cả hai nhóm: $x_A + x_B = 90 + 126 = 216$.",
+      "Tổng số người dùng ở cả hai nhóm: $n_A + n_B = 1200 + 1200 = 2400$.",
       [
         "Tính tỉ lệ gộp dưới H₀:",
         "\\hat{p}_{\\text{gộp}} = \\frac{90 + 126}{1200 + 1200} = \\frac{216}{2400} = 0{,}09"
@@ -2449,18 +2449,18 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "13.18": {
-    "principle": "Vì hai nhóm độc lập nên Var(p̂_B − p̂_A) = Var(p̂_B) + Var(p̂_A) = p(1−p)(1/n_A + 1/n_B) dưới H₀. Thống kê z chia hiệu tỉ lệ quan sát cho sai số chuẩn gộp SE_gộp để đo độ bất thường của chênh lệch.",
+    "principle": "Vì hai nhóm độc lập nên $\\mathrm{Var}(\\hat{p}_B - \\hat{p}_A) = \\mathrm{Var}(\\hat{p}_B) + \\mathrm{Var}(\\hat{p}_A) = p(1-p)\\left(\\dfrac{1}{n_A} + \\dfrac{1}{n_B}\\right)$ dưới $H_0$. Thống kê $z$ chia hiệu tỉ lệ quan sát cho sai số chuẩn gộp $\\mathrm{SE}_{\\text{gộp}}$ để đo độ bất thường của chênh lệch.",
     "steps": [
-      "Hiệu tỉ lệ quan sát: p̂_B − p̂_A = 0,105 − 0,075 = 0,03.",
-      "Đề bài cho SE_gộp ≈ 0,01168 (tính chính xác từ √(0,09 × 0,91 × (1/1200 + 1/1200)) ≈ 0,011683).",
+      "Hiệu tỉ lệ quan sát: $\\hat{p}_B - \\hat{p}_A = 0{,}105 - 0{,}075 = 0{,}03$.",
+      "Đề bài cho $\\mathrm{SE}_{\\text{gộp}} \\approx 0{,}01168$ (tính chính xác từ $\\sqrt{0{,}09 \\times 0{,}91 \\times \\left(\\dfrac{1}{1200} + \\dfrac{1}{1200}\\right)} \\approx 0{,}011683$).",
       [
         "Tính thống kê z:",
-        "z = \\frac{0{,}03}{0{,}01168} = 2{,}5684931506849313 \\approx 2{,}57"
+        "z = \\frac{0{,}03}{0{,}01168} = \\frac{375}{146} \\approx 2{,}5685"
       ]
     ]
   },
   "13.19": {
-    "principle": "Khi |z| vượt mốc tới hạn hai phía α = 5% (z₀,₀₂₅ = 1,96), ta bác bỏ H₀: p_A = p_B và kết luận có bằng chứng thống kê cho thấy tỉ lệ chuyển đổi của A và B khác nhau. Kết luận chỉ giới hạn ở chỉ số đã đo (tỉ lệ chuyển đổi), không suy ra biến chưa đo (doanh thu).",
+    "principle": "Khi $|z|$ vượt mốc tới hạn hai phía $\\alpha = 5\\%$ ($z_{0{,}025} = 1{,}96$), ta bác bỏ $H_0: p_A = p_B$ và kết luận có bằng chứng thống kê cho thấy tỉ lệ chuyển đổi của A và B khác nhau. Kết luận chỉ giới hạn ở chỉ số đã đo (tỉ lệ chuyển đổi), không suy ra biến chưa đo (doanh thu).",
     "steps": [
       [
         "So sánh với mốc hai phía mức 5%:",
@@ -2548,7 +2548,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "14.1": {
-    "principle": "Khi kiểm định tương quan Pearson H₀: ρ = 0 bằng phân phối t, số bậc tự do là df = n − 2 vì có 2 tham số cần ước lượng từ dữ liệu để xác định đường thẳng tuyến tính (hệ số chặn và hệ số góc, hay hai trung bình x̄ và ȳ trong tính toán tương quan).",
+    "principle": "Khi kiểm định tương quan Pearson $H_0: \\rho = 0$ bằng phân phối $t$, số bậc tự do là $\\mathrm{df} = n - 2$ vì có 2 tham số cần ước lượng từ dữ liệu để xác định đường thẳng hồi quy tuyến tính (hệ số chặn và hệ số góc).",
     "steps": [
       "Số cặp quan sát độc lập: n = 12.",
       [
@@ -2559,7 +2559,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "14.2": {
-    "principle": "Thống kê kiểm định t cho tương quan Pearson được rút ra từ hồi quy đơn y theo x: t = r·√((n − 2)/(1 − r²)). Bình phương lên ta thấy tỉ số phần phương sai được giải thích (r²) trên phần chưa được giải thích (1 − r²), nhân với bậc tự do (n − 2).",
+    "principle": "Thống kê kiểm định $t$ cho tương quan Pearson được rút ra từ hồi quy đơn $y$ theo $x$: $t = r\\sqrt{\\dfrac{n - 2}{1 - r^2}}$. Bình phương lên ta thấy tỉ số phần phương sai được giải thích ($r^2$) trên phần chưa được giải thích ($1 - r^2$), nhân với bậc tự do $(n - 2)$.",
     "steps": [
       "Ta có r = 0,6 nên r² = 0,36 và 1 − r² = 0,64; bậc tự do df = n − 2 = 12 − 2 = 10.",
       [
@@ -2597,13 +2597,13 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "Xác suất hai đuôi với df = 10:",
         "p = P(|T_{10}| \\ge |u|) = 2 \\cdot P(T_{10} \\ge |u|) = \\texttt{2*t.sf(abs(u), 10)}"
       ],
-      "Phân tích bẫy phương án sai: t.sf(u, 10) chỉ là xác suất đuôi phải (thiếu nhân đôi và trị tuyệt đối); t.cdf(u, 12) vừa sai đuôi vừa sai bậc tự do (12 thay vì 10); t.pdf là hàm mật độ (density) chứ không phải xác suất tích lũy (tail probability)."
+      "Phân tích bẫy phương án sai: `t.sf(u, 10)` chỉ là xác suất đuôi phải (thiếu nhân đôi và trị tuyệt đối); `t.cdf(u, 12)` vừa sai đuôi vừa sai bậc tự do (12 thay vì 10); `t.pdf` là hàm mật độ (density) chứ không phải xác suất đuôi (tail probability)."
     ]
   },
   "14.6": {
     "principle": "Hệ số xác định R² = 1 − RSS/TSS đo tỉ lệ tổng biến thiên của y (TSS) được mô hình giải thích (1 trừ đi tỉ lệ sai số còn lại RSS/TSS). Mô hình càng khớp sát dữ liệu mẫu thì RSS càng nhỏ và R² càng tiến gần 1.",
     "steps": [
-      "Dữ kiện cho mô hình A: RSS_A = 60, TSS = 300.",
+      "Dữ kiện cho mô hình A: $\\mathrm{RSS}_A = 60$, $\\mathrm{TSS} = 300$.",
       [
         "Tính R² của A:",
         "R_A^2 = 1 - \\frac{\\mathrm{RSS}_A}{\\mathrm{TSS}} = 1 - \\frac{60}{300} = 1 - 0{,}2 = 0{,}8"
@@ -2613,7 +2613,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
   "14.7": {
     "principle": "Cùng tập dữ liệu nên TSS = 300 không đổi giữa hai mô hình. Ta thay RSS của mô hình B vào cùng công thức R² = 1 − RSS/TSS.",
     "steps": [
-      "Dữ kiện cho mô hình B: RSS_B = 90, TSS = 300.",
+      "Dữ kiện cho mô hình B: $\\mathrm{RSS}_B = 90$, $\\mathrm{TSS} = 300$.",
       [
         "Tính R² của B:",
         "R_B^2 = 1 - \\frac{\\mathrm{RSS}_B}{\\mathrm{TSS}} = 1 - \\frac{90}{300} = 1 - 0{,}3 = 0{,}7"
@@ -2621,7 +2621,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "14.8": {
-    "principle": "RSS là tổng bình phương các phần dư (yᵢ − ŷᵢ)², nên RSS có đơn vị là bình phương đơn vị của y. Khi nhân tất cả số đo và dự đoán lên c lần, mỗi phần dư nhân c và mỗi bình phương phần dư nhân c² (do đó R² = 1 − RSS/TSS bất biến với phép đổi đơn vị vì cả tử và mẫu cùng nhân c²).",
+    "principle": "$\\mathrm{RSS}$ là tổng bình phương các phần dư $(y_i - \\hat{y}_i)^2$, nên $\\mathrm{RSS}$ có đơn vị là bình phương đơn vị của $y$. Khi nhân tất cả số đo và dự đoán lên $c$ lần, mỗi phần dư nhân $c$ và mỗi bình phương phần dư nhân $c^2$ (do đó $R^2 = 1 - \\dfrac{\\mathrm{RSS}}{\\mathrm{TSS}}$ bất biến với phép đổi đơn vị vì cả tử và mẫu cùng nhân $c^2$).",
     "steps": [
       [
         "Đổi đơn vị từ kg sang g (hệ số c = 1000):",
@@ -2641,21 +2641,21 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "So sánh trực tiếp:",
         "R_A^2 = 0{,}8 > R_B^2 = 0{,}7 \\iff \\frac{\\mathrm{RSS}_A}{\\mathrm{TSS}} < \\frac{\\mathrm{RSS}_B}{\\mathrm{TSS}} \\iff \\mathrm{RSS}_A < \\mathrm{RSS}_B"
       ],
-      "Phân tích bẫy phương án sai: R² trong mẫu cao hơn không đảm bảo dự đoán tốt hơn ngoài mẫu (có thể do quá khớp); không chứng minh nhân quả; và R² = 0,8 < 1 nên vẫn còn 20% sai số."
+      "Phân tích bẫy phương án sai: $R^2$ trong mẫu cao hơn không đảm bảo dự đoán tốt hơn ngoài mẫu (có thể do quá khớp); không chứng minh nhân quả; và $R^2 = 0{,}8 < 1$ nên vẫn còn $20\\%$ tổng biến thiên ($\\mathrm{TSS}$) chưa được mô hình giải thích."
     ]
   },
   "14.10": {
-    "principle": "Tử số ((y - pred)**2).sum() chính là tổng bình phương phần dư RSS = ∑(yᵢ − ŷᵢ)². Mẫu số ((y - y.mean())**2).sum() chính là tổng bình phương biến thiên quanh trung bình TSS = ∑(yᵢ − ȳ)².",
+    "principle": "Tử số `((y - pred)**2).sum()` chính là tổng bình phương phần dư $\\mathrm{RSS} = \\sum (y_i - \\hat{y}_i)^2$. Mẫu số `((y - y.mean())**2).sum()` chính là tổng bình phương biến thiên quanh trung bình $\\mathrm{TSS} = \\sum (y_i - \\bar{y})^2$.",
     "steps": [
       [
         "Đối chiếu code Python với công thức toán học:",
         "1 - \\frac{\\sum (y_i - \\hat{y}_i)^2}{\\sum (y_i - \\bar{y})^2} = 1 - \\frac{\\mathrm{RSS}}{\\mathrm{TSS}} = R^2"
       ],
-      "Phân tích bẫy phương án sai: RSS chỉ là tử số; TSS chỉ là mẫu số; RSE là √(RSS/(n − 2)) và có đơn vị đo của y."
+      "Phân tích bẫy phương án sai: $\\mathrm{RSS}$ chỉ là tử số; $\\mathrm{TSS}$ chỉ là mẫu số; $\\mathrm{RSE} = \\sqrt{\\dfrac{\\mathrm{RSS}}{n - 2}}$ và có đơn vị đo của $y$."
     ]
   },
   "14.11": {
-    "principle": "Sai số chuẩn phần dư (RSE = √(RSS/(n − 2))) đo độ lớn điển hình của phần dư trên CÙNG đơn vị với biến mục tiêu y (kg). Chia cho n − 2 (thay vì n) để hiệu chỉnh chệch do hồi quy đơn đã ước lượng 2 tham số (hệ số chặn và hệ số góc).",
+    "principle": "Sai số chuẩn phần dư ($\\mathrm{RSE} = \\sqrt{\\dfrac{\\mathrm{RSS}}{n - 2}}$) đo độ lớn điển hình của phần dư trên CÙNG đơn vị với biến mục tiêu $y$ (kg). Chia cho $n - 2$ (thay vì $n$) để hiệu chỉnh chệch do hồi quy đơn đã ước lượng 2 tham số (hệ số chặn và hệ số góc).",
     "steps": [
       "Dữ kiện mô hình A: n = 32, RSS = 120 → bậc tự do df = n − 2 = 30.",
       [
@@ -2665,7 +2665,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "14.12": {
-    "principle": "Tương tự mô hình A, ta chia RSS của mô hình B cho đúng số bậc tự do df = n_B − 2 của nó rồi khai căn để đưa về đơn vị kg.",
+    "principle": "Tương tự mô hình A, ta chia $\\mathrm{RSS}$ của mô hình B cho đúng số bậc tự do $\\mathrm{df} = n_B - 2$ của nó rồi khai căn để đưa về đơn vị kg.",
     "steps": [
       "Dữ kiện mô hình B: n = 12, RSS = 90 → bậc tự do df = n − 2 = 10.",
       [
@@ -2724,7 +2724,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "15.3": {
-    "principle": "Theo định nghĩa, RMSE = √(MSE) = √(RSS / n). Do đó ta bình phương RMSE rồi nhân với số điểm dữ liệu n của tập kiểm tra để khôi phục chính xác RSS kiểm tra.",
+    "principle": "Theo định nghĩa, $\\mathrm{RMSE} = \\sqrt{\\mathrm{MSE}} = \\sqrt{\\dfrac{\\mathrm{RSS}}{n}}$. Do đó ta bình phương $\\mathrm{RMSE}$ rồi nhân với số điểm dữ liệu $n$ của tập kiểm tra để khôi phục chính xác $\\mathrm{RSS}$ kiểm tra.",
     "steps": [
       "Dữ kiện bậc 4 trên tập kiểm tra: RMSE = 0,25, n = 100 điểm.",
       [
@@ -2765,7 +2765,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "15.7": {
-    "principle": "Vì logit(p) = ln(odds) = η là hàm tuyến tính theo x, khi x tăng Δx thì η tăng cộng thêm Δη = b₁·Δx. Lấy hàm mũ hai vế, phép cộng ở thang log-odds biến thành phép NHÂN e^{b₁Δx} ở thang odds.",
+    "principle": "Vì $\\mathrm{logit}(p) = \\ln(\\mathrm{odds}) = \\eta$ là hàm tuyến tính theo $x$, khi $x$ tăng $\\Delta x$ thì $\\eta$ tăng cộng thêm $\\Delta\\eta = b_1 \\cdot \\Delta x$. Lấy hàm mũ hai vế, phép cộng ở thang log-odds biến thành phép NHÂN $e^{b_1 \\Delta x}$ ở thang odds.",
     "steps": [
       [
         "Mức tăng log-odds khi Δx = 10:",
@@ -2803,23 +2803,23 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
         "Lấy hiệu log-odds khi tăng x từ x lên x + 1:",
         "\\eta(x+1) - \\eta(x) = (-4 + 0{,}08(x+1)) - (-4 + 0{,}08x) = 0{,}08"
       ],
-      "Do đó câu trả lời đúng là: \"Log-odds tăng 0,08\" (tương ứng odds nhân e^{0,08} ≈ 1,083 lần).",
-      "Phân tích bẫy phương án sai: xác suất KHÔNG tăng cố định 8 điểm phần trăm; odds bị NHÂN chứ không bị CỘNG 0,08; xác suất chỉ tăng gần gấp đôi khi ở vùng rất nhỏ gần 0 chứ không bao giờ \"luôn gấp đôi\"."
+      "Do đó câu trả lời đúng là: \"Log-odds tăng 0,08\" (tương ứng odds nhân $e^{0{,}08} \\approx 1{,}083$ lần).",
+      "Phân tích bẫy phương án sai: xác suất KHÔNG tăng cố định 8 điểm phần trăm; odds bị NHÂN chứ không bị CỘNG $0{,}08$; khi $x$ tăng $1$, odds chỉ nhân $e^{0{,}08} \\approx 1{,}083$ (tăng khoảng $8{,}3\\%$) nên ngay cả khi $p$ rất nhỏ xác suất cũng chỉ tăng xấp xỉ $8{,}3\\%$, không bao giờ \"luôn gấp đôi\"."
     ]
   },
   "15.10": {
-    "principle": "Từ định nghĩa η = ln(p/(1 − p)), lấy e^η = p/(1 − p) rồi giải ngược tìm p: p = e^η / (1 + e^η) = 1 / (1 + e^{−η}). Hàm sigmoid này ánh xạ mọi số thực η ∈ (−∞, +∞) vào đúng khoảng xác suất (0, 1).",
+    "principle": "Từ định nghĩa $\\eta = \\ln\\dfrac{p}{1 - p}$, lấy $e^{\\eta} = \\dfrac{p}{1 - p}$ rồi giải ngược tìm $p$: $p = \\dfrac{e^{\\eta}}{1 + e^{\\eta}} = \\dfrac{1}{1 + e^{-\\eta}}$. Hàm sigmoid này ánh xạ mọi số thực $\\eta \\in (-\\infty, +\\infty)$ vào đúng khoảng xác suất $(0, 1)$.",
     "steps": [
       [
         "Biến đổi ngược từ log-odds sang xác suất:",
         "p = \\frac{e^{\\eta}}{1 + e^{\\eta}} = \\frac{1}{1 + e^{-\\eta}} \\leftrightarrow \\texttt{1/(1+np.exp(-eta))}"
       ],
-      "Kiểm tra nhanh: khi η = 0 → p = 0,5; khi η → +∞ → e^{−η} → 0 nên p → 1; khi η → −∞ → e^{−η} → +∞ nên p → 0.",
-      "Phân tích bẫy phương án sai: np.exp(eta) là odds (có thể vượt quá 1); 1/(1+np.exp(eta)) ngược dấu (giảm khi η tăng); np.log(eta) không xác định khi η ≤ 0."
+      "Kiểm tra nhanh: khi $\\eta = 0 \\to p = 0{,}5$; khi $\\eta \\to +\\infty \\to e^{-\\eta} \\to 0$ nên $p \\to 1$; khi $\\eta \\to -\\infty \\to e^{-\\eta} \\to +\\infty$ nên $p \\to 0$.",
+      "Phân tích bẫy phương án sai: `np.exp(eta)` là odds (có thể vượt quá 1); `1/(1+np.exp(eta))` ngược dấu (giảm khi $\\eta$ tăng); `np.log(eta)` không xác định khi $\\eta \\le 0$."
     ]
   },
   "15.11": {
-    "principle": "Mô hình logistic trả về xác suất p̂; để ra quyết định phân loại nhị phân (0 hoặc 1), ta áp dụng ngưỡng τ: dự đoán 1 nếu p̂ ≥ τ và dự đoán 0 nếu p̂ < τ.",
+    "principle": "Mô hình logistic trả về xác suất $\\hat{p}$; để ra quyết định phân loại nhị phân (0 hoặc 1), ta áp dụng ngưỡng $\\tau$: dự đoán 1 nếu $\\hat{p} \\ge \\tau$ và dự đoán 0 nếu $\\hat{p} < \\tau$.",
     "steps": [
       "So sánh từng xác suất [0,20; 0,35; 0,55; 0,80] với ngưỡng τ = 0,5:",
       "0,20 < 0,5 → 0; 0,35 < 0,5 → 0; 0,55 ≥ 0,5 → 1; 0,80 ≥ 0,5 → 1.",
@@ -2838,7 +2838,7 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
     ]
   },
   "15.13": {
-    "principle": "Khi chi phí sai lầm không đối xứng (âm tính giả FN tốn gấp 5 lần dương tính giả FP), ta không còn chọn ngưỡng mặc định 0,5 mà đánh giá tổng chi phí C = c_FP · FP + c_FN · FN tại từng ngưỡng.",
+    "principle": "Khi chi phí sai lầm không đối xứng (âm tính giả FN tốn gấp 5 lần dương tính giả FP), ta không còn chọn ngưỡng mặc định 0,5 mà đánh giá tổng chi phí $C = c_{\\mathrm{FP}} \\cdot \\mathrm{FP} + c_{\\mathrm{FN}} \\cdot \\mathrm{FN}$ tại từng ngưỡng.",
     "steps": [
       "Tại ngưỡng τ = 0,3, so sánh [0,20; 0,35; 0,55; 0,80] với 0,3 → dự đoán là (0, 1, 1, 1).",
       "Đối chiếu nhãn thật (0, 1, 0, 1): vị trí 1 (TN), vị trí 2 (TP), vị trí 3 (FP: dự đoán 1 nhưng thật 0), vị trí 4 (TP) → có FP = 1 và FN = 0.",
@@ -2860,12 +2860,12 @@ window.XSTK_EXPLANATIONS = new Map(Object.entries({
   "15.15": {
     "principle": "Trong NumPy, phép toán logic & nối hai điều kiện cho từng phần tử: điều kiện đầu (p >= .3) xác định dự đoán là DƯƠNG (1), điều kiện sau (y == 0) xác định nhãn thật là ÂM (0). Dự đoán dương nhưng thực tế âm theo đúng định nghĩa là Dương tính giả (False Positive, FP).",
     "steps": [
-      "Đánh giá từng vị trí ở ngưỡng 0,3: (p >= 0.3) = [False, True, True, True]; (y == 0) = [True, False, True, False].",
+      "Ví dụ trên 4 điểm ở các câu trước (`p = [0.20, 0.35, 0.55, 0.80]`, `y = [0, 1, 0, 1]`): ở ngưỡng 0,3 ta có `(p >= 0.3) = [False, True, True, True]` và `(y == 0) = [True, False, True, False]`.",
       [
-        "Thực hiện phép giao & từng phần tử:",
+        "Thực hiện phép giao `&` từng phần tử:",
         "[\\text{False},\\; \\text{False},\\; \\text{True},\\; \\text{False}] \\implies \\text{sum()} = 1 \\text{ (vị trí thứ 3)}"
       ],
-      "Phân tích bẫy phương án sai: FN là (p<.3)&(y==1); TP là (p>=.3)&(y==1); TN là (p<.3)&(y==0)."
+      "Phân tích bẫy phương án sai: FN là `(p < .3) & (y == 1)`; TP là `(p >= .3) & (y == 1)`; TN là `(p < .3) & (y == 0)`."
     ]
   }
 }));
