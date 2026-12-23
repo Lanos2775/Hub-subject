@@ -1129,7 +1129,6 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
   /* Thẻ nối trực tiếp giữa Lý thuyết và đề đang làm: Công thức trọng tâm + Gợi ý không lộ đáp án */
   if (g && (g.formula || g.legend || (curQ && !isSim))) {
     const bridge = el('div', 'fl-th-bridge');
-    bridge.append(el('div', 'fl-th-btag', isSim ? `Áp dụng cho dạng ${thKey} (bài tương tự)` : `Áp dụng cho dạng ${thKey}`));
     if (g.formula) bridge.append(tex(g.formula));
     if (g.legend) {
       const leg = fillInline(el('p', 'fl-p fl-th-leg'), g.legend, false);
