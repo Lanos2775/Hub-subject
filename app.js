@@ -551,7 +551,9 @@ function watchFrame(f){
   const update=()=>{
     timer=0;
     vbDom=covered();
-    if(!vbDom&&VBAR_DODGE){const r=place();if(r===null)vbDom=true;else setVbarRight(r)}
+    const noDodge=d.documentElement.hasAttribute("data-hub-fixed-vbar")||(d.body&&d.body.hasAttribute("data-hub-fixed-vbar"));
+    if(!vbDom&&VBAR_DODGE&&!noDodge){const r=place();if(r===null)vbDom=true;else setVbarRight(r)}
+    else if(noDodge)setVbarRight(null);
     applyCover();
   };
   const kick=()=>{if(!timer)timer=setTimeout(update,100)};
