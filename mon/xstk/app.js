@@ -1450,6 +1450,19 @@ function main(e) {
   const m = el('div', 'fl-main'), cols = el('div', 'fl-cols'), left = el('div', 'fl-left'),
     tag = el('div', 'fl-tag'), qa = el('div', 'fl-quiz'), sol = el('div', 'fl-sol');
   left.append(tag, qa, sol);
+  let lastWheelAt = 0;
+  left.addEventListener('wheel', ev => {
+    if (!S.paused || Math.abs(ev.deltaY) < 12) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.fl-sol')) return;
+    const now = Date.now();
+    if (now - lastWheelAt < 200) return;
+    lastWheelAt = now;
+    const cur = R(W)[I];
+    const curId = cur && cur.q ? cur.q.id : (cur ? 's:' + cur.key : null);
+    if (!curId) return;
+    ev.preventDefault();
+    stepQuestion(ev.deltaY > 0 ? 1 : -1, curId);
+  }, { passive: false });
   cols.append(left);
   let rt = null;
   const allowToggleTh = S.level === 3;

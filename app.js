@@ -166,32 +166,62 @@ function artStats(){
   return o;
 }
 
-/* Triết học Mác – Lênin: đường xoáy ốc biện chứng đi lên qua các nút phủ định */
+/* Triết học: chân dung khắc gỗ (woodcut) triết gia râu quai nón đeo kính tròn trong vòng tròn */
 function artPhilosophy(){
-  const cx=136;
-  const pt=t=>{
-    const a=Math.PI+t*4.5*Math.PI,rx=26+56*t,ry=10+8*t,cy=154-114*t;
-    return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)];
-  };
-  let sp="";
-  for(let k=0;k<=120;k++){
-    const [x,y]=pt(k/120);
-    sp+=(k?"L":"M")+N(x)+" "+N(y);
-  }
-  const axis=`M${cx} 166V36`,head=`M${cx-6} 44L${cx} 35L${cx+6} 44`;
-  const chords=[[0.0,0.222],[0.444,0.667]].map(([a,b])=>{
-    const [x1,y1]=pt(a),[x2,y2]=pt(b);
-    return `M${N(x1)} ${N(y1)}L${N(x2)} ${N(y2)}`;
-  });
-  const nodes=[0,0.222,0.444,0.667,0.889,1];
-  let o=ol(axis," dash")+ol(head)+ink(axis,0,.45,1.6,";opacity:.55")+ink(head,.42,.25,2);
-  chords.forEach((d,i)=>{o+=ol(d," dash")+ink(d,.35+i*.32,.35,1.5,";opacity:.5")});
-  o+=ol(sp)+ink(sp,.08,1.35,2.6,";--e:linear");
-  nodes.forEach((t,i)=>{
-    const [x,y]=pt(t),r=i===nodes.length-1?7.5:5.5,dl=.12+t*1.25;
-    o+=ol(circ(x,y,r))+ink(circ(x,y,r),dl,.28)+fl(circ(x,y,r),dl+.08,.26,"pop",i===nodes.length-1?.85:.55);
-  });
-  return o;
+  // Vòng tròn huy hiệu bên ngoài
+  const ring="M136 28A72 72 0 1 0 136 172A72 72 0 1 0 136 28Z";
+  // Bóng khối vai & áo choàng (góc nhìn 3/4 hướng sang trái)
+  const cloak="M108 166C116 150 130 138 144 128C152 122 158 114 160 106L178 120C188 128 195 136 196 144C185 157 166 168 144 171C130 172 118 170 108 166Z";
+  const fold1="M126 164C140 148 156 136 172 128";
+  const fold2="M140 166C153 152 167 142 182 135";
+  // Tóc lượn sóng đánh ngược ra sau (khối tương phản cao)
+  const hairOuter="M110 86C106 80 107 70 112 64C108 58 114 48 124 47C128 40 138 38 144 43C154 41 164 47 166 56C174 58 178 68 172 76C178 82 178 90 170 96C166 100 164 106 162 112L152 104C152 94 148 84 140 78C132 72 122 72 114 78Z";
+  const hairStreak1="M118 62C126 54 138 52 146 56";
+  const hairStreak2="M122 52C132 45 144 45 154 50";
+  const hairStreak3="M148 64C158 60 166 64 170 72";
+  const hairStreak4="M152 78C162 76 168 82 168 90";
+  // Mảng bóng trán, hốc mắt & gò má
+  const brow="M107 76C113 70 124 68 134 72C140 75 144 82 142 92C138 100 132 106 124 108L116 104C122 98 126 90 124 84C120 78 112 78 107 82Z";
+  // Kính tròn cổ điển + gọng kính
+  const glassL="M104 88A6 7 0 1 0 116 88A6 7 0 1 0 104 88Z";
+  const glassR="M119 88A7.5 8 0 1 0 134 88A7.5 8 0 1 0 119 88Z";
+  const temple="M134 85L148 79";
+  const bridge="M116 86Q117.5 83 119 86";
+  // Sống mũi & bóng cánh mũi
+  const nose="M117 89L114 104L124 105";
+  // Râu rậm lượn sóng & ria mép
+  const stache="M112 109C118 104 126 105 134 111C138 114 140 118 138 121C132 117 124 113 116 115Z";
+  const beard="M112 114C108 122 110 134 118 142C123 147 130 146 135 142C142 140 148 134 150 126C152 118 152 110 148 102L142 104C144 112 140 122 134 126C128 130 122 126 120 118Z";
+  const beardCurl1="M120 126C122 134 126 138 130 138";
+  const beardCurl2="M136 118C138 126 142 130 146 128";
+  const beardCurl3="M114 122C116 130 120 136 124 140";
+  // Nét tối khắc cổ
+  const neck="M140 108C144 118 142 128 136 136L156 120C156 114 154 108 150 102Z";
+
+  return ol(ring)
+    +ink(ring,0,.6,2.2,";opacity:.82")
+    +fl(cloak,.12,.38,"pop",.88)
+    +fl(neck,.18,.3,"pop",.82)
+    +fl(hairOuter,.2,.42,"pop",.86)
+    +fl(brow,.32,.36,"pop",.88)
+    +fl(beard,.42,.42,"pop",.84)
+    +fl(stache,.48,.3,"pop",.92)
+    +ol(hairOuter)+ol(cloak)+ol(beard)+ol(stache)+ol(brow)
+    +ink(hairStreak1,.35,.35,2.2,";stroke:var(--mt-bg);opacity:.85")
+    +ink(hairStreak2,.4,.35,2.1,";stroke:var(--mt-bg);opacity:.8")
+    +ink(hairStreak3,.45,.35,2.2,";stroke:var(--mt-bg);opacity:.82")
+    +ink(hairStreak4,.5,.32,2,";stroke:var(--mt-bg);opacity:.78")
+    +ink(fold1,.38,.4,2.4,";stroke:var(--mt-bg);opacity:.88")
+    +ink(fold2,.44,.4,2.2,";stroke:var(--mt-bg);opacity:.85")
+    +ink(beardCurl1,.58,.32,1.9,";stroke:var(--mt-bg);opacity:.82")
+    +ink(beardCurl2,.62,.32,1.9,";stroke:var(--mt-bg);opacity:.8")
+    +ink(beardCurl3,.56,.3,1.8,";stroke:var(--mt-bg);opacity:.78")
+    +ol(glassL)+ol(glassR)+ol(temple)+ol(bridge)+ol(nose)
+    +ink(glassL,.52,.35,2,";stroke:var(--mt-bg)")
+    +ink(glassR,.56,.35,2,";stroke:var(--mt-bg)")
+    +ink(temple,.6,.28,2,";stroke:var(--mt-bg)")
+    +ink(bridge,.62,.2,1.8,";stroke:var(--mt-bg)")
+    +ink(nose,.54,.32,2,";stroke:var(--mt-bg)");
 }
 
 const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats,"triet-hoc":artPhilosophy};
