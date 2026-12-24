@@ -19,6 +19,7 @@ html *::-webkit-scrollbar{display:none;width:0;height:0}
 .fl-wkh small{color:var(--mut);font-size:10px;font-variant-numeric:tabular-nums}
 .fl-wkw.lock{opacity:.28;pointer-events:none}
 .fl-cells{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:2px 1px 5px}
+.fl-cells.cols-4{grid-template-columns:repeat(4,1fr)}
 .fl-cells button{appearance:none;height:21px;border:1px solid var(--g);border-radius:3px;background:transparent;color:var(--ink);font:500 10.5px/1 var(--font-ui);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
 .fl-cells button:hover{border-color:var(--main)}
 .fl-cells button.wide{grid-column:1/-1;height:22px;font-size:10.5px}
@@ -29,6 +30,7 @@ html *::-webkit-scrollbar{display:none;width:0;height:0}
 .fl-mf{display:flex;flex-direction:column;gap:1px;margin:0;border-top:0;padding-top:0}
 .fl-mf button{appearance:none;border:0;background:transparent;color:var(--mut);font:400 11px/1.2 var(--font-ui);text-align:left;padding:4px 4px;cursor:pointer;border-radius:4px}
 .fl-mf button:hover{color:var(--ink);background:var(--tint)}
+.fl-mf button.fl-ex-toggle{color:var(--main);font-weight:600}
 
 /* Vùng làm việc: KHÔNG lề trái/phải, tận dụng 100% diện tích */
 .fl-main{min-height:0;height:100%;width:100%;display:block;padding:0;position:relative}
@@ -232,9 +234,69 @@ mark.fl-uh:hover,.fl-im.fl-uh:hover{filter:brightness(1.14)}
 
 /* Màn hình chọn mức độ lần đầu */
 .fl-ob{height:100%;max-width:520px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.fl-ob-exam{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border:1px solid var(--g);border-radius:var(--r);background:var(--card);font:500 13px/1.35 var(--font-ui);color:var(--mut)}
+.fl-ob-exam span{color:var(--ink)}
 .fl-ob h1{margin:0 0 12px;font-size:clamp(24px,4vw,32px)}
 .fl-big{appearance:none;text-align:left;padding:15px 18px;border:1.5px solid var(--g);border-radius:var(--r);background:var(--card);color:var(--ink);font:600 16.5px var(--font-ui);cursor:pointer;transition:border-color .15s}
 .fl-big:hover{border-color:var(--main);color:var(--main)}
+
+/* Overlay chọn Loại đề (Giữa kỳ 2 mở / Cuối kỳ khóa y hệt Lập trình nâng cao) */
+.fl-exam-ov{position:fixed;inset:0;z-index:125;background:rgba(20,21,23,.88);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;cursor:pointer}
+.fl-exam-box{position:relative;width:min(820px,96vw);max-height:92vh;overflow-y:auto;background:var(--bg);border:1px solid var(--g);border-radius:12px;padding:20px 22px 24px;cursor:default;box-shadow:0 18px 48px rgba(0,0,0,.55)}
+.fl-exam-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.fl-exam-tw h2{margin:0;font:700 20px/1.25 var(--font-ui);color:var(--main)}
+.fl-exam-sub{margin:5px 0 0;font:400 13px/1.45 var(--font-svg);color:var(--mut)}
+.fl-exam-close{appearance:none;border:0;background:transparent;color:var(--mut);font:700 24px/1 var(--font-ui);cursor:pointer;padding:2px 6px}
+.fl-exam-close:hover{color:var(--main)}
+.fl-exam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+.ex-tile{position:relative;min-height:248px;border-radius:9px;background:var(--card);padding:18px 18px 18px;overflow:hidden;cursor:pointer;transition:background .18s ease,box-shadow .18s ease}
+.ex-tile:hover{background:#34363a}
+.ex-tile.active{background:#34363a}
+.ex-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;transition:filter .18s ease}
+.ex-frame .ol{fill:none;stroke:var(--g);stroke-width:1.4;opacity:.65;transition:opacity .2s ease}
+.ex-frame .ink{fill:none;stroke:var(--c);stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.6,0,.3,1)}
+.ex-tile:not(.locked):hover .ex-frame .ink,.ex-tile.active .ex-frame .ink{stroke-dashoffset:0}
+.ex-tile:not(.locked):hover .ex-frame .ol,.ex-tile.active .ex-frame .ol{opacity:.25}
+
+.ex-art{position:absolute;right:6px;bottom:4px;width:46%;height:54%;pointer-events:none;z-index:1;opacity:.26;transition:filter .18s ease,opacity .2s ease}
+.ex-art svg{display:block;width:100%;height:100%;overflow:visible}
+.ex-art .ol{fill:none;stroke:var(--sub);stroke-width:1.6;opacity:.45}
+.ex-art .ink{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;transition:opacity .2s ease}
+.ex-art .fl{fill:var(--c);fill-opacity:.2}
+.ex-art .dot{fill:var(--c);opacity:.8}
+.ex-tile:not(.locked):hover .ex-art,.ex-tile.active .ex-art{opacity:.34}
+
+.ex-body{position:relative;z-index:3;display:flex;flex-direction:column;gap:7px;max-width:100%}
+.ex-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ex-tile .cd{margin:0;font:700 20px/1.2 var(--font-ui);color:var(--ink);transition:text-shadow .18s ease,color .18s ease}
+.ex-tile:not(.locked):hover .cd,.ex-tile.active .cd{color:var(--c)}
+.ex-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font:700 10.5px/1 var(--font-ui);letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--g);color:var(--mut);background:rgba(0,0,0,.22)}
+.ex-badge.is-on{border-color:var(--c);color:var(--bg);background:var(--c)}
+.ex-badge.is-lock{border-color:rgba(143,168,217,.35);color:var(--mut)}
+.ex-meta{font:600 12.5px/1.3 var(--font-ui);color:var(--c)}
+.ex-desc{margin:0;font:400 13px/1.5 var(--font-svg);color:var(--ink);opacity:.92}
+.ex-list{margin:2px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px;font:400 12px/1.45 var(--font-svg);color:var(--mut)}
+
+/* Thẻ Cuối kỳ đã khóa: tách kênh màu RGB + nhiễu TV + ổ khóa bút bi giống hệt Lập trình nâng cao */
+.ex-tile.locked{cursor:default;padding-bottom:78px}
+.ex-tile.locked:hover{background:var(--card)}
+.ex-tile.locked:hover .ex-frame .ol{opacity:.35}
+.ex-tile.locked:hover .ex-frame .ink{stroke-dashoffset:1}
+.ex-tile.locked .cd,.ex-tile.locked .ex-art,.ex-tile.locked .ex-frame{transition:text-shadow .18s ease,filter .18s ease}
+.ex-lock{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;overflow:hidden}
+.ex-glitch{position:absolute;inset:0;width:100%;height:100%;opacity:0;mix-blend-mode:screen;transition:opacity .18s ease}
+.ex-tile.locked:is(:hover,.glitch-burst){box-shadow:-3px 0 0 rgba(255,42,95,.35),3px 0 0 rgba(0,240,255,.35)}
+.ex-tile.locked:is(:hover,.glitch-burst) .ex-glitch{opacity:.35}
+.ex-tile.locked:is(:hover,.glitch-burst) .cd{text-shadow:-3.5px 0 rgba(255,42,95,.88),3.5px 0 rgba(0,240,255,.88)}
+.ex-tile.locked:is(:hover,.glitch-burst) .ex-art{opacity:.58;filter:drop-shadow(-3.5px 0 rgba(255,42,95,.85)) drop-shadow(3.5px 0 rgba(0,240,255,.85))}
+.ex-tile.locked:is(:hover,.glitch-burst) .ex-frame{filter:drop-shadow(-2.5px 0 rgba(255,42,95,.7)) drop-shadow(2.5px 0 rgba(0,240,255,.7))}
+.ex-lock-badge{position:absolute;left:16px;bottom:14px;width:54px;height:54px;opacity:.28;transform:scale(.92);transition:opacity .18s ease,transform .18s ease,filter .18s ease}
+.ex-lock-badge svg{display:block;width:100%;height:100%;overflow:visible}
+.ex-tile.locked:is(:hover,.glitch-burst) .ex-lock-badge{opacity:.95;transform:scale(1);filter:url(#xstkPen) drop-shadow(-3.5px 0 rgba(255,42,95,.85)) drop-shadow(3.5px 0 rgba(0,240,255,.85))}
+@media (prefers-reduced-motion:reduce){
+  .ex-tile,.ex-frame .ol,.ex-frame .ink,.ex-lock-badge,.ex-glitch{transition:none!important}
+}
 
 @media(max-width:760px){
   .fl-sidebtn{display:inline-flex}
