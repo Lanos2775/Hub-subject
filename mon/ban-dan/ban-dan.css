@@ -198,6 +198,7 @@ body{padding-top:40px}
 .lp-vid-hero svg{width:70px;height:70px;display:block}
 
 /* ===== Trình phát Video 3D kiểu YouTube (nền đặc, thanh đầu liền mạch không đường kẻ) ===== */
+#vp-ov,#vp-ov *{ -webkit-tap-highlight-color:transparent }
 #vp-ov{position:fixed;inset:0;z-index:120;background:#0f1012;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 #vp-ov::-webkit-scrollbar{display:none}
 #vp-ov[hidden]{display:none!important}
@@ -209,6 +210,15 @@ body{padding-top:40px}
 .vp-main{min-width:0;display:flex;flex-direction:column}
 .vp-body{width:100%;aspect-ratio:16/9;background:#070a0f;position:relative;overflow:hidden;border-radius:10px}
 #vp-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#070a0f}
+/* Fallback xoay ngang 90° khi điện thoại đang ở hướng dọc (tự tắt nếu OS đã xoay thật sang ngang) */
+#vp-ov.vp-max,#vp-ov.vp-rot{overflow:hidden}
+#vp-ov.vp-max .vp-top,#vp-ov.vp-max .vp-meta,#vp-ov.vp-max .vp-side,
+#vp-ov.vp-rot .vp-top,#vp-ov.vp-rot .vp-meta,#vp-ov.vp-rot .vp-side{display:none}
+#vp-ov.vp-max .vp-layout,#vp-ov.vp-rot .vp-layout{display:block;padding:0;max-width:none}
+#vp-ov.vp-max .vp-body,#vp-ov.vp-rot .vp-body{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;z-index:200;background:#070a0f}
+@media (pointer:coarse) and (orientation:portrait){
+  #vp-ov.vp-max .vp-body,#vp-ov.vp-rot .vp-body{top:50%;left:50%;right:auto;bottom:auto;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+}
 .vp-meta{padding:12px 2px 6px}
 .vp-title{margin:0;font:700 19px/1.38 var(--font-svg,var(--font-ui));color:#f1f1f1}
 .vp-side{min-width:0;display:flex;flex-direction:column;gap:10px}
