@@ -49,6 +49,14 @@ button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transpare
 #stat-pop .s-num .fxln+.fxln{margin-top:.22em}
 #stat-pop .s-lbl .fxln+.fxln{margin-top:.15em}
 #sub .fxfm{display:block;width:fit-content;margin:.12em auto;padding:.06em .6em;background:rgba(8,12,20,.62);border-radius:10px;text-shadow:none;white-space:nowrap;font-size:.96em}
+
+
+.vol-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.vol-pop{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:10px 8px 12px;border-radius:8px;background:rgba(15,17,22,.92);border:1px solid rgba(255,255,255,.14);display:none;align-items:center;justify-content:center;z-index:40}
+.vol-wrap:hover .vol-pop,.vol-wrap:focus-within .vol-pop{display:flex}
+#vol-sl{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;width:4px;height:76px;border-radius:99px;background:rgba(255,255,255,.32);outline:none;cursor:pointer;margin:0}
+#vol-sl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer}
+#vol-sl::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;cursor:pointer}
 </style></head><body>
 <div id="wrap"><div id="st">
 <canvas id="gl"></canvas><div id="vig"></div><div id="fade"></div>
@@ -65,7 +73,7 @@ button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transpare
 <div id="sub" class="e"></div>
 </div>
 <button id="hero-play" aria-label="Phát"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-<div id="ui"><div id="bar"><button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button><span id="tm">0:00 / 0:00</span><button id="cc-btn" class="ic" style="margin-left:auto;font-weight:800;font-size:12px;letter-spacing:.3px;width:auto;padding:0 5px" aria-label="Bật / Tắt phụ đề" aria-pressed="true" title="Tắt phụ đề (C)">CC</button><button id="spd-btn" class="ic" style="font-weight:700;font-size:12px;width:auto;padding:0 5px;font-variant-numeric:tabular-nums" aria-label="Tốc độ phát" title="Tốc độ phát">1×</button><button id="bgm-btn" class="ic" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Bật / Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="bfs" class="ic" style="margin-left:4px" aria-label="Phóng to toàn màn hình" title="Phóng to toàn màn hình (F)"></button></div><div id="pg" title="Kéo để tua"></div></div>
+<div id="ui"><div id="bar"><button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button><span id="tm">0:00 / 0:00</span><div class="vol-wrap"><button id="vol-btn" class="ic" type="button" aria-label="Âm lượng" title="Âm lượng"></button><div class="vol-pop"><input id="vol-sl" type="range" min="0" max="1" step="0.05" value="1" orient="vertical" aria-label="Âm lượng"></div></div><button id="cc-btn" class="ic" style="font-weight:800;font-size:12px;letter-spacing:.3px;width:auto;padding:0 5px" aria-label="Bật / Tắt phụ đề" aria-pressed="false" title="Bật phụ đề (C)">CC</button><button id="bgm-btn" class="ic" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Bật / Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="bfs" class="ic" style="margin-left:4px" aria-label="Phóng to toàn màn hình" title="Phóng to toàn màn hình (F)"></button></div><div id="pg" title="Kéo để tua"></div></div>
 </div></div>
 <script src="./vendor/three.min.js"></script>
 <script src="./audio/b9/timings.js" onerror="void 0"></script>
@@ -74,95 +82,97 @@ button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transpare
 const CUES_SRC=[];const ACTS=[];
 /* Kịch bản Buổi 9 — A: mở đầu, hình thành vùng nghèo, V_bi. [[tô vàng]] · {hiển thị|lời đọc} */
 CUES_SRC.push(
-['b0_1','Mình hỏi bạn một câu nhé. ⟪bar⟫Lấy một khối silic pha tạp, bất kể pha tạp thế nào, nó cũng chỉ là một cái điện trở. ⟪bar⟫Dòng đi hai chiều như nhau, chẳng có gì thú vị.'],
-['b0_2','Vậy mà chỉ cần ⟪nB,pB⟫ghép hai khối khác loại lại với nhau, ta được thứ ⟪props⟫làm nên điốt, transistor, pin mặt trời và cả đèn LED. ⟪dn,dp⟫Chỗ ghép đó gọi là [[tiếp giáp p-n]].'],
-['b0_3','Hình dung hai căn phòng thông nhau. ⟪nB,e⟫Phòng bên trái đầy bi sắt, là các electron. ⟪pB,h⟫Phòng bên phải đầy bong bóng, là các lỗ trống. ⟪dr⟫Giữa hai phòng có một cánh cửa.'],
-['b0_4','Mở cửa ra. ⟪de⟫Bi sắt chạy sang phòng bong bóng, ⟪dh⟫bong bóng bay sang phòng bi sắt, vì chỗ nào đông thì hạt muốn tràn sang chỗ vắng. ⟪de,dh⟫Chuyện này gọi là [[khuếch tán]].'],
-['b0_5','Điều bất ngờ là cuộc tràn này ⟪dn,dp⟫tự dừng lại, không cần ai chặn. Hôm nay mình sẽ chỉ ra tại sao, rồi tính xem vùng tự dừng đó dày bao nhiêu, ⟪ar⟫điện trường mạnh cỡ nào, bị đánh thủng ra sao, và điện dung của nó là bao nhiêu. Nhưng trước hết là nền móng: lỗ trống thật ra là gì, pha tạp làm gì, và vì sao hạt lại tràn từ nơi đông sang nơi vắng dù không có lực nào kéo.'],
-['n1_1','Trước khi vào chuyện chính, mình dựng vài viên gạch nền móng, vì cả bài này chỉ là hệ quả của mấy ý rất đơn giản. Ý thứ nhất: lỗ trống là gì? ⟪cars⟫Hình dung một bãi đỗ xe kín chỗ, mỗi chiếc xe là một electron của vùng hóa trị. Bãi kín thì không xe nào nhúc nhích được, nên không có dòng điện. ⟪gap⟫Giờ một chỗ bị bỏ trống. ⟪move⟫Xe bên cạnh nhích vào lấp chỗ, và chỗ trống dịch sang phía ngược lại. Cứ thế, chỗ trống chạy dọc bãi theo chiều ngược với xe. Chỗ trống ấy chính là [[lỗ trống]]: nó không phải một hạt thật, chỉ là cái thiếu của một electron, nhưng nó di chuyển và mang điện như một hạt dương.'],
-['n1_2','Ý thứ hai: pha tạp. Silic tinh khiết là một mạng nguyên tử đều tăm tắp, và gần như không có hạt tải tự do. ⟪atoms⟫Người ta thay vài nguyên tử silic bằng nguyên tử khác. ⟪don,e⟫Nguyên tử dư một electron gọi là donor: electron dư không có chỗ trong liên kết nên đi lang thang tự do, còn bản thân donor mất electron nên thành một ion dương, bị khóa cứng trong mạng. Ta được [[loại n]]. ⟪acc,h⟫Nguyên tử thiếu một electron gọi là acceptor: nó chộp một electron của hàng xóm, để lại một lỗ trống tự do, còn nó thành ion âm bị khóa. Ta được [[loại p]]. Nhớ kỹ: cả hai khối vẫn trung hòa, vì mỗi hạt tải tự do đều đi kèm một ion trái dấu.'],
-['n1_3','Ý thứ ba: vì sao hạt tải khuếch tán. Hãy nhìn một hạt tải trong tinh thể. ⟪hero⟫Nó không đi thẳng, mà liên tục va vào nguyên tử rồi đổi hướng ngẫu nhiên nhờ nhiệt. Không có lực nào kéo nó đi đâu cả, một hạt đơn lẻ chỉ loanh quanh, không có hướng đi. Nhưng giờ mình ⟪crowd⟫bỏ tấm chắn ra. Bên trái đông, bên phải trống, và mỗi hạt vẫn đi ngẫu nhiên như cũ, không ưu tiên hướng nào.'],
-['n1_4','Thế mà đám đông vẫn tràn sang phải. ⟪cross⟫Lý do là con số: mỗi giây, số hạt đi từ trái sang phải nhiều hơn số hạt đi từ phải sang trái, đơn giản vì bên trái có nhiều hạt hơn để mà sang. ⟪flux⟫Hiệu hai con số ấy là dòng khuếch tán. Không có lực nào, chỉ là thống kê. Khi hai bên đông bằng nhau, hạt vẫn qua lại như cũ nhưng hai chiều triệt tiêu nhau, dòng ròng bằng không. [[Khuếch tán]] là như thế: dòng chảy sinh ra từ sự chênh lệch số đông, không phải từ một lực.'],
+['b0_1','[[Trâm:]] ⟪bar⟫Phúc, tới giờ mình toàn làm việc với một khối bán dẫn: đếm hạt, cho chạy, khuấy lên bằng ánh sáng. Mà cậu nói câu hỏi phần này là ghép hai khối lại. [[Phúc:]] Đúng, vì một khối thôi thì dù pha tạp kiểu nào, nó cũng chỉ là một cái điện trở: dòng đi hai chiều như nhau, chẳng có gì thú vị.'],
+['b0_2','[[Phúc:]] Câu hỏi của phần này là: nếu ta ⟪nB,pB⟫ghép hai khối khác loại sát nhau thì điều gì xảy ra? [[Trâm:]] Thì sao? [[Phúc:]] ⟪props⟫Câu trả lời là nền của điốt, transistor, pin mặt trời và đèn LED. ⟪dn,dp⟫Chỗ ghép ấy gọi là [[tiếp giáp p-n]].'],
+['b0_3','[[Phúc:]] Hình dung hai căn phòng thông nhau. ⟪nB,e⟫Phòng bên trái đầy bi sắt, là các electron. ⟪pB,h⟫Phòng bên phải đầy bong bóng, là các lỗ trống. ⟪dr⟫Giữa hai phòng có một cánh cửa.'],
+['b0_4','[[Trâm:]] Mở cửa ra thì sao? [[Phúc:]] ⟪de⟫Bi sắt chạy sang phòng bong bóng, ⟪dh⟫bong bóng bay sang phòng bi sắt, vì chỗ nào đông thì hạt muốn tràn sang chỗ vắng. ⟪de,dh⟫Chuyện này gọi là [[khuếch tán]], cái động cơ thứ hai mình đã gặp.'],
+['b0_5','[[Phúc:]] ⟪dn,dp⟫Điều bất ngờ là cuộc tràn này tự dừng lại, không ai chặn. [[Trâm:]] Sao lại tự dừng? [[Phúc:]] Cả phần này chỉ trả lời một câu hỏi: tràn đến đâu thì dừng, và dừng nhờ cái gì? ⟪ar⟫Mình đi từng bước nhỏ, mỗi bước một ý. Trước hết là ba viên gạch nền: lỗ trống là gì, pha tạp là gì, và vì sao hạt tràn từ chỗ đông sang chỗ vắng dù không ai kéo.'],
+['n1_1','[[Phúc:]] Mình dựng vài viên gạch nền móng, vì cả phần này chỉ là hệ quả của mấy ý rất đơn giản. Ý thứ nhất: lỗ trống là gì? [[Trâm:]] Cái này mình hay bị rối. [[Phúc:]] ⟪cars⟫Hình dung một bãi đỗ xe kín chỗ, mỗi chiếc xe là một electron của vùng hóa trị. Bãi kín thì không xe nào nhúc nhích được, nên không có dòng điện. ⟪gap⟫Giờ một chỗ bị bỏ trống. ⟪move⟫Xe bên cạnh nhích vào lấp chỗ, và chỗ trống dịch sang phía ngược lại. Cứ thế, chỗ trống chạy dọc bãi theo chiều ngược với xe. Chỗ trống ấy chính là [[lỗ trống]]: nó không phải một hạt thật, chỉ là cái thiếu của một electron, nhưng nó di chuyển và mang điện như một hạt dương.'],
+['n1_2','[[Trâm:]] Còn pha tạp? [[Phúc:]] Ý thứ hai. Silic tinh khiết là một mạng nguyên tử đều tăm tắp, và gần như không có hạt tải tự do. ⟪atoms⟫Người ta thay vài nguyên tử silic bằng nguyên tử khác. ⟪don,e⟫Nguyên tử dư một electron gọi là donor: electron dư không có chỗ trong liên kết nên đi lang thang tự do, còn bản thân donor mất electron nên thành một ion dương, bị khóa cứng trong mạng. Ta được [[loại n]]. ⟪acc,h⟫Nguyên tử thiếu một electron gọi là acceptor: nó chộp một electron của hàng xóm, để lại một lỗ trống tự do, còn nó thành ion âm bị khóa. Ta được [[loại p]]. [[Trâm:]] Vậy cả hai khối vẫn trung hòa? [[Phúc:]] Đúng, nhớ kỹ: mỗi hạt tải tự do đều đi kèm một ion trái dấu.'],
+['n1_3','[[Phúc:]] Ý thứ ba: vì sao hạt tải khuếch tán. Hãy nhìn một hạt tải trong tinh thể. ⟪hero⟫Nó không đi thẳng, mà liên tục va vào nguyên tử rồi đổi hướng ngẫu nhiên nhờ nhiệt. Không có lực nào kéo nó đi đâu cả, một hạt đơn lẻ chỉ loanh quanh, không có hướng đi. Nhưng giờ mình ⟪crowd⟫bỏ tấm chắn ra. Bên trái đông, bên phải trống, và mỗi hạt vẫn đi ngẫu nhiên như cũ, không ưu tiên hướng nào.'],
+['n1_4','[[Trâm:]] Thế mà đám đông vẫn tràn sang phải? [[Phúc:]] ⟪cross⟫Lý do là con số: mỗi giây, số hạt đi từ trái sang phải nhiều hơn số hạt đi từ phải sang trái, đơn giản vì bên trái có nhiều hạt hơn để mà sang. ⟪flux⟫Hiệu hai con số ấy là dòng khuếch tán. Không có lực nào, chỉ là thống kê. Khi hai bên đông bằng nhau, hạt vẫn qua lại như cũ nhưng hai chiều triệt tiêu nhau, dòng ròng bằng không. [[Khuếch tán]] là như thế: dòng chảy sinh ra từ sự chênh lệch số đông, không phải từ một lực.'],
 
-['b1_1','Bước một. Ghép hai khối lại. ⟪dh,pB⟫Lỗ trống từ bên p khuếch tán sang n, ⟪de,nB⟫electron từ n khuếch tán sang p. ⟪e,h⟫Mỗi bên đều đông ở nhà và vắng ở nhà hàng xóm.'],
-['b1_2','Bước hai, và đây là điểm mấu chốt. ⟪dI,aI⟫Mỗi bạn rời đi sẽ để lại một [[tấm biển cố định]]. ⟪aI⟫Lỗ trống bỏ đi thì để lại ion acceptor mang điện âm. ⟪dI⟫Electron bỏ đi thì để lại ion donor mang điện dương. ⟪dI,aI⟫Mấy ion này bị gắn chặt trong tinh thể, không chạy đi đâu được.'],
-['b1_3','Cạnh chỗ tiếp giáp xuất hiện ⟪dI,aI⟫hai lớp điện tích trái dấu, ⟪dn,dp⟫gần như không còn hạt tải tự do. ⟪dn,dp⟫Ta gọi đó là [[vùng nghèo]], hay vùng điện tích không gian.'],
-['b1_4','Bước ba. ⟪dI,aI⟫Hai lớp điện tích dựng lên một [[điện trường nội]], hướng từ n sang p. ⟪ar,h⟫Điện trường này đẩy lỗ trống về p, ⟪ar,e⟫đẩy electron về n, ⟪de,dh⟫tức là ngược hẳn với chiều khuếch tán.'],
-['b1_5','Bước bốn. ⟪de,dh⟫Khuếch tán càng mạnh thì ⟪ar⟫điện trường càng lớn, cho đến lúc hai lực cân bằng. ⟪nB,pB⟫Dòng tổng bằng không, ⟪dn,dp⟫vùng nghèo ngừng nở. Đó là tiếp giáp ở [[cân bằng]]. ⟪dI,aI⟫Lưu ý là vùng nghèo không trung hòa, nó mang điện cố định. ⟪nB,pB⟫Chỉ phần còn lại của hai khối mới trung hòa.'],
-['n2_1','Giờ ta cần một khái niệm nữa để hiểu độ cao của hàng rào: [[mức Fermi]]. ⟪waterL⟫Hình dung mỗi khối bán dẫn là một cái bình. Đáy bình là đỉnh vùng hóa trị, dải xám ở giữa là vùng cấm, nơi electron không được phép đứng, và trên nó là đáy vùng dẫn. Electron đổ vào bình như nước, và mặt nước chính là mức Fermi: mọi trạng thái bên dưới đã có electron. Bên n có thừa electron nên nước dâng cao, sát đáy vùng dẫn. ⟪waterR⟫Bên p thiếu electron nên nước thấp, nằm ở xa dưới đáy vùng dẫn.'],
-['n2_2','Giờ ghép hai bình lại. ⟪open⟫Mở van nối ra. Nước chảy từ bình cao sang bình thấp, tức electron từ n tràn sang p, cho đến khi hai mặt nước ngang nhau. Vì sao nhất định phải ngang? ⟪why⟫Vì nếu còn chênh, vẫn còn electron có thể tụt từ chỗ cao xuống chỗ thấp, nên hệ chưa đứng yên. Cân bằng nghĩa là không còn dòng ròng, và điều đó chỉ xảy ra khi [[mức Fermi phẳng]].'],
-['n2_3','Nhưng có một điều kiện nữa. ⟪keep⟫Bên n vẫn phải là bên n: nước vẫn phải sát đáy vùng dẫn của chính nó, vì sâu bên trong electron vẫn đông như cũ. Hai điều kiện ấy chỉ cùng đúng nếu cả cái bình dịch đi. ⟪shift⟫Quả thật là vậy. Electron rời bên n để lại ion dương, nên bình bên n bị hạ xuống. Bên p nhận electron thành ion âm, nên bình bên p bị nâng lên. Phần bình lệch nhau chính là [[ngọn đồi]] hàng rào thế, cao đúng bằng độ chênh mặt nước ban đầu, tức e nhân {V_bi|vê bi}.'],
+['b1_1','[[Trâm:]] Vậy ghép hai khối lại, bước một là gì? [[Phúc:]] Bước một. ⟪dh,pB⟫Lỗ trống từ bên p khuếch tán sang n, ⟪de,nB⟫electron từ n khuếch tán sang p. ⟪e,h⟫Mỗi bên đều đông ở nhà và vắng ở nhà hàng xóm.'],
+['b1_2','[[Phúc:]] Bước hai, và đây là điểm mấu chốt. ⟪dI,aI⟫Mỗi bạn rời đi sẽ để lại một [[tấm biển cố định]]. ⟪aI⟫Lỗ trống bỏ đi thì để lại ion acceptor mang điện âm. ⟪dI⟫Electron bỏ đi thì để lại ion donor mang điện dương. [[Trâm:]] Mấy ion ấy có chạy theo không? [[Phúc:]] ⟪dI,aI⟫Không, chúng bị gắn chặt trong tinh thể, không chạy đi đâu được.'],
+['b1_3','[[Phúc:]] Cạnh chỗ tiếp giáp xuất hiện ⟪dI,aI⟫hai lớp điện tích trái dấu, ⟪dn,dp⟫gần như không còn hạt tải tự do. [[Trâm:]] Vùng đó có tên không? [[Phúc:]] Ta gọi đó là [[vùng nghèo]], hay vùng điện tích không gian.'],
+['b1_4','[[Phúc:]] Bước ba. ⟪dI,aI⟫Hai lớp điện tích dựng lên một [[điện trường nội]], hướng từ n sang p. ⟪ar,h⟫Điện trường này đẩy lỗ trống về p, ⟪ar,e⟫đẩy electron về n, [[Trâm:]] ⟪de,dh⟫tức là ngược hẳn với chiều khuếch tán! [[Phúc:]] Đúng.'],
+['b1_5','[[Phúc:]] Bước bốn. ⟪de,dh⟫Khuếch tán càng mạnh thì ⟪ar⟫điện trường càng lớn, cho đến lúc hai lực cân bằng. ⟪nB,pB⟫Dòng tổng bằng không, ⟪dn,dp⟫vùng nghèo ngừng nở. Đó là tiếp giáp ở [[cân bằng]]. [[Trâm:]] ⟪dI,aI⟫Vùng nghèo có trung hòa không? [[Phúc:]] Không, nó mang điện cố định. ⟪nB,pB⟫Chỉ phần còn lại của hai khối mới trung hòa.'],
+['n2_1','[[Trâm:]] Hàng rào cao bao nhiêu? [[Phúc:]] Để trả lời, mình cần một khái niệm quen: [[mức Fermi]], tức mực nước. ⟪waterL⟫Hình dung mỗi khối bán dẫn là một cái bình. Đáy bình là đỉnh vùng hóa trị, dải xám ở giữa là vùng cấm, nơi electron không được đứng, và trên nó là đáy vùng dẫn. Electron đổ vào bình như nước, và mặt nước chính là mức Fermi. Bên n thừa electron nên nước dâng cao, sát đáy vùng dẫn. ⟪waterR⟫Bên p thiếu electron nên nước thấp, nằm xa dưới đáy vùng dẫn.'],
+['n2_2','[[Phúc:]] Giờ ghép hai bình lại. ⟪open⟫Mở van nối ra. Nước chảy từ bình cao sang bình thấp, tức electron từ n tràn sang p, cho đến khi hai mặt nước ngang nhau. [[Trâm:]] Vì sao nhất định phải ngang? [[Phúc:]] ⟪why⟫Vì nếu còn chênh, vẫn còn electron có thể tụt từ chỗ cao xuống chỗ thấp, nên hệ chưa đứng yên. Cân bằng nghĩa là không còn dòng ròng, và điều đó chỉ xảy ra khi [[mức Fermi phẳng]].'],
+['n2_3','[[Phúc:]] Nhưng có một điều kiện nữa. ⟪keep⟫Bên n vẫn phải là bên n: nước vẫn phải sát đáy vùng dẫn của chính nó, vì sâu bên trong electron vẫn đông như cũ. Hai điều kiện ấy chỉ cùng đúng nếu cả cái bình dịch đi. [[Trâm:]] Dịch đi bằng cách nào? [[Phúc:]] ⟪shift⟫Electron rời bên n để lại ion dương, nên bình bên n bị hạ xuống. Bên p nhận electron thành ion âm, nên bình bên p bị nâng lên. Phần bình lệch nhau chính là [[ngọn đồi]] hàng rào thế, cao đúng bằng độ chênh mặt nước ban đầu, tức e nhân {V_bi|vê bi}.'],
 
-['b2_1','Chặng hai: ở cân bằng, hiệu thế ngang tiếp giáp là bao nhiêu? Có một quy tắc bất di bất dịch: ⟪fL,fR⟫mức Fermi phải [[phẳng]] ⟪land⟫suốt cả tiếp giáp, như mặt nước yên trong hai bình thông nhau.'],
-['b2_2','Nhưng ⟪fL⟫bên n mức Fermi nằm sát đáy vùng dẫn, ⟪fR⟫còn bên p nó nằm xa tít bên dưới. Mặt nước thì phẳng mà đáy hai bên lệch nhau, nghĩa là ⟪land⟫địa hình buộc phải [[uốn cong]] một đoạn đúng bằng e nhân {V_bi|vê bi}. Đó là hàng rào thế.'],
-['b2_3','Hàng rào này gồm hai phần cộng lại. ⟪s1⟫Phần bên n là khoảng cách từ mức Fermi tới mức giữa vùng cấm, ⟪s2⟫phần bên p cũng vậy. ⟪s1,s2⟫Bạn thấy hai khối xếp chồng lên nhau: [[{V_bi|vê bi} bằng tổng hai phần]].'],
-['b2_4','Mỗi phần tính từ nồng độ hạt tải mà mình đã học, ⟪s1⟫ra phần bên n là {V_t|vê tê} nhân logarit của {N_d|en đê} chia {n_i|en i}, ⟪s2⟫phần bên p là {V_t|vê tê} nhân logarit của {N_a|en a} chia {n_i|en i}. ⟪s1,s2⟫Cộng lại ta có [[{V_bi = V_t ln(N_a N_d / n_i²)|vê bi bằng vê tê nhân logarit của en a nhân en đê chia en i bình phương}]].'],
-['b2_5','⟪ta⟫Ví dụ silic ở ba trăm kenvin, {N_a|en a} hai nhân mười mũ mười bảy, {N_d|en đê} mười mũ mười lăm, cho {V_bi|vê bi} ⟪t1⟫bằng không phẩy bảy mười ba vôn. Giảm {N_a|en a} ⟪tb⟫đi hai mươi lần, {V_bi|vê bi} ⟪t2⟫chỉ còn không phẩy sáu ba lăm vôn. ⟪t1,t2⟫Pha tạp đổi cả chục lần mà hàng rào gần như đứng yên, vì nó phụ thuộc theo [[logarit]].'],
-['b2_6','Hai lưu ý nhỏ. {V_bi|vê bi} ⟪vdn⟫luôn nhỏ hơn bề rộng vùng cấm. Và bạn không thể ⟪ga⟫lấy vôn kế đo hai đầu điốt để thấy {V_bi|vê bi}, ⟪ga⟫vì ở các tiếp xúc kim loại còn có những thế tiếp xúc khác, bù trừ hết.'],
+['b2_1','[[Phúc:]] Giờ tính xem ở cân bằng, hiệu thế ngang tiếp giáp là bao nhiêu. Có một quy tắc bất di bất dịch: ⟪fL,fR⟫mức Fermi phải [[phẳng]] ⟪land⟫suốt cả tiếp giáp, như mặt nước yên trong hai bình thông nhau.'],
+['b2_2','[[Phúc:]] Nhưng ⟪fL⟫bên n mức Fermi nằm sát đáy vùng dẫn, ⟪fR⟫còn bên p nó nằm xa tít bên dưới. [[Trâm:]] Mặt nước thì phẳng mà đáy hai bên lệch nhau. [[Phúc:]] Nghĩa là ⟪land⟫địa hình buộc phải [[uốn cong]] một đoạn đúng bằng e nhân {V_bi|vê bi}. Đó là hàng rào thế.'],
+['b2_3','[[Phúc:]] Hàng rào này gồm hai phần cộng lại. ⟪s1⟫Phần bên n là khoảng cách từ mức Fermi tới mức giữa vùng cấm, ⟪s2⟫phần bên p cũng vậy. ⟪s1,s2⟫Bạn thấy hai khối xếp chồng lên nhau: [[{V_bi|vê bi} bằng tổng hai phần]].'],
+['b2_4','[[Phúc:]] ⟪s1⟫Phần bên n tính được từ pha tạp: bằng {V_t|vê tê} nhân logarit của {N_d|en đê} chia {n_i|en i}. Ở đây {V_t|vê tê} là điện áp nhiệt, cỡ hai mươi sáu mili vôn. ⟪s2⟫Phần bên p cũng vậy, với {N_a|en a}. ⟪s1,s2⟫Cộng hai phần lại: [[{V_bi = V_t ln(N_a N_d / n_i²)|vê bi bằng vê tê nhân logarit của en a nhân en đê chia en i bình phương}]]. [[Trâm:]] Ý chính là gì? [[Phúc:]] Pha tạp càng nặng thì mực nước hai bên càng xa nhau, hàng rào càng cao.'],
+['b2_5','[[Phúc:]] ⟪ta⟫Ví dụ silic: một bên pha mười mũ mười bảy, bên kia mười mũ mười lăm, ⟪t1⟫hàng rào cỡ bảy phần mười vôn. ⟪tb⟫Giảm một bên đi hai mươi lần, ⟪t2⟫hàng rào vẫn còn hơn sáu phần mười vôn. [[Trâm:]] Đổi cả chục lần mà hàng rào gần như đứng yên? [[Phúc:]] ⟪t1,t2⟫Vì nó phụ thuộc theo [[logarit]]. Nhớ một con số: hàng rào của silic cỡ sáu đến bảy phần mười vôn.'],
+['b2_6','[[Phúc:]] ⟪vdn⟫Hai lưu ý. Hàng rào luôn nhỏ hơn bề rộng vùng cấm. ⟪ga⟫Và bạn không đo được nó bằng vôn kế nối hai đầu điốt, vì ở các chỗ nối kim loại còn có những hiệu thế khác bù trừ hết. Hàng rào là thứ bên trong, chỉ lộ ra qua hành vi của hạt.'],
 
-['b3_1','Chặng ba: ⟪dn,dp⟫bên trong vùng nghèo, điện trường thay đổi thế nào? Ta dùng phương trình Poisson, nói gọn là: ⟪dI,aI⟫điện tích sinh ra điện trường, ⟪ar⟫điện trường sinh ra thế.'],
-['b3_2','Trong vùng nghèo, điện tích chỉ do ion cố định. ⟪aI⟫Bên p là một lớp âm mật độ đều, ⟪dI⟫bên n là một lớp dương cũng đều. ⟪ar⟫Mật độ đều nghĩa là điện trường [[tăng đều]] từ mép vào giữa, đạt cực đại đúng tại tiếp giáp luyện kim, rồi giảm đều ra mép bên kia. ⟪ar⟫Bạn nhìn các mũi tên: dài nhất ở giữa, ngắn dần ra hai mép.'],
-['b3_3','Có một điều kiện rất quan trọng: ⟪aI,dI⟫điện tích âm bên p phải bằng điện tích dương bên n, tức {N_a x_p = N_d x_n|en a nhân xi p bằng en đê nhân xi en}. ⟪dI,aI⟫Mình đếm ion: hai bên đều có mười hai ion, nhưng ⟪dI⟫bên pha tạp nhẹ phải trải ra dài hơn mới đủ số.'],
-['b3_4','Hệ quả: vùng nghèo ⟪dn⟫lấn sâu vào phía pha tạp [[nhẹ]]. Tỉ lệ {x_p|xi p} trên {x_n|xi en} bằng {N_d|en đê} trên {N_a|en a}. ⟪dn⟫Nếu tiếp giáp rất lệch thì gần như toàn bộ vùng nghèo nằm ở phía nhẹ.'],
-['b3_5','⟪ar⟫Tích phân điện trường thêm một lần nữa thì ra thế, là ⟪land⟫hàm bậc hai, uốn thành một đường cong mượt. Tại mép ngoài, thế đúng bằng {V_bi|vê bi}. ⟪ar⟫Có cách nhớ nhanh: {V_bi|vê bi} bằng một nửa {E_max|e max} nhân {W|vê}, chính là diện tích cái tam giác của điện trường.'],
-['n3_1','Giờ ta thật sự tính xem vùng nghèo dày bao nhiêu. Chỉ cần một ý: điện trường tại một điểm tỷ lệ với tổng điện tích nằm bên trái điểm ấy. ⟪scan⟫Mình quét từ mép trái đi vào. ⟪ions⟫Mỗi ion dương bước qua là cộng thêm một đơn vị điện trường, nên mũi tên điện trường dài dần ra theo từng cột ion. Tới đúng tiếp giáp thì dài nhất. Sang bên p, mỗi ion âm bước qua lại trừ đi một đơn vị, nên mũi tên ngắn dần về không ở mép phải.'],
-['n3_2','Còn thế thì sao? Thế là công đưa một electron đi qua. ⟪climb⟫Mình cho một electron đi từ trái sang. Ở mỗi cột, lực đẩy tỷ lệ với độ dài mũi tên, nên cái bậc ở cột đó cao đúng bằng mũi tên. ⟪stairs⟫Leo hết các cột thì tổng độ cao là cộng tất cả các mũi tên. Đó là lý do thế bằng [[diện tích dưới đường điện trường]], và cũng là lý do {V_bi|vê bi} hiện ra thành độ cao ngọn đồi.'],
-['n3_3','Đếm thử. Với sáu cột mỗi bên, các mũi tên dài một, hai, ba, bốn, năm, sáu, rồi lại năm, bốn, ba, hai, một, không. Cộng lại được ba mươi sáu, tức sáu bình phương. ⟪k2⟫Bây giờ co vùng nghèo lại còn ba cột mỗi bên, bề rộng chỉ bằng một nửa. Tổng chỉ còn chín, bằng một phần tư. Rộng gấp đôi thì phải leo cao gấp [[bốn lần]]. Vậy chiều cao hàng rào tỷ lệ với bình phương bề rộng, và tỷ lệ với số ion mỗi cột.'],
-['n3_4','Đảo lại, ta có bề rộng. Cần leo đúng chiều cao {V_bi|vê bi}, mà chiều cao tỷ lệ với {N·W²|en nhân vê bình phương}, nên {W|vê} tỷ lệ với căn của {V_bi|vê bi} chia {N|en}. Đó chính là công thức ở trên, và có hai hệ quả bạn nên nhớ. ⟪v4⟫Muốn leo cao gấp bốn thì vùng nghèo chỉ cần rộng gấp đôi, nên điện áp gấp bốn chỉ làm vùng nghèo nở gấp đôi. ⟪n4⟫Còn pha tạp thì ngược lại: ion dày gấp bốn thì chỉ cần vùng nghèo hẹp đi một nửa là leo cao như cũ. Pha tạp gấp trăm lần thì vùng nghèo mỏng đi mười lần. Hệ số chính xác là {W = √(2εV/eN)|vê bằng căn của hai ê-sờ vê chia e en}, nhưng cái hồn của nó là hai ý vừa rồi.'],
+['b3_1','[[Trâm:]] Còn bên trong vùng nghèo, điện trường thay đổi thế nào? [[Phúc:]] ⟪dn,dp⟫Ta dùng phương trình Poisson, nói gọn là: ⟪dI,aI⟫điện tích sinh ra điện trường, ⟪ar⟫điện trường sinh ra thế.'],
+['b3_2','[[Phúc:]] Trong vùng nghèo, điện tích chỉ do ion cố định. ⟪aI⟫Bên p là một lớp âm mật độ đều, ⟪dI⟫bên n là một lớp dương cũng đều. ⟪ar⟫Mật độ đều nghĩa là điện trường [[tăng đều]] từ mép vào giữa, đạt cực đại đúng tại tiếp giáp luyện kim, rồi giảm đều ra mép bên kia. ⟪ar⟫Bạn nhìn các mũi tên: dài nhất ở giữa, ngắn dần ra hai mép.'],
+['b3_3','[[Phúc:]] Có một điều kiện rất quan trọng: ⟪aI,dI⟫điện tích âm bên p phải bằng điện tích dương bên n, tức {N_a x_p = N_d x_n|en a nhân xi p bằng en đê nhân xi en}. [[Trâm:]] Cho mình hình dung bằng cách đếm. [[Phúc:]] ⟪dI,aI⟫Mình đếm ion: hai bên đều có mười hai ion, nhưng ⟪dI⟫bên pha tạp nhẹ phải trải ra dài hơn mới đủ số.'],
+['b3_4','[[Phúc:]] Hệ quả: vùng nghèo ⟪dn⟫lấn sâu vào phía pha tạp [[nhẹ]]. Tỉ lệ {x_p|xi p} trên {x_n|xi en} bằng {N_d|en đê} trên {N_a|en a}. ⟪dn⟫Nếu tiếp giáp rất lệch thì gần như toàn bộ vùng nghèo nằm ở phía nhẹ.'],
+['b3_5','[[Phúc:]] ⟪ar⟫Lấy điện trường cộng thêm một lần nữa thì ra thế. ⟪land⟫Thế uốn thành một đường cong mượt, và tại mép ngoài nó đúng bằng hàng rào {V_bi|vê bi}. [[Trâm:]] Có cách nhớ nhanh không? [[Phúc:]] ⟪ar⟫Hàng rào bằng diện tích của cái tam giác điện trường.'],
+['n3_1','[[Trâm:]] Giờ tính xem vùng nghèo dày bao nhiêu thật sự đi. [[Phúc:]] Chỉ cần một ý: điện trường tại một điểm tỷ lệ với tổng điện tích nằm bên trái điểm ấy. ⟪scan⟫Mình quét từ mép trái đi vào. ⟪ions⟫Mỗi ion dương bước qua là cộng thêm một đơn vị điện trường, nên mũi tên điện trường dài dần ra theo từng cột ion. Tới đúng tiếp giáp thì dài nhất. Sang bên p, mỗi ion âm bước qua lại trừ đi một đơn vị, nên mũi tên ngắn dần về không ở mép phải.'],
+['n3_2','[[Trâm:]] Còn thế thì sao? [[Phúc:]] Thế là công đưa một electron đi qua. ⟪climb⟫Mình cho một electron đi từ trái sang. Ở mỗi cột, lực đẩy tỷ lệ với độ dài mũi tên, nên cái bậc ở cột đó cao đúng bằng mũi tên. ⟪stairs⟫Leo hết các cột thì tổng độ cao là cộng tất cả các mũi tên. Đó là lý do thế bằng [[diện tích dưới đường điện trường]], và cũng là lý do {V_bi|vê bi} hiện ra thành độ cao ngọn đồi.'],
+['n3_3','[[Phúc:]] Đếm thử. Với sáu cột mỗi bên, các mũi tên dài một, hai, ba, bốn, năm, sáu, rồi lại năm, bốn, ba, hai, một, không. Cộng lại được ba mươi sáu, tức sáu bình phương. ⟪k2⟫Bây giờ co vùng nghèo lại còn ba cột mỗi bên, bề rộng chỉ bằng một nửa. Tổng chỉ còn chín, bằng một phần tư. [[Trâm:]] Rộng gấp đôi thì leo cao gấp bốn lần! [[Phúc:]] Đúng, [[bốn lần]]. Vậy chiều cao hàng rào tỷ lệ với bình phương bề rộng, và tỷ lệ với số ion mỗi cột.'],
+['n3_4','[[Phúc:]] Đảo lại, ta có bề rộng. Cần leo đúng chiều cao {V_bi|vê bi}, mà chiều cao tỷ lệ với {N·W²|en nhân vê bình phương}, nên {W|vê} tỷ lệ với căn của {V_bi|vê bi} chia {N|en}. Đó chính là công thức ở trên, và có hai hệ quả bạn nên nhớ. ⟪v4⟫Muốn leo cao gấp bốn thì vùng nghèo chỉ cần rộng gấp đôi, nên điện áp gấp bốn chỉ làm vùng nghèo nở gấp đôi. ⟪n4⟫Còn pha tạp thì ngược lại: ion dày gấp bốn thì chỉ cần vùng nghèo hẹp đi một nửa là leo cao như cũ. Pha tạp gấp trăm lần thì vùng nghèo mỏng đi mười lần. [[Trâm:]] Công thức chính xác là gì? [[Phúc:]] Hệ số chính xác là {W = √(2εV/eN)|vê bằng căn của hai ê-sờ vê chia e en}, nhưng cái hồn của nó là hai ý vừa rồi.'],
 
-['b4_1','Chặng bốn: vùng nghèo dày bao nhiêu? Ta vừa thấy chiều cao cầu thang tỷ lệ với số ion nhân bình phương bề rộng. Cho nó bằng {V_bi|vê bi}, ⟪dI,aI⟫kết hợp điều kiện trung hòa điện hai phía, ⟪dn,dp⟫ta giải ra {W|vê} bằng căn của hai ê-sờ {V_bi|vê bi} chia e, nhân {N_a|en a} cộng {N_d|en đê}, chia {N_a|en a} nhân {N_d|en đê}.'],
-['b4_2','Ví dụ: silic với {N_a|en a} mười mũ mười sáu, {N_d|en đê} mười mũ mười lăm, {V_bi|vê bi} bằng không phẩy sáu ba lăm vôn. ⟪ruler,dn,dp⟫Tổng bề rộng {W|vê} chỉ khoảng [[không phẩy chín năm micro mét]]. ⟪hair⟫Mỏng hơn sợi tóc cả trăm lần.'],
-['b4_3','Chia ra hai phía: ⟪dn⟫bên n pha tạp nhẹ dày không phẩy tám sáu micro mét, ⟪dp⟫bên p chỉ không phẩy không tám sáu. ⟪dn,dp⟫Đúng tỉ lệ mười một lần, phía nhẹ chiếm gần hết.'],
-['b4_4','⟪ar⟫Điện trường cực đại cỡ [[một vạn ba nghìn bốn trăm vôn]] trên xăng-ti-mét, một con số rất lớn. ⟪ar⟫Kiểm tra bằng công thức hai {V_bi|vê bi} chia {W|vê} cũng ra đúng như vậy.'],
-['b4_5','Nhưng đừng sợ điện trường lớn này. ⟪dn,dp⟫Trong vùng nghèo không còn hạt tải di động, nên ⟪dn,dp⟫không có dòng trôi đáng kể.']
+['b4_1','[[Phúc:]] ⟪dI,aI⟫Ta đã biết: chiều cao hàng rào tỉ lệ với số ion nhân bình phương bề rộng. ⟪dn,dp⟫Cho nó bằng hàng rào {V_bi|vê bi} rồi giải ra bề rộng. Kết quả: bề rộng tỉ lệ với căn của {V_bi|vê bi}, và nhỏ đi khi pha tạp nặng lên. Công thức đầy đủ là {W = √(2εV_bi(N_a+N_d)/(eN_aN_d))|vê bằng căn của hai ê-sờ vê bi nhân en a cộng en đê chia e en a en đê}, nhưng bạn chỉ cần nhớ ý vừa nói.'],
+['b4_2','[[Trâm:]] Con số thực tế là bao nhiêu? [[Phúc:]] ⟪ruler,dn,dp⟫Silic pha tạp cỡ mười mũ mười sáu và mười mũ mười lăm: vùng nghèo dày chỉ cỡ [[một micro mét]]. ⟪hair⟫Mỏng hơn sợi tóc cả trăm lần.'],
+['b4_3','[[Phúc:]] ⟪dn⟫Phần lớn vùng nghèo nằm ở phía pha tạp nhẹ, ⟪dp⟫phía nặng chỉ bị lấn vào một chút. ⟪dn,dp⟫Vì phía nhẹ có ít ion, nên phải trải dài ra mới đủ số ion để cân với phía kia.'],
+['b4_4','[[Phúc:]] ⟪ar⟫Vùng nghèo mỏng mà hàng rào cỡ nửa vôn, nên điện trường trong nó rất lớn: cỡ [[một vạn vôn trên xăng-ti-mét]]. [[Trâm:]] Một vạn vôn trên xăng-ti-mét nghe đáng sợ.'],
+['b4_5','[[Phúc:]] Nhưng đừng sợ điện trường lớn này. ⟪dn,dp⟫Trong vùng nghèo không còn hạt tải di động, nên ⟪dn,dp⟫không có dòng trôi đáng kể.']
 );
 
 /* B: phân cực ngược, điện dung, đo C-V, đánh thủng */
 CUES_SRC.push(
-['b5_1','Chặng năm: phân cực ngược. ⟪bat⟫Mình nối cực dương của pin vào phía n. Hệ không còn cân bằng, ⟪fL,fR⟫hai mức Fermi tách nhau một đoạn e nhân {V_R|vê R}, và ⟪dn,dp⟫điện áp rơi gần hết trên vùng nghèo, vì đó là chỗ điện trở cao nhất.'],
-['b5_2','⟪land⟫Hàng rào tổng thành {V_bi + V_R|vê bi cộng vê R}. ⟪bat⟫Pin hút electron ra khỏi vùng n qua dây, nên bên n ⟪dI⟫lộ thêm ion dương, còn bên p nhận electron lấp lỗ trống và ⟪aI⟫lộ thêm ion âm. Nhớ cầu thang: muốn hàng rào cao hơn ⟪dn,dp⟫thì phải thêm bậc, tức là vùng nghèo [[rộng ra]]. ⟪dI,aI⟫Bạn thấy hai lớp ion bị kéo giãn ra hai phía.'],
-['b5_3','Mọi công thức cũ vẫn đúng, chỉ thay {V_bi|vê bi} bằng {V_bi + V_R|vê bi cộng vê R}. ⟪dn,dp⟫Bề rộng {W|vê} tỉ lệ với căn của {V_bi + V_R|vê bi cộng vê R}, và ⟪ar⟫điện trường cực đại cũng tăng theo.'],
-['b5_4','Ví dụ: tiếp giáp vừa rồi, ⟪bat⟫đặt ngược năm vôn. {W|vê} ⟪dn,dp⟫nhảy từ không phẩy chín năm lên [[hai phẩy tám ba micro mét]], gấp khoảng ba lần, đúng với căn của năm phẩy sáu ba chia không phẩy sáu ba.'],
-['b5_5','Một ví dụ thiết kế: muốn ⟪ar⟫điện trường cực đại bằng hai phẩy năm nhân mười mũ năm vôn trên xăng-ti-mét ở hai mươi lăm vôn ngược, với {N_a|en a} hai nhân mười mũ mười bảy, thì phải chọn {N_d|en đê} cỡ tám nhân mười mũ mười lăm. Đúng như dự đoán, ⟪dn⟫phía nhẹ pha tạp thấp hơn nhiều.'],
+['b5_1','[[Trâm:]] Giờ nối pin vào thì sao? [[Phúc:]] Bắt đầu với phân cực ngược. ⟪bat⟫Mình nối cực dương của pin vào phía n. Hệ không còn cân bằng, ⟪fL,fR⟫hai mức Fermi tách nhau một đoạn e nhân {V_R|vê R}, và ⟪dn,dp⟫điện áp rơi gần hết trên vùng nghèo, vì đó là chỗ điện trở cao nhất.'],
+['b5_2','[[Phúc:]] ⟪land⟫Hàng rào tổng thành {V_bi + V_R|vê bi cộng vê R}. ⟪bat⟫Pin hút electron ra khỏi vùng n qua dây, nên bên n ⟪dI⟫lộ thêm ion dương, còn bên p nhận electron lấp lỗ trống và ⟪aI⟫lộ thêm ion âm. Nhớ cầu thang: muốn hàng rào cao hơn ⟪dn,dp⟫thì phải thêm bậc, tức là vùng nghèo [[rộng ra]]. ⟪dI,aI⟫Bạn thấy hai lớp ion bị kéo giãn ra hai phía.'],
+['b5_3','[[Phúc:]] Mọi công thức cũ vẫn đúng, chỉ thay {V_bi|vê bi} bằng {V_bi + V_R|vê bi cộng vê R}. ⟪dn,dp⟫Bề rộng {W|vê} tỉ lệ với căn của {V_bi + V_R|vê bi cộng vê R}, và ⟪ar⟫điện trường cực đại cũng tăng theo.'],
+['b5_4','[[Phúc:]] ⟪bat⟫Ví dụ: đặt ngược năm vôn. ⟪dn,dp⟫Vùng nghèo từ một micro mét nở ra gần ba micro mét, [[rộng gấp ba]], đúng với quy tắc căn.'],
+['b5_5','[[Phúc:]] ⟪ar⟫Một ý để thiết kế: điện trường lớn nhất không được vượt giới hạn của vật liệu. [[Trâm:]] Vậy muốn chịu điện áp ngược cao thì sao? [[Phúc:]] ⟪dn⟫Phía nhẹ phải pha tạp thấp, để vùng nghèo dài ra và điện áp có chỗ mà rơi.'],
+['n10_1','[[Trâm:]] Mình vẫn chưa hiểu vì sao một hàng rào chặn được dòng điện. [[Phúc:]] Nhớ phần đếm hạt: nhiệt cho mỗi hạt một năng lượng ngẫu nhiên, ai đủ cao thì leo qua bậc thềm, càng cao càng ít người, và ít theo hàm mũ. ⟪crowd⟫Đây là đám electron bên n, đang chạy lung tung. Khi chưa có gì chắn, chúng tràn qua lại tự do. ⟪hill⟫Giờ dựng lên một ngọn đồi: đó là hàng rào. ⟪few⟫Chỉ còn một số ít hạt đủ năng lượng để leo qua, số còn lại bị nhốt ở bên trái.'],
+['n10_2','[[Phúc:]] ⟪up⟫Nâng hàng rào lên, như khi phân cực ngược: mỗi bước cao thêm là số hạt vượt qua bị chia cho cùng một hệ số, nên chỉ vài bước là gần như không ai qua được. [[Trâm:]] Còn hạ xuống? [[Phúc:]] ⟪down⟫Số hạt vượt qua tăng vọt theo hàm mũ. Đây là bí mật của điốt, một cái van một chiều làm bằng hàng rào, và cũng là câu chuyện của phần sau.'],
 
-['b6_1','Chặng sáu: điện dung. ⟪dI,aI⟫Vùng nghèo có điện tích cố định ở hai bên và ⟪nB,pB⟫hai vùng trung hòa dẫn điện ở ngoài. ⟪dn,dp⟫Nó chính là một cái [[tụ điện]]: ⟪dI,aI⟫hai bản cách nhau ⟪dn,dp⟫một khe cách điện dày {W|vê}.'],
-['b6_2','⟪kn⟫Tăng điện áp ngược thì ⟪cd⟫khe này dày thêm, ⟪cp1,cp2⟫nên điện dung giảm. Điện dung trên đơn vị diện tích bằng ê-sờ chia {W|vê}, ⟪cd⟫giảm theo căn bậc hai của {V_bi + V_R|vê bi cộng vê R}.'],
-['b6_3','Số thật: ⟪cd⟫tiếp giáp ở năm vôn ngược cho điện dung [[ba phẩy sáu sáu nano fara]] trên xăng-ti-mét vuông. ⟪cp1,cp2⟫Với diện tích mười mũ trừ bốn xăng-ti-mét vuông, điện dung toàn phần chỉ không phẩy ba sáu sáu pico fara. Nhỏ xíu.'],
-['b6_4','Nhưng nhờ điện dung đổi theo điện áp, ta có thể ⟪cd,kn⟫dùng tiếp giáp như một [[tụ chỉnh được bằng điện áp]]. Mình sẽ quay lại chuyện này ở chặng cuối.'],
-['n5_1','Trước khi sang chuyện đo đạc, mình muốn bạn thấy vì sao một chia điện dung bình phương lại là hàm bậc nhất của điện áp. Có hai mảnh ghép, mỗi mảnh bạn đã thấy rồi. ⟪gap⟫Một: điện dung tỷ lệ nghịch với khe, nên một chia {C|xê} chính là bề rộng {W|vê}, mình đo bằng thước này. ⟪stairs⟫Hai: chiều cao hàng rào, tức điện áp tổng, tỷ lệ với {W²|vê bình phương}, như vừa đếm bậc thang.'],
-['n5_2','Ghép hai mảnh: bình phương của một chia {C|xê} tỷ lệ thẳng với điện áp. ⟪k3⟫Tăng điện áp lên bốn lần, khe rộng gấp đôi, một chia {C|xê} gấp đôi, nhưng bình phương của nó gấp bốn, đúng bằng tỷ lệ điện áp. Còn hệ số của đường thẳng thì sao? ⟪slope⟫Cho cùng một điện áp, vùng pha tạp thấp chứa ít ion hơn nên phải mở rộng hơn mới leo đủ độ cao. Pha tạp thấp đi bốn lần thì khe rộng gấp đôi, và bình phương của nó gấp bốn. Vậy độ dốc tỷ lệ với một chia {N|en}, và đo độ dốc là đo được {N|en}. Cuối cùng, ngay khi điện áp ngoài bằng không, vùng nghèo đã có sẵn hàng rào {V_bi|vê bi}, nên đường thẳng cắt trục ở trừ {V_bi|vê bi}.'],
+['b6_1','[[Trâm:]] Còn gì khác ở vùng nghèo nữa không? [[Phúc:]] Điện dung. ⟪dI,aI⟫Vùng nghèo có điện tích cố định ở hai bên và ⟪nB,pB⟫hai vùng trung hòa dẫn điện ở ngoài. ⟪dn,dp⟫Nó chính là một cái [[tụ điện]]: ⟪dI,aI⟫hai bản cách nhau ⟪dn,dp⟫một khe cách điện dày {W|vê}.'],
+['b6_2','[[Phúc:]] ⟪kn⟫Tăng điện áp ngược thì ⟪cd⟫khe này dày thêm, ⟪cp1,cp2⟫nên điện dung giảm. Điện dung trên đơn vị diện tích bằng ê-sờ chia {W|vê}, ⟪cd⟫giảm theo căn bậc hai của {V_bi + V_R|vê bi cộng vê R}.'],
+['b6_3','[[Phúc:]] ⟪cd⟫Số thật: một xăng-ti-mét vuông tiếp giáp ở năm vôn ngược cỡ [[vài nano fara]]. ⟪cp1,cp2⟫Con chip chỉ rộng một phần mười nghìn xăng-ti-mét vuông thì còn vài phần mười pico fara. Nhỏ xíu, nhưng đủ làm chậm mạch ở tần số cao.'],
+['b6_4','[[Phúc:]] Nhưng nhờ điện dung đổi theo điện áp, ta có thể ⟪cd,kn⟫dùng tiếp giáp như một [[tụ chỉnh được bằng điện áp]]. [[Trâm:]] Dùng làm gì? [[Phúc:]] Mình sẽ quay lại chuyện này ở chặng cuối.'],
+['n5_1','[[Trâm:]] Mình nghe nói bình phương của một chia điện dung tăng thẳng theo điện áp. Vì sao vậy? [[Phúc:]] Có hai mảnh ghép. ⟪gap⟫Một: điện dung tỉ lệ nghịch với bề rộng khe, nên một chia điện dung chính là bề rộng, như đọc trên một cái thước. ⟪stairs⟫Hai: điện áp tỉ lệ với bình phương bề rộng, như cầu thang vừa đếm.'],
+['n5_2','[[Phúc:]] Ghép hai mảnh: bình phương của một chia điện dung tỉ lệ thẳng với điện áp. ⟪k3⟫Điện áp gấp bốn thì khe gấp đôi, bình phương gấp bốn: khớp. ⟪slope⟫Còn độ dốc của đường thẳng cho ta biết số ion. Pha tạp thấp thì ít ion, khe phải rộng hơn mới leo đủ cao, nên đường dốc hơn. [[Trâm:]] Đo độ dốc là đếm được pha tạp! [[Phúc:]] Và đường thẳng cắt trục ở trừ hàng rào, vì ngay khi chưa đặt điện áp, vùng nghèo đã có sẵn hàng rào.'],
 
-['b7_1','Chặng bảy: làm sao đo được pha tạp? Ta không đếm được từng nguyên tử, nhưng đo được điện dung. Xét tiếp giáp một phía, ví dụ p cộng n, ⟪pB⟫bên p pha tạp rất nặng. ⟪dn⟫Khi đó vùng nghèo nằm gần hết ở phía n.'],
-['b7_2','Công thức lúc này rất gọn: một chia điện dung, rồi bình phương, bằng hai nhân {V_bi + V_R|vê bi cộng vê R} chia e ê-sờ {N_d|en đê}. ⟪dn,dp⟫Nghĩa là nó là một hàm [[bậc nhất]] của điện áp ngược.'],
-['b7_3','Hình dung bằng một cái thước. ⟪c0,c1⟫Mỗi lần ta tăng một vôn ngược, đầu thước trượt thêm đúng một đoạn bằng nhau. Dù pha tạp cao hay thấp, thước vẫn trượt đều, chỉ khác là ⟪c1⟫pha tạp càng thấp thì mỗi vôn thước trượt càng xa.'],
-['b7_4','Cái thước này cho ta hai thông tin. ⟪ic0,ic1⟫Kéo ngược về phía âm, điểm khởi đầu của thước nằm ở trừ {V_bi|vê bi}. Còn ⟪c0,c1⟫tốc độ trượt, tức độ dốc, cho ta nồng độ pha tạp phía nhẹ.'],
-['b7_5','⟪ic0,ic1⟫Ví dụ đo được {V_bi|vê bi} bằng không phẩy bảy hai lăm vôn, ⟪c0,c1⟫độ dốc sáu phẩy mười lăm nhân mười mũ mười lăm. Suy ra {N_d|en đê} bằng [[một phẩy chín sáu nhân mười mũ mười lăm]]. ⟪c0⟫Biết {N_d|en đê} và {V_bi|vê bi} rồi thì tính ngược ra phía nặng, {N_a|en a} cỡ một phẩy sáu bốn nhân mười mũ mười bảy.'],
+['b7_1','[[Phúc:]] Làm sao đo được pha tạp? Ta không đếm được từng nguyên tử, nhưng đo được điện dung. Xét tiếp giáp một phía, ví dụ p cộng n, ⟪pB⟫bên p pha tạp rất nặng. ⟪dn⟫Khi đó vùng nghèo nằm gần hết ở phía n.'],
+['b7_2','[[Phúc:]] ⟪dn,dp⟫Với tiếp giáp một phía, bình phương của một chia điện dung bằng một hằng số nhân tổng hàng rào và điện áp ngược, chia cho số ion phía nhẹ. Nghĩa là nó là hàm [[bậc nhất]] của điện áp ngược.'],
+['b7_3','[[Phúc:]] Hình dung bằng một cái thước. ⟪c0,c1⟫Mỗi lần ta tăng một vôn ngược, đầu thước trượt thêm đúng một đoạn bằng nhau. Dù pha tạp cao hay thấp, thước vẫn trượt đều, chỉ khác là ⟪c1⟫pha tạp càng thấp thì mỗi vôn thước trượt càng xa.'],
+['b7_4','[[Phúc:]] Cái thước này cho ta hai thông tin. ⟪ic0,ic1⟫Kéo ngược về phía âm, điểm khởi đầu của thước nằm ở trừ {V_bi|vê bi}. Còn ⟪c0,c1⟫tốc độ trượt, tức độ dốc, cho ta nồng độ pha tạp phía nhẹ.'],
+['b7_5','[[Phúc:]] ⟪ic0,ic1⟫Ví dụ đọc từ thước: điểm cắt cho hàng rào cỡ bảy phần mười vôn, ⟪c0,c1⟫độ dốc cho pha tạp phía nhẹ cỡ hai nhân mười mũ mười lăm. ⟪c0⟫Biết phía nhẹ và hàng rào rồi thì tính ngược ra phía nặng. [[Trâm:]] Chỉ bằng một cái tụ và một vôn kế mà nhìn vào trong được pha tạp của tiếp giáp. [[Phúc:]] Đúng.'],
 
-['b8_1','Chặng tám: đánh thủng. Tăng điện áp ngược mãi thì ⟪ar,dn,dp⟫điện trường trong vùng nghèo cũng tăng mãi. Đến một lúc ⟪de,dh⟫dòng ngược bùng lên. Đó là đánh thủng, và nó xảy ra theo hai cách.'],
-['b8_2','⟪wall⟫Cách thứ nhất là Zener, ở tiếp giáp pha tạp nặng, nơi ⟪wall⟫vùng nghèo rất mỏng. ⟪tm⟫Bức tường mỏng đến mức electron [[xuyên hầm]] qua, như bóng ma đi xuyên tường.'],
-['b8_3','Cách thứ hai là thác lũ, ở pha tạp thấp hơn, vùng nghèo rộng. ⟪ae,arr⟫Một electron được điện trường tăng tốc đến lúc đủ năng lượng, ⟪at⟫đập vào nguyên tử và ⟪ah⟫bật ra thêm một cặp electron lỗ trống mới. ⟪ae,ah⟫Hạt mới lại được tăng tốc, lại đập tiếp. Giống hệt một [[quả cầu tuyết]] lăn xuống dốc.'],
-['b8_4','Điều kiện toán học là: ⟪ae,ah⟫trung bình mỗi hạt đi qua vùng nghèo tạo ra đúng một cặp mới. Lúc đó ⟪ae,ah⟫chuỗi phản ứng không bao giờ tắt, hệ số nhân tiến tới vô cực.'],
-['b8_5','Từ đó người ta tính được điện áp đánh thủng {V_B|vê bê} bằng ê-sờ nhân {E_crit|e tới hạn} bình phương, chia hai e {N_B|en bê}. ⟪k1,t1⟫Pha tạp phía nhẹ càng thấp thì điện áp đánh thủng càng cao. ⟪k1,t1⟫Điốt chịu áp cao phải pha tạp nhẹ.'],
-['b8_6','Ví dụ thiết kế: muốn {V_B|vê bê} khoảng một trăm vôn, ⟪k1⟫phía nhẹ cần cỡ bốn nhân mười mũ mười lăm, với điện trường tới hạn khoảng ba phẩy bảy nhân mười mũ năm vôn trên xăng-ti-mét. ⟪t1⟫Công thức ra khoảng một trăm mười vôn, khớp tốt.'],
-['n6_1','Giờ mình đào sâu từng cơ chế đánh thủng, bắt đầu từ xuyên hầm. Vì sao nó đòi hỏi bức tường phải mỏng? ⟪lanes⟫Nhìn hai hành lang. Mỗi electron chạy tới bức tường, và theo cơ học lượng tử nó có một xác suất nhỏ xuất hiện bên kia mà không cần leo qua. ⟪thin⟫Xác suất ấy giảm theo hàm mũ với độ dày tường: thêm một đoạn dày cố định là xác suất nhân với cùng một hệ số nhỏ hơn một. ⟪thick⟫Tường dày gấp vài lần thì xác suất tụt xuống gần như không, đếm mãi cũng hầu như chẳng thấy electron nào qua.'],
-['n6_2','Vậy khi nào tường mỏng? Tường chính là vùng nghèo. ⟪shrink⟫Theo công thức vừa dựng, bề rộng của nó tỷ lệ với một chia căn của độ pha tạp, nên pha tạp càng nặng thì tường càng mỏng. Khi tường chỉ còn mỏng cỡ vài chục nano mét, ⟪count⟫số electron xuyên qua bùng lên theo hàm mũ. Đó là đánh thủng Zener: nó xảy ra ở điện áp thấp, chỉ cần pha tạp đủ nặng.'],
-['n7_1','Còn thác lũ: vì sao nó cần điện trường mạnh? Nhìn đường đua. Electron được điện trường tăng tốc, và năng lượng thu được bằng lực nhân quãng đường chạy. ⟪bar⟫Cái cột này đo năng lượng của nó. ⟪thr⟫Để đập ra một cặp electron lỗ trống, năng lượng phải vượt một ngưỡng, cỡ một rưỡi bề rộng vùng cấm. Nhưng cứ chạy một đoạn là electron va vào nguyên tử, mất sạch năng lượng thành nhiệt rồi làm lại từ đầu. ⟪weak⟫Điện trường yếu thì giữa hai va chạm nó chưa kịp lên tới ngưỡng, nên chỉ làm nóng mạng tinh thể, và không có gì xảy ra.'],
-['n7_2','⟪strong⟫Điện trường mạnh hơn nhiều: cùng một đoạn đường, electron đã vượt ngưỡng từ trước khi tới nguyên tử, nên cú va chạm bật ra một cặp mới. Hạt tăng gấp đôi, và mỗi hạt mới lại tăng tốc. Điều kiện để đánh thủng là ⟪cond⟫[[mỗi hạt, trên đường qua vùng nghèo, sinh thêm đúng một hạt nữa]], vì khi ấy chuỗi không bao giờ tắt. Điện trường cần thiết cỡ ba nhân mười mũ năm vôn trên xăng-ti-mét ở silic, và hạt còn cần đủ chỗ để tăng tốc, nên thác lũ xảy ra ở vùng nghèo rộng, tức pha tạp thấp.'],
-['n8_1','Cuối cùng: vì sao điện áp đánh thủng giảm khi pha tạp tăng? Dùng lại cầu thang. ⟪ceil⟫Vật liệu chỉ chịu được một điện trường tối đa, gọi là E tới hạn. Mũi tên nào chạm tới nó là đánh thủng, mình tô đỏ. ⟪light⟫Pha tạp thấp: ion thưa, mũi tên dài ra chậm, phải mở rộng tới sáu cột mới đạt ngưỡng. Mà vùng càng rộng thì cầu thang càng cao, điện áp lên tới ba mươi sáu bậc.'],
-['n8_2','⟪heavy⟫Pha tạp gấp ba: ion dày gấp ba nên mỗi cột cộng thêm gấp ba, mũi tên chạm ngưỡng chỉ sau hai cột, và cầu thang chỉ cao mười hai bậc, thấp hơn ba lần. Đó là ý nghĩa của {V_B = εE_crit²/2eN|vê bê bằng ê-sờ e tới hạn bình phương chia hai e en}: [[điện áp đánh thủng tỷ lệ nghịch với pha tạp]]. Muốn chịu áp cao thì phải pha nhẹ, để vùng nghèo dài ra và điện áp có chỗ mà rơi.'],
-['n9_1','Chặng cuối, và là chỗ ta thấy cái cầu thang tổng quát đến đâu. Từ đầu tới giờ mình giả thiết pha tạp đều. Tiếp giáp thật thì pha tạp đổi dần, vậy công thức đổi thế nào? ⟪uni⟫Với pha tạp đều, mỗi cột có số ion như nhau, mũi tên dài đều lên, và bậc thang cao bằng bình phương số cột. ⟪lin⟫Giờ cho nồng độ tăng dần khi rời xa tiếp giáp: cột ngoài có nhiều ion hơn cột trong. Mũi tên lúc đầu vọt lên rất nhanh vì các cột ngoài đông, rồi chậm dần khi vào gần tiếp giáp. Điện trường vì thế không còn là tam giác mà là một [[parabol]] nở bụng ở giữa.'],
-['n9_2','⟪k2⟫Đếm lại bằng cầu thang: bề rộng gấp đôi, và các cột thêm vào lại là cột đông ion, nên chiều cao tăng gần tám lần chứ không phải bốn. Chiều cao tỷ lệ với lập phương của bề rộng, nên bề rộng chỉ tỷ lệ với căn bậc ba của điện áp. Điện dung tỷ lệ với một chia bề rộng, nên giảm chậm hơn, theo số mũ trừ một phần ba. Tổng quát, nếu số ion tăng theo khoảng cách mũ m thì chiều cao tăng theo bề rộng mũ m cộng hai, và đó là nguồn gốc của số mũ trừ một chia m cộng hai.'],
+['b8_1','[[Trâm:]] Tăng điện áp ngược mãi thì sao? [[Phúc:]] Chặng tám: đánh thủng. ⟪ar,dn,dp⟫Điện trường trong vùng nghèo cũng tăng mãi. Đến một lúc ⟪de,dh⟫dòng ngược bùng lên. Đó là đánh thủng, và nó xảy ra theo hai cách.'],
+['b8_2','[[Phúc:]] ⟪wall⟫Cách thứ nhất là Zener, ở tiếp giáp pha tạp nặng, nơi ⟪wall⟫vùng nghèo rất mỏng. ⟪tm⟫Bức tường mỏng đến mức electron [[xuyên hầm]] qua, như bóng ma đi xuyên tường.'],
+['b8_3','[[Phúc:]] Cách thứ hai là thác lũ, ở pha tạp thấp hơn, vùng nghèo rộng. ⟪ae,arr⟫Một electron được điện trường tăng tốc đến lúc đủ năng lượng, ⟪at⟫đập vào nguyên tử và ⟪ah⟫bật ra thêm một cặp electron lỗ trống mới. [[Trâm:]] Rồi cặp mới thì sao? [[Phúc:]] ⟪ae,ah⟫Hạt mới lại được tăng tốc, lại đập tiếp. Giống hệt một [[quả cầu tuyết]] lăn xuống dốc.'],
+['b8_4','[[Phúc:]] Điều kiện toán học là: ⟪ae,ah⟫trung bình mỗi hạt đi qua vùng nghèo tạo ra đúng một cặp mới. Lúc đó ⟪ae,ah⟫chuỗi phản ứng không bao giờ tắt, hệ số nhân tiến tới vô cực.'],
+['b8_5','[[Phúc:]] Ý chính: điện áp đánh thủng tỉ lệ nghịch với pha tạp phía nhẹ. ⟪k1,t1⟫Pha nhẹ thì vùng nghèo dài, điện áp có chỗ mà rơi, nên chịu được điện áp cao. [[Trâm:]] Vậy điốt chịu áp cao phải pha nhẹ. [[Phúc:]] Đúng.'],
+['b8_6','[[Phúc:]] ⟪k1⟫Ví dụ thiết kế: muốn chịu cỡ một trăm vôn, phía nhẹ cần pha cỡ vài nhân mười mũ mười lăm. ⟪t1⟫Công thức cho đúng cỡ đó.'],
+['n6_1','[[Trâm:]] Mình muốn hiểu sâu từng cơ chế. Xuyên hầm trước: vì sao nó đòi hỏi bức tường phải mỏng? [[Phúc:]] ⟪lanes⟫Nhìn hai hành lang. Mỗi electron chạy tới bức tường, và theo cơ học lượng tử nó có một xác suất nhỏ xuất hiện bên kia mà không cần leo qua. ⟪thin⟫Xác suất ấy giảm theo hàm mũ với độ dày tường: thêm một đoạn dày cố định là xác suất nhân với cùng một hệ số nhỏ hơn một. ⟪thick⟫Tường dày gấp vài lần thì xác suất tụt xuống gần như không, đếm mãi cũng hầu như chẳng thấy electron nào qua.'],
+['n6_2','[[Phúc:]] Vậy khi nào tường mỏng? Tường chính là vùng nghèo. ⟪shrink⟫Theo công thức vừa dựng, bề rộng của nó tỷ lệ với một chia căn của độ pha tạp, nên pha tạp càng nặng thì tường càng mỏng. Khi tường chỉ còn mỏng cỡ vài chục nano mét, ⟪count⟫số electron xuyên qua bùng lên theo hàm mũ. Đó là đánh thủng Zener: nó xảy ra ở điện áp thấp, chỉ cần pha tạp đủ nặng.'],
+['n7_1','[[Trâm:]] Còn thác lũ: vì sao nó cần điện trường mạnh? [[Phúc:]] Nhìn đường đua. Electron được điện trường tăng tốc, và năng lượng thu được bằng lực nhân quãng đường chạy. ⟪bar⟫Cái cột này đo năng lượng của nó. ⟪thr⟫Để đập ra một cặp electron lỗ trống, năng lượng phải vượt một ngưỡng, cỡ một rưỡi bề rộng vùng cấm. Nhưng cứ chạy một đoạn là electron va vào nguyên tử, mất sạch năng lượng thành nhiệt rồi làm lại từ đầu. ⟪weak⟫Điện trường yếu thì giữa hai va chạm nó chưa kịp lên tới ngưỡng, nên chỉ làm nóng mạng tinh thể, và không có gì xảy ra.'],
+['n7_2','[[Phúc:]] ⟪strong⟫Điện trường mạnh hơn nhiều: cùng một đoạn đường, electron đã vượt ngưỡng từ trước khi tới nguyên tử, nên cú va chạm bật ra một cặp mới. Hạt tăng gấp đôi, và mỗi hạt mới lại tăng tốc. Điều kiện để đánh thủng là ⟪cond⟫[[mỗi hạt, trên đường qua vùng nghèo, sinh thêm đúng một hạt nữa]], vì khi ấy chuỗi không bao giờ tắt. Điện trường cần thiết cỡ ba nhân mười mũ năm vôn trên xăng-ti-mét ở silic, và hạt còn cần đủ chỗ để tăng tốc, nên thác lũ xảy ra ở vùng nghèo rộng, tức pha tạp thấp.'],
+['n8_1','[[Trâm:]] Cuối cùng: vì sao điện áp đánh thủng giảm khi pha tạp tăng? [[Phúc:]] Dùng lại cầu thang. ⟪ceil⟫Vật liệu chỉ chịu được một điện trường tối đa, gọi là E tới hạn. Mũi tên nào chạm tới nó là đánh thủng, mình tô đỏ. ⟪light⟫Pha tạp thấp: ion thưa, mũi tên dài ra chậm, phải mở rộng tới sáu cột mới đạt ngưỡng. Mà vùng càng rộng thì cầu thang càng cao, điện áp lên tới ba mươi sáu bậc.'],
+['n8_2','[[Phúc:]] ⟪heavy⟫Pha tạp gấp ba: ion dày gấp ba nên mỗi cột cộng thêm gấp ba, mũi tên chạm ngưỡng chỉ sau hai cột, và cầu thang chỉ cao mười hai bậc, thấp hơn ba lần. Đó là ý nghĩa của {V_B = εE_crit²/2eN|vê bê bằng ê-sờ e tới hạn bình phương chia hai e en}: [[điện áp đánh thủng tỷ lệ nghịch với pha tạp]]. Muốn chịu áp cao thì phải pha nhẹ, để vùng nghèo dài ra và điện áp có chỗ mà rơi.'],
+['n9_1','[[Trâm:]] Từ đầu tới giờ pha tạp đều. Tiếp giáp thật thì pha tạp đổi dần, vậy công thức đổi thế nào? [[Phúc:]] ⟪uni⟫Với pha tạp đều, mỗi cột có số ion như nhau, mũi tên dài đều lên, và bậc thang cao bằng bình phương số cột. ⟪lin⟫Giờ cho nồng độ tăng dần khi rời xa tiếp giáp: cột ngoài có nhiều ion hơn cột trong. Mũi tên lúc đầu vọt lên rất nhanh vì các cột ngoài đông, rồi chậm dần khi vào gần tiếp giáp. Điện trường vì thế không còn là tam giác mà là một [[parabol]] nở bụng ở giữa.'],
+['n9_2','[[Phúc:]] ⟪k2⟫Đếm lại bằng cầu thang: khi nồng độ tăng dần, các cột thêm vào là cột đông ion, nên chiều cao tăng nhanh hơn. Kết quả: bề rộng chỉ tăng theo căn bậc ba của điện áp, và điện dung giảm chậm hơn. [[Trâm:]] Cách nhớ? [[Phúc:]] Tiếp giáp đột biến thì điện dung giảm theo một chia căn bậc hai, tuyến tính thì theo một chia căn bậc ba.'],
 );
 
 /* C: pha tạp không đều, varactor, tổng kết */
 CUES_SRC.push(
-['b9_1','Cứ như vậy ta xét tiếp giáp tuyến tính: ⟪r1⟫nồng độ tạp chất [[tăng đều]] khi rời xa tiếp giáp.'],
-['b9_2','Khi đó điện tích không còn là hai tấm phẳng đều nữa mà ⟪dI,aI⟫đậm dần ra phía ngoài. ⟪ar⟫Điện trường không còn là hình tam giác mà là một [[parabol]]: mũi tên nở bụng ở giữa, và vùng nghèo đối xứng hai phía.'],
-['b9_3','Hệ quả: ⟪dn,dp⟫bề rộng vùng nghèo tăng theo căn bậc ba của {V_bi + V_R|vê bi cộng vê R}, nên điện dung giảm chậm hơn, theo số mũ trừ một phần ba, ⟪dn,dp⟫thay vì trừ một phần hai như tiếp giáp đột biến.'],
-['b9_4','Tổng quát, nếu nồng độ phía n thay đổi theo x mũ m, thì điện dung tỉ lệ với {V_bi + V_R|vê bi cộng vê R} mũ trừ một chia m cộng hai. ⟪r0⟫m bằng không là đột biến, ⟪r1⟫m bằng một là tuyến tính, còn ⟪r2⟫m âm là [[siêu đột biến]]: nồng độ giảm dần khi rời xa tiếp giáp.'],
-['b9_5','⟪r2⟫Siêu đột biến làm điện dung nhạy hơn nhiều với điện áp. ⟪cp1,cp2,cd⟫Đây chính là điốt biến dung, hay varactor: một cái tụ mà bạn vặn bằng điện áp.'],
-['b9_6','Ứng dụng kinh điển là mạch cộng hưởng LC của radio. ⟪ga⟫Tần số cộng hưởng tỉ lệ với một chia căn của C. Chọn m bằng trừ ba phần hai thì C tỉ lệ với {V_bi + V_R|vê bi cộng vê R} mũ trừ hai, và tần số hóa ra tăng [[tuyến tính]] theo điện áp. ⟪k2,ga⟫Vặn núm điện áp, kim dò đài chạy đều.'],
-['b9_7','Tóm lại: ⟪dn,dp⟫ghép p với n tạo ra vùng nghèo, điện trường nội và hàng rào {V_bi|vê bi}. ⟪dn,dp⟫Phân cực ngược làm vùng nghèo nở ra, điện dung giảm, rồi đến một điện áp nào đó thì đánh thủng. Và ở buổi sau, khi ta ⟪land⟫hạ hàng rào xuống thay vì nâng lên, dòng điện của điốt sẽ chảy. Hẹn bạn ở bài tiếp theo.']
+['b9_1','[[Phúc:]] Giờ nhìn tiếp giáp thật. Pha tạp thật không đều tăm tắp: ⟪r1⟫nồng độ [[tăng đều]] khi rời xa tiếp giáp. Đó là tiếp giáp tuyến tính.'],
+['b9_2','[[Phúc:]] Khi đó điện tích không còn là hai tấm phẳng đều nữa mà ⟪dI,aI⟫đậm dần ra phía ngoài. ⟪ar⟫Điện trường không còn là hình tam giác mà là một [[parabol]]: mũi tên nở bụng ở giữa, và vùng nghèo đối xứng hai phía.'],
+['b9_3','[[Phúc:]] Hệ quả: ⟪dn,dp⟫bề rộng vùng nghèo tăng theo căn bậc ba của điện áp, nên điện dung giảm chậm hơn tiếp giáp đột biến.'],
+['b9_4','[[Phúc:]] ⟪r0⟫Gọi mức tăng nồng độ là m. m bằng không là đột biến, ⟪r1⟫m bằng một là tuyến tính, ⟪r2⟫còn m âm là [[siêu đột biến]]: nồng độ giảm dần khi rời xa tiếp giáp. Càng siêu đột biến, điện dung càng nhạy với điện áp.'],
+['b9_5','[[Trâm:]] Nhạy như vậy thì có ích gì? [[Phúc:]] ⟪r2⟫Cái nhạy ấy lại có ích: ⟪cp1,cp2,cd⟫đó là điốt biến dung, hay varactor, một cái tụ mà bạn vặn bằng điện áp.'],
+['b9_6','[[Phúc:]] ⟪ga⟫Ứng dụng kinh điển là dò đài radio. Điện dung đổi theo điện áp thì tần số cộng hưởng đổi theo. Chọn đúng kiểu siêu đột biến thì tần số tăng [[tuyến tính]] theo điện áp. [[Trâm:]] ⟪k2,ga⟫Vặn núm điện áp, kim dò đài chạy đều. [[Phúc:]] Đúng.'],
+['b9_7','[[Trâm:]] Tóm lại cho mình. [[Phúc:]] ⟪dn,dp⟫Ba ý. Một: ghép p với n, hạt tràn sang nhau, để lại ion cố định, dựng lên vùng nghèo và điện trường nội. Tràn đến lúc khuếch tán bằng trôi thì dừng. Hai: hàng rào cao bằng chênh lệch mực nước hai bên, và vùng nghèo nở ra khi ta kéo ngược. ⟪land⟫Ba: kéo ngược quá mạnh thì đánh thủng. [[Trâm:]] Vậy nếu thay vì nâng hàng rào ta hạ nó xuống thì sao? [[Phúc:]] Đó là câu hỏi của phần sau: hạt tải sẽ tràn qua nhiều đến mức nào, và dòng điện của điốt tăng theo điện áp ra sao.']
 );
 
 /* ================= LÕI DỰNG PHIM ================= */
@@ -230,14 +240,12 @@ CUES_SRC.forEach(([id,raw0])=>{
   };
   const B='(^|[\\s,.;:!?()\\[\\]—–-])';
   const E='(?=$|[\\s,.;:!?()\\[\\]—–-])';
-  const wr=(pat,to)=>new RegExp(B+'('+pat+')'+E,'gi');
+  const wr=pat=>new RegExp(B+'('+pat+')'+E,'gi');
   const nw='(?:không|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn)';
   const numP=`(${nw}(?:\\s+${nw}){0,4})`;
-  // 1. mười mũ (trừ) Z -> 10^Z
-  s=s.replace(new RegExp(B+'mười mũ (trừ )?(mười lăm|mười sáu|mười bảy|mười tám|mười chín|hai mươi|mười|hai|ba|bốn|năm|sáu|bảy|tám|chín|một)'+E,'gi'),(m,pre,neg,p)=>{
+  s=s.replace(new RegExp(B+'mười mũ (trừ )?(hai mươi hai|hai mươi ba|mười lăm|mười sáu|mười bảy|mười tám|mười chín|hai mươi|mười|hai|ba|bốn|năm|sáu|bảy|tám|chín|một)'+E,'gi'),(m,pre,neg,p)=>{
     const v=pInt(p);return v===null?m:pre+'10'+toSup((neg?'-':'')+v);
   });
-  // 2. Số thập phân tiếng Việt: "không phẩy bảy mười ba" -> "0,713", "không phẩy hai lăm" -> "0,25"
   s=s.replace(new RegExp(B+numP+'\\s+phẩy\\s+((?:không|một|hai|ba|bốn|năm|lăm|sáu|bảy|tám|chín|mười|mươi|tư|mốt)(?:\\s+(?:không|một|hai|ba|bốn|năm|lăm|sáu|bảy|tám|chín|mười|mươi|tư|mốt)){0,3})'+E,'gi'),(m,pre,a,b)=>{
     const ia=pInt(a);if(ia===null)return m;
     const bt=b.trim().toLowerCase().split(/\s+/);
@@ -247,25 +255,20 @@ CUES_SRC.forEach(([id,raw0])=>{
       const v=pInt(bt.slice(1).join(' '));ds=v!==null?(D[bt[0]]+String(v)):bt.map(x=>D[x]!==undefined?D[x]:x).join('');
     } else if(bt.includes('mươi')||bt.includes('mười')){
       const v=pInt(b);ds=v!==null?String(v):bt.map(x=>D[x]!==undefined?D[x]:x).join('');
-    } else {
-      ds=bt.map(x=>D[x]!==undefined?D[x]:x).join('');
-    }
+    } else {ds=bt.map(x=>D[x]!==undefined?D[x]:x).join('');}
     return /^\d+$/.test(ds)?(pre+ia+','+ds):m;
   });
-  // 3. "X nhân 10^Y" -> "X×10^Y"
   s=s.replace(new RegExp(B+'(\\d+(?:,\\d+)?|'+nw+'(?:\\s+'+nw+'){0,2})\\s+nhân\\s+(10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)','gi'),(m,pre,a,p10)=>{
     const v=/^\d/.test(a)?a:pInt(a);return v===null?m:(pre+v+'×'+p10);
   });
-  // 4. Số nguyên trước đơn vị / từ đếm
-  s=s.replace(new RegExp(B+numP+'(?=\\s*(?:kenvin|K\\b|xen-ti-mét|nano-mét|micro[\\s-]mét|micro[\\s-]giây|ăng-xtơ-rôm|mili electron vôn|electron vôn|vôn|ôm|giây|phần trăm|lần|độ|bậc|tau))','gi'),(m,pre,a)=>{
+  s=s.replace(new RegExp(B+numP+'(?=\\s*(?:kenvin|K\\b|xen-ti-mét|nano-mét|micro[\\s-]mét|micro[\\s-]giây|ăng-xtơ-rôm|mili electron vôn|electron vôn|vôn|ôm|giây|phần trăm|lần|độ|bậc|electron|trạng thái|liên kết|dải|mức|cấp|N\\b))','gi'),(m,pre,a)=>{
     const v=pInt(a);return v===null?m:(pre+v);
   });
-  // 5. Số nguyên sau từ so sánh/ước lượng
-  s=s.replace(new RegExp(B+'(cỡ|bằng|khoảng|còn|sau|gấp|hơn|dưới|trên|âm|cộng)\\s+'+numP+E,'gi'),(m,pre,kw,a)=>{
-    const v=pInt(a);return v===null?m:(pre+kw+' '+v);
-  });
-  // 6. Đơn vị & ký hiệu phiên âm -> ký tự chuẩn (Unicode-safe)
   const rep=[
+    ['không\\s+độ\\s+tuyệt\\s+đối','0 K'],
+    ['một\\s+ét','1s'],['hai\\s+ét','2s'],['ba\\s+ét','3s'],['bốn\\s+ét','4s'],
+    ['hai\\s+pê','2p'],['ba\\s+pê','3p'],['bốn\\s+pê','4p'],
+    ['ba\\s+đê','3d'],['bốn\\s+đê','4d'],
     ['ôm\\s+xen-ti-mét','Ω·cm'],
     ['xen-ti-mét\\s+vuông\\s+trên\\s+giây','cm²/s'],
     ['xen-ti-mét\\s+trên\\s+giây','cm/s'],
@@ -279,49 +282,31 @@ CUES_SRC.forEach(([id,raw0])=>{
     ['mili\\s+electron\\s+vôn','meV'],
     ['electron\\s+vôn','eV'],
     ['kenvin','K'],
-    ['vôn','V'],
     ['phần\\s+trăm','%'],
+    ['ga-li\\s+a-xe-nít','GaAs'],
     ['gali\\s+asenua','GaAs'],
     ['géc-ma-ni','Ge'],
     ['lô-ga-rít','ln'],
-    ['lôga','ln'],
-    ['e\\s+ép\\s+i','E_Fi'],
-    ['e\\s+ép\\s+en','E_Fn'],
-    ['e\\s+ép\\s+pê','E_Fp'],
     ['e\\s+ép','E_F'],
     ['e\\s+gờ','E_g'],
-    ['e\\s+xê','E_c'],
-    ['e\\s+vê','E_v'],
-    ['e\\s+tới\\s+hạn','E_crit'],
     ['en\\s+không','n₀'],
     ['pê\\s+không','p₀'],
     ['en\\s+xê','N_c'],
     ['en\\s+vê','N_v'],
-    ['en\\s+đê','N_d'],
-    ['en\\s+a','N_a'],
-    ['en\\s+bê','N_B'],
-    ['en\\s+i','n_i'],
     ['ka\\s+tê','kT'],
-    ['vê\\s+bi','V_bi'],
-    ['vê\\s+tê','V_t'],
-    ['vê\\s+bê','V_B'],
-    ['vê\\s+đê','v_d'],
-    ['ê-sờ','ε'],
-    ['tau','τ'],
-    ['xích\\s+ma','σ'],
-    ['muy','μ'],
+    ['ca\\s+ta','kT'],
   ];
-  for(const [pat,to] of rep){
-    s=s.replace(wr(pat,to),(m,pre)=>pre+to);
-  }
+  for(const [pat,to] of rep){ s=s.replace(wr(pat),(m,pre)=>pre+to); }
   s=s.replace(/(\d)\s+%/g,'$1%');
   s=s.replace(/(\d)\s+×/g,'$1×');
+  s=s.replace(/(\d)\s+(N\b)/g,'$1$2');
+  s=s.replace(/(\d)\s+phẩy\s+(\d)/g,'$1,$2');
   s=s.replace(/\s+([,.;:?!])/g,'$1');
   s=s.replace(/:\s*([.?!]|$)/g,'$1');
   s=s.replace(/\s{2,}/g,' ');
   return s.trim();
-}const _SM={"g(E)": "g(E)", "f(E)": "f(E)", "n₀": "n₀", "p₀": "p₀", "kT": "kT", "N_c": "N_c", "n_i": "n_i", "E_Fi": "E_Fi", "n_i²": "n_i²", "η_F": "η_F", "E_d": "E_d", "E_a": "E_a", "g": "g", "μ": "μ", "v_d": "v_d", "τ_c": "τ_c", "L": "L", "A": "A", "N_d": "N_d", "N_a": "N_a", "v_sat": "v_sat", "ℓ": "ℓ", "D": "D", "x": "x", "d": "d", "E_g": "E_g", "α_r": "α_r", "δn²": "δn²", "p_0": "p₀", "n_0": "n₀", "τ": "τ", "g′": "g′", "dx": "dx", "E": "E", "D′": "D′", "μ′": "μ′", "t_0": "t₀", "E_Fn": "E_Fn", "E_Fp": "E_Fp", "e": "e", "σ²": "σ²", "V_bi": "V_bi", "V_t": "V_t", "x_p": "x_p", "x_n": "x_n", "E_max": "E_max", "W": "W", "N": "N", "V_R": "V_R", "C": "C", "W²": "W²", "V_B": "V_B", "E_crit": "E_crit", "N_B": "N_B", "kT ln10 ≈ 0,0596 eV": "≈ 0,0596 eV", "g = 4": "g = 4", "E_g/kT": "E_g/kT", "T^(3/2)": "T^(3/2)", "T^(−3/2)": "T^(−3/2)", "V_T / L": "V_T/L", "V_bi + V_R": "V_bi + V_R"};const fms=[];const sub=_cleanSub(raw.replace(/\s*\{([^|}]*)\|[^}]*\}\s*/g,(m,f)=>_SM[f]?(' '+_SM[f]+' '):' ').replace(/hàm Fermi–Dirac f\(E\)/g,'hàm Fermi–Dirac'));
-CID[id]=CUES.length; CUES.push({id,say,sub,fm:fms,words:say.split(/\s+/).length,hl:hlm.map(h=>({f:h.pos/Math.max(1,spoken),keys:h.keys}))});
+}const _SM={"a": "a", "b": "b", "V_0": "V₀", "a + b": "a + b", "u": "u", "P": "P", "P = 12": "P = 12", "P = 8": "P = 8", "ka = π": "ka = π", "ka = nπ": "ka = nπ", "k": "k", "m* = 0,067 m₀": "m* = 0,067 m₀", "m₀": "m₀", "+e": "+e", "v": "v", "g(E)": "g(E)", "E": "E", "E^(3/2)": "E^(3/2)", "kT": "kT", "m*": "m*", "Δ": "Δ", "E_F": "E_F", "E = E_F": "E = E_F", "ΔE": "ΔE", "3kT": "3kT", "x ≈ 3": "x ≈ 3", "f(E)": "f(E)", "n₀": "n₀", "p₀": "p₀", "N_c": "N_c", "n_i": "n_i", "E_g/kT": "E_g/kT", "E_Fi": "E_Fi", "n_i²": "n_i²", "η_F": "η_F", "n₀p₀": "n₀p₀", "E_d": "E_d", "E_a": "E_a", "g": "g", "qE": "qE", "μ": "μ", "v_d": "v_d", "τ_c": "τ_c", "L": "L", "A": "A", "N_d": "N_d", "μE": "μE", "v_sat": "v_sat", "ℓ": "ℓ", "D": "D", "x": "x", "qp": "qp", "qn": "qn", "d": "d", "E_g": "E_g", "n p": "n p", "α_r": "α_r", "δn²": "δn²", "p_0": "p_0", "n_0": "n_0", "τ": "τ", "g′": "g′", "dx": "dx", "F(x)": "F(x)", "F(x+dx)": "F(x+dx)", "μ_n n": "μ_n n", "μ_p p": "μ_p p", "D′": "D′", "μ′": "μ′", "g′τ": "g′τ", "μ_p E": "μ_p E", "t_0": "t_0", "E_Fn": "E_Fn", "E_Fp": "E_Fp", "e": "e", "a τ_c": "a τ_c", "σ²": "σ²", "V_bi": "V_bi", "V_t": "V_t", "N_a": "N_a", "x_p": "x_p", "x_n": "x_n", "E_max": "E_max", "W": "W", "N": "N", "V_R": "V_R", "C": "C", "W²": "W²", "V_B": "V_B", "E_crit": "E_crit", "N_B": "N_B"};const _AM={"a": "bề rộng giếng thế", "b": "bề rộng hàng rào", "V_0": "độ cao hàng rào thế", "a + b": "chu kỳ mạng tinh thể", "α² = 2mE/ħ²": "bình phương số sóng trong giếng, bằng hai lần khối lượng nhân năng lượng, chia bình phương hằng số Planck rút gọn", "β² = 2m(V_0 − E)/ħ²": "bình phương hệ số suy giảm trong rào, bằng hai lần khối lượng, nhân độ chênh từ năng lượng tới đỉnh rào, chia bình phương hằng số Planck rút gọn", "ψ(x) = u(x)·e^(jkx)": "hàm sóng Bloch, bằng hàm tuần hoàn theo mạng tinh thể, nhân sóng phẳng", "u": "hàm biên độ tuần hoàn", "P·sin(αa)/(αa) + cos(αa) = cos(ka)": "phương trình Kronig–Penney: cường độ rào thế nhân hàm sin của tham số trong giếng chia chính nó, cộng cô-sin tham số đó, bằng cô-sin tích số sóng và chu kỳ mạng", "P": "cường độ hàng rào thế", "P = 12": "cường độ hàng rào bằng mười hai", "P = 8": "cường độ hàng rào bằng tám", "ka = π": "tích số sóng và chu kỳ mạng bằng pi", "ka = nπ": "tích số sóng và chu kỳ mạng bằng số nguyên lần pi", "E = ħ²k²/2m": "năng lượng, bằng bình phương hằng số Planck rút gọn, nhân bình phương số sóng, chia hai lần khối lượng", "k = ±π/a": "số sóng bằng cộng trừ pi chia chu kỳ mạng", "k": "số sóng", "k + 2π/a": "số sóng dịch thêm một chu kỳ mạng nghịch đảo", "ω = E/ħ": "tần số góc, bằng năng lượng chia hằng số Planck rút gọn", "v = dω/dk = (1/ħ)·dE/dk": "vận tốc nhóm, bằng độ dốc của tần số góc theo số sóng, tức một chia hằng số Planck rút gọn, nhân độ dốc năng lượng theo số sóng", "v = (1/ħ)·dE/dk": "vận tốc electron, bằng một chia hằng số Planck rút gọn, nhân độ dốc năng lượng theo số sóng", "m* = ħ²/(d²E/dk²)": "khối lượng hiệu dụng, bằng bình phương hằng số Planck rút gọn, chia cho độ cong của đường năng lượng theo số sóng", "m* = 0,067 m₀": "khối lượng hiệu dụng chỉ bằng không phẩy không sáu bảy lần khối lượng electron tự do", "m₀": "khối lượng electron tự do", "+e": "điện tích dương", "m_p* = |m*|, ở silic bằng 0,56 m₀": "khối lượng hiệu dụng lỗ trống bằng trị tuyệt đối khối lượng hiệu dụng âm, ở silic bằng không phẩy năm sáu lần khối lượng electron tự do", "v": "vận tốc", "λ_max ≈ 1,24/E_g": "bước sóng lớn nhất, xấp xỉ một phẩy hai bốn chia cho độ rộng vùng cấm", "g(E)": "mật độ trạng thái theo năng lượng", "E": "năng lượng", "E^(3/2)": "năng lượng lũy thừa ba phần hai", "g_c(E) = 4π(2m_n*)^(3/2)/h³ · √(E − E_c)": "mật độ trạng thái dải dẫn, tỉ lệ với căn bậc hai của độ cao phía trên đáy dải dẫn", "g_v(E) = 4π(2m_p*)^(3/2)/h³ · √(E_v − E)": "mật độ trạng thái dải hóa trị, tỉ lệ với căn bậc hai của độ sâu phía dưới đỉnh dải hóa trị", "kT": "năng lượng nhiệt", "m*": "khối lượng hiệu dụng", "E − E_F": "độ chênh năng lượng so với mức Fermi", "Δ": "độ chênh năng lượng", "e^(−Δ/kT)": "hàm mũ của âm độ chênh năng lượng chia năng lượng nhiệt", "e^(−x)": "hàm mũ âm x", "x = (E − E_F)/kT": "biến không thứ nguyên, bằng độ chênh năng lượng so với mức Fermi chia năng lượng nhiệt", "f = 1/(1 + e^x)": "xác suất chiếm chỗ, bằng một chia cho một cộng hàm mũ của biến đó", "E_F": "mức Fermi", "f_F(E) = 1/(1 + e^((E − E_F)/kT))": "hàm Fermi–Dirac, bằng một chia cho một cộng hàm mũ của độ chênh năng lượng so với mức Fermi, chia năng lượng nhiệt", "E = E_F": "năng lượng bằng đúng mức Fermi", "ΔE": "bề rộng vùng chuyển tiếp", "3kT": "ba lần năng lượng nhiệt", "1/(1 + e³) = 0,0474": "một chia cho một cộng e mũ ba, bằng khoảng bốn phẩy bảy phần trăm", "f_F ≈ e^(−(E − E_F)/kT)": "hàm Fermi xấp xỉ hàm mũ của âm độ chênh năng lượng so với mức Fermi, chia năng lượng nhiệt", "x ≈ 3": "tỉ số khoảng ba", "E − E_F ≥ 3kT": "năng lượng cao hơn mức Fermi ít nhất ba lần năng lượng nhiệt", "N(E) = g_c(E)·f_F(E)": "mật độ electron ở mỗi mức năng lượng, bằng mật độ trạng thái dải dẫn nhân xác suất chiếm chỗ Fermi", "g_v(E)·[1 − f_F(E)]": "mật độ trạng thái dải hóa trị nhân xác suất còn trống", "f(E)": "hàm phân bố Fermi", "n(E) = g_c(E) · f_F(E)": "mật độ electron ở mỗi mức năng lượng, bằng mật độ trạng thái dải dẫn, nhân với xác suất chiếm chỗ Fermi", "p(E) = g_v(E) · [1 − f_F(E)]": "mật độ lỗ trống ở mỗi mức năng lượng, bằng mật độ trạng thái dải hóa trị, nhân với xác suất còn trống, tức một trừ hàm Fermi", "n₀": "nồng độ electron cân bằng", "p₀": "nồng độ lỗ trống cân bằng", "f ≈ e^(−(E−E_F)/kT)": "xác suất chiếm chỗ xấp xỉ hàm mũ của âm, khoảng cách năng lượng tới mức Fermi, chia cho năng lượng nhiệt", "n₀ = N_c e^(−(E_c−E_F)/kT)": "nồng độ electron cân bằng, bằng mật độ trạng thái hiệu dụng dải dẫn, nhân hàm mũ của âm, khoảng cách từ đáy dải dẫn đến mức Fermi, chia cho năng lượng nhiệt", "p₀ = N_v e^(−(E_F−E_v)/kT)": "nồng độ lỗ trống cân bằng, bằng mật độ trạng thái hiệu dụng dải hóa trị, nhân hàm mũ của âm, khoảng cách từ mức Fermi đến đỉnh dải hóa trị, chia cho năng lượng nhiệt", "N_c": "mật độ trạng thái hiệu dụng dải dẫn", "N_c = 2(2π m* kT / h²)^(3/2)": "mật độ trạng thái hiệu dụng dải dẫn, bằng hai nhân với căn bậc hai lập phương của, hai pi nhân khối lượng hiệu dụng, nhân năng lượng nhiệt, chia bình phương hằng số Planck", "n₀ = p₀ = n_i": "nồng độ electron cân bằng, bằng nồng độ lỗ trống cân bằng, và bằng nồng độ hạt tải nội tại", "n₀p₀ = n_i² = N_c N_v e^(−E_g/kT)": "tích nồng độ electron và lỗ trống cân bằng, bằng bình phương nồng độ nội tại, bằng tích mật độ trạng thái hiệu dụng hai dải, nhân hàm mũ của âm độ rộng vùng cấm, chia năng lượng nhiệt", "n_i = √(N_c N_v) · e^(−E_g/2kT)": "nồng độ hạt tải nội tại, bằng căn bậc hai của tích mật độ trạng thái hiệu dụng hai dải, nhân hàm mũ của âm độ rộng vùng cấm, chia hai lần năng lượng nhiệt", "n_i": "nồng độ hạt tải nội tại", "E_g/kT": "tỉ số độ rộng vùng cấm trên năng lượng nhiệt", "E_Fi": "mức Fermi nội tại", "E_Fi − E_mid = ½ kT ln(N_v/N_c) = ¾ kT ln(m_p*/m_n*)": "độ lệch của mức Fermi nội tại so với chính giữa vùng cấm, bằng nửa năng lượng nhiệt, nhân lô-ga-rít tự nhiên của tỉ số mật độ trạng thái dải hóa trị trên dải dẫn, hay ba phần tư năng lượng nhiệt, nhân lô-ga-rít tỉ số khối lượng hiệu dụng lỗ trống trên electron", "n₀ = n_i e^((E_F−E_Fi)/kT)": "nồng độ electron cân bằng, bằng nồng độ nội tại, nhân hàm mũ của độ chênh từ mức Fermi nội tại lên mức Fermi, chia năng lượng nhiệt", "p₀ = n_i e^(−(E_F−E_Fi)/kT)": "nồng độ lỗ trống cân bằng, bằng nồng độ nội tại, nhân hàm mũ của âm, độ chênh từ mức Fermi nội tại lên mức Fermi, chia năng lượng nhiệt", "kT ln10 ≈ 0,0596 eV": "năng lượng nhiệt nhân lô-ga-rít tự nhiên của mười, xấp xỉ không phẩy không năm chín sáu electron vôn", "n₀p₀ = n_i²": "tích nồng độ electron và lỗ trống cân bằng, bằng bình phương nồng độ nội tại", "n_i²": "bình phương nồng độ nội tại", "N_d + n_i": "tổng nồng độ donor và nồng độ nội tại", "n₀ = (2/√π) N_c F_½(η_F)": "nồng độ electron cân bằng, bằng hai chia căn pi, nhân mật độ trạng thái hiệu dụng dải dẫn, nhân tích phân Fermi bậc một phần hai", "η_F": "mức Fermi quy đổi", "n₀p₀": "tích nồng độ electron và lỗ trống cân bằng", "E_d": "mức năng lượng donor", "E_a": "mức năng lượng acceptor", "n_d = N_d / [1 + ½ e^((E_d−E_F)/kT)]": "nồng độ electron còn kẹt trên donor, bằng nồng độ donor, chia cho một cộng nửa, hàm mũ của hiệu mức donor trừ mức Fermi, chia năng lượng nhiệt", "g": "hệ số suy biến", "g = 4": "hệ số suy biến bằng bốn", "N_c/(2N_d) · e^(−(E_c−E_d)/kT)": "tỉ số mật độ trạng thái hiệu dụng dải dẫn, chia hai lần nồng độ donor, nhân hàm mũ của âm năng lượng ion hóa, chia năng lượng nhiệt", "n₀ ≈ N_d": "nồng độ electron cân bằng, xấp xỉ bằng nồng độ donor", "n₀ + N_a⁻ = p₀ + N_d⁺": "tổng nồng độ electron tự do và ion acceptor âm, bằng tổng nồng độ lỗ trống và ion donor dương", "p₀ = n_i²/n₀": "nồng độ lỗ trống cân bằng, bằng bình phương nồng độ nội tại, chia cho nồng độ electron cân bằng", "n₀ = (N_d−N_a)/2 + √[((N_d−N_a)/2)² + n_i²]": "nồng độ electron cân bằng, bằng nửa hiệu nồng độ donor trừ acceptor, cộng căn bậc hai của, bình phương nửa hiệu đó, cộng bình phương nồng độ nội tại", "N_d − N_a": "hiệu nồng độ donor trừ acceptor", "n₀ ≈ N_d − N_a": "nồng độ electron cân bằng, xấp xỉ bằng hiệu nồng độ donor trừ acceptor", "E_c − E_F = kT ln(N_c/n₀) ≈ kT ln[N_c/(N_d−N_a)]": "khoảng cách từ đáy dải dẫn đến mức Fermi, bằng năng lượng nhiệt, nhân lô-ga-rít tự nhiên của mật độ trạng thái hiệu dụng dải dẫn, chia cho hiệu nồng độ donor trừ acceptor", "E_F − E_v = kT ln[N_v/(N_a−N_d)]": "khoảng cách từ mức Fermi đến đỉnh dải hóa trị, bằng năng lượng nhiệt, nhân lô-ga-rít tự nhiên của mật độ trạng thái hiệu dụng dải hóa trị, chia cho hiệu nồng độ acceptor trừ donor", "T^(3/2)": "nhiệt độ lũy thừa ba phần hai", "n_i ≪ N_d−N_a": "nồng độ nội tại nhỏ hơn rất nhiều, so với hiệu nồng độ donor trừ acceptor", "n_i ≫ N_d−N_a": "nồng độ nội tại lớn hơn rất nhiều, so với hiệu nồng độ donor trừ acceptor", "qV_bi = kT ln(N_d N_a / n_i²)": "chiều cao hàng rào thế tiếp giáp p–n, bằng năng lượng nhiệt, nhân lô-ga-rít tự nhiên của tích nồng độ donor và acceptor, chia bình phương nồng độ nội tại", "qE": "lực điện trường", "v_d = μE": "vận tốc trôi, bằng độ linh động nhân với điện trường", "μ": "độ linh động", "v_d": "vận tốc trôi", "J = ρ v_d": "mật độ dòng điện, bằng mật độ điện tích nhân với vận tốc trôi", "J = q(nμ_n + pμ_p)E": "mật độ dòng điện trôi, bằng điện tích nguyên tố, nhân tổng độ dẫn góp từ electron và lỗ trống, rồi nhân với điện trường", "v_d = (e τ_c / m*) E": "vận tốc trôi, bằng điện tích nguyên tố, nhân thời gian trung bình giữa hai va chạm, chia khối lượng hiệu dụng, rồi nhân điện trường", "μ = e τ_c / m*": "độ linh động, bằng điện tích nguyên tố, nhân thời gian giữa hai va chạm, chia khối lượng hiệu dụng", "τ_c": "thời gian trung bình giữa hai va chạm", "T^(−3/2)": "tỉ lệ nghịch nhiệt độ lũy thừa ba phần hai", "μ_I ∝ T^(3/2) / N_I": "độ linh động do tán xạ ion, tỉ lệ thuận với nhiệt độ mũ ba phần hai, và tỉ lệ nghịch với nồng độ tạp ion hóa", "1/μ = 1/μ_L + 1/μ_I": "nghịch đảo độ linh động tổng, bằng nghịch đảo độ linh động tán xạ mạng, cộng nghịch đảo độ linh động tán xạ ion", "σ = q(nμ_n + pμ_p)": "độ dẫn điện, bằng điện tích nguyên tố, nhân tổng tích nồng độ với độ linh động của electron và lỗ trống", "J = σE": "mật độ dòng điện, bằng độ dẫn điện nhân với điện trường", "ρ = 1/σ": "điện trở suất, bằng nghịch đảo độ dẫn điện", "L": "chiều dài mẫu", "A": "tiết diện ngang", "E = V/L": "điện trường, bằng hiệu điện thế chia cho chiều dài mẫu", "I = σEA": "cường độ dòng điện, bằng độ dẫn điện, nhân điện trường, nhân tiết diện ngang", "R = ρL/A": "điện trở, bằng điện trở suất, nhân chiều dài mẫu, chia tiết diện ngang", "n = p = n_i": "nồng độ electron bằng nồng độ lỗ trống, và bằng nồng độ nội tại", "σ ≈ q N_d μ_n": "độ dẫn điện xấp xỉ bằng điện tích nguyên tố, nhân nồng độ donor, nhân độ linh động electron", "N_d": "nồng độ donor", "μE": "độ linh động nhân điện trường", "v_d = μ_0 E / (1 + (μ_0 E / v_sat)^n)^(1/n)": "vận tốc trôi thực tế, bằng độ linh động trường yếu nhân điện trường, chia cho căn bậc n của, một cộng lũy thừa bậc n tỉ số giữa vận tốc tuyến tính và vận tốc bão hòa", "v_sat": "vận tốc bão hòa", "ℓ": "quãng đường tự do trung bình", "F = −D dn/dx": "dòng khuếch tán hạt, bằng trừ hệ số khuếch tán, nhân độ dốc nồng độ theo vị trí", "D = v_th ℓ": "hệ số khuếch tán, bằng vận tốc nhiệt nhân quãng đường tự do trung bình", "J_p = −q D_p dp/dx": "mật độ dòng khuếch tán lỗ trống, bằng trừ điện tích nguyên tố, nhân hệ số khuếch tán lỗ trống, nhân độ dốc nồng độ lỗ trống theo vị trí", "J_n = +q D_n dn/dx": "mật độ dòng khuếch tán electron, bằng cộng điện tích nguyên tố, nhân hệ số khuếch tán electron, nhân độ dốc nồng độ electron theo vị trí", "e^(−x/L)": "hàm mũ tắt dần theo khoảng cách chia độ dài đặc trưng", "n ≈ N_d": "nồng độ electron xấp xỉ bằng nồng độ donor", "E = −(kT/q)(1/N_d) dN_d/dx": "điện trường nội tại, bằng trừ điện áp nhiệt, nhân độ dốc tương đối của nồng độ donor theo vị trí", "D_n/μ_n = kT/q": "tỉ số giữa hệ số khuếch tán và độ linh động electron, bằng năng lượng nhiệt chia điện tích nguyên tố", "D/μ = kT/q = V_T": "hệ thức Einstein: tỉ số hệ số khuếch tán trên độ linh động, bằng điện áp nhiệt", "D": "hệ số khuếch tán", "E_F − E_Fi = kT ln(N_d / n_i)": "độ chênh mức Fermi so với mức nội tại, bằng năng lượng nhiệt, nhân lô-ga-rít tự nhiên của tỉ số nồng độ donor trên nồng độ nội tại", "x": "vị trí", "E = −V_T (1/N_d) dN_d/dx": "điện trường nội tại, bằng trừ điện áp nhiệt, nhân độ dốc tương đối của nồng độ pha tạp theo vị trí", "V_T / L": "điện áp nhiệt chia chiều dài mẫu", "V_H = v_d B W": "điện áp Hall, bằng vận tốc trôi, nhân từ trường, nhân chiều rộng mẫu", "V_H = I B / (q p d)": "điện áp Hall, bằng cường độ dòng điện nhân từ trường, chia cho tích điện tích nguyên tố, nồng độ lỗ trống, và bề dày mẫu", "R_H = V_H d / (I B)": "hệ số Hall, bằng điện áp Hall nhân bề dày mẫu, chia cho tích cường độ dòng và từ trường", "qp": "mật độ điện tích lỗ trống", "qn": "mật độ điện tích electron", "d": "bề dày mẫu", "E_g": "năng lượng vùng cấm", "n_0 p_0 = n_i²": "tích nồng độ electron và lỗ trống cân bằng, bằng bình phương nồng độ nội tại", "δn = δp": "nồng độ electron dư bằng nồng độ lỗ trống dư", "n = n_0 + δn": "nồng độ electron tổng, bằng nồng độ cân bằng cộng nồng độ electron dư", "p = p_0 + δp": "nồng độ lỗ trống tổng, bằng nồng độ cân bằng cộng nồng độ lỗ trống dư", "n p": "tích nồng độ electron và lỗ trống", "dn/dt = α_r (n_i² − n p)": "tốc độ thay đổi nồng độ electron theo thời gian, bằng hệ số tái hợp, nhân với hiệu giữa bình phương nồng độ nội tại, và tích nồng độ electron với lỗ trống", "α_r": "hệ số tái hợp", "δn²": "bình phương nồng độ hạt dư", "δn ≪ p_0": "nồng độ hạt dư nhỏ hơn rất nhiều so với nồng độ lỗ trống cân bằng", "p_0": "nồng độ lỗ trống cân bằng", "n_0": "nồng độ electron cân bằng", "δn(t) = δn(0) e^(−t/τ)": "nồng độ electron dư theo thời gian, giảm theo hàm mũ từ giá trị ban đầu, với hằng số thời gian là thời gian sống hạt tải", "τ_n0 = 1/(α_r p_0)": "thời gian sống electron thiểu số, bằng nghịch đảo của tích hệ số tái hợp và nồng độ lỗ trống cân bằng", "τ": "thời gian sống hạt tải", "τ_p0 = 1/(α_r n_0)": "thời gian sống lỗ trống thiểu số, bằng nghịch đảo của tích hệ số tái hợp và nồng độ electron cân bằng", "R′ = δn/τ": "tốc độ tái hợp ròng, bằng nồng độ hạt dư chia thời gian sống", "g′": "tốc độ sinh hạt dư", "δn = g′τ": "nồng độ hạt dư ổn định, bằng tốc độ sinh nhân thời gian sống", "dx": "bề dày lát mỏng", "F(x)": "dòng hạt đi vào lát", "F(x+dx)": "dòng hạt đi ra khỏi lát", "∂p/∂t = −∂F/∂x + g − R": "tốc độ thay đổi nồng độ lỗ trống theo thời gian, bằng trừ độ thay đổi dòng hạt theo vị trí, cộng tốc độ sinh, trừ tốc độ tái hợp", "∂E/∂x = e(δp − δn)/ε": "độ thay đổi điện trường theo vị trí, bằng điện tích nguyên tố, nhân độ chênh giữa lỗ trống dư và electron dư, chia độ điện thẩm của bán dẫn", "e/ε": "tỉ số điện tích nguyên tố trên độ điện thẩm", "δn ≈ δp": "nồng độ electron dư xấp xỉ bằng nồng độ lỗ trống dư", "μ_n n": "tích độ linh động và nồng độ electron", "μ_p p": "tích độ linh động và nồng độ lỗ trống", "D′": "hệ số khuếch tán lưỡng cực", "μ′": "độ linh động lưỡng cực", "D′ ≈ D_n": "hệ số khuếch tán lưỡng cực xấp xỉ hệ số khuếch tán electron", "μ′ ≈ μ_n": "độ linh động lưỡng cực xấp xỉ độ linh động electron", "μ′ ≈ −μ_p": "độ linh động lưỡng cực xấp xỉ trừ độ linh động lỗ trống", "g′τ": "tích tốc độ sinh và thời gian sống", "L = √(D_n τ_n0)": "độ dài khuếch tán, bằng căn bậc hai của tích hệ số khuếch tán và thời gian sống electron thiểu số", "δn(x) = δn_0 e^(−x/L)": "nồng độ electron dư theo vị trí, giảm theo hàm mũ từ giá trị tại bề mặt, theo khoảng cách chia độ dài khuếch tán", "N e^(−t/τ)": "số lượng hạt giảm dần theo hàm mũ theo thời gian sống", "τ_d = ε/σ": "thời gian hồi phục điện môi, bằng độ điện thẩm chia độ dẫn điện", "x − μ_p E t": "vị trí trừ quãng đường trôi của lỗ trống", "μ_p E": "vận tốc trôi lỗ trống", "t_0": "thời gian trôi", "μ_p = d/(E t_0)": "độ linh động lỗ trống, bằng khoảng cách giữa hai đầu dò, chia cho tích điện trường và thời gian trôi", "D_p = (μ_p E)² (Δt)² / (16 t_0)": "hệ số khuếch tán lỗ trống, bằng bình phương vận tốc trôi, nhân bình phương bề rộng xung thời gian, chia mười sáu lần thời gian trôi", "τ = (t_02 − t_01)/ln(A_1/A_2)": "thời gian sống, bằng hiệu hai thời gian trôi, chia cho lô-ga-rít tự nhiên của tỉ số hai diện tích xung", "n p ≠ n_i²": "tích nồng độ electron và lỗ trống, không còn bằng bình phương nồng độ nội tại", "E_Fn": "mức Fermi giả cho electron", "E_Fp": "mức Fermi giả cho lỗ trống", "n p = n_i² e^((E_Fn − E_Fp)/kT)": "tích nồng độ electron và lỗ trống, bằng bình phương nồng độ nội tại, nhân hàm mũ của hiệu hai mức Fermi giả, chia cho năng lượng nhiệt", "e": "điện tích nguyên tố", "e^(−ΔE/kT)": "hàm mũ của âm độ chênh năng lượng chia năng lượng nhiệt", "n p = n_i²": "tích nồng độ electron và lỗ trống, bằng bình phương nồng độ nội tại", "ε/m*": "tỉ số độ điện thẩm trên khối lượng hiệu dụng", "ε²/m*": "bình phương độ điện thẩm chia khối lượng hiệu dụng", "a τ_c": "gia tốc nhân thời gian giữa hai va chạm", "σ² = 2Dt": "bình phương độ lệch chuẩn vị trí, bằng hai lần hệ số khuếch tán nhân thời gian", "D ≈ ℓ²/τ_c": "hệ số khuếch tán, xấp xỉ bình phương quãng đường tự do trung bình chia thời gian giữa hai va chạm", "σ²": "bình phương độ lệch chuẩn", "D / μ = kT / q": "hệ thức Einstein: tỉ số hệ số khuếch tán trên độ linh động, bằng năng lượng nhiệt chia điện tích nguyên tố", "L = √(Dτ)": "độ dài khuếch tán, bằng căn bậc hai của tích hệ số khuếch tán và thời gian sống", "V_bi": "thế tiếp xúc nội tại", "V_t": "điện áp nhiệt", "N_a": "nồng độ acceptor", "V_bi = V_t ln(N_a N_d / n_i²)": "thế tiếp xúc nội tại, bằng điện áp nhiệt, nhân lô-ga-rít tự nhiên của tích nồng độ acceptor và donor, chia bình phương nồng độ nội tại", "N_a x_p = N_d x_n": "điều kiện trung hòa điện tích: tích nồng độ acceptor với bề rộng vùng nghèo phía p, bằng tích nồng độ donor với bề rộng vùng nghèo phía n", "x_p": "bề rộng vùng nghèo phía p", "x_n": "bề rộng vùng nghèo phía n", "E_max": "cường độ điện trường cực đại", "W": "bề rộng vùng nghèo", "N·W²": "tích nồng độ pha tạp với bình phương bề rộng vùng nghèo", "N": "nồng độ pha tạp", "W = √(2εV/eN)": "bề rộng vùng nghèo, bằng căn bậc hai của hai lần độ điện thẩm nhân điện áp, chia cho tích điện tích nguyên tố và nồng độ pha tạp", "V_R": "điện áp phân cực ngược", "V_bi + V_R": "tổng thế tiếp xúc và điện áp ngược", "C": "điện dung tiếp giáp", "W²": "bình phương bề rộng vùng nghèo", "V_B": "điện áp đánh thủng", "E_crit": "điện trường tới hạn", "N_B": "nồng độ pha tạp phía nhẹ", "V_B = εE_crit²/2eN": "điện áp đánh thủng, bằng độ điện thẩm nhân bình phương điện trường tới hạn, chia cho hai lần điện tích nguyên tố nhân nồng độ pha tạp"};const fms=[];const _rawNoSpk=raw.replace(/\[\[(Trâm|Phúc):\]\]/g,'');const _saySents=(_rawNoSpk.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,o)=>_AM[f]||o).replace(/\[\[|\]\]/g,'').match(/[^.?!]+[.?!]?/g)||[]).map(s=>s.trim()).filter(Boolean);const sub=_cleanSub(raw.replace(/\s*\{([^|}]*)\|[^}]*\}\s*/g,(m,f)=>_SM[f]?(' '+_SM[f]+' '):' '));
+  CID[id]=CUES.length; CUES.push({id,say,sub,fm:fms,words:say.split(/\s+/).length,hl:hlm.map(h=>({f:h.pos/Math.max(1,spoken),keys:h.keys}))});
 });
 const TIM=(window.B9_TIMINGS&&window.B9_TIMINGS.cues)||[]; const TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
 let TOT=0;
@@ -330,15 +315,15 @@ CUES.forEach((c,i)=>{
   if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.28:0.6;c.dur=c.words/4.6+0.45;}
   c.end=c.start+c.dur; c.src='./audio/b9/'+c.id+'.mp3'; TOT=c.end+1.2;
   // chia phụ đề thành các cụm ngắn, thời gian theo độ dài chữ
-  const sents=c.sub.match(/[^.?!]+[.?!]?/g).map(s=>s.trim()).filter(Boolean); const chunks=[];
-  sents.forEach(s=>{ if(s.length<=96){chunks.push(s);return;} const mid=s.length/2; let best=-1,bd=1e9;
+  const sents=c.sub.match(/[^.?!]+[.?!]?/g).map(s=>s.trim()).filter(Boolean); const chunks=[]; const _cw=[];
+  sents.forEach((s,si)=>{ const sw=Math.max(4,(c.saySents&&c.saySents[si])?c.saySents[si].length:s.replace(/\[\[(Trâm|Phúc):\]\]/g,'').length); if(s.length<=96){chunks.push(s);_cw.push(sw);return;} const mid=s.length/2; let best=-1,bd=1e9;
     for(let k=0;k<s.length;k++) if(',:;'.includes(s[k])&&Math.abs(k-mid)<bd){bd=Math.abs(k-mid);best=k;}
-    if(best<0){const sp=s.indexOf(' ',mid);best=sp<0?s.length-1:sp;} chunks.push(s.slice(0,best+1).trim(),s.slice(best+1).trim()); });
+    if(best<0){const sp=s.indexOf(' ',mid);best=sp<0?s.length-1:sp;} const a=s.slice(0,best+1).trim(),b=s.slice(best+1).trim(),al=a.length+b.length||1; chunks.push(a,b); _cw.push(Math.max(2,sw*a.length/al),Math.max(2,sw*b.length/al)); });
   let open=false; const html=chunks.map(ch=>{ let pre=open?'[[':''; const n=(ch.match(/\[\[/g)||[]).length,m2=(ch.match(/\]\]/g)||[]).length;
     open=open?(m2<n+1?false:true):n>m2; // trạng thái mở còn dang dở
     let txt=pre+ch; const o=(txt.match(/\[\[/g)||[]).length,cc=(txt.match(/\]\]/g)||[]).length; if(o>cc)txt+=']]'; open=o>cc;
     return txt.replace(/\[\[/g,'<span class="hl">').replace(/\]\]/g,'</span>').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>').replace(/\u0001(\d+)\u0002/g,(m,i)=>'<span class=\"fxfm\">'+texFx(c.fm[i])+'</span>'); });
-  const tot=chunks.reduce((a,s)=>a+s.length,0); let acc=0; c.parts=chunks.map((s,k)=>{const p={f:acc/tot,h:html[k]};acc+=s.length;return p;});
+  const _w=(typeof _cw!=='undefined'&&_cw.length===chunks.length)?_cw:chunks.map(s=>Math.max(4,s.length));const _tot=_w.reduce((a,b)=>a+b,0)||1;let _acc=0;const _lead=Math.min(.03,0.18/Math.max(1,c.dur));c.parts=chunks.map((s,k)=>{const p={f:_lead+(1-_lead)*(_acc/_tot),h:html[k]};_acc+=_w[k];return p;});
 });
 const cue=id=>CUES[CID[id]];
 let T=0; // thời gian toàn cục hiện tại
@@ -546,17 +531,17 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
   if(idx>=0){const c=CUES[idx];f=(t-c.start)/c.dur;let pi=0;for(let k=0;k<c.parts.length;k++)if(f>=c.parts[k].f-1e-6)pi=k;
     const p=c.parts[pi];f0=p.f;f1=pi+1<c.parts.length?c.parts[pi+1].f:1;html=p.h;}
   if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);subW=html?wrapSubWords(subEl):[];subN=-1;}
-  if(html){const pf=cl((f-f0)/Math.max(0.05,(f1-f0)*0.88));let n=0;subW.forEach(([,r])=>{if(r<=pf+1e-6)n++;});
+  if(html){const pf=cl((f-f0)/Math.max(0.05,(f1-f0)*0.96));let n=0;subW.forEach(([,r])=>{if(r<=pf+1e-6)n++;});
     if(n!==subN){subN=n;subW.forEach(([els],j)=>els.forEach(e=>e.classList.toggle('v',j<n)));}} }
 
 /* ---- Âm thanh (tùy chọn): audio/b9/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
-const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true,ccOn=true,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
 function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
-  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end-.02){idx=i;break;}
+  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
   const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;vo.playbackRate=spd;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
-  else{if(seek&&Math.abs(vo.currentTime-off)>.3){try{vo.currentTime=off}catch(_){}}if(vo.playbackRate!==spd)vo.playbackRate=spd;if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.12)vo.play().catch(()=>{});} }
+  else{if((seek||(!vo.paused&&vo.readyState>=2))&&Math.abs(vo.currentTime-off)>.28){try{vo.currentTime=off}catch(_){}}if(vo.playbackRate!==spd)vo.playbackRate=spd;if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.02)vo.play().catch(()=>{});} }
 
 /* ---- Act ---- */
 const actsDone=[];
@@ -723,6 +708,7 @@ const LB=(g,txt,col,sz,x,y,z=0)=>{const l=label(txt,col,sz);l.position.set(x,y,z
 const NA=(k,a,b,c,d)=>K(k,a,b)*(1-K(k,c,d));
 /* ================= MÔ HÌNH MỚI: NỀN MÓNG BUỔI 9 ================= */
 const PA=(id,key)=>KM(id,key,.6)*(1-K(id,.93,1));
+const WN=(a,b)=>pulse(T,a,a+.5,Math.max(a+.6,b-.5),Math.max(a+1,b));
 const FOLD=(x,a,b)=>{const L=b-a,u=((x-a)%(2*L)+2*L)%(2*L);return a+(u>L?2*L-u:u);};
 
 /* Bãi đỗ xe: lỗ trống = chỗ trống, xe nhích thì chỗ trống đi ngược lại */
@@ -884,6 +870,19 @@ function Race(g){const S={vis:1,sv:0,F:[.45,1.7]};const XA=-4.6,XB=3.4,HT=1.1,P=
       L.ba.position.x=L.br.position.x=bx;});
   };
   return S;}
+/* ngọn đồi hàng rào: đám electron leo qua theo xác suất e^(-H/kT) */
+function Climb(g){const S=new THREE.Group();g.add(S);const NC=44,NM=50;S.NM=NM;S.col=[];
+ for(let i=0;i<NC;i++){const b=box(12/NC*1.03,1,2.2,0x7c3aed,{emissive:0x5b21b6,emissiveIntensity:.35});b.geometry.translate(0,.5,0);S.add(b);S.col.push(b);}
+ S.m=[];for(let i=0;i<NM;i++){const m=marble(0xff9f0a,.14,2.8);S.add(m);S.m.push(m);}S.hl=LB(S,'hàng rào','#e9b8ff',.9,0,0,1.3);
+ S.fl=LB(S,'bên n: đông electron','#fde68a',.7,-4.2,.9,1.3);S.fr=LB(S,'bên p','#fbcfe8',.7,4.2,.9,1.3);
+ S.frame=(t,H)=>{const p=Math.exp(-H/.9),gy=x=>H*(.5+.5*Math.tanh(x*1.3));
+  S.col.forEach((b,i)=>{const x=-6+12*i/(NC-1);b.position.set(x,0,0);b.scale.y=Math.max(.06,gy(x));});
+  S.m.forEach((m,i)=>{const u=rnd(i,3);let x,y,a=1;
+   if(u<p){const ph=(t*.28+rnd(i,4))%1;x=-5.4+10.8*ph;y=gy(x)+.2+Math.sin(ph*Math.PI)*.3+Math.sin(ph*18+i)*.04;a=Math.min(1,ph/.06,(1-ph)/.06);}
+   else{x=-5.4+3.4*rnd(i,5)+Math.sin(t*1.7+i)*.25;y=gy(x)+.16+Math.abs(Math.sin(t*3+i))*.1;}
+   m.position.set(x,y,(rnd(i,6)-.5)*1.4);plainGlow(m);setMarble(m,a);});
+  S.hl.visible=H>.3;S.hl.position.set(0,H+.9,1.3);S.p=p;};
+ return S;}
 
 /* ===== b0: Mở đầu ===== */
 ACTS.push({id:'b0',from:'b0_1',to:'b0_5',
@@ -896,7 +895,7 @@ build(g){const S={};S.bar=new THREE.Group();g.add(S.bar);const bx=box(10,2.1,2.4
   const tr=box(1.3,.9,.9,0x111827,{metalness:.4});tr.position.set(5.2,4.1,0);S.props.add(tr);[-.4,0,.4].forEach(x=>{const lg=cyl(.04,.04,.8,0xcbd5e1,{metalness:.9});lg.position.set(5.2+x,3.3,0);S.props.add(lg);});LB(S.props,'Transistor','#e2e8f0',.5,5.2,5);
   S.dr=box(.1,2.2,2.3,0xfde68a,{metalness:.3,transparent:true,opacity:.5});S.dr.position.set(0,1.15,0);g.add(S.dr);S.ln=LB(g,'Phòng n · bi sắt','#4ce3fb',.5,-3.6,3.1);S.lp=LB(g,'Phòng p · bong bóng','#fda4af',.5,3.6,3.1);
   hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'bar',S.bar);hkAdd(S,'props',S.props);hkAdd(S,'dr',S.dr);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;
   const A1=T<c('b0_2').start-.2;S.bar.visible=A1;S.f.forEach((m,i)=>{const s=(t*.4+i/18)%1;m.position.set(lerp(-4.7,4.7,s),.3+rnd(i,2)*1.6,(rnd(i,3)-.5)*1.8);plainGlow(m);setMarble(m,A1?1:0);});S.b.forEach((m,i)=>{const s=(t*.4+i/18)%1;m.position.set(lerp(4.7,-4.7,s),.3+rnd(i,4)*1.6,(rnd(i,5)-.5)*1.8);plainGlow(m);setMarble(m,A1?1:0);});
   pin(0,V3(0,2.2,1.3),'Dòng đi hai chiều như nhau','','',NA('b0_1',.5,.7,.93,1),240,-20);
   const B=T>=c('b0_2').start-.2;pn.vis=B?1:0;pn.blocks=B?1:0;pn.grow=T<c('b0_5').start?(T<c('b0_4').start?0:lerp(.04,.1,K('b0_4',0,1))):lerp(.1,1,easeInOut(K('b0_5',.15,.65)));
@@ -907,8 +906,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;
   pn.frame(t);
   pin(0,V3(0,2.3,1.2),'Tiếp giáp p-n','chỗ ghép hai khối khác loại','amber',NA('b0_2',.55,.7,.93,1),0,-70);
   pin(0,V3(0,1.5,0),'Tự dừng lại!','không cần ai chặn','green',K('b0_5',.1,.25),100,-100);
-  HL('b0',['b0_1','b0_2','b0_3','b0_4','b0_5'],t,S);
-}});
+};_f(S,u,t);
+  HL('b0',['b0_1','b0_2','b0_3','b0_4','b0_5'],t,S);}});
 
 /* ===== n1: Nền móng — lỗ trống, pha tạp, khuếch tán ===== */
 ACTS.push({id:'n1',from:'n1_1',to:'n1_4',
@@ -943,7 +942,7 @@ update(S,u,t){const c=id=>cue(id);const a1=T<c('n1_2').start-.3,a2=!a1&&T<c('n1_
 ACTS.push({id:'b1',from:'b1_1',to:'b1_5',
 cam(){return camT([['b1_1',0,[0,3.6,13],[0,1.3,0],40],['b1_1',1,[0,3.3,12],[0,1.2,0],40],['b1_2',0,[0,3.1,11],[0,1.2,0],40],['b1_2',1,[0,3,10],[0,1.2,0],40],['b1_3',0,[0,3.2,11],[0,1.2,0],40],['b1_3',1,[0,3.2,11.5],[0,1.2,0],40],['b1_4',0,[0,3.2,11.5],[0,1.2,0],40],['b1_4',1,[0,3.3,12],[0,1.2,0],40],['b1_5',0,[0,3.4,12],[0,1.2,0],40],['b1_5',1,[0,3.6,13],[0,1.3,0],42]]);},
 build(g){const S={};S.pn=PN(g,{});LB(g,'n','#4ce3fb',.7,-6,2.9);LB(g,'p','#fda4af',.7,6,2.9);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.xn=pn.xp=1.4;pn.nI=12;pn.heat=1;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.xn=pn.xp=1.4;pn.nI=12;pn.heat=1;
   pn.gap=T<c('b1_2').start?lerp(3,0,easeInOut(K('b1_1',.05,.4))):0;
   pn.grow=T<c('b1_1').start+1?.02:(T<c('b1_2').start?.04:(T<c('b1_3').start?lerp(.04,.55,easeInOut(K('b1_2',.2,.9))):lerp(.55,1,easeInOut(K('b1_3',.1,.7)))));
   pn.dif=T<c('b1_5').start?1:lerp(1,0,easeInOut(K('b1_5',.1,.7)));pn.E=T<c('b1_4').start?0:(T<c('b1_5').start?easeInOut(K('b1_4',.1,.8)):1);pn.shape=1;pn.ionVis=1;pn.frame(t);
@@ -953,8 +952,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.xn=pn.xp=1.4;pn.nI=12;pn.h
   pin(0,V3(0,1.3,1.3),'Điện trường nội · n → p','','green',NA('b1_4',.5,.7,.95,1),0,-100);
   pin(0,V3(-1.2,1.9,1.2),'Khuếch tán →','','',NA('b1_5',.1,.25,.55,.65),-80,-80);pin(1,V3(1.2,1.9,1.2),'← điện trường đẩy lại','','rose',NA('b1_5',.2,.35,.55,.65),80,-80);
   if(T>=c('b1_5').start+c('b1_5').dur*.55)stat('Cân bằng · dòng tổng = 0','vùng nghèo mang điện cố định',K('b1_5',.55,.7));
-  HL('b1',['b1_1','b1_2','b1_3','b1_4','b1_5'],t,S);
-}});
+};_f(S,u,t);
+  HL('b1',['b1_1','b1_2','b1_3','b1_4','b1_5'],t,S);}});
 
 /* ===== n2: Mức Fermi — vì sao mặt nước phải phẳng ===== */
 ACTS.push({id:'n2',from:'n2_1',to:'n2_3',
@@ -988,7 +987,7 @@ build(g){const S={};S.rb=new THREE.Group();g.add(S.rb);S.pn=PN(S.rb,{});S.pn.blo
   S.vm=new THREE.Group();g.add(S.vm);S.pb2=PN(S.vm,{});S.pb2.xn=S.pb2.xp=1.4;S.pb2.nI=12;S.ga=Gauge();mk(S.vm,S.ga,0,3.9,0);S.ga.scale.setScalar(1.2);LB(S.vm,'vôn kế = 0 V','#fde68a',.55,0,5.6);
   [-1,1].forEach(s=>{const pr=cyl(.05,.05,2.2,0xe5e7eb,{metalness:.9});pr.position.set(s*6.5,3.2,0);pr.rotation.z=s*.35;S.vm.add(pr);});
   hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'s1',S.s1);hkAdd(S,'s2',S.s2);hkAdd(S,'ta',S.ta);hkAdd(S,'tb',S.tb);hkAdd(S,'t1',S.t1);hkAdd(S,'t2',S.t2);hkAdd(S,'vdn',S.pb2.dn,S.pb2.dp);hkAdd(S,'ga',S.ga);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;
   const m1=T<c('b2_5').start-.2;S.rb.visible=m1;S.st.visible=T>=c('b2_3').start-.3&&m1;S.cmp.visible=T>=c('b2_5').start-.3&&T<c('b2_6').start-.2;S.vm.visible=T>=c('b2_6').start-.3;
   if(m1){const bend=T<c('b2_1').start+c('b2_1').dur*.6?0:(T<c('b2_2').start?lerp(0,.25,K('b2_1',.6,1)):lerp(.25,1,easeInOut(K('b2_2',.1,.7))));
     pn.rib=1;pn.Vb=1.2*bend;pn.grow=1;pn.shape=1;pn.vis=1;pn.fermi=K('b2_1',.15,.35);pn.fyL=-.3;pn.fyR=1.2*bend-1.5;pn.xn=pn.xp=1.4;pn.dif=0;pn.E=0;pn.frame(t);
@@ -999,15 +998,15 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;
   if(T>=c('b2_4').start&&m1)stat('V_bi = V_t · ln( N_a N_d / n_i² )','',K('b2_4',.45,.6)*(1-K('b2_4',.93,1)));
   if(S.cmp.visible){S.ta.setLevel(1,t,1);S.tb.setLevel(.05,t,1);S.t1.scale.y=1;S.t2.scale.y=1;pin(0,V3(0,1.9,0),'Pha tạp đổi 20 lần','V_bi chỉ đổi ~0,08 V','green',K('b2_5',.5,.7),0,-80);}
   if(S.vm.visible){S.pb2.vis=1;S.pb2.grow=1;S.pb2.E=1;S.pb2.dif=0;S.pb2.shape=1;S.pb2.frame(t);S.ga.setVal(0);pin(0,V3(0,1.2,1.3),'V_bi < E_g (Si: ~0,7 so với 1,12 eV)','','amber',K('b2_6',.15,.35),0,-60);pin(1,V3(6.5,3.8,0),'Thế tiếp xúc kim loại bù trừ hết','','rose',K('b2_6',.55,.75),-40,-60);}
-  HL('b2',['b2_1','b2_2','b2_3','b2_4','b2_5','b2_6'],t,S);
-}});
+};_f(S,u,t);
+  HL('b2',['b2_1','b2_2','b2_3','b2_4','b2_5','b2_6'],t,S);}});
 
 /* ===== b3: Poisson — điện trường và thế trong vùng nghèo ===== */
 ACTS.push({id:'b3',from:'b3_1',to:'b3_5',
 cam(){return camT([['b3_1',0,[0,3.6,12.5],[0,1.4,0],40],['b3_1',1,[0,3.4,11.5],[0,1.2,0],40],['b3_2',0,[0,3.2,11],[0,1.2,0],40],['b3_2',1,[0,3.2,10.5],[0,1.2,0],40],['b3_3',0,[0,3.2,11.5],[.3,1.2,0],40],['b3_3',1,[.3,3.2,11.5],[.3,1.2,0],40],['b3_4',0,[.3,3.2,11.5],[.3,1.2,0],40],['b3_4',1,[.3,3.2,11.5],[.3,1.2,0],40],
  ['b3_5',0,[0,4,13.5],[0,2.4,0],40],['b3_5',1,[0,4,13.5],[0,2.4,0],40]]);},
 build(g){const S={};S.pn=PN(g,{});LB(g,'n','#4ce3fb',.7,-6,2.9);LB(g,'p','#fda4af',.7,6,2.9);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.heat=1;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.heat=1;
   const asym=T>=c('b3_3').start-.1;const k=asym?easeInOut(K('b3_3',0,.3)):0;pn.xn=lerp(1.4,2.7,k);pn.xp=lerp(1.4,.5,k);
   pn.E=T<c('b3_2').start?0:(T<c('b3_3').start?easeInOut(K('b3_2',.15,.7)):1);pn.Emul=1;
   pn.rib=T>=c('b3_5').start-.2?1:0;pn.Vb=1.2*easeInOut(K('b3_5',.05,.5));pn.fermi=0;pn.frame(t);
@@ -1017,8 +1016,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;p
   if(T>=c('b3_4').start)stat('x_p / x_n = N_d / N_a','vùng nghèo lấn sâu vào phía nhẹ',K('b3_4',.35,.5)*(1-K('b3_4',.93,1)));
   pin(0,V3(0,3.3+.8,0),'Thế: đường cong bậc hai','tại mép = V_bi','amber',NA('b3_5',.45,.65,.95,1),0,-80);
   if(T>=c('b3_5').start+c('b3_5').dur*.55)stat('V_bi = ½ · E_max · W','= diện tích tam giác điện trường',K('b3_5',.55,.7));
-  HL('b3',['b3_1','b3_2','b3_3','b3_4','b3_5'],t,S);
-}});
+};_f(S,u,t);
+  HL('b3',['b3_1','b3_2','b3_3','b3_4','b3_5'],t,S);}});
 
 /* ===== n3: Cầu thang — từ điện tích tới bề rộng vùng nghèo ===== */
 ACTS.push({id:'n3',from:'n3_1',to:'n3_4',
@@ -1048,7 +1047,7 @@ ACTS.push({id:'b4',from:'b4_1',to:'b4_5',
 cam(){return camT([['b4_1',0,[0,3.4,13],[0,1.3,0],40],['b4_1',1,[0,3.4,13],[0,1.3,0],40],['b4_2',0,[0,3.4,10],[0,1.3,0],40],['b4_2',1,[0,3.2,9],[0,1.2,0],40],['b4_3',0,[0,3.2,9],[0,1.2,0],40],['b4_3',1,[0,3.2,9],[0,1.2,0],40],['b4_4',0,[0,3.2,9.5],[0,1.2,0],40],['b4_4',1,[0,3.2,9.5],[0,1.2,0],40],['b4_5',0,[0,3.2,10.5],[0,1.2,0],40],['b4_5',1,[0,3.4,12],[0,1.2,0],40]]);},
 build(g){const S={};S.pn=PN(g,{nI:12});S.ms=new THREE.Group();g.add(S.ms);S.br=bar(1,0xfde68a,.06);S.br.rotation.z=-Math.PI/2;S.ms.add(S.br);S.ms.position.y=2.9;[0,1].forEach(i=>{const p=bar(.5,0xfde68a,.06);p.position.set(0,-.5,0);S.ms.add(p);S['p'+i]=p;});
   S.hair=new THREE.Group();g.add(S.hair);const hr=cyl(.1,.1,6,0x3b2f2a,{metalness:.1,roughness:.9});hr.rotation.z=Math.PI/2;S.hair.add(hr);LB(S.hair,'sợi tóc ≈ 100 µm','#d6c3b0',.45,0,.6);S.hair.position.set(0,-.4,2.4);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'ruler',S.ms);hkAdd(S,'hair',S.hair);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.xn=3.6;pn.xp=.36;pn.E=1;pn.Emul=1;pn.heat=1;pn.frame(t);
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.xn=3.6;pn.xp=.36;pn.E=1;pn.Emul=1;pn.heat=1;pn.frame(t);
   const W=pn.xn+pn.xp;S.br.scale.y=W;S.br.position.x=-pn.xn;S.p0.position.x=-pn.xn;S.p1.position.x=pn.xp;S.ms.visible=T>=c('b4_2').start-.3;S.hair.visible=T>=c('b4_2').start+c('b4_2').dur*.6&&T<c('b4_3').start;
   pin(0,V3(0,2.9,0),'W = √( 2ε·V_bi/e · (N_a+N_d)/(N_a·N_d) )','','amber',NA('b4_1',.35,.55,.95,1),0,-70);
   if(T>=c('b4_2').start&&T<c('b4_3').start)stat('W ≈ 0,951 µm','Si · N_a = 10¹⁶ · N_d = 10¹⁵',K('b4_2',.45,.6));
@@ -1057,8 +1056,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;p
   pin(0,V3(0,1.3,1.4),'E_max tại tiếp giáp','','rose',NA('b4_4',.1,.3,.93,1),100,-90);
   if(T>=c('b4_4').start+c('b4_4').dur*.35&&T<c('b4_5').start)stat('E_max ≈ 1,34×10⁴ V/cm','= 2V_bi / W',K('b4_4',.35,.5));
   pin(0,V3(0,.9,0),'Không có hạt tải di động','→ không có dòng trôi','green',K('b4_5',.2,.4),0,70);
-  HL('b4',['b4_1','b4_2','b4_3','b4_4','b4_5'],t,S);
-}});
+};_f(S,u,t);
+  HL('b4',['b4_1','b4_2','b4_3','b4_4','b4_5'],t,S);}});
 
 /* ===== b5: Phân cực ngược ===== */
 ACTS.push({id:'b5',from:'b5_1',to:'b5_5',
@@ -1066,7 +1065,7 @@ cam(){return camT([['b5_1',0,[0,4.2,15.2],[0,2.2,0],40],['b5_1',1,[0,4.2,15.2],[
 build(g){const S={};S.pn=PN(g,{});S.pn.rg.position.y=3.0;S.bat=Battery();S.bat.scale.setScalar(.8);mk(g,S.bat,0,.55,3.2);
   S.w1=Wire([[-.1,1.3,3.2],[-3.5,1.3,3.2],[-3.5,1.1,1.25]]);S.w2=Wire([[.1,.0,3.2],[3.5,.0,3.2],[3.5,.6,1.25]]);g.add(S.w1,S.w2);
   LB(g,'n  (+)','#4ce3fb',.5,-6,2.9);LB(g,'p  (−)','#fda4af',.5,6,2.9);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'bat',S.bat);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;
   const VR=T<c('b5_2').start?lerp(0,1,easeInOut(K('b5_1',.2,.9))):(T<c('b5_3').start?lerp(1,3,easeInOut(K('b5_2',.1,.8))):(T<c('b5_4').start?lerp(3,4,K('b5_3',.2,.8)):lerp(4,5,easeInOut(K('b5_4',.1,.5)))));
   const f=Math.sqrt((.635+VR)/.635),fe=T<c('b5_2').start?1:f;
   pn.vis=1;pn.grow=1;pn.nI=12;pn.dif=0;pn.shape=1;pn.heat=1;pn.xn=.9*fe;pn.xp=.9*fe;pn.E=1;pn.Emul=.5+.5*fe/2;
@@ -1078,14 +1077,26 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;
   pin(1,V3(pn.xp,1.5,1.3),'W ∝ √(V_bi + V_R)','E_max cũng tăng','green',NA('b5_3',.4,.6,.95,1),90,-80);
   if(T>=c('b5_4').start+c('b5_4').dur*.2&&T<c('b5_5').start)stat('0,95 → 2,83 µm','gấp ~3 lần ở V_R = 5 V',K('b5_4',.2,.35));
   if(T>=c('b5_5').start+c('b5_5').dur*.55)stat('N_d ≈ 8×10¹⁵ cm⁻³','E_max = 2,5×10⁵ V/cm ở 25 V',K('b5_5',.55,.7));
-  HL('b5',['b5_1','b5_2','b5_3','b5_4','b5_5'],t,S);
+};_f(S,u,t);
+  HL('b5',['b5_1','b5_2','b5_3','b5_4','b5_5'],t,S);}});
+
+/* ===== n10: hàng rào chặn dòng ===== */
+ACTS.push({id:'n10',from:'n10_1',to:'n10_2',
+cam(){return camT([['n10_1',0,[0,3,13.5],[0,1.6,0],42],['n10_1',1,[0,3,13.5],[0,1.6,0],42],['n10_2',0,[0,3.4,14.5],[0,2,0],42],['n10_2',1,[0,3.4,14.5],[0,2,0],42]]);},
+build(g){const S={};const C=S.C=Climb(g);hkAdd(S,'crowd',...C.m,C.fl);hkAdd(S,'hill',...C.col,C.hl);hkAdd(S,'few',...C.m);hkAdd(S,'up',...C.col,C.hl);hkAdd(S,'down',...C.col,C.hl);return S;},
+update(S,u,t){const C=S.C,cur=curOf(['n10_1','n10_2']);let H=0;
+ if(cur==='n10_1')H=3*easeOut(KM('n10_1','hill',1.6));
+ else{const a=KM('n10_2','up',2),b=KM('n10_2','down',2);H=lerp(3,5,a);H=lerp(H,.5,b);}
+ C.frame(t,H);C.fr.visible=H>.3;
+ stat('hàng rào cao '+H.toFixed(1)+' → '+Math.round(C.NM*C.p)+' trên '+C.NM+' hạt vượt qua','cao thêm một bậc, số hạt vượt chia cho cùng một hệ số: hàm mũ',WN(MT('n10_1','crowd'),cue('n10_2').end));
+ HL('n10',['n10_1','n10_2'],t,S);
 }});
 
 /* ===== b6: Điện dung ===== */
 ACTS.push({id:'b6',from:'b6_1',to:'b6_4',
 cam(){return camT([['b6_1',0,[0,3.2,11.5],[0,1.2,0],40],['b6_1',1,[0,3.2,11.5],[0,1.2,0],40],['b6_2',0,[0,3,9],[0,1.3,0],40],['b6_2',1,[0,3,9],[0,1.3,0],40],['b6_3',0,[0,3,9],[0,1.3,0],40],['b6_3',1,[0,3,9],[0,1.3,0],40],['b6_4',0,[0,3.2,11],[0,1.8,0],40],['b6_4',1,[0,3.2,11],[0,1.8,0],40]]);},
 build(g){const S={};S.pn=PN(g,{});S.cp=new THREE.Group();S.cp.scale.setScalar(1.45);g.add(S.cp);S.C=Cap(S.cp);S.C.p1.scale.set(1.2,1.2,1.2);S.kn=Knob();mk(S.cp,S.kn,-5,3.2,0);S.kn.scale.setScalar(.9);mk(S.cp,box(9,.2,3,0x1f2a3a,{metalness:.5}),0,-.1,0);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'cp1',S.C.p1);hkAdd(S,'cp2',S.C.p2);hkAdd(S,'cd',S.C.d);hkAdd(S,'kn',S.kn);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;const cp=T>=c('b6_2').start-.3;pn.blocks=cp?0:1;pn.vis=cp?0:1;pn.grow=1;pn.xn=pn.xp=1.4;pn.E=.7;pn.dif=0;pn.nI=12;pn.frame(t);S.cp.visible=cp;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;const cp=T>=c('b6_2').start-.3;pn.blocks=cp?0:1;pn.vis=cp?0:1;pn.grow=1;pn.xn=pn.xp=1.4;pn.E=.7;pn.dif=0;pn.nI=12;pn.frame(t);S.cp.visible=cp;
   const VR=T<c('b6_3').start?lerp(0,5,easeInOut(K('b6_2',.25,.9))):(T<c('b6_4').start?5:.5+4.5*(.5+.5*Math.sin(t*1.1)));const f=Math.sqrt((.635+VR)/.635);
   if(cp){S.C.set(.55*f,t,1);S.kn.setAng(lerp(-2,2,VR/5));}
   pin(0,V3(-.7,1.2,1.2),'Bản tụ: lớp ion +','','amber',NA('b6_1',.3,.45,.93,1),-100,-80);pin(1,V3(.7,1.2,1.2),'Bản tụ: lớp ion −','','',NA('b6_1',.5,.65,.93,1),100,-80);pin(2,V3(0,2.4,0),'Khe cách điện dày W','','green',NA('b6_1',.7,.85,.97,1),0,-60);
@@ -1093,8 +1104,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;const cp=T>=c('b6_2').start-.3;pn.bloc
   if(T>=c('b6_2').start+c('b6_2').dur*.5&&T<c('b6_3').start)stat('C′ = ε / W','∝ (V_bi + V_R)^(−1/2)',K('b6_2',.5,.65));
   if(T>=c('b6_3').start&&T<c('b6_4').start)stat(T<c('b6_3').start+c('b6_3').dur*.5?'3,66 nF/cm²':'C = 0,366 pF','V_R = 5 V · A = 10⁻⁴ cm²',K('b6_3',.15,.3)*(1-K('b6_3',.93,1)));
   pin(0,V3(0,2.5,0),'Tụ chỉnh bằng điện áp','','amber',NA('b6_4',.3,.5,.95,1),0,-70);
-  HL('b6',['b6_1','b6_2','b6_3','b6_4'],t,S);
-}});
+};_f(S,u,t);
+  HL('b6',['b6_1','b6_2','b6_3','b6_4'],t,S);}});
 
 /* ===== n5: Vì sao 1/C² là hàm bậc nhất của V ===== */
 ACTS.push({id:'n5',from:'n5_1',to:'n5_2',
@@ -1120,15 +1131,15 @@ build(g){const S={};S.pn=PN(g,{});S.rl=new THREE.Group();g.add(S.rl);mk(S.rl,box
   S.lanes=[[.9,1.4,0x38def8,'N_d lớn · thước trượt ít'],[1.8,-1.2,0xfbc524,'N_d nhỏ · thước trượt nhiều']].map(([s,z,col,name])=>{const L=new THREE.Group();S.rl.add(L);const rail=box(11,.08,.14,0x94a3b8,{metalness:.6});rail.position.set(2.5,.05,z);L.add(rail);for(let i=0;i<=5;i++){const tk=box(.05,.28,.05,0xe2e8f0);tk.position.set(i*s,.2,z);L.add(tk);if(z>0)LB(L,i+' V',  '#e2e8f0',.32,i*s,.7,z);}
     const ic=box(.12,.55,.12,0xf73c6b,{emissive:0xce093a});ic.position.set(-.725*s,.3,z);L.add(ic);const cart=box(.45,.4,.45,col,{metalness:.5});cart.position.set(0,.25,z);L.add(cart);LB(L,name,'#e2e8f0',.4,3.2,1.2,z);L.cart=cart;L.s=s;L.ic=ic;L.z=z;return L;});
   LB(S.rl,'−V_bi','#fda4af',.4,-.725*.9,1.1,1.4);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'c0',S.lanes[0].cart);hkAdd(S,'c1',S.lanes[1].cart);hkAdd(S,'ic0',S.lanes[0].ic);hkAdd(S,'ic1',S.lanes[1].ic);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;const rl=T>=c('b7_3').start-.3;S.rl.visible=rl;pn.blocks=rl?0:1;pn.vis=rl?0:1;pn.grow=1;pn.xn=3.4;pn.xp=.25;pn.E=1;pn.nI=12;pn.dif=0;pn.frame(t);
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;const rl=T>=c('b7_3').start-.3;S.rl.visible=rl;pn.blocks=rl?0:1;pn.vis=rl?0:1;pn.grow=1;pn.xn=3.4;pn.xp=.25;pn.E=1;pn.nI=12;pn.dif=0;pn.frame(t);
   const VR=rl?(((T-c('b7_3').start)*.55)%5):0;S.lanes.forEach(L=>{L.cart.position.x=(VR)*L.s;});
   pin(0,V3(-1,1.6,1.3),'Vùng nghèo nằm gần hết ở phía n','p⁺ pha tạp rất nặng','amber',NA('b7_1',.45,.7,.97,1),-100,-80);
   if(T>=c('b7_2').start&&T<c('b7_3').start-.2)stat('(1/C′)² = 2(V_bi + V_R) / (e·ε·N_d)','hàm bậc nhất của V_R',K('b7_2',.4,.55));
   pin(0,V3(4,.6,1.4),'Mỗi vôn: thước trượt thêm một đoạn đều','','green',NA('b7_3',.3,.5,.95,1),30,-90);
   pin(0,V3(-.65,.8,1.4),'Điểm khởi đầu = −V_bi','','rose',NA('b7_4',.2,.4,.95,1),-60,-90);pin(1,V3(5,.7,-1.2),'Độ dốc → N_d','','amber',NA('b7_4',.55,.75,.95,1),20,-100);
   if(T>=c('b7_5').start+c('b7_5').dur*.1)stat(T<c('b7_5').start+c('b7_5').dur*.5?'V_bi = 0,725 V · N_d ≈ 1,96×10¹⁵':'N_a ≈ 1,64×10¹⁷ cm⁻³',T<c('b7_5').start+c('b7_5').dur*.5?'đọc từ điểm cắt và độ dốc':'tính ngược từ V_bi',K('b7_5',.1,.22)*(1-K('b7_5',.93,1)));
-  HL('b7',['b7_1','b7_2','b7_3','b7_4','b7_5'],t,S);
-}});
+};_f(S,u,t);
+  HL('b7',['b7_1','b7_2','b7_3','b7_4','b7_5'],t,S);}});
 
 /* ===== b8: Đánh thủng ===== */
 ACTS.push({id:'b8',from:'b8_1',to:'b8_6',
@@ -1139,7 +1150,7 @@ build(g){const S={};S.pn=PN(g,{});S.tn=new THREE.Group();g.add(S.tn);S.wall=Land
   S.arr=[0,1,2,3,4,5].map(i=>{const a=Arrow(0xfde68a);a.position.set(-5+i*1.8,-.3,1.5);S.av.add(a);a.setLen(.8);return a;});
   S.tw=new THREE.Group();g.add(S.tw);S.t1=tower(3,0xf73c6b,.9);mk(S.tw,S.t1,-2,0,0);S.t2=tower(.7,0x38def8,.9);mk(S.tw,S.t2,2,0,0);S.k1=Tank(1.4,1.4,1.4,20,COL.viol);mk(S.tw,S.k1,-4.4,0,0);S.k2=Tank(1.4,1.4,1.4,20,COL.viol);mk(S.tw,S.k2,4.4,0,0);mk(S.tw,box(12,.2,3,0x1f2a3a,{metalness:.5}),0,-.1,0);
   LB(S.tw,'N_B thấp','#ddd6fe',.45,-4.4,2);LB(S.tw,'V_B cao','#fecaca',.5,-2,3.4);LB(S.tw,'N_B cao','#ddd6fe',.45,4.4,2);LB(S.tw,'V_B thấp','#bae6fd',.5,2,1.1);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'wall',S.wall.group);hkAdd(S,'tm',S.tm);hkAdd(S,'at',S.at);hkAdd(S,'ae',S.ae);hkAdd(S,'ah',S.ah);hkAdd(S,'arr',S.arr);hkAdd(S,'t1',S.t1);hkAdd(S,'k1',S.k1);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;
   const m1=T<c('b8_2').start-.2,m2=T>=c('b8_2').start-.2&&T<c('b8_3').start-.2,m3=T>=c('b8_3').start-.2&&T<c('b8_5').start-.2,m4=T>=c('b8_5').start-.2;
   pn.blocks=pn.vis=m1?1:0;S.tn.visible=m2;S.av.visible=m3;S.tw.visible=m4;
   pn.grow=1;pn.xn=1.8;pn.xp=1.8;pn.E=1;pn.Emul=.5+1.5*easeInOut(K('b8_1',.1,.9));pn.dif=0;pn.nI=12;pn.dif=T<c('b8_1').start?0:easeInOut(K('b8_1',.45,1))*.9;pn.frame(t);
@@ -1159,8 +1170,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;
   if(m4){S.k1.setLevel(.05,t,1);S.k2.setLevel(1,t,1);S.t1.scale.y=T<c('b8_6').start?cl(K('b8_5',.1,.5)*1.2,.01,1):1;S.t2.scale.y=T<c('b8_6').start?cl(K('b8_5',.1,.5)*1.2,.01,1):1;
     if(T>=c('b8_5').start+c('b8_5').dur*.55&&T<c('b8_6').start)stat('V_B = ε·E_crit² / (2e·N_B)','phía nhẹ càng thấp, V_B càng cao',K('b8_5',.55,.7));
     if(T>=c('b8_6').start)stat('≈ 100 V  ↔  110 V','N_B ≈ 4×10¹⁵ · E_crit ≈ 3,7×10⁵ V/cm',K('b8_6',.25,.4));}
-  HL('b8',['b8_1','b8_2','b8_3','b8_4','b8_5','b8_6'],t,S);
-}});
+};_f(S,u,t);
+  HL('b8',['b8_1','b8_2','b8_3','b8_4','b8_5','b8_6'],t,S);}});
 
 /* ===== n6: Xuyên hầm — vì sao bức tường phải mỏng ===== */
 ACTS.push({id:'n6',from:'n6_1',to:'n6_2',
@@ -1232,7 +1243,7 @@ build(g){const S={};S.pn=PN(g,{});S.pf=new THREE.Group();g.add(S.pf);S.rows=[[2.
   S.C2=Cap(S.lc);S.C2.set(1.2,0,1);S.C2.p1.visible=S.C2.p2.visible=false;
   S.ga=Gauge();mk(S.lc,S.ga,4.2,3,0);S.ga.scale.setScalar(1.2);LB(S.lc,'kim dò đài','#fde68a',.45,4.2,4.5);S.lm=[];for(let i=0;i<6;i++){const m=marble(COL.e,.1,2.4);S.lc.add(m);S.lm.push(m);}
   S.k2=Knob();mk(S.lc,S.k2,4.2,.4,0);S.k2.scale.setScalar(.7);hkAdd(S,'nB',S.pn.nB);hkAdd(S,'pB',S.pn.pB);hkAdd(S,'dn',S.pn.dn);hkAdd(S,'dp',S.pn.dp);hkAdd(S,'e',S.pn.e);hkAdd(S,'h',S.pn.h);hkAdd(S,'de',S.pn.de);hkAdd(S,'dh',S.pn.dh);hkAdd(S,'dI',S.pn.dI);hkAdd(S,'aI',S.pn.aI);hkAdd(S,'ar',S.pn.ar);hkAdd(S,'land',S.pn.land.group);hkAdd(S,'fL',S.pn.fL);hkAdd(S,'fR',S.pn.fR);hkAdd(S,'r0',S.rows[0]);hkAdd(S,'r1',S.rows[1]);hkAdd(S,'r2',S.rows[2]);hkAdd(S,'cp1',S.C.p1);hkAdd(S,'cp2',S.C.p2);hkAdd(S,'cd',S.C.d);hkAdd(S,'k2',S.k2);hkAdd(S,'ga',S.ga);return S;},
-update(S,u,t){const c=id=>cue(id),pn=S.pn;
+update(S,u,t){const _f=(S,u,t)=>{const c=id=>cue(id),pn=S.pn;
   const mp=T<c('b9_4').start-.2||T>=c('b9_7').start-.2,mr=T>=c('b9_4').start-.2&&T<c('b9_5').start-.2,mv=T>=c('b9_5').start-.2&&T<c('b9_6').start-.2,ml=T>=c('b9_6').start-.2&&T<c('b9_7').start-.2;
   pn.blocks=pn.vis=mp?1:0;S.pf.visible=mr;S.vc.visible=mv;S.lc.visible=ml;
   const fin=T>=c('b9_7').start-.2;pn.grow=1;pn.pN=pn.pP=fin?1:.5;pn.xn=pn.xp=fin?1.4:1.8;pn.nI=fin?12:20;pn.shape=fin?1:(T<c('b9_2').start?1:2);pn.dif=fin?lerp(0,.9,easeInOut(K('b9_7',.6,1))):0;
@@ -1247,8 +1258,8 @@ update(S,u,t){const c=id=>cue(id),pn=S.pn;
     S.lm.forEach((m,i)=>{const q=Math.sin(ph+i*1.05);m.position.set(lerp(-1.5,1.5,.5+.5*q),1.3+.0*q,0.6*Math.cos(ph+i*1.05));plainGlow(m);setMarble(m,1);});S.C2.set(1.5-.9*sc,t,0);S.C2.p1.visible=S.C2.p2.visible=true;S.C2.p1.position.x+=1.6;S.C2.p2.position.x+=1.6;S.C2.d.position.x=1.6;S.C2.ch.forEach(([a,b])=>{a.position.x+=1.6;b.position.x+=1.6;});
     stat('f ∝ 1/√C  →  f ∝ (V_bi + V_R)','m = −3/2: kim dò đài chạy đều',K('b9_6',.3,.45));}
   if(fin&&K('b9_7',.55,.7)>0)pin(0,V3(0,3.0+.5,0),'Buổi sau: hạ hàng rào xuống','dòng điện của điốt chảy','green',K('b9_7',.6,.8),0,-70);
-  HL('b9',['b9_1','b9_2','b9_3','b9_4','b9_5','b9_6','b9_7'],t,S);
-}});
+};_f(S,u,t);
+  HL('b9',['b9_1','b9_2','b9_3','b9_4','b9_5','b9_6','b9_7'],t,S);}});
 
 /* ================= KHỞI ĐỘNG + ĐIỀU KHIỂN ================= */
 const bp=document.getElementById('bp'),bfs=document.getElementById('bfs'),tm=document.getElementById('tm'),pg=document.getElementById('pg'),ui=document.getElementById('ui'),hero=document.getElementById('hero-play');
@@ -1276,7 +1287,8 @@ function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI(
 function loop(now){if(lt&&pl){g+=Math.min(.08,(now-lt)/1000)*spd;if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
 bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;if(bfs)bfs.onclick=e=>{e.stopPropagation();toggleFs();};
 const bgmBtn=document.getElementById('bgm-btn');const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';const IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';function updateBgmBtn(){if(!bgmBtn)return;bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;bgmBtn.style.opacity=bgmOn?'1':'.45';bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';}if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;if(!bgmOn)bgm.pause();else if(pl)bgm.play().catch(()=>{});updateBgmBtn();showUI();};updateBgmBtn();
-const ccBtn=document.getElementById('cc-btn');function updateCcBtn(){if(!ccBtn)return;ccBtn.style.opacity=ccOn?'1':'.45';ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');ccBtn.title=ccOn?'Tắt phụ đề (C)':'Bật phụ đề (C)';}if(ccBtn)ccBtn.onclick=e=>{e.stopPropagation();ccOn=!ccOn;updateCcBtn();showSub(g);showUI();};updateCcBtn();
+const ccBtn=document.getElementById('cc-btn');function updateCcBtn(){if(!ccBtn)return;ccBtn.style.opacity=ccOn?'1':'.45';ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');ccBtn.title=ccOn?'Tắt phụ đề (C)':'Bật phụ đề (C)';}if(ccBtn)ccBtn.onclick=e=>{e.stopPropagation();ccOn=!ccOn;updateCcBtn();
+showSub(g);showUI();};updateCcBtn();
 const spdBtn=document.getElementById('spd-btn');function updateSpdBtn(){if(!spdBtn)return;spdBtn.textContent=spd+'×';}if(spdBtn)spdBtn.onclick=e=>{e.stopPropagation();spd=SPDS[(SPDS.indexOf(spd)+1)%SPDS.length];vo.playbackRate=spd;updateSpdBtn();showUI();};updateSpdBtn();
 const seekTo=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;renderAt(g,true);saveTime(true);};
 pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);seekTo(e);};pg.onpointermove=e=>{if(dr)seekTo(e);};pg.onpointerup=()=>{dr=0;};
@@ -1294,5 +1306,30 @@ prepareActs();buildProg();
 window.__demo={seek(t){g=cl(t,0,TOT);pl=0;updateButtons();renderAt(g,true);saveTime(true);},play(){if(!pl)togglePlay();},pause(){if(pl)togglePlay();saveTime(true);},save(){saveTime(true);},total:TOT,
   acts:ACTS.map(a=>({id:a.id,t0:a.t0,t1:a.t1})),cues:CUES.map(c=>({id:c.id,start:c.start,end:c.end}))};
 updateButtons();updateFsBtn();const q=new URLSearchParams(location.search).get('t');g=q!==null&&!isNaN(+q)?cl(+q,0,TOT):loadTime();renderAt(g,false);requestAnimationFrame(loop);
+
+(()=>{
+  const vb=document.getElementById('vol-btn'),vs=document.getElementById('vol-sl');
+  if(!vb||!vs)return;
+  let v=1;try{const sv=parseFloat(localStorage.getItem('hub_vid_vol'));if(!isNaN(sv))v=Math.max(0,Math.min(1,sv));}catch(_){}
+  let lv=v>0?v:1;
+  const ION='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const IOFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  const apply=(nv,sv)=>{
+    v=Math.max(0,Math.min(1,nv));if(v>0)lv=v;
+    if(typeof vo!=='undefined'){vo.volume=v;vo.muted=(v===0);}
+    if(typeof bgm!=='undefined'){bgm.volume=v*0.08;bgm.muted=(v===0);}
+    vs.value=String(v);
+    vb.innerHTML=v>0?ION:IOFF;
+    vb.style.opacity=v>0?'1':'.5';
+    if(sv)try{localStorage.setItem('hub_vid_vol',v.toFixed(2));}catch(_){}
+  };
+  ['pointerdown','mousedown','click'].forEach(ev=>{
+    vs.addEventListener(ev,e=>e.stopPropagation());
+    vb.addEventListener(ev,e=>e.stopPropagation());
+  });
+  vs.addEventListener('input',e=>{e.stopPropagation();apply(parseFloat(vs.value),true);});
+  vb.addEventListener('click',e=>{e.stopPropagation();apply(v>0?0:lv,true);});
+  apply(v,false);
+})();
 })();
 </script></body></html>
