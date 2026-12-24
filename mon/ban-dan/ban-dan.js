@@ -963,8 +963,24 @@ window.renderLS = renderLS;
 
   let vpOv = null, vpFrame = null, vpBody = null, vpTitleEl = null, vpSideEl = null, vpCurId = null;
   const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  function lockLandscape() {
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        Promise.resolve(screen.orientation.lock('landscape')).catch(() => {});
+      }
+    } catch (_) {}
+  }
+  function unlockOrientation() {
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    } catch (_) {}
+  }
   function syncVidFs() {
     const on = (vpBody && getFsEl() === vpBody) || (vpOv && vpOv.classList.contains('vp-max'));
+    if (on) lockLandscape();
+    else unlockOrientation();
     try { vpFrame && vpFrame.contentWindow && vpFrame.contentWindow.postMessage({ type: 'vp-fs-state', fs: !!on }, '*'); } catch (_) {}
   }
   function exitVidFs() {
@@ -975,6 +991,7 @@ window.renderLS = renderLS;
       }
     }
     if (vpOv) vpOv.classList.remove('vp-max');
+    unlockOrientation();
     syncVidFs();
   }
   function toggleVidFs() {
