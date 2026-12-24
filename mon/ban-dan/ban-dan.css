@@ -192,20 +192,47 @@ body{padding-top:40px}
 #toc-links a.grp{font-weight:600;margin-top:2px;color:var(--ink)}
 
 /* ---- Popup Video 3D (khung rộng gần bằng trang, ẩn thanh tiêu đề, không tự đóng khi tab/bấm ngoài) ---- */
-#vp-ov{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78)}
-#vp-ov[hidden]{display:none}
-.vp-win{width:min(97vw,calc(95dvh * 16 / 9));min-width:min(97vw,calc(95dvh * 16 / 9));flex:none;resize:none;display:flex;flex-direction:column;background:#070a0f;border:1px solid var(--g);border-radius:var(--r);box-shadow:0 20px 64px rgba(0,0,0,.72);overflow:hidden}
-.vp-body{width:100%;aspect-ratio:16/9;flex:none;background:#070a0f;position:relative;overflow:hidden}
+/* ===== Nút mở Video ngoài màn hình chọn bài: CHỈ ICON đỏ-trắng to, không chữ, không khung ===== */
+.lp-vid-hero{grid-column:1/-1;appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 0 8px!important;margin:0 auto 4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+.lp-vid-hero:hover,.lp-vid-hero:focus-visible{transform:scale(1.08);filter:brightness(1.08);outline:0}
+.lp-vid-hero svg{width:70px;height:70px;display:block}
+
+/* ===== Trình phát Video 3D kiểu YouTube (nền đặc, thanh đầu liền mạch không đường kẻ) ===== */
+#vp-ov{position:fixed;inset:0;z-index:120;background:#0f1012;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#vp-ov::-webkit-scrollbar{display:none}
+#vp-ov[hidden]{display:none!important}
+.vp-top{position:sticky;top:0;z-index:20;height:46px;display:flex;align-items:center;padding:0 20px;background:#0f1012;border:0}
+.vp-logo-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:4px 6px 4px 0;display:inline-flex;align-items:center;gap:8px;color:#f1f1f1;font:700 18px/1 var(--font-logo,var(--font-ui));letter-spacing:-.02em;cursor:pointer;transition:opacity .15s}
+.vp-logo-btn:hover,.vp-logo-btn:focus-visible{opacity:.82;outline:0}
+.vp-logo-btn svg{width:28px;height:28px;display:block;flex:none}
+.vp-layout{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:22px;padding:6px 20px 32px;align-items:start}
+.vp-main{min-width:0;display:flex;flex-direction:column}
+.vp-body{width:100%;aspect-ratio:16/9;background:#070a0f;position:relative;overflow:hidden;border-radius:10px}
 #vp-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#070a0f}
-.vp-x{appearance:none;-webkit-appearance:none;position:absolute;top:10px;right:10px;z-index:20;width:30px;height:30px;border:0;background:transparent;color:rgba(255,255,255,.78);font:400 22px/1 var(--font-ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 6px rgba(0,0,0,.75);opacity:.7;transition:opacity .15s,color .15s,transform .15s}
-.vp-x:hover,.vp-x:focus-visible{opacity:1;color:#ff6b6b;transform:scale(1.1)}
-.vp-body:fullscreen{width:100%;height:100%;aspect-ratio:auto;background:#070a0f}
-.vp-body:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;background:#070a0f}
-.vp-body:fullscreen .vp-x{display:none}
-.vp-body:-webkit-full-screen .vp-x{display:none}
-#vp-ov.vp-max .vp-win{width:100vw;min-width:100vw;height:100dvh;border:0;border-radius:0}
-#vp-ov.vp-max .vp-body{flex:1;min-height:0;aspect-ratio:auto}
-#vp-ov.vp-max .vp-x{display:none}
+.vp-meta{padding:12px 2px 6px}
+.vp-title{margin:0;font:700 19px/1.38 var(--font-svg,var(--font-ui));color:#f1f1f1}
+.vp-side{min-width:0;display:flex;flex-direction:column;gap:10px}
+.vp-item{appearance:none;-webkit-appearance:none;width:100%;border:0;padding:4px;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:156px minmax(0,1fr);gap:10px;align-items:start;transition:background .15s}
+.vp-item:hover,.vp-item:focus-visible{background:#1b1d21}
+.vp-thumb{position:relative;width:100%;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:#181a1f}
+.vp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vp-dur{position:absolute;right:5px;bottom:6px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.82);color:#fff;font:600 11px/1.1 var(--font-ui);font-variant-numeric:tabular-nums}
+.vp-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22)}
+.vp-prog i{display:block;height:100%;background:#ff0033}
+.vp-itxt{min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:1px}
+.vp-ititle{font:600 13px/1.38 var(--font-svg,var(--font-ui));color:#e6e6e1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vp-ich{font:500 11.5px/1.2 var(--font-ui);color:#8f9196}
+.vp-body:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#070a0f}
+.vp-body:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#070a0f}
+#vp-ov.vp-max{overflow:hidden}
+#vp-ov.vp-max .vp-top,#vp-ov.vp-max .vp-meta,#vp-ov.vp-max .vp-side{display:none}
+#vp-ov.vp-max .vp-layout{display:block;max-width:none;padding:0}
+#vp-ov.vp-max .vp-body{width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0}
+@media(max-width:960px){
+  .vp-layout{grid-template-columns:1fr;gap:16px;padding:6px 12px 24px}
+  .vp-title{font-size:16.5px}
+  .vp-item{grid-template-columns:140px minmax(0,1fr)}
+}
 
 /* ---- Màn hình chọn nhanh bài học lúc mới vào ---- */
 @keyframes lpFadeIn{from{opacity:0}to{opacity:1}}

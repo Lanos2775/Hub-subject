@@ -885,8 +885,16 @@ window.renderLS = renderLS;
   });
 
   const picker = $('lesson-picker');
+  const VID_ICON_SVG =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      '<rect width="64" height="64" rx="16" fill="#d9262e"/>' +
+      '<rect x="5" y="5" width="54" height="54" rx="12" fill="#e53935" stroke="#ffffff" stroke-width="3.5"/>' +
+      '<path d="M20 20 L32 32 L20 44" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line x1="36" y1="44" x2="46" y2="44" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
+    '</svg>';
   if (picker) {
     picker.innerHTML = `<div class="lp-grid">
+      <button type="button" class="lp-vid-hero" data-open-videos aria-label="Xem video bài giảng" title="Xem video bài giảng">${VID_ICON_SVG}</button>
       <button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:0">
         <span class="lp-num">0</span><span class="lp-txt">Bài tập tuần 9–16 &amp; Bonus vẽ giản đồ (Quiz M)</span>
       </button>${BAN_DAN_LESSONS.map((l, i) => {
@@ -897,6 +905,10 @@ window.renderLS = renderLS;
       return `<button type="button" class="${cls}" data-id="${l.id}" style="--i:${i + 1}"><span class="lp-num">${num}</span><span class="lp-txt">${name}</span></button>`;
     }).join('')}</div>`;
     picker.onclick = e => {
+      if (e.target.closest('[data-open-videos]')) {
+        if (window.VideoPopup) window.VideoPopup.open('4');
+        return;
+      }
       const b = e.target.closest('.lp-btn');
       if (!b || picker.classList.contains('leaving')) return;
       if (b.hasAttribute('data-quiz')) {
@@ -921,19 +933,35 @@ window.renderLS = renderLS;
 (function taskbar() {
   const $ = id => document.getElementById(id);
   const BAN_DAN_VIDEOS = {
-    '4': { src: 'video/bai4-video/buoi-4-video.html', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
-    '5': { src: 'video/bai5-video/buoi-5-video.html', title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
-    '6': { src: 'video/bai6-video/buoi-6-video.html', title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
-    '7': { src: 'video/bai7-video/buoi-7-video.html', title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
-    '8': { src: 'video/bai8-video/buoi-8-video.html', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
-    '9': { src: 'video/bai9-video/buoi-9-video.html', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
-    '10': { src: 'video/bai10-video/buoi-10-video.html', title: 'Điốt tiếp giáp p-n' },
-    '11': { src: 'video/bai11-video/buoi-11-video.html', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
-    '12': { src: 'video/bai12-video/buoi-12-video.html', title: 'Transistor hiệu ứng trường MOSFET' },
-    '13': { src: 'video/bai13-video/buoi-13-video.html', title: 'Transistor lưỡng cực BJT' }
+    '4':  { src: 'video/bai4-video/buoi-4-video.html',   thumb: 'video/thumbs/b4.webp',  dur: '22:06', sec: 1326, title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
+    '5':  { src: 'video/bai5-video/buoi-5-video.html',   thumb: 'video/thumbs/b5.webp',  dur: '17:29', sec: 1049, title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
+    '6':  { src: 'video/bai6-video/buoi-6-video.html',   thumb: 'video/thumbs/b6.webp',  dur: '24:53', sec: 1493, title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
+    '7':  { src: 'video/bai7-video/buoi-7-video.html',   thumb: 'video/thumbs/b7.webp',  dur: '24:57', sec: 1497, title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
+    '8':  { src: 'video/bai8-video/buoi-8-video.html',   thumb: 'video/thumbs/b8.webp',  dur: '22:19', sec: 1339, title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
+    '9':  { src: 'video/bai9-video/buoi-9-video.html',   thumb: 'video/thumbs/b9.webp',  dur: '20:11', sec: 1211, title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
+    '10': { src: 'video/bai10-video/buoi-10-video.html', thumb: 'video/thumbs/b10.webp', dur: '23:49', sec: 1429, title: 'Điốt tiếp giáp p-n' },
+    '11': { src: 'video/bai11-video/buoi-11-video.html', thumb: 'video/thumbs/b11.webp', dur: '28:02', sec: 1682, title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
+    '12': { src: 'video/bai12-video/buoi-12-video.html', thumb: 'video/thumbs/b12.webp', dur: '33:58', sec: 2038, title: 'Transistor hiệu ứng trường MOSFET' },
+    '13': { src: 'video/bai13-video/buoi-13-video.html', thumb: 'video/thumbs/b13.webp', dur: '20:16', sec: 1216, title: 'Transistor lưỡng cực BJT' }
   };
 
-  let vpOv = null, vpFrame = null, vpBody = null, vpCurId = null;
+  function getVidProgress(id) {
+    const info = BAN_DAN_VIDEOS[String(id)];
+    if (!info || !info.sec) return 0;
+    const suffix = 'buoi-' + id + '-video.html';
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('hub_vid_t:') && k.endsWith(suffix)) {
+          const t = parseFloat(localStorage.getItem(k));
+          if (!isNaN(t) && t > 1) return Math.min(100, Math.max(2, (t / info.sec) * 100));
+        }
+      }
+    } catch (_) {}
+    return 0;
+  }
+
+  let vpOv = null, vpFrame = null, vpBody = null, vpTitleEl = null, vpSideEl = null, vpCurId = null;
   const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   function syncVidFs() {
     const on = (vpBody && getFsEl() === vpBody) || (vpOv && vpOv.classList.contains('vp-max'));
@@ -971,6 +999,31 @@ window.renderLS = renderLS;
     vpOv.classList.add('vp-max');
     syncVidFs();
   }
+  function renderVidPlaylist(activeId) {
+    if (!vpSideEl) return;
+    vpSideEl.innerHTML = '';
+    Object.keys(BAN_DAN_VIDEOS).forEach(vidId => {
+      if (vidId === String(activeId)) return;
+      const v = BAN_DAN_VIDEOS[vidId];
+      const pct = getVidProgress(vidId);
+      const progHtml = pct > 0 ? '<div class="vp-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '';
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'vp-item';
+      item.innerHTML =
+        '<div class="vp-thumb">' +
+          '<img src="' + v.thumb + '" alt="Bài ' + vidId + '" loading="lazy">' +
+          '<span class="vp-dur">' + v.dur + '</span>' +
+          progHtml +
+        '</div>' +
+        '<div class="vp-itxt">' +
+          '<span class="vp-ititle">' + v.title + '</span>' +
+          '<span class="vp-ich">Bài ' + vidId + '</span>' +
+        '</div>';
+      item.onclick = () => openVidPopup(vidId);
+      vpSideEl.appendChild(item);
+    });
+  }
   function ensureVidPopup() {
     if (vpOv) return;
     vpOv = document.createElement('div');
@@ -978,33 +1031,54 @@ window.renderLS = renderLS;
     vpOv.setAttribute('role', 'dialog');
     vpOv.setAttribute('aria-modal', 'true');
     vpOv.setAttribute('aria-label', 'Video 3D minh họa');
+    const logoSvg =
+      '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+        '<rect width="64" height="64" rx="16" fill="#d9262e"/>' +
+        '<rect x="5" y="5" width="54" height="54" rx="12" fill="#e53935" stroke="#ffffff" stroke-width="3.5"/>' +
+        '<path d="M20 20 L32 32 L20 44" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<line x1="36" y1="44" x2="46" y2="44" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
+      '</svg>';
     vpOv.innerHTML =
-      '<div class="vp-win">' +
-        '<div class="vp-body">' +
-          '<iframe id="vp-frame" allow="fullscreen; autoplay" allowfullscreen></iframe>' +
-          '<button class="vp-x" type="button" aria-label="Đóng video" title="Đóng video (Esc)">×</button>' +
+      '<div class="vp-top">' +
+        '<button class="vp-logo-btn" type="button" aria-label="Quay lại" title="Quay lại (Esc)">' +
+          logoSvg + '<span>NaN</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="vp-layout">' +
+        '<div class="vp-main">' +
+          '<div class="vp-body">' +
+            '<iframe id="vp-frame" allow="fullscreen; autoplay" allowfullscreen></iframe>' +
+          '</div>' +
+          '<div class="vp-meta">' +
+            '<h2 class="vp-title" id="vp-title"></h2>' +
+          '</div>' +
         '</div>' +
+        '<aside class="vp-side" id="vp-side" aria-label="Danh sách video khác"></aside>' +
       '</div>';
     document.body.appendChild(vpOv);
     vpFrame = $('vp-frame');
     vpBody = vpOv.querySelector('.vp-body');
+    vpTitleEl = $('vp-title');
+    vpSideEl = $('vp-side');
     document.addEventListener('fullscreenchange', syncVidFs);
     document.addEventListener('webkitfullscreenchange', syncVidFs);
     window.addEventListener('message', e => {
       if (e.data && e.data.type === 'vp-toggle-fs' && vpFrame && e.source === vpFrame.contentWindow) toggleVidFs();
     });
-    // Chỉ cho phép đóng qua nút × (hoặc nút trên taskbar), không đóng khi bấm ra ngoài hoặc tab ra ngoài
-    vpOv.querySelector('.vp-x').onclick = closeVidPopup;
+    vpOv.querySelector('.vp-logo-btn').onclick = closeVidPopup;
   }
   function openVidPopup(id) {
-    const info = BAN_DAN_VIDEOS[String(id)];
-    if (!info) return;
+    const key = BAN_DAN_VIDEOS[String(id)] ? String(id) : '4';
+    const info = BAN_DAN_VIDEOS[key];
     ensureVidPopup();
-    vpCurId = String(id);
+    vpCurId = key;
     if (vpFrame.getAttribute('data-src') !== info.src) {
       vpFrame.setAttribute('data-src', info.src);
       vpFrame.src = info.src;
     }
+    if (vpTitleEl) vpTitleEl.textContent = 'Bài ' + vpCurId + ' · ' + info.title;
+    renderVidPlaylist(vpCurId);
+    vpOv.scrollTop = 0;
     vpOv.hidden = false;
     syncVidFs();
     const bv = $('tb-vid');
@@ -1020,7 +1094,7 @@ window.renderLS = renderLS;
     const bv = $('tb-vid');
     if (bv) { bv.classList.remove('on'); bv.setAttribute('aria-pressed', 'false'); }
   }
-  window.VideoPopup = { open: () => openVidPopup(cur), close: closeVidPopup, toggleFs: toggleVidFs };
+  window.VideoPopup = { open: id => openVidPopup(id !== undefined ? id : cur), close: closeVidPopup, toggleFs: toggleVidFs };
 
   let cur = '7';
   const idx = () => BAN_DAN_LESSONS.findIndex(l => String(l.id) === String(cur));
@@ -1034,7 +1108,7 @@ window.renderLS = renderLS;
     $('tb-next').disabled = i >= BAN_DAN_LESSONS.length - 1;
     $('tb-lab').hidden = !(['1', '2', '3', '4', '5', '6', '7', '8'].includes(String(id)) || (String(id) === '9' && !!window.LabB9) || (String(id) === '10' && !!window.LabB10) || (String(id) === '11' && !!window.LabB11) || (String(id) === '12' && !!window.LabB12) || (String(id) === '13' && !!window.LabB13));
     const bv = $('tb-vid');
-    if (bv) bv.hidden = !BAN_DAN_VIDEOS[String(id)];
+    if (bv) bv.hidden = false;
     if (vpCurId !== String(id)) closeVidPopup();
     if (String(id) !== '1' && window.LabB1) LabB1.close();
     if (String(id) !== '2' && window.LabB2) LabB2.close();
