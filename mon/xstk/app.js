@@ -1104,6 +1104,29 @@ function renderQuiz(b, opts) {
   return stemEl;
 }
 
+function showStageSolveViz(thEl, qId) {
+  const vz = window.XSTK_SOLVE_VIZ && window.XSTK_SOLVE_VIZ[qId];
+  if (!vz || !thEl) return;
+  let stage = thEl.querySelector('.fl-viz-stage');
+  if (!stage) {
+    stage = el('div', 'fl-viz-stage');
+    stage.append(el('div', 'fl-viz-wrap'));
+    buildScratchOverlay(stage);
+    thEl.prepend(stage);
+  }
+  const wrap = stage.querySelector('.fl-viz-wrap');
+  if (!wrap) return;
+  stage.querySelectorAll('.fl-viz-arrow, .fl-viz-dots').forEach(x => { x.hidden = true; });
+  wrap.replaceChildren();
+  const box = el('div', 'fl-sol-viz new');
+  if (vz.title) box.append(el('div', 'fl-sv-h', vz.title));
+  const body = el('div', 'fl-sv-body');
+  body.innerHTML = vz.html;
+  box.append(body);
+  wrap.append(box);
+  stage.dataset.solveViz = qId;
+}
+
 /* ---------- vẽ nội dung theo giai đoạn ---------- */
 function revealSimGuide(q, useOrig, silent) {
   const solEl = mounted.solEl;
@@ -1278,6 +1301,7 @@ function fillStep(e, isAppend) {
             };
             solEl.append(sb);
           });
+          if (thEl) showStageSolveViz(thEl, e.q.id);
           if (playFirst && S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|0'], null, true);
           solEl.scrollTop = 0;
         };
@@ -1286,6 +1310,7 @@ function fillStep(e, isAppend) {
             expOpen = false;
             expBtn.textContent = 'Giải thích';
             solEl.replaceChildren();
+            if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
           } else {
             showExp(true);
           }
@@ -1311,8 +1336,8 @@ function fillStep(e, isAppend) {
             if (!ans.ok && !expOpen) showExp(false);
           }
         });
-        if (ANS[e.q.id] && !ANS[e.q.id].ok) showExp(false);
         if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
+        if (ANS[e.q.id] && !ANS[e.q.id].ok) showExp(false);
         solEl.scrollTop = 0;
         return;
       }
@@ -1347,7 +1372,10 @@ function fillStep(e, isAppend) {
         solEl.querySelectorAll('.active, .formula-wait').forEach(x => x.classList.remove('active', 'formula-wait'));
         solEl.append(blk(curStep, curStep.tex ? 'formula-wait new' : 'active new', false, 'q:' + e.q.id + ':sol:' + e.i));
       }
-      if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
+      if (thEl) {
+        paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
+        if (e.i === steps.length - 1) showStageSolveViz(thEl, e.q.id);
+      }
     } else if (e.st === 'answer') {
       const ansKey = e.q.id + '_ans';
       const hasSim = !!SIM[e.q.id];
@@ -1360,7 +1388,10 @@ function fillStep(e, isAppend) {
       });
       solEl.replaceChildren();
       solveItems(e.q).forEach((s, idx) => solEl.append(blk(s, '', false, 'q:' + e.q.id + ':sol:' + idx)));
-      if (thEl) paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
+      if (thEl) {
+        paintTheoryPanel(thEl, thKey, -1, false, e.q, false);
+        showStageSolveViz(thEl, e.q.id);
+      }
       if (ANS[ansKey]) {
         setPrompt({ key: 'Phím bất kỳ', label: 'Tiếp tục', onClick: () => go(1) });
         waitingMode = 'any';
