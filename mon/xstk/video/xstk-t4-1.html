@@ -60,6 +60,20 @@ button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transpare
 #pg{margin-bottom:0}
 /* màn hình thấp: hạ phụ đề để không đè trục */
 #st:has(#ui.h) #sub{bottom:min(54px,7.5%)}
+
+/* === Chế độ video nhỏ nhúng trong ô lý thuyết (?mini=1): chỉ hiện thanh thời gian & nút phóng to === */
+body.is-mini #hero-play,
+body.is-mini #sub,
+body.is-mini #bp,
+body.is-mini #tm,
+body.is-mini .vol-wrap,
+body.is-mini #bgm-btn,
+body.is-mini #cc-btn,
+body.is-mini #spd-btn{display:none!important}
+body.is-mini #ui{padding:8px 10px 6px;display:flex;align-items:center;gap:8px;flex-direction:row}
+body.is-mini #ui #pg{flex:1;min-width:0;margin:0}
+body.is-mini #ui #bar{margin:0!important;flex:none;gap:0}
+body.is-mini #ui #bfs{margin-left:0!important}
 </style></head><body>
 <div id="wrap"><div id="st">
 <canvas id="gl"></canvas><div id="fade"></div>
@@ -548,6 +562,30 @@ updateButtons();updateFsBtn();const q=new URLSearchParams(location.search).get('
   });
   /* Đồng bộ icon ngay từ lúc mở */
   syncHeroIcon();
+})();
+
+/* === Chế độ video nhỏ (?mini=1) === */
+(()=>{
+  const qp=new URLSearchParams(location.search);
+  const isMini=qp.get("mini")==="1";
+  const miniTh=qp.get("th")||"";
+  window.addEventListener("message",e=>{
+    if(e.data&&e.data.type==="vp-pause"){if(pl){pl=0;updateButtons();}try{vo.pause();bgm.pause();}catch(_){}}
+  });
+  if(!isMini)return;
+  document.body.classList.add("is-mini");
+  /* Không hiện icon pause/play trên màn hình khi dừng */
+  hero.classList.add("h");
+  if(bfs)bfs.onclick=e=>{
+    e.stopPropagation();
+    if(pl){pl=0;updateButtons();}
+    try{vo.pause();bgm.pause();}catch(_){}
+    try{window.parent.postMessage({type:"vp-open-full",th:miniTh},"*");}catch(_){}
+  };
+  /* Khi dừng vẫn giữ thanh thời gian nhỏ gọn để kéo tua & bấm phóng to */
+  const _origShowUI=showUI;
+  showUI=function(){ui.classList.remove("h");clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add("h"),2400);};
+  ui.classList.remove("h");
 })();
 })();
 </script></body></html>
