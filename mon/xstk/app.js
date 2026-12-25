@@ -1231,6 +1231,15 @@ function openThVideo(thKey) {
   _syncXvpFs();
 }
 
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'vp-open-full' && e.data.th) {
+    document.querySelectorAll('.fl-mini-vid').forEach(fr => {
+      try { fr.contentWindow && fr.contentWindow.postMessage({ type: 'vp-pause' }, '*'); } catch (_) {}
+    });
+    openThVideo(e.data.th);
+  }
+});
+
 function getVizSlides(thKey) {
   const entry = window.XSTK_THEORY_VIZ && window.XSTK_THEORY_VIZ[thKey];
   if (!entry) return [];
@@ -1260,8 +1269,18 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
 
   thEl.replaceChildren();
 
-  /* Góc ghim cố định SVG kèm 2 mũi tên dẹt nhỏ chuyển slide */
-  if (slides.length) {
+  /* Góc ghim cố định: nếu mục lý thuyết đã có video riêng -> bỏ SVG lý thuyết, thay bằng video nhỏ! */
+  const thVid = TH_VIDEOS[thKey];
+  if (thVid) {
+    const stage = el('div', 'fl-viz-stage is-mini-vid');
+    const fr = el('iframe', 'fl-mini-vid');
+    fr.src = `${thVid.src}?mini=1&th=${encodeURIComponent(thKey)}`;
+    fr.setAttribute('allow', 'autoplay; fullscreen');
+    fr.setAttribute('allowfullscreen', '');
+    fr.title = thVid.title || thKey;
+    stage.append(fr);
+    thEl.append(stage);
+  } else if (slides.length) {
     const stage = el('div', 'fl-viz-stage');
     const wrap = el('div', 'fl-viz-wrap');
     const prev = el('button', 'fl-viz-arrow', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Hình trước');
