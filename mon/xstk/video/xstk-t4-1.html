@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XSTK · 4.1 — Hồi quy Zagat</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#070a0f;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#eef4fb;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070a0f}
+#st{position:relative;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));overflow:hidden;background:#151d27;box-shadow:0 24px 80px rgba(0,0,0,.72)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#sub{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);max-width:88%;text-align:center;font-size:clamp(16px,2vw,27px);font-weight:800;line-height:1.32;color:#fff;
+ text-shadow:-1.5px -1.5px 0 #070b10,1.5px -1.5px 0 #070b10,-1.5px 1.5px 0 #070b10,1.5px 1.5px 0 #070b10,0 3px 12px rgba(0,0,0,.94);padding:4px 12px;pointer-events:none;transition:opacity .14s ease}
+#sub.e{opacity:0}#sub .hl{color:#e8b75a}#sub sub{font-size:.68em;vertical-align:baseline;position:relative;top:.28em}
+#sub .sw{opacity:0;transition:opacity .15s}#sub .sw.v{opacity:1}
+#hero-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(12,19,29,.72);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 38px rgba(0,0,0,.55);z-index:8}
+#hero-play.h{opacity:0;pointer-events:none}
+#ui{position:absolute;left:0;right:0;bottom:0;padding:22px 16px 8px;background:none;transition:opacity .25s,transform .25s;z-index:10}
+#ui.h{opacity:0;pointer-events:none;transform:translateY(6px)}
+#bar{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}
+#pg{position:relative;height:5px;border-radius:999px;cursor:pointer;display:flex;gap:2px;align-items:center}
+.seg{position:relative;height:100%;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}.seg>i{display:block;height:100%;width:0;background:#fff;border-radius:999px}
+button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transparent;color:rgba(255,255,255,.88);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,transform .15s}button.ic:hover{color:#fff;transform:scale(1.08)}
+#bfs{margin-left:auto}
+
+
+
+.vol-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.vol-pop{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:10px 8px 12px;border-radius:8px;background:rgba(15,17,22,.92);border:1px solid rgba(255,255,255,.14);display:none;align-items:center;justify-content:center;z-index:40}
+.vol-wrap:hover .vol-pop,.vol-wrap:focus-within .vol-pop{display:flex}
+#vol-sl{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;width:4px;height:76px;border-radius:99px;background:rgba(255,255,255,.32);outline:none;cursor:pointer;margin:0}
+#vol-sl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer}
+#vol-sl::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;cursor:pointer}
+
+.seek-fx{position:absolute;top:0;bottom:0;width:36%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:12;opacity:0;transition:opacity .18s ease}
+.seek-fx.l{left:0;background:radial-gradient(circle at 30% 50%,rgba(255,255,255,.18),transparent 70%)}
+.seek-fx.r{right:0;background:radial-gradient(circle at 70% 50%,rgba(255,255,255,.18),transparent 70%)}
+.seek-fx.on{opacity:1}
+.seek-fx span{padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.64);color:#fff;font:700 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em}
+
+/* === Thanh thời gian kiểu YouTube (đỏ liền mạch + tooltip thời gian khi rê chuột) === */
+#pg{position:relative;height:14px;display:flex;align-items:center;cursor:pointer;gap:0;background:transparent;overflow:visible;touch-action:none}
+#pg .yt-trk{position:relative;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,.26);transition:height .12s ease}
+#pg:hover .yt-trk,#pg.drag .yt-trk{height:6px}
+#pg .yt-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:#ff0033}
+#pg .yt-knob{position:absolute;top:50%;left:0;width:12px;height:12px;border-radius:50%;background:#ff0033;transform:translate(-50%,-50%) scale(0);transition:transform .12s ease;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#pg:hover .yt-knob,#pg.drag .yt-knob{transform:translate(-50%,-50%) scale(1)}
+#pg .yt-tip{position:absolute;bottom:100%;left:0;margin-bottom:6px;padding:3px 7px;border-radius:4px;background:rgba(15,17,20,.92);color:#fff;font:700 11.5px/1.2 var(--font-ui,system-ui,sans-serif);font-variant-numeric:tabular-nums;white-space:nowrap;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .12s ease;z-index:30}
+#pg:hover .yt-tip,#pg.drag .yt-tip{opacity:1}
+
+/* === Xóa chớp xanh khi chạm trên điện thoại + bỏ khung tròn nút dừng === */
+*,button,canvas,#st,#wrap{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none}
+#st,canvas,#hero-play{outline:none!important;user-select:none;-webkit-user-select:none}
+#hero-play{border:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.78))!important}
+#hero-play svg{width:46px!important;height:46px!important}
+
+/* === Khoảng cách khi thanh thời gian nằm trên nút điều khiển === */
+#bar{margin-top:4px;margin-bottom:0!important}
+#pg{margin-bottom:0}
+/* màn hình thấp: hạ phụ đề để không đè trục */
+#st:has(#ui.h) #sub{bottom:min(54px,7.5%)}
+</style></head><body>
+<div id="wrap"><div id="st">
+<canvas id="gl"></canvas><div id="fade"></div>
+<div id="ov"><div id="sub" class="e"></div></div>
+<button id="hero-play" aria-label="Phát"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><div id="sk-l" class="seek-fx l" aria-hidden="true"><span>« −5s</span></div><div id="sk-r" class="seek-fx r" aria-hidden="true"><span>+5s »</span></div>
+<div id="ui"><div id="pg" title="Kéo để tua"></div><div id="bar"><button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button><span id="tm">0:00 / 0:00</span><div class="vol-wrap"><button id="vol-btn" class="ic" type="button" aria-label="Âm lượng" title="Âm lượng"></button><div class="vol-pop"><input id="vol-sl" type="range" min="0" max="1" step="0.05" value="1" orient="vertical" aria-label="Âm lượng"></div></div><button id="bgm-btn" class="ic" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Bật / Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="cc-btn" class="ic" style="font-weight:800;font-size:12px;letter-spacing:.3px;width:auto;padding:0 5px" aria-label="Bật / Tắt phụ đề" aria-pressed="false" title="Bật phụ đề (C)">CC</button><button id="bfs" class="ic" style="margin-left:4px" aria-label="Phóng to toàn màn hình" title="Phóng to toàn màn hình (F)"></button></div></div>
+</div></div>
+<script src="./audio/b41/timings.js" onerror="void 0"></script>
+<script>
+(()=>{'use strict';
+const CUES_SRC=[];const ACTS=[];
+/* Cú pháp cue: {§hiển thị|lời đọc}. Dấu § chỉ để khóa công thức không trùng TOKEN_MAP của môn khác khi chạy TTS; phụ đề tự bỏ §.
+   ⟪khóa⟫ là mốc đồng bộ hình, không được đọc. */
+CUES_SRC.push(
+['c01','[[Trâm:]] ⟪data⟫Bài {§Zagat|Da-gát} cho bốn nhà hàng, gồm điểm đánh giá {§x|biến ích}, và giá bữa ăn {§y|biến y}, tính bằng đô la. Làm sao kẻ một đường dự đoán giá từ điểm? [[Phúc:]] ⟪pts⟫Mình đặt bốn nhà hàng lên mặt phẳng. {§(22, 43)|Điểm thứ nhất: hai mươi hai, giá bốn mươi ba.} {§(20, 32)|Điểm thứ hai: hai mươi, giá ba mươi hai.} {§(20, 34)|Điểm thứ ba: hai mươi, giá ba mươi tư.} {§(22, 39)|Và điểm thứ tư: hai mươi hai, giá ba mươi chín.} Sau đó mình tính tay từng bước.'],
+['c02','[[Trâm:]] Bước đầu tiên là gì? [[Phúc:]] Tìm tâm của dữ liệu. ⟪mx⟫Trung bình điểm là {§x̄ = 21|ích trung bình bằng hai mươi mốt}. ⟪my⟫Trung bình giá là {§ȳ = 37|y trung bình bằng ba mươi bảy}. ⟪center⟫Đường bình phương tối thiểu, luôn đi qua điểm tâm {§(21, 37)|hai mươi mốt, ba mươi bảy} này.'],
+['c03','[[Trâm:]] {§S_xy|Tổng tích độ lệch} nghe lạ quá, nó đo cái gì? [[Phúc:]] Đo xem hai biến có lệch cùng chiều hay không. ⟪dev⟫Từ tâm tới mỗi điểm, mình lấy độ lệch ngang nhân độ lệch dọc. ⟪f⟫Cộng tất cả lại là {§S_xy = Σ(x − x̄)(y − ȳ)|tổng tích độ lệch}.'],
+['c04','[[Phúc:]] ⟪p1⟫Điểm đầu: lệch ngang {§+1|cộng một}, lệch dọc {§+6|cộng sáu}. Nhân lại bằng {§6|sáu}. ⟪p2⟫Điểm thứ hai: lệch ngang {§−1|trừ một}, lệch dọc {§−5|trừ năm}. Nhân lại bằng {§5|năm}. [[Trâm:]] À, âm nhân âm vẫn ra dương. [[Phúc:]] Đúng vậy. ⟪p3⟫Điểm thứ ba cho tích {§3|ba}. ⟪p4⟫Còn điểm thứ tư cho tích {§2|hai}.'],
+['c05','[[Phúc:]] ⟪sum⟫Cộng lại, ta được {§S_xy = 6 + 5 + 3 + 2 = 16|tổng tích độ lệch bằng: sáu, cộng năm, cộng ba, cộng hai. Tất cả bằng mười sáu}. ⟪pos⟫Cả bốn tích đều dương, nên điểm cao thường đi cùng giá cao.'],
+['c06','[[Trâm:]] Còn {§S_xx|tổng bình phương độ lệch ngang} thì sao? [[Phúc:]] ⟪dx⟫Chỉ lấy độ lệch ngang rồi bình phương. Điểm nào cũng lệch một đơn vị, sang trái hoặc sang phải. ⟪sxx⟫Vậy {§S_xx = 1 + 1 + 1 + 1 = 4|tổng bình phương độ lệch ngang bằng: một cộng một cộng một cộng một. Bằng bốn}.'],
+['c07','[[Phúc:]] ⟪frac⟫Hệ số góc là {§b = S_xy / S_xx|bê, bằng tổng tích độ lệch chia tổng bình phương độ lệch ngang}. ⟪share⟫Chia mười sáu ô cho bốn phần, mỗi phần được bốn, nên {§b = 4|hệ số góc bằng bốn}. [[Trâm:]] Tớ hay viết lộn tử với mẫu. [[Phúc:]] ⟪unit⟫Hãy nhìn đơn vị: độ dốc là giá trên mỗi điểm, nên đại lượng có {§y|biến y} phải nằm trên tử.'],
+['c08','[[Trâm:]] Có cách nào kiểm tra nhanh không? [[Phúc:]] Bài này chỉ có hai mức điểm. ⟪m20⟫Ở mức {§20|hai mươi}, giá trung bình là {§33|ba mươi ba}. ⟪m22⟫Ở mức {§22|hai mươi hai}, giá trung bình là {§41|bốn mươi mốt}. ⟪slope⟫Tăng {§8|tám} đô la trên {§2|hai} điểm, đúng bằng {§4|bốn}.'],
+['c09','[[Phúc:]] ⟪a⟫Vì đường đi qua tâm, hệ số chặn là {§a = ȳ − b x̄|a bằng y trung bình trừ hệ số góc nhân ích trung bình}, tức {§37 − 4 × 21 = −47|ba mươi bảy, trừ đi bốn nhân hai mươi mốt. Kết quả bằng âm bốn mươi bảy}. ⟪line⟫Đường hồi quy là {§ŷ = −47 + 4x|y dự đoán bằng âm bốn mươi bảy cộng bốn ích}. [[Trâm:]] Giá âm thì vô lý quá. [[Phúc:]] ⟪zero⟫Số đó là giá trị của đường tại {§x = 0|điểm bằng không}, rất xa vùng dữ liệu, nên đừng đọc nó như giá một bữa ăn.'],
+['c10','[[Trâm:]] Đường không đi qua điểm nào cả, vậy sai lệch tính sao? [[Phúc:]] ⟪res⟫Đó là phần dư: giá thật trừ giá dự đoán, {§e_i = y_i − ŷ_i|giá trị thật thứ i trừ giá trị dự đoán thứ i}. ⟪r1⟫Tại {§x = 22|điểm bằng hai mươi hai}, đường dự đoán {§41|bốn mươi mốt}, nên điểm giá {§43|bốn mươi ba} có phần dư {§+2|cộng hai}. Đường đã đoán thấp hơn thực tế.'],
+['c11','[[Trâm:]] Đo khoảng cách vuông góc tới đường được không? [[Phúc:]] Không, ⟪vert⟫phần dư luôn đo theo phương thẳng đứng. ⟪rest⟫Ba điểm còn lại có phần dư lần lượt là: {§−1|âm một}; {§+1|cộng một}; và {§−2|âm hai}. ⟪sse⟫Bình phương rồi cộng lại: {§SSE = 4 + 1 + 1 + 4 = 10|bốn, cộng một, cộng một, cộng bốn. Tổng bình phương phần dư bằng mười}.'],
+['c12','[[Phúc:]] ⟪step⟫Hệ số góc {§4|bốn} nghĩa là thêm một điểm đánh giá thì giá dự đoán tăng bốn đô la. [[Trâm:]] Vậy quán hơn một điểm chắc chắn đắt hơn bốn đô? [[Phúc:]] ⟪noreal⟫Không. Đó là xu hướng của đường, không phải luật cho từng quán. ⟪two⟫Cùng {§22|hai mươi hai} điểm mà đã có hai giá, {§39|ba mươi chín} và {§43|bốn mươi ba}.'],
+['c13','[[Trâm:]] Thế đọc là thêm bốn điểm thì giá tăng một đô được không? [[Phúc:]] ⟪inv⟫Cũng sai, vì như vậy là lật ngược độ dốc. ⟪level⟫Số {§4|bốn} cũng không phải giá một bữa ăn. Giá trong mẫu nằm từ {§32|ba mươi hai} đến {§43|bốn mươi ba} đô la.'],
+['c14','[[Trâm:]] Nếu đổi giá từ đô la sang xu thì sao? [[Phúc:]] ⟪c⟫Ta nhân {§y|giá} với {§c = 100|hệ số nhân bằng một trăm}. ⟪ab⟫Khi đó {§a|hệ số chặn} và {§b|hệ số góc} cùng nhân một trăm. ⟪sq⟫Còn {§SSE|tổng bình phương phần dư} nhân {§c²|bình phương hệ số nhân}, vì phần dư bị bình phương. ⟪r⟫Riêng hệ số tương quan {§r|rờ} giữ nguyên.'],
+['c15','[[Phúc:]] Trong {§Python|Pai-thơn}, đặt {§u = x − x̄|u là độ lệch ngang} và {§v = y − ȳ|vê là độ lệch dọc}. ⟪code⟫Hệ số góc bằng tổng {§u·v|tích u vê} chia tổng {§u·u|bình phương u}. ⟪fit⟫Còn hàm {§polyfit|pô-li-phít} bậc một trả về cặp số: {§[4, −47]|bốn; rồi âm bốn mươi bảy}. [[Trâm:]] Số nào là hệ số góc? [[Phúc:]] ⟪order⟫Bậc cao đứng trước, nên {§4|bốn} là hệ số góc, {§−47|âm bốn mươi bảy} là hệ số chặn.'],
+['c16','[[Trâm:]] Để tớ tóm lại. ⟪s1⟫Bước một, tìm tâm. ⟪s2⟫Bước hai, tính {§S_xy|tổng tích độ lệch} và {§S_xx|tổng bình phương độ lệch ngang}. ⟪s3⟫Bước ba, chia để ra hệ số góc. ⟪s4⟫Bước bốn, cho đường đi qua tâm để tìm hệ số chặn. [[Phúc:]] ⟪s5⟫Cuối cùng, lấy giá thật trừ giá dự đoán để xem đường còn lệch bao nhiêu.'],
+);
+
+/* ================= LÕI DỰNG PHIM ================= */
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=cl(t);return t*t*(3-2*t)};
+const invLerp=(a,b,v)=>cl((v-a)/(b-a));
+
+/* ---- Cue: tách lời đọc / phụ đề, ước lượng thời lượng ---- */
+const CUES=[], CID={};
+const TIM=(window.B41_TIMINGS&&window.B41_TIMINGS.cues)||[], TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
+let TOT=0;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sayOf=s=>s.replace(/⟪[^⟫]*⟫/g,'').replace(/\{[^|}]*\|([^}]*)\}/g,'$1').replace(/\[\[(Trâm|Phúc):\]\]/g,'$1:');
+const subHtml=s=>esc(s.replace(/\{§?([^|}]*)\|[^}]*\}/g,'$1')).replace(/_([A-Za-z]+)/g,'<sub>$1</sub>');
+/* cắt một lượt thoại thành cụm ngắn; {công thức|lời} là một khối không bị tách */
+function chunkTurn(body){
+  const toks=body.match(/(?:\{[^}]*\}|[^\s{])+/g)||[], out=[]; let cur=[], len=0;
+  const vis=t=>t.replace(/\{§?([^|}]*)\|[^}]*\}/g,'$1').length+1;
+  toks.forEach((t,i)=>{cur.push(t);len+=vis(t);
+    const end=/[.?!]$/.test(t), soft=/[,:;]$/.test(t)&&len>52;
+    const rest=toks.slice(i+1).reduce((a,x)=>a+vis(x),0);
+    if(end||soft||(len>84&&rest>18)){out.push(cur.join(' '));cur=[];len=0;}});
+  if(cur.length)out.push(cur.join(' '));return out;}
+CUES_SRC.forEach(([id,raw0])=>{
+  const hlm=[];let raw='',spoken=0;
+  raw0.split(/(⟪[^⟫]*⟫)/).forEach(p=>{if(p[0]==='⟪'){hlm.push({pos:spoken,key:p.slice(1,-1)});}
+    else{raw+=p;spoken+=sayOf(p).length;}});
+  const say=sayOf(raw);
+  CID[id]=CUES.length;
+  CUES.push({id,say,raw,words:say.split(/\s+/).length,hl:hlm.map(h=>({f:h.pos/Math.max(1,spoken),key:h.key}))});
+});
+CUES.forEach((c,i)=>{
+  const m=TMAP[c.id];
+  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.28:0.6;c.dur=c.words/4.3+0.6;}
+  c.end=c.start+c.dur; c.src='./audio/b41/'+c.id+'.mp3'; TOT=c.end+1.2;
+  const p=c.raw.split(/\[\[(Trâm|Phúc):\]\]/), parts=[];
+  for(let k=1;k<p.length;k+=2)chunkTurn(p[k+1]).forEach((ch,j)=>parts.push({w:Math.max(4,sayOf(ch).length),h:(j?'':'<span class="hl">'+p[k]+':</span> ')+subHtml(ch)}));
+  const tot=parts.reduce((a,x)=>a+x.w,0)||1;let acc=0;const lead=Math.min(.03,.18/c.dur);
+  parts.forEach(x=>{x.f=lead+(1-lead)*(acc/tot);acc+=x.w;});c.parts=parts;
+});
+/* Chỗ để công cụ lồng tiếng chèn đoạn làm sạch phụ đề của nó: hàm này không được gọi, phụ đề phim dùng bộ riêng ở trên. */
+function _ttsPatchSlot(){ /*BD_SUB_CLEAN*/const sub=0;
+  return sub; }
+
+const cue=id=>CUES[CID[id]];
+let T=0;
+/* mốc tuyệt đối của ⟪khóa⟫; KM = tiến độ 0→1 sau mốc trong 'secs' giây */
+const MT=(id,key)=>{const c=cue(id);const h=c.hl.find(h=>h.key===key);return h?c.start+h.f*c.dur:1e9;};
+const KM=(id,key,secs=.6)=>{const a=MT(id,key);return ease((T-a)/secs);};
+
+/* ---- Canvas 2D (toạ độ logic 1280×720) ---- */
+const st=document.getElementById('st'),canvas=document.getElementById('gl'),X=canvas.getContext('2d');
+function onResize(){const r=st.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));}
+addEventListener('resize',onResize);onResize();
+const C={bg:'#151d27',ink:'#eef2f6',mut:'#9aabbd',axis:'#56687c',line:'#e8b75a',pos:'#7fb89a',neg:'#d9826f',blue:'#86a9d6',tile:['#86a9d6','#7fb89a','#c6a0c9','#d6a875'],pt:'#f4f6f8'};
+const FF='"Be Vietnam Pro","Segoe UI","Noto Sans",Arial,sans-serif';
+/* chữ toán: _{..} chỉ số dưới, ~x gạch ngang, ^y dấu mũ */
+function mt(str,x,y,o={}){
+  const size=o.size||26,col=o.color||C.ink,w=o.weight||600,align=o.align||'left';
+  if(o.a!==undefined&&o.a<=0.01)return 0;
+  const toks=[];const re=/_\{([^}]*)\}|([~^])(.)|([^_~^]+|_)/g;let m;
+  while((m=re.exec(str))){if(m[1]!==undefined)toks.push({t:m[1],sub:1});else if(m[2])toks.push({t:m[3],acc:m[2]});else toks.push({t:m[4]});}
+  const font=k=>`${w} ${k.sub?size*.66:size}px ${o.mono?'Consolas,"DejaVu Sans Mono",monospace':FF}`;
+  let W=0;toks.forEach(k=>{X.font=font(k);k.w=X.measureText(k.t).width;W+=k.w;});
+  let cx=align==='center'?x-W/2:align==='right'?x-W:x;
+  X.save();X.globalAlpha*=o.a===undefined?1:o.a;X.fillStyle=col;X.strokeStyle=col;X.textAlign='left';X.textBaseline='alphabetic';
+  toks.forEach(k=>{X.font=font(k);X.fillText(k.t,cx,y+(k.sub?size*.2:0));
+    if(k.acc){const up=/[A-ZĂÂĐÊÔƠƯ]/.test(k.t)?size*.86:size*.68;X.lineWidth=Math.max(1.6,size*.07);X.beginPath();
+      if(k.acc==='~'){X.moveTo(cx+k.w*.12,y-up);X.lineTo(cx+k.w*.9,y-up);}
+      else{X.moveTo(cx+k.w*.16,y-up);X.lineTo(cx+k.w*.52,y-up-size*.17);X.lineTo(cx+k.w*.88,y-up);}X.stroke();}
+    cx+=k.w;});
+  X.restore();return W;}
+const seg=(x1,y1,x2,y2,col,w=2,dash,a=1)=>{if(a<=.01)return;X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';if(dash)X.setLineDash(dash);X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.stroke();X.restore();};
+const box=(x,y,w,h,col,a=1)=>{if(a<=.01)return;X.save();X.globalAlpha*=a;X.fillStyle=col;X.fillRect(x,y,w,h);X.restore();};
+function frac(cx,y,num,den,o={}){const s=o.size||32;X.font=`600 ${s}px ${FF}`;const W=Math.max(X.measureText(num.replace(/_\{|\}|[~^]/g,'')).width,X.measureText(den.replace(/_\{|\}|[~^]/g,'')).width)+18;
+  mt(num,cx,y-s*.45,{...o,align:'center'});seg(cx-W/2,y-s*.1,cx+W/2,y-s*.1,o.color||C.ink,2.5,null,o.a===undefined?1:o.a);mt(den,cx,y+s*.95,{...o,align:'center'});}
+
+/* ---- Dữ liệu Zagat và mặt phẳng toạ độ ---- */
+const PTS=[[22,43],[20,32],[20,34],[22,39]], DEV=[[1,6],[-1,-5],[-1,-3],[1,2]];
+const PX=x=>130+(x-19)*140, PY=y=>540-(y-28)*(440/18);
+/* vị trí nhãn toạ độ: chọn phía không có đường hồi quy và hình chữ nhật độ lệch */
+const LP=[[-13,-13,'right'],[13,28,'left'],[-13,-12,'right'],[13,29,'left']];
+function axes(){
+  seg(130,540,700,540,C.axis,2);seg(130,540,130,100,C.axis,2);
+  [20,21,22].forEach(v=>{seg(PX(v),540,PX(v),547,C.axis,2);mt(String(v),PX(v),568,{size:18,color:C.mut,align:'center'});});
+  [30,35,40,45].forEach(v=>{seg(123,PY(v),130,PY(v),C.axis,2);mt(String(v),115,PY(v)+6,{size:18,color:C.mut,align:'right'});});
+  mt('giá y (USD)',60,92,{size:18,color:C.mut});mt('điểm x',700,568,{size:18,color:C.mut,align:'right'});}
+function means(ax,ay){
+  if(ax>0){seg(PX(21),540,PX(21),lerp(540,104,ax),C.blue,2,[7,7]);mt('~x = 21',PX(21),92,{size:21,color:C.blue,align:'center',a:ax});}
+  if(ay>0){seg(130,PY(37),lerp(130,700,ay),PY(37),C.blue,2,[7,7]);mt('~y = 37',710,PY(37)+7,{size:21,color:C.blue,a:ay});}}
+function points(al,labels=1,hi=-1){PTS.forEach((p,i)=>{const a=Array.isArray(al)?al[i]:al;if(a<=.01)return;
+  X.save();X.globalAlpha=a;X.fillStyle=hi===i?C.line:C.pt;X.beginPath();X.arc(PX(p[0]),PY(p[1]),(hi===i?10:8)*(.5+.5*a),0,7);X.fill();X.restore();
+  if(labels)mt(`(${p[0]}, ${p[1]})`,PX(p[0])+LP[i][0],PY(p[1])+LP[i][1],{size:19,color:hi===i?C.line:C.mut,align:LP[i][2],a});});}
+function regLine(slope=4,a=1,prog=1){if(a<=.01||prog<=0)return;const y=x=>37+slope*(x-21);const x1=19.4,x2=lerp(19.4,22.6,prog);seg(PX(x1),PY(y(x1)),PX(x2),PY(y(x2)),C.line,4,null,a);}
+function centerDot(a){if(a<=.01)return;X.save();X.globalAlpha=a;X.fillStyle=C.blue;X.beginPath();X.arc(PX(21),PY(37),9,0,7);X.fill();X.restore();}
+function devShape(i,a,fill=true){if(a<=.01)return;const p=PTS[i],x0=PX(21),y0=PY(37),x1=PX(p[0]),y1=PY(p[1]);
+  if(fill){X.save();X.fillStyle='#34495f';X.globalAlpha=a;X.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0));X.restore();}
+  seg(x0,y0,lerp(x0,x1,a),y0,C.pos,5,null,a);seg(x1,y0,x1,lerp(y0,y1,a),C.line,5,null,a);}
+const RX=780;
+/* hàng ô đơn vị */
+function tiles(x,y,n,col,a,s=30){for(let i=0;i<n;i++){const k=cl(a*n-i*.6);box(x+i*(s+5),y+(1-k)*10,s,s,col,k);}}
+const title=(t,a=1)=>mt(t,60,50,{size:30,weight:800,a});
+
+/* ================= CÁC CẢNH ================= */
+/* 1. Dữ liệu */
+ACTS.push({id:'data',from:'c01',to:'c01',draw(){
+  title('Zagat: đoán giá bữa ăn từ điểm đánh giá');axes();
+  const d=KM('c01','data',.8),p=MT('c01','pts');
+  mt('nhà hàng',RX,150,{size:21,color:C.mut,a:d});mt('điểm x',RX+240,150,{size:21,color:C.mut,align:'right',a:d});mt('giá y',RX+380,150,{size:21,color:C.mut,align:'right',a:d});
+  seg(RX,168,RX+380,168,C.axis,2,null,d);
+  const al=PTS.map((q,i)=>ease((T-p-.8-i*1.5)/.6));
+  PTS.forEach((q,i)=>{const y=212+i*54;mt(String(i+1),RX+30,y,{size:26,color:C.mut,a:d});mt(String(q[0]),RX+240,y,{size:28,align:'right',a:d,color:al[i]>0&&al[i]<1?C.line:C.ink});mt(String(q[1]),RX+380,y,{size:28,align:'right',a:d,color:al[i]>0&&al[i]<1?C.line:C.ink});});
+  points(al);
+}});
+/* 2. Tâm */
+ACTS.push({id:'center',from:'c02',to:'c02',draw(){
+  title('Bước 1: tìm tâm dữ liệu');axes();const mx=KM('c02','mx',1),my=KM('c02','my',1),c=KM('c02','center');
+  means(mx,my);points(1);centerDot(c);
+  mt('~x = (22 + 20 + 20 + 22) / 4',RX,190,{size:25,a:mx});mt('   = 84 / 4 = 21',RX,232,{size:25,color:C.blue,a:mx});
+  mt('~y = (43 + 32 + 34 + 39) / 4',RX,320,{size:25,a:my});mt('   = 148 / 4 = 37',RX,362,{size:25,color:C.blue,a:my});
+  mt('Đường OLS đi qua (21, 37)',RX,460,{size:27,weight:800,color:C.line,a:c});
+}});
+/* 3–5. Tổng tích độ lệch */
+ACTS.push({id:'sxy',from:'c03',to:'c05',draw(){
+  title('Bước 2: tổng tích độ lệch S_{xy}');axes();means(1,1);centerDot(1);
+  const dev=KM('c03','dev',1),f=KM('c03','f');
+  const ts=[1,2,3,4].map(i=>MT('c04','p'+i));
+  let cur=-1;ts.forEach((t,i)=>{if(T>=t)cur=i;});
+  if(T>=cue('c05').start)cur=-1;
+  if(T<cue('c04').start){devShape(0,dev);mt('lệch ngang',RX,400,{size:23,color:C.pos,a:dev});mt('lệch dọc',RX,440,{size:23,color:C.line,a:dev});}
+  else if(cur>=0)devShape(cur,ease((T-ts[cur])/.7));
+  points(1,1,cur);
+  mt('S_{xy} = Σ(x − ~x)(y − ~y)',RX,110,{size:28,a:f});
+  DEV.forEach((d,i)=>{const a=ease((T-ts[i])/1.1),y=165+i*62;if(a<=0)return;
+    const s=v=>(v>0?'+':'−')+Math.abs(v);
+    mt(`(${s(d[0])})(${s(d[1])}) = ${d[0]*d[1]}`,RX,y+24,{size:23,a,color:cur===i?C.line:C.ink});
+    tiles(RX+205,y,d[0]*d[1],C.tile[i],a);});
+  const sum=KM('c05','sum');mt('S_{xy} = 6 + 5 + 3 + 2 = 16',RX,460,{size:30,weight:800,color:C.line,a:sum});
+  mt('cả bốn tích đều dương',RX,512,{size:23,color:C.pos,a:KM('c05','pos')});
+}});
+/* 6–7. S_xx và hệ số góc */
+ACTS.push({id:'slope',from:'c06',to:'c07',draw(){
+  const s2=T>=cue('c07').start-.1;
+  title(s2?'Bước 3: hệ số góc b':'Bước 2: tổng bình phương độ lệch S_{xx}');axes();means(1,1);centerDot(1);
+  const dx=KM('c06','dx',1),sxx=KM('c06','sxx',1),fr=KM('c07','frac'),sh=KM('c07','share',1.8),un=KM('c07','unit');
+  if(!s2){PTS.forEach((p,i)=>seg(PX(21),PY(p[1]),lerp(PX(21),PX(p[0]),dx),PY(p[1]),C.pos,5,null,dx));}
+  else regLine(lerp(0,4,sh),fr);
+  points(1,1);
+  if(!s2){
+    mt('S_{xx} = Σ(x − ~x)²',RX,140,{size:30});
+    ['(+1)²','(−1)²','(−1)²','(+1)²'].forEach((t,i)=>{const a=ease((T-MT('c06','dx')-i*.5)/.6),x=RX+i*105;mt(t,x+28,230,{size:23,align:'center',a});box(x+8,255,40,40,C.tile[i],a);});
+    mt('S_{xx} = 1 + 1 + 1 + 1 = 4',RX,380,{size:32,weight:800,color:C.line,a:sxx});
+  }else{
+    mt('b =',RX,160,{size:34,a:fr});frac(RX+110,160,'S_{xy}','S_{xx}',{size:32,a:fr});mt('=',RX+182,160,{size:34,a:fr});frac(RX+240,160,'16','4',{size:32,a:fr});mt('= 4',RX+290,160,{size:34,color:C.line,weight:800,a:sh});
+    /* 16 ô chia cho 4 phần */
+    const col=[0,0,0,0,0,0,1,1,1,1,1,2,2,2,3,3];
+    for(let i=0;i<16;i++){const ax=RX+(i%8)*38,ay=240+Math.floor(i/8)*38,bx=RX+20+Math.floor(i/4)*105,by=370-(i%4)*38;
+      box(lerp(ax,bx,sh),lerp(ay,by,sh),33,33,C.tile[col[i]],fr);}
+    for(let k=0;k<4;k++)mt('phần '+(k+1),RX+36+k*105,432,{size:19,color:C.mut,align:'center',a:sh});
+    mt('đơn vị của b:  USD / điểm',RX,492,{size:26,color:C.pos,a:un});mt('phần có y nằm trên tử',RX,534,{size:23,color:C.mut,a:un});
+  }
+}});
+/* 8. Kiểm tra bằng hai trung bình */
+ACTS.push({id:'check',from:'c08',to:'c08',draw(){
+  title('Kiểm tra nhanh độ dốc');axes();const m1=KM('c08','m20'),m2=KM('c08','m22'),s=KM('c08','slope',1);
+  regLine();
+  const dot=(x,y,a)=>{if(a<=0)return;X.save();X.globalAlpha=a;X.fillStyle=C.pos;X.fillRect(PX(x)-9,PY(y)-9,18,18);X.restore();};
+  seg(PX(20),PY(33),lerp(PX(20),PX(22),s),PY(33),C.pos,3,[6,6],s);seg(PX(22),PY(33),PX(22),lerp(PY(33),PY(41),s),C.pos,3,[6,6],s);
+  points(1,1);dot(20,33,m1);dot(22,41,m2);
+  mt('x = 20:  (32 + 34) / 2 = 33',RX,190,{size:26,a:m1});mt('x = 22:  (43 + 39) / 2 = 41',RX,250,{size:26,a:m2});
+  mt('b =',RX,362,{size:32,a:s});frac(RX+140,362,'41 − 33','22 − 20',{size:30,a:s});mt('=',RX+232,362,{size:32,a:s});frac(RX+285,362,'8','2',{size:30,a:s});mt('= 4',RX+325,362,{size:32,color:C.line,weight:800,a:s});
+  mt('ô vuông: giá trung bình mỗi mức điểm',RX,470,{size:21,color:C.pos,a:m1});
+}});
+/* 9. Hệ số chặn */
+ACTS.push({id:'intercept',from:'c09',to:'c09',draw(){
+  title('Bước 4: hệ số chặn a và đường hồi quy');axes();means(1,1);
+  const a=KM('c09','a'),l=KM('c09','line',1.4),z=KM('c09','zero',1);
+  regLine(4,1,l);centerDot(1);points(1,1);
+  mt('a = ~y − b~x',RX,150,{size:30,a});mt('a = 37 − 4 × 21 = −47',RX,208,{size:30,color:C.line,weight:800,a});
+  mt('^y = −47 + 4x',RX,300,{size:38,weight:800,a:l});
+  if(z>0){const y=440;seg(RX,y,RX+420,y,C.axis,3,null,z);
+    const u=v=>RX+10+v*(400/23);
+    [0,20,22].forEach(v=>seg(u(v),y-7,u(v),y+7,C.mut,2,null,z));
+    box(u(20),y-9,u(22)-u(20),18,C.pos,z);
+    mt('x = 0',u(0),y+38,{size:21,a:z,color:C.line});mt('a = −47',u(0),y-22,{size:21,a:z,color:C.line});
+    mt('dữ liệu: 20 đến 22',u(21)+10,y+38,{size:21,a:z,color:C.pos,align:'right'});}
+}});
+/* 10–11. Phần dư */
+const RES=[2,-1,1,-2], RL=[[13,6,'left'],[13,8,'left'],[-13,6,'right'],[13,6,'left']];
+ACTS.push({id:'resid',from:'c10',to:'c11',draw(){
+  title('Bước 5: phần dư và SSE');axes();regLine(4);
+  const res=KM('c10','res'),r1=KM('c10','r1',1),v=KM('c11','vert'),rest=MT('c11','rest'),sse=KM('c11','sse',1);
+  const al=[r1,ease((T-rest)/.7),ease((T-rest-.9)/.7),ease((T-rest-1.8)/.7)];
+  PTS.forEach((p,i)=>{const yh=37+4*(p[0]-21),a=al[i];if(a<=0)return;const x=PX(p[0]),col=RES[i]>0?C.pos:C.neg;
+    seg(x,PY(yh),x,lerp(PY(yh),PY(p[1]),a),col,6,null,a);
+    mt((RES[i]>0?'+':'−')+Math.abs(RES[i]),x+RL[i][0],(PY(yh)+PY(p[1]))/2+RL[i][1],{size:21,weight:800,color:col,align:RL[i][2],a});});
+  points(1,1,T<rest&&r1>0?0:-1);
+  mt('e_{i} = y_{i} − ^y_{i}',RX,140,{size:32,a:res});
+  mt('tại x = 22:  ^y = −47 + 4 × 22 = 41',RX,200,{size:24,a:r1});mt('e = 43 − 41 = +2',RX,242,{size:26,color:C.pos,weight:800,a:r1});
+  mt('đo theo phương thẳng đứng',RX,296,{size:24,color:C.line,a:v*(1-sse)});
+  if(sse>0){const q=[[2,C.pos],[1,C.neg],[1,C.pos],[2,C.neg]];let x=RX;
+    q.forEach(([n,col],i)=>{const k=ease(sse*4-i*.8);for(let a=0;a<n;a++)for(let b=0;b<n;b++)box(x+a*35,400-b*35,32,32,col,k);
+      mt(String(n*n),x+(n*35-3)/2,462,{size:23,align:'center',a:k});x+=n*35+40;});
+    mt('SSE = Σe_{i}² = 4 + 1 + 1 + 4 = 10',RX,522,{size:27,weight:800,color:C.line,a:sse});}
+}});
+/* 12–13. Đọc đúng độ dốc */
+ACTS.push({id:'read',from:'c12',to:'c13',draw(){
+  title('Đọc đúng hệ số góc');axes();regLine(4);
+  const s=KM('c12','step',1.2),nr=KM('c12','noreal'),two=KM('c12','two'),inv=KM('c13','inv'),lv=KM('c13','level');
+  const b=T>=cue('c13').start;
+  if(!b){seg(PX(20.5),PY(35),lerp(PX(20.5),PX(21.5),s),PY(35),C.pos,4,null,s);seg(PX(21.5),PY(35),PX(21.5),lerp(PY(35),PY(39),s),C.pos,4,null,s);
+    mt('+1',PX(21),PY(35)+27,{size:21,color:C.pos,align:'center',a:s});mt('+4',PX(21.5)+12,PY(37)+32,{size:21,color:C.pos,a:s});}
+  if(two>0&&!b){[0,3].forEach(i=>{X.save();X.globalAlpha=two;X.strokeStyle=C.line;X.lineWidth=3;X.beginPath();X.arc(PX(PTS[i][0]),PY(PTS[i][1]),16,0,7);X.stroke();X.restore();});}
+  if(b&&lv>0){[32,43].forEach(v=>seg(130,PY(v),700,PY(v),C.pos,2,[4,8],lv));}
+  points(1,1);
+  const no=(t,y,a)=>{if(a<=0)return;seg(RX,y-17,RX+18,y+1,C.neg,4,null,a);seg(RX+18,y-17,RX,y+1,C.neg,4,null,a);mt(t,RX+34,y,{size:24,a});};
+  mt('Đúng:  x thêm 1 điểm',RX,140,{size:27,color:C.pos,weight:800,a:s});mt('giá dự đoán ^y thêm 4 USD',RX,180,{size:27,color:C.pos,weight:800,a:s});
+  no('Giá thật luôn tăng đúng 4 USD',270,nr);mt('cùng 22 điểm: 39 và 43 USD',RX+34,308,{size:21,color:C.mut,a:two});
+  no('Thêm 4 điểm, giá tăng 1 USD',380,inv);mt('đó là nghịch đảo 1/4',RX+34,418,{size:21,color:C.mut,a:inv});
+  no('Giá một bữa luôn bằng 4 USD',490,lv);mt('giá trong mẫu: 32 đến 43 USD',RX+34,528,{size:21,color:C.mut,a:lv});
+}});
+/* 14. Đổi đơn vị */
+ACTS.push({id:'unit',from:'c14',to:'c14',draw(){
+  title('Đổi đơn vị giá: nhân y với c = 100');
+  const c=KM('c14','c'),ab=KM('c14','ab',1),sq=KM('c14','sq',1),r=KM('c14','r');
+  mt('đại lượng',190,150,{size:23,color:C.mut});mt('tính bằng đô la',600,150,{size:23,color:C.mut,align:'right'});mt('nhân với',760,150,{size:23,color:C.mut,align:'center',a:c});mt('tính bằng xu',920,150,{size:23,color:C.mut,a:c});
+  seg(190,170,1090,170,C.axis,2);
+  [['a','−47','× c','−4700',ab],['b','4','× c','400',ab],['SSE','10','× c²','100 000',sq],['r','r','× 1','không đổi',r]].forEach((row,i)=>{
+    const y=235+i*80,k=row[4];mt(row[0],190,y,{size:34,weight:800});
+    mt(row[1],600,y,{size:34,align:'right'});mt(row[2],760,y,{size:30,color:C.blue,align:'center',a:k});mt(row[3],920,y,{size:34,color:C.line,weight:800,a:k});});
+}});
+/* 15. Python */
+ACTS.push({id:'py',from:'c15',to:'c15',draw(){
+  title('Kiểm tra bằng Python');
+  const code=KM('c15','code'),fit=KM('c15','fit'),od=KM('c15','order');
+  const o={size:28,mono:true,weight:400};
+  mt('u = x - x.mean()',120,150,o);mt('v = y - y.mean()',120,196,o);
+  mt('b = (u*v).sum() / (u*u).sum()',120,266,{...o,a:code});mt('# 16 / 4 = 4.0',720,266,{...o,color:C.pos,a:code});
+  mt('np.polyfit(x, y, 1)',120,336,{...o,a:fit});mt('# [  4.  -47.]',720,336,{...o,color:C.line,a:fit});
+  mt('4',430,440,{size:54,weight:800,color:C.line,align:'center',a:od});mt('−47',720,440,{size:54,weight:800,color:C.blue,align:'center',a:od});
+  mt('hệ số góc b (bậc 1)',430,488,{size:23,align:'center',a:od});mt('hệ số chặn a (bậc 0)',720,488,{size:23,align:'center',a:od});
+  mt('Bẫy: [−47, 4] đảo thứ tự · [4, 37] nhầm ~y là a · [21, 37] là tâm',640,556,{size:23,color:C.neg,align:'center',a:od});
+}});
+/* 16. Tổng kết */
+ACTS.push({id:'end',from:'c16',to:'c16',draw(){
+  title('Năm việc cho một bài hồi quy tính tay');axes();
+  const k=[1,2,3,4,5].map(i=>KM('c16','s'+i));
+  means(k[0],k[0]);centerDot(k[0]);for(let i=0;i<4;i++)devShape(i,k[1]*(1-k[2]),false);
+  regLine(4,1,k[3]>0?1:k[2]);
+  if(k[4]>0)PTS.forEach(p=>seg(PX(p[0]),PY(37+4*(p[0]-21)),PX(p[0]),PY(p[1]),p[1]>37+4*(p[0]-21)?C.pos:C.neg,6,null,k[4]));
+  points(1,1);
+  [['Tâm','(~x, ~y) = (21, 37)'],['Hai tổng','S_{xy} = 16,  S_{xx} = 4'],['Độ dốc','b = S_{xy} / S_{xx} = 4'],['Hệ số chặn','a = ~y − b~x = −47'],['Phần dư','e = y − ^y,  SSE = 10']].forEach((r,i)=>{
+    const y=130+i*92;mt(`${i+1}. ${r[0]}`,RX,y,{size:21,color:C.mut,a:k[i]});mt(r[1],RX+24,y+38,{size:28,weight:800,a:k[i]});});
+}});
+
+/* ---- Phụ đề ---- */
+const subEl=document.getElementById('sub'); let lastSub='',subW=[],subN=-1;
+function wrapSubWords(el){
+  const groups=[];
+  (function walk(node){
+    if(node.nodeType===3){const frag=document.createDocumentFragment();
+      node.nodeValue.split(/(\s+)/).forEach(tok=>{if(!tok)return;if(/^\s+$/.test(tok))frag.appendChild(document.createTextNode(tok));
+        else{const sp=document.createElement('span');sp.className='sw';sp.textContent=tok;frag.appendChild(sp);groups.push([[sp],tok.length]);}});
+      node.parentNode.replaceChild(frag,node);}
+    else if(node.tagName==='SUB'){node.classList.add('sw');if(groups.length)groups[groups.length-1][0].push(node);}
+    else Array.from(node.childNodes).forEach(walk);
+  })(el);
+  const tot=groups.reduce((a,g)=>a+g[1],0)||1;let acc=0;
+  return groups.map(g=>{const r=acc/tot;acc+=g[1];return [g[0],r];});
+}
+function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacity='';
+  let html='',f=0,f0=0,f1=1;const c=CUES.find(c=>t>=c.start&&t<c.end);
+  if(c){f=(t-c.start)/c.dur;let pi=0;for(let k=0;k<c.parts.length;k++)if(f>=c.parts[k].f-1e-6)pi=k;
+    f0=c.parts[pi].f;f1=pi+1<c.parts.length?c.parts[pi+1].f:1;html=c.parts[pi].h;}
+  if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);subW=html?wrapSubWords(subEl):[];subN=-1;}
+  if(html){const pf=cl((f-f0)/Math.max(.05,(f1-f0)*.96));let n=0;subW.forEach(([,r])=>{if(r<=pf+1e-6)n++;});
+    if(n!==subN){subN=n;subW.forEach(([els],j)=>els.forEach(e=>e.classList.toggle('v',j<n)));}}}
+
+/* ---- Âm thanh (tùy chọn): audio/b41/<id>.mp3 + nhạc nền ---- */
+let pl=0,g=0,lt=0,dr=0,voKey=-1;
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
+  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
+  if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
+  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;vo.playbackRate=spd;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
+  else{if((seek||(!vo.paused&&vo.readyState>=2))&&Math.abs(vo.currentTime-off)>.28){try{vo.currentTime=off}catch(_){}}if(vo.playbackRate!==spd)vo.playbackRate=spd;if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.02)vo.play().catch(()=>{});} }
+
+/* ---- Act ---- */
+function prepareActs(){ACTS.forEach(a=>{a.t0=cue(a.from).start-.25;a.t1=cue(a.to).end+.25;});
+  ACTS.forEach((a,i)=>{if(i<ACTS.length-1)a.t1=ACTS[i+1].t0;});ACTS[0].t0=0;ACTS[ACTS.length-1].t1=TOT;}
+const fadeEl=document.getElementById('fade');
+function renderAt(t,seek){ t=cl(t,0,TOT); T=t;
+  let act=ACTS[0];for(const a of ACTS)if(t>=a.t0)act=a;
+  X.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);X.fillStyle=C.bg;X.fillRect(0,0,1280,720);
+  act.draw();
+  fadeEl.style.opacity=String(act===ACTS[0]?0:1-ease((t-act.t0)/.45));
+  showSub(t); syncVoice(t,seek); updateProg(t); }
+
+/* ================= KHỞI ĐỘNG + ĐIỀU KHIỂN ================= */
+const bp=document.getElementById('bp'),bfs=document.getElementById('bfs'),tm=document.getElementById('tm'),pg=document.getElementById('pg'),ui=document.getElementById('ui'),hero=document.getElementById('hero-play');
+const ICP='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',ICA='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const ICFS_IN='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
+const ICFS_OUT='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M10 6h3.5M10 6V2.5M10 13.5V10h3.5M6 10H2.5M6 10v3.5"/></svg>';
+const SKEY='hub_vid_t:'+location.pathname;
+let segs=[],hideT=0,lastSaveMs=0,parentFs=false;
+function saveTime(force){const now=Date.now();if(!force&&now-lastSaveMs<900)return;lastSaveMs=now;try{if(g>0.5&&g<TOT-1.5)localStorage.setItem(SKEY,g.toFixed(2));else localStorage.removeItem(SKEY);}catch(_){}}
+function loadTime(){try{const v=localStorage.getItem(SKEY);if(v!==null&&!isNaN(+v))return cl(+v,0,Math.max(0,TOT-1.5));}catch(_){}return 0;}
+function isFs(){return parentFs||!!(document.fullscreenElement||document.webkitFullscreenElement);}
+function updateFsBtn(){if(!bfs)return;const on=isFs();bfs.innerHTML=on?ICFS_OUT:ICFS_IN;const lbl=on?'Thoát toàn màn hình (F)':'Phóng to toàn màn hình (F)';bfs.setAttribute('aria-label',lbl);bfs.title=lbl;}
+function toggleFs(){
+  if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'vp-toggle-fs'},'*');return;}catch(_){}}
+  const el=document.documentElement;
+  if(document.fullscreenElement||document.webkitFullscreenElement){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document);}
+  else{const req=el.requestFullscreen||el.webkitRequestFullscreen;if(req)req.call(el);}
+}
+let ytFill=null,ytKnob=null,ytTip=null;function buildProg(){pg.innerHTML='<div class="yt-trk"><div class="yt-fill"></div><div class="yt-knob"></div></div><div class="yt-tip">0:00</div>';ytFill=pg.querySelector('.yt-fill');ytKnob=pg.querySelector('.yt-knob');ytTip=pg.querySelector('.yt-tip');const updTip=e=>{if(!ytTip)return;const r=pg.getBoundingClientRect();const pct=cl((e.clientX-r.left)/Math.max(1,r.width));const px=cl(e.clientX-r.left,22,Math.max(22,r.width-22));ytTip.style.left=px+'px';ytTip.textContent=fmt(pct*TOT);};pg.addEventListener('pointermove',updTip);pg.addEventListener('pointerenter',updTip);pg.addEventListener('pointerdown',e=>{pg.classList.add('drag');updTip(e);});addEventListener('pointerup',()=>pg.classList.remove('drag'));}
+function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+function updateProg(t){const pct=(cl(t/Math.max(0.001,TOT))*100).toFixed(2)+'%';if(ytFill)ytFill.style.width=pct;if(ytKnob)ytKnob.style.left=pct;tm.textContent=fmt(t)+' / '+fmt(TOT);}
+function updateButtons(){bp.innerHTML=pl?ICA:ICP;hero.classList.toggle('h',!!pl);}
+function showUI(){ui.classList.remove('h');clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add('h'),2600);}
+function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI();if(pl)renderAt(g,true);saveTime(true);}
+function loop(now){if(lt&&pl){g+=Math.min(.08,(now-lt)/1000)*spd;if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
+bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;if(bfs)bfs.onclick=e=>{e.stopPropagation();toggleFs();};
+const bgmBtn=document.getElementById('bgm-btn');const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';const IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';function updateBgmBtn(){if(!bgmBtn)return;bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;bgmBtn.style.opacity=bgmOn?'1':'.45';bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';}if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;if(!bgmOn)bgm.pause();else if(pl)bgm.play().catch(()=>{});updateBgmBtn();showUI();};updateBgmBtn();
+const ccBtn=document.getElementById('cc-btn');function updateCcBtn(){if(!ccBtn)return;ccBtn.style.opacity=ccOn?'1':'.45';ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');ccBtn.title=ccOn?'Tắt phụ đề (C)':'Bật phụ đề (C)';}if(ccBtn)ccBtn.onclick=e=>{e.stopPropagation();ccOn=!ccOn;updateCcBtn();
+showSub(g);showUI();};updateCcBtn();
+const spdBtn=document.getElementById('spd-btn');function updateSpdBtn(){if(!spdBtn)return;spdBtn.textContent=spd+'×';}if(spdBtn)spdBtn.onclick=e=>{e.stopPropagation();spd=SPDS[(SPDS.indexOf(spd)+1)%SPDS.length];vo.playbackRate=spd;updateSpdBtn();showUI();};updateSpdBtn();
+const seekTo=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;renderAt(g,true);saveTime(true);};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);seekTo(e);};pg.onpointermove=e=>{if(dr)seekTo(e);};pg.onpointerup=()=>{dr=0;};
+st.addEventListener('pointermove',showUI);
+document.addEventListener('fullscreenchange',updateFsBtn);
+document.addEventListener('webkitfullscreenchange',updateFsBtn);
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='vp-fs-state'){parentFs=!!e.data.fs;updateFsBtn();}});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePlay();}
+  else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFs();showUI();}
+  else if(e.key==='c'||e.key==='C'){if(ccBtn)ccBtn.click();}
+  else if(e.key==='j'||e.key==='J'){g=cl(g-5,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='l'||e.key==='L'){g=cl(g+5,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='ArrowLeft'){g=cl(g-3,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='ArrowRight'){g=cl(g+3,0,TOT);renderAt(g,true);showUI();saveTime(true);}});
+addEventListener('pagehide',()=>{saveTime(true);vo.pause();bgm.pause();});
+addEventListener('beforeunload',()=>{saveTime(true);});
+prepareActs();buildProg();
+window.__demo={seek(t){g=cl(t,0,TOT);pl=0;updateButtons();renderAt(g,true);saveTime(true);},play(){if(!pl)togglePlay();},pause(){if(pl)togglePlay();saveTime(true);},save(){saveTime(true);},total:TOT,
+  acts:ACTS.map(a=>({id:a.id,t0:a.t0,t1:a.t1})),cues:CUES.map(c=>({id:c.id,start:c.start,end:c.end}))};
+updateButtons();updateFsBtn();const q=new URLSearchParams(location.search).get('t');g=q!==null&&!isNaN(+q)?cl(+q,0,TOT):loadTime();renderAt(g,false);requestAnimationFrame(loop);
+
+(()=>{
+  const vb=document.getElementById('vol-btn'),vs=document.getElementById('vol-sl');
+  if(!vb||!vs)return;
+  let v=1;try{const sv=parseFloat(localStorage.getItem('hub_vid_vol'));if(!isNaN(sv))v=Math.max(0,Math.min(1,sv));}catch(_){}
+  let lv=v>0?v:1;
+  const ION='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const IOFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  const apply=(nv,sv)=>{
+    v=Math.max(0,Math.min(1,nv));if(v>0)lv=v;
+    if(typeof vo!=='undefined'){vo.volume=v;vo.muted=(v===0);}
+    if(typeof bgm!=='undefined'){bgm.volume=v*0.025;bgm.muted=(v===0);}
+    vs.value=String(v);
+    vb.innerHTML=v>0?ION:IOFF;
+    vb.style.opacity=v>0?'1':'.5';
+    if(sv)try{localStorage.setItem('hub_vid_vol',v.toFixed(2));}catch(_){}
+  };
+  ['pointerdown','mousedown','click'].forEach(ev=>{
+    vs.addEventListener(ev,e=>e.stopPropagation());
+    vb.addEventListener(ev,e=>e.stopPropagation());
+  });
+  vs.addEventListener('input',e=>{e.stopPropagation();apply(parseFloat(vs.value),true);});
+  vb.addEventListener('click',e=>{e.stopPropagation();apply(v>0?0:lv,true);});
+  apply(v,false);
+})();
+
+/* === Điều khiển cảm ứng kiểu YouTube (chỉ kích hoạt trên điện thoại) === */
+(()=>{
+  const IS_MOB=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window&&(navigator.maxTouchPoints||0)>0);
+  if(!IS_MOB)return;
+  const IC_PLAY="<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg>";
+  const IC_PAUSE="<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 5h4v14H6zM14 5h4v14h-4z\"/></svg>";
+  const skL=document.getElementById("sk-l"),skR=document.getElementById("sk-r");
+  let ctrlT=0,tapT=0,lastTapTime=0,lastTapSide="",skTL=0,skTR=0;
+  function syncHeroIcon(){hero.innerHTML=pl?IC_PAUSE:IC_PLAY;hero.setAttribute("aria-label",pl?"Tạm dừng":"Phát");}
+  function hideBoth(){clearTimeout(ctrlT);clearTimeout(hideT);ui.classList.add("h");hero.classList.add("h");}
+  function showBoth(){
+    syncHeroIcon();
+    ui.classList.remove("h");
+    hero.classList.remove("h");
+    clearTimeout(ctrlT);clearTimeout(hideT);
+    if(pl)ctrlT=setTimeout(()=>{if(pl)hideBoth();},3200);
+  }
+  function flashSeek(side){
+    const el=side==="l"?skL:skR;
+    if(!el)return;
+    el.classList.add("on");
+    if(side==="l"){clearTimeout(skTL);skTL=setTimeout(()=>el.classList.remove("on"),460);}
+    else{clearTimeout(skTR);skTR=setTimeout(()=>el.classList.remove("on"),460);}
+  }
+  function doSeek(delta,side){
+    g=cl(g+delta,0,TOT);
+    renderAt(g,true);
+    saveTime(true);
+    flashSeek(side);
+  }
+  /* Không dừng video khi nhấp 1 lần vào canvas */
+  canvas.onclick=null;
+  /* Bấm đúng vào icon giữa để phát / tạm dừng */
+  hero.onclick=e=>{
+    e.stopPropagation();
+    togglePlay();
+    showBoth();
+  };
+  bp.onclick=e=>{
+    e.stopPropagation();
+    togglePlay();
+    showBoth();
+  };
+  /* Xử lý 1 chạm (hiện / ẩn toàn bộ nút & thanh) và nhấp đúp trái/phải (±5s kể cả khi đang dừng) */
+  st.addEventListener("pointermove",e=>{if(e.pointerType==="touch")e.stopImmediatePropagation();},true);
+  st.addEventListener("click",e=>{
+    if(e.target.closest("#ui")||e.target.closest("#hero-play"))return;
+    const r=st.getBoundingClientRect();
+    const relX=(e.clientX-r.left)/Math.max(1,r.width);
+    const side=relX<0.4?"l":(relX>0.6?"r":"m");
+    const now=Date.now();
+    if(side!=="m"&&now-lastTapTime<280&&lastTapSide===side){
+      clearTimeout(tapT);
+      lastTapTime=0;lastTapSide="";
+      doSeek(side==="l"?-5:5,side);
+      return;
+    }
+    lastTapTime=now;lastTapSide=side;
+    clearTimeout(tapT);
+    tapT=setTimeout(()=>{
+      const vis=!ui.classList.contains("h")||!hero.classList.contains("h");
+      if(vis)hideBoth();else showBoth();
+    },250);
+  });
+  /* Tự xoay ngang khi phóng to (chế độ mở độc lập) */
+  document.addEventListener("fullscreenchange",()=>{
+    try{
+      if(document.fullscreenElement){if(screen.orientation&&screen.orientation.lock)Promise.resolve(screen.orientation.lock("landscape")).catch(()=>{});}
+      else{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}
+    }catch(_){}
+  });
+  /* Đồng bộ icon ngay từ lúc mở */
+  syncHeroIcon();
+})();
+})();
+</script></body></html>

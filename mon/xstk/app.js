@@ -1149,6 +1149,88 @@ function revealSimGuide(q, useOrig, silent) {
   solEl.scrollTop = useOrig ? 0 : solEl.scrollHeight;
 }
 
+const TH_VIDEOS = {
+  '4.1': { src: 'video/xstk-t4-1.html', dur: '3:57', title: '4.1 · Hồi quy Zagat' },
+  '4.2': { src: 'video/xstk-t4-2.html', dur: '2:27', title: '4.2 · Biến chỉ báo' },
+  '4.3': { src: 'video/xstk-t4-3.html', dur: '2:10', title: '4.3 · Tương quan và phi tuyến' }
+};
+let xvpOv = null, xvpBox = null, xvpFrame = null;
+const _xvpFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+function _syncXvpFs() {
+  const on = (xvpBox && _xvpFsEl() === xvpBox) || (xvpOv && xvpOv.classList.contains('xvp-max'));
+  try {
+    if (on && screen.orientation && screen.orientation.lock) Promise.resolve(screen.orientation.lock('landscape')).catch(() => {});
+    else if (!on && screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (_) {}
+  try { xvpFrame && xvpFrame.contentWindow && xvpFrame.contentWindow.postMessage({ type: 'vp-fs-state', fs: !!on }, '*'); } catch (_) {}
+}
+function _exitXvpFs() {
+  if (xvpBox && _xvpFsEl() === xvpBox) {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (ex) { try { Promise.resolve(ex.call(document)).catch(() => {}); } catch (_) {} }
+  }
+  if (xvpOv) xvpOv.classList.remove('xvp-max');
+  _syncXvpFs();
+}
+function _toggleXvpFs() {
+  if (!xvpOv || !xvpBox) return;
+  const active = _xvpFsEl() === xvpBox || xvpOv.classList.contains('xvp-max');
+  if (active) { _exitXvpFs(); return; }
+  const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (isCoarse && window.innerHeight > window.innerWidth) {
+    xvpOv.classList.add('xvp-max');
+    _syncXvpFs();
+    return;
+  }
+  const req = xvpBox.requestFullscreen || xvpBox.webkitRequestFullscreen;
+  if (req) {
+    try {
+      const r = req.call(xvpBox);
+      if (r && typeof r.then === 'function') r.then(_syncXvpFs, () => { xvpOv.classList.add('xvp-max'); _syncXvpFs(); });
+      else _syncXvpFs();
+    } catch (_) { xvpOv.classList.add('xvp-max'); _syncXvpFs(); }
+  } else {
+    xvpOv.classList.add('xvp-max');
+    _syncXvpFs();
+  }
+}
+function closeThVideo() {
+  if (!xvpOv) return;
+  _exitXvpFs();
+  if (xvpFrame) xvpFrame.src = 'about:blank';
+  xvpOv.hidden = true;
+}
+function openThVideo(thKey) {
+  const v = TH_VIDEOS[thKey];
+  if (!v) return;
+  if (!xvpOv) {
+    xvpOv = el('div');
+    xvpOv.id = 'xstk-vp';
+    xvpOv.setAttribute('role', 'dialog');
+    xvpOv.setAttribute('aria-modal', 'true');
+    xvpOv.innerHTML = `<div class="xvp-box"><iframe allow="autoplay; fullscreen" allowfullscreen></iframe><button type="button" class="xvp-x" aria-label="Đóng video" title="Đóng video (Esc)">×</button></div>`;
+    document.body.append(xvpOv);
+    xvpBox = xvpOv.querySelector('.xvp-box');
+    xvpFrame = xvpOv.querySelector('iframe');
+    xvpOv.querySelector('.xvp-x').onclick = closeThVideo;
+    document.addEventListener('fullscreenchange', _syncXvpFs);
+    document.addEventListener('webkitfullscreenchange', _syncXvpFs);
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'vp-toggle-fs' && xvpFrame && e.source === xvpFrame.contentWindow) _toggleXvpFs();
+    });
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && xvpOv && !xvpOv.hidden) {
+        if (_xvpFsEl() === xvpBox || xvpOv.classList.contains('xvp-max')) _exitXvpFs();
+        else closeThVideo();
+      }
+    });
+  }
+  const url = (v.t0 !== undefined && v.t1 !== undefined) ? `${v.src}?t0=${v.t0}&t1=${v.t1}&clip=1` : v.src;
+  xvpFrame.src = url;
+  xvpOv.hidden = false;
+  _syncXvpFs();
+}
+
 function getVizSlides(thKey) {
   const entry = window.XSTK_THEORY_VIZ && window.XSTK_THEORY_VIZ[thKey];
   if (!entry) return [];
@@ -1212,7 +1294,17 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
   /* Danh sách ý lý thuyết cuộn riêng, bấm vào ý nào tô sáng tương ứng trên SVG */
   const list = el('div', 'fl-th-list');
   const g = grp(thKey);
-  list.append(el('div', 'fl-h', g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết'));
+  const thHead = el('div', 'fl-th-head');
+  thHead.append(el('div', 'fl-h', g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết'));
+  const tv = TH_VIDEOS[thKey];
+  if (tv) {
+    const vb = el('button', 'fl-th-vidbtn', `Video ${tv.dur}`);
+    vb.type = 'button';
+    vb.title = `Mở đoạn video ${tv.title}`;
+    vb.onclick = e => { e.stopPropagation(); openThVideo(thKey); };
+    thHead.append(vb);
+  }
+  list.append(thHead);
 
   theoryItems(thKey).forEach((item, idx) => {
     const isAct = idx === effIdx;
