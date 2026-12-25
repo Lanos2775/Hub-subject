@@ -344,7 +344,7 @@ function appendKwText(parent, seg) {
 }
 
 /* ---------- render inline math ($...$), code (`...`), bold (**...**) an toàn ---------- */
-const INLINE_RE = /(`[^`]+`|\$[^$]+\$|(?<![\w)])\*\*(?!\d)([^\n*]+?)\*\*(?!\w))/g;
+const INLINE_RE = /(`[^`]+`|\$[^$]+\$|\*\*([^\n*]+?)\*\*)/g;
 function fillInline(parent, text, highlightKw) {
   const str = String(text || '');
   let last = 0, m;
