@@ -179,11 +179,17 @@
     return String(data).toLowerCase();
   }
 
+  function bestName() {
+    if (curProfile && curProfile.display_name) return curProfile.display_name;
+    if (curUser && curUser.user_metadata && curUser.user_metadata.display_name) return curUser.user_metadata.display_name;
+    return curUser && curUser.email ? curUser.email.split('@')[0] : '';
+  }
+
   function renderBtn() {
     if (!btnEl) return;
     if (curUser) {
       btnEl.classList.add('signed');
-      const lbl = (curProfile && curProfile.display_name) || curUser.email.split('@')[0];
+      const lbl = bestName();
       btnEl.querySelector('span').textContent = lbl;
       btnEl.title = `Đã đăng nhập: ${lbl}`;
     } else {
@@ -226,8 +232,7 @@
         <div class="au-h"><h2>Tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-b">
           <div class="au-kv">
-            <div>Tài khoản: <b>${escapeHtml((curProfile && curProfile.display_name) || curUser.email.split('@')[0])}</b></div>
-            <div>Email: <b>${escapeHtml(curUser.email)}</b></div>
+            <div>Tài khoản: <b>${escapeHtml(bestName())}</b></div>
             <div>Quyền: <b>${role === 'admin' ? 'admin' : 'user'}</b>${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
             <div>Đồng bộ gần nhất: <b>${escapeHtml(syncTxt)}</b></div>
           </div>
