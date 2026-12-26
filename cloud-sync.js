@@ -38,11 +38,18 @@
   const rawRemoveItem = Storage.prototype.removeItem;
   const getMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY) || '{}') || {}; } catch { return {}; } };
   const setMeta = m => { try { rawSetItem.call(localStorage, META_KEY, JSON.stringify(m)); } catch {} };
-  const getSeenNoti = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_NOTI_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
-  const markSeenNoti = id => {
-    const s = new Set(getSeenNoti());
-    s.add(id);
-    try { rawSetItem.call(localStorage, SEEN_NOTI_KEY, JSON.stringify([...s].slice(-200))); } catch {}
+  const getSeenMap = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SEEN_NOTI_KEY) || '{}');
+      if (Array.isArray(raw)) { const m = {}; raw.forEach(id => { m[id] = 1; }); return m; }
+      return (raw && typeof raw === 'object') ? raw : {};
+    } catch { return {}; }
+  };
+  const incSeenNoti = id => {
+    const m = getSeenMap();
+    m[id] = (Number(m[id]) || 0) + 1;
+    const entries = Object.entries(m).slice(-200);
+    try { rawSetItem.call(localStorage, SEEN_NOTI_KEY, JSON.stringify(Object.fromEntries(entries))); } catch {}
   };
 
   function collectSnapshot() {
@@ -263,7 +270,7 @@
     }
     #authDlg::backdrop,#adminDlg::backdrop{background:rgba(0,0,0,.62)}
     #adminDlg{
-      width:min(980px,calc(100vw - 24px));max-height:min(88dvh,780px);padding:0;
+      width:min(980px,calc(100vw - 24px));height:min(640px,86dvh);max-height:86dvh;padding:0;
       border:1px solid var(--g);border-radius:var(--mt-radius);
       background:var(--mt-sub-alt);color:var(--mt-text);
       box-shadow:0 26px 76px rgba(0,0,0,.6);overflow:hidden;
@@ -343,25 +350,40 @@
     .ad-noti-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--g)}
     .ad-noti-item:last-child{border-bottom:0}
 
-    /* Overlay thông báo lớn giữa màn hình (nổi trên cả Hub lẫn iframe môn học) */
+    /* Overlay thông báo lớn kiểu thẻ trong Hub + nét vẽ tay tự chạy + chữ viết tay tự gõ */
     #hubNotiOv{
-      position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
-      padding:20px;background:rgba(12,13,15,.72);
+      position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;
+      padding:22px;background:rgba(12,13,15,.72);
     }
     .hn-card{
-      position:relative;width:min(620px,100%);background:var(--mt-bg);color:var(--mt-text);
-      border-top:2px solid var(--mt-main);border-bottom:2px solid var(--mt-main);
-      padding:28px 28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;
-      box-shadow:0 28px 90px rgba(0,0,0,.7);overflow:hidden;
+      position:relative;width:min(640px,100%);min-height:270px;
+      background:color-mix(in srgb,var(--mt-main) 6%,var(--mt-sub-alt));
+      color:var(--mt-text);border-radius:var(--mt-radius);
+      padding:32px 34px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
+      box-shadow:0 28px 90px rgba(0,0,0,.65);overflow:visible;
+      --c:var(--mt-main);
     }
-    .hn-art{width:92px;height:88px;filter:url(#pen)}
+    .hn-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:url(#pen-soft);overflow:visible}
+    .hn-frame .ol{fill:none;stroke:var(--c);stroke-width:1.6;opacity:.45}
+    .hn-frame .ink{fill:none;stroke:var(--c);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01;transition:stroke-dashoffset .85s ease}
+    .hn-card.go .hn-frame .ink{stroke-dashoffset:0}
+    .hn-art{position:relative;z-index:1;width:82px;height:78px;filter:url(#pen)}
     .hn-art svg{width:100%;height:100%;display:block;overflow:visible}
     .hn-art .ol{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
-    .hn-art .ink{fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
-    .hn-art .fl{fill:var(--c);fill-opacity:.18;stroke:none}
-    .hn-lbl{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mt-main)}
-    .hn-msg{font-size:clamp(1.15rem,2.4vw,1.65rem);font-weight:500;line-height:1.55;color:var(--mt-text);white-space:pre-wrap;max-width:520px}
-    .hn-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--mt-main);transform-origin:left center}
+    .hn-art .ink{fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01}
+    .hn-art .fl{fill:var(--c);fill-opacity:0;stroke:none}
+    .hn-card.go .hn-art .ink{stroke-dashoffset:0;transition:stroke-dashoffset var(--t,.55s) ease var(--d,0s)}
+    .hn-card.go .hn-art .fl{fill-opacity:var(--fo,.24);transition:fill-opacity .45s ease .15s}
+    .hn-lbl{position:relative;z-index:1;font:700 .74rem/1 var(--mt-font);letter-spacing:.14em;text-transform:uppercase;color:var(--mt-main)}
+    .hn-msg{
+      position:relative;z-index:1;
+      font-family:"Patrick Hand","Lexend Deca",cursive,sans-serif;
+      font-size:clamp(1.5rem,3vw,2.15rem);font-weight:400;line-height:1.45;
+      color:var(--mt-text);white-space:pre-wrap;max-width:540px;min-height:2.2em;
+    }
+    .hn-caret{display:inline-block;width:2px;height:1em;background:var(--mt-main);margin-left:3px;vertical-align:-.12em;animation:hnBlink .75s steps(1,end) infinite}
+    @keyframes hnBlink{50%{opacity:0}}
+    .hn-bar{position:absolute;left:12px;right:12px;bottom:6px;height:2.5px;background:var(--mt-main);border-radius:99px;transform-origin:left center;opacity:.85}
     @keyframes hnCount{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
     @media (max-width:640px){
@@ -419,39 +441,70 @@
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  /* ---------- Hiển thị thông báo lớn trực tiếp trên màn hình ---------- */
-  function showNotification(noti) {
+  /* ---------- Hiển thị thông báo kiểu thẻ Hub, nét vẽ & chữ tự viết ---------- */
+  function showNotification(noti, opts={}) {
     if (!noti || document.getElementById('hubNotiOv')) return;
-    markSeenNoti(noti.id);
+    if (!opts.isPreview) incSeenNoti(noti.id);
     const ov = document.createElement('div');
     ov.id = 'hubNotiOv';
     ov.setAttribute('role', 'alertdialog');
     const dur = Math.max(0, Number(noti.duration_sec) || 0);
+    const fullText = String(noti.message || '');
     ov.innerHTML = `
       <div class="hn-card">
+        <svg class="hn-frame" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
+          <rect class="ol" x="3" y="3" width="634" height="294" rx="10"/>
+          <rect class="ink" pathLength="1" x="3" y="3" width="634" height="294" rx="10"/>
+        </svg>
         ${artNotiBell()}
         <div class="hn-lbl">thông báo từ admin</div>
-        <div class="hn-msg">${escapeHtml(noti.message)}</div>
-        <button type="button" class="au-txt pri" id="hnOk" style="font-size:.92rem;margin-top:6px">Đã hiểu</button>
+        <div class="hn-msg"><span id="hnTyped"></span><i class="hn-caret" id="hnCaret"></i></div>
+        <button type="button" class="au-txt pri" id="hnOk" style="position:relative;z-index:1;font-size:.95rem;margin-top:4px">đã hiểu</button>
         ${dur > 0 ? `<div class="hn-bar" style="animation:hnCount ${dur}s linear forwards"></div>` : ''}
       </div>`;
     document.body.appendChild(ov);
+    const card = ov.querySelector('.hn-card');
+    requestAnimationFrame(() => card.classList.add('go'));
+
+    // Hiệu ứng chữ tự viết tay từng ký tự
+    const typedEl = ov.querySelector('#hnTyped');
+    const caretEl = ov.querySelector('#hnCaret');
+    let i = 0;
+    const stepMs = Math.max(22, Math.min(48, Math.round(1800 / Math.max(12, fullText.length))));
+    const typeTimer = setInterval(() => {
+      if (!ov.isConnected) { clearInterval(typeTimer); return; }
+      i++;
+      typedEl.textContent = fullText.slice(0, i);
+      if (i >= fullText.length) {
+        clearInterval(typeTimer);
+        setTimeout(() => { if (caretEl && caretEl.isConnected) caretEl.style.opacity = '0'; }, 900);
+      }
+    }, stepMs);
+
     let t = 0;
-    const close = () => { clearTimeout(t); ov.remove(); };
+    const close = () => {
+      clearTimeout(t);
+      clearInterval(typeTimer);
+      ov.remove();
+      if (typeof opts.onClose === 'function') opts.onClose();
+    };
     ov.querySelector('#hnOk').onclick = close;
     if (dur > 0) t = setTimeout(close, dur * 1000);
   }
 
   function checkDueNotifications(eventType, subjId) {
     if (!cachedNotis.length) return;
-    const seen = new Set(getSeenNoti());
+    const seen = getSeenMap();
     const now = Date.now();
     for (const n of cachedNotis) {
-      if (!n.active || seen.has(n.id)) continue;
-      if (n.trigger_type === 'instant') {
+      if (!n.active) continue;
+      const limit = (n.max_shows === 0) ? Infinity : (Number(n.max_shows) || 1);
+      const count = Number(seen[n.id]) || 0;
+      if (count >= limit) continue;
+      if (n.trigger_type === 'instant' && count < 1) {
         showNotification(n); return;
       }
-      if (n.trigger_type === 'schedule' && n.scheduled_at && Date.parse(n.scheduled_at) <= now) {
+      if (n.trigger_type === 'schedule' && n.scheduled_at && Date.parse(n.scheduled_at) <= now && count < 1) {
         showNotification(n); return;
       }
       if (eventType === 'open' && n.trigger_type === 'on_open') {
@@ -667,7 +720,12 @@
         if (typeSel.value === 'schedule') {
           extra.innerHTML = `<label class="au-f">Thời điểm hiện<input id="nfAt" type="datetime-local" required></label>`;
         } else if (typeSel.value === 'on_subject') {
-          extra.innerHTML = `<label class="au-f">Chọn môn học<select id="nfSubj">${SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>`;
+          extra.innerHTML = `<div class="ad-grid2">
+            <label class="au-f">Chọn môn học<select id="nfSubj">${SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+            <label class="au-f">Số lần nhận (0 = không giới hạn)<input id="nfMax" type="number" min="0" max="999" value="1"></label>
+          </div>`;
+        } else if (typeSel.value === 'on_open') {
+          extra.innerHTML = `<label class="au-f">Số lần nhận khi vào trang (0 = không giới hạn)<input id="nfMax" type="number" min="0" max="999" value="1"></label>`;
         } else {
           extra.innerHTML = '';
         }
@@ -689,6 +747,7 @@
                 ${n.trigger_subject ? ' · ' + escapeHtml(n.trigger_subject) : ''}
                 ${n.scheduled_at ? ' · ' + new Date(n.scheduled_at).toLocaleString('vi-VN') : ''}
                 · ${n.duration_sec > 0 ? n.duration_sec + 's' : 'giữ tới khi đóng'}
+                ${(n.trigger_type === 'on_open' || n.trigger_type === 'on_subject') ? ' · tối đa ' + (n.max_shows === 0 ? '∞' : (n.max_shows || 1)) + ' lần' : ''}
               </div>
             </div>
             <button type="button" class="au-txt bad" data-del="${n.id}">hủy</button>
@@ -705,18 +764,25 @@
       body.querySelector('#nfPreview').onclick = () => {
         const m = body.querySelector('#nfMsg').value.trim() || 'Đây là thông báo xem thử từ admin.';
         const d = Math.max(0, Number(body.querySelector('#nfDur').value) || 0);
-        showNotification({ id: 'preview-' + Date.now(), message: m, duration_sec: d });
+        // Tạm đóng dialog top-layer (KHÔNG xóa nội dung form) rồi hiện lại sau khi đóng thông báo xem thử
+        if (dlg.open) dlg.close();
+        showNotification(
+          { id: 'preview-' + Date.now(), message: m, duration_sec: d },
+          { isPreview: true, onClose: () => { if (!dlg.open) dlg.showModal(); } }
+        );
       };
 
       body.querySelector('#nfForm').onsubmit = async ev => {
         ev.preventDefault();
         status.className = 'au-msg'; status.textContent = 'Đang gửi...';
+        const maxEl = body.querySelector('#nfMax');
         const payload = {
           message: body.querySelector('#nfMsg').value.trim(),
           duration_sec: Math.max(0, Number(body.querySelector('#nfDur').value) || 0),
           trigger_type: typeSel.value,
           trigger_subject: typeSel.value === 'on_subject' ? body.querySelector('#nfSubj').value : '',
           scheduled_at: typeSel.value === 'schedule' ? new Date(body.querySelector('#nfAt').value).toISOString() : null,
+          max_shows: maxEl ? Math.max(0, Number(maxEl.value) || 0) : 1,
           active: true,
           created_by: curUser ? curUser.id : null
         };

@@ -142,6 +142,7 @@ create table if not exists public.notifications (
   trigger_type text not null check (trigger_type in ('instant', 'schedule', 'on_open', 'on_subject')),
   trigger_subject text not null default '',
   scheduled_at timestamptz,
+  max_shows integer not null default 1 check (max_shows >= 0),
   active boolean not null default true,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
