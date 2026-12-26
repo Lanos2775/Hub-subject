@@ -133,6 +133,43 @@ create policy "user_state_delete_own_or_admin" on public.user_state
   for delete using (auth.uid() = user_id or public.is_admin());
 
 -- ============================================================================
+-- 8. Bảng thông báo hệ thống (Admin phát tới người dùng)
+-- ============================================================================
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  message text not null,
+  duration_sec integer not null default 15 check (duration_sec >= 0),
+  trigger_type text not null check (trigger_type in ('instant', 'schedule', 'on_open', 'on_subject')),
+  trigger_subject text not null default '',
+  scheduled_at timestamptz,
+  active boolean not null default true,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+grant select on public.notifications to anon, authenticated;
+grant insert, update, delete on public.notifications to authenticated;
+
+alter table public.notifications enable row level security;
+
+drop policy if exists "notifications_select_active" on public.notifications;
+create policy "notifications_select_active" on public.notifications
+  for select using (active = true or public.is_admin());
+
+drop policy if exists "notifications_insert_admin" on public.notifications;
+create policy "notifications_insert_admin" on public.notifications
+  for insert with check (public.is_admin());
+
+drop policy if exists "notifications_update_admin" on public.notifications;
+create policy "notifications_update_admin" on public.notifications
+  for update using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "notifications_delete_admin" on public.notifications;
+create policy "notifications_delete_admin" on public.notifications
+  for delete using (public.is_admin());
+
+-- ============================================================================
 -- SAU KHI BẠN TỰ ĐĂNG KÝ TÀI KHOẢN ADMIN TRÊN WEB, chạy 1 dòng dưới đây
 -- (thay email của bạn vào):
 --
