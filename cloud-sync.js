@@ -1,13 +1,25 @@
 /* ==========================================================================
-   NaN Hub — cloud-sync.js (Supabase Auth + đồng bộ localStorage real-time)
-   Dùng nguyên token màu của Hub (Serika Dark / GitHub Dark qua style.css + themes.css).
+   NaN Hub — cloud-sync.js (Supabase Auth + đồng bộ cloud + thông báo admin)
+   Phong cách gốc Hub (Serika Dark / GitHub Dark) + nét vẽ tay SVG (.ol/.ink/.fl)
+   + nút chỉ chữ không khung theo tinh thần XSTK.
    ========================================================================== */
 (() => {
   'use strict';
 
   const META_KEY = 'hub.cloud.meta';
-  const SYNC_SKIP = /^(sb-|hub\.cloud\.|supabase\.)/;
+  const SEEN_NOTI_KEY = 'hub.noti.seen.v1';
+  const SYNC_SKIP = /^(sb-|hub\.cloud\.|hub\.noti\.|supabase\.)/;
   const DEBOUNCE_MS = 1200;
+  const NOTI_POLL_MS = 15000;
+
+  const SUBJECTS = [
+    { id: 'ban-dan', name: 'Vật lý bán dẫn' },
+    { id: 'toan-roi-rac', name: 'Toán rời rạc' },
+    { id: 'tin-hieu', name: 'Tín hiệu' },
+    { id: 'xac-suat-thong-ke', name: 'Xác suất Thống kê' },
+    { id: 'triet-hoc', name: 'Triết học' },
+    { id: 'lap-trinh-nang-cao', name: 'Lập trình nâng cao' }
+  ];
 
   const cfg = window.HUB_SUPABASE || {};
   const configured = !!(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient);
@@ -18,12 +30,20 @@
   let lastProfErr = '';
   let pushTimer = 0;
   let applyingRemote = false;
-
-  const getMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY) || '{}') || {}; } catch { return {}; } };
-  const setMeta = m => { try { rawSetItem.call(localStorage, META_KEY, JSON.stringify(m)); } catch {} };
+  let cachedNotis = [];
+  let notiTimer = 0;
+  let lastViewedSubj = '';
 
   const rawSetItem = Storage.prototype.setItem;
   const rawRemoveItem = Storage.prototype.removeItem;
+  const getMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY) || '{}') || {}; } catch { return {}; } };
+  const setMeta = m => { try { rawSetItem.call(localStorage, META_KEY, JSON.stringify(m)); } catch {} };
+  const getSeenNoti = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_NOTI_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const markSeenNoti = id => {
+    const s = new Set(getSeenNoti());
+    s.add(id);
+    try { rawSetItem.call(localStorage, SEEN_NOTI_KEY, JSON.stringify([...s].slice(-200))); } catch {}
+  };
 
   function collectSnapshot() {
     const out = {};
@@ -82,7 +102,6 @@
     const { data, error } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
     if (error) return { ok: false, error };
     if (!data || !data.data) {
-      // Tài khoản mới: đẩy tiến độ đang có trên máy này lên cloud
       if (force) await pushState();
       return { ok: true, empty: true };
     }
@@ -102,7 +121,6 @@
     pushTimer = setTimeout(() => { pushState(); }, DEBOUNCE_MS);
   }
 
-  // Tự động theo dõi mọi thay đổi localStorage của môn học & hub
   Storage.prototype.setItem = function (k, v) {
     rawSetItem.call(this, k, v);
     if (this === localStorage && !SYNC_SKIP.test(String(k))) schedulePush();
@@ -112,102 +130,247 @@
     if (this === localStorage && !SYNC_SKIP.test(String(k))) schedulePush();
   };
 
-  /* ---------- UI kiểu gốc của Hub (Serika Dark / GitHub Dark) ---------- */
+  /* ---------- Nét vẽ tay SVG giống thẻ Triết học (.ol / .ink / .fl) ---------- */
+  const ol = (d, cls='') => `<path class="ol${cls?' '+cls:''}" d="${d}"/>`;
+  const ink = (d, delay=0, dur=.5, w=2.2, ex='') =>
+    `<path class="ink" pathLength="1" d="${d}" style="--d:${delay}s;--t:${dur}s;stroke-width:${w}${ex}"/>`;
+  const fl = (d, delay=0, dur=.35, cls='pop', fo=.82) =>
+    `<path class="fl ${cls}" d="${d}" style="--d:${delay}s;--t:${dur}s;--fo:${fo}"/>`;
+
+  function artAvatar(role, sizeClass='') {
+    const ring = "M130 22A68 68 0 1 0 130.1 22Z";
+    if (role === 'admin') {
+      // Nhân vật quản trị: góc nghiêng sắc nét, tóc vuốt ngược, vương miện vẽ tay, kính vuông & cổ áo cao
+      const crown = "M108 32L116 14L130 25L144 14L152 32Z";
+      const hair = "M100 72C96 54 106 34 128 32C150 30 164 42 164 62C164 74 159 84 152 92L146 78C144 64 134 56 120 58C110 60 104 66 100 72Z";
+      const h1 = "M108 50C120 40 136 38 150 44";
+      const h2 = "M114 40C128 34 142 36 154 46";
+      const h3 = "M142 54C152 56 158 64 158 74";
+      const brow = "M102 68C112 60 128 60 138 68C144 74 144 88 136 102L122 108C124 96 126 84 120 76C114 70 108 70 102 74Z";
+      const glassL = "M98 84L114 84L112 96L96 96Z";
+      const glassR = "M119 84L138 84L136 96L117 96Z";
+      const bridge = "M114 88L119 88";
+      const temple = "M138 86L154 78";
+      const nose = "M114 92L108 112L122 114";
+      const jaw = "M108 116C114 132 132 138 148 128L154 106";
+      const collar = "M84 152C94 126 116 116 138 116C156 116 170 128 176 152Z";
+      const lapelL = "M104 124L126 148";
+      const lapelR = "M150 124L128 148";
+      return `<div class="au-sketch adm ${sizeClass}" style="--c:var(--mt-main)" aria-hidden="true">
+        <svg viewBox="52 4 156 158">
+          ${ol(ring)}${ink(ring,0,.55,2,";opacity:.85")}
+          ${fl(collar,.1,.35,"pop",.84)}${fl(hair,.16,.38,"pop",.86)}${fl(brow,.26,.34,"pop",.76)}
+          ${fl(crown,.08,.3,"pop",.92)}
+          ${ol(crown)}${ol(hair)}${ol(collar)}${ol(brow)}${ol(jaw)}
+          ${ink(crown,.08,.45,2.3)}
+          ${ink(h1,.32,.32,2.1,";stroke:var(--mt-bg);opacity:.88")}
+          ${ink(h2,.38,.32,2,";stroke:var(--mt-bg);opacity:.82")}
+          ${ink(h3,.42,.3,2,";stroke:var(--mt-bg);opacity:.82")}
+          ${ink(lapelL,.36,.35,2.4,";stroke:var(--mt-bg);opacity:.9")}
+          ${ink(lapelR,.42,.35,2.4,";stroke:var(--mt-bg);opacity:.9")}
+          ${ol(glassL)}${ol(glassR)}${ol(bridge)}${ol(temple)}${ol(nose)}
+          ${ink(glassL,.46,.3,2,";stroke:var(--mt-bg)")}
+          ${ink(glassR,.5,.3,2,";stroke:var(--mt-bg)")}
+          ${ink(bridge,.54,.2,1.8,";stroke:var(--mt-bg)")}
+          ${ink(temple,.56,.26,2,";stroke:var(--mt-bg)")}
+          ${ink(nose,.5,.3,2,";stroke:var(--mt-bg)")}
+          ${ink(jaw,.58,.36,2.2)}
+        </svg>
+      </div>`;
+    }
+    // Nhân vật user: học viên trẻ tóc xoăn gợn sóng, kính tròn, khăn choàng
+    const hair = "M96 86C90 72 94 52 108 42C118 32 140 30 154 42C168 52 172 72 166 90L158 94C158 76 148 62 132 58C118 54 106 64 102 82Z";
+    const c1 = "M108 54C118 42 134 40 144 46";
+    const c2 = "M128 46C140 42 152 48 158 60";
+    const c3 = "M102 68C108 58 118 54 128 56";
+    const scarf = "M92 126C106 116 146 116 164 126L172 152H84Z";
+    const fold = "M104 126Q130 142 154 126";
+    const gl = "M104 88A8 8 0 1 0 120 88A8 8 0 1 0 104 88Z";
+    const gr = "M126 88A8 8 0 1 0 142 88A8 8 0 1 0 126 88Z";
+    const br = "M120 88Q123 84 126 88";
+    const tm = "M142 87L158 81";
+    const nose = "M120 92L118 106L127 107";
+    const chin = "M104 100C106 118 120 126 134 124C146 122 156 112 158 96";
+    return `<div class="au-sketch usr ${sizeClass}" style="--c:var(--mt-text)" aria-hidden="true">
+      <svg viewBox="52 4 156 158">
+        ${ol(ring)}${ink(ring,0,.55,2,";opacity:.78")}
+        ${fl(scarf,.12,.36,"pop",.76)}${fl(hair,.18,.38,"pop",.82)}
+        ${ol(hair)}${ol(scarf)}${ol(chin)}
+        ${ink(c1,.32,.32,2.1,";stroke:var(--mt-bg);opacity:.86")}
+        ${ink(c2,.38,.32,2,";stroke:var(--mt-bg);opacity:.8")}
+        ${ink(c3,.42,.3,2,";stroke:var(--mt-bg);opacity:.8")}
+        ${ink(fold,.4,.36,2.2,";stroke:var(--mt-bg);opacity:.88")}
+        ${ol(gl)}${ol(gr)}${ol(br)}${ol(tm)}${ol(nose)}
+        ${ink(gl,.48,.32,2,";stroke:var(--mt-bg)")}
+        ${ink(gr,.52,.32,2,";stroke:var(--mt-bg)")}
+        ${ink(br,.56,.2,1.8,";stroke:var(--mt-bg)")}
+        ${ink(tm,.58,.26,2,";stroke:var(--mt-bg)")}
+        ${ink(nose,.52,.3,2,";stroke:var(--mt-bg)")}
+        ${ink(chin,.56,.35,2)}
+      </svg>
+    </div>`;
+  }
+
+  function artNotiBell() {
+    const dome = "M44 26C28 26 20 38 20 56L14 68H74L68 56C68 38 60 26 44 26Z";
+    const clapper = "M36 68A8 8 0 0 0 52 68";
+    const top = "M44 26V18";
+    const w1 = "M16 32Q8 44 12 56";
+    const w2 = "M72 32Q80 44 76 56";
+    return `<div class="hn-art" style="--c:var(--mt-main)" aria-hidden="true">
+      <svg viewBox="0 0 88 84">
+        ${fl(dome,.1,.38,"pop",.22)}
+        ${ol(dome)}${ol(clapper)}${ol(top)}${ol(w1)}${ol(w2)}
+        ${ink(dome,0,.55,2.4)}
+        ${ink(clapper,.4,.3,2.4)}
+        ${ink(top,.25,.2,2.4)}
+        ${ink(w1,.5,.3,2.1)}
+        ${ink(w2,.54,.3,2.1)}
+      </svg>
+    </div>`;
+  }
+
+  /* ---------- CSS (nút chữ trần không khung + animation vẽ tay) ---------- */
   const CSS = `
     #accountBtn{
       position:fixed;top:calc(env(safe-area-inset-top,0px) + .5rem);
       right:calc(env(safe-area-inset-right,0px) + var(--mt-pad) + 2.6rem);
       z-index:40;display:inline-flex;align-items:center;gap:.45rem;
-      height:2.25rem;padding:0 .65rem;border:0;border-radius:var(--mt-radius);
+      height:2.25rem;padding:0 .5rem;border:0;border-radius:var(--mt-radius);
       background:transparent;color:var(--mt-sub);font:500 .8rem/1 var(--mt-font);
       transition:background .15s,color .15s;
     }
     #accountBtn:is(:hover,:focus-visible){background:var(--mt-sub-alt);color:var(--mt-main)}
     #accountBtn.signed{color:var(--mt-main)}
     body.viewing #accountBtn,.gate-on #accountBtn,body:has(#hubGate.on,#fx:not([hidden])) #accountBtn{display:none}
-    #authDlg{
-      width:min(440px,calc(100vw - 24px));padding:0;border:1px solid var(--g);
-      border-radius:var(--mt-radius);background:var(--mt-sub-alt);color:var(--mt-text);
-      box-shadow:0 20px 60px rgba(0,0,0,.5);
+
+    /* Nút chỉ có chữ, không khung — theo đúng tinh thần XSTK */
+    .au-txt{
+      appearance:none;border:0;background:transparent;padding:4px 2px;
+      color:var(--mt-sub);font:600 .82rem/1.2 var(--mt-font);cursor:pointer;
+      transition:color .15s,opacity .15s;white-space:nowrap;
     }
-    #authDlg::backdrop,#adminDlg::backdrop{background:rgba(0,0,0,.6)}
+    .au-txt:hover,.au-txt:focus-visible{color:var(--mt-main);outline:0}
+    .au-txt.pri{color:var(--mt-main)}
+    .au-txt.pri:hover{color:var(--mt-text)}
+    .au-txt.bad:hover{color:var(--mt-error)}
+    .au-txt.on{color:var(--mt-main);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+
+    #authDlg{
+      width:min(540px,calc(100vw - 24px));padding:0;border:1px solid var(--g);
+      border-radius:var(--mt-radius);background:var(--mt-sub-alt);color:var(--mt-text);
+      box-shadow:0 22px 64px rgba(0,0,0,.52);
+    }
+    #authDlg::backdrop,#adminDlg::backdrop{background:rgba(0,0,0,.62)}
     #adminDlg{
       width:min(980px,calc(100vw - 24px));max-height:min(88dvh,780px);padding:0;
       border:1px solid var(--g);border-radius:var(--mt-radius);
       background:var(--mt-sub-alt);color:var(--mt-text);
-      box-shadow:0 24px 70px rgba(0,0,0,.58);overflow:hidden;
+      box-shadow:0 26px 76px rgba(0,0,0,.6);overflow:hidden;
     }
     #adminDlg[open]{display:flex;flex-direction:column}
-    .au-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--g);flex:none}
-    .au-h h2{margin:0;font-size:14.5px;font-weight:700;color:var(--mt-text);display:inline-flex;align-items:center;gap:8px}
-    .au-x{border:0;background:transparent;color:var(--mt-sub);font-size:22px;line-height:1;padding:2px 6px;border-radius:4px}
-    .au-x:hover{color:var(--mt-text);background:var(--mt-bg)}
-    .au-tabs{display:flex;gap:14px;padding:12px 18px 0}
-    .au-tab{border:0;background:transparent;color:var(--mt-sub);padding:4px 0;font-weight:600;border-bottom:2px solid transparent}
-    .au-tab.on{color:var(--mt-main);border-color:var(--mt-main)}
-    .au-b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px}
+    .au-h{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--g);flex:none}
+    .au-h h2{margin:0;font-size:.95rem;font-weight:600;color:var(--mt-text);display:inline-flex;align-items:center;gap:10px}
+    .au-x{border:0;background:transparent;color:var(--mt-sub);font-size:22px;line-height:1;padding:0 4px}
+    .au-x:hover{color:var(--mt-main)}
+    .au-tabs{display:flex;gap:18px;padding:12px 20px 0}
+    .au-b{padding:18px 20px 18px;display:flex;flex-direction:column;gap:16px}
+
+    /* Avatar vẽ tay kích thước lớn (>= thẻ Triết) + animation khi rê chuột */
     .au-profile{
-      display:flex;align-items:center;gap:16px;padding:14px;
-      background:var(--mt-bg);border-radius:var(--mt-radius);border:1px solid var(--g);
+      display:flex;align-items:center;gap:22px;padding:8px 0 4px;
     }
-    .au-av{
-      width:78px;height:78px;border-radius:50%;flex:none;overflow:hidden;
-      display:grid;place-items:center;background:#1f2124;border:2px solid var(--g);
+    .au-sketch{
+      width:168px;height:168px;flex:none;cursor:pointer;filter:url(#pen);
+      transition:transform .22s ease;
     }
-    .au-av.adm{border-color:var(--mt-main);box-shadow:0 0 0 3px color-mix(in srgb,var(--mt-main) 18%,transparent)}
-    .au-av svg{width:100%;height:100%;display:block}
-    .au-av.sm{width:34px;height:34px;border-width:1.5px}
-    .au-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
-    .au-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .au-name{font-size:1.15rem;font-weight:700;color:var(--mt-text);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .au-role{
-      display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
-      font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
-      background:var(--mt-sub-alt);color:var(--mt-sub);border:1px solid var(--g);
+    .au-sketch.sm{width:46px;height:46px}
+    .au-sketch svg{width:100%;height:100%;display:block;overflow:visible}
+    .au-sketch .ol{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55;transition:opacity .3s}
+    .au-sketch .ink{
+      fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:1 2;stroke-dashoffset:1.01;transition:stroke-dashoffset .25s ease;
     }
-    .au-role.adm{color:var(--mt-main);border-color:var(--mt-main);background:color-mix(in srgb,var(--mt-main) 10%,transparent)}
-    .au-role.ban{color:var(--mt-error);border-color:var(--mt-error)}
-    .au-sync{font-size:.76rem;color:var(--mt-sub);display:flex;align-items:center;gap:6px}
+    .au-sketch .fl{fill:var(--c);fill-opacity:.28;stroke:none;transition:fill-opacity .25s,transform .25s}
+    .au-sketch:hover,.au-profile:hover .au-sketch,.au-sketch.play{transform:scale(1.03)}
+    .au-sketch:hover .ol,.au-profile:hover .au-sketch .ol,.au-sketch.play .ol{opacity:.82}
+    .au-sketch:hover .ink,.au-profile:hover .au-sketch .ink,.au-sketch.play .ink{
+      stroke-dashoffset:0;
+      transition:stroke-dashoffset var(--t,.5s) ease var(--d,0s);
+    }
+    .au-sketch:hover .fl,.au-profile:hover .au-sketch .fl,.au-sketch.play .fl{
+      fill-opacity:var(--fo,.8);
+      transition:fill-opacity var(--t,.35s) ease var(--d,0s);
+    }
+
+    .au-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}
+    .au-name{font-size:1.45rem;font-weight:700;color:var(--mt-text);letter-spacing:-.02em;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+    .au-role-txt{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mt-sub)}
+    .au-role-txt.adm{color:var(--mt-main)}
+    .au-role-txt.ban{color:var(--mt-error)}
+    .au-sync{font-size:.78rem;color:var(--mt-sub);display:flex;align-items:center;gap:6px}
     .au-dot{width:7px;height:7px;border-radius:50%;background:var(--mt-sub);flex:none}
     .au-dot.on{background:#56d364}
-    .au-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mt-sub)}
-    .au-f input{
+
+    .au-f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mt-sub)}
+    .au-f input,.au-f textarea,.au-f select{
       width:100%;padding:9px 11px;border-radius:var(--mt-radius);
-      border:1px solid var(--g);background:var(--mt-bg);color:var(--mt-text);outline:0;
+      border:1px solid var(--g);background:var(--mt-bg);color:var(--mt-text);outline:0;font:inherit;
     }
-    .au-f input:focus{border-color:var(--mt-main)}
+    .au-f input:focus,.au-f textarea:focus,.au-f select:focus{border-color:var(--mt-main)}
     .au-msg{min-height:1em;font-size:12px;color:var(--mt-sub)}
     .au-msg:empty{display:none}
     .au-msg.err{color:var(--mt-error)}
     .au-msg.ok{color:var(--mt-main)}
-    .au-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:2px}
-    .au-btn{
-      border:1px solid var(--g);background:transparent;color:var(--mt-text);
-      padding:7px 13px;border-radius:var(--mt-radius);font-weight:600;font-size:12.5px;
-      text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
-    }
-    .au-btn:hover{border-color:var(--mt-main);color:var(--mt-main)}
-    .au-btn.pri{border-color:var(--mt-main);background:var(--mt-main);color:var(--mt-bg)}
-    .au-btn.pri:hover{filter:brightness(1.06);color:var(--mt-bg)}
-    .au-btn.bad:hover{border-color:var(--mt-error);color:var(--mt-error)}
+    .au-acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:flex-end;padding-top:10px;border-top:1px solid var(--g)}
     .au-note{font-size:12px;color:var(--mt-sub);line-height:1.5;padding:10px 12px;background:var(--mt-bg);border-radius:var(--mt-radius)}
+
     /* Admin popup */
-    .ad-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;flex:1}
-    .ad-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-    .ad-stat{background:var(--mt-bg);border:1px solid var(--g);border-radius:var(--mt-radius);padding:10px 12px}
+    .ad-body{padding:14px 20px 20px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;flex:1}
+    .ad-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:6px;border-bottom:1px solid var(--g)}
     .ad-stat small{display:block;color:var(--mt-sub);font-size:.73rem}
-    .ad-stat b{display:block;font-size:1.35rem;color:var(--mt-main);margin-top:2px;font-weight:700}
-    .ad-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .ad-stat b{display:block;font-size:1.4rem;color:var(--mt-main);margin-top:2px;font-weight:700}
+    .ad-bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
     .ad-in{flex:1;min-width:180px;padding:8px 11px;border-radius:var(--mt-radius);border:1px solid var(--g);background:var(--mt-bg);color:var(--mt-text);outline:0}
     .ad-in:focus{border-color:var(--mt-main)}
-    .ad-tbl-wrap{overflow:auto;border:1px solid var(--g);border-radius:var(--mt-radius);background:var(--mt-bg)}
+    .ad-tbl-wrap{overflow:auto}
     .ad-tbl{width:100%;border-collapse:collapse;font-size:.82rem}
-    .ad-tbl th,.ad-tbl td{padding:10px 12px;border-bottom:1px solid var(--g);text-align:left;vertical-align:middle}
-    .ad-tbl tr:last-child td{border-bottom:0}
-    .ad-tbl th{color:var(--mt-sub);font-weight:600;white-space:nowrap;background:var(--mt-sub-alt)}
-    .ad-user-cell{display:flex;align-items:center;gap:10px}
-    .ad-acts{display:flex;gap:6px;flex-wrap:wrap}
-    @media (max-width:640px){.ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .ad-tbl th,.ad-tbl td{padding:10px 8px;border-bottom:1px solid var(--g);text-align:left;vertical-align:middle}
+    .ad-tbl th{color:var(--mt-sub);font-weight:600;white-space:nowrap}
+    .ad-user-cell{display:flex;align-items:center;gap:12px}
+    .ad-acts{display:flex;gap:14px;flex-wrap:wrap}
+    .ad-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .ad-noti-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--g)}
+    .ad-noti-item:last-child{border-bottom:0}
+
+    /* Overlay thông báo lớn giữa màn hình (nổi trên cả Hub lẫn iframe môn học) */
+    #hubNotiOv{
+      position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+      padding:20px;background:rgba(12,13,15,.72);
+    }
+    .hn-card{
+      position:relative;width:min(620px,100%);background:var(--mt-bg);color:var(--mt-text);
+      border-top:2px solid var(--mt-main);border-bottom:2px solid var(--mt-main);
+      padding:28px 28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;
+      box-shadow:0 28px 90px rgba(0,0,0,.7);overflow:hidden;
+    }
+    .hn-art{width:92px;height:88px;filter:url(#pen)}
+    .hn-art svg{width:100%;height:100%;display:block;overflow:visible}
+    .hn-art .ol{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+    .hn-art .ink{fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
+    .hn-art .fl{fill:var(--c);fill-opacity:.18;stroke:none}
+    .hn-lbl{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mt-main)}
+    .hn-msg{font-size:clamp(1.15rem,2.4vw,1.65rem);font-weight:500;line-height:1.55;color:var(--mt-text);white-space:pre-wrap;max-width:520px}
+    .hn-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--mt-main);transform-origin:left center}
+    @keyframes hnCount{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+    @media (max-width:640px){
+      .au-profile{flex-direction:column;text-align:center;gap:12px}
+      .au-sync{justify-content:center}
+      .ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .ad-grid2{grid-template-columns:1fr}
+      .au-sketch{width:140px;height:140px}
+    }
     @media (max-width:560px){#accountBtn span{display:none}#accountBtn{padding:0;width:2.25rem;justify-content:center}}
   `;
 
@@ -221,6 +384,7 @@
 
   let btnEl = null;
   let dlgEl = null;
+  let adminDlgEl = null;
 
   async function resolveLoginEmail(rawInput) {
     const s = String(rawInput || '').trim();
@@ -251,39 +415,85 @@
     }
   }
 
-  /* Avatar chân dung stencil tròn theo phong cách thẻ Triết học (phân biệt quyền admin vs user) */
-  function roleAvatarSvg(role) {
-    if (role === 'admin') {
-      return `<svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="49" fill="#232528"/>
-        <path d="M16 96 C20 75 34 69 50 69 C66 69 80 75 84 96 Z" fill="#0f1012"/>
-        <path d="M36 70 L50 86 L64 70" fill="none" stroke="var(--mt-main)" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M41 64 L41 73 L59 73 L59 64" fill="#d1d0c5"/>
-        <path d="M32 45 C32 28 40 21 50 21 C60 21 68 28 68 45 C68 60 60 68 50 68 C40 68 32 60 32 45 Z" fill="#d1d0c5"/>
-        <path d="M29 44 C26 30 33 17 50 16 C66 15 74 26 71 44 L67 35 C62 28 46 27 36 33 L32 43 Z" fill="#0f1012"/>
-        <path d="M37 45 L46 45 M54 45 L63 45 M46 45 L54 45" stroke="#0f1012" stroke-width="2.4" stroke-linecap="round"/>
-        <rect x="36" y="41" width="11" height="8" rx="2" fill="none" stroke="#0f1012" stroke-width="2.2"/>
-        <rect x="53" y="41" width="11" height="8" rx="2" fill="none" stroke="#0f1012" stroke-width="2.2"/>
-        <path d="M43 58 Q50 62 57 58" fill="none" stroke="#0f1012" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M36 17 L41 9 L50 15 L59 9 L64 17 Z" fill="var(--mt-main)" stroke="#0f1012" stroke-width="1.4" stroke-linejoin="round"/>
-      </svg>`;
-    }
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="49" fill="#232528"/>
-      <path d="M18 96 C22 76 35 70 50 70 C65 70 78 76 82 96 Z" fill="#0f1012"/>
-      <path d="M39 71 Q50 79 61 71" fill="none" stroke="#9d9e9a" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M42 64 L42 73 L58 73 L58 64" fill="#c7c6bc"/>
-      <path d="M33 46 C33 30 41 23 50 23 C59 23 67 30 67 46 C67 59 59 67 50 67 C41 67 33 59 33 46 Z" fill="#c7c6bc"/>
-      <path d="M29 45 C27 33 33 21 44 19 C50 15 62 17 68 25 C73 32 72 41 69 47 L66 36 C59 30 45 29 36 37 L32 46 Z" fill="#0f1012"/>
-      <circle cx="42.5" cy="46" r="4.8" fill="none" stroke="#0f1012" stroke-width="2"/>
-      <circle cx="57.5" cy="46" r="4.8" fill="none" stroke="#0f1012" stroke-width="2"/>
-      <line x1="47.3" y1="46" x2="52.7" y2="46" stroke="#0f1012" stroke-width="2"/>
-      <path d="M45 58 Q50 61 55 58" fill="none" stroke="#0f1012" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  let adminDlgEl = null;
+  /* ---------- Hiển thị thông báo lớn trực tiếp trên màn hình ---------- */
+  function showNotification(noti) {
+    if (!noti || document.getElementById('hubNotiOv')) return;
+    markSeenNoti(noti.id);
+    const ov = document.createElement('div');
+    ov.id = 'hubNotiOv';
+    ov.setAttribute('role', 'alertdialog');
+    const dur = Math.max(0, Number(noti.duration_sec) || 0);
+    ov.innerHTML = `
+      <div class="hn-card">
+        ${artNotiBell()}
+        <div class="hn-lbl">thông báo từ admin</div>
+        <div class="hn-msg">${escapeHtml(noti.message)}</div>
+        <button type="button" class="au-txt pri" id="hnOk" style="font-size:.92rem;margin-top:6px">Đã hiểu</button>
+        ${dur > 0 ? `<div class="hn-bar" style="animation:hnCount ${dur}s linear forwards"></div>` : ''}
+      </div>`;
+    document.body.appendChild(ov);
+    let t = 0;
+    const close = () => { clearTimeout(t); ov.remove(); };
+    ov.querySelector('#hnOk').onclick = close;
+    if (dur > 0) t = setTimeout(close, dur * 1000);
+  }
 
+  function checkDueNotifications(eventType, subjId) {
+    if (!cachedNotis.length) return;
+    const seen = new Set(getSeenNoti());
+    const now = Date.now();
+    for (const n of cachedNotis) {
+      if (!n.active || seen.has(n.id)) continue;
+      if (n.trigger_type === 'instant') {
+        showNotification(n); return;
+      }
+      if (n.trigger_type === 'schedule' && n.scheduled_at && Date.parse(n.scheduled_at) <= now) {
+        showNotification(n); return;
+      }
+      if (eventType === 'open' && n.trigger_type === 'on_open') {
+        showNotification(n); return;
+      }
+      if (eventType === 'subject' && n.trigger_type === 'on_subject' && (!n.trigger_subject || n.trigger_subject === subjId)) {
+        showNotification(n); return;
+      }
+    }
+  }
+
+  async function fetchNotifications(eventType, subjId) {
+    if (!sb) return;
+    const { data, error } = await sb.from('notifications').select('*').eq('active', true).order('created_at', { ascending: false }).limit(50);
+    if (error) return;
+    cachedNotis = data || [];
+    checkDueNotifications(eventType, subjId);
+  }
+
+  function watchSubjectEnter() {
+    const checkViewing = () => {
+      const viewing = document.body.classList.contains('viewing');
+      if (!viewing) { lastViewedSubj = ''; return; }
+      const fr = document.querySelector('#viewer iframe');
+      const src = (fr && fr.getAttribute('src')) || '';
+      let subj = '';
+      if (src.includes('ban-dan')) subj = 'ban-dan';
+      else if (src.includes('toan-roi-rac')) subj = 'toan-roi-rac';
+      else if (src.includes('tin-hieu')) subj = 'tin-hieu';
+      else if (src.includes('xstk')) subj = 'xac-suat-thong-ke';
+      else if (src.includes('triet')) subj = 'triet-hoc';
+      else if (src.includes('ltnc')) subj = 'lap-trinh-nang-cao';
+      if (subj && subj !== lastViewedSubj) {
+        lastViewedSubj = subj;
+        checkDueNotifications('subject', subj);
+      }
+    };
+    const mo = new MutationObserver(checkViewing);
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
+
+  /* ---------- Dialog tài khoản & Admin popup ---------- */
   function buildDialog() {
     if (dlgEl) return dlgEl;
     dlgEl = document.createElement('dialog');
@@ -304,12 +514,29 @@
 
   async function openAdminModal() {
     const dlg = buildAdminDialog();
-    dlg.innerHTML = `
-      <div class="au-h">
-        <h2><span class="au-av sm adm">${roleAvatarSvg('admin')}</span>Quản lý tài khoản · admin</h2>
-        <button type="button" class="au-x" id="admClose" aria-label="Đóng">×</button>
-      </div>
-      <div class="ad-body">
+    let tab = 'users';
+
+    const paint = async () => {
+      dlg.innerHTML = `
+        <div class="au-h">
+          <h2>quản lý · admin</h2>
+          <button type="button" class="au-x" id="admClose" aria-label="Đóng">×</button>
+        </div>
+        <div class="au-tabs">
+          <button type="button" class="au-txt ${tab === 'users' ? 'on' : ''}" data-tab="users">tài khoản</button>
+          <button type="button" class="au-txt ${tab === 'noti' ? 'on' : ''}" data-tab="noti">thông báo</button>
+        </div>
+        <div class="ad-body" id="admBody"><div class="au-msg">Đang tải...</div></div>`;
+      dlg.querySelector('#admClose').onclick = () => dlg.close();
+      dlg.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; paint(); });
+      if (!dlg.open) dlg.showModal();
+      const body = dlg.querySelector('#admBody');
+      if (tab === 'users') await renderUsersTab(body);
+      else await renderNotiTab(body);
+    };
+
+    const renderUsersTab = async body => {
+      body.innerHTML = `
         <div class="au-msg" id="admMsg">Đang tải danh sách tài khoản...</div>
         <div class="ad-stats">
           <div class="ad-stat"><small>tổng tài khoản</small><b id="admTot">0</b></div>
@@ -319,105 +546,203 @@
         </div>
         <div class="ad-bar">
           <input class="ad-in" id="admSearch" placeholder="Tìm theo tên tài khoản hoặc email...">
-          <button type="button" class="au-btn" id="admRefresh">tải lại</button>
+          <button type="button" class="au-txt pri" id="admRefresh">tải lại</button>
         </div>
         <div class="ad-tbl-wrap">
           <table class="ad-tbl">
             <thead>
-              <tr>
-                <th>Tài khoản</th>
-                <th>Quyền</th>
-                <th>Trạng thái</th>
-                <th>Đồng bộ gần nhất</th>
-                <th>Thao tác</th>
-              </tr>
+              <tr><th>Tài khoản</th><th>Quyền</th><th>Trạng thái</th><th>Đồng bộ gần nhất</th><th>Thao tác</th></tr>
             </thead>
             <tbody id="admRows"></tbody>
           </table>
+        </div>`;
+      const msgEl = body.querySelector('#admMsg');
+      const rowsEl = body.querySelector('#admRows');
+      const searchEl = body.querySelector('#admSearch');
+      const setMsg = (t, cls='') => { msgEl.className = 'au-msg ' + cls; msgEl.textContent = t; };
+      let users = [], states = {};
+
+      const renderTbl = () => {
+        const q = searchEl.value.trim().toLowerCase();
+        const list = users.filter(u => !q || (u.display_name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
+        body.querySelector('#admTot').textContent = users.length;
+        body.querySelector('#admAdm').textContent = users.filter(u => u.role === 'admin').length;
+        body.querySelector('#admBan').textContent = users.filter(u => u.is_banned).length;
+        body.querySelector('#admSync').textContent = Object.keys(states).length;
+
+        rowsEl.innerHTML = list.map(u => {
+          const st = states[u.id];
+          const syncStr = st ? new Date(st.updated_at).toLocaleString('vi-VN') : '—';
+          const isMe = curUser && u.id === curUser.id;
+          return `<tr>
+            <td><div class="ad-user-cell">${artAvatar(u.role, 'sm')}<div><b>${escapeHtml(u.display_name || '—')}</b><div style="color:var(--mt-sub);font-size:.74rem">${escapeHtml(u.email)}</div></div></div></td>
+            <td><span class="au-role-txt ${u.role==='admin'?'adm':''}">${escapeHtml(u.role)}</span></td>
+            <td><span class="au-role-txt ${u.is_banned?'ban':''}">${u.is_banned ? 'đã khóa' : 'hoạt động'}</span></td>
+            <td style="color:var(--mt-sub);white-space:nowrap">${escapeHtml(syncStr)}</td>
+            <td><div class="ad-acts">
+              ${isMe ? '<span style="color:var(--mt-sub);font-size:.76rem">của bạn</span>' : `
+                <button type="button" class="au-txt" data-act="role" data-id="${u.id}" data-val="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'hạ user':'cấp admin'}</button>
+                <button type="button" class="au-txt ${u.is_banned?'pri':'bad'}" data-act="ban" data-id="${u.id}" data-val="${!u.is_banned}">${u.is_banned?'mở khóa':'khóa'}</button>
+              `}
+              ${st ? `<button type="button" class="au-txt bad" data-act="reset" data-id="${u.id}">xóa tiến độ</button>` : ''}
+            </div></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="5" style="color:var(--mt-sub);text-align:center;padding:20px">Không có tài khoản khớp.</td></tr>';
+
+        rowsEl.querySelectorAll('button[data-act]').forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.id, act = btn.dataset.act;
+            if (act === 'role') {
+              const { error } = await sb.from('profiles').update({ role: btn.dataset.val }).eq('id', id);
+              if (error) return setMsg(error.message, 'err');
+            } else if (act === 'ban') {
+              const { error } = await sb.from('profiles').update({ is_banned: btn.dataset.val === 'true' }).eq('id', id);
+              if (error) return setMsg(error.message, 'err');
+            } else if (act === 'reset') {
+              if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'xác nhận?'; return; }
+              const { error } = await sb.from('user_state').delete().eq('user_id', id);
+              if (error) return setMsg(error.message, 'err');
+            }
+            setMsg('Đã cập nhật thành công.', 'ok');
+            await loadAll();
+          };
+        });
+      };
+
+      const loadAll = async () => {
+        const [{ data: ps, error: e1 }, { data: us, error: e2 }] = await Promise.all([
+          sb.from('profiles').select('*').order('created_at', { ascending: false }),
+          sb.from('user_state').select('user_id,updated_at')
+        ]);
+        if (e1 || e2) return setMsg((e1 || e2).message, 'err');
+        users = ps || [];
+        states = {};
+        (us || []).forEach(r => { states[r.user_id] = r; });
+        setMsg('');
+        renderTbl();
+      };
+      searchEl.oninput = renderTbl;
+      body.querySelector('#admRefresh').onclick = loadAll;
+      await loadAll();
+    };
+
+    const renderNotiTab = async body => {
+      body.innerHTML = `
+        <form id="nfForm" style="display:flex;flex-direction:column;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--g)">
+          <label class="au-f">Nội dung thông báo
+            <textarea id="nfMsg" rows="3" required maxlength="500" placeholder="Nhập tin nhắn muốn hiển thị to giữa màn hình..."></textarea>
+          </label>
+          <div class="ad-grid2">
+            <label class="au-f">Thời gian tồn tại (giây, 0 = giữ tới khi bấm Đã hiểu)
+              <input id="nfDur" type="number" min="0" max="600" value="15">
+            </label>
+            <label class="au-f">Điều kiện kích hoạt
+              <select id="nfType">
+                <option value="instant">Tức thì</option>
+                <option value="schedule">Lên lịch</option>
+                <option value="on_open">Khi vào trang</option>
+                <option value="on_subject">Khi vào môn học</option>
+              </select>
+            </label>
+          </div>
+          <div id="nfExtra"></div>
+          <div class="au-msg" id="nfStatus"></div>
+          <div style="display:flex;justify-content:flex-end;gap:16px">
+            <button type="button" class="au-txt" id="nfPreview">xem thử</button>
+            <button type="submit" class="au-txt pri">phát thông báo</button>
+          </div>
+        </form>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="color:var(--mt-sub);font-size:.78rem">thông báo đang hoạt động</span>
+          <button type="button" class="au-txt" id="nfReload">tải lại</button>
         </div>
-      </div>`;
-    dlg.querySelector('#admClose').onclick = () => dlg.close();
-    if (!dlg.open) dlg.showModal();
+        <div id="nfList"><div class="au-msg">Đang tải...</div></div>`;
 
-    const msgEl = dlg.querySelector('#admMsg');
-    const rowsEl = dlg.querySelector('#admRows');
-    const searchEl = dlg.querySelector('#admSearch');
-    const setMsg = (t, cls='') => { msgEl.className = 'au-msg ' + cls; msgEl.textContent = t; };
-    let users = [], states = {};
+      const typeSel = body.querySelector('#nfType');
+      const extra = body.querySelector('#nfExtra');
+      const status = body.querySelector('#nfStatus');
+      const listEl = body.querySelector('#nfList');
 
-    const renderTbl = () => {
-      const q = searchEl.value.trim().toLowerCase();
-      const list = users.filter(u => !q || (u.display_name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
-      dlg.querySelector('#admTot').textContent = users.length;
-      dlg.querySelector('#admAdm').textContent = users.filter(u => u.role === 'admin').length;
-      dlg.querySelector('#admBan').textContent = users.filter(u => u.is_banned).length;
-      dlg.querySelector('#admSync').textContent = Object.keys(states).length;
+      const paintExtra = () => {
+        if (typeSel.value === 'schedule') {
+          extra.innerHTML = `<label class="au-f">Thời điểm hiện<input id="nfAt" type="datetime-local" required></label>`;
+        } else if (typeSel.value === 'on_subject') {
+          extra.innerHTML = `<label class="au-f">Chọn môn học<select id="nfSubj">${SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>`;
+        } else {
+          extra.innerHTML = '';
+        }
+      };
+      typeSel.onchange = paintExtra;
+      paintExtra();
 
-      rowsEl.innerHTML = list.map(u => {
-        const st = states[u.id];
-        const syncStr = st ? new Date(st.updated_at).toLocaleString('vi-VN') : '—';
-        const isMe = curUser && u.id === curUser.id;
-        return `<tr>
-          <td><div class="ad-user-cell"><div class="au-av sm ${u.role==='admin'?'adm':''}">${roleAvatarSvg(u.role)}</div><div><b>${escapeHtml(u.display_name || '—')}</b><div style="color:var(--mt-sub);font-size:.74rem">${escapeHtml(u.email)}</div></div></div></td>
-          <td><span class="au-role ${u.role==='admin'?'adm':''}">${escapeHtml(u.role)}</span></td>
-          <td><span class="au-role ${u.is_banned?'ban':''}">${u.is_banned ? 'đã khóa' : 'hoạt động'}</span></td>
-          <td style="color:var(--mt-sub);white-space:nowrap">${escapeHtml(syncStr)}</td>
-          <td><div class="ad-acts">
-            ${isMe ? '<span style="color:var(--mt-sub);font-size:.76rem">tài khoản của bạn</span>' : `
-              <button type="button" class="au-btn" data-act="role" data-id="${u.id}" data-val="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'hạ user':'cấp admin'}</button>
-              <button type="button" class="au-btn ${u.is_banned?'':'bad'}" data-act="ban" data-id="${u.id}" data-val="${!u.is_banned}">${u.is_banned?'mở khóa':'khóa'}</button>
-            `}
-            ${st ? `<button type="button" class="au-btn bad" data-act="reset" data-id="${u.id}">xóa tiến độ</button>` : ''}
-          </div></td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="5" style="color:var(--mt-sub);text-align:center;padding:20px">Không có tài khoản khớp.</td></tr>';
+      const loadList = async () => {
+        const { data, error } = await sb.from('notifications').select('*').eq('active', true).order('created_at', { ascending: false });
+        if (error) { listEl.innerHTML = `<div class="au-msg err">${escapeHtml(error.message)}</div>`; return; }
+        if (!data || !data.length) { listEl.innerHTML = `<div class="au-msg">Chưa có thông báo nào.</div>`; return; }
+        const labelMap = { instant: 'tức thì', schedule: 'lên lịch', on_open: 'khi vào trang', on_subject: 'khi vào môn' };
+        listEl.innerHTML = data.map(n => `
+          <div class="ad-noti-item">
+            <div style="min-width:0;flex:1">
+              <div style="color:var(--mt-text);white-space:pre-wrap">${escapeHtml(n.message)}</div>
+              <div style="color:var(--mt-sub);font-size:.74rem;margin-top:4px">
+                ${labelMap[n.trigger_type] || n.trigger_type}
+                ${n.trigger_subject ? ' · ' + escapeHtml(n.trigger_subject) : ''}
+                ${n.scheduled_at ? ' · ' + new Date(n.scheduled_at).toLocaleString('vi-VN') : ''}
+                · ${n.duration_sec > 0 ? n.duration_sec + 's' : 'giữ tới khi đóng'}
+              </div>
+            </div>
+            <button type="button" class="au-txt bad" data-del="${n.id}">hủy</button>
+          </div>`).join('');
+        listEl.querySelectorAll('[data-del]').forEach(b => {
+          b.onclick = async () => {
+            const { error: de } = await sb.from('notifications').delete().eq('id', b.dataset.del);
+            if (de) { status.className = 'au-msg err'; status.textContent = de.message; return; }
+            await loadList();
+          };
+        });
+      };
 
-      rowsEl.querySelectorAll('button[data-act]').forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.id, act = btn.dataset.act;
-          if (act === 'role') {
-            const { error } = await sb.from('profiles').update({ role: btn.dataset.val }).eq('id', id);
-            if (error) return setMsg(error.message, 'err');
-          } else if (act === 'ban') {
-            const { error } = await sb.from('profiles').update({ is_banned: btn.dataset.val === 'true' }).eq('id', id);
-            if (error) return setMsg(error.message, 'err');
-          } else if (act === 'reset') {
-            if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'xác nhận?'; return; }
-            const { error } = await sb.from('user_state').delete().eq('user_id', id);
-            if (error) return setMsg(error.message, 'err');
-          }
-          setMsg('Đã cập nhật thành công.', 'ok');
-          await loadAll();
+      body.querySelector('#nfPreview').onclick = () => {
+        const m = body.querySelector('#nfMsg').value.trim() || 'Đây là thông báo xem thử từ admin.';
+        const d = Math.max(0, Number(body.querySelector('#nfDur').value) || 0);
+        showNotification({ id: 'preview-' + Date.now(), message: m, duration_sec: d });
+      };
+
+      body.querySelector('#nfForm').onsubmit = async ev => {
+        ev.preventDefault();
+        status.className = 'au-msg'; status.textContent = 'Đang gửi...';
+        const payload = {
+          message: body.querySelector('#nfMsg').value.trim(),
+          duration_sec: Math.max(0, Number(body.querySelector('#nfDur').value) || 0),
+          trigger_type: typeSel.value,
+          trigger_subject: typeSel.value === 'on_subject' ? body.querySelector('#nfSubj').value : '',
+          scheduled_at: typeSel.value === 'schedule' ? new Date(body.querySelector('#nfAt').value).toISOString() : null,
+          active: true,
+          created_by: curUser ? curUser.id : null
         };
-      });
+        const { error } = await sb.from('notifications').insert(payload);
+        if (error) { status.className = 'au-msg err'; status.textContent = error.message; return; }
+        body.querySelector('#nfMsg').value = '';
+        status.className = 'au-msg ok'; status.textContent = 'Đã phát thông báo thành công!';
+        await loadList();
+        await fetchNotifications('open', '');
+      };
+
+      body.querySelector('#nfReload').onclick = loadList;
+      await loadList();
     };
 
-    const loadAll = async () => {
-      const [{ data: ps, error: e1 }, { data: us, error: e2 }] = await Promise.all([
-        sb.from('profiles').select('*').order('created_at', { ascending: false }),
-        sb.from('user_state').select('user_id,updated_at')
-      ]);
-      if (e1 || e2) return setMsg((e1 || e2).message, 'err');
-      users = ps || [];
-      states = {};
-      (us || []).forEach(r => { states[r.user_id] = r; });
-      setMsg('');
-      renderTbl();
-    };
-
-    searchEl.oninput = renderTbl;
-    dlg.querySelector('#admRefresh').onclick = loadAll;
-    await loadAll();
+    await paint();
   }
 
   async function openAuthModal(defaultTab) {
     const dlg = buildDialog();
     if (!configured) {
       dlg.innerHTML = `
-        <div class="au-h"><h2>Đồng bộ tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+        <div class="au-h"><h2>đồng bộ tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-b">
-          <div class="au-note">Chưa điền khóa Supabase trong <code>supabase-config.js</code>.<br>Chạy <code>supabase-schema.sql</code> trong Supabase SQL Editor rồi dán <b>Project URL</b> và <b>anon key</b> vào <code>supabase-config.js</code> là dùng được ngay.</div>
-          <div class="au-acts"><button type="button" class="au-btn pri" data-close>Đã hiểu</button></div>
+          <div class="au-note">Chưa điền khóa Supabase trong <code>supabase-config.js</code>.</div>
+          <div class="au-acts"><button type="button" class="au-txt pri" data-close>đóng</button></div>
         </div>`;
       dlg.querySelectorAll('.au-x,[data-close]').forEach(b => b.onclick = () => dlg.close());
       dlg.showModal();
@@ -432,26 +757,23 @@
       const banned = !!(curProfile && curProfile.is_banned);
       const syncTxt = meta.updatedAt ? new Date(meta.updatedAt).toLocaleString('vi-VN') : 'chưa có';
       dlg.innerHTML = `
-        <div class="au-h"><h2>Tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+        <div class="au-h"><h2>tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-b">
           <div class="au-profile">
-            <div class="au-av ${role === 'admin' ? 'adm' : ''}">${roleAvatarSvg(role)}</div>
+            ${artAvatar(role)}
             <div class="au-meta">
-              <div class="au-name-row">
-                <span class="au-name">${escapeHtml(bestName())}</span>
-                <span class="au-role ${role === 'admin' ? 'adm' : ''}">${role === 'admin' ? 'admin' : 'user'}</span>
-                ${banned ? '<span class="au-role ban">đã khóa</span>' : ''}
-              </div>
-              <div class="au-sync"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>Đồng bộ: ${escapeHtml(syncTxt)}</span></div>
+              <div class="au-name">${escapeHtml(bestName())}</div>
+              <div class="au-role-txt ${role === 'admin' ? 'adm' : ''}">${role === 'admin' ? 'admin' : 'user'}${banned ? ' · <span class="au-role-txt ban">đã khóa</span>' : ''}</div>
+              <div class="au-sync"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
             </div>
           </div>
           <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts" style="justify-content:space-between">
-            ${role === 'admin' ? '<button type="button" class="au-btn" id="auAdmin">Quản lý tài khoản</button>' : '<span></span>'}
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="au-btn" id="auPull">Tải về</button>
-              <button type="button" class="au-btn pri" id="auPush">Đẩy lên</button>
-              <button type="button" class="au-btn bad" id="auOut">Đăng xuất</button>
+            ${role === 'admin' ? '<button type="button" class="au-txt pri" id="auAdmin">quản lý tài khoản</button>' : '<span></span>'}
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <button type="button" class="au-txt" id="auPull">tải về</button>
+              <button type="button" class="au-txt pri" id="auPush">đẩy lên</button>
+              <button type="button" class="au-txt bad" id="auOut">đăng xuất</button>
             </div>
           </div>
         </div>`;
@@ -478,29 +800,32 @@
         renderBtn(); dlg.close();
       };
       dlg.showModal();
+      // Kích hoạt hiệu ứng vẽ tay ngắn gọn lúc mở popup
+      const sk = dlg.querySelector('.au-sketch');
+      if (sk) { setTimeout(() => sk.classList.add('play'), 40); setTimeout(() => sk.classList.remove('play'), 1200); }
       return;
     }
 
     let mode = defaultTab === 'signup' ? 'signup' : 'login';
     const paint = () => {
       dlg.innerHTML = `
-        <div class="au-h"><h2>Đồng bộ tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+        <div class="au-h"><h2>đồng bộ tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-tabs">
-          <button type="button" class="au-tab ${mode === 'login' ? 'on' : ''}" data-m="login">Đăng nhập</button>
-          <button type="button" class="au-tab ${mode === 'signup' ? 'on' : ''}" data-m="signup">Đăng ký</button>
+          <button type="button" class="au-txt ${mode === 'login' ? 'on' : ''}" data-m="login">đăng nhập</button>
+          <button type="button" class="au-txt ${mode === 'signup' ? 'on' : ''}" data-m="signup">đăng ký</button>
         </div>
         <form class="au-b" id="auForm">
-          <label class="au-f">${mode === 'login' ? 'Tên đăng nhập' : 'Tên đăng nhập'}<input id="auUser" required minlength="3" maxlength="32" autocomplete="username" placeholder="${mode === 'login' ? 'Nhập tên đăng nhập của bạn' : 'vd. minh01 (không dấu, không cách)'}"></label>
+          <label class="au-f">Tên đăng nhập<input id="auUser" required minlength="3" maxlength="32" autocomplete="username" placeholder="${mode === 'login' ? 'Nhập tên đăng nhập của bạn' : 'vd. minh01 (không dấu, không cách)'}"></label>
           ${mode === 'signup' ? '<label class="au-f">Email<input id="auEmail" type="email" required autocomplete="email" placeholder="ban@example.com"></label>' : ''}
           <label class="au-f">Mật khẩu<input id="auPass" type="password" required minlength="6" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="Ít nhất 6 ký tự"></label>
-          <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
+          <div class="au-msg" id="auMsg"></div>
           <div class="au-acts">
-            <button type="button" class="au-btn" data-close>Đóng</button>
-            <button type="submit" class="au-btn pri">${mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</button>
+            <button type="button" class="au-txt" data-close>đóng</button>
+            <button type="submit" class="au-txt pri">${mode === 'login' ? 'đăng nhập' : 'tạo tài khoản'}</button>
           </div>
         </form>`;
       dlg.querySelectorAll('.au-x,[data-close]').forEach(b => b.onclick = () => dlg.close());
-      dlg.querySelectorAll('.au-tab').forEach(b => b.onclick = () => { mode = b.dataset.m; paint(); });
+      dlg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; paint(); });
       dlg.querySelector('#auForm').onsubmit = async ev => {
         ev.preventDefault();
         const rawName = dlg.querySelector('#auUser').value.trim();
@@ -545,10 +870,6 @@
     dlg.showModal();
   }
 
-  function escapeHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
   function mountButton() {
     if (document.getElementById('accountBtn') || !document.getElementById('themeToggle')) return;
     btnEl = document.createElement('button');
@@ -578,12 +899,16 @@
     });
     window.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && curUser) pullState(false);
+      if (document.visibilityState === 'visible') fetchNotifications('', '');
     });
-    // Bắt luôn mọi thay đổi localStorage từ các môn mở trong iframe cùng domain
     window.addEventListener('storage', ev => {
       if (!ev.key || SYNC_SKIP.test(ev.key)) return;
       schedulePush();
     });
+    watchSubjectEnter();
+    await fetchNotifications('open', '');
+    clearInterval(notiTimer);
+    notiTimer = setInterval(() => fetchNotifications('', ''), NOTI_POLL_MS);
   }
 
   window.HubAuth = {
@@ -592,6 +917,8 @@
     getUser: () => curUser,
     getProfile: () => curProfile,
     openAuthModal,
+    openAdminModal,
+    showNotification,
     pushState,
     pullState,
     signOut: async () => { if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
