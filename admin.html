@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="theme.js"></script>
+<title>Quản lý tài khoản — NaN</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<style>
+  body{overflow:auto;height:auto;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 1.5rem) var(--mt-pad) 3rem}
+  .ad-wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:1.1rem}
+  .ad-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .ad-brand{display:flex;align-items:center;gap:.65rem;color:var(--mt-text);text-decoration:none}
+  .ad-brand h1{margin:0;font-size:1.1rem;font-weight:500}
+  .ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--mt-gap)}
+  .ad-stat{background:var(--mt-sub-alt);border-radius:var(--mt-radius);padding:1rem 1.1rem}
+  .ad-stat small{display:block;color:var(--mt-sub);font-size:.78rem}
+  .ad-stat b{display:block;font-size:1.5rem;color:var(--mt-main);margin-top:.2rem;font-weight:700}
+  .ad-card{background:var(--mt-sub-alt);border-radius:var(--mt-radius);padding:1.1rem}
+  .ad-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+  .ad-in{
+    flex:1;min-width:200px;padding:8px 11px;border-radius:var(--mt-radius);
+    border:1px solid var(--g);background:var(--mt-bg);color:var(--mt-text);outline:0;
+  }
+  .ad-in:focus{border-color:var(--mt-main)}
+  .ad-btn{
+    border:1px solid var(--g);background:transparent;color:var(--mt-text);
+    padding:7px 12px;border-radius:var(--mt-radius);font-size:.82rem;font-weight:500;text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .ad-btn:hover{border-color:var(--mt-main);color:var(--mt-main)}
+  .ad-btn.pri{border-color:var(--mt-main);background:var(--mt-main);color:var(--mt-bg)}
+  .ad-btn.bad:hover{border-color:var(--mt-error);color:var(--mt-error)}
+  .ad-tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--g);text-align:left;vertical-align:middle}
+  th{color:var(--mt-sub);font-weight:500;white-space:nowrap}
+  .ad-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;background:var(--mt-bg);color:var(--mt-sub)}
+  .ad-badge.adm{color:var(--mt-main);border:1px solid var(--mt-main)}
+  .ad-badge.ban{color:var(--mt-error);border:1px solid var(--mt-error)}
+  .ad-acts{display:flex;gap:6px;flex-wrap:wrap}
+  .ad-msg{font-size:.85rem;color:var(--mt-sub);min-height:1.2em}
+  .ad-msg.err{color:var(--mt-error)}
+  .ad-msg.ok{color:var(--mt-main)}
+  .ad-form{max-width:380px;display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<div class="ad-wrap">
+  <header class="ad-top">
+    <a class="ad-brand" href="index.html">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 7 11 12 5 17"/><line x1="13" y1="17" x2="19" y2="17"/></svg>
+      </div>
+      <h1>quản lý tài khoản · admin</h1>
+    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="ad-btn" href="index.html">← về hub</a>
+      <button type="button" class="ad-btn bad" id="adLogout" hidden>đăng xuất</button>
+    </div>
+  </header>
+
+  <div id="adMsg" class="ad-msg">Đang kiểm tra phiên đăng nhập...</div>
+  <section id="adLogin" class="ad-card" hidden>
+    <h2 style="margin:0 0 10px;font-size:1rem;font-weight:500">Đăng nhập tài khoản admin</h2>
+    <form class="ad-form" id="adForm">
+      <input class="ad-in" id="adUser" type="text" required autocomplete="username" placeholder="Tên đăng nhập admin">
+      <input class="ad-in" id="adPass" type="password" required placeholder="Mật khẩu">
+      <button class="ad-btn pri" type="submit" style="justify-content:center">Đăng nhập</button>
+    </form>
+  </section>
+
+  <section id="adPanel" hidden>
+    <div class="ad-stats">
+      <div class="ad-stat"><small>tổng tài khoản</small><b id="stTot">0</b></div>
+      <div class="ad-stat"><small>admin</small><b id="stAdm">0</b></div>
+      <div class="ad-stat"><small>đang khóa</small><b id="stBan">0</b></div>
+      <div class="ad-stat"><small>có bản đồng bộ</small><b id="stSync">0</b></div>
+    </div>
+
+    <div class="ad-card" style="margin-top:var(--mt-gap)">
+      <div class="ad-bar">
+        <input class="ad-in" id="adSearch" placeholder="Tìm theo email hoặc tên...">
+        <button class="ad-btn" id="adRefresh" type="button">tải lại</button>
+      </div>
+      <div class="ad-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Email / tên</th>
+              <th>Quyền</th>
+              <th>Trạng thái</th>
+              <th>Đồng bộ gần nhất</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="adRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const cfg = window.HUB_SUPABASE || {};
+  const msgEl = document.getElementById('adMsg');
+  const loginBox = document.getElementById('adLogin');
+  const panel = document.getElementById('adPanel');
+  const logoutBtn = document.getElementById('adLogout');
+  const rowsEl = document.getElementById('adRows');
+  const searchEl = document.getElementById('adSearch');
+
+  async function resolveLoginEmail(rawInput) {
+    const s = String(rawInput || '').trim();
+    if (!s) return '';
+    if (s.includes('@')) return s.toLowerCase();
+    const { data, error } = await sb.rpc('lookup_email_by_username', { p_username: s });
+    return (!error && data) ? String(data).toLowerCase() : '';
+  }
+
+  const setMsg = (t, cls='') => { msgEl.className = 'ad-msg ' + cls; msgEl.textContent = t; };
+  const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  if (!cfg.url || !cfg.anonKey || !window.supabase) {
+    setMsg('Chưa cấu hình supabase-config.js. Hãy dán Project URL và anon key trước.', 'err');
+    return;
+  }
+
+  const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  let users = [], states = {}, me = null;
+
+  function renderTable() {
+    const q = searchEl.value.trim().toLowerCase();
+    const list = users.filter(u => !q || (u.email||'').toLowerCase().includes(q) || (u.display_name||'').toLowerCase().includes(q));
+    document.getElementById('stTot').textContent = users.length;
+    document.getElementById('stAdm').textContent = users.filter(u => u.role === 'admin').length;
+    document.getElementById('stBan').textContent = users.filter(u => u.is_banned).length;
+    document.getElementById('stSync').textContent = Object.keys(states).length;
+
+    rowsEl.innerHTML = list.map(u => {
+      const st = states[u.id];
+      const syncStr = st ? new Date(st.updated_at).toLocaleString('vi-VN') : '—';
+      const isMe = me && u.id === me.id;
+      return `<tr>
+        <td><b>${esc(u.display_name || '—')}</b><div style="color:var(--mt-sub);font-size:.78rem">${esc(u.email)}</div></td>
+        <td><span class="ad-badge ${u.role === 'admin' ? 'adm' : ''}">${esc(u.role)}</span></td>
+        <td><span class="ad-badge ${u.is_banned ? 'ban' : ''}">${u.is_banned ? 'đã khóa' : 'hoạt động'}</span></td>
+        <td style="color:var(--mt-sub);white-space:nowrap">${esc(syncStr)}</td>
+        <td>
+          <div class="ad-acts">
+            ${isMe ? '<span style="color:var(--mt-sub);font-size:.78rem">tài khoản của bạn</span>' : `
+              <button class="ad-btn" data-act="role" data-id="${u.id}" data-val="${u.role === 'admin' ? 'user' : 'admin'}">${u.role === 'admin' ? 'hạ user' : 'cấp admin'}</button>
+              <button class="ad-btn ${u.is_banned ? '' : 'bad'}" data-act="ban" data-id="${u.id}" data-val="${!u.is_banned}">${u.is_banned ? 'mở khóa' : 'khóa'}</button>
+            `}
+            ${st ? `<button class="ad-btn bad" data-act="reset" data-id="${u.id}">xóa tiến độ</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" style="color:var(--mt-sub);text-align:center;padding:20px">Không có tài khoản khớp.</td></tr>';
+
+    rowsEl.querySelectorAll('button[data-act]').forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.dataset.id, act = btn.dataset.act;
+        if (act === 'role') {
+          const { error } = await sb.from('profiles').update({ role: btn.dataset.val }).eq('id', id);
+          if (error) return setMsg(error.message, 'err');
+        } else if (act === 'ban') {
+          const { error } = await sb.from('profiles').update({ is_banned: btn.dataset.val === 'true' }).eq('id', id);
+          if (error) return setMsg(error.message, 'err');
+        } else if (act === 'reset') {
+          if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'xác nhận?'; return; }
+          const { error } = await sb.from('user_state').delete().eq('user_id', id);
+          if (error) return setMsg(error.message, 'err');
+        }
+        setMsg('Đã cập nhật.', 'ok');
+        await loadAll();
+      };
+    });
+  }
+
+  async function loadAll() {
+    const [{ data: ps, error: e1 }, { data: us, error: e2 }] = await Promise.all([
+      sb.from('profiles').select('*').order('created_at', { ascending: false }),
+      sb.from('user_state').select('user_id,updated_at')
+    ]);
+    if (e1 || e2) { setMsg((e1 || e2).message, 'err'); return; }
+    users = ps || [];
+    states = {};
+    (us || []).forEach(r => { states[r.user_id] = r; });
+    renderTable();
+  }
+
+  async function check() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user) {
+      me = null; panel.hidden = true; logoutBtn.hidden = true; loginBox.hidden = false;
+      setMsg('Vui lòng đăng nhập bằng tài khoản có quyền admin.');
+      return;
+    }
+    me = session.user;
+    logoutBtn.hidden = false;
+    const { data: prof } = await sb.from('profiles').select('*').eq('id', me.id).single();
+    if (!prof || prof.role !== 'admin' || prof.is_banned) {
+      panel.hidden = true; loginBox.hidden = true;
+      setMsg(`Tài khoản ${me.email} không có quyền admin.`, 'err');
+      return;
+    }
+    loginBox.hidden = true; panel.hidden = false;
+    setMsg(`Đang quản trị với: ${me.email}`, 'ok');
+    await loadAll();
+  }
+
+  document.getElementById('adForm').onsubmit = async ev => {
+    ev.preventDefault();
+    setMsg('Đang đăng nhập...');
+    const email = await resolveLoginEmail(document.getElementById('adUser').value);
+    if (!email) return setMsg('Không tìm thấy tên đăng nhập admin này.', 'err');
+    const { error } = await sb.auth.signInWithPassword({
+      email,
+      password: document.getElementById('adPass').value
+    });
+    if (error) return setMsg(error.message, 'err');
+    await check();
+  };
+  document.getElementById('adRefresh').onclick = loadAll;
+  searchEl.oninput = renderTable;
+  logoutBtn.onclick = async () => { await sb.auth.signOut(); await check(); };
+
+  check();
+})();
+</script>
+</body>
+</html>
