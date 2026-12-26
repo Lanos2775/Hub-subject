@@ -1110,8 +1110,11 @@ function renderQuiz(b, opts) {
 }
 
 function showStageSolveViz(thEl, qId) {
+  if (!thEl || thEl.querySelector('.fl-viz-stage.is-mini-vid')) return;
+  const cur = R(W)[I];
+  if (cur && cur.q && cur.q.id === qId && TH_VIDEOS[cur.q.w + '.' + cur.q.g.topic]) return;
   const vz = window.XSTK_SOLVE_VIZ && window.XSTK_SOLVE_VIZ[qId];
-  if (!vz || !thEl) return;
+  if (!vz) return;
   let stage = thEl.querySelector('.fl-viz-stage');
   if (!stage) {
     stage = el('div', 'fl-viz-stage');
@@ -1169,7 +1172,16 @@ const TH_VIDEOS = {
   '4.3': { src: 'video/xstk-t4-3.html', dur: '2:10', title: '4.3 · Tương quan và phi tuyến' },
   '5.1': { src: 'video/xstk-t5-1.html', dur: '1:58', title: '5.1 · Giao và hợp' },
   '5.2': { src: 'video/xstk-t5-2.html', dur: '2:04', title: '5.2 · Cây xác suất và rút mẫu' },
-  '5.3': { src: 'video/xstk-t5-3.html', dur: '2:16', title: '5.3 · Xác suất toàn phần và Bayes' }
+  '5.3': { src: 'video/xstk-t5-3.html', dur: '2:16', title: '5.3 · Xác suất toàn phần và Bayes' },
+  '6.1': { src: 'video/xstk-t6-1.html', dur: '2:10', title: '6.1 · Hàm phân phối tích lũy' },
+  '6.2': { src: 'video/xstk-t6-2.html', dur: '2:08', title: '6.2 · Nhị thức, Siêu bội, Poisson' },
+  '6.3': { src: 'video/xstk-t6-3.html', dur: '1:59', title: '6.3 · Xác suất có điều kiện với Poisson' },
+  '7.1': { src: 'video/xstk-t7-1.html', dur: '1:59', title: '7.1 · Mật độ, kỳ vọng và phương sai' },
+  '7.2': { src: 'video/xstk-t7-2.html', dur: '1:59', title: '7.2 · Phân phối đều và chuẩn' },
+  '7.3': { src: 'video/xstk-t7-3.html', dur: '2:07', title: '7.3 · Trung bình mẫu, Chebyshev, CLT' },
+  '8.1': { src: 'video/xstk-t8-1.html', dur: '2:01', title: '8.1 · Ôn tập tần số và xác suất' },
+  '8.2': { src: 'video/xstk-t8-2.html', dur: '2:02', title: '8.2 · Định lý Bayes và tỷ lệ nền' },
+  '8.3': { src: 'video/xstk-t8-3.html', dur: '2:09', title: '8.3 · Lãi lỗ kỳ vọng và tổng nhiều máy' }
 };
 let xvpOv = null, xvpBox = null, xvpFrame = null;
 const _xvpFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -1296,6 +1308,7 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
     fr.setAttribute('allowfullscreen', '');
     fr.title = thVid.title || thKey;
     stage.append(fr);
+    buildScratchOverlay(stage);
     thEl.append(stage);
   } else if (slides.length) {
     const stage = el('div', 'fl-viz-stage');

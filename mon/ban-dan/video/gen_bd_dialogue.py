@@ -359,7 +359,11 @@ def concat_wavs(wav_items, out_wav: str, lead_ms=LEAD_MS, gap_ms=TURN_GAP_MS, ta
 
 def wav_to_mp3(wav_path: str, mp3_path: str):
     subprocess.run(
-        [FFMPEG, "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1", "-ar", "24000", "-b:a", "64k", mp3_path],
+        [
+            FFMPEG, "-y", "-loglevel", "error", "-i", wav_path,
+            "-af", "loudnorm=I=-14:TP=-1.5:LRA=9",
+            "-ac", "1", "-ar", "24000", "-b:a", "64k", mp3_path,
+        ],
         check=True,
     )
     os.remove(wav_path)
@@ -368,17 +372,19 @@ def wav_to_mp3(wav_path: str, mp3_path: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("lessons", nargs="+", type=int)
-    ap.add_argument("--tram", default="Đoan Trang")
+    ap.add_argument("--tram", default="deepseek")
     ap.add_argument("--phuc", default="Hải Đăng")
     args = ap.parse_args()
 
     from vieneu import Vieneu
     v = Vieneu()
+    ref_ds = os.path.abspath(os.path.join(ROOT, "..", "..", "xstk", "video", "voices", "deepseek_tram.wav"))
+    use_ds = args.tram.lower() == "deepseek" and os.path.exists(ref_ds)
     voices = {
-        "Trâm": v.get_preset_voice(args.tram),
+        "Trâm": None if use_ds else v.get_preset_voice(args.tram),
         "Phúc": v.get_preset_voice(args.phuc),
     }
-    print(f"Voices: Trâm='{args.tram}', Phúc='{args.phuc}'", flush=True)
+    print(f"Voices: Trâm={'DeepSeek clone (0-8s)' if use_ds else args.tram}, Phúc='{args.phuc}'", flush=True)
 
     for n in args.lessons:
         patch_html_subtitles(n)
@@ -406,7 +412,10 @@ def main():
             tmp_wavs = []
             for ti, (spk, seg_txt) in enumerate(turns):
                 tw = os.path.join(audio_dir, f"_tmp_{cid}_{ti}.wav")
-                audio = v.infer(text=seg_txt, voice=voices[spk])
+                if spk == "Trâm" and use_ds:
+                    audio = v.infer(text=seg_txt, ref_audio=ref_ds, denoise=False, temperature=0.65)
+                else:
+                    audio = v.infer(text=seg_txt, voice=voices[spk])
                 v.save(audio, tw)
                 tmp_wavs.append(tw)
 
