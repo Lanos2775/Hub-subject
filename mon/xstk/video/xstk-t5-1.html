@@ -194,22 +194,101 @@ function tbl(x,y,ws,head,rows,o={}){const rh=o.rh||50,sz=o.size||27,a=o.a===unde
     if(h){box(x,yy-rh*.66,W,rh-6,'#26384c',ra);box(x,yy-rh*.66,6,rh-6,h,ra);}
     r.forEach((v,j)=>tx(v,cx(j),yy,sz,ra,(o.col&&o.col(i,j))||C.ink,'center'));});}
 function summary(items,ks,y0=170,dy=92,x=170){items.forEach((s,i)=>{tx(`${i+1}.`,x,y0+i*dy,30,ks[i],C.mut);hd(s,x+52,y0+i*dy,30,ks[i],C.ink);});}
-/* 100 mối hàn: 0–13 chỉ A, 14–19 cả hai, 20–43 chỉ B */
-const kind=i=>i<14?'a':i<20?'ab':i<44?'b':'o';
-const COL={a:C.blue,ab:C.line,b:C.pos,o:C.axis};
-function grid(o={}){for(let i=0;i<100;i++){const k=kind(i),x=110+(i%10)*46,y=130+Math.floor(i/10)*44;dot(x,y,16,o.col?o.col(k,i):COL[k],o.a?o.a(k,i):1);}}
+/* Biểu đồ Venn 100 mối hàn: khung Ω=100, chỉ A=14, cả hai=6, chỉ B=24, không ai=56 */
+function venn(o={}){
+  const bx=72,by=118,bw=510,bh=396;
+  const r=128,ax=252,ay=322,bxc=402,byc=322;
+  const aA=o.aA===undefined?1:o.aA;
+  const aB=o.aB===undefined?1:o.aB;
+  const aAB=o.aAB===undefined?1:o.aAB;
+  const aBox=o.aBox===undefined?1:o.aBox;
+  const colA=o.colA||C.blue;
+  const colB=o.colB||C.pos;
+  const colAB=o.colAB||C.line;
+  const outCol=o.outCol||C.axis;
+  const showNums=o.nums!==false;
+  const showQ=!!o.q;
+  const uGlow=!!o.union;
+  const dimOut=o.dimOut||0;
+  /* Khung không gian mẫu Ω */
+  X.save();
+  X.globalAlpha*=aBox*(1-.72*dimOut);
+  X.fillStyle='#1f2228';
+  X.beginPath();X.roundRect?X.roundRect(bx,by,bw,bh,16):X.rect(bx,by,bw,bh);X.fill();
+  X.strokeStyle=outCol;X.lineWidth=3;X.stroke();
+  mt('Ω = 100 mối hàn',bx+20,by+34,{size:22,weight:700,color:C.mut});
+  if(o.outLbl!==false)mt(o.outLbl||'không ai: 56',bx+bw-20,by+bh-20,{size:22,weight:600,color:C.mut,align:'right'});
+  X.restore();
+  /* Helper tô riêng từng miền không bị đục màu */
+  const fillCircle=(cx,cy,col,alpha)=>{
+    if(alpha<=.01)return;
+    X.save();X.globalAlpha*=alpha;X.fillStyle=col;
+    X.beginPath();X.arc(cx,cy,r,0,Math.PI*2);X.fill();X.restore();
+  };
+  const strokeCircle=(cx,cy,col,lw,alpha)=>{
+    if(alpha<=.01)return;
+    X.save();X.globalAlpha*=alpha;X.strokeStyle=col;X.lineWidth=lw;
+    X.beginPath();X.arc(cx,cy,r,0,Math.PI*2);X.stroke();X.restore();
+  };
+  const fillLens=(col,alpha)=>{
+    if(alpha<=.01)return;
+    X.save();X.globalAlpha*=alpha;
+    X.beginPath();X.arc(ax,ay,r,0,Math.PI*2);X.clip();
+    X.fillStyle=col;
+    X.beginPath();X.arc(bxc,byc,r,0,Math.PI*2);X.fill();
+    X.restore();
+  };
+  const strokeLens=(col,lw,alpha)=>{
+    if(alpha<=.01)return;
+    X.save();X.globalAlpha*=alpha;
+    X.beginPath();X.arc(ax,ay,r,0,Math.PI*2);X.clip();
+    X.strokeStyle=col;X.lineWidth=lw;
+    X.beginPath();X.arc(bxc,byc,r,0,Math.PI*2);X.stroke();
+    X.restore();
+  };
+  /* Đổ màu đặc 3 miền riêng biệt: chỉ A, chỉ B, giao A∩B */
+  fillCircle(ax,ay,colA,aA);
+  fillCircle(bxc,byc,colB,aB);
+  fillLens(colAB,aAB);
+  /* Viền rõ từng vòng tròn */
+  strokeCircle(ax,ay,uGlow?'#ffffff':colA,uGlow?5:3,Math.max(aA,.35));
+  strokeCircle(bxc,byc,uGlow?'#ffffff':colB,uGlow?5:3,Math.max(aB,.35));
+  if(o.lensStroke)strokeLens(o.lensStroke,4,1);
+  /* Nhãn A, B phía trên mỗi vòng */
+  mt(o.lblA||'A (20)',ax-46,ay-r-14,{size:26,weight:800,color:C.blue,align:'center',a:Math.max(aA,.3)});
+  mt(o.lblB||'B (30)',bxc+46,byc-r-14,{size:26,weight:800,color:C.pos,align:'center',a:Math.max(aB,.3)});
+  /* Số lượng trong từng miền */
+  if(showNums){
+    const txtA=o.tA!==undefined?o.tA:'14';
+    const txtB=o.tB!==undefined?o.tB:'24';
+    const txtAB=showQ?'?':(o.tAB!==undefined?o.tAB:'6');
+    if(txtA!=='')mt(txtA,ax-50,ay+12,{size:38,weight:800,color:'#111418',align:'center',a:aA});
+    if(txtB!=='')mt(txtB,bxc+50,byc+12,{size:38,weight:800,color:'#111418',align:'center',a:aB});
+    if(txtAB!=='')mt(txtAB,(ax+bxc)/2,ay+14,{size:showQ?48:40,weight:800,color:'#111418',align:'center',a:Math.max(aAB,showQ?1:0)});
+  }
+  /* Nhãn phụ nhỏ dưới mỗi miền */
+  if(o.subLabels!==false){
+    mt('chỉ A',ax-50,ay+40,{size:19,weight:700,color:'#111418',align:'center',a:aA*.85});
+    mt('chỉ B',bxc+50,byc+40,{size:19,weight:700,color:'#111418',align:'center',a:aB*.85});
+    if(!showQ)mt('cả hai',(ax+bxc)/2,ay+40,{size:18,weight:700,color:'#111418',align:'center',a:aAB*.9});
+  }
+}
 function key(a=1){[['chỉ A: 14',C.blue],['cả hai: 6',C.line],['chỉ B: 24',C.pos],['không ai: 56',C.axis]].forEach(([s,c],i)=>{dot(620+i*160,560,9,c,a);tx(s,636+i*160,567,20,a,C.mut);});}
-A('data','c01',null,()=>{title('100 mối hàn, hai người kiểm');const g=KM('c01','grid',1.5),u=KM('c01','u');
-  grid({a:(k,i)=>cl(g*130-i),col:k=>u>0&&k!=='o'?C.ink:C.axis});hd('A đánh dấu: 20',640,230,36,g,C.blue);hd('B đánh dấu: 30',640,310,36,g,C.pos);hd('ít nhất một người: 44',640,390,36,u);tx('cả hai: ?',640,470,34,u,C.line);});
-A('add','c02',null,()=>{title('Vì sao 20 + 30 lớn hơn 44?');const a=KM('c02','add'),t=KM('c02','twice'),s=KM('c02','six');grid({col:k=>k==='ab'?(t>0?C.line:C.axis):COL[k]});
-  hd('20 + 30 = 50 > 44',640,230,40,a,C.ink);tx('phần chung bị đếm trong cả A lẫn B',640,320,28,t,C.line);hd('50 − 44 = 6',640,420,46,s,C.line);key(s);});
-A('sum','c03',null,()=>{title('Quy tắc cộng');const f=KM('c03','f'),v=KM('c03','v');grid();key();
+A('data','c01',null,()=>{title('100 mối hàn · Biểu đồ Venn');const g=KM('c01','grid',1.2),u=KM('c01','u');
+  venn({aA:g,aB:g,aAB:u>0?1:0,colAB:u>0?C.line:C.axis,q:u>0,tA:u>0?'':'',tB:u>0?'':'',subLabels:false,union:u>0,outLbl:u>0?'ngoài: 56':false});
+  hd('A đánh dấu: 20',640,230,36,g,C.blue);hd('B đánh dấu: 30',640,310,36,g,C.pos);hd('ít nhất một người (A ∪ B): 44',640,390,34,u);tx('phần giao A ∩ B = ?',640,470,34,u,C.line);});
+A('add','c02',null,()=>{title('Vì sao 20 + 30 lớn hơn 44?');const a=KM('c02','add'),t=KM('c02','twice'),s=KM('c02','six');
+  venn({colAB:t>0?C.line:'#3a3f4a',aAB:1,lensStroke:t>0?'#ffffff':null,tA:s>0?'14':'',tB:s>0?'24':'',tAB:s>0?'6':'×2',subLabels:s>0});
+  hd('20 + 30 = 50 > 44',640,230,40,a,C.ink);tx('phần giao bị đếm trong cả A lẫn B',640,320,28,t,C.line);hd('50 − 44 = 6',640,420,46,s,C.line);key(s);});
+A('sum','c03',null,()=>{title('Quy tắc cộng trên biểu đồ Venn');const f=KM('c03','f'),v=KM('c03','v');
+  venn({union:true,lensStroke:'#ffffff'});key();
   mt('P(A ∪ B) =',640,220,{size:36,a:f});mt('P(A) + P(B) − P(A ∩ B)',640,280,{size:36,a:f});hd('0,2 + 0,3 − 0,06 = 0,44',640,400,36,v,C.line);});
-A('onlyb','c04',null,()=>{title('Chỉ B đánh dấu: B \\ A');const o=KM('c04','only'),s=KM('c04','sub',1);grid({col:k=>k==='b'?C.pos:k==='ab'&&o>0?C.line:C.axis,a:k=>k==='ab'?1-.7*s:1});
-  hd('cả vòng B: 30 mối',640,220,32,o,C.pos);tx('trong đó 6 mối A cũng đánh dấu',640,280,28,o,C.line);hd('30 − 6 = 24',640,390,46,s,C.pos);tx('P(B \\ A) = 24 / 100 = 0,24',640,460,32,s);});
+A('onlyb','c04',null,()=>{title('Chỉ B đánh dấu: B \\ A');const o=KM('c04','only'),s=KM('c04','sub',1);
+  venn({aA:1-.82*s,aAB:1-.78*s,colA:'#3a3f4a',colAB:o>0?C.line:'#3a3f4a',lensStroke:o>0&&s<0.8?'#ffffff':null});
+  hd('cả vòng B: 30 mối',640,220,32,o,C.pos);tx('trừ đi 6 mối ở phần giao',640,280,28,o,C.line);hd('30 − 6 = 24',640,390,46,s,C.pos);tx('P(B \\ A) = 24 / 100 = 0,24',640,460,32,s);});
 A('cond','c05','c06',()=>{const c6=on('c06');title(c6?'Độc lập: điều kiện không đổi xác suất':'Biết A đã đánh dấu');const sh=KM('c05','shrink',1),i=KM('c05','in'),c=KM('c05','cond'),s=KM('c06','same'),d=KM('c06','ind');
-  grid({a:k=>k==='a'||k==='ab'?1:1-.88*sh*(1-s),col:k=>k==='ab'&&i>0?C.line:k==='a'||k==='ab'?C.blue:COL[k]});
-  tx('mẫu số: 20 mối của A',640,220,30,sh,C.blue);tx('tử số: 6 mối cả hai',640,275,30,i,C.line);hd('P(B ∣ A) = 6 / 20 = 0,3',640,370,42,c,C.ink);hd('P(B) = 30 / 100 = 0,3',640,440,42,s,C.pos);tx('biết A cũng không đổi gì về B',640,510,28,d,C.mut);});
+  venn({dimOut:sh*(1-s),aA:1,aAB:1,aB:1-.85*sh*(1-s),colAB:i>0?C.line:C.blue,colB:s>0?C.pos:'#3a3f4a',lensStroke:i>0?'#ffffff':null});
+  tx('mẫu số: 20 mối của A',640,220,30,sh,C.blue);tx('tử số: 6 mối phần giao',640,275,30,i,C.line);hd('P(B ∣ A) = 6 / 20 = 0,3',640,370,42,c,C.ink);hd('P(B) = 30 / 100 = 0,3',640,440,42,s,C.pos);tx('biết A cũng không đổi gì về B',640,510,28,d,C.mut);});
 A('mult','c07',null,()=>{title('Kiểm tra độc lập bằng phép nhân');const p=KM('c07','prod'),e=KM('c07','eq');
   /* hình vuông đơn vị: rộng = P(A), cao = P(B) */
   const x0=160,y0=130,S=420;box(x0,y0,S,S,C.axis,1);box(x0,y0,S*.2-3,S,C.blue,1);box(x0,y0+S*.7,S,S*.3,C.pos,p);box(x0,y0+S*.7,S*.2-3,S*.3,C.line,p);
@@ -221,7 +300,7 @@ A('disj','c08','c09',()=>{const c9=on('c09');title(c9?'Xung khắc thì không �
   if(!c9){ok('ở đây P(A ∩ B) = 0,06 ≠ 0',660,300,n,32);tx('nên A, B không xung khắc',696,355,28,n,C.mut);}
   else{tx('P(A) > 0, P(B) > 0:',660,230,30,nv);hd('xung khắc ⇒ không độc lập',660,285,34,nv,C.neg);tx('A đã xảy ra thì B không thể:',660,390,30,w);hd('P(B ∣ A) = 0 ≠ P(B)',660,450,40,w,C.line);}});
 A('np','c10','c11',()=>{const c11=on('c11');title('Trên mảng đúng/sai');const a=KM('c10','and'),m=KM('c10','mean'),t=[1,2,3].map(i=>KM('c11','t'+i));
-  if(!c11){grid({col:k=>k==='ab'&&a>0?C.line:C.axis});tx('A & B: đúng ở 6 vị trí',640,230,32,a,C.line);code('np.mean(A & B)',640,340,m,C.ink,36);hd('6 / 100 = 0,06',640,420,42,m,C.pos);}
+  if(!c11){venn({aA:0.25,aB:0.25,aAB:1,colAB:a>0?C.line:'#3a3f4a',lensStroke:a>0?'#ffffff':null,tA:'',tB:'',subLabels:false});tx('A & B: đúng ở 6 vị trí (phần giao)',640,230,30,a,C.line);code('np.mean(A & B)',640,340,m,C.ink,36);hd('6 / 100 = 0,06',640,420,42,m,C.pos);}
   else{[['np.mean(A | B)','0,44: phép hoặc (hợp)'],['np.mean(A) + np.mean(B)','0,50: cộng thẳng, đếm lặp'],['np.mean(~A & B)','0,24: chỉ B đánh dấu']].forEach(([c,s],i)=>{const y=200+i*120;code(c,120,y,t[i],C.ink,32);tx(s,680,y,30,t[i],C.line);});}});
 A('end','c12',null,()=>{title('Cộng xác suất và độc lập');summary(['cộng xác suất: trừ phần giao','có điều kiện: thu hẹp mẫu số','độc lập: P(A ∩ B) = P(A) · P(B)','xung khắc không phải là độc lập'],[1,2,3,4].map(i=>KM('c12','s'+i)));});
 /* ---- Phụ đề ---- */
@@ -249,28 +328,42 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
 
 /* ---- Âm thanh (tùy chọn): audio/b51/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
-const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
-const voPre=new Audio();voPre.preload='auto';let preKey=-1;
-function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
+let vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+let voPre=new Audio();voPre.preload='auto';voPre.volume=1;let preKey=-1;
+function syncVoice(t,seek){
+  if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
   if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause();
   let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
   const off=t-CUES[idx].start;
   if(voKey!==idx){
-    voKey=idx;vo.src=CUES[idx].src;vo.playbackRate=spd;
-    const startAt=(seek||off>0.35)?off:0;
+    const prev=vo;
+    try{prev.pause();}catch(_){}
+    if(preKey===idx&&voPre.src){
+      vo=voPre;voPre=prev;vo.volume=prev.volume;
+    }else{
+      vo.src=CUES[idx].src;
+    }
+    voKey=idx;vo.playbackRate=spd;
+    const startAt=seek?off:0;
     try{vo.currentTime=startAt;}catch(_){}
+    if(!seek){g=CUES[idx].start;T=g;}
     vo.play().catch(()=>{});
-    if(idx+1<CUES.length&&preKey!==idx+1){preKey=idx+1;voPre.src=CUES[idx+1].src;}
+    if(idx+1<CUES.length&&preKey!==idx+1){
+      preKey=idx+1;voPre.src=CUES[idx+1].src;voPre.load();
+    }
   }else{
     if(vo.playbackRate!==spd)vo.playbackRate=spd;
     if(seek){try{vo.currentTime=off;}catch(_){}}
     else if(!vo.paused&&!vo.ended&&vo.readyState>=2){
       const aT=CUES[idx].start+vo.currentTime;
       if(Math.abs(aT-t)>0.18&&Math.abs(aT-t)<2.5){g=cl(aT,CUES[idx].start,CUES[idx].end-0.01);T=g;}
+    }else if(!vo.ended&&vo.readyState<2&&off<0.6){
+      g=CUES[idx].start;T=g;
     }
     if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.05)vo.play().catch(()=>{});
-  } }
+  }
+}
 
 /* ---- Act ---- */
 function prepareActs(){ACTS.forEach(a=>{a.t0=cue(a.from).start-.25;a.t1=cue(a.to).end+.25;});
