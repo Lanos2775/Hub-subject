@@ -15,6 +15,7 @@
 
   let curUser = null;
   let curProfile = null;
+  let lastProfErr = '';
   let pushTimer = 0;
   let applyingRemote = false;
 
@@ -48,12 +49,16 @@
   }
 
   async function loadProfile() {
-    if (!sb || !curUser) { curProfile = null; return null; }
+    if (!sb || !curUser) { curProfile = null; lastProfErr = ''; return null; }
     const { data, error } = await sb.from('profiles').select('*').eq('id', curUser.id).maybeSingle();
-    if (error) console.warn('[HubAuth] loadProfile error:', error);
-    if (!error && data) {
+    if (error) {
+      lastProfErr = error.message || JSON.stringify(error);
+      console.warn('[HubAuth] loadProfile error:', error);
+    } else if (!data) {
+      lastProfErr = 'Không thấy dòng trong bảng profiles (id=' + curUser.id.slice(0, 8) + '…).';
+    } else {
+      lastProfErr = '';
       curProfile = data;
-      // Cập nhật last_seen nhẹ nhàng
       sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', curUser.id).then(() => {}, () => {});
     }
     return curProfile;
@@ -236,7 +241,7 @@
             <div>Quyền: <b>${role === 'admin' ? 'admin' : 'user'}</b>${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
             <div>Đồng bộ gần nhất: <b>${escapeHtml(syncTxt)}</b></div>
           </div>
-          <div class="au-msg" id="auMsg"></div>
+          <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts" style="justify-content:space-between">
             ${role === 'admin' ? '<a class="au-btn" href="admin.html">Quản lý tài khoản</a>' : '<span></span>'}
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -282,7 +287,7 @@
           <label class="au-f">${mode === 'login' ? 'Tên đăng nhập' : 'Tên đăng nhập'}<input id="auUser" required minlength="3" maxlength="32" autocomplete="username" placeholder="${mode === 'login' ? 'Nhập tên đăng nhập của bạn' : 'vd. minh01 (không dấu, không cách)'}"></label>
           ${mode === 'signup' ? '<label class="au-f">Email<input id="auEmail" type="email" required autocomplete="email" placeholder="ban@example.com"></label>' : ''}
           <label class="au-f">Mật khẩu<input id="auPass" type="password" required minlength="6" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="Ít nhất 6 ký tự"></label>
-          <div class="au-msg" id="auMsg"></div>
+          <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts">
             <button type="button" class="au-btn" data-close>Đóng</button>
             <button type="submit" class="au-btn pri">${mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</button>
