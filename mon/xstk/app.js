@@ -64,6 +64,11 @@ const LEVELS = ['Chưa học gì', 'Đã học một số phần', 'Đã học h
 let S = { level: 0, exam: 'gk2', done: {}, ans: {}, at: null, soundOn: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (S.soundOn === undefined) S.soundOn = true;
+/* Tạm ngắt giọng đọc và chế độ hướng dẫn học ở các tuần đã viết lại lý thuyết */
+const MUTED_WEEKS = new Set([1, 2, 3, 4, 5]);
+const isWeekMuted = w => MUTED_WEEKS.has(Number(w));
+const isPaused = () => !!S.paused || isWeekMuted(W);
+const isSoundOn = () => !!S.soundOn && !isWeekMuted(W);
 if (!S.ans || typeof S.ans !== 'object') S.ans = {};
 const findExam = id => EXAM_MODES.find(m => m.id === id);
 const curExam = () => {
@@ -229,13 +234,13 @@ const refsStem = s => {
 
 /* ---------- thanh đo âm thanh tần số (chỉ báo khi đang nói) ---------- */
 function createEq() {
-  const b = el('div', 'fl-eq' + (S.paused ? ' off' : ''));
+  const b = el('div', 'fl-eq' + (isPaused() ? ' off' : ''));
   b.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 6; i++) b.append(el('i'));
   return b;
 }
 function setSpeaking(on) {
-  if (mounted.eqEl) mounted.eqEl.classList.toggle('speaking', !!on && !S.paused);
+  if (mounted.eqEl) mounted.eqEl.classList.toggle('speaking', !!on && !isPaused());
 }
 
 /* ---------- thông báo nhấn phím kiểu phím cơ line-art 3D (SVG theo mẫu) ---------- */
@@ -762,7 +767,7 @@ const remember = () => { S.at = { w: W, u: uid(R(W)[I]) }; save(); };
 function activeAnsKey(e) {
   if (!e || !e.q) return null;
   if (e.st === 'sim') return e.useOrig ? e.q.id : e.q.id + 's';
-  if (S.paused) return e.q.id;
+  if (isPaused()) return e.q.id;
   if (e.st === 'answer') return e.q.id + '_ans';
   return null;
 }
@@ -803,8 +808,8 @@ function showUnlock(e) {
 
 function playAudio(src, fallbackMs, after, curEntry) {
   stop();
-  if (S.paused) return;
-  if (!src || !S.soundOn) { runTimer(fallbackMs, after); return; }
+  if (isPaused()) return;
+  if (!src || !isSoundOn()) { runTimer(fallbackMs, after); return; }
   const a = new Audio();
   a.preload = 'auto';
   a.src = src;
@@ -817,7 +822,7 @@ function playAudio(src, fallbackMs, after, curEntry) {
   };
   a.onerror = () => { if (aud === a) runTimer(fallbackMs, after); };
   const startPlay = () => {
-    if (aud !== a || S.paused) return;
+    if (aud !== a || isPaused()) return;
     a.play().catch(err => {
       if (aud !== a) return;
       if (err && err.name === 'NotAllowedError' && curEntry) showUnlock(curEntry);
@@ -829,8 +834,8 @@ function playAudio(src, fallbackMs, after, curEntry) {
 }
 
 function playVoiceOnly(src, curEntry, allowInNormalMode, afterPromptSrc) {
-  if (!src || !S.soundOn) return;
-  if (S.paused && !allowInNormalMode) return;
+  if (!src || !isSoundOn()) return;
+  if (isPaused() && !allowInNormalMode) return;
   clearTimeout(timer); timer = null;
   if (aud) { aud.onended = null; aud.onerror = null; aud.pause(); aud = null; }
   const a = new Audio();
@@ -841,7 +846,7 @@ function playVoiceOnly(src, curEntry, allowInNormalMode, afterPromptSrc) {
   a.onended = () => {
     if (aud !== a) return;
     /* Chỉ phát câu nhắc bấm phím khi đang ở chế độ hướng dẫn học */
-    if (!S.paused && afterPromptSrc && S.soundOn) {
+    if (!isPaused() && afterPromptSrc && isSoundOn()) {
       const p = new Audio();
       p.preload = 'auto';
       p.src = afterPromptSrc;
@@ -855,7 +860,7 @@ function playVoiceOnly(src, curEntry, allowInNormalMode, afterPromptSrc) {
   };
   a.onerror = () => { if (aud === a) setSpeaking(false); };
   timer = setTimeout(() => {
-    if (aud !== a || (!allowInNormalMode && S.paused)) return;
+    if (aud !== a || (!allowInNormalMode && isPaused())) return;
     a.play().catch(err => {
       if (aud !== a) return;
       if (err && err.name === 'NotAllowedError' && curEntry) showUnlock(curEntry);
@@ -876,7 +881,7 @@ function skipTheory() {
 function arm(e) {
   stop();
   /* Khi tắt âm thanh (tắt chế độ hướng dẫn): không chạy tự động, không hiện thông báo phím cơ */
-  if (S.paused) {
+  if (isPaused()) {
     setPrompt(null);
     if (mounted.skipEl) mounted.skipEl.hidden = true;
     return;
@@ -1137,11 +1142,11 @@ function revealSimGuide(q, useOrig, silent) {
     const sb = blk(s, silent ? '' : 'new', false, pref + idx);
     if (useOrig) {
       sb.style.cursor = 'pointer';
-      sb.onclick = () => { if (!hasSelText() && S.soundOn) playVoiceOnly(AUD[q.id + '|solve|' + idx], null, true); };
+      sb.onclick = () => { if (!hasSelText() && isSoundOn()) playVoiceOnly(AUD[q.id + '|solve|' + idx], null, true); };
     }
     solEl.append(sb);
   });
-  if (!silent && !S.paused && S.level !== 3) {
+  if (!silent && !isPaused() && S.level !== 3) {
     setPrompt({ key: 'Phím bất kỳ', label: 'Tiếp tục', onClick: () => go(1) });
     waitingMode = 'any';
     playVoiceOnly(AUD[q.id + '|sim|hint'], R(W)[I]);
@@ -1150,9 +1155,21 @@ function revealSimGuide(q, useOrig, silent) {
 }
 
 const TH_VIDEOS = {
+  '1.1': { src: 'video/xstk-t1-1.html', dur: '2:15', title: '1.1 · Phép đo lặp' },
+  '1.2': { src: 'video/xstk-t1-2.html', dur: '2:08', title: '1.2 · Kiểu biến' },
+  '1.3': { src: 'video/xstk-t1-3.html', dur: '2:14', title: '1.3 · Khẳng định từ dữ liệu' },
+  '2.1': { src: 'video/xstk-t2-1.html', dur: '2:10', title: '2.1 · Chọn mẫu số' },
+  '2.2': { src: 'video/xstk-t2-2.html', dur: '2:07', title: '2.2 · So sánh độ phân tán' },
+  '2.3': { src: 'video/xstk-t2-3.html', dur: '2:10', title: '2.3 · Ngoại lai' },
+  '3.1': { src: 'video/xstk-t3-1.html', dur: '2:18', title: '3.1 · Trục biểu đồ' },
+  '3.2': { src: 'video/xstk-t3-2.html', dur: '2:08', title: '3.2 · Biểu đồ nhiều biến' },
+  '3.3': { src: 'video/xstk-t3-3.html', dur: '2:22', title: '3.3 · Tỉ lệ có điều kiện' },
   '4.1': { src: 'video/xstk-t4-1.html', dur: '3:57', title: '4.1 · Hồi quy Zagat' },
   '4.2': { src: 'video/xstk-t4-2.html', dur: '2:27', title: '4.2 · Biến chỉ báo' },
-  '4.3': { src: 'video/xstk-t4-3.html', dur: '2:10', title: '4.3 · Tương quan và phi tuyến' }
+  '4.3': { src: 'video/xstk-t4-3.html', dur: '2:10', title: '4.3 · Tương quan và phi tuyến' },
+  '5.1': { src: 'video/xstk-t5-1.html', dur: '1:58', title: '5.1 · Giao và hợp' },
+  '5.2': { src: 'video/xstk-t5-2.html', dur: '2:04', title: '5.2 · Cây xác suất và rút mẫu' },
+  '5.3': { src: 'video/xstk-t5-3.html', dur: '2:16', title: '5.3 · Xác suất toàn phần và Bayes' }
 };
 let xvpOv = null, xvpBox = null, xvpFrame = null;
 const _xvpFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -1335,7 +1352,7 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
       /* Khi đang bật chế độ hướng dẫn:
          - Nếu đang ở bước đọc lý thuyết của cùng dạng bài -> nhảy đúng tới bước đó để tiếp tục tự chạy mượt.
          - Nếu đang ở bước khác (solve/answer/sim) -> chỉ tô sáng SVG tham khảo, KHÔNG ngắt giọng/timer đang chạy! */
-      if (!S.paused) {
+      if (!isPaused()) {
         if (cur && cur.st === 'theory' && cur.q && (cur.q.w + '.' + cur.q.g.topic) === thKey) {
           const target = R(W).find(r => r.q && r.q.id === cur.q.id && r.st === 'theory' && r.i === idx);
           if (target) { jump(W, uid(target)); return; }
@@ -1349,7 +1366,7 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
       thSel[thKey] = opening ? idx : -1;
       paintTheoryPanel(thEl, thKey, -1, false, curQ, isSim);
       /* Khi tắt chế độ tự học mà vẫn bật âm thanh -> bấm dòng nào đọc thuần dòng đó */
-      if (opening && S.soundOn) {
+      if (opening && isSoundOn()) {
         const tSrc = AUD[thKey + '|theory|' + idx];
         if (tSrc) playVoiceOnly(tSrc, null, true);
       }
@@ -1368,12 +1385,12 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
 function fillStep(e, isAppend) {
   const { solEl, qaEl, tagEl, thEl } = mounted;
   if (e.q) {
-    const stageLabel = e.useOrig ? 'Luyện đề' : (S.paused && e.st !== 'sim' ? 'Luyện tập' : STAGE[e.st]);
+    const stageLabel = e.useOrig ? 'Luyện đề' : (isPaused() && e.st !== 'sim' ? 'Luyện tập' : STAGE[e.st]);
     tagEl.textContent = `${curExam().short} · ${e.q.w}.${e.q.g.topic}${e.q.part} · ${stageLabel}`;
     const thKey = e.q.w + '.' + e.q.g.topic;
 
     if (e.st === 'prime' || e.st === 'theory' || e.st === 'solve' || e.st === 'answer') {
-      if (S.paused) {
+      if (isPaused()) {
         /* Tắt chế độ hướng dẫn: (trái) Câu trước · Câu tương tự | (giữa) Giải thích | (phải) Làm lại · Câu sau */
         qaEl.replaceChildren();
         solEl.replaceChildren();
@@ -1408,12 +1425,12 @@ function fillStep(e, isAppend) {
             const sb = blk(s, 'new', false, 'q:' + e.q.id + ':sol:' + idx);
             sb.style.cursor = 'pointer';
             sb.onclick = () => {
-              if (!hasSelText() && S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|' + idx], null, true);
+              if (!hasSelText() && isSoundOn()) playVoiceOnly(AUD[e.q.id + '|solve|' + idx], null, true);
             };
             solEl.append(sb);
           });
           if (thEl) showStageSolveViz(thEl, e.q.id);
-          if (playFirst && S.soundOn) playVoiceOnly(AUD[e.q.id + '|solve|0'], null, true);
+          if (playFirst && isSoundOn()) playVoiceOnly(AUD[e.q.id + '|solve|0'], null, true);
           solEl.scrollTop = 0;
         };
         expBtn.onclick = () => {
@@ -1513,7 +1530,7 @@ function fillStep(e, isAppend) {
       const item = e.useOrig ? e.q.it : SIM[e.q.id];
       const ansKey = e.useOrig ? e.q.id : e.q.id + 's';
       let simExtra = false, simLeft = null, simCenter = null, simRight = null, simRetryBtn = null, expOpen = !!ANS[ansKey];
-      if (S.paused || e.useOrig) {
+      if (isPaused() || e.useOrig) {
         const simPrev = el('button', 'fl-textbtn', 'Câu trước');
         simPrev.type = 'button';
         simPrev.onclick = () => stepQuestion(-1, e.q.id);
@@ -1578,7 +1595,7 @@ function fillStep(e, isAppend) {
     if (!isAppend) {
       qaEl.replaceChildren(blk({ h: sm.title, p: sm.stem, pre: sm.pre }, '', false, 'smp:' + e.key + ':stem'));
       solEl.replaceChildren();
-      if (S.paused || S.level === 3) {
+      if (isPaused() || S.level === 3) {
         /* Chế độ không hướng dẫn: hiện ĐỦ đề bài các ý trong phạm vi đề (chữ vàng, gộp "a. ..."); lời giải ẩn cho tới khi bấm nút Lời giải */
         parts.forEach((pt, pi) => {
           const card = el('div', 'fl-blk');
@@ -1635,7 +1652,7 @@ function fillStep(e, isAppend) {
       solEl.append(blk(it, it.tex ? 'formula-wait new' : 'active new', false, 'smp:' + e.key + ':p' + pt.k + ':sol:' + (e.n - 1)));
     }
   }
-  solEl.scrollTop = (S.paused || S.level === 3) && !e.q ? 0 : solEl.scrollHeight;
+  solEl.scrollTop = (isPaused() || S.level === 3) && !e.q ? 0 : solEl.scrollHeight;
 }
 
 function update(prev, d) {
@@ -1659,7 +1676,7 @@ function main(e) {
   left.append(tag, qa, sol);
   let lastWheelAt = 0;
   left.addEventListener('wheel', ev => {
-    if (!S.paused || Math.abs(ev.deltaY) < 12) return;
+    if (!isPaused() || Math.abs(ev.deltaY) < 12) return;
     if (ev.target && ev.target.closest && ev.target.closest('.fl-sol')) return;
     const now = Date.now();
     if (now - lastWheelAt < 200) return;
@@ -2010,8 +2027,15 @@ function side() {
   mounted.eqEl = eq;
   const foot = el('div', 'fl-mf'), hlp = el('button', null, 'Hướng dẫn'), exBtn = el('button', 'fl-ex-toggle', 'Loại đề: ' + ex.short), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
   const scBtn = el('button', 'fl-sc-toggle' + (scratchOpen ? ' active' : ''), 'Nháp');
-  const snd = el('button', null, S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
-  const modeBtn = el('button', null, S.paused ? 'Tự học: Tắt' : 'Tự học: Bật');
+  const mutedW = isWeekMuted(W);
+  const snd = el('button', null, isSoundOn() ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+  const modeBtn = el('button', null, isPaused() ? 'Tự học: Tắt' : 'Tự học: Bật');
+  if (mutedW) {
+    snd.disabled = true;
+    modeBtn.disabled = true;
+    snd.title = 'Tạm ngắt ở tuần 1–5';
+    modeBtn.title = 'Tạm ngắt ở tuần 1–5';
+  }
   hlp.onclick = openHelpOverlay;
   exBtn.onclick = openExamOverlay;
   scBtn.onclick = () => {
@@ -2113,7 +2137,7 @@ function onboard(app) {
 
 /* ---------- phím tắt j/k/l (lùi/dừng/tiến) & phím bấm kiểu game ---------- */
 function toggleClipPause() {
-  if (S.paused) return;
+  if (isPaused()) return;
   if (aud) {
     if (aud.paused) {
       clipPaused = false;
