@@ -1181,7 +1181,16 @@ const TH_VIDEOS = {
   '7.3': { src: 'video/xstk-t7-3.html', dur: '2:07', title: '7.3 · Trung bình mẫu, Chebyshev, CLT' },
   '8.1': { src: 'video/xstk-t8-1.html', dur: '2:01', title: '8.1 · Ôn tập tần số và xác suất' },
   '8.2': { src: 'video/xstk-t8-2.html', dur: '2:02', title: '8.2 · Định lý Bayes và tỷ lệ nền' },
-  '8.3': { src: 'video/xstk-t8-3.html', dur: '2:09', title: '8.3 · Lãi lỗ kỳ vọng và tổng nhiều máy' }
+  '8.3': { src: 'video/xstk-t8-3.html', dur: '2:09', title: '8.3 · Lãi lỗ kỳ vọng và tổng nhiều máy' },
+  '9.1': { src: 'video/xstk-t9-1.html', dur: '2:01', title: '9.1 · Khoảng tin cậy cho trung bình' },
+  '9.2': { src: 'video/xstk-t9-2.html', dur: '2:05', title: '9.2 · Khoảng tin cậy cho tỷ lệ' },
+  '9.3': { src: 'video/xstk-t9-3.html', dur: '1:58', title: '9.3 · Độ rộng và ý nghĩa mức tin cậy' },
+  '10.1': { src: 'video/xstk-t10-1.html', dur: '2:03', title: '10.1 · Ý tưởng bootstrap' },
+  '10.2': { src: 'video/xstk-t10-2.html', dur: '2:07', title: '10.2 · Sai số chuẩn và khoảng bootstrap' },
+  '10.3': { src: 'video/xstk-t10-3.html', dur: '2:08', title: '10.3 · Kiểm định giả thuyết' },
+  '11.1': { src: 'video/xstk-t11-1.html', dur: '2:02', title: '11.1 · Kiểm định t cho một trung bình' },
+  '11.2': { src: 'video/xstk-t11-2.html', dur: '2:09', title: '11.2 · Kiểm định z cho một tỷ lệ' },
+  '11.3': { src: 'video/xstk-t11-3.html', dur: '2:00', title: '11.3 · Sai lầm loại I, loại II và lực kiểm định' }
 };
 let xvpOv = null, xvpBox = null, xvpFrame = null;
 const _xvpFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
