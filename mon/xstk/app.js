@@ -65,7 +65,7 @@ let S = { level: 0, exam: 'gk2', done: {}, ans: {}, at: null, soundOn: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (S.soundOn === undefined) S.soundOn = true;
 /* Tạm ngắt giọng đọc và chế độ hướng dẫn học ở các tuần đã viết lại lý thuyết */
-const MUTED_WEEKS = new Set([1, 2, 3, 4, 5]);
+const MUTED_WEEKS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 const isWeekMuted = w => MUTED_WEEKS.has(Number(w));
 const isPaused = () => !!S.paused || isWeekMuted(W);
 const isSoundOn = () => !!S.soundOn && !isWeekMuted(W);
@@ -2055,8 +2055,8 @@ function side() {
   if (mutedW) {
     snd.disabled = true;
     modeBtn.disabled = true;
-    snd.title = 'Tạm ngắt ở tuần 1–5';
-    modeBtn.title = 'Tạm ngắt ở tuần 1–5';
+    snd.title = 'Tạm ngắt ở tuần 1–11';
+    modeBtn.title = 'Tạm ngắt ở tuần 1–11';
   }
   hlp.onclick = openHelpOverlay;
   exBtn.onclick = openExamOverlay;
