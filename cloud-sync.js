@@ -701,8 +701,9 @@
           <div id="nfExtra"></div>
           <div class="au-msg" id="nfStatus"></div>
           <div style="display:flex;justify-content:flex-end;gap:16px">
+            <button type="button" class="au-txt" id="nfCancelEdit" hidden>hủy sửa</button>
             <button type="button" class="au-txt" id="nfPreview">xem thử</button>
-            <button type="submit" class="au-txt pri">phát thông báo</button>
+            <button type="submit" class="au-txt pri" id="nfSubmit">phát thông báo</button>
           </div>
         </form>
         <div style="display:flex;align-items:center;justify-content:space-between">
@@ -715,6 +716,26 @@
       const extra = body.querySelector('#nfExtra');
       const status = body.querySelector('#nfStatus');
       const listEl = body.querySelector('#nfList');
+      const submitBtn = body.querySelector('#nfSubmit');
+      const cancelEditBtn = body.querySelector('#nfCancelEdit');
+      let editingId = null;
+
+      const toLocalInput = iso => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      const resetEdit = () => {
+        editingId = null;
+        submitBtn.textContent = 'phát thông báo';
+        cancelEditBtn.hidden = true;
+        body.querySelector('#nfMsg').value = '';
+        body.querySelector('#nfDur').value = '15';
+        typeSel.value = 'instant';
+        paintExtra();
+      };
+      cancelEditBtn.onclick = () => { resetEdit(); status.className = 'au-msg'; status.textContent = ''; };
 
       const paintExtra = () => {
         if (typeSel.value === 'schedule') {
@@ -750,12 +771,41 @@
                 ${(n.trigger_type === 'on_open' || n.trigger_type === 'on_subject') ? ' · tối đa ' + (n.max_shows === 0 ? '∞' : (n.max_shows || 1)) + ' lần' : ''}
               </div>
             </div>
-            <button type="button" class="au-txt bad" data-del="${n.id}">hủy</button>
+            <div style="display:flex;gap:14px;flex:none">
+              <button type="button" class="au-txt" data-edit="${n.id}">sửa</button>
+              <button type="button" class="au-txt bad" data-del="${n.id}">hủy</button>
+            </div>
           </div>`).join('');
+        listEl.querySelectorAll('[data-edit]').forEach(b => {
+          b.onclick = () => {
+            const n = data.find(x => x.id === b.dataset.edit);
+            if (!n) return;
+            editingId = n.id;
+            body.querySelector('#nfMsg').value = n.message || '';
+            body.querySelector('#nfDur').value = String(n.duration_sec ?? 15);
+            typeSel.value = n.trigger_type || 'instant';
+            paintExtra();
+            if (n.trigger_type === 'on_subject' && body.querySelector('#nfSubj')) {
+              body.querySelector('#nfSubj').value = n.trigger_subject || SUBJECTS[0].id;
+            }
+            if (n.trigger_type === 'schedule' && body.querySelector('#nfAt')) {
+              body.querySelector('#nfAt').value = toLocalInput(n.scheduled_at);
+            }
+            if (body.querySelector('#nfMax')) {
+              body.querySelector('#nfMax').value = String(n.max_shows ?? 1);
+            }
+            submitBtn.textContent = 'lưu sửa';
+            cancelEditBtn.hidden = false;
+            status.className = 'au-msg'; status.textContent = 'Đang sửa thông báo — chỉnh xong bấm lưu sửa.';
+            body.scrollTop = 0;
+            body.querySelector('#nfMsg').focus();
+          };
+        });
         listEl.querySelectorAll('[data-del]').forEach(b => {
           b.onclick = async () => {
             const { error: de } = await sb.from('notifications').delete().eq('id', b.dataset.del);
             if (de) { status.className = 'au-msg err'; status.textContent = de.message; return; }
+            if (editingId === b.dataset.del) resetEdit();
             await loadList();
           };
         });
@@ -786,10 +836,13 @@
           active: true,
           created_by: curUser ? curUser.id : null
         };
-        const { error } = await sb.from('notifications').insert(payload);
+        const { error } = editingId
+          ? await sb.from('notifications').update(payload).eq('id', editingId)
+          : await sb.from('notifications').insert(payload);
         if (error) { status.className = 'au-msg err'; status.textContent = error.message; return; }
-        body.querySelector('#nfMsg').value = '';
-        status.className = 'au-msg ok'; status.textContent = 'Đã phát thông báo thành công!';
+        const wasEdit = !!editingId;
+        resetEdit();
+        status.className = 'au-msg ok'; status.textContent = wasEdit ? 'Đã lưu thay đổi thông báo!' : 'Đã phát thông báo thành công!';
         await loadList();
         await fetchNotifications('open', '');
       };
