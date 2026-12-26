@@ -80,7 +80,12 @@ as $$
   );
 $$;
 
--- 5. Bật Row-Level Security
+-- 6. Cấp quyền SQL cho role authenticated (bắt buộc trên project Supabase mới; RLS vẫn kiểm soát từng dòng)
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.user_state to authenticated;
+
+-- 7. Bật Row-Level Security
 alter table public.profiles enable row level security;
 alter table public.user_state enable row level security;
 
