@@ -1,0 +1,137 @@
+-- ============================================================================
+-- NaN Hub — Supabase Schema & Row-Level Security (RLS)
+-- Dán toàn bộ file này vào: Supabase Dashboard → SQL Editor → Run
+-- ============================================================================
+
+-- 1. Bảng hồ sơ tài khoản & phân quyền
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null,
+  display_name text not null default '',
+  role text not null default 'user' check (role in ('user', 'admin')),
+  is_banned boolean not null default false,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+
+-- 2. Bảng lưu trạng thái đồng bộ (localStorage snapshot) của từng tài khoản
+create table if not exists public.user_state (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 3. Tự động tạo dòng profiles khi có user đăng ký mới
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, display_name, role)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1)),
+    'user'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 4. Index duy nhất cho tên đăng nhập (không phân biệt hoa thường) + RPC tra email khi đăng nhập bằng tên
+create unique index if not exists profiles_username_unique_idx
+  on public.profiles (lower(display_name))
+  where display_name <> '';
+
+create or replace function public.lookup_email_by_username(p_username text)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.email
+  from public.profiles p
+  where lower(p.display_name) = lower(trim(p_username))
+  limit 1;
+$$;
+
+grant execute on function public.lookup_email_by_username(text) to anon, authenticated;
+
+-- 5. Hàm kiểm tra quyền admin (tránh đệ quy RLS)
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin' and is_banned = false
+  );
+$$;
+
+-- 5. Bật Row-Level Security
+alter table public.profiles enable row level security;
+alter table public.user_state enable row level security;
+
+-- Policies cho profiles
+drop policy if exists "profiles_select_own_or_admin" on public.profiles;
+create policy "profiles_select_own_or_admin" on public.profiles
+  for select using (auth.uid() = id or public.is_admin());
+
+drop policy if exists "profiles_update_own_safe" on public.profiles;
+create policy "profiles_update_own_safe" on public.profiles
+  for update using (auth.uid() = id)
+  with check (
+    auth.uid() = id
+    and role = (select p.role from public.profiles p where p.id = auth.uid())
+    and is_banned = (select p.is_banned from public.profiles p where p.id = auth.uid())
+  );
+
+drop policy if exists "profiles_update_admin" on public.profiles;
+create policy "profiles_update_admin" on public.profiles
+  for update using (public.is_admin())
+  with check (public.is_admin());
+
+-- Policies cho user_state
+drop policy if exists "user_state_select_own_or_admin" on public.user_state;
+create policy "user_state_select_own_or_admin" on public.user_state
+  for select using (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "user_state_insert_own" on public.user_state;
+create policy "user_state_insert_own" on public.user_state
+  for insert with check (
+    auth.uid() = user_id
+    and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_banned = true)
+  );
+
+drop policy if exists "user_state_update_own" on public.user_state;
+create policy "user_state_update_own" on public.user_state
+  for update using (auth.uid() = user_id)
+  with check (
+    auth.uid() = user_id
+    and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_banned = true)
+  );
+
+drop policy if exists "user_state_delete_own_or_admin" on public.user_state;
+create policy "user_state_delete_own_or_admin" on public.user_state
+  for delete using (auth.uid() = user_id or public.is_admin());
+
+-- ============================================================================
+-- SAU KHI BẠN TỰ ĐĂNG KÝ TÀI KHOẢN ADMIN TRÊN WEB, chạy 1 dòng dưới đây
+-- (thay email của bạn vào):
+--
+--   update public.profiles set role = 'admin' where email = 'ban@example.com';
+--
+-- (KHÔNG lưu mật khẩu admin trong code hay GitHub.)
+-- ============================================================================
