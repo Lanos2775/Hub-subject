@@ -49,7 +49,8 @@
 
   async function loadProfile() {
     if (!sb || !curUser) { curProfile = null; return null; }
-    const { data, error } = await sb.from('profiles').select('*').eq('id', curUser.id).single();
+    const { data, error } = await sb.from('profiles').select('*').eq('id', curUser.id).maybeSingle();
+    if (error) console.warn('[HubAuth] loadProfile error:', error);
     if (!error && data) {
       curProfile = data;
       // Cập nhật last_seen nhẹ nhàng
@@ -200,7 +201,7 @@
     return dlgEl;
   }
 
-  function openAuthModal(defaultTab) {
+  async function openAuthModal(defaultTab) {
     const dlg = buildDialog();
     if (!configured) {
       dlg.innerHTML = `
@@ -215,6 +216,8 @@
     }
 
     if (curUser) {
+      await loadProfile();
+      renderBtn();
       const meta = getMeta();
       const role = (curProfile && curProfile.role) || 'user';
       const banned = !!(curProfile && curProfile.is_banned);
