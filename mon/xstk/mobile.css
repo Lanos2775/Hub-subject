@@ -112,6 +112,9 @@
     height: 44px;
     font-size: 16px; /* tránh iOS tự zoom khi focus input */
   }
+  .fl-sc-note {
+    font-size: 16px;
+  }
   #app .fl-btn {
     height: 44px;
     padding: 0 18px;
@@ -156,7 +159,7 @@
     overflow: visible !important;
     border-left: 0 !important;
     border-top: 2px solid var(--g);
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
   .fl-viz-stage {
     padding: 8px 6px 10px;
@@ -179,16 +182,25 @@
     width: 24px;
   }
 
-  /* Thông báo phím cơ & nút skip né home indicator */
+  /* Nút chạm nghe/tiếp tục trên điện thoại: ẩn keycap [SPACE] bàn phím, dùng dạng pill gọn né vBar */
   #app .fl-keyprompt,
   .fl-keyprompt {
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    font-size: 11px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    font-size: 12px;
     gap: 6px;
-    max-width: 92vw;
+    max-width: calc(100vw - 92px);
+    background: rgba(24, 26, 28, .92) !important;
+    border: 1px solid var(--g) !important;
+    border-radius: 999px !important;
+    padding: 8px 15px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .48) !important;
   }
-  .fl-keyprompt .keycap svg {
-    height: 32px;
+  .fl-keyprompt .keycap {
+    display: none !important;
+  }
+  .fl-keyprompt .kp-label::before {
+    content: "▶ ";
+    color: var(--main);
   }
   #app .fl-skip {
     right: 10px;
