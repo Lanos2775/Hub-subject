@@ -8,7 +8,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
   display_name text not null default '',
-  role text not null default 'user' check (role in ('user', 'admin')),
+  role text not null default 'user' check (role in ('user', 'contributor', 'moderator', 'coordinator', 'admin', 'super_admin', 'owner')),
   is_banned boolean not null default false,
   created_at timestamptz not null default now(),
   last_seen timestamptz not null default now()
@@ -66,7 +66,20 @@ $$;
 
 grant execute on function public.lookup_email_by_username(text) to anon, authenticated;
 
--- 5. Hàm kiểm tra quyền admin (tránh đệ quy RLS)
+-- 5. Các hàm kiểm tra quyền (tránh đệ quy RLS)
+create or replace function public.is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'owner' and is_banned = false
+  );
+$$;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -76,7 +89,20 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role = 'admin' and is_banned = false
+    where id = auth.uid() and role in ('owner', 'super_admin', 'admin') and is_banned = false
+  );
+$$;
+
+create or replace function public.is_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('owner', 'super_admin', 'admin', 'coordinator') and is_banned = false
   );
 $$;
 
@@ -105,8 +131,12 @@ create policy "profiles_update_own_safe" on public.profiles
 
 drop policy if exists "profiles_update_admin" on public.profiles;
 create policy "profiles_update_admin" on public.profiles
-  for update using (public.is_admin())
-  with check (public.is_admin());
+  for update using (
+    public.is_admin() and (role <> 'owner' or public.is_owner())
+  )
+  with check (
+    public.is_admin() and (role <> 'owner' or public.is_owner())
+  );
 
 -- Policies cho user_state
 drop policy if exists "user_state_select_own_or_admin" on public.user_state;
@@ -155,20 +185,20 @@ alter table public.notifications enable row level security;
 
 drop policy if exists "notifications_select_active" on public.notifications;
 create policy "notifications_select_active" on public.notifications
-  for select using (active = true or public.is_admin());
+  for select using (active = true or public.is_staff());
 
 drop policy if exists "notifications_insert_admin" on public.notifications;
 create policy "notifications_insert_admin" on public.notifications
-  for insert with check (public.is_admin());
+  for insert with check (public.is_staff());
 
 drop policy if exists "notifications_update_admin" on public.notifications;
 create policy "notifications_update_admin" on public.notifications
-  for update using (public.is_admin())
-  with check (public.is_admin());
+  for update using (public.is_staff())
+  with check (public.is_staff());
 
 drop policy if exists "notifications_delete_admin" on public.notifications;
 create policy "notifications_delete_admin" on public.notifications
-  for delete using (public.is_admin());
+  for delete using (public.is_staff());
 
 -- ============================================================================
 -- SAU KHI BẠN TỰ ĐĂNG KÝ TÀI KHOẢN ADMIN TRÊN WEB, chạy 1 dòng dưới đây
