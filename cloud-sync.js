@@ -37,6 +37,44 @@
     { id: 'phap-luat', name: 'Nhà nước & Pháp luật' },
     { id: 'lap-trinh-nang-cao', name: 'Lập trình nâng cao' }
   ];
+  const SUBJECT_KEY_MATCH = {
+    'ban-dan': k => k === 'ban-dan.quiz-m.v1' || k.startsWith('ban-dan.') || (k.startsWith('hub_vid_t:') && k.includes('/ban-dan/')),
+    'toan-roi-rac': k => k === 'trr.quiz-m.v2' || k.startsWith('trr.') || (k.startsWith('hub_vid_t:') && k.includes('/toan-roi-rac/')),
+    'tin-hieu': k => k === 'nhch5' || k === 'nhch5ex' || k.startsWith('tin-hieu.') || (k.startsWith('hub_vid_t:') && k.includes('/tin-hieu/')),
+    'xac-suat-thong-ke': k => k.startsWith('xstk.') || (k.startsWith('hub_vid_t:') && k.includes('/xstk/')),
+    'triet-hoc': k => k.startsWith('triet-lanos-') || (k.startsWith('hub_vid_t:') && k.includes('/triet-hoc/')),
+    'phap-luat': k => k.startsWith('pldc-lanos-') || (k.startsWith('hub_vid_t:') && k.includes('/phap-luat/')),
+    'lap-trinh-nang-cao': k => k.startsWith('ltnc-') || (k.startsWith('hub_vid_t:') && k.includes('/ltnc/'))
+  };
+  const getSubjectName = id => (SUBJECTS.find(s => s.id === id) || {}).name || id || '';
+  const subjectIdFromSrc = src => {
+    const s = String(src || '');
+    if (s.includes('ban-dan')) return 'ban-dan';
+    if (s.includes('toan-roi-rac')) return 'toan-roi-rac';
+    if (s.includes('tin-hieu')) return 'tin-hieu';
+    if (s.includes('xstk')) return 'xac-suat-thong-ke';
+    if (s.includes('triet')) return 'triet-hoc';
+    if (s.includes('phap-luat')) return 'phap-luat';
+    if (s.includes('ltnc')) return 'lap-trinh-nang-cao';
+    return '';
+  };
+  const getCurrentSubjectId = () => {
+    if (!document.body || !document.body.classList.contains('viewing')) return '';
+    const fr = document.querySelector('#viewer iframe');
+    const bySrc = subjectIdFromSrc((fr && fr.getAttribute('src')) || '');
+    if (bySrc) return bySrc;
+    const h = (location.hash || '').slice(1);
+    return SUBJECT_KEY_MATCH[h] ? h : '';
+  };
+  const filterSnapshotBySubject = (snap, subjId) => {
+    const fn = SUBJECT_KEY_MATCH[subjId];
+    if (!fn || !snap || typeof snap !== 'object') return {};
+    const out = {};
+    Object.entries(snap).forEach(([k, v]) => {
+      if (!SYNC_SKIP.test(k) && typeof v === 'string' && fn(k)) out[k] = v;
+    });
+    return out;
+  };
 
   /* Chỉ dùng TÊN QUYỀN — kèm danh sách quyền lợi hiển thị trong Showcase */
   const ROLES = {
@@ -828,25 +866,103 @@
     if (h !== savedH) schedulePush(delay);
   }
 
-  function exportJsonBackup() {
-    const payload = { version: 1, exportedAt: Date.now(), keys: collectSnapshot() };
+  async function pushSubjectState(subjId) {
+    if (!sb || !curUser || !SUBJECT_KEY_MATCH[subjId] || (curProfile && curProfile.is_banned)) return { ok: false };
+    if (syncInFlight) return { ok: false, skipped: true };
+    syncInFlight = true;
+    try {
+      const localSubj = filterSnapshotBySubject(collectSnapshot(), subjId);
+      const localKeys = Object.keys(localSubj);
+      if (!localKeys.length) return { ok: true, empty: true, count: 0 };
+
+      const { data: rem, error: re } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
+      if (re) return { ok: false, error: re };
+      const remData = (rem && rem.data && typeof rem.data === 'object') ? rem.data : {};
+      const remSubj = filterSnapshotBySubject(remData, subjId);
+      const remoteTs = Date.parse((rem && rem.updated_at) || 0) || 0;
+      const { merged: mergedSubj, changedLocal } = mergeSnapshots(localSubj, remSubj, Date.now(), remoteTs);
+      // Giữ nguyên dữ liệu của mọi môn khác trên cloud, chỉ cập nhật các key của môn hiện tại
+      const nextRemote = Object.assign({}, remData, mergedSubj);
+      if (changedLocal > 0) applySnapshot(mergedSubj, false);
+
+      const now = new Date().toISOString();
+      const { error } = await sb.from('user_state').upsert({ user_id: curUser.id, data: nextRemote, updated_at: now }, { onConflict: 'user_id' });
+      if (!error) {
+        lastPushHash = hashSnapshot(collectSnapshot());
+        setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
+      }
+      return { ok: !error, error, count: Object.keys(mergedSubj).length };
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function pullSubjectState(subjId) {
+    if (!sb || !curUser || !SUBJECT_KEY_MATCH[subjId]) return { ok: false };
+    if (syncInFlight) return { ok: false, skipped: true };
+    syncInFlight = true;
+    try {
+      const { data, error } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
+      if (error) return { ok: false, error };
+      if (!data || !data.data) return { ok: true, empty: true, applied: false, count: 0 };
+      const remSubj = filterSnapshotBySubject(data.data, subjId);
+      if (!Object.keys(remSubj).length) return { ok: true, empty: true, applied: false, count: 0 };
+      const localSubj = filterSnapshotBySubject(collectSnapshot(), subjId);
+      const remoteTs = Date.parse(data.updated_at || 0) || 0;
+      const { merged: mergedSubj, changedLocal } = mergeSnapshots(localSubj, remSubj, remoteTs ? remoteTs - 1 : 0, remoteTs || Date.now());
+      const changed = applySnapshot(mergedSubj, true);
+      if (changed > 0 || changedLocal > 0) {
+        lastPushHash = hashSnapshot(collectSnapshot());
+        setMeta({ updatedAt: data.updated_at, email: curUser.email, hash: lastPushHash });
+      }
+      return { ok: true, applied: changed > 0, count: changed };
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  function exportJsonBackup(subjId) {
+    const allSnap = collectSnapshot();
+    const keys = subjId && SUBJECT_KEY_MATCH[subjId] ? filterSnapshotBySubject(allSnap, subjId) : allSnap;
+    const count = Object.keys(keys).length;
+    if (subjId && !count) return { ok: false, empty: true, count: 0 };
+    const payload = {
+      version: 1,
+      scope: subjId || 'all',
+      exportedAt: Date.now(),
+      keys
+    };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nan-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const tag = subjId ? subjId : 'all';
+    a.download = `nan-hub-${tag}-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return { ok: true, count };
   }
 
-  async function importJsonBackup(file) {
+  async function importJsonBackup(file, subjId) {
     const parsed = parseMaybe(await file.text());
-    const keys = parsed && (parsed.keys || (typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null));
-    if (!keys || typeof keys !== 'object') throw new Error('File không đúng định dạng sao lưu JSON.');
+    const rawKeys = parsed && (parsed.keys || (typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null));
+    if (!rawKeys || typeof rawKeys !== 'object') throw new Error('File không đúng định dạng sao lưu JSON.');
+    if (subjId && SUBJECT_KEY_MATCH[subjId]) {
+      const subKeys = filterSnapshotBySubject(rawKeys, subjId);
+      if (!Object.keys(subKeys).length) throw new Error(`File JSON không có dữ liệu của môn ${getSubjectName(subjId)}.`);
+      const localSubj = filterSnapshotBySubject(collectSnapshot(), subjId);
+      const { merged, changedLocal } = mergeSnapshots(localSubj, subKeys, Date.now(), Number(parsed.exportedAt || Date.now()));
+      const applied = applySnapshot(merged, true);
+      if (curUser) {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { pushSubjectState(subjId); }, 600);
+      }
+      return Math.max(changedLocal, applied);
+    }
     const localSnap = collectSnapshot();
-    const { merged, changedLocal } = mergeSnapshots(localSnap, keys, Date.now(), Number(parsed.exportedAt || Date.now()));
+    const { merged, changedLocal } = mergeSnapshots(localSnap, rawKeys, Date.now(), Number(parsed.exportedAt || Date.now()));
     applySnapshot(merged, true);
     if (curUser) schedulePush(600);
     return changedLocal;
@@ -1437,15 +1553,7 @@
       const viewing = document.body.classList.contains('viewing');
       if (!viewing) { lastViewedSubj = ''; return; }
       const fr = document.querySelector('#viewer iframe');
-      const src = (fr && fr.getAttribute('src')) || '';
-      let subj = '';
-      if (src.includes('ban-dan')) subj = 'ban-dan';
-      else if (src.includes('toan-roi-rac')) subj = 'toan-roi-rac';
-      else if (src.includes('tin-hieu')) subj = 'tin-hieu';
-      else if (src.includes('xstk')) subj = 'xac-suat-thong-ke';
-      else if (src.includes('triet')) subj = 'triet-hoc';
-      else if (src.includes('phap-luat')) subj = 'phap-luat';
-      else if (src.includes('ltnc')) subj = 'lap-trinh-nang-cao';
+      const subj = subjectIdFromSrc((fr && fr.getAttribute('src')) || '');
       if (subj && subj !== lastViewedSubj) {
         lastViewedSubj = subj;
         checkDueNotifications('subject', subj);
@@ -1945,16 +2053,46 @@
     await paint();
   }
 
-  async function openAuthModal(defaultTab) {
+  async function openAuthModal(defaultTab, opts = {}) {
     const dlg = buildDialog();
+    const scopeSubj = (opts && opts.subjectId && SUBJECT_KEY_MATCH[opts.subjectId]) ? opts.subjectId : '';
+    const scopeName = scopeSubj ? getSubjectName(scopeSubj) : '';
+    const hdrTitle = scopeSubj ? `Dữ Liệu Môn · ${scopeName}` : 'Tài Khoản';
+
     if (!configured) {
       dlg.innerHTML = `
-        <div class="au-h"><h2>đồng bộ tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+        <div class="au-h"><h2>${escapeHtml(hdrTitle)}</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-b">
           <div class="au-note">Chưa điền khóa Supabase trong <code>supabase-config.js</code>.</div>
-          <div class="au-acts"><button type="button" class="au-txt pri" data-close>đóng</button></div>
+          <div class="au-acts" style="justify-content:space-between">
+            <div style="display:flex;gap:14px;flex-wrap:wrap">
+              <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
+              <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
+              <input type="file" id="auImpFile" accept=".json,application/json" hidden>
+            </div>
+            <button type="button" class="au-txt pri" data-close>Đóng</button>
+          </div>
+          <div class="au-msg" id="auMsg"></div>
         </div>`;
       dlg.querySelectorAll('.au-x,[data-close]').forEach(b => b.onclick = () => dlg.close());
+      const msg = dlg.querySelector('#auMsg');
+      dlg.querySelector('#auExpJson').onclick = () => {
+        const r = exportJsonBackup(scopeSubj);
+        msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
+        msg.textContent = r.ok ? (scopeSubj ? `Đã xuất ${r.count} mục môn ${scopeName}.` : 'Đã tải file sao lưu JSON.') : `Môn ${scopeName} chưa có dữ liệu để xuất.`;
+      };
+      const impFile = dlg.querySelector('#auImpFile');
+      dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
+      impFile.onchange = async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const n = await importJsonBackup(f, scopeSubj);
+          msg.className = 'au-msg ok'; msg.textContent = scopeSubj ? `Đã gộp ${n} mục vào môn ${scopeName}.` : `Đã gộp thông minh ${n} mục từ file JSON.`;
+        } catch (err) {
+          msg.className = 'au-msg err'; msg.textContent = err.message || 'Lỗi đọc file JSON.';
+        }
+      };
       dlg.showModal();
       return;
     }
@@ -1968,8 +2106,16 @@
       const banned = !!(curProfile && curProfile.is_banned);
       const syncTxt = meta.updatedAt ? new Date(meta.updatedAt).toLocaleString('vi-VN') : 'chưa có';
       dlg.innerHTML = `
-        <div class="au-h"><h2>tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+        <div class="au-h"><h2>${escapeHtml(hdrTitle)}</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-b">
+          ${scopeSubj ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--mt-bg);border-radius:var(--mt-radius);border-left:3px solid var(--mt-main)">
+            <div style="min-width:0">
+              <div style="font-weight:700;color:var(--mt-text)">${escapeHtml(scopeName)}</div>
+              <div style="font-size:.76rem;color:var(--mt-sub);margin-top:3px">${escapeHtml(bestName())} · ${Object.keys(filterSnapshotBySubject(collectSnapshot(), scopeSubj)).length} mục đã lưu cục bộ</div>
+            </div>
+            <span class="au-role-txt" style="color:${rk.color};font-size:.72rem;flex:none">${escapeHtml(rk.label)}</span>
+          </div>` : `
           <div class="au-profile">
             ${rankBadgeHtml(role, { size: 176, cls: 'assemble hoverable' })}
             <div class="au-meta">
@@ -1977,7 +2123,7 @@
               <div class="au-role-txt" style="color:${rk.color}">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
               <div class="au-sync"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
             </div>
-          </div>
+          </div>`}
           <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts" style="justify-content:space-between">
             <div style="display:flex;gap:14px;flex-wrap:wrap">
@@ -1988,7 +2134,7 @@
             <div style="display:flex;gap:16px;flex-wrap:wrap">
               <button type="button" class="au-txt" id="auPull">Tải Về</button>
               <button type="button" class="au-txt pri" id="auPush">Đẩy Lên</button>
-              <button type="button" class="au-txt bad" id="auOut">Đăng Xuất</button>
+              ${scopeSubj ? '' : '<button type="button" class="au-txt bad" id="auOut">Đăng Xuất</button>'}
             </div>
           </div>
         </div>`;
@@ -2003,8 +2149,11 @@
       }
       const msg = dlg.querySelector('#auMsg');
       dlg.querySelector('#auExpJson').onclick = () => {
-        exportJsonBackup();
-        msg.className = 'au-msg ok'; msg.textContent = 'Đã tải file sao lưu JSON.';
+        const r = exportJsonBackup(scopeSubj);
+        msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
+        msg.textContent = r.ok
+          ? (scopeSubj ? `Đã xuất ${r.count} mục của môn ${scopeName}.` : 'Đã tải file sao lưu JSON (toàn bộ môn).')
+          : `Môn ${scopeName} chưa có dữ liệu để xuất.`;
       };
       const impFile = dlg.querySelector('#auImpFile');
       dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
@@ -2012,26 +2161,43 @@
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         try {
-          const n = await importJsonBackup(f);
-          msg.className = 'au-msg ok'; msg.textContent = `Đã gộp thông minh ${n} mục từ file JSON.`;
+          const n = await importJsonBackup(f, scopeSubj);
+          msg.className = 'au-msg ok';
+          msg.textContent = scopeSubj ? `Đã gộp ${n} mục vào môn ${scopeName}.` : `Đã gộp thông minh ${n} mục từ file JSON.`;
         } catch (err) {
           msg.className = 'au-msg err'; msg.textContent = err.message || 'Lỗi đọc file JSON.';
         }
       };
       dlg.querySelector('#auPull').onclick = async () => {
-        msg.className = 'au-msg'; msg.textContent = 'Đang tải dữ liệu từ cloud...';
-        const r = await pullState(true);
+        msg.className = 'au-msg';
+        msg.textContent = scopeSubj ? `Đang tải dữ liệu môn ${scopeName}...` : 'Đang tải dữ liệu từ cloud...';
+        const r = scopeSubj ? await pullSubjectState(scopeSubj) : await pullState(true);
+        if (scopeSubj) {
+          if (r.ok && r.applied) { msg.className = 'au-msg ok'; msg.textContent = `Đã tải ${r.count} mục môn ${scopeName}.`; }
+          else if (r.ok && r.empty) { msg.className = 'au-msg'; msg.textContent = `Cloud chưa có dữ liệu môn ${scopeName}.`; }
+          else if (r.ok) { msg.className = 'au-msg ok'; msg.textContent = `Môn ${scopeName} đã đồng bộ.`; }
+          else { msg.className = 'au-msg err'; msg.textContent = r.error ? r.error.message : 'Lỗi tải dữ liệu.'; }
+          return;
+        }
         if (r.ok && r.applied) { msg.className = 'au-msg ok'; msg.textContent = 'Đã tải xong — đang làm mới trang...'; setTimeout(() => location.reload(), 500); }
         else if (r.ok) { msg.className = 'au-msg ok'; msg.textContent = 'Dữ liệu đã đồng bộ.'; }
         else { msg.className = 'au-msg err'; msg.textContent = r.error ? r.error.message : 'Lỗi tải dữ liệu.'; }
       };
       dlg.querySelector('#auPush').onclick = async () => {
-        msg.className = 'au-msg'; msg.textContent = 'Đang đẩy dữ liệu lên cloud...';
-        const r = await pushState();
+        msg.className = 'au-msg';
+        msg.textContent = scopeSubj ? `Đang đẩy dữ liệu môn ${scopeName}...` : 'Đang đẩy dữ liệu lên cloud...';
+        const r = scopeSubj ? await pushSubjectState(scopeSubj) : await pushState();
+        if (scopeSubj && r.ok && r.empty) {
+          msg.className = 'au-msg'; msg.textContent = `Môn ${scopeName} chưa có dữ liệu để đẩy.`;
+          return;
+        }
         msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
-        msg.textContent = r.ok ? 'Đã lưu lên cloud thành công.' : (r.error ? r.error.message : 'Không thể lưu.');
+        msg.textContent = r.ok
+          ? (scopeSubj ? `Đã lưu ${r.count} mục môn ${scopeName} lên cloud.` : 'Đã lưu lên cloud thành công.')
+          : (r.error ? r.error.message : 'Không thể lưu.');
       };
-      dlg.querySelector('#auOut').onclick = async () => {
+      const outBtn = dlg.querySelector('#auOut');
+      if (outBtn) outBtn.onclick = async () => {
         await sb.auth.signOut();
         curUser = null; curProfile = null;
         renderBtn(); dlg.close();
@@ -2043,23 +2209,50 @@
     let mode = defaultTab === 'signup' ? 'signup' : 'login';
     const paint = () => {
       dlg.innerHTML = `
-        <div class="au-h"><h2>đồng bộ tài khoản</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+        <div class="au-h"><h2>${escapeHtml(scopeSubj ? hdrTitle : 'Đồng Bộ Tài Khoản')}</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
         <div class="au-tabs">
-          <button type="button" class="au-txt ${mode === 'login' ? 'on' : ''}" data-m="login">đăng nhập</button>
-          <button type="button" class="au-txt ${mode === 'signup' ? 'on' : ''}" data-m="signup">đăng ký</button>
+          <button type="button" class="au-txt ${mode === 'login' ? 'on' : ''}" data-m="login">Đăng Nhập</button>
+          <button type="button" class="au-txt ${mode === 'signup' ? 'on' : ''}" data-m="signup">Đăng Ký</button>
         </div>
         <form class="au-b" id="auForm">
           <label class="au-f">Tên đăng nhập<input id="auUser" required minlength="3" maxlength="32" autocomplete="username" placeholder="${mode === 'login' ? 'Nhập tên đăng nhập của bạn' : 'vd. minh01 (không dấu, không cách)'}"></label>
           ${mode === 'signup' ? '<label class="au-f">Email<input id="auEmail" type="email" required autocomplete="email" placeholder="ban@example.com"></label>' : ''}
           <label class="au-f">Mật khẩu<input id="auPass" type="password" required minlength="6" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="Ít nhất 6 ký tự"></label>
           <div class="au-msg" id="auMsg"></div>
-          <div class="au-acts">
-            <button type="button" class="au-txt" data-close>đóng</button>
-            <button type="submit" class="au-txt pri">${mode === 'login' ? 'đăng nhập' : 'tạo tài khoản'}</button>
+          <div class="au-acts" style="justify-content:${scopeSubj ? 'space-between' : 'flex-end'}">
+            ${scopeSubj ? `<div style="display:flex;gap:14px;flex-wrap:wrap">
+              <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
+              <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
+              <input type="file" id="auImpFile" accept=".json,application/json" hidden>
+            </div>` : ''}
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <button type="button" class="au-txt" data-close>Đóng</button>
+              <button type="submit" class="au-txt pri">${mode === 'login' ? 'Đăng Nhập' : 'Tạo Tài Khoản'}</button>
+            </div>
           </div>
         </form>`;
       dlg.querySelectorAll('.au-x,[data-close]').forEach(b => b.onclick = () => dlg.close());
       dlg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; paint(); });
+      if (scopeSubj) {
+        const msg0 = dlg.querySelector('#auMsg');
+        dlg.querySelector('#auExpJson').onclick = () => {
+          const r = exportJsonBackup(scopeSubj);
+          msg0.className = r.ok ? 'au-msg ok' : 'au-msg err';
+          msg0.textContent = r.ok ? `Đã xuất ${r.count} mục môn ${scopeName}.` : `Môn ${scopeName} chưa có dữ liệu để xuất.`;
+        };
+        const impFile = dlg.querySelector('#auImpFile');
+        dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
+        impFile.onchange = async e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          try {
+            const n = await importJsonBackup(f, scopeSubj);
+            msg0.className = 'au-msg ok'; msg0.textContent = `Đã gộp ${n} mục vào môn ${scopeName}.`;
+          } catch (err) {
+            msg0.className = 'au-msg err'; msg0.textContent = err.message || 'Lỗi đọc file JSON.';
+          }
+        };
+      }
       dlg.querySelector('#auForm').onsubmit = async ev => {
         ev.preventDefault();
         const rawName = dlg.querySelector('#auUser').value.trim();
@@ -2170,7 +2363,7 @@
       vSyncMenu.addEventListener('click', () => {
         const hm = document.getElementById('hmenu');
         if (hm) hm.classList.remove('on');
-        openAuthModal('login');
+        openAuthModal('login', { subjectId: getCurrentSubjectId() });
       });
     }
     watchSubjectEnter();
@@ -2195,6 +2388,10 @@
     showNotification,
     pushState,
     pullState,
+    pushSubjectState,
+    pullSubjectState,
+    exportJsonBackup,
+    importJsonBackup,
     notifyDirty: () => checkDirtyAndPush(800),
     mergeSnapshots,
     signOut: async () => { if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
