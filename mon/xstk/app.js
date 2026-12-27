@@ -1190,7 +1190,13 @@ const TH_VIDEOS = {
   '10.3': { src: 'video/xstk-t10-3.html', dur: '2:08', title: '10.3 · Kiểm định giả thuyết' },
   '11.1': { src: 'video/xstk-t11-1.html', dur: '2:02', title: '11.1 · Kiểm định t cho một trung bình' },
   '11.2': { src: 'video/xstk-t11-2.html', dur: '2:09', title: '11.2 · Kiểm định z cho một tỷ lệ' },
-  '11.3': { src: 'video/xstk-t11-3.html', dur: '2:00', title: '11.3 · Sai lầm loại I, loại II và lực kiểm định' }
+  '11.3': { src: 'video/xstk-t11-3.html', dur: '2:00', title: '11.3 · Sai lầm loại I, loại II và lực kiểm định' },
+  '12.1': { src: 'video/xstk-t12-1.html', dur: '2:01', title: '12.1 · Kết quả tiềm năng: ATE, ATT, ATC' },
+  '12.2': { src: 'video/xstk-t12-2.html', dur: '2:08', title: '12.2 · Ba giả định nhân quả' },
+  '12.3': { src: 'video/xstk-t12-3.html', dur: '2:06', title: '12.3 · Ngẫu nhiên hóa và thiết kế bắt chéo' },
+  '14.1': { src: 'video/xstk-t14-1.html', dur: '1:56', title: '14.1 · Kiểm định t cho hệ số tương quan' },
+  '14.2': { src: 'video/xstk-t14-2.html', dur: '2:04', title: '14.2 · Hệ số xác định R²' },
+  '14.3': { src: 'video/xstk-t14-3.html', dur: '2:07', title: '14.3 · Sai số chuẩn phần dư RSE' }
 };
 let xvpOv = null, xvpBox = null, xvpFrame = null;
 const _xvpFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
