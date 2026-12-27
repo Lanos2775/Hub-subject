@@ -224,7 +224,63 @@ function artPhilosophy(){
     +ink(nose,.54,.32,2,";stroke:var(--mt-bg)");
 }
 
-const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats,"triet-hoc":artPhilosophy};
+/* Nhà nước & Pháp luật đại cương: cán cân công lý nét bút bi */
+function artLaw(){
+  // Chân đế bậc thang + trụ đứng trung tâm + đỉnh chóp
+  const baseBot=rr(92,152,88,12,4);
+  const baseMid=rr(106,141,60,11,3);
+  const pillar="M136 141V34";
+  const pillarL="M132 141L134 52";
+  const pillarR="M140 141L138 52";
+  const collar=rr(129,94,14,6,3);
+  const finial=circ(136,27,7);
+  const pivot=circ(136,52,6);
+  // Đòn cân uốn nhẹ cân đối + hai đầu móc
+  const beam="M68 58Q102 48 136 52Q170 48 204 58";
+  const hookL=circ(72,58,3.2);
+  const hookR=circ(200,58,3.2);
+  // Dây treo đĩa cân trái & phải (mỗi bên 3 dây tạo chiều sâu)
+  const chainL1="M72 61L48 106";
+  const chainL2="M72 61L72 106";
+  const chainL3="M72 61L96 106";
+  const chainR1="M200 61L176 106";
+  const chainR2="M200 61L200 106";
+  const chainR3="M200 61L224 106";
+  // Hai đĩa cân bán nguyệt
+  const panL="M44 106H100Q96 127 72 127Q48 127 44 106Z";
+  const panR="M172 106H228Q224 127 200 127Q176 127 172 106Z";
+  const rimL="M44 106H100";
+  const rimR="M172 106H228";
+  // Hào quang nét đứt phía sau trục cân
+  const halo="M98 42A48 48 0 0 1 174 42";
+
+  return ol(halo," dash")
+    +ol(baseBot)+ol(baseMid)+ol(pillar)+ol(pillarL)+ol(pillarR)+ol(collar)+ol(finial)+ol(pivot)
+    +ol(beam)+ol(hookL)+ol(hookR)
+    +ol(chainL1)+ol(chainL2)+ol(chainL3)+ol(chainR1)+ol(chainR2)+ol(chainR3)
+    +ol(panL)+ol(panR)
+    +fl(baseBot,.05,.32,"rise",.45)
+    +fl(baseMid,.12,.3,"rise",.65)
+    +fl(collar,.26,.25,"pop",.75)
+    +fl(finial,.36,.28,"pop",.85)
+    +fl(pivot,.4,.25,"pop",.9)
+    +fl(panL,.68,.42,"rise",.5)
+    +fl(panR,.68,.42,"rise",.5)
+    +ink(baseBot,0,.35,2)
+    +ink(baseMid,.08,.3,2)
+    +ink(pillar,.16,.42,2.8)
+    +ink(pillarL,.22,.36,1.5,";opacity:.7")
+    +ink(pillarR,.22,.36,1.5,";opacity:.7")
+    +ink(finial,.32,.28,2)
+    +ink(beam,.36,.5,2.6)
+    +ink(halo,.4,.45,1.5,";opacity:.55")
+    +ink(chainL1,.5,.32,1.6)+ink(chainL2,.52,.32,1.4,";opacity:.65")+ink(chainL3,.54,.32,1.6)
+    +ink(chainR1,.5,.32,1.6)+ink(chainR2,.52,.32,1.4,";opacity:.65")+ink(chainR3,.54,.32,1.6)
+    +ink(panL,.64,.45,2.2)+ink(rimL,.64,.25,2.2)
+    +ink(panR,.64,.45,2.2)+ink(rimR,.64,.25,2.2);
+}
+
+const ART={"ban-dan":artChip,"toan-roi-rac":artGraph,"lap-trinh-nang-cao":artCode,"tin-hieu":artWave,"xac-suat-thong-ke":artStats,"triet-hoc":artPhilosophy,"phap-luat":artLaw};
 const artCache={};
 /* align: "xMaxYMid" (dính mép phải, dùng trong thẻ) hoặc "xMidYMid" (giữa, dùng cho hình lớn ở lớp chuyển cảnh).
    framed=true: thêm khung bút bi nhỏ quanh hình và thu hình lại 80% để lọt trong khung (dùng ở màn hình mở đầu). */
