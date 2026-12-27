@@ -32,7 +32,17 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 58px;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+}
+mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+mjx-container[display="true"] { display: block !important; padding: 4px 0; }
+button { touch-action: manipulation; }
 
 * { box-sizing: border-box; }
 

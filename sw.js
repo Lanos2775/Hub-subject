@@ -1,4 +1,4 @@
-const CACHE = 'hub-nan-v2';
+const CACHE = 'hub-nan-v3';
 const SHELL = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const SHELL = [
   './themes.css',
   './theme.js',
   './app.js',
+  './supabase-config.js',
+  './cloud-sync.js',
   './favicon.svg',
   './manifest.json',
   './icons/icon-192.png',

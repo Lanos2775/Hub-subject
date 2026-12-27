@@ -21,6 +21,7 @@
     { id: 'tin-hieu', name: 'Tín hiệu' },
     { id: 'xac-suat-thong-ke', name: 'Xác suất Thống kê' },
     { id: 'triet-hoc', name: 'Triết học' },
+    { id: 'phap-luat', name: 'Nhà nước & Pháp luật' },
     { id: 'lap-trinh-nang-cao', name: 'Lập trình nâng cao' }
   ];
 
@@ -73,6 +74,9 @@
   const getSavedRank = uid => { try { return localStorage.getItem(RANK_SEEN_PREFIX + uid) || ''; } catch { return ''; } };
   const setSavedRank = (uid, r) => { try { rawSetItem.call(localStorage, RANK_SEEN_PREFIX + uid, r); } catch {} };
 
+  let lastPushHash = '';
+  let syncInFlight = false;
+
   function collectSnapshot() {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -83,17 +87,138 @@
     return out;
   }
 
-  function applySnapshot(data) {
-    if (!data || typeof data !== 'object') return;
+  function hashSnapshot(obj) {
+    const keys = Object.keys(obj || {}).sort();
+    let h = 2166136261;
+    for (const k of keys) {
+      const s = k + '=' + obj[k] + '\n';
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    }
+    return (h >>> 0).toString(36) + ':' + keys.length;
+  }
+
+  function parseMaybe(s) {
+    if (typeof s !== 'string') return null;
+    try { return JSON.parse(s); } catch { return null; }
+  }
+
+  function mergeQuizMap(a, b, remoteNewer) {
+    const out = Object.assign({}, a || {});
+    for (const [qid, rv] of Object.entries(b || {})) {
+      const lv = out[qid];
+      if (!lv) { out[qid] = rv; continue; }
+      const lOk = !!(lv && (lv.ok === true || lv.correct === true || lv === true));
+      const rOk = !!(rv && (rv.ok === true || rv.correct === true || rv === true));
+      if (rOk && !lOk) out[qid] = rv;
+      else if (lOk && !rOk) out[qid] = lv;
+      else if (remoteNewer) out[qid] = rv;
+    }
+    return out;
+  }
+
+  function mergeDeep(a, b, remoteNewer) {
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return remoteNewer ? b : a;
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return a;
+    const out = Object.assign({}, a);
+    for (const [k, v] of Object.entries(b)) {
+      if (!(k in out)) out[k] = v;
+      else if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) {
+        out[k] = mergeDeep(out[k], v, remoteNewer);
+      } else if (Array.isArray(v) && Array.isArray(out[k])) {
+        const seen = new Set(out[k].map(x => JSON.stringify(x)));
+        const merged = out[k].slice();
+        v.forEach(x => { const s = JSON.stringify(x); if (!seen.has(s)) { seen.add(s); merged.push(x); } });
+        out[k] = merged;
+      } else if (remoteNewer) {
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
+  function mergeKeyVal(k, locRaw, remRaw, remoteNewer) {
+    if (locRaw === undefined) return remRaw;
+    if (remRaw === undefined) return locRaw;
+    if (locRaw === remRaw) return locRaw;
+    if (k.startsWith('hub_vid_t:')) {
+      const ln = parseFloat(locRaw), rn = parseFloat(remRaw);
+      if (!Number.isNaN(ln) && !Number.isNaN(rn)) return String(Math.max(ln, rn));
+      return remoteNewer ? remRaw : locRaw;
+    }
+    const loc = parseMaybe(locRaw), rem = parseMaybe(remRaw);
+    if (loc === null || rem === null) return remoteNewer ? remRaw : locRaw;
+    if (k === 'xstk.v2') {
+      const base = Object.assign({}, remoteNewer ? loc : rem, remoteNewer ? rem : loc);
+      base.level = Math.max(Number(loc?.level || 0), Number(rem?.level || 0));
+      base.done = Object.assign({}, loc?.done || {}, rem?.done || {});
+      for (const [dk, dv] of Object.entries(loc?.done || {})) { if (dv && !base.done[dk]) base.done[dk] = dv; }
+      base.ans = mergeQuizMap(loc?.ans || {}, rem?.ans || {}, remoteNewer);
+      return JSON.stringify(base);
+    }
+    if (k === 'triet-lanos-quiz-ans-v1' || k === 'pldc-lanos-quiz-ans-v1' || k === 'ban-dan.quiz-m.v1' || k === 'trr.quiz-m.v2' || k === 'nhch5') {
+      return JSON.stringify(mergeQuizMap(loc, rem, remoteNewer));
+    }
+    if (k === 'triet-lanos-quiz-star-v1' || k === 'pldc-lanos-quiz-star-v1' || k === 'triet-lanos-done-v1' || k === 'hub-mon-hoc-removed') {
+      return JSON.stringify([...new Set([...(Array.isArray(loc) ? loc : []), ...(Array.isArray(rem) ? rem : [])])]);
+    }
+    if (k === 'xstk.hl.v1') return JSON.stringify(mergeDeep(loc, rem, remoteNewer));
+    if (k === 'xstk.scratch.notes' || k === 'triet-lanos-quiz-exams-v1') {
+      const arr = mergeDeep({ a: Array.isArray(loc) ? loc : [] }, { a: Array.isArray(rem) ? rem : [] }, remoteNewer).a;
+      return JSON.stringify(k === 'triet-lanos-quiz-exams-v1' ? arr.slice(0, 15) : arr);
+    }
+    return remoteNewer ? remRaw : locRaw;
+  }
+
+  function mergeSnapshots(localData, remoteData, localTs, remoteTs) {
+    const remoteNewer = (remoteTs || 0) >= (localTs || 0);
+    const allKeys = new Set([...Object.keys(localData || {}), ...Object.keys(remoteData || {})]);
+    const merged = {};
+    let changedLocal = 0;
+    for (const k of allKeys) {
+      if (SYNC_SKIP.test(k)) continue;
+      const val = mergeKeyVal(k, localData ? localData[k] : undefined, remoteData ? remoteData[k] : undefined, remoteNewer);
+      if (val !== undefined && typeof val === 'string') {
+        merged[k] = val;
+        if (!localData || localData[k] !== val) changedLocal++;
+      }
+    }
+    return { merged, changedLocal };
+  }
+
+  function applySnapshot(data, syncVisual = true) {
+    if (!data || typeof data !== 'object') return 0;
+    let changed = 0;
     applyingRemote = true;
     try {
       Object.entries(data).forEach(([k, v]) => {
         if (SYNC_SKIP.test(k) || typeof v !== 'string') return;
-        rawSetItem.call(localStorage, k, v);
+        if (localStorage.getItem(k) !== v) {
+          rawSetItem.call(localStorage, k, v);
+          changed++;
+        }
       });
     } finally {
       applyingRemote = false;
     }
+    if (syncVisual && changed > 0) {
+      const th = data['hub-subject-theme'];
+      if (th) {
+        const isGh = th === 'github-dark';
+        if (isGh) document.documentElement.dataset.theme = 'github-dark';
+        else document.documentElement.removeAttribute('data-theme');
+        const f = document.getElementById('frame');
+        if (f && f.contentWindow) {
+          try { f.contentWindow.postMessage({ type: 'hub-theme', theme: isGh ? 'github-dark' : 'serika-dark' }, '*'); } catch {}
+        }
+      }
+      if (document.body && document.body.classList.contains('viewing')) {
+        const f = document.getElementById('frame');
+        if (f && f.contentWindow) {
+          try { f.contentWindow.location.reload(); } catch {}
+        }
+      }
+    }
+    return changed;
   }
 
   /* ---------- Huy hiệu Rank SVG (phong cách Liên Quân Mobile) ---------- */
@@ -314,41 +439,122 @@
     return curProfile;
   }
 
-  async function pushState() {
+  async function pushState(opts = {}) {
     if (!sb || !curUser || (curProfile && curProfile.is_banned)) return { ok: false };
-    const snap = collectSnapshot();
-    const now = new Date().toISOString();
-    const { error } = await sb.from('user_state').upsert({
-      user_id: curUser.id,
-      data: snap,
-      updated_at: now
-    }, { onConflict: 'user_id' });
-    if (!error) setMeta({ updatedAt: now, email: curUser.email });
-    return { ok: !error, error };
+    if (syncInFlight && !opts.force) return { ok: false, skipped: true };
+    syncInFlight = true;
+    try {
+      let snap = collectSnapshot();
+      // Kéo nhẹ bản cloud trước để gộp thông minh, tránh máy này ghi đè mất tiến độ máy kia
+      if (!opts.skipMerge) {
+        const { data: rem } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
+        if (rem && rem.data && typeof rem.data === 'object') {
+          const localTs = Date.parse(getMeta().updatedAt || 0) || Date.now();
+          const remoteTs = Date.parse(rem.updated_at || 0) || 0;
+          const { merged, changedLocal } = mergeSnapshots(snap, rem.data, Math.max(localTs, Date.now()), remoteTs);
+          snap = merged;
+          if (changedLocal > 0) applySnapshot(merged, false);
+        }
+      }
+      const now = new Date().toISOString();
+      const { error } = await sb.from('user_state').upsert({
+        user_id: curUser.id,
+        data: snap,
+        updated_at: now
+      }, { onConflict: 'user_id' });
+      if (!error) {
+        lastPushHash = hashSnapshot(snap);
+        setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
+      }
+      return { ok: !error, error };
+    } finally {
+      syncInFlight = false;
+    }
   }
 
   async function pullState(force) {
     if (!sb || !curUser) return { ok: false };
-    const { data, error } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
-    if (error) return { ok: false, error };
-    if (!data || !data.data) {
-      if (force) await pushState();
-      return { ok: true, empty: true };
+    if (syncInFlight && !force) return { ok: false, skipped: true };
+    syncInFlight = true;
+    try {
+      const { data, error } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
+      if (error) return { ok: false, error };
+      if (!data || !data.data) {
+        syncInFlight = false;
+        if (force) await pushState({ force: true, skipMerge: true });
+        return { ok: true, empty: true };
+      }
+      const localSnap = collectSnapshot();
+      const localHash = hashSnapshot(localSnap);
+      const meta = getMeta();
+      const localTs = localHash !== (meta.hash || '') ? Date.now() : (Date.parse(meta.updatedAt || 0) || 0);
+      const remoteTs = Date.parse(data.updated_at || 0) || 0;
+      const remoteHash = hashSnapshot(data.data);
+
+      if (force || remoteTs > localTs || (remoteHash !== localHash && remoteTs >= localTs)) {
+        const { merged, changedLocal } = mergeSnapshots(localSnap, data.data, localTs, remoteTs);
+        const mergedHash = hashSnapshot(merged);
+        if (changedLocal > 0) applySnapshot(merged, !force);
+        const nowIso = mergedHash !== remoteHash ? new Date().toISOString() : data.updated_at;
+        // Nếu máy hiện tại có tiến độ mới hơn chưa có trên cloud -> đẩy bản đã gộp lên luôn
+        if (mergedHash !== remoteHash && !(curProfile && curProfile.is_banned)) {
+          await sb.from('user_state').upsert({ user_id: curUser.id, data: merged, updated_at: nowIso }, { onConflict: 'user_id' });
+        }
+        lastPushHash = mergedHash;
+        setMeta({ updatedAt: nowIso, email: curUser.email, hash: mergedHash });
+        return { ok: true, applied: changedLocal > 0, updatedAt: nowIso };
+      }
+      // Nếu máy hiện tại có dữ liệu mới chưa đẩy -> tự đẩy lên cloud
+      if (localHash !== remoteHash && localTs > remoteTs && !(curProfile && curProfile.is_banned)) {
+        const nowIso = new Date().toISOString();
+        const { merged } = mergeSnapshots(localSnap, data.data, localTs, remoteTs);
+        const { error: pe } = await sb.from('user_state').upsert({ user_id: curUser.id, data: merged, updated_at: nowIso }, { onConflict: 'user_id' });
+        if (!pe) {
+          lastPushHash = hashSnapshot(merged);
+          setMeta({ updatedAt: nowIso, email: curUser.email, hash: lastPushHash });
+        }
+      }
+      return { ok: true, applied: false };
+    } finally {
+      syncInFlight = false;
     }
-    const localTs = Date.parse(getMeta().updatedAt || 0) || 0;
-    const remoteTs = Date.parse(data.updated_at || 0) || 0;
-    if (force || remoteTs > localTs) {
-      applySnapshot(data.data);
-      setMeta({ updatedAt: data.updated_at, email: curUser.email });
-      return { ok: true, applied: true, updatedAt: data.updated_at };
-    }
-    return { ok: true, applied: false };
   }
 
-  function schedulePush() {
+  function schedulePush(delay = DEBOUNCE_MS) {
     if (!sb || !curUser || applyingRemote || (curProfile && curProfile.is_banned)) return;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushState(); }, DEBOUNCE_MS);
+    pushTimer = setTimeout(() => { pushState(); }, delay);
+  }
+
+  function checkDirtyAndPush(delay = DEBOUNCE_MS) {
+    if (!sb || !curUser || applyingRemote || (curProfile && curProfile.is_banned)) return;
+    const h = hashSnapshot(collectSnapshot());
+    const savedH = lastPushHash || getMeta().hash || '';
+    if (h !== savedH) schedulePush(delay);
+  }
+
+  function exportJsonBackup() {
+    const payload = { version: 1, exportedAt: Date.now(), keys: collectSnapshot() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nan-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function importJsonBackup(file) {
+    const parsed = parseMaybe(await file.text());
+    const keys = parsed && (parsed.keys || (typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null));
+    if (!keys || typeof keys !== 'object') throw new Error('File không đúng định dạng sao lưu JSON.');
+    const localSnap = collectSnapshot();
+    const { merged, changedLocal } = mergeSnapshots(localSnap, keys, Date.now(), Number(parsed.exportedAt || Date.now()));
+    applySnapshot(merged, true);
+    if (curUser) schedulePush(600);
+    return changedLocal;
   }
 
   Storage.prototype.setItem = function (k, v) {
@@ -397,7 +603,8 @@
     .au-txt.on{color:var(--mt-main);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 
     #authDlg{
-      width:min(560px,calc(100vw - 24px));padding:0;border:1px solid var(--g);
+      width:min(560px,calc(100vw - 24px));max-height:90vh;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:0;border:1px solid var(--g);
       border-radius:var(--mt-radius);background:var(--mt-sub-alt);color:var(--mt-text);
       box-shadow:0 22px 64px rgba(0,0,0,.52);
     }
@@ -473,6 +680,7 @@
     #hubNotiOv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,13,15,.72)}
     .hn-card{
       position:relative;width:min(640px,100%);min-height:270px;
+      background:var(--mt-sub-alt);
       background:color-mix(in srgb,var(--mt-main) 6%,var(--mt-sub-alt));
       color:var(--mt-text);border-radius:var(--mt-radius);
       padding:32px 34px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
@@ -563,6 +771,7 @@
     .ru-banner{
       min-width:min(360px,84vw);padding:12px 30px;
       border-top:2px solid var(--rg);border-bottom:2px solid var(--rg);
+      background:linear-gradient(90deg,transparent,rgba(13,17,23,.88) 25%,rgba(13,17,23,.88) 75%,transparent);
       background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rc) 24%,#0d1117) 25%,color-mix(in srgb,var(--rc) 24%,#0d1117) 75%,transparent);
       opacity:0;transform:scaleX(.2);
     }
@@ -574,6 +783,9 @@
     .ru-ok{margin-top:8px;font-size:.86rem;color:var(--mt-text);opacity:0}
     #rankUpOv.go .ru-ok{animation:ruDrop .4s ease 1.3s forwards}
 
+    @media (max-width:900px),(hover:none) and (pointer:coarse){
+      .au-f input,.au-f textarea,.au-f select,.ad-in,.ad-role-sel{font-size:16px !important}
+    }
     @media (max-width:640px){
       .au-profile{flex-direction:column;text-align:center;gap:12px}
       .au-sync,.au-rk-line{justify-content:center}
@@ -1085,7 +1297,12 @@
           </div>
           <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts" style="justify-content:space-between">
-            <button type="button" class="au-txt" id="auRankFx">xem hiệu ứng rank</button>
+            <div style="display:flex;gap:14px;flex-wrap:wrap">
+              <button type="button" class="au-txt" id="auRankFx">xem hiệu ứng rank</button>
+              <button type="button" class="au-txt" id="auExpJson">xuất json</button>
+              <button type="button" class="au-txt" id="auImpJson">nhập json</button>
+              <input type="file" id="auImpFile" accept=".json,application/json" hidden>
+            </div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
               <button type="button" class="au-txt" id="auPull">tải về</button>
               <button type="button" class="au-txt pri" id="auPush">đẩy lên</button>
@@ -1099,6 +1316,22 @@
         showRankUp(role === 'guest' ? 'guest' : 'user', role, { onClose: () => dlg.showModal() });
       };
       const msg = dlg.querySelector('#auMsg');
+      dlg.querySelector('#auExpJson').onclick = () => {
+        exportJsonBackup();
+        msg.className = 'au-msg ok'; msg.textContent = 'Đã tải file sao lưu JSON của cả 6 môn.';
+      };
+      const impFile = dlg.querySelector('#auImpFile');
+      dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
+      impFile.onchange = async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const n = await importJsonBackup(f);
+          msg.className = 'au-msg ok'; msg.textContent = `Đã gộp thông minh ${n} mục từ file JSON.`;
+        } catch (err) {
+          msg.className = 'au-msg err'; msg.textContent = err.message || 'Lỗi đọc file JSON.';
+        }
+      };
       dlg.querySelector('#auPull').onclick = async () => {
         msg.className = 'au-msg'; msg.textContent = 'Đang tải dữ liệu từ cloud...';
         const r = await pullState(true);
@@ -1231,13 +1464,32 @@
       renderBtn();
     });
     window.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && curUser) { pullState(false); loadProfile(); }
+      if (document.visibilityState === 'hidden' && curUser) {
+        checkDirtyAndPush(0);
+      } else if (document.visibilityState === 'visible' && curUser) {
+        pullState(false); loadProfile();
+      }
       if (document.visibilityState === 'visible') fetchNotifications('', '');
+    });
+    window.addEventListener('pagehide', () => {
+      if (curUser) checkDirtyAndPush(0);
     });
     window.addEventListener('storage', ev => {
       if (!ev.key || SYNC_SKIP.test(ev.key)) return;
       schedulePush();
     });
+    // Theo dõi thay đổi từ iframe môn học (khắc phục iOS Safari/Chrome không bắn storage trong cùng tab)
+    setInterval(() => {
+      if (curUser && document.visibilityState === 'visible') checkDirtyAndPush(1000);
+    }, 5000);
+    const vSyncMenu = document.getElementById('vSyncMenu');
+    if (vSyncMenu) {
+      vSyncMenu.addEventListener('click', () => {
+        const hm = document.getElementById('hmenu');
+        if (hm) hm.classList.remove('on');
+        openAuthModal('login');
+      });
+    }
     watchSubjectEnter();
     await fetchNotifications('open', '');
     clearInterval(notiTimer);
@@ -1257,6 +1509,8 @@
     showNotification,
     pushState,
     pullState,
+    notifyDirty: () => checkDirtyAndPush(800),
+    mergeSnapshots,
     signOut: async () => { if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
   };
 
