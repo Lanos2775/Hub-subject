@@ -30,8 +30,15 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 58px;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
 }
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+}
+button { touch-action: manipulation; }
 
 * { box-sizing: border-box; }
 
@@ -641,7 +648,10 @@ dialog#hb[open] { display: flex; flex-direction: column; }
   background: var(--card);
   border: 1px solid var(--g);
   border-radius: 6px;
-  font: 500 13.5px "Roboto Mono", "Be Vietnam Pro", monospace;
+  font: 500 16px "Roboto Mono", "Be Vietnam Pro", monospace;
+}
+@media (min-width: 901px) and (hover: hover) {
+  .hb-search { font-size: 13.5px; }
 }
 .hb-search:focus { border-color: var(--main); outline: none; }
 .hb-card {
@@ -719,6 +729,11 @@ dialog#hb[open] { display: flex; flex-direction: column; }
   .tb-kbd, .tb-label-hide { display: none; }
   section { padding: 16px 13px; }
   main#app-content { padding: 12px 10px 20px; }
+}
+@media (max-width: 400px) {
+  #tb { padding: 0 6px; gap: 4px; }
+  .tb-b { padding: 0 6px; min-width: 28px; height: 30px; font-size: 11.5px; }
+  .tb-badge { padding: 2px 5px; font-size: 10.5px; }
 }
 
 /* GitHub Dark overrides bổ sung cho các biến màu riêng của môn Triết học */
