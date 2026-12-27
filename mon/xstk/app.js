@@ -63,12 +63,10 @@ const LEVELS = ['Chưa học gì', 'Đã học một số phần', 'Đã học h
 
 let S = { level: 0, exam: 'gk2', done: {}, ans: {}, at: null, soundOn: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-if (S.soundOn === undefined) S.soundOn = true;
-/* Tạm ngắt giọng đọc và chế độ hướng dẫn học ở các tuần đã viết lại lý thuyết */
-const MUTED_WEEKS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-const isWeekMuted = w => MUTED_WEEKS.has(Number(w));
-const isPaused = () => !!S.paused || isWeekMuted(W);
-const isSoundOn = () => !!S.soundOn && !isWeekMuted(W);
+if (S.soundOn === undefined) S.soundOn = false;
+/* Đã bỏ hẳn tính năng hướng dẫn học tự động và giọng đọc */
+const isPaused = () => true;
+const isSoundOn = () => false;
 if (!S.ans || typeof S.ans !== 'object') S.ans = {};
 const findExam = id => EXAM_MODES.find(m => m.id === id);
 const curExam = () => {
@@ -239,9 +237,7 @@ function createEq() {
   for (let i = 0; i < 6; i++) b.append(el('i'));
   return b;
 }
-function setSpeaking(on) {
-  if (mounted.eqEl) mounted.eqEl.classList.toggle('speaking', !!on && !isPaused());
-}
+function setSpeaking() {}
 
 /* ---------- thông báo nhấn phím kiểu phím cơ line-art 3D (SVG theo mẫu) ---------- */
 function makeKeycap(label, withFill) {
@@ -2051,20 +2047,9 @@ function side() {
     });
   });
   const bot = el('div', 'fl-side-bot');
-  const eq = createEq();
-  mounted.eqEl = eq;
-  const foot = el('div', 'fl-mf'), hlp = el('button', null, 'Hướng dẫn'), exBtn = el('button', 'fl-ex-toggle', 'Loại đề: ' + ex.short), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
+  mounted.eqEl = null;
+  const foot = el('div', 'fl-mf'), exBtn = el('button', 'fl-ex-toggle', 'Loại đề: ' + ex.short), lv = el('button', null, 'Đổi mức'), rs = el('button', null, 'Đặt lại');
   const scBtn = el('button', 'fl-sc-toggle' + (scratchOpen ? ' active' : ''), 'Nháp');
-  const mutedW = isWeekMuted(W);
-  const snd = el('button', null, isSoundOn() ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
-  const modeBtn = el('button', null, isPaused() ? 'Tự học: Tắt' : 'Tự học: Bật');
-  if (mutedW) {
-    snd.disabled = true;
-    modeBtn.disabled = true;
-    snd.title = 'Tạm ngắt ở tuần 1–11';
-    modeBtn.title = 'Tạm ngắt ở tuần 1–11';
-  }
-  hlp.onclick = openHelpOverlay;
   exBtn.onclick = openExamOverlay;
   scBtn.onclick = () => {
     scratchOpen = !scratchOpen;
@@ -2083,29 +2068,13 @@ function side() {
       }
     }
   };
-  snd.onclick = () => {
-    S.soundOn = !S.soundOn;
-    save();
-    snd.textContent = S.soundOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
-    if (!S.soundOn && aud) { aud.onended = null; aud.onerror = null; aud.pause(); aud = null; setSpeaking(false); }
-  };
-  modeBtn.onclick = () => {
-    S.paused = !S.paused;
-    save();
-    if (S.paused) {
-      stop();
-      setPrompt(null);
-      if (mounted.skipEl) mounted.skipEl.hidden = true;
-    }
-    render();
-  };
   lv.onclick = () => { clearWrongAnswersExcept(null); S.level = 0; routes = {}; save(); render(); };
   rs.onclick = () => {
     if (rs.dataset.sure) { S.done = {}; S.at = null; W = activeWeeks()[0]; I = 0; routes = {}; Object.keys(ANS).forEach(k => delete ANS[k]); save(); render(); }
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
-  foot.append(hlp, exBtn, lv, rs, scBtn, snd, modeBtn);
-  bot.append(foot, eq);
+  foot.append(exBtn, lv, rs, scBtn);
+  bot.append(foot);
   s.append(sc, bot);
   return s;
 }
