@@ -35,12 +35,17 @@
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(220px, 72vw);
+    width: min(248px, 76vw);
     padding-top: calc(8px + env(safe-area-inset-top, 0px));
     padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--bg);
     border-right: 1px solid var(--g);
     box-shadow: 8px 0 28px rgba(0, 0, 0, .55);
+    overscroll-behavior: contain;
+  }
+  .fl-side-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   body.side-open .fl-side {
     display: flex !important;
@@ -57,18 +62,22 @@
 
   /* Các nút điều khiển ghim đáy ngăn kéo đủ lớn để bấm bằng ngón tay */
   .fl-mf button {
-    padding: 9px 8px;
-    font-size: 13px;
+    min-height: 40px;
+    padding: 10px 10px;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
   }
   .fl-cells button {
-    min-height: 36px;
-    font-size: 13px;
+    min-height: 40px;
+    font-size: 13.5px;
   }
 
   /* Vùng học chính cuộn dọc mượt, không ép 2 cột chật chội */
   .fl-main {
     height: 100dvh;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
   .fl-cols {
@@ -83,8 +92,16 @@
   .fl-left {
     flex: none;
     overflow: visible !important;
+    overflow-x: hidden !important;
     padding: calc(54px + env(safe-area-inset-top, 0px)) 12px 14px 12px;
     gap: 10px;
+  }
+  .fl-math, .fl-blk .fl-math, .fl-th-item .fl-math {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
   }
   .fl-tag {
     font-size: 12px;
@@ -163,10 +180,15 @@
   }
   .fl-viz-stage {
     padding: 8px 6px 10px;
+    max-width: 100%;
+    overflow-x: hidden;
   }
   .fl-viz-arrow {
-    width: 24px;
-    height: 48px;
+    width: 30px;
+    height: 52px;
+  }
+  .fl-scratch {
+    min-height: 280px;
   }
   .fl-th-list {
     overflow: visible !important;

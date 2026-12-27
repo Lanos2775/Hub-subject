@@ -2074,6 +2074,12 @@ function side() {
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
   foot.append(exBtn, lv, rs, scBtn);
+  if (ex.id === 'gk2' && window.XSTK_A4_GK2) {
+    const a4Btn = el('button', 'fl-a4-toggle', 'Tờ A4 GK2');
+    a4Btn.title = 'Mở tờ A4 viết tay tóm tắt ôn thi Giữa kỳ 2';
+    a4Btn.onclick = () => window.XSTK_A4_GK2.open();
+    foot.append(a4Btn);
+  }
   bot.append(foot);
   s.append(sc, bot);
   return s;
