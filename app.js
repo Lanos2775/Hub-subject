@@ -698,7 +698,7 @@ function doClose(){
   freeUrl(curUrl);curUrl=null;
   viewing=null;pushed=false;
   if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);
-  if(window.HubSync&&typeof window.HubSync.notifyDirty==="function")window.HubSync.notifyDirty();
+  if(window.HubAuth&&typeof window.HubAuth.notifyDirty==="function")window.HubAuth.notifyDirty();
 }
 
 /* Bản có chuyển cảnh — các nơi khác trong code chỉ gọi 2 hàm này */

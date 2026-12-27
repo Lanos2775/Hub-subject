@@ -51,8 +51,8 @@
       if (f && f.contentWindow) {
         try { f.contentWindow.postMessage({ type: "hub-theme", theme }, "*"); } catch {}
       }
-      if (window.HubSync && typeof window.HubSync.notifyDirty === "function") {
-        window.HubSync.notifyDirty();
+      if (window.HubAuth && typeof window.HubAuth.notifyDirty === "function") {
+        window.HubAuth.notifyDirty();
       }
     });
     toggle.hidden = false;
