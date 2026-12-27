@@ -168,6 +168,7 @@ create policy "user_state_delete_own_or_admin" on public.user_state
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   message text not null,
+  severity text not null default 'info' check (severity in ('info', 'update', 'warn', 'urgent')),
   duration_sec integer not null default 15 check (duration_sec >= 0),
   trigger_type text not null check (trigger_type in ('instant', 'schedule', 'on_open', 'on_subject')),
   trigger_subject text not null default '',
@@ -177,6 +178,9 @@ create table if not exists public.notifications (
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+-- Nếu bảng notifications đã tạo từ trước, chạy thêm 1 dòng:
+--   alter table public.notifications add column if not exists severity text not null default 'info' check (severity in ('info', 'update', 'warn', 'urgent'));
 
 grant select on public.notifications to anon, authenticated;
 grant insert, update, delete on public.notifications to authenticated;
