@@ -43,6 +43,7 @@ const getRem=()=>{try{return JSON.parse(localStorage.getItem(REM)||"[]")}catch(e
 const addRem=id=>{try{const r=getRem();if(!r.includes(id))r.push(id);localStorage.setItem(REM,JSON.stringify(r))}catch(e){}};
 
 function toast(t,ms){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||2800)}
+window.toast=toast;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kb=s=>{const n=new Blob([s]).size;return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"};
 const slug=s=>(s||"mon-hoc").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"mon-hoc";
@@ -634,30 +635,32 @@ function watchFrame(f){
     return null;
   };
   let timer=0;
+  const isFixedVbar=()=>d.documentElement.hasAttribute("data-hub-fixed-vbar")||(d.body&&d.body.hasAttribute("data-hub-fixed-vbar"));
   const update=()=>{
     timer=0;
+    if(document.hidden)return;
     vbDom=covered();
-    const noDodge=d.documentElement.hasAttribute("data-hub-fixed-vbar")||(d.body&&d.body.hasAttribute("data-hub-fixed-vbar"));
+    const noDodge=isFixedVbar();
     if(!vbDom&&VBAR_DODGE&&!noDodge){const r=place();if(r===null)vbDom=true;else setVbarRight(r)}
     else if(noDodge)setVbarRight(null);
     applyCover();
   };
-  const kick=()=>{if(!timer)timer=setTimeout(update,100)};
+  const kick=()=>{if(!timer&&!document.hidden)timer=setTimeout(update,140)};
   vbKick=kick;
   // lần tương tác đầu tiên trong trang con: chốt danh sách "khung ứng dụng", từ đó khối mới xuất hiện là popup
   const endLearning=()=>{if(!learning)return;covered();learning=false};
   const evs=["pointerdown","keydown","touchstart"];
   evs.forEach(t=>d.addEventListener(t,endLearning,true));
   const mo=new MutationObserver(kick);
-  mo.observe(d.documentElement,{subtree:true,childList:true,attributes:true});
+  mo.observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["open","hidden","class","style","aria-modal","data-hub-hide-vbar"]});
   d.addEventListener("transitionend",kick,true);d.addEventListener("animationend",kick,true);
-  d.addEventListener("scroll",kick,true);                                  // cuộn trang làm nội dung trượt qua dưới nút
-  const iv=setInterval(()=>{if(!f.isConnected)stopWatch();else kick()},400);   // dự phòng cho popup đổi bằng CSS thuần
+  if(!isFixedVbar())d.addEventListener("scroll",kick,true);               // chỉ theo dõi cuộn khi cần né nút
+  const iv=setInterval(()=>{if(!f.isConnected)stopWatch();else if(!document.hidden&&!isFixedVbar())kick()},1200);
   vbWatch={stop(){mo.disconnect();clearInterval(iv);clearTimeout(timer);vbKick=null;try{evs.forEach(t=>d.removeEventListener(t,endLearning,true))}catch(e){}}};
   kick();
 }
 function renderSwitch(){
-  const others=subjects.filter(s=>s.id!==viewing);
+  const others=subjects.filter(s=>s.id!==viewing&&!s.locked);
   $("#vOthers").hidden=!others.length;
   $("#vList").innerHTML=others.map(s=>`
     <button type="button" class="vitem-btn" data-id="${s.id}" style="--c:${esc(s.color)}">
@@ -695,6 +698,7 @@ function doClose(){
   freeUrl(curUrl);curUrl=null;
   viewing=null;pushed=false;
   if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);
+  if(window.HubSync&&typeof window.HubSync.notifyDirty==="function")window.HubSync.notifyDirty();
 }
 
 /* Bản có chuyển cảnh — các nơi khác trong code chỉ gọi 2 hàm này */
@@ -908,7 +912,8 @@ async function updSnapshot(cache){
   return out;
 }
 async function updBaseline(){updBase=await updSnapshot("no-store")}
-async function checkUpdate(force){return;
+async function checkUpdate(force){
+  if(location.protocol==="file:"||navigator.onLine===false)return;
   if(!updBase||!Object.keys(updBase).length)return;
   const now=Date.now();
   if(!force&&now-updLast<UPDATE.minGap)return;
@@ -938,6 +943,13 @@ window.addEventListener("focus",()=>checkUpdate());
   await load();
   let seed=[];
   try{seed=JSON.parse($("#seed").textContent||"[]")}catch(e){toast("Danh sách môn trong index.html bị lỗi cú pháp: "+e.message)}
+  const seedIds=new Set(seed.map(x=>x.id));
+  for(const ex of subjects.slice()){
+    if(ex.src&&!ex.html&&!ex.edited&&!seedIds.has(ex.id)){
+      await dbDel(ex.id);
+      subjects=subjects.filter(x=>x.id!==ex.id);
+    }
+  }
   const rem=getRem();
   for(const sd of seed){
     const ex=get(sd.id);
