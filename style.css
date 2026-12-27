@@ -44,17 +44,22 @@ button{cursor:pointer}
 /* ---------- 2. LOGO ---------- */
 .brand-float{
   position:fixed;top:calc(env(safe-area-inset-top,0px) + .75rem);left:calc(env(safe-area-inset-left,0px) + var(--mt-pad));z-index:40;
-  display:inline-flex;align-items:center;gap:.5rem;padding:0;
-  color:var(--mt-text);user-select:none;
+  display:inline-flex;align-items:center;gap:.5rem;padding:0;border:0;background:transparent;
+  color:var(--mt-text);user-select:none;cursor:pointer;border-radius:.5rem;
+  transition:opacity .2s,transform .15s;
 }
+.brand-float:hover .brand-icon{transform:scale(1.05)}
+.brand-float.showing-locked .brand-icon{box-shadow:0 0 0 2px #d9262e,0 0 14px rgba(226,183,20,.45)}
+.brand-float.showing-locked .brand-title{color:var(--mt-main)}
 body.viewing .brand-float{display:none}
 .brand-icon{
   width:2.1rem;height:1.6rem;border:2px solid #ffffff;border-radius:.45rem;
   background:#e53935;box-shadow:0 0 0 2px #d9262e;color:#ffffff;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform .15s,box-shadow .2s;
 }
 .brand-icon svg{width:1.15rem;height:1.15rem;stroke:#ffffff}
-.brand-title{font-family:var(--mt-font-logo);font-weight:400;font-size:1.6rem;line-height:1;letter-spacing:-.02em;text-transform:lowercase}
+.brand-title{font-family:var(--mt-font-logo);font-weight:400;font-size:1.6rem;line-height:1;letter-spacing:-.02em;text-transform:lowercase;transition:color .2s}
 
 /* ---------- 3. HUB: LƯỚI THẺ MÔN HỌC ---------- */
 .wrap{
