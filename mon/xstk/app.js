@@ -926,9 +926,17 @@ const TH_VIDEOS = {
   '12.1': { src: 'video/xstk-t12-1.html', dur: '2:01', title: '12.1 · Kết quả tiềm năng: ATE, ATT, ATC' },
   '12.2': { src: 'video/xstk-t12-2.html', dur: '2:08', title: '12.2 · Ba giả định nhân quả' },
   '12.3': { src: 'video/xstk-t12-3.html', dur: '2:06', title: '12.3 · Ngẫu nhiên hóa và thiết kế bắt chéo' },
+  '13.1': { src: 'video/xstk-t13-1.html', dur: '2:00', title: '13.1 · Hai loại ngẫu nhiên' },
+  '13.2': { src: 'video/xstk-t13-2.html', dur: '1:56', title: '13.2 · Chồng lấn và cân bằng biến nền' },
+  '13.3': { src: 'video/xstk-t13-3.html', dur: '2:03', title: '13.3 · Thí nghiệm phân khối' },
+  '13.4': { src: 'video/xstk-t13-4.html', dur: '2:04', title: '13.4 · A/B test hai tỷ lệ' },
+  '13.5': { src: 'video/xstk-t13-5.html', dur: '2:00', title: '13.5 · Thuần tập và bệnh–chứng' },
   '14.1': { src: 'video/xstk-t14-1.html', dur: '1:56', title: '14.1 · Kiểm định t cho hệ số tương quan' },
   '14.2': { src: 'video/xstk-t14-2.html', dur: '2:04', title: '14.2 · Hệ số xác định R²' },
-  '14.3': { src: 'video/xstk-t14-3.html', dur: '2:07', title: '14.3 · Sai số chuẩn phần dư RSE' }
+  '14.3': { src: 'video/xstk-t14-3.html', dur: '2:07', title: '14.3 · Sai số chuẩn phần dư RSE' },
+  '15.1': { src: 'video/xstk-t15-1.html', dur: '2:00', title: '15.1 · Quá khớp và chọn mô hình' },
+  '15.2': { src: 'video/xstk-t15-2.html', dur: '2:01', title: '15.2 · Hồi quy logistic' },
+  '15.3': { src: 'video/xstk-t15-3.html', dur: '2:05', title: '15.3 · Ngưỡng và ma trận nhầm lẫn' }
 };
 let xvpOv = null, xvpBox = null, xvpFrame = null;
 const _xvpFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
