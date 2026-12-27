@@ -49,10 +49,11 @@ button{cursor:pointer}
 }
 body.viewing .brand-float{display:none}
 .brand-icon{
-  width:2.1rem;height:1.6rem;border:3px solid var(--mt-main);border-radius:.45rem;
+  width:2.1rem;height:1.6rem;border:2px solid #ffffff;border-radius:.45rem;
+  background:#e53935;box-shadow:0 0 0 2px #d9262e;color:#ffffff;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
 }
-.brand-icon svg{width:1.15rem;height:1.15rem}
+.brand-icon svg{width:1.15rem;height:1.15rem;stroke:#ffffff}
 .brand-title{font-family:var(--mt-font-logo);font-weight:400;font-size:1.6rem;line-height:1;letter-spacing:-.02em;text-transform:lowercase}
 
 /* ---------- 3. HUB: LƯỚI THẺ MÔN HỌC ---------- */
@@ -378,45 +379,6 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--g);border
   opacity:.95;transform:scale(1);
   filter:url(#pen) drop-shadow(-3.5px 0 rgba(255,42,95,.85)) drop-shadow(3.5px 0 rgba(0,240,255,.85));
 }
-
-/* ---------- ĐỒNG BỘ PHONE ↔ LAPTOP (#syncBtn, #syncDlg) ---------- */
-#syncBtn{
-  position:fixed;
-  top:calc(env(safe-area-inset-top,0px) + .5rem);
-  right:calc(env(safe-area-inset-right,0px) + var(--mt-pad) + 2.65rem);
-  z-index:40;display:grid;place-items:center;
-  width:2.25rem;height:2.25rem;padding:0;border:0;border-radius:var(--mt-radius);
-  background:transparent;color:var(--mt-sub);transition:color .18s,background .18s;
-}
-#syncBtn:is(:hover,:focus-visible){background:var(--mt-sub-alt);color:var(--mt-main)}
-#syncBtn[data-state="ok"]{color:var(--mt-text)}
-#syncBtn[data-state="syncing"]{color:var(--mt-main)}
-#syncBtn[data-state="err"]{color:var(--danger)}
-#syncBtn .sync-dot{
-  position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;
-  background:transparent;transition:background .2s;
-}
-#syncBtn[data-state="ok"] .sync-dot{background:#7fc29b}
-#syncBtn[data-state="syncing"] .sync-dot{background:var(--mt-main);animation:updPulse 1s ease-in-out infinite}
-#syncBtn[data-state="err"] .sync-dot{background:var(--danger)}
-#syncBtn[hidden],.gate-on #syncBtn,body.viewing #syncBtn,body:has(#hubGate.on,#fx:not([hidden])) #syncBtn{display:none}
-
-.sync-card{background:var(--bg);border:1px solid var(--g);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
-.sync-cap{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-.sync-sum{font-size:13px;font-weight:600;color:var(--ink);line-height:1.45}
-.sync-st{font-size:12.5px;color:var(--mut);min-height:1.2em}
-.sync-st[data-state="ok"]{color:#7fc29b}
-.sync-st[data-state="err"]{color:var(--danger)}
-.sync-st[data-state="syncing"]{color:var(--mt-main)}
-.sync-sec{border-top:1px solid var(--g);padding-top:12px;display:flex;flex-direction:column;gap:8px}
-.sync-sec-h{font-size:13.5px;font-weight:700;color:var(--mt-main)}
-.sync-sec a{color:var(--mt-main)}
-.sync-sec code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px}
-.sync-chk{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--ink);cursor:pointer;line-height:1.4}
-.sync-chk input{margin-top:2px;accent-color:var(--mt-main)}
-.sync-acts{display:flex;flex-wrap:wrap;gap:8px}
-.sync-pair{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--bg);border:1px dashed var(--g);border-radius:8px}
-.sync-pair[hidden]{display:none}
 
 /* ---------- 8. GIẢM CHUYỂN ĐỘNG ---------- */
 @media (prefers-reduced-motion:reduce){
