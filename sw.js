@@ -1,10 +1,13 @@
-const CACHE = 'hub-nan-v1';
+const CACHE = 'hub-nan-v2';
 const SHELL = [
   './',
   './index.html',
   './style.css',
   './themes.css',
   './theme.js',
+  './loading-gate.js',
+  './Loading_screen.html',
+  './sync.js',
   './app.js',
   './favicon.svg',
   './manifest.json',
