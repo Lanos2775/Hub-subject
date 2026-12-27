@@ -160,6 +160,15 @@
   mobileBtn.type = 'button';
   mobileBtn.onclick = e => { e.stopPropagation(); document.body.classList.toggle('th-side-open'); };
 
+  /* Chạm ra ngoài (vào vùng chính) hoặc bấm Esc sẽ đóng ngăn kéo mobile */
+  main.addEventListener('click', e => {
+    if (document.body.classList.contains('th-side-open')) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.body.classList.remove('th-side-open');
+    }
+  }, true);
+
   document.body.append(shell, thToggle, mobileBtn);
 
   /* ---- Nút đáy cột trái ---- */
@@ -712,8 +721,29 @@
     step(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
 
+  /* ---- Vuốt trái/phải trên điện thoại để chuyển câu ---- */
+  let touchX = 0, touchY = 0;
+  quizPane.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || document.body.classList.contains('th-side-open')) return;
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  quizPane.addEventListener('touchend', e => {
+    if (!touchX || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    touchX = 0; touchY = 0;
+    if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      step(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
   /* ---- Phím tắt ---- */
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('th-side-open')) {
+      document.body.classList.remove('th-side-open');
+      return;
+    }
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
