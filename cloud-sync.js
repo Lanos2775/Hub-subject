@@ -172,10 +172,11 @@
       return (raw && typeof raw === 'object') ? raw : {};
     } catch { return {}; }
   };
-  const incSeenNoti = id => {
+  const seenKeyOf = n => (n && n.replayed_at) ? `${n.id}:${n.replayed_at}` : (n ? n.id : '');
+  const incSeenNoti = key => {
     const m = getSeenMap();
-    m[id] = (Number(m[id]) || 0) + 1;
-    try { rawSetItem.call(localStorage, SEEN_NOTI_KEY, JSON.stringify(Object.fromEntries(Object.entries(m).slice(-200)))); } catch {}
+    m[key] = (Number(m[key]) || 0) + 1;
+    try { rawSetItem.call(localStorage, SEEN_NOTI_KEY, JSON.stringify(Object.fromEntries(Object.entries(m).slice(-250)))); } catch {}
   };
   const getSavedRank = uid => { try { return localStorage.getItem(RANK_SEEN_PREFIX + uid) || ''; } catch { return ''; } };
   const setSavedRank = (uid, r) => { try { rawSetItem.call(localStorage, RANK_SEEN_PREFIX + uid, r); } catch {} };
@@ -1239,6 +1240,10 @@
       color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent);margin-bottom:5px;
     }
     .nt-sev-tag i{width:6px;height:6px;border-radius:50%;background:var(--sc)}
+    .nt-tgt-tag{display:inline-flex;align-items:center;gap:5px;font-size:.69rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--g);color:var(--mt-sub);margin-left:6px;margin-bottom:5px}
+    .nt-targets-box{display:flex;flex-direction:column;gap:6px;max-height:142px;overflow:auto;padding:8px 10px;border:1px solid var(--g);border-radius:var(--mt-radius);background:var(--mt-bg);scrollbar-gutter:stable}
+    .nt-tgt-row{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--mt-text);cursor:pointer;padding:2px 0}
+    .nt-tgt-row input{accent-color:var(--mt-main);margin:0}
 
     /* Overlay thông báo kiểu thẻ Hub theo mức độ */
     #hubNotiOv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,13,15,.72)}
@@ -1405,11 +1410,25 @@
       .nt-right{overflow:visible}
     }
     @media (max-width:640px){
+      #adminDlg{width:calc(100dvw - 12px);height:92dvh;max-height:92dvh}
+      .au-h{padding:10px 14px;gap:10px}
+      .au-h-left{gap:10px 14px}
+      .au-h-tabs{padding-inline-start:0;border-inline-start:0;gap:14px}
       .au-profile{flex-direction:column;text-align:center;gap:12px}
       .au-sync{justify-content:center}
+      .ad-tbl-wrap{padding:6px 12px 12px;-webkit-overflow-scrolling:touch}
+      .ad-tbl{min-width:560px;font-size:.8rem}
+      .ad-stats-foot{padding:8px 14px;gap:6px 14px;justify-content:flex-start}
       .ad-grid2{grid-template-columns:1fr}
+      .nt-left{padding:14px}
+      .nt-prev-h{padding:10px 14px;flex-wrap:wrap}
+      .nt-stage{padding:14px}
       .nt-sev-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .au-h-tabs{padding-inline-start:0;border-inline-start:0}
+      .rs-info{padding:10px 12px 0}
+      .rs-perks{gap:8px 16px}
+      .rs-perk{font-size:.8rem}
+      .au-acts{justify-content:center}
+      .hn-card{padding:26px 20px 22px}
     }
     @media (max-width:560px){#accountBtn span{display:none}#accountBtn{padding:0;width:2.25rem;justify-content:center}}
   `;
@@ -1507,7 +1526,7 @@
 
   function showNotification(noti, opts = {}) {
     if (!noti || document.getElementById('hubNotiOv')) return;
-    if (!opts.isPreview) incSeenNoti(noti.id);
+    if (!opts.isPreview) incSeenNoti(seenKeyOf(noti));
     const ov = document.createElement('div');
     ov.id = 'hubNotiOv';
     ov.setAttribute('role', 'alertdialog');
@@ -1530,8 +1549,11 @@
     const now = Date.now();
     for (const n of cachedNotis) {
       if (!n.active) continue;
+      if (n.target_type === 'selected') {
+        if (!curUser || !Array.isArray(n.target_users) || !n.target_users.includes(curUser.id)) continue;
+      }
       const limit = (n.max_shows === 0) ? Infinity : (Number(n.max_shows) || 1);
-      const count = Number(seen[n.id]) || 0;
+      const count = Number(seen[seenKeyOf(n)]) || 0;
       if (count >= limit) continue;
       if (n.trigger_type === 'instant' && count < 1) { showNotification(n); return; }
       if (n.trigger_type === 'schedule' && n.scheduled_at && Date.parse(n.scheduled_at) <= now && count < 1) { showNotification(n); return; }
@@ -1824,6 +1846,13 @@
                   </select>
                 </label>
               </div>
+              <label class="au-f">Đối Tượng Gửi
+                <select id="nfTargetType">
+                  <option value="all">Tất Cả</option>
+                  <option value="selected">Người Được Chọn</option>
+                </select>
+              </label>
+              <div id="nfTargetWrap" hidden></div>
               <div id="nfExtra"></div>
               <div class="au-msg" id="nfStatus"></div>
               <div style="display:flex;justify-content:flex-end;gap:16px">
@@ -1852,6 +1881,8 @@
       const msgIn = body.querySelector('#nfMsg');
       const durIn = body.querySelector('#nfDur');
       const typeSel = body.querySelector('#nfType');
+      const targetSel = body.querySelector('#nfTargetType');
+      const targetWrap = body.querySelector('#nfTargetWrap');
       const extra = body.querySelector('#nfExtra');
       const status = body.querySelector('#nfStatus');
       const listEl = body.querySelector('#nfList');
@@ -1860,6 +1891,41 @@
       const stageEl = body.querySelector('#nfStage');
       let editingId = null;
       let curSev = 'info';
+      let targetUsersCache = null;
+      let selectedTargetIds = new Set();
+
+      const loadTargetUsers = async () => {
+        if (targetUsersCache) return targetUsersCache;
+        let list = [];
+        const r1 = await sb.rpc('list_chat_users');
+        if (!r1.error && Array.isArray(r1.data)) list = r1.data;
+        else {
+          const r2 = await sb.from('profiles').select('id,display_name,role');
+          if (!r2.error && Array.isArray(r2.data)) list = r2.data;
+        }
+        targetUsersCache = list;
+        return list;
+      };
+      const paintTargetPicker = async () => {
+        if (targetSel.value !== 'selected') { targetWrap.hidden = true; targetWrap.innerHTML = ''; return; }
+        targetWrap.hidden = false;
+        targetWrap.innerHTML = `<div class="au-msg">Đang tải danh sách...</div>`;
+        const users = await loadTargetUsers();
+        if (!users.length) { targetWrap.innerHTML = `<div class="au-msg err">Chưa lấy được danh sách người dùng.</div>`; return; }
+        targetWrap.innerHTML = `<div class="nt-targets-box">${users.map(u => {
+          const rk = getRoleMeta(u.role);
+          const ck = selectedTargetIds.has(u.id) ? 'checked' : '';
+          return `<label class="nt-tgt-row">
+            <input type="checkbox" value="${u.id}" ${ck}>
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(u.display_name || '—')}</span>
+            <span style="color:${rk.color};font-size:.68rem;font-weight:700">${escapeHtml(rk.label)}</span>
+          </label>`;
+        }).join('')}</div>`;
+        targetWrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.onchange = () => { if (cb.checked) selectedTargetIds.add(cb.value); else selectedTargetIds.delete(cb.value); };
+        });
+      };
+      targetSel.onchange = paintTargetPicker;
 
       const syncSevButtons = () => {
         body.querySelectorAll('.nt-sev-btn').forEach(b => b.classList.toggle('on', b.dataset.sev === curSev));
@@ -1937,12 +2003,15 @@
       const resetEdit = () => {
         editingId = null;
         curSev = 'info';
+        selectedTargetIds = new Set();
         syncSevButtons();
         submitBtn.textContent = 'Phát Thông Báo';
         cancelEditBtn.hidden = true;
         msgIn.value = '';
         durIn.value = '15';
         typeSel.value = 'instant';
+        targetSel.value = 'all';
+        paintTargetPicker();
         paintExtra();
         paintPreview(false);
       };
@@ -1958,10 +2027,15 @@
         const labelMap = { instant: 'Tức Thì', schedule: 'Lên Lịch', on_open: 'Khi Vào Trang', on_subject: 'Khi Vào Môn' };
         listEl.innerHTML = data.map(n => {
           const lv = getNotiMeta(n.severity);
+          const isSel = n.target_type === 'selected';
+          const tgtTxt = isSel ? `${Array.isArray(n.target_users) ? n.target_users.length : 0} Người` : 'Tất Cả';
           return `
           <div class="ad-noti-item">
             <div style="min-width:0;flex:1">
-              <div class="nt-sev-tag" style="--sc:${lv.hex}"><i></i>${escapeHtml(lv.label)}</div>
+              <div style="display:flex;align-items:center;flex-wrap:wrap">
+                <div class="nt-sev-tag" style="--sc:${lv.hex}"><i></i>${escapeHtml(lv.label)}</div>
+                <span class="nt-tgt-tag">${escapeHtml(tgtTxt)}</span>
+              </div>
               <div style="color:var(--mt-text);white-space:pre-wrap">${escapeHtml(n.message)}</div>
               <div style="color:var(--mt-sub);font-size:.73rem;margin-top:4px">
                 ${labelMap[n.trigger_type] || n.trigger_type}
@@ -1971,12 +2045,40 @@
                 ${(n.trigger_type === 'on_open' || n.trigger_type === 'on_subject') ? ' · Tối Đa ' + (n.max_shows === 0 ? '∞' : (n.max_shows || 1)) + ' Lần' : ''}
               </div>
             </div>
-            <div style="display:flex;gap:14px;flex:none">
+            <div style="display:flex;gap:12px;flex:none;flex-wrap:wrap;justify-content:flex-end">
+              <button type="button" class="au-txt pri" data-replay="${n.id}">Phát Lại</button>
               <button type="button" class="au-txt" data-edit="${n.id}">Sửa</button>
               <button type="button" class="au-txt bad" data-del="${n.id}">Hủy</button>
             </div>
           </div>`;
         }).join('');
+        listEl.querySelectorAll('[data-replay]').forEach(b => {
+          b.onclick = async () => {
+            const n = data.find(x => x.id === b.dataset.replay);
+            if (!n) return;
+            status.className = 'au-msg'; status.textContent = 'Đang phát lại...';
+            const nowIso = new Date().toISOString();
+            let res = await sb.from('notifications').update({ replayed_at: nowIso, active: true }).eq('id', n.id);
+            if (res.error && /replayed_at/i.test(res.error.message || '')) {
+              const copy = {
+                message: n.message,
+                duration_sec: n.duration_sec ?? 15,
+                trigger_type: 'instant',
+                trigger_subject: '',
+                scheduled_at: null,
+                max_shows: 1,
+                active: true,
+                created_by: curUser ? curUser.id : null
+              };
+              if (n.severity) copy.severity = n.severity;
+              res = await sb.from('notifications').insert(copy);
+            }
+            if (res.error) { status.className = 'au-msg err'; status.textContent = res.error.message; return; }
+            status.className = 'au-msg ok'; status.textContent = 'Đã phát lại thông báo!';
+            await loadList();
+            await fetchNotifications('open', '');
+          };
+        });
         listEl.querySelectorAll('[data-edit]').forEach(b => {
           b.onclick = () => {
             const n = data.find(x => x.id === b.dataset.edit);
@@ -1987,6 +2089,9 @@
             msgIn.value = n.message || '';
             durIn.value = String(n.duration_sec ?? 15);
             typeSel.value = n.trigger_type || 'instant';
+            targetSel.value = n.target_type === 'selected' ? 'selected' : 'all';
+            selectedTargetIds = new Set(Array.isArray(n.target_users) ? n.target_users : []);
+            paintTargetPicker();
             paintExtra();
             if (n.trigger_type === 'on_subject' && body.querySelector('#nfSubj')) body.querySelector('#nfSubj').value = n.trigger_subject || SUBJECTS[0].id;
             if (n.trigger_type === 'schedule' && body.querySelector('#nfAt')) body.querySelector('#nfAt').value = toLocalInput(n.scheduled_at);
@@ -2012,10 +2117,15 @@
       body.querySelector('#nfForm').onsubmit = async ev => {
         ev.preventDefault();
         status.className = 'au-msg'; status.textContent = 'Đang gửi...';
+        if (targetSel.value === 'selected' && !selectedTargetIds.size) {
+          status.className = 'au-msg err'; status.textContent = 'Chọn ít nhất 1 người nhận.'; return;
+        }
         const maxEl = body.querySelector('#nfMax');
         const payload = {
           message: msgIn.value.trim(),
           severity: curSev,
+          target_type: targetSel.value,
+          target_users: targetSel.value === 'selected' ? [...selectedTargetIds] : [],
           duration_sec: Math.max(0, Number(durIn.value) || 0),
           trigger_type: typeSel.value,
           trigger_subject: typeSel.value === 'on_subject' ? body.querySelector('#nfSubj').value : '',
@@ -2027,20 +2137,20 @@
         let res = editingId
           ? await sb.from('notifications').update(payload).eq('id', editingId)
           : await sb.from('notifications').insert(payload);
-        let fallbackNoSev = false;
-        if (res.error && /severity/i.test(res.error.message || '')) {
-          const { severity, ...noSevPayload } = payload;
+        let fallbackNote = false;
+        if (res.error && /(severity|target_type|target_users)/i.test(res.error.message || '')) {
+          const { severity, target_type, target_users, ...safePayload } = payload;
           res = editingId
-            ? await sb.from('notifications').update(noSevPayload).eq('id', editingId)
-            : await sb.from('notifications').insert(noSevPayload);
-          fallbackNoSev = !res.error;
+            ? await sb.from('notifications').update(safePayload).eq('id', editingId)
+            : await sb.from('notifications').insert(safePayload);
+          fallbackNote = !res.error;
         }
         if (res.error) { status.className = 'au-msg err'; status.textContent = res.error.message; return; }
         const wasEdit = !!editingId;
         resetEdit();
         status.className = 'au-msg ok';
-        status.textContent = fallbackNoSev
-          ? 'Đã lưu (chưa có cột severity trên Supabase — chạy lệnh SQL migration để lưu mức độ).'
+        status.textContent = fallbackNote
+          ? 'Đã lưu (chạy SQL migration mới để bật đủ cột mức độ / đối tượng gửi).'
           : (wasEdit ? 'Đã lưu thay đổi thông báo!' : 'Đã phát thông báo thành công!');
         await loadList();
         await fetchNotifications('open', '');

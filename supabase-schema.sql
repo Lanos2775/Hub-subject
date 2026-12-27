@@ -169,6 +169,9 @@ create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   message text not null,
   severity text not null default 'info' check (severity in ('info', 'update', 'warn', 'urgent')),
+  target_type text not null default 'all' check (target_type in ('all', 'selected')),
+  target_users uuid[] not null default '{}',
+  replayed_at timestamptz,
   duration_sec integer not null default 15 check (duration_sec >= 0),
   trigger_type text not null check (trigger_type in ('instant', 'schedule', 'on_open', 'on_subject')),
   trigger_subject text not null default '',
@@ -179,8 +182,11 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
--- Nếu bảng notifications đã tạo từ trước, chạy thêm 1 dòng:
+-- Nếu bảng notifications đã tạo từ trước, chạy thêm các dòng sau trong 1 query mới:
 --   alter table public.notifications add column if not exists severity text not null default 'info' check (severity in ('info', 'update', 'warn', 'urgent'));
+--   alter table public.notifications add column if not exists target_type text not null default 'all' check (target_type in ('all', 'selected'));
+--   alter table public.notifications add column if not exists target_users uuid[] not null default '{}';
+--   alter table public.notifications add column if not exists replayed_at timestamptz;
 
 grant select on public.notifications to anon, authenticated;
 grant insert, update, delete on public.notifications to authenticated;
@@ -203,6 +209,217 @@ create policy "notifications_update_admin" on public.notifications
 drop policy if exists "notifications_delete_admin" on public.notifications;
 create policy "notifications_delete_admin" on public.notifications
   for delete using (public.is_staff());
+
+-- ============================================================================
+-- 9. Hệ thống Chat (Nhắn riêng & Chat nhóm kiểu Messenger)
+-- ============================================================================
+create or replace function public.list_chat_users()
+returns table (
+  id uuid,
+  display_name text,
+  role text,
+  last_seen timestamptz,
+  is_banned boolean
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.id, p.display_name, p.role, p.last_seen, p.is_banned
+  from public.profiles p
+  where auth.uid() is not null
+  order by lower(coalesce(p.display_name, ''));
+$$;
+
+grant execute on function public.list_chat_users() to authenticated;
+
+create table if not exists public.chat_conversations (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('direct', 'group')),
+  title text not null default '',
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.chat_members (
+  conversation_id uuid not null references public.chat_conversations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  last_read_at timestamptz not null default now(),
+  primary key (conversation_id, user_id)
+);
+
+create table if not exists public.chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.chat_conversations(id) on delete cascade,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (length(trim(body)) > 0 and length(body) <= 2000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists chat_messages_conv_created_idx
+  on public.chat_messages (conversation_id, created_at desc);
+
+create index if not exists chat_members_user_idx
+  on public.chat_members (user_id);
+
+create or replace function public.is_chat_member(p_conv_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.chat_members
+    where conversation_id = p_conv_id and user_id = auth.uid()
+  );
+$$;
+
+grant execute on function public.is_chat_member(uuid) to authenticated;
+
+create or replace function public.get_or_create_direct_chat(p_other_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_me uuid := auth.uid();
+  v_conv uuid;
+begin
+  if v_me is null or p_other_id is null or v_me = p_other_id then
+    raise exception 'Invalid direct chat participant';
+  end if;
+  select c.id into v_conv
+  from public.chat_conversations c
+  join public.chat_members m1 on m1.conversation_id = c.id and m1.user_id = v_me
+  join public.chat_members m2 on m2.conversation_id = c.id and m2.user_id = p_other_id
+  where c.kind = 'direct'
+  limit 1;
+  if v_conv is not null then
+    return v_conv;
+  end if;
+  insert into public.chat_conversations (kind, title, created_by)
+  values ('direct', '', v_me)
+  returning id into v_conv;
+  insert into public.chat_members (conversation_id, user_id)
+  values (v_conv, v_me), (v_conv, p_other_id)
+  on conflict do nothing;
+  return v_conv;
+end;
+$$;
+
+grant execute on function public.get_or_create_direct_chat(uuid) to authenticated;
+
+create or replace function public.create_group_chat(p_title text, p_member_ids uuid[])
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_me uuid := auth.uid();
+  v_conv uuid;
+  v_uid uuid;
+begin
+  if v_me is null then
+    raise exception 'Not authenticated';
+  end if;
+  insert into public.chat_conversations (kind, title, created_by)
+  values ('group', coalesce(nullif(trim(p_title), ''), 'Nhóm Chat'), v_me)
+  returning id into v_conv;
+  insert into public.chat_members (conversation_id, user_id)
+  values (v_conv, v_me)
+  on conflict do nothing;
+  if p_member_ids is not null then
+    foreach v_uid in array p_member_ids loop
+      if v_uid is not null and v_uid <> v_me then
+        insert into public.chat_members (conversation_id, user_id)
+        values (v_conv, v_uid)
+        on conflict do nothing;
+      end if;
+    end loop;
+  end if;
+  return v_conv;
+end;
+$$;
+
+grant execute on function public.create_group_chat(text, uuid[]) to authenticated;
+
+create or replace function public.touch_chat_conversation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.chat_conversations set updated_at = now() where id = new.conversation_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_chat_message_created on public.chat_messages;
+create trigger on_chat_message_created
+  after insert on public.chat_messages
+  for each row execute function public.touch_chat_conversation();
+
+grant select, insert, update on public.chat_conversations to authenticated;
+grant select, insert, update, delete on public.chat_members to authenticated;
+grant select, insert on public.chat_messages to authenticated;
+
+alter table public.chat_conversations enable row level security;
+alter table public.chat_members enable row level security;
+alter table public.chat_messages enable row level security;
+
+drop policy if exists "chat_conv_select_member" on public.chat_conversations;
+create policy "chat_conv_select_member" on public.chat_conversations
+  for select using (public.is_chat_member(id));
+
+drop policy if exists "chat_conv_insert_auth" on public.chat_conversations;
+create policy "chat_conv_insert_auth" on public.chat_conversations
+  for insert with check (auth.uid() = created_by);
+
+drop policy if exists "chat_conv_update_member" on public.chat_conversations;
+create policy "chat_conv_update_member" on public.chat_conversations
+  for update using (public.is_chat_member(id));
+
+drop policy if exists "chat_members_select_member" on public.chat_members;
+create policy "chat_members_select_member" on public.chat_members
+  for select using (public.is_chat_member(conversation_id));
+
+drop policy if exists "chat_members_update_own" on public.chat_members;
+create policy "chat_members_update_own" on public.chat_members
+  for update using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists "chat_members_delete_own" on public.chat_members;
+create policy "chat_members_delete_own" on public.chat_members
+  for delete using (user_id = auth.uid());
+
+drop policy if exists "chat_members_insert_group_member" on public.chat_members;
+create policy "chat_members_insert_group_member" on public.chat_members
+  for insert with check (public.is_chat_member(conversation_id));
+
+drop policy if exists "chat_messages_select_member" on public.chat_messages;
+create policy "chat_messages_select_member" on public.chat_messages
+  for select using (public.is_chat_member(conversation_id));
+
+drop policy if exists "chat_messages_insert_member" on public.chat_messages;
+create policy "chat_messages_insert_member" on public.chat_messages
+  for insert with check (
+    sender_id = auth.uid()
+    and public.is_chat_member(conversation_id)
+    and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_banned = true)
+  );
+
+do $$
+begin
+  alter publication supabase_realtime add table public.chat_messages;
+exception when duplicate_object then null;
+end $$;
 
 -- ============================================================================
 -- SAU KHI BẠN TỰ ĐĂNG KÝ TÀI KHOẢN ADMIN TRÊN WEB, chạy 1 dòng dưới đây

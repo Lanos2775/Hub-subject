@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Tờ A4 GK2 — CHỈ 2 MÀU MỰC (XANH & ĐỎ) TRÊN GIẤY TRẮNG TRƠN
+   - Không nền màu, không ô ly, không khung hộp, không in đậm/nghiêng
+   - Không khung bọc ngoài tờ giấy (chỉ làm mờ nền phía sau)
+   - Dọc (2 cột rộng) & Ngang (3 cột kín), Lật mặt 1/2 ↔ 2/2, Zoom / Pan / Pinch
+   ========================================================================== */
+
+#a4Ov {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(14, 16, 20, 0.56);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  user-select: none;
+  touch-action: none;
+}
+#a4Ov.open { opacity: 1; }
+#a4Ov[hidden] { display: none; }
+
+.a4-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8px 8px 56px;
+  display: grid;
+  place-items: center;
+  perspective: 2400px;
+  cursor: grab;
+  overflow: hidden;
+}
+.a4-stage.dragging { cursor: grabbing; }
+
+.a4-xform {
+  display: grid;
+  place-items: center;
+  transform-origin: center center;
+  transition: transform 0.22s cubic-bezier(.22, .9, .24, 1);
+  will-change: transform;
+}
+.a4-stage.dragging .a4-xform,
+.a4-stage.pinching .a4-xform { transition: none; }
+
+.a4-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(.22, .88, .22, 1);
+}
+.a4-flipper.flipped { transform: rotateY(180deg); }
+
+.a4-sheet {
+  --pw: 794px;
+  --ph: 1123px;
+  width: var(--pw);
+  height: var(--ph);
+  flex: none;
+}
+.a4-sheet.is-land {
+  --pw: 1123px;
+  --ph: 794px;
+}
+
+/* Giấy trắng A4 trơn, chỉ 2 màu mực xanh (#1d4ed8) và đỏ (#dc2626) */
+.a4-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-sizing: border-box;
+  border-radius: 2px;
+  padding: 7px 9px 6px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-family: "Patrick Hand", "Lexend Deca", cursive, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  box-shadow:
+    0 24px 72px rgba(0, 0, 0, 0.56),
+    0 3px 12px rgba(0, 0, 0, 0.26);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.a4-face.back { transform: rotateY(180deg); }
+
+/* Ép tuyệt đối: không in đậm, không in nghiêng, không màu nền */
+.a4-face *,
+.a4-face b,
+.a4-face strong,
+.a4-face i,
+.a4-face em {
+  font-weight: 400;
+  font-style: normal;
+  background: transparent;
+}
+
+.a4-cols {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  column-count: 2;
+  column-gap: 10px;
+  column-fill: balance;
+  column-rule: 0.6px solid rgba(29, 78, 216, 0.25);
+  font-size: 9.95px;
+  line-height: 1.17;
+  text-align: left;
+  user-select: text;
+}
+.a4-sheet.is-land .a4-cols {
+  column-count: 2;
+  column-gap: 12px;
+  column-fill: balance;
+  font-size: 10.65px;
+  line-height: 1.21;
+}
+
+.a4-sec {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 3.5px;
+}
+
+.a4-h {
+  font-size: 10.4px;
+  color: #dc2626;
+  line-height: 1.08;
+  margin: 0 0 1px;
+  text-decoration: underline;
+  text-underline-offset: 1px;
+}
+
+.a4-p {
+  margin: 0.6px 0;
+  color: #1d4ed8;
+  overflow-wrap: anywhere;
+}
+
+/* Chữ mực đỏ (từ khóa, bẫy, nhãn mục) */
+.r,
+.a4-p b,
+.a4-p strong {
+  color: #dc2626;
+}
+
+/* Công thức (chữ xanh, không khung nền) */
+.a4-f {
+  display: block;
+  margin: 0.6px 0;
+  padding-left: 3px;
+  color: #1d4ed8;
+  font-size: 9.5px;
+  line-height: 1.19;
+  overflow-wrap: anywhere;
+}
+
+/* Dòng bẫy đề thi (chữ đỏ, không khung nền) */
+.a4-t {
+  margin: 0.6px 0;
+  color: #dc2626;
+  font-size: 9.3px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* Lệnh Python (chữ xanh monospace gọn) */
+.a4-c {
+  font-family: "Roboto Mono", monospace;
+  font-size: 7.55px;
+  line-height: 1.16;
+  color: #1d4ed8;
+  word-break: break-word;
+}
+
+/* Bảng tra (viền mảnh xanh, tiêu đề & giá trị trọng tâm đỏ) */
+.a4-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2px 0;
+  font-size: 7.75px;
+  line-height: 1.1;
+  font-family: "Roboto Mono", monospace;
+}
+.a4-tbl th, .a4-tbl td {
+  border: 0.55px solid rgba(29, 78, 216, 0.45);
+  padding: 0.9px 1.6px;
+  text-align: center;
+  color: #1d4ed8;
+}
+.a4-tbl th,
+.a4-tbl td.rd {
+  color: #dc2626;
+  white-space: nowrap;
+}
+
+.a4-sheet .tml-math {
+  font-size: 0.87em;
+  color: inherit;
+}
+.a4-sheet .tml-display {
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+/* Thanh công cụ nổi tối giản */
+.a4-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 960;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(22, 24, 28, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46);
+  max-width: calc(100dvw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.a4-bar::-webkit-scrollbar { display: none; }
+.a4-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #d1d0c5;
+  font: 600 11.5px/1 "Roboto Mono", monospace;
+  padding: 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s;
+}
+.a4-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.a4-btn.on { background: rgba(226, 183, 20, 0.22); color: #e2b714; }
+.a4-sep { width: 1px; height: 15px; background: rgba(255, 255, 255, 0.16); flex: none; }
+.a4-zoom-lbl {
+  font: 600 11px/1 "Roboto Mono", monospace;
+  color: #9d9e9a;
+  min-width: 36px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.a4-close {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  z-index: 960;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(22, 24, 28, 0.8);
+  color: #f1f5f9;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.a4-close:hover { background: rgba(202, 71, 84, 0.88); color: #fff; }
+
+.fl-mf button.fl-a4-toggle {
+  color: #e2b714;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .a4-btn { padding: 7px 8px; font-size: 11.5px; }
+  .a4-close { width: 38px; height: 38px; font-size: 23px; }
+}
