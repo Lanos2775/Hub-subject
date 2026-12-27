@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend+Deca&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="themes.css">
 </head>
@@ -46,6 +46,15 @@
   </div>
   <span class="brand-title">NaN</span>
 </aside>
+
+<button id="syncBtn" type="button" aria-label="Đồng bộ Phone ↔ Laptop" title="Đồng bộ Phone ↔ Laptop" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+    <path d="m12 12-2 2 2 2"/>
+    <path d="m14 16 2-2-2-2"/>
+  </svg>
+  <i class="sync-dot" aria-hidden="true"></i>
+</button>
 
 <button id="themeToggle" type="button" aria-label="Giao diện GitHub Dark" aria-pressed="false" hidden>
   <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -80,6 +89,13 @@
         <span>Về danh sách môn</span>
       </span>
       <span class="varr">‹</span>
+    </button>
+    <button type="button" id="vSyncMenu" class="vmenu-btn" title="Đồng bộ dữ liệu giữa điện thoại và laptop">
+      <span style="display:flex;align-items:center;gap:8px">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        <span>Đồng bộ Phone ↔ Lap</span>
+      </span>
+      <span class="varr">⇄</span>
     </button>
     <div id="vOthers" hidden>
       <div class="hlab">Chuyển nhanh sang môn khác</div>
@@ -154,6 +170,49 @@
   <div class="df">
     <button class="btn" id="cfNo">Hủy</button>
     <button class="btn dng" id="cfYes">Đồng ý</button>
+  </div>
+</dialog>
+
+<dialog id="syncDlg">
+  <div class="dh"><h2>Đồng bộ Phone ↔ Laptop</h2></div>
+  <div class="db">
+    <div class="sync-card">
+      <div class="sync-cap">Dữ liệu hiện có trên máy này</div>
+      <div id="syncSummary" class="sync-sum">Đang đọc…</div>
+      <div id="syncStatus" class="sync-st"></div>
+    </div>
+
+    <div class="sync-sec">
+      <div class="sync-sec-h">1. Tự động qua GitHub Gist riêng tư (khuyên dùng)</div>
+      <div id="syncCloudState" class="hint"></div>
+      <label class="f"><span>GitHub Token (quyền <code>gist</code>) hoặc mã ghép nối <code>nan-sync:…</code></span>
+        <input id="syncTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_… / github_pat_… hoặc nan-sync:…">
+      </label>
+      <div class="hint">Tạo token 1 lần tại <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=NaN-Hub-Sync" target="_blank" rel="noopener">GitHub Tokens (chỉ tick mục gist)</a>. Token chỉ lưu cục bộ trong máy này, không bao giờ gửi lên Gist.</div>
+      <label class="sync-chk"><input id="syncAutoChk" type="checkbox" checked> Tự động gộp &amp; đồng bộ khi mở web hoặc rời môn</label>
+      <div class="sync-acts">
+        <button type="button" id="syncConnect" class="btn pri">Kết nối &amp; Đồng bộ</button>
+        <button type="button" id="syncRunNow" class="btn" hidden>Đồng bộ ngay</button>
+        <button type="button" id="syncDisconnect" class="btn" hidden>Ngắt kết nối</button>
+      </div>
+      <div id="syncPairRow" class="sync-pair" hidden>
+        <button type="button" id="syncCopyPair" class="btn">Sao chép mã ghép nối cho Điện thoại</button>
+        <span class="hint">Dán mã này vào ô trên ở trình duyệt điện thoại là 2 máy tự đồng bộ 2 chiều.</span>
+      </div>
+    </div>
+
+    <div class="sync-sec">
+      <div class="sync-sec-h">2. Sao lưu / chuyển tay bằng file JSON (không cần tài khoản)</div>
+      <label class="sync-chk"><input id="syncReplaceChk" type="checkbox"> Ghi đè toàn bộ khi nhập (mặc định: gộp thông minh, không mất câu đã làm)</label>
+      <div class="sync-acts">
+        <button type="button" id="syncExportBtn" class="btn">Xuất file (.json)</button>
+        <button type="button" id="syncImportBtn" class="btn">Nhập file (.json)</button>
+      </div>
+      <input type="file" id="syncImportFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <div class="df">
+    <button type="button" id="syncClose" class="btn">Đóng</button>
   </div>
 </dialog>
 
@@ -237,6 +296,7 @@
 ]
 </script>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

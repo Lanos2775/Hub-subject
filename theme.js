@@ -47,6 +47,13 @@
       try {
         localStorage.setItem(key, theme);
       } catch {}
+      const f = document.getElementById("frame");
+      if (f && f.contentWindow) {
+        try { f.contentWindow.postMessage({ type: "hub-theme", theme }, "*"); } catch {}
+      }
+      if (window.HubSync && typeof window.HubSync.notifyDirty === "function") {
+        window.HubSync.notifyDirty();
+      }
     });
     toggle.hidden = false;
   });
