@@ -19,7 +19,7 @@ const COLORS=["#e06c75","#70b6e7","#78c192","#dcdbd2","#e0be4c","#b5a0e5","#53c2
 const SANDBOX="allow-scripts allow-same-origin allow-popups allow-downloads allow-modals";
 
 let db=null,mem=new Map(),subjects=[],viewing=null,curUrl=null,editingId=null,codeId=null,replaceId=null;
-let pushed=false,openLen=0;
+let pushed=false,openLen=0,showLocked=false;
 const $=s=>document.querySelector(s);
 
 function openDB(){
@@ -324,8 +324,11 @@ function lockOverlayFor(){
 function render(){
   const el=$("#list");
   if(frameRO)frameRO.disconnect();
-  if(!subjects.length){el.innerHTML='<div class="empty"><h2>Chưa có môn nào</h2></div>';return}
-  el.innerHTML='<div class="grid">'+subjects.map(s=>`
+  const visible=showLocked?subjects:subjects.filter(s=>!s.locked);
+  const bt=$("#brandToggle");
+  if(bt){bt.classList.toggle("showing-locked",showLocked);bt.setAttribute("aria-pressed",showLocked?"true":"false")}
+  if(!visible.length){el.innerHTML='<div class="empty"><h2>Chưa có môn nào</h2></div>';return}
+  el.innerHTML='<div class="grid">'+visible.map(s=>`
   <article class="tile${s.locked?' locked':''}" style="--c:${esc(s.color)}" data-id="${s.id}" data-a="open"${s.locked?' aria-disabled="true"':''}>
     <svg class="frame" aria-hidden="true"><path class="ol"/><path class="ink" pathLength="1" style="--d:0s;--t:.95s;--e:cubic-bezier(.6,0,.3,1)"/></svg>
     ${artFor(s.id)}
@@ -871,6 +874,14 @@ $("#pickReplace").addEventListener("change",async e=>{
 
 $("#vBackMenu").onclick=goHub;
 $("#hm").onclick=e=>{e.stopPropagation();setMenu(!$("#hmenu").classList.contains("on"))};
+const brandBtn=$("#brandToggle");
+if(brandBtn)brandBtn.onclick=()=>{
+  const lockedCount=subjects.filter(s=>s.locked).length;
+  if(!lockedCount){toast("Chưa có môn nào đã khóa");return}
+  showLocked=!showLocked;
+  render();
+  toast(showLocked?`Đang hiện ${lockedCount} môn đã khóa`:"Đã ẩn các môn đã khóa",1800);
+};
 $("#vList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openSubject(b.dataset.id)});
 window.addEventListener("hashchange",syncHash);
 window.addEventListener("keydown",e=>{
@@ -911,20 +922,10 @@ async function updSnapshot(cache){
   ]);
   return out;
 }
-async function updBaseline(){updBase=await updSnapshot("no-store")}
-async function checkUpdate(force){
-  if(location.protocol==="file:"||navigator.onLine===false)return;
-  if(!updBase||!Object.keys(updBase).length)return;
-  const now=Date.now();
-  if(!force&&now-updLast<UPDATE.minGap)return;
-  updLast=now;
-  const cur=await updSnapshot("no-store");
-  const changed=Object.keys(cur).filter(u=>updBase[u]!==undefined&&cur[u]!==updBase[u]).sort();
-  if(window.hubUpdateDebug)console.log("[update]",changed.length?changed:"không đổi");
-  if(!changed.length)return;
-  const sig=changed.map(u=>u+"="+cur[u]).join("|");
-  if(sig===updShown||sig===updDismissed)return;      // đã báo / đã bấm "Để sau" cho đúng bản này; có bản mới hơn nữa thì báo lại
-  updShown=sig;updEl.dataset.sig=sig;updEl.hidden=false;
+async function updBaseline(){updBase=null}
+async function checkUpdate(){
+  // Tắt cảnh báo tự động: sw.js đã chạy network-first nên F5/mở lại luôn lấy bản mới nhất.
+  if(updEl)updEl.hidden=true;
 }
 window.hubCheckUpdate=()=>checkUpdate(true);
 $("#updLater").onclick=()=>{updDismissed=updEl.dataset.sig||"";updEl.hidden=true};
@@ -932,9 +933,7 @@ $("#updReload").onclick=e=>{
   const b=e.currentTarget;b.disabled=true;
   updateAndReload();
 };
-setInterval(()=>checkUpdate(),UPDATE.interval);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
-window.addEventListener("focus",()=>checkUpdate());
+if(updEl)updEl.hidden=true;
 
 /* ===== 8. Khởi động ===== */
 (async function init(){
@@ -969,5 +968,4 @@ window.addEventListener("focus",()=>checkUpdate());
   subjects.sort((a,b)=>(a.locked?1:0)-(b.locked?1:0)||a.order-b.order);
   render();
   syncHash();
-  setTimeout(updBaseline,1500);          // chụp dấu vân tay phiên bản đang chạy
 })();

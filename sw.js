@@ -1,4 +1,4 @@
-const CACHE = 'hub-nan-v3';
+const CACHE = 'hub-nan-v4';
 const SHELL = [
   './',
   './index.html',
@@ -36,6 +36,8 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   // Không lưu cache tự động cho file âm thanh/video lớn để tránh nặng máy
   if (/\.(mp3|wav|mp4|webm)$/i.test(url.pathname)) return;
+  // Bỏ qua cache cho yêu cầu ép tải mới
+  if (req.cache === 'no-store' || req.cache === 'reload') return;
 
   // Network-first: luôn lấy bản mới khi có mạng, mất mạng thì dùng cache
   event.respondWith(
