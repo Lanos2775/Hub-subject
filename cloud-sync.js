@@ -318,12 +318,8 @@
           try { f.contentWindow.postMessage({ type: 'hub-theme', theme: isGh ? 'github-dark' : 'serika-dark' }, '*'); } catch {}
         }
       }
-      if (document.body && document.body.classList.contains('viewing')) {
-        const f = document.getElementById('frame');
-        if (f && f.contentWindow) {
-          try { f.contentWindow.location.reload(); } catch {}
-        }
-      }
+      // Không tự reload iframe khi chuyển tab về lại (gây nháy trang & mất vị trí đang học);
+      // đồng bộ chủ động bằng nút "Tải về" vẫn reload như bình thường.
     }
     return changed;
   }
