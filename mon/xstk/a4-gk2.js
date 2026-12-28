@@ -61,14 +61,15 @@
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">5. CÁCH LÀM KHOẢNG TIN CẬY — CI (T9)</h3>
-        <p class="a4-p"><b>Cách làm 4 bước:</b> B1 xác định hỏi TB (μ) hay tỷ lệ (p). B2 kiểm ĐK. B3 tính SE và hệ số t*/z*. B4 ghi khoảng [ước lượng − ME ; ước lượng + ME] + câu kết luận.</p>
-        <div class="a4-f"><b>TB (k biết σ, df=n−1):</b> ${m('\\bar x \\pm t_{\\alpha/2,\\,n-1}\\dfrac{s}{\\sqrt n}')} · <b>Ghép cặp:</b> ${m('\\bar d \\pm t_{\\alpha/2,\\,n-1}\\dfrac{s_D}{\\sqrt n}')}</div>
-        <div class="a4-f"><b>Tỷ lệ (ĐK np̂, nq̂ ≥10):</b> ${m('\\hat p \\pm z_{\\alpha/2}\\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}')} · <b>Bù 1−p:</b> ${m('[1-U,\\;1-L]')}</div>
-        <div class="a4-f"><b>Tìm cỡ mẫu n (biết biên ME):</b> TB ${m('n\\ge(\\frac{z^*s}{\\text{ME}})^2')} · p ${m('n\\ge\\frac{(z^*)^2\\hat p\\hat q}{\\text{ME}^2}')} (an toàn: 0,25)</div>
-        <p class="a4-p"><b>Mẹo nhanh:</b> Giảm độ rộng 1/2 → tăng n×4 · Tăng TC (90%→95%→99%) → khoảng rộng hơn · <b>Tâm = (L+U)/2, ME = (U−L)/2</b>.</p>
-        <p class="a4-p"><b>Câu KL mẫu:</b> "Với độ tin cậy (1−α), ta ước lượng [tham số thật] nằm trong khoảng [L; U]."</p>
-        <div class="a4-t">CẤM viết "xác suất μ∈[L,U] là 95%" · Đúng: 95% khoảng lặp lại chứa μ · KTC KHÔNG cứu được mẫu lệch!</div>
+        <h3 class="a4-h">5. KHOẢNG TIN CẬY — CI (TUẦN 9)</h3>
+        <p class="a4-p"><b>Cách hiểu nhanh:</b> Lấy số đo từ mẫu ± (hệ số bảng × sai số chuẩn). Kết quả là 1 khoảng [thấp ; cao].</p>
+        <div class="a4-f"><b>A) Hỏi trung bình μ (không biết σ):</b> ${m('\\bar x \\pm t^* \\cdot \\dfrac{s}{\\sqrt n}')} (tra bảng t ở dòng df = n−1)</div>
+        <div class="a4-f"><b>B) Hỏi tỷ lệ p (khi n·p̂ ≥10 và n·(1−p̂) ≥10):</b> ${m('\\hat p \\pm z^* \\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}')}</div>
+        <div class="a4-f"><b>C) Hỏi số người n tối thiểu (biên ME cho sẵn):</b> TB ${m('n\\ge\\left(\\frac{z^* s}{\\text{ME}}\\right)^2')} · p ${m('n\\ge\\frac{(z^*)^2\\cdot 0{,}25}{\\text{ME}^2}')} (làm tròn LÊN)</div>
+        <p class="a4-p"><b>Ghép cặp (trước–sau):</b> tính hiệu d từng cặp rồi dùng công thức A với n = số cặp.</p>
+        <p class="a4-p"><b>Mẹo nhanh:</b> Hệ số z* = 90%: 1,645 · 95%: 1,96 · 99%: 2,576. Muốn khoảng gọn đi 1/2 → tăng n×4. Khoảng bù (1−p) = [1−cao ; 1−thấp]. Tâm = (thấp+cao)/2 · ME = (cao−thấp)/2.</p>
+        <p class="a4-p"><b>Câu kết luận ghi vào bài:</b> "Với độ tin cậy 95%, [trung bình / tỷ lệ thật] nằm trong khoảng [thấp ; cao]."</p>
+        <div class="a4-t">Cấm viết "xác suất μ thuộc [a,b] là 95%" · Đúng: 95% khoảng lặp lại chứa μ · CI không sửa được mẫu lệch!</div>
       </div>
 
       <div class="a4-sec">
@@ -187,12 +188,12 @@
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">14. MẸO PHÂN BIỆT 1 GIÂY (KHỎI NHẦM)</h3>
-        <p class="a4-p">• <b>KTC p</b> dùng p̂ · <b>KĐ z tỷ lệ</b> dùng p₀ ở mẫu số!</p>
-        <p class="a4-p">• <b>RSE</b> chia n−2 · <b>RMSE</b> chia n · <b>PS mẫu s²</b> chia n−1!</p>
-        <p class="a4-p">• <b>sf(k)</b> là dấu &gt; (không gồm k) · <b>cdf(k)</b> là dấu ≤ (gồm k)!</p>
-        <p class="a4-p">• <b>Độc lập</b> ≠ <b>Xung khắc</b> · <b>Chọn mẫu NN</b> ≠ <b>Gán can thiệp NN</b>!</p>
-        <p class="a4-p">• <b>Kiểm tra cuối:</b> mọi xác suất & p-value ∈ [0, 1]; n phải làm tròn LÊN khi tính cỡ mẫu.</p>
+        <h3 class="a4-h">14. GIẢI MÃ KÝ HIỆU & MẸO PHÂN BIỆT 1 GIÂY</h3>
+        <p class="a4-p">• <b>x̄</b> = TB mẫu · <b>μ</b> = TB thật tổng thể · <b>s</b> = ĐLC mẫu · <b>σ</b> = ĐLC tổng thể · <b>n</b> = số mẫu</p>
+        <p class="a4-p">• <b>p̂</b> = tỷ lệ mẫu (số đúng/n) · <b>p₀</b> = tỷ lệ giả định trong H₀ · <b>ME</b> = phần đứng sau dấu ±</p>
+        <p class="a4-p">• <b>t*, z*</b> = hệ số tra bảng Mục 13 · <b>df</b> = bậc tự do (n−1 cho TB; n−2 cho hồi quy OLS)</p>
+        <p class="a4-p">• <b>KTC p</b> dùng p̂ · <b>Kiểm định z tỷ lệ</b> dùng p₀ ở mẫu số! · <b>sf(k)</b> là &gt;, <b>cdf(k)</b> là ≤!</p>
+        <p class="a4-p">• <b>RSE</b> chia n−2 · <b>RMSE</b> chia n · <b>PS mẫu s²</b> chia n−1 · Mọi xác suất & p-value ∈ [0, 1]!</p>
       </div>
 
       <div class="a4-sec">
