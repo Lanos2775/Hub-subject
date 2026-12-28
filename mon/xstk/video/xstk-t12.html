@@ -245,7 +245,7 @@ CH.forEach(([id,n])=>{const o=document.createElement('option');o.value=id;o.text
 chSel.addEventListener('change',()=>{g=cue(chSel.value).start-.2;renderAt(g,true);chSel.blur();});
 const bar=document.createElement('div');bar.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;display:flex;gap:8px;max-width:62%';
 chSel.style.position='static';chSel.style.maxWidth='100%';chSel.style.minWidth='0';
-let stopOn=true,lastStop=-1;
+let stopOn=false,lastStop=-1;
 const stopBtn=document.createElement('button');stopBtn.type='button';
 stopBtn.style.cssText=chSel.style.cssText;stopBtn.style.whiteSpace='nowrap';
 const stopTxt=()=>{stopBtn.textContent=stopOn?'Tự dừng: bật':'Tự dừng: tắt';stopBtn.setAttribute('aria-pressed',stopOn?'true':'false');};stopTxt();
