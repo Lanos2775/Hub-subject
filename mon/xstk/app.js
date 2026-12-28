@@ -208,7 +208,7 @@ const num = s => {
   const m = s.match(/^([+-]?\d*\.?\d+)\s*\/\s*([+-]?\d*\.?\d+)$/);
   return m ? Number(m[1]) / Number(m[2]) : (s === '' ? NaN : Number(s));
 };
-const lineItem = l => Array.isArray(l) ? { p: l[0], tex: l[1] } : { p: l };
+const lineItem = l => Array.isArray(l) ? { p: l[0], tex: l[1], exp: l[2] } : { p: l };
 
 /* ---------- tô màu vàng thuật ngữ chính (giới hạn ranh giới từ nghiêm ngặt, ưu tiên cụm đầy đủ) ---------- */
 
@@ -626,11 +626,28 @@ function blk(s, cls, highlightKw, hlKey) {
   if (s.p) d.append(richInline('fl-p', s.p, highlightKw));
   if (s.pre) d.append(el('pre', 'fl-pre', s.pre));
   if (s.tex) d.append(tex(s.tex));
+  if (s.exp) d.append(richInline('fl-exp', s.exp, false));
   if (s.opts) { const o = el('ul', 'fl-opts'); s.opts.forEach(x => o.append(fillInline(el('li'), x, false))); d.append(o); }
   if (hlKey) setHlKey(d, hlKey);
   return d;
 }
+const MERGED_WEEKS = {
+  '7': 'Tuần 7 · Biến ngẫu nhiên liên tục',
+  '8': 'Tuần 8 · Dữ liệu, Bayes và quyết định',
+  '9': 'Tuần 9 · Khoảng tin cậy',
+  '10': 'Tuần 10 · Bootstrap và kiểm định giả thuyết',
+  '11': 'Tuần 11 · Kiểm định t, z và hai loại sai lầm',
+  '12': 'Tuần 12 · Nguyên nhân và tác động'
+};
 function theoryItems(key) {
+  const wk = String(key).split('.')[0];
+  if (MERGED_WEEKS[wk]) {
+    const out = [];
+    [wk + '.1', wk + '.2', wk + '.3'].forEach(k => {
+      if (TH[k] && TH[k].length) TH[k].forEach(it => out.push(lineItem(it)));
+    });
+    if (out.length) return out;
+  }
   const t = TH[key], g = grp(key);
   if (t && t.length) return t.map(lineItem);
   const out = [];
@@ -908,24 +925,24 @@ const TH_VIDEOS = {
   '6.1': { src: 'video/xstk-t6-1.html', dur: '2:10', title: '6.1 · Hàm phân phối tích lũy' },
   '6.2': { src: 'video/xstk-t6-2.html', dur: '2:08', title: '6.2 · Nhị thức, Siêu bội, Poisson' },
   '6.3': { src: 'video/xstk-t6-3.html', dur: '1:59', title: '6.3 · Xác suất có điều kiện với Poisson' },
-  '7.1': { src: 'video/xstk-t7-1.html', dur: '1:59', title: '7.1 · Mật độ, kỳ vọng và phương sai' },
-  '7.2': { src: 'video/xstk-t7-2.html', dur: '1:59', title: '7.2 · Phân phối đều và chuẩn' },
-  '7.3': { src: 'video/xstk-t7-3.html', dur: '2:07', title: '7.3 · Trung bình mẫu, Chebyshev, CLT' },
-  '8.1': { src: 'video/xstk-t8-1.html', dur: '2:01', title: '8.1 · Ôn tập tần số và xác suất' },
-  '8.2': { src: 'video/xstk-t8-2.html', dur: '2:02', title: '8.2 · Định lý Bayes và tỷ lệ nền' },
-  '8.3': { src: 'video/xstk-t8-3.html', dur: '2:09', title: '8.3 · Lãi lỗ kỳ vọng và tổng nhiều máy' },
-  '9.1': { src: 'video/xstk-t9-1.html', dur: '2:01', title: '9.1 · Khoảng tin cậy cho trung bình' },
-  '9.2': { src: 'video/xstk-t9-2.html', dur: '2:05', title: '9.2 · Khoảng tin cậy cho tỷ lệ' },
-  '9.3': { src: 'video/xstk-t9-3.html', dur: '1:58', title: '9.3 · Độ rộng và ý nghĩa mức tin cậy' },
-  '10.1': { src: 'video/xstk-t10-1.html', dur: '2:03', title: '10.1 · Ý tưởng bootstrap' },
-  '10.2': { src: 'video/xstk-t10-2.html', dur: '2:07', title: '10.2 · Sai số chuẩn và khoảng bootstrap' },
-  '10.3': { src: 'video/xstk-t10-3.html', dur: '2:08', title: '10.3 · Kiểm định giả thuyết' },
-  '11.1': { src: 'video/xstk-t11-1.html', dur: '2:02', title: '11.1 · Kiểm định t cho một trung bình' },
-  '11.2': { src: 'video/xstk-t11-2.html', dur: '2:09', title: '11.2 · Kiểm định z cho một tỷ lệ' },
-  '11.3': { src: 'video/xstk-t11-3.html', dur: '2:00', title: '11.3 · Sai lầm loại I, loại II và lực kiểm định' },
-  '12.1': { src: 'video/xstk-t12-1.html', dur: '2:01', title: '12.1 · Kết quả tiềm năng: ATE, ATT, ATC' },
-  '12.2': { src: 'video/xstk-t12-2.html', dur: '2:08', title: '12.2 · Ba giả định nhân quả' },
-  '12.3': { src: 'video/xstk-t12-3.html', dur: '2:06', title: '12.3 · Ngẫu nhiên hóa và thiết kế bắt chéo' },
+  '7.1': { src: 'video/xstk-t7.html', dur: '9:43', title: 'Tuần 7 · Biến ngẫu nhiên liên tục' },
+  '7.2': { src: 'video/xstk-t7.html', dur: '9:43', title: 'Tuần 7 · Biến ngẫu nhiên liên tục' },
+  '7.3': { src: 'video/xstk-t7.html', dur: '9:43', title: 'Tuần 7 · Biến ngẫu nhiên liên tục' },
+  '8.1': { src: 'video/xstk-t8.html', dur: '6:27', title: 'Tuần 8 · Dữ liệu, Bayes và quyết định' },
+  '8.2': { src: 'video/xstk-t8.html', dur: '6:27', title: 'Tuần 8 · Dữ liệu, Bayes và quyết định' },
+  '8.3': { src: 'video/xstk-t8.html', dur: '6:27', title: 'Tuần 8 · Dữ liệu, Bayes và quyết định' },
+  '9.1': { src: 'video/xstk-t9.html', dur: '8:05', title: 'Tuần 9 · Khoảng tin cậy' },
+  '9.2': { src: 'video/xstk-t9.html', dur: '8:05', title: 'Tuần 9 · Khoảng tin cậy' },
+  '9.3': { src: 'video/xstk-t9.html', dur: '8:05', title: 'Tuần 9 · Khoảng tin cậy' },
+  '10.1': { src: 'video/xstk-t10.html', dur: '4:15', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
+  '10.2': { src: 'video/xstk-t10.html', dur: '4:15', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
+  '10.3': { src: 'video/xstk-t10.html', dur: '4:15', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
+  '11.1': { src: 'video/xstk-t11.html', dur: '4:05', title: 'Tuần 11 · Kiểm định t, z và hai loại sai lầm' },
+  '11.2': { src: 'video/xstk-t11.html', dur: '4:05', title: 'Tuần 11 · Kiểm định t, z và hai loại sai lầm' },
+  '11.3': { src: 'video/xstk-t11.html', dur: '4:05', title: 'Tuần 11 · Kiểm định t, z và hai loại sai lầm' },
+  '12.1': { src: 'video/xstk-t12.html', dur: '6:57', title: 'Tuần 12 · Nguyên nhân và tác động' },
+  '12.2': { src: 'video/xstk-t12.html', dur: '6:57', title: 'Tuần 12 · Nguyên nhân và tác động' },
+  '12.3': { src: 'video/xstk-t12.html', dur: '6:57', title: 'Tuần 12 · Nguyên nhân và tác động' },
   '13.1': { src: 'video/xstk-t13-1.html', dur: '2:00', title: '13.1 · Hai loại ngẫu nhiên' },
   '13.2': { src: 'video/xstk-t13-2.html', dur: '1:56', title: '13.2 · Chồng lấn và cân bằng biến nền' },
   '13.3': { src: 'video/xstk-t13-3.html', dur: '2:03', title: '13.3 · Thí nghiệm phân khối' },
@@ -1098,8 +1115,9 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
   /* Danh sách ý lý thuyết cuộn riêng, bấm vào ý nào tô sáng tương ứng trên SVG */
   const list = el('div', 'fl-th-list');
   const g = grp(thKey);
+  const thWk = String(thKey).split('.')[0];
   const thHead = el('div', 'fl-th-head');
-  thHead.append(el('div', 'fl-h', g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết'));
+  thHead.append(el('div', 'fl-h', MERGED_WEEKS[thWk] ? `Lý thuyết · ${MERGED_WEEKS[thWk]}` : (g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết')));
   const tv = TH_VIDEOS[thKey];
   if (tv) {
     const vb = el('button', 'fl-th-vidbtn', `Video ${tv.dur}`);
