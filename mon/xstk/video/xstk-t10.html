@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XSTK · Tuần 10 — Bootstrap và kiểm định giả thuyết</title>
+<title>XSTK · Tuần 10 — Bootstrap và kiểm định (bản giảng chậm)</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -74,48 +74,74 @@ const CUES_SRC=[];const ACTS=[];
 /* Cú pháp cue: {§hiển thị|lời đọc}. Dấu § chỉ để khóa công thức không trùng TOKEN_MAP của môn khác khi chạy TTS; phụ đề tự bỏ §.
    ⟪khóa⟫ là mốc đồng bộ hình, không được đọc. */
 CUES_SRC.push(
-['a01','[[Trâm:]] ⟪a⟫Tuần {§10|mười} có hai chủ đề lạ. [[Phúc:]] ⟪b⟫Một là dùng máy tính để đo độ bất định. Hai là dùng dữ liệu để xét một lời khẳng định.'],
-['a02','[[Phúc:]] ⟪s1⟫Phần đầu gọi là bootstrap, ⟪s2⟫phần sau là kiểm định giả thuyết.'],
+['a01','[[Trâm:]] ⟪a⟫Tuần {§10|mười} học cái gì vậy? [[Phúc:]] ⟪b⟫Hai việc. Một là xem một con số tính từ mẫu chắc đến đâu. Hai là xét xem một lời khẳng định có đứng được không.'],
+['a02','[[Phúc:]] ⟪s1⟫Việc đầu dùng một mẹo tên là bootstrap. ⟪s2⟫Việc sau gọi là kiểm định giả thuyết.'],
 
-['b01','[[Phúc:]] Có ⟪d⟫{§12|mười hai} lần giao hàng, trung bình {§30|ba mươi} phút. ⟪q⟫Con số {§30|ba mươi} đó tin được đến đâu?'],
-['b02','[[Trâm:]] Thì lấy thêm nhiều mẫu rồi so? [[Phúc:]] ⟪no_⟫Thường ta không có thêm. ⟪idea⟫Bootstrap coi chính mẫu này như một tổng thể thu nhỏ, rồi rút lại từ đó.'],
+['b01','[[Phúc:]] Ví dụ: ⟪d⟫thời gian của {§12|mười hai} lần giao hàng. ⟪m⟫Cộng hết được {§360|ba trăm sáu mươi}, chia {§12|mười hai}, trung bình là {§30|ba mươi} phút.'],
+['b02','[[Trâm:]] Xong rồi còn gì? [[Phúc:]] ⟪q⟫Lấy {§12|mười hai} lần giao khác, trung bình có thể là {§27|hai mươi bảy}, hay {§34|ba mươi tư}. Vậy số {§30|ba mươi} chắc đến đâu?'],
+['b03','[[Phúc:]] Tuần trước ta có công thức {§s/√n|ét chia căn n}. ⟪med⟫Nhưng với trung vị, hay nhiều con số khác, không có công thức gọn như vậy.'],
+['b04','[[Trâm:]] Thì đi lấy thêm thật nhiều mẫu? [[Phúc:]] ⟪no_⟫Thường ta không có tiền và thời gian. ⟪idea⟫Bootstrap coi chính {§12|mười hai} số này là một cái túi đại diện cho cả tổng thể, rồi bốc lại từ túi.'],
+['b05','[[Phúc:]] Tóm lại. ⟪r1⟫Con số từ mẫu luôn dao động. ⟪r2⟫Ta muốn biết nó dao động bao nhiêu. ⟪r3⟫Bootstrap làm việc đó chỉ bằng mẫu đang có.'],
 
-['c01','[[Phúc:]] Xem mẫu tí hon cho dễ: ⟪d⟫{§2, 5, 11|hai, năm, mười một}, trung bình là {§6|sáu}. ⟪draw⟫Rút ba lượt, rút xong lại bỏ vào. Đó là rút có hoàn lại.'],
-['c02','[[Phúc:]] ⟪r⟫Chẳng hạn ra {§2, 2, 11|hai, hai, mười một}: số {§2|hai} lặp lại, số {§5|năm} vắng mặt. ⟪m⟫Trung bình mẫu mới là {§5|năm}.'],
-['c03','[[Trâm:]] Sao không rút không hoàn lại? [[Phúc:]] ⟪perm⟫Rút hết ba số mà không trả lại thì chỉ đổi thứ tự. ⟪same⟫Trung bình mãi là {§6|sáu}, chẳng đo được gì.'],
-['c04','[[Phúc:]] ⟪n⟫Mỗi lượt có ba lựa chọn, nên có {§3³ = 27|ba mũ ba, bằng hai mươi bảy} dãy. ⟪gen⟫Tổng quát là {§nⁿ|n mũ n}, kể cả khi hai vị trí có giá trị trùng nhau.'],
-['c05','[[Phúc:]] ⟪v⟫Khả năng một vị trí bị bỏ sót là {§(2/3)³ = 8/27|hai phần ba mũ ba, bằng tám phần hai mươi bảy}. ⟪big⟫Mẫu lớn thì con số này tiến về khoảng {§36,8%|ba mươi sáu phẩy tám phần trăm}.'],
+['c01','[[Phúc:]] Xem cái túi tí hon cho dễ: ⟪d⟫ba viên bi ghi {§2, 5, 11|hai, năm, mười một}. Trung bình là {§6|sáu}.'],
+['c02','[[Phúc:]] Cách bốc: ⟪draw⟫lấy một viên, ghi số, rồi bỏ lại vào túi. Làm ba lượt. Đó gọi là rút có hoàn lại.'],
+['c03','[[Phúc:]] Lượt một ra {§2|hai}. ⟪two⟫Bỏ lại, lượt hai vẫn có thể ra {§2|hai}. ⟪three⟫Lượt ba ra {§11|mười một}.'],
+['c04','[[Phúc:]] Mẫu mới là {§2, 2, 11|hai, hai, mười một}. ⟪m⟫Trung bình của nó là {§15/3 = 5|mười lăm chia ba, bằng năm}. Khác mẫu gốc một chút, đó chính là sự dao động ta muốn đo.'],
+['c05','[[Trâm:]] Sao không lấy ra luôn, khỏi bỏ lại? [[Phúc:]] ⟪perm⟫Lấy hết ba viên mà không trả lại thì chỉ đổi thứ tự. ⟪same⟫Trung bình mãi là {§6|sáu}, chẳng đo được gì.'],
+['c06','[[Phúc:]] Có bao nhiêu cách ra? ⟪n⟫Mỗi lượt ba khả năng, ba lượt là {§3 × 3 × 3 = 27|ba nhân ba nhân ba, bằng hai mươi bảy}. ⟪gen⟫Mẫu có {§n|n} số thì là {§nⁿ|n mũ n}.'],
+['c07','[[Phúc:]] Một điều hay: ⟪v⟫một viên bất kỳ có thể không được bốc lần nào. Mỗi lượt trượt nó với xác suất {§2/3|hai phần ba}, ba lượt đều trượt là {§8/27|tám phần hai mươi bảy}. ⟪big⟫Mẫu lớn thì tỷ lệ này gần {§36,8%|ba mươi sáu phẩy tám phần trăm}.'],
+['c08','[[Phúc:]] Tóm lại. ⟪r1⟫Bốc xong phải bỏ lại. ⟪r2⟫Bốc đúng bằng số phần tử của mẫu gốc. ⟪r3⟫Vì thế có số lặp lại, có số vắng mặt.'],
 
-['d01','[[Phúc:]] Quay lại {§12|mười hai} lần giao. ⟪one⟫Rút lại {§12|mười hai} số, lấy trung bình. ⟪many⟫Rồi lặp {§B = 10000|bê bằng mười nghìn} lần.'],
-['d02','[[Phúc:]] ⟪pile⟫Mười nghìn trung bình xếp chồng lên nhau, tụ quanh {§30|ba mươi}. ⟪se⟫Độ lệch chuẩn của chúng chính là sai số chuẩn bootstrap, khoảng {§2,83|hai phẩy tám ba} phút.'],
-['d03','[[Trâm:]] Có cần chia thêm cho căn {§n|n} không? [[Phúc:]] ⟪no_⟫Không. ⟪why⟫Mỗi chấm đã là trung bình của {§12|mười hai} số rồi.'],
-['d04','[[Phúc:]] Cách một để lấy khoảng {§95%|chín mươi lăm phần trăm}: ⟪cut⟫cắt bỏ {§2,5%|hai phẩy năm phần trăm} mỗi đầu. ⟪res⟫Còn lại từ khoảng {§24,9|hai mươi bốn phẩy chín} đến {§36,0|ba mươi sáu} phút.'],
-['d05','[[Phúc:]] Cách hai: lấy trung bình gốc cộng trừ {§z · SE|dét nhân sai số chuẩn}. ⟪res⟫{§30 ± 1,96×2,83|ba mươi cộng trừ một phẩy chín sáu nhân hai phẩy tám ba}, tức từ {§24,5|hai mươi bốn phẩy năm} đến {§35,5|ba mươi lăm phẩy năm}.'],
-['d06','[[Trâm:]] Sao hai khoảng lệch nhau? [[Phúc:]] ⟪skew⟫Dữ liệu có vài lần giao rất lâu. ⟪asym⟫Khoảng phân vị được phép lệch theo, khoảng cộng trừ thì luôn đối xứng.'],
-['d07','[[Phúc:]] Trong Python, ⟪a⟫{§rng.choice(x, n, replace=True)|hàm rút ngẫu nhiên, bật chế độ có hoàn lại} tạo một mẫu mới. ⟪b⟫{§np.quantile(m, [0.025, 0.975])|hàm phân vị, tại hai phẩy năm và chín mươi bảy phẩy năm phần trăm} cho hai đầu khoảng.'],
+['d01','[[Phúc:]] Giờ quay lại {§12|mười hai} lần giao. Làm ba bước. ⟪s1⟫Bước một, bốc {§12|mười hai} lần có hoàn lại.'],
+['d02','[[Phúc:]] ⟪s2⟫Bước hai, tính trung bình của {§12|mười hai} số vừa bốc, được một chấm. ⟪s3⟫Bước ba, lặp lại {§B = 10000|bê bằng mười nghìn} lần, để máy làm.'],
+['d03','[[Phúc:]] ⟪pile⟫Mười nghìn trung bình xếp chồng theo giá trị. Cột càng cao là giá trị càng hay gặp. ⟪mid⟫Đống này tụ quanh {§30|ba mươi}.'],
+['d04','[[Phúc:]] Đống càng bè ra thì con số {§30|ba mươi} càng lung lay. ⟪se⟫Đo độ bè bằng độ lệch chuẩn của mười nghìn chấm, được khoảng {§2,83|hai phẩy tám ba} phút. Đó là sai số chuẩn bootstrap.'],
+['d05','[[Trâm:]] Có phải chia thêm cho căn {§12|mười hai} không? [[Phúc:]] ⟪no_⟫Không. ⟪why⟫Mỗi chấm đã là một trung bình rồi, độ tản của chúng chính là độ tản của trung bình.'],
+['d06','[[Phúc:]] Tóm lại. ⟪r1⟫Bốc, tính, lặp lại. ⟪r2⟫Được cả một đống giá trị. ⟪r3⟫Độ lệch chuẩn của đống đó là sai số chuẩn.'],
 
-['e01','[[Trâm:]] Vậy tăng {§B|bê} lên một triệu là chính xác hơn hẳn? [[Phúc:]] ⟪mc⟫Chỉ bớt dao động do mô phỏng. ⟪no_⟫Dữ liệu thật vẫn chỉ có {§12|mười hai} số.'],
-['e02','[[Phúc:]] ⟪bias⟫Nếu mẫu gốc bị lệch, chẳng hạn chỉ ghi giờ vắng khách, ⟪copy⟫thì mọi mẫu rút lại đều lệch theo.'],
-['e03','[[Phúc:]] ⟪grp⟫Và nếu mỗi tài xế chạy nhiều chuyến, các chuyến của một người không độc lập. ⟪unit⟫Khi đó rút theo tài xế, giữ nguyên các chuyến bên trong.'],
+['e01','[[Phúc:]] Từ đống đó lấy khoảng {§95%|chín mươi lăm phần trăm}. Cách một, khoảng phân vị. ⟪sort⟫Xếp mười nghìn giá trị từ nhỏ đến lớn.'],
+['e02','[[Phúc:]] ⟪cut⟫Bỏ {§2,5%|hai phẩy năm phần trăm} nhỏ nhất và {§2,5%|hai phẩy năm phần trăm} lớn nhất, tức mỗi đầu {§250|hai trăm năm mươi} giá trị.'],
+['e03','[[Phúc:]] ⟪res⟫Phần còn lại chạy từ khoảng {§24,9|hai mươi bốn phẩy chín} đến {§36,0|ba mươi sáu} phút. Đó chính là khoảng tin cậy.'],
+['e04','[[Phúc:]] Cách hai, giống tuần trước: ⟪f⟫{§30 ± 1,96 × 2,83|ba mươi, cộng trừ một phẩy chín sáu nhân hai phẩy tám ba}. ⟪res⟫Tức từ {§24,5|hai mươi bốn phẩy năm} đến {§35,5|ba mươi lăm phẩy năm}.'],
+['e05','[[Trâm:]] Sao hai cách ra lệch nhau? [[Phúc:]] ⟪skew⟫Vì dữ liệu có vài lần giao rất lâu, như {§41|bốn mươi mốt} và {§55|năm mươi lăm} phút. ⟪asym⟫Khoảng phân vị lệch theo được, còn khoảng cộng trừ luôn đối xứng.'],
+['e06','[[Phúc:]] Tóm lại. ⟪r1⟫Phân vị: cắt hai đầu của đống. ⟪r2⟫Cộng trừ: trung bình gốc, thêm bớt {§1,96|một phẩy chín sáu} sai số. ⟪r3⟫Dữ liệu lệch thì hai cách ra khác nhau.'],
 
-['f01','[[Trâm:]] Sang kiểm định. Nó để làm gì? [[Phúc:]] ⟪claim⟫Trước đây tỷ lệ giao trễ là {§25%|hai mươi lăm phần trăm}. ⟪new_⟫Đổi lộ trình xong, {§24|hai mươi bốn} đơn chỉ trễ {§2|hai} đơn. Tốt lên thật, hay chỉ do may?'],
-['f02','[[Phúc:]] Đặt hai giả thuyết trước khi nhìn số. ⟪h0⟫Giả thuyết không: {§H₀: p = 0,25|tỷ lệ trễ vẫn bằng không phẩy hai lăm}. ⟪h1⟫Đối thuyết: {§H₁: p < 0,25|tỷ lệ trễ đã nhỏ hơn không phẩy hai lăm}.'],
-['f03','[[Phúc:]] ⟪court⟫Giống xử án: tạm coi là vô tội, tức là chưa có gì thay đổi. ⟪ev⟫Chỉ bác bỏ khi bằng chứng đủ hiếm.'],
+['f01','[[Trâm:]] Vậy cho {§B|bê} lên một triệu là chính xác hơn hẳn? [[Phúc:]] ⟪mc⟫Chỉ làm kết quả máy tính đỡ rung. ⟪no_⟫Dữ liệu thật vẫn chỉ có {§12|mười hai} số.'],
+['f02','[[Phúc:]] ⟪bias⟫Nếu mẫu gốc lệch, ví dụ chỉ ghi lúc vắng khách, ⟪copy⟫thì mọi lần bốc lại cũng lệch y như vậy.'],
+['f03','[[Phúc:]] ⟪grp⟫Còn nếu nhiều chuyến cùng một tài xế, các chuyến đó giống nhau, không độc lập. ⟪unit⟫Khi đó phải bốc theo tài xế, giữ nguyên các chuyến bên trong.'],
 
-['g01','[[Phúc:]] Tạm tin giả thuyết không. ⟪dist⟫Khi đó số đơn trễ {§K|ca} theo nhị thức {§n = 24|n bằng hai mươi bốn}, {§p = 0,25|pê bằng không phẩy hai lăm}. ⟪exp⟫Trung bình sẽ có {§6|sáu} đơn trễ.'],
-['g02','[[Phúc:]] ⟪obs⟫Ta thấy có {§2|hai}. ⟪ext⟫Ít trễ đến mức ấy hoặc hơn nữa gồm {§0, 1|không, một} và {§2|hai}. ⟪sum⟫Cộng lại được {§P(K ≤ 2) ≈ 0,040|xác suất khoảng không phẩy không bốn}.'],
-['g03','[[Phúc:]] Đó là giá trị {§p|pê}. ⟪rule⟫Chọn trước mức ý nghĩa {§α = 0,05|an pha bằng không phẩy không năm}. ⟪dec⟫{§0,040 ≤ 0,05|Giá trị này không vượt an pha}, nên bác bỏ giả thuyết không.'],
-['g04','[[Trâm:]] Nếu trễ {§3|ba} đơn? [[Phúc:]] ⟪v⟫Giá trị {§p|pê} thành khoảng {§0,115|không phẩy một một năm}. ⟪d⟫Lớn hơn {§0,05|không phẩy không năm}, nên chưa đủ bằng chứng.'],
-['g05','[[Trâm:]] Tức là chứng minh tỷ lệ vẫn {§25%|hai mươi lăm phần trăm}? [[Phúc:]] ⟪no_⟫Không. Chỉ là chưa đủ bằng chứng để bác. ⟪not⟫Giá trị {§p|pê} cũng chẳng phải xác suất giả thuyết không đúng.'],
+['g01','[[Trâm:]] Sang kiểm định. Nó để làm gì? [[Phúc:]] Thử nghĩ: ⟪coin⟫bạn tung đồng xu mười lần, ra ngửa cả mười. Bạn sẽ nghi nó không công bằng.'],
+['g02','[[Phúc:]] Vì sao nghi? ⟪rare⟫Nếu xu công bằng thì chuyện đó cực hiếm, khoảng một phần nghìn. ⟪idea⟫Kiểm định chỉ là làm phép nghi ngờ đó bằng con số.'],
+['g03','[[Phúc:]] Bài toán: ⟪claim⟫trước đây {§25%|hai mươi lăm phần trăm} đơn giao trễ. ⟪new_⟫Đổi lộ trình xong, {§24|hai mươi bốn} đơn chỉ trễ {§2|hai}. Tốt lên thật, hay chỉ do may?'],
+['g04','[[Phúc:]] Đặt hai giả thuyết. ⟪h0⟫Giả thuyết không, viết {§H₀|hát không}, nghĩa là chẳng có gì đổi: {§p = 0,25|tỷ lệ trễ vẫn là không phẩy hai lăm}.'],
+['g05','[[Phúc:]] ⟪h1⟫Đối thuyết {§H₁|hát một}, điều ta muốn chứng tỏ: {§p < 0,25|tỷ lệ trễ đã nhỏ hơn không phẩy hai lăm}. ⟪first⟫Phải viết ra trước khi nhìn kết quả.'],
+['g06','[[Phúc:]] ⟪court⟫Giống xử án: tạm coi là vô tội. ⟪ev⟫Chỉ kết tội khi bằng chứng quá khó xảy ra với một người vô tội.'],
+['g07','[[Phúc:]] Tóm lại. ⟪r1⟫Giả thuyết không là chuyện cũ, không đổi. ⟪r2⟫Đối thuyết là điều mới muốn chứng tỏ. ⟪r3⟫Tạm tin cái cũ, rồi xem dữ liệu có chịu nổi không.'],
 
-['h01','[[Phúc:]] Chiều của đối thuyết quyết định đuôi. ⟪q⟫Đoán mò {§20|hai mươi} câu trắc nghiệm bốn lựa chọn, một bạn đúng {§9|chín} câu. ⟪exp⟫Đoán mò thì trung bình đúng {§5|năm} câu.'],
-['h02','[[Phúc:]] ⟪one⟫Hỏi có giỏi hơn đoán mò không thì lấy đuôi phải: {§P(X ≥ 9) ≈ 0,041|xác suất đúng từ chín câu trở lên, khoảng không phẩy không bốn một}. ⟪two⟫Hỏi có khác đoán mò không thì nhân đôi, được {§0,082|không phẩy không tám hai}.'],
-['h03','[[Trâm:]] Cùng dữ liệu mà kết luận khác nhau! [[Phúc:]] ⟪w⟫Vì thế phải chọn chiều theo câu hỏi trước khi xem số liệu.'],
-['h04','[[Phúc:]] Trong Python, đuôi trái là ⟪l⟫{§binom.cdf(2, 24, 0.25)|hàm tích lũy, tại hai}. ⟪r⟫Đuôi phải từ {§9|chín} là {§binom.sf(8, 20, 0.25)|hàm đuôi, tại tám}, nhớ lùi một đơn vị.'],
-['h05','[[Trâm:]] Sao không dùng đường chuông? [[Phúc:]] ⟪c⟫Ở ví dụ giao trễ, số trễ kỳ vọng chỉ là {§6|sáu}, chưa tới {§10|mười}. ⟪ex⟫Nên tính chính xác bằng nhị thức.'],
+['h01','[[Phúc:]] Tạm tin tỷ lệ trễ vẫn là {§0,25|không phẩy hai lăm}. ⟪exp⟫Với {§24|hai mươi bốn} đơn, trung bình sẽ trễ {§24 × 0,25 = 6|hai mươi bốn nhân không phẩy hai lăm, bằng sáu} đơn.'],
+['h02','[[Phúc:]] ⟪dist⟫Số đơn trễ {§K|ca} theo phân phối nhị thức. Mỗi cột là khả năng trễ đúng chừng ấy đơn. Cao nhất là quanh {§6|sáu}.'],
+['h03','[[Phúc:]] Ta thấy chỉ có {§2|hai} đơn trễ. ⟪ext⟫Câu hỏi là: ít đến mức {§2|hai} hoặc ít hơn thì hiếm cỡ nào? Tức là gộp {§0, 1|không, một} và {§2|hai}.'],
+['h04','[[Phúc:]] Tính từng cái. ⟪p0⟫Không đơn nào trễ: cả {§24|hai mươi bốn} đơn đúng giờ, {§0,75²⁴ ≈ 0,0010|không phẩy bảy lăm mũ hai mươi bốn, khoảng không phẩy không không một}.'],
+['h05','[[Phúc:]] ⟪p1⟫Đúng một đơn trễ: có {§24|hai mươi bốn} cách chọn đơn đó, được khoảng {§0,0080|không phẩy không không tám}. ⟪p2⟫Đúng hai đơn: {§276|hai trăm bảy mươi sáu} cách, khoảng {§0,0308|không phẩy không ba không tám}.'],
+['h06','[[Phúc:]] ⟪sum⟫Cộng ba số lại, được khoảng {§0,040|không phẩy không bốn}. Con số này gọi là giá trị {§p|pê}.'],
+['h07','[[Trâm:]] Giá trị {§p|pê} nói gì? [[Phúc:]] ⟪say⟫Nếu chẳng có gì đổi, thì chỉ khoảng {§4|bốn} lần trong {§100|một trăm} mới thấy ít trễ như vậy.'],
+['h08','[[Phúc:]] Hiếm bao nhiêu thì đủ để bác? ⟪alpha⟫Ta chọn trước một vạch gọi là mức ý nghĩa, {§α = 0,05|an pha bằng không phẩy không năm}. ⟪dec⟫{§0,040 ≤ 0,05|Giá trị p nằm dưới vạch}, nên bác bỏ giả thuyết không.'],
+['h09','[[Trâm:]] Nếu trễ {§3|ba} đơn thì sao? [[Phúc:]] ⟪v⟫Cộng thêm khả năng đúng ba đơn, được khoảng {§0,115|không phẩy một một năm}. ⟪d⟫Lớn hơn {§0,05|không phẩy không năm}, nên chưa đủ bằng chứng.'],
+['h10','[[Trâm:]] Tức là chứng minh được tỷ lệ vẫn {§25%|hai mươi lăm phần trăm}? [[Phúc:]] ⟪no_⟫Không. Chỉ là chưa đủ bằng chứng để bác. Giống tòa tha bổng, chưa chắc người đó vô tội.'],
+['h11','[[Phúc:]] Một chỗ nhầm nữa: ⟪not⟫giá trị {§p|pê} không phải xác suất giả thuyết không đúng. Nó tính trong lúc đã giả sử giả thuyết không đúng rồi.'],
+['h12','[[Phúc:]] Tóm lại. ⟪r1⟫Giá trị {§p|pê} là độ hiếm của dữ liệu nếu chẳng có gì đổi. ⟪r2⟫Nhỏ hơn hoặc bằng {§α|an pha} thì bác bỏ. ⟪r3⟫Lớn hơn thì chỉ nói chưa đủ bằng chứng.'],
 
-['i01','[[Phúc:]] Nhìn đề, chọn công cụ. ⟪q1⟫Cần khoảng cho thống kê khó, như trung vị, thì bootstrap. ⟪q2⟫Cần xét một lời khẳng định thì kiểm định.'],
-['i02','[[Trâm:]] Tớ tóm lại. ⟪k1⟫Bootstrap rút có hoàn lại. ⟪k2⟫Nó không tạo thêm dữ liệu. [[Phúc:]] ⟪k3⟫Đặt giả thuyết trước khi nhìn số. ⟪k4⟫Không bác bỏ không có nghĩa là đã chứng minh.'],
+['i01','[[Phúc:]] Gộp đuôi nào là do câu hỏi. ⟪q⟫Một bạn đoán {§20|hai mươi} câu trắc nghiệm bốn lựa chọn, đúng {§9|chín} câu. ⟪exp⟫Đoán mò thì trung bình chỉ đúng {§5|năm}.'],
+['i02','[[Phúc:]] ⟪one⟫Hỏi bạn ấy có giỏi hơn đoán mò không, ta gộp phía lớn: đúng từ {§9|chín} câu trở lên, được khoảng {§0,041|không phẩy không bốn một}.'],
+['i03','[[Phúc:]] ⟪two⟫Hỏi bạn ấy có khác đoán mò không, thì quá thấp cũng tính là khác. Cách đơn giản là nhân đôi: khoảng {§0,082|không phẩy không tám hai}.'],
+['i04','[[Trâm:]] Cùng dữ liệu mà kết luận khác nhau! [[Phúc:]] ⟪w⟫Vì thế phải chọn chiều theo câu hỏi, trước khi xem số.'],
+['i05','[[Trâm:]] Sao không dùng đường chuông như tuần trước? [[Phúc:]] ⟪c⟫Ở bài giao hàng, số trễ kỳ vọng chỉ là {§6|sáu}, chưa tới {§10|mười}. ⟪ex⟫Nên tính đúng bằng nhị thức cho chắc.'],
+
+['j01','[[Trâm:]] Gặp đề thì làm sao? [[Phúc:]] ⟪q1⟫Đề hỏi con số chắc đến đâu, hoặc xin một khoảng, thì nghĩ đến bootstrap. ⟪q2⟫Đề hỏi có tốt hơn, có khác không, thì kiểm định.'],
+['k01','[[Phúc:]] Cậu tự làm nhé. ⟪g⟫Tung đồng xu mười lần được chín mặt ngửa. ⟪ask⟫Ở mức {§0,05|không phẩy không năm}, có đủ để nói xu nghiêng về mặt ngửa không? Viết giả thuyết rồi tính giá trị {§p|pê}.'],
+['l01','[[Phúc:]] Đáp án. ⟪s1⟫Giả thuyết không: xu công bằng, {§p = 0,5|pê bằng không phẩy năm}. ⟪s2⟫Đối thuyết: {§p > 0,5|pê lớn hơn không phẩy năm}.'],
+['l02','[[Phúc:]] ⟪s3⟫Từ chín ngửa trở lên: chín ngửa có {§10|mười} cách, mười ngửa có {§1|một} cách, trên tổng {§1024|một nghìn không trăm hai mươi tư}. Được khoảng {§0,011|không phẩy không mười một}. ⟪s4⟫Nhỏ hơn {§0,05|không phẩy không năm}, nên bác bỏ.'],
+['l03','[[Trâm:]] Tớ làm được rồi! Tớ tóm lại cả bài. ⟪k1⟫Bootstrap bốc có hoàn lại. ⟪k2⟫Nó không tạo thêm dữ liệu. [[Phúc:]] ⟪k3⟫Đặt giả thuyết trước khi nhìn số. ⟪k4⟫Không bác bỏ không có nghĩa là đã chứng minh.'],
 );
 /* ================= LÕI DỰNG PHIM ================= */
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
@@ -148,7 +174,7 @@ CUES_SRC.forEach(([id,raw0])=>{
 });
 CUES.forEach((c,i)=>{
   const m=TMAP[c.id];
-  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.28:0.6;c.dur=c.words/4.3+0.6;}
+  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.7:0.6;c.dur=c.words/2.8+1.6;}
   c.end=c.start+c.dur; c.src='./audio/b100/'+c.id+'.mp3'; TOT=c.end+1.2;
   const p=c.raw.split(/\[\[(Trâm|Phúc):\]\]/), parts=[];
   for(let k=1;k<p.length;k+=2)chunkTurn(p[k+1]).forEach((ch,j)=>parts.push({w:Math.max(4,sayOf(ch).length),h:(j?'':'<span class="hl">'+p[k]+':</span> ')+subHtml(ch)}));
@@ -216,7 +242,7 @@ function area(g,f,u,v,col,al=1){if(al<=.01||v<=u)return;X.save();X.globalAlpha*=
 function curve(g,f,u,v,col=C.blue,w=5,al=1){if(al<=.01||v<=u)return;X.save();X.globalAlpha*=al;X.strokeStyle=col;X.lineWidth=w;X.beginPath();for(let i=0;i<=200;i++){const s=u+(v-u)*i/200;i?X.lineTo(g.x(s),g.y(f(s))):X.moveTo(g.x(s),g.y(f(s)));}X.stroke();X.restore();}
 function axis(g,ticks,al=1){seg(g.l,g.bt,g.r,g.bt,C.axis,3,null,al);ticks.forEach(([v,s])=>{seg(g.x(v),g.bt,g.x(v),g.bt+8,C.axis,3,null,al);tx(s,g.x(v),g.bt+36,23,al,C.mut,'center');});}
 const AR='#3d5f88', AG='#8a6c38', RX=1005;
-const CH=[['a01','Bản đồ tuần 10'],['b01','1. Ý tưởng bootstrap'],['c01','2. Rút có hoàn lại'],['d01','3. Sai số và khoảng'],['e01','4. Giới hạn'],['f01','5. Đặt giả thuyết'],['g01','6. Giá trị p'],['h01','7. Chọn đuôi, Python'],['i01','8. Nhận dạng đề']];
+const CH=[['a01','Câu hỏi của bài'],['b01','1. Vì sao cần bootstrap'],['c01','2. Rút có hoàn lại'],['d01','3. Làm bootstrap'],['e01','4. Hai loại khoảng'],['f01','5. Giới hạn'],['g01','6. Đặt giả thuyết'],['h01','7. Giá trị p'],['i01','8. Một phía, hai phía'],['j01','9. Nhận dạng đề'],['k01','Tự làm thử'],['l01','Đáp án']];
 /* chọn chương */
 const chSel=document.createElement('select');
 chSel.setAttribute('aria-label','Chọn chương');
@@ -224,67 +250,93 @@ chSel.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;background
 CH.forEach(([id,n])=>{const o=document.createElement('option');o.value=id;o.textContent=n;chSel.appendChild(o);});
 ['click','pointerdown','pointerup','keydown','dblclick','touchstart','touchend'].forEach(ev=>chSel.addEventListener(ev,e=>e.stopPropagation()));
 chSel.addEventListener('change',()=>{g=cue(chSel.value).start-.2;renderAt(g,true);chSel.blur();});
-st.appendChild(chSel);
+const bar=document.createElement('div');bar.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;display:flex;gap:8px;max-width:62%';
+chSel.style.position='static';chSel.style.maxWidth='100%';chSel.style.minWidth='0';
+let stopOn=true,lastStop=-1;
+const stopBtn=document.createElement('button');stopBtn.type='button';
+stopBtn.style.cssText=chSel.style.cssText;stopBtn.style.whiteSpace='nowrap';
+const stopTxt=()=>{stopBtn.textContent=stopOn?'Tự dừng: bật':'Tự dừng: tắt';stopBtn.setAttribute('aria-pressed',stopOn?'true':'false');};stopTxt();
+['click','pointerdown','pointerup','keydown','dblclick','touchstart','touchend'].forEach(ev=>stopBtn.addEventListener(ev,e=>e.stopPropagation()));
+stopBtn.addEventListener('click',()=>{stopOn=!stopOn;stopTxt();stopBtn.blur();});
+bar.appendChild(stopBtn);bar.appendChild(chSel);st.appendChild(bar);
+/* dừng ngay trước khi sang phần mới, để người xem đọc lại phần tóm tắt */
+function chStop(g0){if(!stopOn)return;for(const [id] of CH.slice(1)){const b=CUES[CID[id]-1].end-.12;if(g0<b&&g>=b&&lastStop!==b){lastStop=b;g=b;pl=0;updateButtons();showUI();return;}}if(g<lastStop-.5)lastStop=-1;}
 let chNow='';
 const ttl=(t,a=1)=>{let c=CH[0][0];CH.forEach(([id])=>{if(on(id))c=id;});if(c!==chNow){chNow=c;chSel.value=c;}title(t,a);};
 const k=(c,key,s)=>KM(c,key,s);
-const gold='#8a6c38',vn=v=>String(v).replace('.',',');
-const list=(items,y0,gap)=>items.forEach(([h,d,a,c],i)=>{const y=y0+i*gap;box(200,y-34,9,74,c,a);hd(h,240,y,34,a,C.ink);tx(d,240,y+36,26,a,C.mut);});
+const gold='#8a6c38',ph=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),bell=(mu,s)=>v=>ph((v-mu)/s)/s;
+const list=(items,y0,gap)=>items.forEach(([h,d,a,c],i)=>{const y=y0+i*gap;box(160,y-34,9,74,c,a);hd(h,200,y,34,a,C.ink);tx(d,200,y+36,27,a,C.mut);});
+const recap=(name,from,to,title,lines)=>A(name,from,to,()=>{ttl(title);tx('TÓM LẠI PHẦN NÀY',160,140,26,1,C.line,'left',800);lines.forEach(([h,d],i)=>{const a=k(from,'r'+(i+1)),y=220+i*115;box(160,y-38,60,60,gold,a);tx(String(i+1),190,y+6,32,a,C.ink,'center',800);hd(h,250,y-4,34,a,C.ink);tx(d,250,y+34,26,a,C.mut);});});
+/* bảng các bước: [nhãn, phép tính, độ hiện] */
+function steps(given,rows){tx(given,640,135,32,1,C.mut,'center');rows.forEach(([l,f,a],i)=>{const y=215+i*95;box(150,y-42,200,62,i===3?gold:'#2f4560',a);tx('Bước '+(i+1),250,y-2,28,a,C.ink,'center',800);tx(l,380,y-14,25,a,C.mut);hd(f,380,y+24,36,a,i===3?C.line:C.ink);});}
 function ball(x,y,v,o={}){const a=o.a==null?1:o.a;if(a<=.01)return;dot(x,y,o.r||34,o.col||'#3d5f88',a);tx(String(v),x,y+(o.r||34)*.3,(o.r||34)*.85,a,C.ink,'center',800);}
-A('intro','a01','b01',()=>{ttl('Tuần 10: bootstrap và kiểm định');
-  if(!on('a02')){hd('con số này chắc đến đâu?',640,280,48,k('a01','a'),C.ink,'center');hd('lời khẳng định này có đúng?',640,380,44,k('a01','b'),C.line,'center');}
-  else list([['Bootstrap','rút lại từ chính mẫu để đo độ bất định',k('a02','s1'),C.blue],['Kiểm định giả thuyết','dữ liệu có đủ để bác bỏ không?',k('a02','s2'),C.line]],230,140);});
 const DATA=[18,21,22,24,25,27,28,30,33,36,41,55];
 const sample=(a,y=230,hl)=>DATA.forEach((v,i)=>ball(145+i*90,y,v,{a,col:hl&&v>=41?'#8a6c38':null}));
-A('data','b01','b02',()=>{ttl('12 lần giao hàng (phút)');const d=k('b01','d');sample(d);hd('trung bình = 30',640,370,52,d,C.ink,'center');hd('tin được đến đâu?',640,460,44,k('b01','q'),C.line,'center');});
-A('idea','b02','c01',()=>{ttl('Mẫu như một tổng thể thu nhỏ');const n=k('b02','no_'),i=k('b02','idea');sample(1);no('lấy thêm nhiều mẫu thật',430,350,n,36);hd('rút lại từ chính 12 số này',640,450,44,i,C.line,'center');});
 const P3=[[440,200],[640,200],[840,200]];
 function tiny(a){[2,5,11].forEach((v,i)=>ball(P3[i][0],200,v,{a,r:46}));}
-A('tiny','c01','c03',()=>{const s=on('c02');ttl('Rút có hoàn lại');const d=s?1:k('c01','d');tiny(d);tx('mẫu gốc: trung bình 6',640,300,30,d,C.mut,'center');
-  if(!s){const w=k('c01','draw');const t=Math.floor(T*1.6)%3;if(w>.5){box(P3[t][0]-52,130,104,8,C.line,1);}hd('rút → ghi lại → bỏ vào',640,430,42,w,C.line,'center');}
-  else{const r=k('c02','r');[2,2,11].forEach((v,i)=>ball(440+i*200,400,v,{a:r,r:46,col:'#8a6c38'}));tx('mẫu bootstrap',200,410,30,r,C.line,'center');hd('trung bình = 15/3 = 5',640,520,42,k('c02','m'),C.ink,'center');}});
-A('perm','c03','c04',()=>{ttl('Không hoàn lại thì chỉ đổi thứ tự');const p=k('c03','perm'),m=k('c03','same');[[2,5,11],[11,2,5],[5,11,2]].forEach((row,j)=>{row.forEach((v,i)=>ball(300+i*90,170+j*110,v,{a:p,r:36}));hd('trung bình 6',760,182+j*110,40,m,C.line,'left');});});
-A('count','c04','c05',()=>{ttl('Có bao nhiêu dãy?');const n=k('c04','n');const V=[2,5,11];for(let i=0;i<27;i++){const a=V[i/9|0],b=V[(i/3|0)%3],c=V[i%3];tx(`${a} · ${b} · ${c}`,190+(i%9)*112,200+(i/9|0)*70,24,cl(n*30-i),C.ink,'center');}hd('3 × 3 × 3 = 27',640,450,48,n,C.line,'center');tx('tổng quát: nⁿ dãy có thứ tự',640,520,32,k('c04','gen'),C.mut,'center');});
-A('oob','c05','d01',()=>{ttl('Vị trí bị bỏ sót');const v=k('c05','v');tiny(1);dot(440,200,52,C.neg,.001);box(385,140,110,8,C.neg,v);tx('vị trí này',440,120,28,v,C.neg,'center');hd('(2/3)³ = 8/27 ≈ 0,30',640,370,48,v,C.ink,'center');hd('(1 − 1/n)ⁿ → 1/e ≈ 36,8%',640,470,44,k('c05','big'),C.line,'center');});
+A('start','a01','b01',()=>{ttl('Tuần 10: bootstrap và kiểm định');
+  if(!on('a02')){hd('con số này chắc đến đâu?',640,280,48,k('a01','a'),C.ink,'center');hd('lời khẳng định này có đứng được?',640,380,44,k('a01','b'),C.line,'center');}
+  else list([['Bootstrap','bốc lại từ chính mẫu để đo độ lung lay',k('a02','s1'),C.blue],['Kiểm định giả thuyết','dữ liệu có đủ để bác bỏ không?',k('a02','s2'),C.line]],230,140);});
+A('data','b01','b03',()=>{const s=on('b02');ttl(s?'Số 30 chắc đến đâu?':'12 lần giao hàng (phút)');sample(s?1:k('b01','d'));
+  if(!s)hd('360 / 12 = 30 phút',640,390,52,k('b01','m'),C.line,'center');else{const q=k('b02','q');tx('mẫu khác có thể ra:',640,350,32,q,C.mut,'center');hd('27 ?    34 ?',640,440,54,q,C.line,'center');}});
+A('med','b03','b04',()=>{ttl('Không phải số nào cũng có công thức');const m=k('b03','med');hd('trung bình:  s / √n',640,240,52,1,C.ink,'center');hd('trung vị, tỷ số, …:  ?',640,390,52,m,C.line,'center');});
+A('idea','b04','b05',()=>{ttl('Mẫu như một cái túi đại diện');const n=k('b04','no_'),i=k('b04','idea');sample(1);no('đi lấy thêm thật nhiều mẫu',420,350,n,36);hd('bốc lại từ chính 12 số này',640,460,44,i,C.line,'center');});
+recap('rb','b05','c01','Phần 1: vì sao cần bootstrap',[['Con số từ mẫu luôn dao động','mẫu khác thì ra số khác'],['Cần biết nó dao động bao nhiêu','để biết tin được đến đâu'],['Bootstrap chỉ dùng mẫu đang có','không cần công thức riêng']]);
+A('tiny','c01','c03',()=>{const s=on('c02');ttl(s?'Rút có hoàn lại':'Cái túi tí hon');const d=s?1:k('c01','d');tiny(d);hd('trung bình = 6',640,320,42,d,C.ink,'center');if(s)hd('bốc → ghi số → bỏ lại',640,460,46,k('c02','draw'),C.line,'center');});
+A('draws','c03','c05',()=>{const s=on('c04');ttl(s?'Mẫu bootstrap':'Ba lượt bốc');tiny(1);tx('trong túi',210,210,30,1,C.mut,'center');const a=[1,s?1:k('c03','two'),s?1:k('c03','three')];
+  [2,2,11].forEach((v,i)=>{ball(440+i*200,385,v,{a:a[i],r:46,col:'#8a6c38'});tx('lượt '+(i+1),440+i*200,465,28,a[i],C.mut,'center');});if(s)hd('(2 + 2 + 11) / 3 = 15 / 3 = 5',640,545,44,k('c04','m'),C.line,'center');});
+A('perm','c05','c06',()=>{ttl('Không hoàn lại thì chỉ đổi thứ tự');const p=k('c05','perm'),m=k('c05','same');[[2,5,11],[11,2,5],[5,11,2]].forEach((row,j)=>{row.forEach((v,i)=>ball(300+i*90,170+j*110,v,{a:p,r:36}));hd('trung bình 6',760,182+j*110,40,m,C.line,'left');});});
+A('count','c06','c07',()=>{ttl('Có bao nhiêu dãy?');const n=k('c06','n');const V=[2,5,11];for(let i=0;i<27;i++){const a=V[i/9|0],b=V[(i/3|0)%3],c=V[i%3];tx(`${a} · ${b} · ${c}`,190+(i%9)*112,200+(i/9|0)*70,24,cl(n*30-i),C.ink,'center');}hd('3 × 3 × 3 = 27',640,450,48,n,C.line,'center');tx('tổng quát: nⁿ dãy có thứ tự',640,520,32,k('c06','gen'),C.mut,'center');});
+A('oob','c07','c08',()=>{ttl('Viên bi bị bỏ sót');const v=k('c07','v');tiny(1);box(385,140,110,8,C.neg,v);tx('viên này',440,120,28,v,C.neg,'center');hd('(2/3)³ = 8/27 ≈ 0,30',640,370,48,v,C.ink,'center');hd('(1 − 1/n)ⁿ → 1/e ≈ 36,8%',640,470,44,k('c07','big'),C.line,'center');});
 /* 10000 trung bình */
-const MS=(()=>{let a=7;const R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};return Array.from({length:10000},()=>{let s=0;for(let i=0;i<12;i++)s+=DATA[R()*12|0];return s/12;});})();
-const HX=v=>140+(v-20)*50,BIN=(()=>{const h=new Array(80).fill(0);MS.forEach(v=>{const i=Math.floor((v-20)*4);if(i>=0&&i<80)h[i]++;});return h;})(),HM=Math.max(...BIN);
+const BMS=(()=>{let a=7;const R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};return Array.from({length:10000},()=>{let s=0;for(let i=0;i<12;i++)s+=DATA[R()*12|0];return s/12;});})();
+const HX=v=>140+(v-20)*50,BIN=(()=>{const h=new Array(80).fill(0);BMS.forEach(v=>{const i=Math.floor((v-20)*4);if(i>=0&&i<80)h[i]++;});return h;})(),HM=Math.max(...BIN);
 function pile(frac_,cut){BIN.forEach((c,i)=>{const lo=20+i/4,h=c/HM*260*frac_;const out=cut>.5&&(lo+.25<=24.92||lo>=36);if(h>0)box(HX(lo)+1,440-h,10.5,h,out?'#a55a55':'#4a6b93',1);});seg(140,440,1140,440,C.axis,2);for(let v=20;v<=40;v+=4){seg(HX(v),440,HX(v),450,C.axis,2);tx(String(v),HX(v),482,26,1,C.mut,'center');}}
-A('boot1','d01','d02',()=>{ttl('Một lượt, rồi 10 000 lượt');const o=k('d01','one'),m=k('d01','many');sample(1,170);tx('một mẫu rút lại:',640,285,28,o,C.mut,'center');[21,21,55,30,18,27,27,41,22,30,36,24].forEach((v,i)=>ball(145+i*90,350,v,{a:o,col:'#8a6c38'}));hd('lặp B = 10 000 lần',640,490,48,m,C.line,'center');});
-A('boot2','d02','d04',()=>{const s=on('d03');ttl(s?'Không chia thêm cho √n':'Các trung bình bootstrap');pile(s?1:k('d02','pile',2),0);
-  if(!s){hd('SE boot ≈ 2,83 phút',640,130,48,k('d02','se'),C.line,'center');}else{no('SE = 2,83 / √12',390,130,k('d03','no_'),38);tx('mỗi cột đã đếm các trung bình của 12 số',640,185,30,k('d03','why'),C.ink,'center');}
-  tx('cột cao: trung bình đó xuất hiện nhiều',640,530,26,1,C.mut,'center');});
-A('pct','d04','d05',()=>{ttl('Khoảng phân vị 95%');const c=k('d04','cut');pile(1,c);tx('đỏ: 2,5% mỗi đầu',640,530,28,c,C.neg,'center');hd('[24,9 ; 36,0] phút',640,140,52,k('d04','res'),C.line,'center');});
-A('sym','d05','d07',()=>{const s=on('d06');ttl(s?'Vì sao hai khoảng lệch nhau':'Khoảng đối xứng theo SE');const r=s?1:k('d05','res');
-  if(!s)hd('30 ± 1,96 × 2,83',640,170,48,1,C.ink,'center');else{sample(k('d06','skew'),160,true);}
-  const X=v=>140+(v-20)*50;[[300,24.9,36,'phân vị',gold],[390,24.45,35.55,'đối xứng','#3f6b58']].forEach(([y,l,u,n,c],i)=>{const a=i?r:1;box(X(l),y-14,X(u)-X(l),28,c,a);dot(X(30),y,10,C.ink,a);tx(n,190,y+10,28,a,C.ink,'center');tx(`[${vn(l===24.45?24.5:l)} ; ${vn(u===35.55?35.5:u===36?'36,0':u)}]`,1095,y+10,28,a,C.ink,'center');});
-  if(s)hd('phân vị được phép lệch',640,500,40,k('d06','asym'),C.line,'center');});
-A('pyb','d07','e01',()=>{ttl('Bootstrap trong Python');const a=k('d07','a'),b=k('d07','b');code('m = [rng.choice(x, n, replace=True).mean()',220,220,a,C.ink,34);code('     for _ in range(10000)]',220,275,a,C.ink,34);code('np.std(m)                    # SE boot',220,370,a,C.mut,34);code('np.quantile(m, [0.025, 0.975])',220,440,b,C.pos,34);});
-A('limB','e01','e02',()=>{ttl('Tăng B giúp gì?');const m=k('e01','mc'),n=k('e01','no_');hd('B lớn hơn → kết quả ổn định hơn',640,220,44,m,C.ink,'center');sample(1,340);hd('dữ liệu thật vẫn chỉ 12 số',640,480,44,n,C.line,'center');});
-A('limBias','e02','e03',()=>{ttl('Mẫu lệch thì bootstrap lệch theo');const b=k('e02','bias'),c=k('e02','copy');for(let i=0;i<48;i++){const x=120+(i%12)*40,y=200+(i/12|0)*60;dot(x,y,14,i<12?C.line:'#4a5f7d',b);}tx('chỉ ghi giờ vắng (vàng)',340,480,28,b,C.line,'center');for(let j=0;j<4;j++)for(let i=0;i<6;i++)dot(760+i*60,200+j*60,14,C.line,c);tx('mẫu rút lại: toàn giờ vắng',910,480,28,c,C.neg,'center');});
-A('clus','e03','f01',()=>{ttl('Dữ liệu theo cụm');const g=k('e03','grp'),u=k('e03','unit');['A','B','C','D'].forEach((n,i)=>{const x=260+i*255;tx('tài xế '+n,x,180,32,g,C.ink,'center');for(let j=0;j<6;j++)dot(x-30+(j%2)*60,240+(j/2|0)*60,18,[C.blue,C.pos,C.line,C.neg][i],g);box(x-75,420,150,10,[C.blue,C.pos,C.line,C.neg][i],u);});hd('rút theo tài xế, không rút từng chuyến',640,510,38,u,C.line,'center');});
-/* kiểm định */
+A('boot1','d01','d03',()=>{const s=on('d02');ttl('Ba bước bootstrap');tx('mẫu gốc',640,125,28,1,C.mut,'center');sample(1,175);const a=s?1:k('d01','s1');[21,21,55,30,18,27,27,41,22,30,36,24].forEach((v,i)=>ball(145+i*90,300,v,{a,col:'#8a6c38'}));tx('bước 1: bốc 12 lần có hoàn lại',640,375,30,a,C.ink,'center');
+  if(s){hd('bước 2: trung bình = 352 / 12 ≈ 29,3',640,455,40,k('d02','s2'),C.line,'center');hd('bước 3: lặp B = 10 000 lần',640,540,40,k('d02','s3'),C.ink,'center');}});
+A('pile','d03','d05',()=>{const s=on('d04');ttl(s?'Đo độ bè của đống':'Mười nghìn trung bình');pile(s?1:k('d03','pile',2),0);
+  if(!s)hd('tụ quanh 30',640,135,44,k('d03','mid'),C.line,'center');else hd('sai số chuẩn bootstrap ≈ 2,83 phút',640,135,44,k('d04','se'),C.line,'center');tx('cột cao: trung bình đó xuất hiện nhiều',640,540,28,1,C.mut,'center');});
+A('nodiv','d05','d06',()=>{ttl('Không chia thêm cho √n');pile(1,0);no('2,83 / √12',530,135,k('d05','no_'),40);tx('mỗi giá trị trong đống đã là trung bình của 12 số',640,540,28,k('d05','why'),C.ink,'center');});
+recap('rd','d06','e01','Phần 3: làm bootstrap',[['Bốc → tính trung bình → lặp lại','thường lặp vài nghìn lần trở lên'],['Được một đống giá trị','cho thấy trung bình dao động ra sao'],['Độ lệch chuẩn của đống = SE','ở đây khoảng 2,83 phút']]);
+function row(v,y,a){tx(v,640,y,34,a,C.ink,'center');}
+A('sort','e01','e02',()=>{ttl('Cách 1: khoảng phân vị');const s=k('e01','sort');hd('xếp từ nhỏ đến lớn',640,220,48,s,C.line,'center');row('giá trị số 1  <  số 2  <  số 3  <  …  <  số 10 000',360,s);});
+A('pct','e02','e04',()=>{const s=on('e03');ttl(s?'Phần giữa 95%':'Cắt hai đầu');pile(1,s?1:k('e02','cut'));if(!s)hd('bỏ 250 nhỏ nhất và 250 lớn nhất',640,135,40,k('e02','cut'),C.neg,'center');else hd('[24,9 ; 36,0] phút',640,135,52,k('e03','res'),C.line,'center');tx('đỏ: phần bị cắt, mỗi đầu 2,5%',640,540,28,1,C.neg,'center');});
+A('sym','e04','e06',()=>{const s=on('e05');ttl(s?'Vì sao hai khoảng lệch nhau':'Cách 2: cộng trừ 1,96 sai số');const r=s?1:k('e04','res');
+  if(!s)hd('30 ± 1,96 × 2,83',640,170,52,k('e04','f'),C.ink,'center');else sample(k('e05','skew'),160,true);
+  const X=v=>140+(v-20)*50;[[300,24.9,36,'phân vị','[24,9 ; 36,0]',gold],[390,24.45,35.55,'cộng trừ','[24,5 ; 35,5]','#3f6b58']].forEach(([y,l,u,n,t,c],i)=>{const a=i?r:1;box(X(l),y-14,X(u)-X(l),28,c,a);dot(X(30),y,10,C.ink,a);tx(n,200,y+10,28,a,C.ink,'center');tx(t,1100,y+10,28,a,C.ink,'center');});
+  if(s)hd('phân vị được phép lệch hai bên',640,500,40,k('e05','asym'),C.line,'center');});
+recap('re','e06','f01','Phần 4: hai loại khoảng',[['Phân vị: cắt 2,5% mỗi đầu','[24,9 ; 36,0]'],['Cộng trừ: 30 ± 1,96 × SE','[24,5 ; 35,5]'],['Dữ liệu lệch thì hai cách khác nhau','vài lần giao rất lâu kéo đuôi phải']]);
+A('limB','f01','f02',()=>{ttl('Tăng B giúp gì?');const m=k('f01','mc'),n=k('f01','no_');hd('B lớn hơn → kết quả ổn định hơn',640,220,44,m,C.ink,'center');sample(1,340);hd('dữ liệu thật vẫn chỉ 12 số',640,480,44,n,C.line,'center');});
+A('limBias','f02','f03',()=>{ttl('Mẫu lệch thì bootstrap lệch theo');const b=k('f02','bias'),c=k('f02','copy');for(let i=0;i<48;i++){const x=120+(i%12)*40,y=200+(i/12|0)*60;dot(x,y,14,i<12?C.line:'#4a5f7d',b);}tx('chỉ ghi giờ vắng (vàng)',340,480,28,b,C.line,'center');for(let j=0;j<4;j++)for(let i=0;i<6;i++)dot(760+i*60,200+j*60,14,C.line,c);tx('mẫu rút lại: toàn giờ vắng',910,480,28,c,C.neg,'center');});
+A('clus','f03','g01',()=>{ttl('Dữ liệu theo cụm');const g=k('f03','grp'),u=k('f03','unit');['A','B','C','D'].forEach((n,i)=>{const x=260+i*255;tx('tài xế '+n,x,180,32,g,C.ink,'center');for(let j=0;j<6;j++)dot(x-30+(j%2)*60,240+(j/2|0)*60,18,[C.blue,C.pos,C.line,C.neg][i],g);box(x-75,420,150,10,[C.blue,C.pos,C.line,C.neg][i],u);});hd('rút theo tài xế, không rút từng chuyến',640,510,38,u,C.line,'center');});
+function coin(x,y,a,h){dot(x,y,36,h?gold:'#4a5f7d',a);tx(h?'N':'S',x,y+11,32,a,C.ink,'center',800);}
+A('coin','g01','g03',()=>{const s=on('g02');ttl('Một phép nghi ngờ quen thuộc');const c=s?1:k('g01','coin');for(let i=0;i<10;i++)coin(235+i*90,220,c,true);tx('N = ngửa: 10 lần cả 10',640,310,30,c,C.mut,'center');
+  if(s){hd('nếu xu công bằng: (1/2)¹⁰ ≈ 0,001',640,420,46,k('g02','rare'),C.ink,'center');hd('quá hiếm → nghi xu không công bằng',640,520,40,k('g02','idea'),C.line,'center');}});
 function orders(n,late,a,x0=110,y0=170){for(let i=0;i<n;i++)box(x0+(i%8)*58,y0+(i/8|0)*58,48,48,i<late?'#d9736a':'#3f6b58',a);}
-A('claim','f01','f02',()=>{ttl('Tốt lên thật, hay do may?');const c=k('f01','claim'),n=k('f01','new_');tx('trước đây: 25% đơn trễ',330,140,34,c,C.ink,'center');orders(24,6,c);tx('lộ trình mới: trễ 2/24',930,140,34,n,C.line,'center');orders(24,2,n,710,170);hd('do may mắn?',640,450,44,n,C.line,'center');});
-A('hyp','f02','f03',()=>{ttl('Hai giả thuyết');const a=k('f02','h0'),b=k('f02','h1');box(150,190,450,220,'#26384c',a);tx('giả thuyết không',375,250,30,a,C.mut,'center');hd('H₀: p = 0,25',375,340,46,a,C.ink,'center');box(680,190,450,220,'#2c4a3c',b);tx('đối thuyết',905,250,30,b,C.mut,'center');hd('H₁: p < 0,25',905,340,46,b,C.line,'center');tx('đặt trước khi nhìn dữ liệu',640,500,34,b,C.ink,'center');});
-A('court','f03','g01',()=>{ttl('Giống một phiên tòa');const a=k('f03','court'),b=k('f03','ev');hd('tạm coi H₀ đúng',640,260,52,a,C.ink,'center');tx('(chưa có gì thay đổi)',640,320,32,a,C.mut,'center');hd('chỉ bác bỏ khi dữ liệu quá hiếm dưới H₀',640,440,40,b,C.line,'center');});
+A('claim','g03','g04',()=>{ttl('Tốt lên thật, hay do may?');const c=k('g03','claim'),n=k('g03','new_');tx('trước đây: 25% đơn trễ',330,140,34,c,C.ink,'center');orders(24,6,c);tx('lộ trình mới: trễ 2/24',930,140,34,n,C.line,'center');orders(24,2,n,710,170);hd('do may mắn?',640,450,44,n,C.line,'center');});
+A('hyp','g04','g06',()=>{const s=on('g05');ttl('Hai giả thuyết');const a=s?1:k('g04','h0'),b=s?k('g05','h1'):0;box(150,170,450,230,'#26384c',a);tx('giả thuyết không: như cũ',375,230,30,a,C.mut,'center');hd('H₀: p = 0,25',375,330,46,a,C.ink,'center');box(680,170,450,230,'#2c4a3c',b);tx('đối thuyết: điều muốn chứng tỏ',905,230,27,b,C.mut,'center');hd('H₁: p < 0,25',905,330,46,b,C.line,'center');tx('p: tỷ lệ đơn trễ thật của lộ trình mới',640,460,30,a,C.ink,'center');if(s)tx('viết ra trước khi nhìn kết quả',640,530,34,k('g05','first'),C.line,'center');});
+A('court','g06','g07',()=>{ttl('Giống một phiên tòa');const a=k('g06','court'),b=k('g06','ev');hd('tạm coi H₀ đúng',640,250,52,a,C.ink,'center');tx('(như bị cáo được coi là vô tội)',640,320,32,a,C.mut,'center');hd('chỉ bác bỏ khi dữ liệu quá hiếm dưới H₀',640,450,40,b,C.line,'center');});
+recap('rg','g07','h01','Phần 6: đặt giả thuyết',[['H₀: không có gì thay đổi','p = 0,25'],['H₁: điều mới muốn chứng tỏ','p < 0,25'],['Tạm tin H₀ rồi xét dữ liệu','dữ liệu quá hiếm thì bác bỏ H₀']]);
 const PM=(()=>{const o=[Math.pow(.75,24)];for(let i=0;i<14;i++)o.push(o[i]*(24-i)/(i+1)/3);return o;})();
 function bars(hl,a){PM.forEach((p,i)=>{const x=160+i*66,h=p*1000;box(x,440-h,50,h,i<=hl?gold:'#4a6b93',a);tx(String(i),x+25,480,26,a,i<=hl?C.line:C.mut,'center');});tx('số đơn trễ K',640,525,26,a,C.mut,'center');}
-A('null','g01','g02',()=>{ttl('Nếu H₀ đúng thì sao?');const d=k('g01','dist'),e=k('g01','exp');bars(-1,d);tx('cột: xác suất của từng số đơn trễ',150,135,28,d,C.mut);hd('E(K) = 24 × 0,25 = 6',640,205,42,e,C.line,'center');});
-A('pval','g02','g04',()=>{const s=on('g03');ttl(s?'So với mức ý nghĩa':'Giá trị p');const o=s?1:k('g02','obs'),e=s?1:k('g02','ext');bars(e>.5?2:-1,1);if(o>.5)box(292,455+38,50,6,C.line,1);
-  if(!s){tx('quan sát: 2',640,135,34,o,C.line,'center');hd('p = P(K ≤ 2) ≈ 0,040',640,200,44,k('g02','sum'),C.line,'center');}
-  else{hd('α = 0,05',640,135,42,k('g03','rule'),C.ink,'center');hd('0,040 ≤ 0,05 → bác bỏ H₀',640,200,40,k('g03','dec'),C.line,'center');}});
-A('p3','g04','g05',()=>{ttl('Nếu trễ 3 đơn');bars(3,1);hd('P(K ≤ 3) ≈ 0,115',640,135,44,k('g04','v'),C.ink,'center');hd('> 0,05 → chưa bác bỏ',640,200,40,k('g04','d'),C.line,'center');});
-A('mis','g05','h01',()=>{ttl('Đọc kết luận cho đúng');const n=k('g05','no_'),m=k('g05','not');no('chứng minh p = 25%',420,210,n,42);tx('đúng là: chưa đủ bằng chứng để bác H₀',640,300,34,n,C.ink,'center');no('giá trị p = P(H₀ đúng)',420,410,m,42);tx('đúng là: P(dữ liệu cực đoan vậy ∣ H₀ đúng)',640,500,34,m,C.line,'center');});
+A('null','h01','h04',()=>{const s=on('h02'),e=on('h03');ttl(e?'Gộp từ 2 trở xuống':'Nếu H₀ đúng thì sao?');if(!s){orders(24,6,1,420,170);hd('24 × 0,25 = 6 đơn trễ (trung bình)',640,450,44,k('h01','exp'),C.line,'center');return;}
+  const d=e?1:k('h02','dist'),x=e?k('h03','ext'):0;bars(x>.5?2:-1,d);tx('mỗi cột: khả năng trễ đúng chừng đó đơn',640,135,32,d,C.mut,'center');if(e){hd('P(K ≤ 2) = P(0) + P(1) + P(2)',640,200,40,x,C.line,'center');}});
+A('calc','h04','h07',()=>{ttl('Tính giá trị p');const b=on('h05'),c=on('h06');steps('mỗi đơn: trễ 0,25 · đúng giờ 0,75',[['P(0): 24 đơn đều đúng giờ','0,75²⁴ ≈ 0,0010',b?1:k('h04','p0')],['P(1): 24 cách chọn đơn trễ','24 × 0,25 × 0,75²³ ≈ 0,0080',c?1:b?k('h05','p1'):0],['P(2): 276 cách chọn 2 đơn','276 × 0,25² × 0,75²² ≈ 0,0308',c?1:b?k('h05','p2'):0],['cộng lại = giá trị p','≈ 0,040',c?k('h06','sum'):0]]);});
+A('say','h07','h08',()=>{ttl('Giá trị p nói gì?');const s=k('h07','say');for(let i=0;i<100;i++)box(400+(i%20)*24,160+(i/20|0)*34,18,26,i<4?C.line:'#4a5f7d',s);hd('nếu không có gì đổi:',640,400,40,s,C.ink,'center');hd('chỉ khoảng 4 trong 100 lần trễ ít như vậy',640,480,40,s,C.line,'center');});
+A('alpha','h08','h09',()=>{ttl('So với mức ý nghĩa');const a=k('h08','alpha'),d=k('h08','dec');bars(2,1);hd('α = 0,05 (chọn trước)',640,135,42,a,C.ink,'center');hd('0,040 ≤ 0,05 → bác bỏ H₀',640,200,40,d,C.line,'center');});
+A('p3','h09','h10',()=>{ttl('Nếu trễ 3 đơn');bars(3,1);hd('P(K ≤ 3) ≈ 0,115',640,135,44,k('h09','v'),C.ink,'center');hd('> 0,05 → chưa bác bỏ',640,200,40,k('h09','d'),C.line,'center');});
+A('mis','h10','h12',()=>{const s=on('h11');ttl('Đọc kết luận cho đúng');const n=s?1:k('h10','no_'),m=s?k('h11','not'):0;no('đã chứng minh p = 25%',420,200,n,42);tx('đúng là: chưa đủ bằng chứng để bác H₀',640,290,34,n,C.ink,'center');no('giá trị p = P(H₀ đúng)',420,420,m,42);tx('đúng là: P(dữ liệu cực đoan vậy ∣ H₀ đúng)',640,510,34,m,C.line,'center');});
+recap('rh','h12','i01','Phần 7: giá trị p',[['p: độ hiếm của dữ liệu nếu H₀ đúng','gộp kết quả quan sát và những cái cực đoan hơn'],['p ≤ α → bác bỏ H₀','α thường là 0,05'],['p > α → chưa đủ bằng chứng','không phải đã chứng minh H₀']]);
 const PQ=(()=>{const o=[Math.pow(.75,20)];for(let i=0;i<14;i++)o.push(o[i]*(20-i)/(i+1)/3);return o;})();
 function quiz(right,left,a){PQ.forEach((p,i)=>{const x=160+i*66,h=p*1000;const c=i>=9&&right>.5?gold:i<=1&&left>.5?'#a55a55':'#4a6b93';box(x,440-h,50,h,c,a);tx(String(i),x+25,480,26,a,C.mut,'center');});tx('số câu đúng X',640,525,26,a,C.mut,'center');}
-A('quiz','h01','h03',()=>{const s=on('h02');ttl(s?'Một phía hay hai phía':'Đoán mò 20 câu, đúng 9');const q=s?1:k('h01','q');const one=s?k('h02','one'):0,two=s?k('h02','two'):0;quiz(one,two,q);
-  if(!s)hd('E(X) = 20 × 0,25 = 5',640,170,42,k('h01','exp'),C.line,'center');else{hd('P(X ≥ 9) ≈ 0,041',640,135,42,one,C.line,'center');hd('hai phía: 2 × 0,041 ≈ 0,082',640,200,36,two,C.ink,'center');}});
-A('side','h03','h04',()=>{ttl('Cùng dữ liệu, hai câu hỏi');const w=k('h03','w');tbl(200,190,[430,200,250],['câu hỏi','giá trị p','với α = 0,05'],[['giỏi hơn đoán mò?','0,041','bác bỏ'],['khác đoán mò?','0,082','chưa bác bỏ']],{a:1,rh:90,sz:36});hd('chọn chiều trước khi xem số',640,480,44,w,C.line,'center');});
-A('pyt','h04','h05',()=>{ttl('Giá trị p bằng Python');const l=k('h04','l'),r=k('h04','r');code('binom.cdf(2, 24, 0.25)   # P(K <= 2)',250,230,l,C.ink,36);code('binom.sf(8, 20, 0.25)    # P(X >= 9)',250,340,r,C.pos,36);tx('sf(8) = P(X > 8), tức từ 9 trở lên',640,460,34,r,C.line,'center');});
-A('exact','h05','i01',()=>{ttl('Chính xác hay xấp xỉ chuẩn?');const c=k('h05','c'),e=k('h05','ex');hd('n p₀ = 24 × 0,25 = 6 < 10',640,250,50,c,C.neg,'center');hd('→ dùng nhị thức chính xác',640,390,46,e,C.line,'center');});
-A('ask','i01','i02',()=>{ttl('Nhìn đề, chọn công cụ');list([['cần khoảng cho thống kê khó','trung vị, tỷ số… → bootstrap',k('i01','q1'),C.blue],['cần xét một lời khẳng định','H₀, H₁ → giá trị p → so với α',k('i01','q2'),C.line]],230,150);});
-A('end','i02',null,()=>{ttl('Bốn điều mang theo');summary(['bootstrap: rút n số có hoàn lại từ mẫu','nhiều lượt rút không tạo thêm dữ liệu thật','đặt H₀, H₁ trước khi nhìn số liệu','chưa bác bỏ không có nghĩa là H₀ đúng'],[1,2,3,4].map(i=>k('i02','k'+i)),180,100,200);});
+A('quiz','i01','i04',()=>{const s=on('i02'),t=on('i03');ttl(t?'Hai phía':s?'Một phía':'Đoán mò 20 câu, đúng 9');const q=s?1:k('i01','q');quiz(s?(t?1:k('i02','one')):0,t?k('i03','two'):0,q);
+  if(!s)hd('đoán mò: 20 × 0,25 = 5 câu',640,170,42,k('i01','exp'),C.line,'center');else if(!t)hd('P(X ≥ 9) ≈ 0,041',640,170,44,k('i02','one'),C.line,'center');else hd('hai phía: 2 × 0,041 ≈ 0,082',640,170,44,k('i03','two'),C.line,'center');});
+A('side','i04','i05',()=>{ttl('Cùng dữ liệu, hai câu hỏi');const w=k('i04','w');tbl(200,190,[430,200,250],['câu hỏi','giá trị p','với α = 0,05'],[['giỏi hơn đoán mò?','0,041','bác bỏ'],['khác đoán mò?','0,082','chưa bác bỏ']],{a:1,rh:90,size:36});hd('chọn chiều trước khi xem số',640,480,44,w,C.line,'center');});
+A('exact','i05','j01',()=>{ttl('Chính xác hay xấp xỉ chuẩn?');const c=k('i05','c'),e=k('i05','ex');hd('24 × 0,25 = 6 < 10',640,250,50,c,C.neg,'center');hd('→ tính bằng nhị thức',640,390,46,e,C.line,'center');});
+A('ask','j01','k01',()=>{ttl('Nhìn đề, chọn công cụ');list([['"chắc đến đâu?", "cho một khoảng"','bootstrap → SE hoặc khoảng phân vị',k('j01','q1'),C.blue],['"có tốt hơn?", "có khác?"','H₀, H₁ → giá trị p → so với α',k('j01','q2'),C.line]],230,150);});
+A('try','k01','l01',()=>{ttl('Tự làm thử');const g=k('k01','g'),q=k('k01','ask');for(let i=0;i<10;i++)coin(235+i*90,220,g,i<9);tx('10 lần tung: 9 ngửa (N), 1 sấp (S)',640,310,32,g,C.ink,'center');hd('α = 0,05: xu có nghiêng về ngửa?',640,410,44,q,C.line,'center');tx('viết H₀, H₁, tính p ra giấy rồi bấm ▶',640,510,30,q,C.mut,'center');});
+A('ans','l01','l03',()=>{const s=on('l02');ttl('Đáp án');steps('10 lần tung, 9 ngửa',[['giả thuyết không','H₀: p = 0,5',s?1:k('l01','s1')],['đối thuyết','H₁: p > 0,5',s?1:k('l01','s2')],['giá trị p = P(X ≥ 9)','(10 + 1) / 1024 ≈ 0,011',s?k('l02','s3'):0],['so với α','0,011 ≤ 0,05 → bác bỏ H₀',s?k('l02','s4'):0]]);});
+A('end','l03',null,()=>{ttl('Cả bài trong bốn câu');summary(['bootstrap: bốc n số có hoàn lại từ mẫu','bốc nhiều lần không tạo thêm dữ liệu thật','đặt H₀, H₁ trước khi nhìn số liệu','chưa bác bỏ không có nghĩa là H₀ đúng'],[1,2,3,4].map(i=>k('l03','k'+i)),180,100,200);});
 /* ---- Phụ đề ---- */
 const subEl=document.getElementById('sub'); let lastSub='',subW=[],subN=-1;
 function wrapSubWords(el){
@@ -310,42 +362,12 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
 
 /* ---- Âm thanh (tùy chọn): audio/b100/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
-let vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
-let voPre=new Audio();voPre.preload='auto';voPre.volume=1;let preKey=-1;
-function syncVoice(t,seek){
-  if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
-  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause();
-  let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true,ccOn=true,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
+  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
-  const off=t-CUES[idx].start;
-  if(voKey!==idx){
-    const prev=vo;
-    try{prev.pause();}catch(_){}
-    if(preKey===idx&&voPre.src){
-      vo=voPre;voPre=prev;vo.volume=prev.volume;
-    }else{
-      vo.src=CUES[idx].src;
-    }
-    voKey=idx;vo.playbackRate=spd;
-    const startAt=seek?off:0;
-    try{vo.currentTime=startAt;}catch(_){}
-    if(!seek){g=CUES[idx].start;T=g;}
-    vo.play().catch(()=>{});
-    if(idx+1<CUES.length&&preKey!==idx+1){
-      preKey=idx+1;voPre.src=CUES[idx+1].src;voPre.load();
-    }
-  }else{
-    if(vo.playbackRate!==spd)vo.playbackRate=spd;
-    if(seek){try{vo.currentTime=off;}catch(_){}}
-    else if(!vo.paused&&!vo.ended&&vo.readyState>=2){
-      const aT=CUES[idx].start+vo.currentTime;
-      if(Math.abs(aT-t)>0.18&&Math.abs(aT-t)<2.5){g=cl(aT,CUES[idx].start,CUES[idx].end-0.01);T=g;}
-    }else if(!vo.ended&&vo.readyState<2&&off<0.6){
-      g=CUES[idx].start;T=g;
-    }
-    if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.05)vo.play().catch(()=>{});
-  }
-}
+  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;vo.playbackRate=spd;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
+  else{if((seek||(!vo.paused&&vo.readyState>=2))&&Math.abs(vo.currentTime-off)>.28){try{vo.currentTime=off}catch(_){}}if(vo.playbackRate!==spd)vo.playbackRate=spd;if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.02)vo.play().catch(()=>{});} }
 
 /* ---- Act ---- */
 function prepareActs(){ACTS.forEach(a=>{a.t0=cue(a.from).start-.25;a.t1=cue(a.to).end+.25;});
@@ -381,7 +403,7 @@ function updateProg(t){const pct=(cl(t/Math.max(0.001,TOT))*100).toFixed(2)+'%';
 function updateButtons(){bp.innerHTML=pl?ICA:ICP;hero.classList.toggle('h',!!pl);}
 function showUI(){ui.classList.remove('h');clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add('h'),2600);}
 function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI();if(pl)renderAt(g,true);saveTime(true);}
-function loop(now){if(lt&&pl){g+=Math.min(.08,(now-lt)/1000)*spd;if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
+function loop(now){if(lt&&pl){const g0=g;g+=Math.min(.08,(now-lt)/1000)*spd;chStop(g0);if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
 bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;if(bfs)bfs.onclick=e=>{e.stopPropagation();toggleFs();};
 const bgmBtn=document.getElementById('bgm-btn');const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';const IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';function updateBgmBtn(){if(!bgmBtn)return;bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;bgmBtn.style.opacity=bgmOn?'1':'.45';bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';}if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;if(!bgmOn)bgm.pause();else if(pl)bgm.play().catch(()=>{});updateBgmBtn();showUI();};updateBgmBtn();
 const ccBtn=document.getElementById('cc-btn');function updateCcBtn(){if(!ccBtn)return;ccBtn.style.opacity=ccOn?'1':'.45';ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');ccBtn.title=ccOn?'Tắt phụ đề (C)':'Bật phụ đề (C)';}if(ccBtn)ccBtn.onclick=e=>{e.stopPropagation();ccOn=!ccOn;updateCcBtn();
@@ -393,7 +415,7 @@ st.addEventListener('pointermove',showUI);
 document.addEventListener('fullscreenchange',updateFsBtn);
 document.addEventListener('webkitfullscreenchange',updateFsBtn);
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='vp-fs-state'){parentFs=!!e.data.fs;updateFsBtn();}});
-addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='k'||e.key==='K'){e.preventDefault();togglePlay();}
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePlay();}
   else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFs();showUI();}
   else if(e.key==='c'||e.key==='C'){if(ccBtn)ccBtn.click();}
   else if(e.key==='j'||e.key==='J'){g=cl(g-5,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='l'||e.key==='L'){g=cl(g+5,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='ArrowLeft'){g=cl(g-3,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='ArrowRight'){g=cl(g+3,0,TOT);renderAt(g,true);showUI();saveTime(true);}});
@@ -414,7 +436,7 @@ updateButtons();updateFsBtn();const q=new URLSearchParams(location.search).get('
   const apply=(nv,sv)=>{
     v=Math.max(0,Math.min(1,nv));if(v>0)lv=v;
     if(typeof vo!=='undefined'){vo.volume=v;vo.muted=(v===0);}
-    if(typeof bgm!=='undefined'){bgm.volume=v*0.025;bgm.muted=(v===0);}
+    if(typeof bgm!=='undefined'){bgm.volume=v*0.08;bgm.muted=(v===0);}
     vs.value=String(v);
     vb.innerHTML=v>0?ION:IOFF;
     vb.style.opacity=v>0?'1':'.5';
