@@ -62,13 +62,16 @@
 
       <div class="a4-sec">
         <h3 class="a4-h">5. KHOẢNG TIN CẬY — CI (TUẦN 9)</h3>
-        <p class="a4-p"><b>Cách hiểu nhanh:</b> Lấy số đo từ mẫu ± (hệ số bảng × sai số chuẩn). Kết quả là 1 khoảng [thấp ; cao].</p>
-        <div class="a4-f"><b>A) Hỏi trung bình μ (không biết σ):</b> ${m('\\bar x \\pm t^* \\cdot \\dfrac{s}{\\sqrt n}')} (tra bảng t ở dòng df = n−1)</div>
-        <div class="a4-f"><b>B) Hỏi tỷ lệ p (khi n·p̂ ≥10 và n·(1−p̂) ≥10):</b> ${m('\\hat p \\pm z^* \\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}')}</div>
-        <div class="a4-f"><b>C) Hỏi số người n tối thiểu (biên ME cho sẵn):</b> TB ${m('n\\ge\\left(\\frac{z^* s}{\\text{ME}}\\right)^2')} · p ${m('n\\ge\\frac{(z^*)^2\\cdot 0{,}25}{\\text{ME}^2}')} (làm tròn LÊN)</div>
-        <p class="a4-p"><b>Ghép cặp (trước–sau):</b> tính hiệu d từng cặp rồi dùng công thức A với n = số cặp.</p>
-        <p class="a4-p"><b>Mẹo nhanh:</b> Hệ số z* = 90%: 1,645 · 95%: 1,96 · 99%: 2,576. Muốn khoảng gọn đi 1/2 → tăng n×4. Khoảng bù (1−p) = [1−cao ; 1−thấp]. Tâm = (thấp+cao)/2 · ME = (cao−thấp)/2.</p>
-        <p class="a4-p"><b>Câu kết luận ghi vào bài:</b> "Với độ tin cậy 95%, [trung bình / tỷ lệ thật] nằm trong khoảng [thấp ; cao]."</p>
+        <p class="a4-p"><b>Các bước làm (đủ 4 bước ăn trọn điểm):</b></p>
+        <p class="a4-p"><b>B1:</b> Xác định hỏi TB (μ) hay tỷ lệ (p) → đọc từ đề: n, x̄, s (hoặc số đúng k → p̂ = k/n).</p>
+        <p class="a4-p"><b>B2:</b> Kiểm ĐK (tỷ lệ: n·p̂ ≥ 10 và n·(1−p̂) ≥ 10) & tính sai số chuẩn SE.</p>
+        <p class="a4-p"><b>B3:</b> Tra bảng Mục 13 lấy hệ số t* (dòng df = n−1) hoặc z* (90%:1,645 · 95%:1,96 · 99%:2,576) → tính ME = hệ số × SE.</p>
+        <p class="a4-p"><b>B4:</b> Cộng/trừ quanh ước lượng → khoảng [thấp ; cao] rồi ghi câu KL.</p>
+        <div class="a4-f"><b>A) Hỏi trung bình μ (không biết σ):</b> ${m('\\bar x \\pm t^* \\cdot \\dfrac{s}{\\sqrt n}')} (ghép cặp: tính hiệu d từng cặp, n = số cặp)</div>
+        <div class="a4-f"><b>B) Hỏi tỷ lệ p:</b> ${m('\\hat p \\pm z^* \\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}')} · <b>Khoảng bù (1−p):</b> [1−cao ; 1−thấp]</div>
+        <div class="a4-f"><b>C) Hỏi số người n tối thiểu (cho sẵn ME):</b> TB ${m('n\\ge\\left(\\frac{z^* s}{\\text{ME}}\\right)^2')} · p ${m('n\\ge\\frac{(z^*)^2\\cdot 0{,}25}{\\text{ME}^2}')} (làm tròn LÊN)</div>
+        <p class="a4-p"><b>Mẹo nhanh:</b> Giảm độ rộng 1/2 → tăng n×4 · Tâm = (thấp+cao)/2 · ME = (cao−thấp)/2.</p>
+        <p class="a4-p"><b>Câu KL ghi vào bài:</b> "Với độ tin cậy 95%, [trung bình / tỷ lệ thật] nằm trong khoảng [thấp ; cao]."</p>
         <div class="a4-t">Cấm viết "xác suất μ thuộc [a,b] là 95%" · Đúng: 95% khoảng lặp lại chứa μ · CI không sửa được mẫu lệch!</div>
       </div>
 
