@@ -301,7 +301,8 @@
   function close() {
     if (!ov || ov.hidden) return;
     ov.classList.remove('open');
-    document.documentElement.removeAttribute('data-hub-hide-vbar');
+    const dm = document.getElementById('dmOv');
+    if (!dm || dm.hidden) document.documentElement.removeAttribute('data-hub-hide-vbar');
     setTimeout(() => { if (ov) ov.hidden = true; }, 180);
   }
 
