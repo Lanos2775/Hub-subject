@@ -21,7 +21,8 @@
         <div class="a4-f"><b>Hợp:</b> ${m('P(A\\cup B)=P(A)+P(B)-P(AB)')} · <b>Đúng 1 trong 2:</b> ${m('P(A)+P(B)-2P(AB)')}</div>
         <div class="a4-f"><b>Dây chuyền:</b> ${m('P(ABC)=P(A)P(B|A)P(C|AB)')} · <b>Tìm n để P(ít nhất 1)≥α:</b> ${m('(1-p)^n\\le 1-\\alpha')}</div>
         <div class="a4-f"><b>Hệ song song (≥1 chạy):</b> ${m('1-\\prod(1-p_i)')} · <b>Nối tiếp:</b> ${m('\\prod p_i')} · <b>Bayes:</b> ${m('P(A|E)=\\frac{P(A)P(E|A)}{P(A)P(E|A)+P(A^c)P(E|A^c)}')}</div>
-        <div class="a4-t">Xung khắc: P(AB)=0 (⇒ KHÔNG độc lập nếu P(A),P(B)&gt;0!) · Bayes dễ nhất: lập bảng 10.000 người / rút thẻ: chia tổng nhánh!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 vẽ cây / bảng 10.000 người → B2 nhân xác suất từng nhánh → B3 lấy nhánh cần tìm chia tổng nhánh điều kiện.</p>
+        <div class="a4-t">Xung khắc: P(AB)=0 (⇒ KHÔNG độc lập nếu P(A),P(B)&gt;0!)</div>
       </div>
 
       <div class="a4-sec">
@@ -34,7 +35,8 @@
         <div class="a4-f"><b>Var biến đổi:</b> ${m('\\text{Var}(aX+b)=a^2\\text{Var}(X)')} · ${m('\\text{Var}(aX\\pm bY)=a^2\\text{Var}(X)+b^2\\text{Var}(Y)\\pm 2ab\\,\\text{Cov}(X,Y)')}</div>
         <div class="a4-f"><b>Tổng n cái ĐL vs nhân n:</b> ${m('\\text{Var}(X_1+\\dots+X_n)=n\\text{Var}(X)')} ≠ ${m('\\text{Var}(nX)=n^2\\text{Var}(X)')} · <b>TB mẫu:</b> ${m('\\text{Var}(\\bar X)=\\frac{\\sigma^2}{n}')}</div>
         <div class="a4-f"><b>Tỷ lệ Bernoulli:</b> ${m('\\text{Var}(\\hat p)=\\frac{p(1-p)}{n}')} · ${m('\\text{SE}(\\hat p)=\\sqrt{\\frac{p(1-p)}{n}}')} · <b>D loại thẻ (n lượt):</b> ${m('E(D)=K\\left[1-\\left(1-\\frac{1}{K}\\right)^n\\right]')}</div>
-        <div class="a4-t">Bảng thiếu 2 ô p₁, p₂: lập hệ (1) ∑pᵢ=1, (2) ∑xᵢpᵢ=E(X) · Biết P(X=1)=m·P(X=0) với Bin(n,p): n·p/(1−p)=m!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 nhận dạng (có hoàn lại→B, không→H, theo giờ→P) → B2 nếu thiếu ô giải hệ ∑pᵢ=1 &amp; ∑xᵢpᵢ=E(X) → B3 có ĐK thì chia lại P(điều kiện).</p>
+        <div class="a4-t">Biết P(X=1)=m·P(X=0) với Bin(n,p): n·p/(1−p)=m!</div>
       </div>
 
       <div class="a4-sec">
@@ -43,7 +45,8 @@
         <div class="a4-f"><b>Trung bình n biến (CLT):</b> ${m('Z=\\frac{\\bar X-\\mu}{\\sigma/\\sqrt n}')} · <b>Tổng n biến:</b> ${m('Z=\\frac{S_n-n\\mu}{\\sigma\\sqrt n}')}</div>
         <div class="a4-f"><b>Chebyshev:</b> ${m('P(|X-\\mu|\\ge h)\\le\\frac{\\text{Var}(X)}{h^2}')} · ${m('P(|\\bar X-\\mu|\\ge h)\\le\\frac{\\sigma^2}{nh^2}')} (nếu &gt;1 thì vô nghĩa, tối đa là 1)</div>
         <div class="a4-f"><b>Lãi / chi phí kỳ vọng (Bài 1):</b> ${m('E(C)=\\sum c_i p_i')} · <b>Với ca đã báo dương:</b> so sánh ${m('P(L\\mid +)\\cdot c_{\\text{dùng lỗi}}')} với ${m('c_{\\text{loại bỏ}}')}</div>
-        <div class="a4-t">Đoạn giữa [a;b]: Φ(z_b)−Φ(z_a) · Đối xứng: P(|Z|≤z)=2Φ(z)−1 · Cov(X,Y)=0 KHÔNG suy ra độc lập (vd Y=X², X∈{−1,0,1})!</div>
+        <p class="a4-p"><b>Cách làm:</b> 1 cái chia σ · TB n cái chia σ/√n · Tổng n cái chia σ√n → đổi ra z rồi tra Φ(z) (đoạn [a;b] = Φ(z_b)−Φ(z_a)).</p>
+        <div class="a4-t">Cov(X,Y)=0 KHÔNG suy ra độc lập (vd Y=X², X∈{−1,0,1})!</div>
       </div>
 
       <div class="a4-sec">
@@ -53,7 +56,8 @@
         <div class="a4-f"><b>Số người cần mời (tỷ lệ trả lời r):</b> ${m('n_{\\text{cần}}\\ge\\left(\\frac{z^*\\sigma}{\\text{ME}}\\right)^2\\Rightarrow n_{\\text{mời}}=\\left\\lceil\\frac{n_{\\text{cần}}}{r}\\right\\rceil')}</div>
         <div class="a4-f"><b>Sai số MSE (khi máy lệch Y=X+b):</b> ${m('E[(\\bar Y-\\mu)^2]=b^2+\\frac{\\sigma^2}{n}')} · <b>Số khoảng chứa μ:</b> ${m('M\\times(1-\\alpha)')}</div>
         <div class="a4-f"><b>Thiên lệch phân tầng:</b> ${m('\\text{Bias}=\\bar x_{\\text{mẫu}}-\\mu_{\\text{thật}}')} (vd lấy đều 2 tầng thay vì trọng số w₁, w₂)</div>
-        <div class="a4-t">KTC 95%: quy trình lặp lại chứa μ với tỷ lệ 95% (≠ P(μ∈[a,b])=95%) · Cấm dùng CI trung bình cho 1 cá thể mới · Wald p̂=0 ra [0;0] ≠ p=0!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 tính SE → B2 nhân z* hoặc t*(n−1) ra ME → B3 cộng/trừ quanh x̄ (đổi n thì chia √(n₂/n₁); tỷ lệ trả lời r thì chia r rồi tròn lên).</p>
+        <div class="a4-t">CI 95% ≠ P(μ∈[a,b])=95% · Cấm dùng CI TB cho 1 cá thể mới · Wald p̂=0 ra [0;0] ≠ p=0!</div>
       </div>
 
       <div class="a4-sec">
@@ -62,7 +66,8 @@
         <div class="a4-f"><b>XS 1 vị trí xuất hiện ĐÚNG k lần:</b> ${m('\\binom{n}{k}\\left(\\frac{1}{n}\\right)^k\\left(\\frac{n-1}{n}\\right)^{n-k}')} · <b>K xuất hiện lần nào (k=0):</b> ${m('\\left(\\frac{n-1}{n}\\right)^n')}</div>
         <div class="a4-f"><b>Kỳ vọng số vị trí khác nhau xuất hiện:</b> ${m('n\\left[1-\\left(\\frac{n-1}{n}\\right)^n\\right]')}</div>
         <div class="a4-f"><b>SE từ B giá trị boot:</b> ${m('\\text{SE}=\\sqrt{\\frac{\\sum(\\theta_b^*-\\bar\\theta^*)^2}{B-1}}')} · <b>SD(x̄*) mẫu gốc:</b> ${m('\\frac{\\sigma_{\\text{mẫu}}}{\\sqrt n}')} (σ chia <b>n</b>, ≠ n−1!)</div>
-        <div class="a4-t">Hồi quy (pairs bootstrap): rút chỉ số i có hoàn lại, giữ CẢ CẶP (xᵢ, yᵢ)! · XS có &gt;min (vd &gt;17 với {17,17,37,37}) = 1 − (1/2)⁴!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 rút CÓ hoàn lại cỡ n → B2 XS 1 vị trí xuất hiện k lần dùng Nhị thức Bin(n, 1/n) → B3 pairs bootstrap giữ nguyên cả cặp (xᵢ, yᵢ).</p>
+        <div class="a4-t">XS có &gt;min (vd &gt;17 với {17,17,37,37}) = 1 − (1/2)⁴!</div>
       </div>
 
       <div class="a4-sec">
@@ -72,7 +77,8 @@
         <div class="a4-f"><b>p-value:</b> 1p phải ${m('1-\\Phi(z)')} · 2p ${m('2P(T\\ge|T_{qs}|)')} · <b>Loại I (α):</b> H₀ đúng mà bác bỏ · <b>Loại II (β):</b> H₀ sai mà giữ</div>
         <div class="a4-f"><b>Bài 2 Lực kiểm định (1p phải, μ₁&gt;μ₀):</b> B1 ngưỡng ${m('x_c=\\mu_0+z_\\alpha\\frac{\\sigma}{\\sqrt n}')} · B2 ${m('z_1=\\frac{x_c-\\mu_1}{\\sigma/\\sqrt n}')} · B3 ${m('\\text{Lực}=1-\\Phi(z_1)=\\Phi(-z_1)')}</div>
         <div class="a4-f"><b>Tìm lực khi đổi n₁→n₂ (nếu lực cũ=0,5):</b> ${m('\\mu_1-\\mu_0=z_\\alpha\\frac{\\sigma}{\\sqrt{n_1}}\\Rightarrow z_{\\text{mới}}=z_\\alpha\\left(\\sqrt{\\frac{n_2}{n_1}}-1\\right)\\Rightarrow\\text{Pow}=\\Phi(z_{\\text{mới}})')}</div>
-        <div class="a4-t">Tăng n (giữ α): α KHÔNG ĐỔI, lực TĂNG! · Chưa bác bỏ H₀ KHÔNG chứng minh H₀ đúng!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 viết H₀ (=) &amp; H₁ → B2 tính t hoặc z (tỷ lệ dùng p₀!) → B3 so ngưỡng bảng / tính p → B4 tính lực dùng μ₁, kết luận theo ngữ cảnh.</p>
+        <div class="a4-t">Tăng n (giữ α): α KHÔNG ĐỔI, lực TĂNG! · Chưa bác bỏ H₀ ≠ chứng minh H₀ đúng!</div>
       </div>
     `;
   }
@@ -86,7 +92,8 @@
         <div class="a4-f"><b>Thêm 1 số x<sub>n+1</sub>:</b> ${m('\\bar x_{\\text{mới}}=\\frac{n\\bar x+x_{n+1}}{n+1}')} · ${m('SS_{\\text{mới}}=SS_{\\text{cũ}}+\\frac{n}{n+1}(x_{n+1}-\\bar x)^2')} · ${m('s_{\\text{mới}}^2=\\frac{SS_{\\text{mới}}}{n}')}</div>
         <div class="a4-f"><b>Sửa 1 số (x<sub>cũ</sub>→x<sub>mới</sub>):</b> ${m('\\Delta\\bar x=\\frac{x_{\\text{mới}}-x_{\\text{cũ}}}{n}')} · <b>IQR:</b> ${m('Q_3-Q_1')} (không đổi khi sửa cực đại!) · <b>Rào trên:</b> ${m('Q_3+1{,}5\\,\\text{IQR}')}</div>
         <div class="a4-f"><b>Chuẩn hóa tầng (Simpson):</b> tỷ lệ chung ${m('=\\sum w_i p_i')} (wᵢ: cơ cấu đề cho) · <b>Đổi thang Y=aX+b:</b> ${m('s_Y=|a|s_X,\\;\\text{Var}_Y=a^2\\text{Var}_X')}</div>
-        <div class="a4-t">SS gộp luôn LỚN HƠN SS₁+SS₂ nếu x̄₁ ≠ x̄₂! · Chia nửa chẵn 8 số: 4 số đầu → Q₁=(x₂+x₃)/2, 4 số cuối → Q₃=(x₆+x₇)/2!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 tính x̄ chung (gộp có trọng số) → B2 cộng thêm phần chênh bình phương giữa các TB để ra SS gộp/mới → B3 chia mẫu số n−1.</p>
+        <div class="a4-t">SS gộp luôn LỚN HƠN SS₁+SS₂ nếu x̄₁ ≠ x̄₂!</div>
       </div>
 
       <div class="a4-sec">
@@ -94,7 +101,8 @@
         <div class="a4-f"><b>Từ cặp (xᵢ,yᵢ):</b> ${m('S_{xx}=\\sum(x_i-\\bar x)^2,\\;S_{xy}=\\sum(x_i-\\bar x)(y_i-\\bar y)')} · ${m('b_1=\\frac{S_{xy}}{S_{xx}},\\;b_0=\\bar y-b_1\\bar x')}</div>
         <div class="a4-f"><b>Hồi quy X theo Y (đảo biến!):</b> ${m('b_{X|Y}=r\\frac{s_X}{s_Y}')} · <b>Đa biến (ŷ=a+b₁x+b₂z):</b> ${m('\\Delta\\hat y=b_1\\Delta x+b_2\\Delta z')}</div>
         <div class="a4-f"><b>Phần dư:</b> ${m('e_i=y_i-\\hat y_i')} · <b>R²:</b> ${m('1-\\frac{\\text{RSS}}{\\text{TSS}}')} · <b>RSE:</b> ${m('\\sqrt{\\frac{\\text{RSS}}{n-2}}')} · <b>y = x² (đối xứng 0):</b> ${m('r=0')}</div>
-        <div class="a4-t">Cấm ngoại suy xa miền [min x, max x] (dự đoán tại x=20 kém tin cậy hơn xa tại x=3)!</div>
+        <p class="a4-p"><b>Cách làm:</b> B1 tính x̄, ȳ → B2 lập Sₓₓ, Sₓᵧ → B3 ra b₁, b₀ → B4 thay x vào ŷ = b₀ + b₁x để tính phần dư eᵢ = yᵢ − ŷᵢ.</p>
+        <div class="a4-t">Cấm ngoại suy xa miền [min x, max x]!</div>
       </div>
 
       <div class="a4-sec">
