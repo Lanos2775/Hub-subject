@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XSTK · Tuần 7 — Biến ngẫu nhiên liên tục</title>
+<title>XSTK · Tuần 7 — Biến ngẫu nhiên liên tục (bản giảng chậm)</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -96,6 +96,7 @@ CUES_SRC.push(
 ['b02','[[Phúc:]] Đo thời gian chờ thật nhiều lần rồi xếp vào từng khoảng. ⟪h1⟫Ta được các cột. ⟪h2⟫Chia khoảng càng nhỏ, đo càng nhiều, ⟪h3⟫đỉnh các cột càng giống một đường cong trơn.'],
 ['b03','[[Phúc:]] ⟪f⟫Đường cong đó là hàm mật độ, viết là {§f(x)|mật độ tại ích}. ⟪area⟫Điều quan trọng nhất tuần này: xác suất là diện tích dưới đường cong.'],
 ['b04','[[Trâm:]] Diện tích thì tính bằng gì? [[Phúc:]] ⟪int⟫Bằng tích phân. {§P(a ≤ X ≤ b)|Xác suất ích nằm giữa a và bê} là tích phân của mật độ từ {§a|a} đến {§b|bê}.'],
+['b04b','[[Trâm:]] Dấu tích phân nhìn sợ quá. [[Phúc:]] ⟪sum⟫Cứ hiểu là cắt vùng đó thành vô số dải mỏng, rồi cộng diện tích các dải lại.'],
 ['b05','[[Phúc:]] Muốn là mật độ hợp lệ thì cần hai điều. ⟪c1⟫Đường cong không được nằm dưới trục. ⟪c2⟫Toàn bộ diện tích phải đúng bằng {§1|một}.'],
 ['b06','[[Trâm:]] Vậy chiều cao {§f(x)|mật độ tại ích} chính là xác suất à? [[Phúc:]] ⟪no_⟫Không. ⟪dens⟫Nó là xác suất trên một đơn vị độ dài. ⟪thin⟫Phải nhân với bề rộng mới ra xác suất.'],
 ['b07','[[Phúc:]] Vì thế mật độ lớn hơn {§1|một} vẫn được. ⟪tall⟫Đoạn dài nửa đơn vị, cao {§2|hai}, thì diện tích vẫn đúng bằng {§1|một}.'],
@@ -103,6 +104,7 @@ CUES_SRC.push(
 ['b09','[[Phúc:]] Giờ cần một chút tích phân. ⟪rule⟫Quy tắc dùng nhiều nhất: nguyên hàm của {§xⁿ|ích mũ n} là {§xⁿ⁺¹/(n + 1)|ích mũ n cộng một, chia cho n cộng một}. ⟪sub⟫Sau đó lấy giá trị tại cận trên trừ cận dưới.'],
 ['b10','[[Trâm:]] Đề cho mật độ có hằng số {§c|xê} chưa biết thì làm sao? [[Phúc:]] ⟪ex⟫Ví dụ {§f(x) = cx²|mật độ bằng xê ích bình phương} trên đoạn từ {§0|không} đến {§2|hai}. ⟪cond⟫Cho tổng diện tích bằng {§1|một} rồi giải.'],
 ['b11','[[Phúc:]] ⟪i⟫Tích phân từ {§0|không} đến {§2|hai} là {§c × 8/3|xê nhân tám phần ba}. ⟪solve⟫Cho bằng {§1|một}, được {§c = 3/8|xê bằng ba phần tám}. ⟪keep⟫Ta sẽ dùng mật độ này cho các phần sau.'],
+['b12','[[Phúc:]] Tóm lại. ⟪r1⟫Xác suất là diện tích dưới đường mật độ. ⟪r2⟫Mật độ không âm, tổng diện tích bằng {§1|một}. ⟪r3⟫Hằng số {§c|xê} tìm bằng cách cho tổng diện tích bằng {§1|một}.'],
 
 ['c01','[[Trâm:]] Lần nào cũng phải tích phân lại thì mệt. [[Phúc:]] ⟪F⟫Nên người ta tính sẵn diện tích cộng dồn, gọi là hàm phân phối tích lũy: {§F(x) = P(X ≤ x)|hàm tích lũy tại ích là xác suất biến không vượt quá ích}.'],
 ['c02','[[Phúc:]] ⟪sweep⟫Hãy kéo một vạch từ trái sang phải. Diện tích phía sau vạch tăng dần, ⟪curve⟫và đó chính là đường {§F|hàm tích lũy}: đi từ {§0|không} lên {§1|một}, không bao giờ giảm.'],
@@ -110,19 +112,23 @@ CUES_SRC.push(
 ['c04','[[Phúc:]] Có {§F|hàm tích lũy} rồi thì xác suất một đoạn chỉ là phép trừ: ⟪sub⟫{§P(a < X ≤ b) = F(b) − F(a)|tích lũy tại bê trừ tích lũy tại a}. ⟪num⟫Từ {§1|một} đến {§2|hai} là {§1 − 1/8 = 7/8|một trừ một phần tám, bằng bảy phần tám}.'],
 ['c05','[[Trâm:]] Đi ngược từ {§F|hàm tích lũy} về mật độ được không? [[Phúc:]] ⟪d⟫Được, lấy đạo hàm. Đạo hàm của {§x³/8|ích lập phương chia tám} đúng là {§3x²/8|ba ích bình phương chia tám}.'],
 ['c06','[[Phúc:]] ⟪med⟫Trung vị là chỗ chia diện tích làm đôi, tức {§F(m) = 1/2|tích lũy tại em bằng một phần hai}. ⟪solve⟫Ở đây {§m³ = 4|em lập phương bằng bốn}, nên {§m ≈ 1,587|em xấp xỉ một phẩy năm tám bảy}.'],
+['c07','[[Phúc:]] Tóm lại. ⟪r1⟫{§F(x)|Hàm tích lũy} là diện tích cộng dồn từ trái tới {§x|ích}. ⟪r2⟫Xác suất một đoạn là {§F(b) − F(a)|tích lũy tại bê trừ tích lũy tại a}. ⟪r3⟫Đạo hàm của {§F|hàm tích lũy} cho lại mật độ.'],
 
 ['d01','[[Trâm:]] Kỳ vọng của biến liên tục hiểu sao cho dễ? [[Phúc:]] ⟪bal⟫Cắt hình dưới đường cong bằng bìa cứng. Điểm đặt ngón tay để nó cân bằng chính là kỳ vọng.'],
 ['d02','[[Phúc:]] ⟪sum⟫Rời rạc thì cộng giá trị nhân xác suất. ⟪int⟫Liên tục thì đổi tổng thành tích phân: {§E(X) = ∫x f(x) dx|kỳ vọng bằng tích phân của ích nhân mật độ}.'],
 ['d03','[[Phúc:]] Với mật độ của ta, ⟪e1⟫nhân thêm một {§x|ích} rồi tích phân, ⟪e2⟫được {§E(X) = 1,5|kỳ vọng bằng một phẩy năm}. ⟪chk⟫Nó nghiêng về bên phải vì mật độ dồn nhiều ở đó.'],
+['d03b','[[Phúc:]] Tính từng bước. ⟪in_⟫Nhân vào được {§3x³/8|ba ích lập phương chia tám}. ⟪anti⟫Nguyên hàm là {§3x⁴/32|ba ích mũ bốn chia ba mươi hai}. ⟪plug⟫Thay {§2|hai} vào được {§48/32 = 1,5|bốn mươi tám chia ba mươi hai, bằng một phẩy năm}.'],
 ['d04','[[Phúc:]] ⟪var⟫Phương sai đo độ tản quanh điểm cân bằng. ⟪fast⟫Công thức tính nhanh là {§Var(X) = E(X²) − [E(X)]²|trung bình của bình phương trừ bình phương của trung bình}.'],
 ['d05','[[Phúc:]] ⟪e2⟫{§E(X²) = 2,4|Kỳ vọng của ích bình phương bằng hai phẩy bốn}. ⟪v⟫Vậy {§Var(X) = 2,4 − 2,25 = 0,15|phương sai bằng hai phẩy bốn trừ hai phẩy hai lăm, bằng không phẩy mười lăm}. ⟪sd⟫Độ lệch chuẩn là căn của nó, khoảng {§0,39|không phẩy ba chín}.'],
 ['d06','[[Trâm:]] Làm sao biết mình tính sai? [[Phúc:]] ⟪k1⟫Kỳ vọng phải nằm trong miền giá trị. ⟪k2⟫Phương sai không được âm. Hai phép kiểm này mất vài giây mà bắt được nhiều lỗi.'],
+['d07','[[Phúc:]] Tóm lại. ⟪r1⟫Kỳ vọng là điểm cân bằng. ⟪r2⟫Phương sai là trung bình của bình phương, trừ bình phương của trung bình. ⟪r3⟫Phương sai không được âm, kỳ vọng phải nằm trong miền.'],
 
 ['e01','[[Trâm:]] Giờ tới phân phối đều. [[Phúc:]] ⟪u⟫Đều nghĩa là không chỗ nào được ưu tiên, nên mật độ phẳng. ⟪h⟫Diện tích phải bằng {§1|một}, vậy chiều cao là {§1/(b − a)|một chia cho bê trừ a}.'],
 ['e02','[[Phúc:]] ⟪len⟫Diện tích giờ là hình chữ nhật, nên chẳng cần tích phân: xác suất bằng độ dài đoạn cần tìm chia độ dài cả miền.'],
 ['e03','[[Phúc:]] ⟪ex⟫Ví dụ chờ xe buýt đều từ {§0|không} đến {§12|mười hai} phút. ⟪q1⟫Xác suất chờ hơn {§9|chín} phút là {§3/12 = 0,25|ba phần mười hai, bằng không phẩy hai lăm}.'],
 ['e04','[[Trâm:]] Vậy xác suất chờ từ {§10|mười} đến {§15|mười lăm} phút là {§5/12|năm phần mười hai}? [[Phúc:]] ⟪trap⟫Sai. Ngoài {§12|mười hai} phút mật độ bằng {§0|không}. ⟪fix⟫Chỉ tính phần giao nhau, là {§2/12|hai phần mười hai}.'],
 ['e05','[[Phúc:]] ⟪e⟫Kỳ vọng nằm chính giữa: {§(a + b)/2|a cộng bê chia hai}. ⟪v⟫Phương sai là {§(b − a)²/12|bình phương độ dài chia mười hai}. ⟪num⟫Với xe buýt là {§6|sáu} phút và {§12|mười hai}.'],
+['e06','[[Phúc:]] Tóm lại. ⟪r1⟫Phân phối đều có mật độ phẳng. ⟪r2⟫Xác suất là độ dài cần tìm chia độ dài cả miền. ⟪r3⟫Phần nằm ngoài miền thì không tính.'],
 
 ['f01','[[Phúc:]] Nhiều phép đo, như chiều cao hay sai số máy, ⟪bell⟫dồn quanh giữa và thưa dần hai bên. Đó là phân phối chuẩn, hình cái chuông.'],
 ['f02','[[Trâm:]] Hai con số {§μ|muy} và {§σ|xích ma} làm gì? [[Phúc:]] ⟪mu⟫{§μ|Muy} dời cái chuông sang trái hay phải. ⟪sig⟫{§σ|Xích ma} làm chuông gầy hoặc bè ra, còn diện tích luôn bằng {§1|một}.'],
@@ -135,7 +141,7 @@ CUES_SRC.push(
 ['f09','[[Trâm:]] Bảng không có số âm thì sao? [[Phúc:]] ⟪sym⟫Chuông đối xứng, nên {§Φ(−z) = 1 − Φ(z)|phi của trừ dét bằng một trừ phi của dét}. ⟪res⟫Kết quả là {§0,9772 − 0,1587 = 0,8185|không phẩy tám một tám năm}.'],
 ['f10','[[Phúc:]] Đề cũng có thể hỏi ngược: ⟪rev⟫điểm nào cao hơn khoảng {§97,7%|chín mươi bảy phẩy bảy phần trăm} thí sinh? ⟪back⟫Tìm ra {§z = 2|dét bằng hai}, rồi đổi lại {§x = μ + zσ = 90|ích bằng muy cộng dét xích ma, bằng chín mươi}.'],
 ['f11','[[Trâm:]] Cùng trung bình thì xác suất đuôi giống nhau chứ? [[Phúc:]] ⟪two⟫Không. Chuông bè hơn có đuôi dày hơn. ⟪num⟫Với {§σ = 5|xích ma bằng năm}, vượt {§80|tám mươi} chỉ còn khoảng {§0,023|không phẩy không hai ba}.'],
-['f12','[[Phúc:]] ⟪py⟫Trong Python, {§norm.cdf|hàm tích lũy chuẩn} tính đuôi trái, {§norm.sf|hàm đuôi phải} tính đuôi phải. ⟪trap⟫Tham số {§scale|xì keo} là độ lệch chuẩn. Đề cho phương sai thì nhớ khai căn.'],
+['f12','[[Phúc:]] Tóm lại. ⟪r1⟫Đổi ra {§z = (x − μ)/σ|dét bằng ích trừ muy, chia xích ma}. ⟪r2⟫{§Φ(z)|Phi của dét} là diện tích bên trái. ⟪r3⟫Bên phải thì lấy {§1|một} trừ, ở giữa thì lấy hiệu.'],
 
 ['g01','[[Trâm:]] Sang chặng ba. Đo nhiều lần rồi lấy trung bình để làm gì? [[Phúc:]] ⟪one⟫Một lần đo thì nhảy lung tung. ⟪avg⟫Trung bình của nhiều lần thì ổn định hơn nhiều.'],
 ['g02','[[Phúc:]] ⟪def⟫Gọi trung bình của {§n|n} lần đo độc lập, cùng phân phối, là {§M_n|trung bình mẫu}. Nó cũng là biến ngẫu nhiên, vì lấy mẫu khác sẽ ra số khác.'],
@@ -143,13 +149,16 @@ CUES_SRC.push(
 ['g04','[[Trâm:]] Sao lại chia {§n|n}? [[Phúc:]] ⟪s1⟫Độc lập thì phương sai của tổng là {§nσ²|n nhân xích ma bình phương}. ⟪s2⟫Trung bình là tổng chia {§n|n}, mà hằng số ra khỏi phương sai phải bình phương.'],
 ['g05','[[Phúc:]] ⟪se⟫Lấy căn, được sai số chuẩn: {§SE = σ/√n|xích ma chia căn n}. ⟪four⟫Muốn sai số giảm một nửa thì cỡ mẫu phải gấp bốn, chứ không phải gấp đôi.'],
 ['g06','[[Phúc:]] ⟪ex⟫Ví dụ {§μ = 50|muy bằng năm mươi}, {§σ = 12|xích ma bằng mười hai}, {§n = 36|n bằng ba mươi sáu}. ⟪num⟫Một lần đo tản cỡ {§12|mười hai}, còn trung bình chỉ tản cỡ {§2|hai}.'],
+['g07','[[Phúc:]] Tóm lại. ⟪r1⟫Trung bình mẫu cũng là một biến ngẫu nhiên. ⟪r2⟫Tâm của nó vẫn là {§μ|muy}. ⟪r3⟫Độ tản của nó là {§σ/√n|xích ma chia căn n}.'],
 
 ['h01','[[Trâm:]] Nếu không biết phân phối gốc là gì thì chịu? [[Phúc:]] ⟪cheb⟫Vẫn chặn được, nhờ bất đẳng thức Chebyshev: {§P(∣M_n − μ∣ ≥ h) ≤ σ²/(nh²)|xác suất trung bình lệch ít nhất hát không vượt quá xích ma bình phương chia cho n hát bình phương}.'],
+['h01b','[[Phúc:]] Đọc từng chữ nhé. ⟪hh⟫{§h|Hát} là độ lệch mà ta lo, ví dụ {§4|bốn}. ⟪left_⟫Vế trái là khả năng trung bình mẫu lệch khỏi {§μ|muy} từ chừng đó trở lên.'],
 ['h02','[[Phúc:]] ⟪bound⟫Nhớ rằng đây là cận trên, không phải xác suất đúng. ⟪one⟫Ra số lớn hơn {§1|một} thì ghi là {§1|một}.'],
 ['h03','[[Phúc:]] Với ví dụ vừa rồi, lệch ít nhất {§4|bốn}: ⟪num⟫{§144/(36 × 16) = 0,25|một trăm bốn mươi bốn chia cho ba mươi sáu nhân mười sáu, bằng không phẩy hai lăm}. ⟪read⟫Tức là không quá {§25%|hai mươi lăm phần trăm}.'],
 ['h04','[[Trâm:]] Đề hỏi cần đo bao nhiêu lần thì sao? [[Phúc:]] ⟪set⟫Cho cận trên nhỏ hơn mức mong muốn, ví dụ {§0,05|không phẩy không năm}, ⟪solve⟫rồi giải ra {§n ≥ 180|n ít nhất một trăm tám mươi}.'],
 ['h05','[[Phúc:]] ⟪lln⟫Từ đây có luật số lớn: {§n|n} càng lớn thì cận trên càng tiến về {§0|không}, nên trung bình mẫu tiến gần {§μ|muy}. ⟪path⟫Đường trung bình chạy dao động mạnh lúc đầu, rồi dịu dần.'],
 ['h06','[[Trâm:]] Vậy đo lệch cao mãi thì lần sau sẽ lệch thấp để bù? [[Phúc:]] ⟪no_⟫Không. Các lần đo độc lập, chẳng nhớ gì nhau. ⟪dil⟫Phần lệch cũ chỉ bị pha loãng bởi rất nhiều lần đo mới.'],
+['h07','[[Phúc:]] Tóm lại. ⟪r1⟫Chebyshev cho một cận trên, đúng với mọi phân phối. ⟪r2⟫{§n|n} càng lớn, trung bình mẫu càng sát {§μ|muy}. ⟪r3⟫Các lần đo sau không bù cho các lần trước.'],
 
 ['i01','[[Phúc:]] ⟪clt⟫Công cụ mạnh nhất là định lý giới hạn trung tâm: {§n|n} đủ lớn thì trung bình mẫu có phân phối gần chuẩn, ⟪any⟫dù phân phối gốc có hình gì.'],
 ['i02','[[Phúc:]] Xem thử với một phân phối rất lệch. ⟪n1⟫Một lần đo thì dồn hẳn về bên trái. ⟪n2⟫Trung bình hai lần đã bớt lệch. ⟪n5⟫Năm lần thì thành gò. ⟪n30⟫Ba mươi lần thì gần như cái chuông.'],
@@ -157,7 +166,7 @@ CUES_SRC.push(
 ['i04','[[Phúc:]] ⟪q⟫Với ví dụ cũ, xác suất trung bình lớn hơn {§54|năm mươi tư}: ⟪z⟫{§z = 2|dét bằng hai}, ⟪res⟫đuôi phải khoảng {§0,023|không phẩy không hai ba}.'],
 ['i05','[[Trâm:]] Chebyshev lúc nãy cho {§0,25|không phẩy hai lăm}, chênh xa quá. [[Phúc:]] ⟪why⟫Vì Chebyshev đúng cho mọi phân phối nên rất dè dặt, và nó tính cả hai phía. ⟪two⟫Chuẩn cho cả hai phía chỉ khoảng {§0,046|không phẩy không bốn sáu}.'],
 ['i06','[[Phúc:]] ⟪rev⟫Hỏi ngược cỡ mẫu: muốn khoảng {§95%|chín mươi lăm phần trăm} trung bình lệch không quá {§2|hai}. ⟪eq⟫Cần {§1,96 × 12/√n ≤ 2|một phẩy chín sáu nhân sai số chuẩn không quá hai}, ⟪n⟫được {§n ≥ 139|n ít nhất một trăm ba mươi chín}.'],
-['i07','[[Phúc:]] Khi mô phỏng, ⟪arr⟫mảng {§500 × 100|năm trăm hàng, một trăm cột} chứa năm trăm mẫu. ⟪axis⟫Lệnh {§x.mean(axis=1)|lấy trung bình theo trục một} cho ra năm trăm trung bình mẫu.'],
+['i07','[[Phúc:]] Tóm lại. ⟪r1⟫{§n|n} đủ lớn thì trung bình mẫu gần chuẩn. ⟪r2⟫Chuẩn hóa bằng sai số chuẩn {§σ/√n|xích ma chia căn n}. ⟪r3⟫Cỡ mẫu tìm được thì làm tròn lên.'],
 
 ['j01','[[Trâm:]] Học một đống rồi, nhìn đề biết dùng cái nào? [[Phúc:]] ⟪q1⟫Câu hỏi đầu tiên: đề hỏi về một giá trị, hay về trung bình của {§n|n} giá trị?'],
 ['j02','[[Phúc:]] Nếu là một giá trị, nhìn phân phối. ⟪m1⟫Cho hàm mật độ thì tích phân. ⟪m2⟫Phân phối đều thì lấy tỷ lệ độ dài. ⟪m3⟫Phân phối chuẩn thì đổi ra {§z|dét}.'],
@@ -166,7 +175,10 @@ CUES_SRC.push(
 ['j05','[[Trâm:]] Để tớ. Trung bình mẫu, mẫu lớn, nên {§SE = 1|sai số chuẩn bằng một}, ⟪z⟫{§z = 2|dét bằng hai}, ⟪res⟫đáp án khoảng {§0,023|không phẩy không hai ba}. [[Phúc:]] ⟪good⟫Chuẩn.'],
 ['j06','[[Phúc:]] ⟪ch⟫Nếu đề bắt dùng Chebyshev, cận trên cho độ lệch ít nhất {§2|hai} là {§100/(100 × 4) = 0,25|một trăm chia bốn trăm, bằng không phẩy hai lăm}.'],
 ['j07','[[Trâm:]] Thế một yêu cầu vượt {§32|ba mươi hai} giây thì {§z = 0,2|dét bằng không phẩy hai} rồi tra bảng? [[Phúc:]] ⟪trap⟫Không được. Không biết phân phối gốc, mà định lý giới hạn trung tâm chỉ nói về trung bình nhiều lần đo.'],
-['j08','[[Trâm:]] Tớ tóm lại. ⟪k1⟫Xác suất là diện tích. ⟪k2⟫Đều thì tính độ dài, chuẩn thì đổi ra {§z|dét}. [[Phúc:]] ⟪k3⟫Trung bình mẫu thì chia {§σ|xích ma} cho căn {§n|n}. ⟪k4⟫Chebyshev để chặn, định lý giới hạn trung tâm để xấp xỉ.'],
+['k01','[[Phúc:]] Cậu tự làm nhé. ⟪g⟫Điểm thi theo phân phối chuẩn, trung bình {§60|sáu mươi}, độ lệch chuẩn {§8|tám}. ⟪q1⟫Câu một: một bạn được hơn {§72|bảy mươi hai} điểm, xác suất bao nhiêu? ⟪q2⟫Câu hai: trung bình {§16|mười sáu} bạn hơn {§64|sáu mươi tư} thì sao?'],
+['l01','[[Phúc:]] Câu một là một giá trị. ⟪s1⟫{§z = (72 − 60)/8 = 1,5|Dét bằng mười hai chia tám, bằng một phẩy năm}. ⟪s2⟫Đuôi phải là {§1 − 0,9332 = 0,0668|một trừ không phẩy chín ba ba hai, bằng không phẩy không sáu sáu tám}.'],
+['l02','[[Phúc:]] Câu hai là trung bình mẫu. ⟪s3⟫Sai số chuẩn {§8/√16 = 2|tám chia căn mười sáu, bằng hai}. ⟪s4⟫{§z = (64 − 60)/2 = 2|Dét bằng hai}, đuôi phải khoảng {§0,023|không phẩy không hai ba}.'],
+['l03','[[Trâm:]] Tớ tóm lại. ⟪k1⟫Xác suất là diện tích. ⟪k2⟫Đều thì tính độ dài, chuẩn thì đổi ra {§z|dét}. [[Phúc:]] ⟪k3⟫Trung bình mẫu thì chia {§σ|xích ma} cho căn {§n|n}. ⟪k4⟫Chebyshev để chặn, định lý giới hạn trung tâm để xấp xỉ.'],
 );
 /* ================= LÕI DỰNG PHIM ================= */
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
@@ -199,7 +211,7 @@ CUES_SRC.forEach(([id,raw0])=>{
 });
 CUES.forEach((c,i)=>{
   const m=TMAP[c.id];
-  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.28:0.6;c.dur=c.words/4.3+0.6;}
+  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.7:0.6;c.dur=c.words/2.8+1.6;}
   c.end=c.start+c.dur; c.src='./audio/b70/'+c.id+'.mp3'; TOT=c.end+1.2;
   const p=c.raw.split(/\[\[(Trâm|Phúc):\]\]/), parts=[];
   for(let k=1;k<p.length;k+=2)chunkTurn(p[k+1]).forEach((ch,j)=>parts.push({w:Math.max(4,sayOf(ch).length),h:(j?'':'<span class="hl">'+p[k]+':</span> ')+subHtml(ch)}));
@@ -267,7 +279,7 @@ function area(g,f,u,v,col,al=1){if(al<=.01||v<=u)return;X.save();X.globalAlpha*=
 function curve(g,f,u,v,col=C.blue,w=5,al=1){if(al<=.01||v<=u)return;X.save();X.globalAlpha*=al;X.strokeStyle=col;X.lineWidth=w;X.beginPath();for(let i=0;i<=200;i++){const s=u+(v-u)*i/200;i?X.lineTo(g.x(s),g.y(f(s))):X.moveTo(g.x(s),g.y(f(s)));}X.stroke();X.restore();}
 function axis(g,ticks,al=1){seg(g.l,g.bt,g.r,g.bt,C.axis,3,null,al);ticks.forEach(([v,s])=>{seg(g.x(v),g.bt,g.x(v),g.bt+8,C.axis,3,null,al);tx(s,g.x(v),g.bt+36,23,al,C.mut,'center');});}
 const AR='#3d5f88', AG='#8a6c38', RX=1005;
-const CH=[['a01','Bản đồ tuần 7'],['b01','1. Mật độ'],['c01','2. Hàm tích lũy'],['d01','3. Kỳ vọng, phương sai'],['e01','4. Phân phối đều'],['f01','5. Phân phối chuẩn'],['g01','6. Trung bình mẫu'],['h01','7. Chebyshev, luật số lớn'],['i01','8. Giới hạn trung tâm'],['j01','9. Áp dụng']];
+const CH=[['a01','Bản đồ tuần 7'],['b01','1. Mật độ'],['c01','2. Hàm tích lũy'],['d01','3. Kỳ vọng, phương sai'],['e01','4. Phân phối đều'],['f01','5. Phân phối chuẩn'],['g01','6. Trung bình mẫu'],['h01','7. Chebyshev, luật số lớn'],['i01','8. Giới hạn trung tâm'],['j01','9. Áp dụng'],['k01','Tự làm thử'],['l01','Đáp án']];
 /* chọn chương */
 const chSel=document.createElement('select');
 chSel.setAttribute('aria-label','Chọn chương');
@@ -275,7 +287,17 @@ chSel.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;background
 CH.forEach(([id,n])=>{const o=document.createElement('option');o.value=id;o.textContent=n;chSel.appendChild(o);});
 ['click','pointerdown','pointerup','keydown','dblclick','touchstart','touchend'].forEach(ev=>chSel.addEventListener(ev,e=>e.stopPropagation()));
 chSel.addEventListener('change',()=>{g=cue(chSel.value).start-.2;renderAt(g,true);chSel.blur();});
-st.appendChild(chSel);
+const bar=document.createElement('div');bar.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;display:flex;gap:8px;max-width:62%';
+chSel.style.position='static';chSel.style.maxWidth='100%';chSel.style.minWidth='0';
+let stopOn=false,lastStop=-1;
+const stopBtn=document.createElement('button');stopBtn.type='button';
+stopBtn.style.cssText=chSel.style.cssText;stopBtn.style.whiteSpace='nowrap';
+const stopTxt=()=>{stopBtn.textContent=stopOn?'Tự dừng: bật':'Tự dừng: tắt';stopBtn.setAttribute('aria-pressed',stopOn?'true':'false');};stopTxt();
+['click','pointerdown','pointerup','keydown','dblclick','touchstart','touchend'].forEach(ev=>stopBtn.addEventListener(ev,e=>e.stopPropagation()));
+stopBtn.addEventListener('click',()=>{stopOn=!stopOn;stopTxt();stopBtn.blur();});
+/* đã bỏ thanh Tự dừng & mốc bài */
+/* dừng ngay trước khi sang phần mới, để người xem đọc lại phần tóm tắt */
+function chStop(g0){if(!stopOn)return;for(const [id] of CH.slice(1)){const b=CUES[CID[id]-1].end-.12;if(g0<b&&g>=b&&lastStop!==b){lastStop=b;g=b;pl=0;updateButtons();showUI();return;}}if(g<lastStop-.5)lastStop=-1;}
 let chNow='';
 const ttl=(t,a=1)=>{let c=CH[0][0];CH.forEach(([id])=>{if(on(id))c=id;});if(c!==chNow){chNow=c;chSel.value=c;}title(t,a);};
 const k=(c,key,s)=>KM(c,key,s);
@@ -284,6 +306,19 @@ const ph=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
 const bell=(mu,s)=>v=>ph((v-mu)/s)/s;
 const F3=v=>v<0||v>2?0:3*v*v/8;
 const fill='#3d5f88', gold='#8a6c38', green='#3f6b58';
+
+const recap=(name,from,to,title,lines)=>A(name,from,to,()=>{ttl(title);tx('TÓM LẠI PHẦN NÀY',160,140,26,1,C.line,'left',800);lines.forEach(([h,d],i)=>{const a=k(from,'r'+(i+1)),y=220+i*115;box(160,y-38,60,60,gold,a);tx(String(i+1),190,y+6,32,a,C.ink,'center',800);hd(h,250,y-4,34,a,C.ink);tx(d,250,y+34,26,a,C.mut);});});
+function steps(given,rows){tx(given,640,135,32,1,C.mut,'center');rows.forEach(([l,f,a],i)=>{const y=215+i*95;box(150,y-42,200,62,i===3?gold:'#2f4560',a);tx('Bước '+(i+1),250,y-2,28,a,C.ink,'center',800);tx(l,380,y-14,25,a,C.mut);hd(f,380,y+24,36,a,i===3?C.line:C.ink);});}
+recap('rb','b12','c01','Phần 1: mật độ',[['xác suất = diện tích dưới đường cong','P(a ≤ X ≤ b) = tích phân của f từ a đến b'],['f(x) ≥ 0, tổng diện tích = 1','chiều cao chưa phải xác suất'],['tìm c: cho tổng diện tích = 1','ví dụ: c = 3/8']]);
+recap('rc','c07','d01','Phần 2: hàm tích lũy',[['F(x) = P(X ≤ x)','đi từ 0 lên 1, không giảm'],['P(a < X ≤ b) = F(b) − F(a)','chỉ là một phép trừ'],['f(x) = F′(x)','trung vị: F(m) = 1/2']]);
+recap('rd','d07','e01','Phần 3: kỳ vọng, phương sai',[['E(X) = ∫x f(x) dx','điểm cân bằng của hình'],['Var(X) = E(X²) − [E(X)]²','đo độ tản'],['kiểm tra: E(X) trong miền, Var ≥ 0','mất vài giây, bắt được nhiều lỗi']]);
+recap('re','e06','f01','Phần 4: phân phối đều',[['f(x) = 1/(b − a)','mọi chỗ ngang nhau'],['xác suất = độ dài cần tìm / độ dài miền','chỉ tính phần nằm trong miền'],['E = (a + b)/2, Var = (b − a)²/12','với U(0, 12): 6 và 12']]);
+recap('rf','f12','g01','Phần 5: phân phối chuẩn',[['z = (x − μ)/σ','số độ lệch chuẩn tính từ tâm'],['Φ(z) = diện tích bên trái','Φ(−z) = 1 − Φ(z)'],['phải: 1 − Φ · giữa: hiệu hai Φ','nhớ σ là độ lệch chuẩn, không phải phương sai']]);
+recap('rg','g07','h01','Phần 6: trung bình mẫu',[['trung bình mẫu cũng ngẫu nhiên','mẫu khác ra số khác'],['tâm = μ','không đổi theo n'],['SE = σ/√n','muốn SE còn một nửa: n gấp 4']]);
+recap('rh','h07','i01','Phần 7: Chebyshev',[['P(|Mₙ − μ| ≥ h) ≤ σ²/(n h²)','cận trên, đúng với mọi phân phối'],['n → ∞ thì Mₙ → μ','luật số lớn'],['không có chuyện bù trừ','các lần đo độc lập']]);
+recap('ri','i07','j01','Phần 8: giới hạn trung tâm',[['n lớn: Mₙ gần chuẩn','dù phân phối gốc hình gì'],['z = (c − μ)/(σ/√n)','mẫu số là SE'],['tìm n thì làm tròn lên','ví dụ: n ≥ 139']]);
+A('try','k01','l01',()=>{ttl('Tự làm thử');const g=k('k01','g'),a=k('k01','q1'),b=k('k01','q2');hd('điểm thi ∼ N(60, 8²)',640,200,48,g,C.ink,'center');hd('1) P(một bạn > 72) = ?',640,320,46,a,C.line,'center');hd('2) P(trung bình 16 bạn > 64) = ?',640,420,46,b,C.line,'center');tx('biết Φ(1,5) = 0,9332 và Φ(2) = 0,9772',640,500,30,b,C.mut,'center');tx('làm ra giấy rồi bấm ▶ xem đáp án',640,560,26,b,C.mut,'center');});
+A('ans','l01','l03',()=>{const s=on('l02');ttl('Đáp án');steps('X ∼ N(60, 8²)',[['câu 1: z = (x − μ)/σ','(72 − 60)/8 = 1,5',s?1:k('l01','s1')],['câu 1: đuôi phải','1 − 0,9332 = 0,0668',s?1:k('l01','s2')],['câu 2: SE = σ/√n','8/√16 = 2',s?k('l02','s3'):0],['câu 2: z = 2, đuôi phải','≈ 0,023',s?k('l02','s4'):0]]);});
 /* ===== mở đầu ===== */
 A('intro','a01','a03',()=>{const s=on('a02');ttl('Tuần 7: biến ngẫu nhiên liên tục');
   if(!s){const g2=P(0,10,.45,240,1040,150,430),f=bell(5,1.4),a=k('a01','a');axis(g2,[],a);area(g2,f,3,6,fill,k('a01','b'));curve(g2,f,0,10,C.blue,5,a);hd('đại lượng đo được → xác suất?',640,520,40,k('a01','b'),C.line,'center');}
@@ -304,7 +339,7 @@ A('hist','b02','b03',()=>{const g2=P(0,12,.2,160,1120,130,460),is3=on('b03');ttl
   tx('(hình minh họa)',1190,540,22,h1,C.mut,'right');});
 A('area','b04','b06',()=>{const s5=on('b05');ttl(s5?'Điều kiện để là mật độ':'Xác suất là diện tích');const g2=P(0,10,.45,110,700,170,450),f=bell(5,1.5);
   axis(g2,s5?[]:[[3,'a'],[6,'b']]);if(!s5){area(g2,f,3,6,gold,k('b04','int'));}else area(g2,f,0,10,fill,k('b05','c2'));curve(g2,f,0,10,C.blue,5,1);
-  if(!s5){const a=k('b04','int');tx('P(a ≤ X ≤ b)',960,220,38,a,C.ink,'center');tx('=',760,330,44,a);integ(830,320,'a','b','f(x) dx',44,a,C.line);}
+  if(!s5){if(on('b04b'))tx('cộng vô số dải mỏng',960,450,34,k('b04b','sum'),C.line,'center');const a=k('b04','int');tx('P(a ≤ X ≤ b)',960,220,38,a,C.ink,'center');tx('=',760,330,44,a);integ(830,320,'a','b','f(x) dx',44,a,C.line);}
   else{hd('f(x) ≥ 0',960,250,48,k('b05','c1'),C.ink,'center');const a=k('b05','c2');tx('tổng diện tích',960,340,32,a,C.mut,'center');integ(830,420,'−∞','+∞','f(x) dx = 1',40,a,C.line);}});
 A('dens','b06','b09',()=>{const s7=on('b07'),s8=on('b08');ttl(s8?'Xác suất tại một điểm':s7?'Mật độ có thể lớn hơn 1':'Chiều cao không phải xác suất');
   if(!s7){const g2=P(0,10,.45,140,1140,150,450),f=bell(5,1.5);axis(g2,[]);curve(g2,f,0,10,C.blue,5,1);const t=k('b06','thin');box(g2.x(4),g2.y(f(4.25)),g2.x(4.5)-g2.x(4),g2.bt-g2.y(f(4.25)),gold,t);seg(g2.x(4.25),g2.bt,g2.x(4.25),g2.y(f(4.25)),C.line,3,[7,7],k('b06','no_'));
@@ -314,9 +349,9 @@ A('dens','b06','b09',()=>{const s7=on('b07'),s8=on('b08');ttl(s8?'Xác suất t�
 A('rule','b09','b10',()=>{ttl('Ôn nhanh tích phân');const r=k('b09','rule'),s=k('b09','sub');
   integ(250,230,'','','xⁿ dx',52,r);tx('=',560,230,52,r);frac(720,230,'xⁿ⁺¹','n + 1',{size:48,a:r,color:C.line});
   integ(250,430,'a','b','x² dx',44,s);tx('=',540,430,44,s);frac(690,430,'b³','3',{size:40,a:s});tx('−',780,430,44,s);frac(870,430,'a³','3',{size:40,a:s});});
-A('findc','b10','c01',()=>{const s=on('b11');ttl('Tìm hằng số chuẩn hóa c');const g2=P(0,2,1.6,110,560,150,450);axis(g2,[[0,'0'],[2,'2']]);const ex=k('b10','ex');area(g2,F3,0,2,fill,s?k('b11','solve'):0);curve(g2,F3,0,2,C.blue,5,ex);
+A('findc','b10','b12',()=>{const s=on('b11');ttl('Tìm hằng số chuẩn hóa c');const g2=P(0,2,1.6,110,560,150,450);axis(g2,[[0,'0'],[2,'2']]);const ex=k('b10','ex');area(g2,F3,0,2,fill,s?k('b11','solve'):0);curve(g2,F3,0,2,C.blue,5,ex);
   hd('f(x) = cx²  trên (0, 2)',680,150,34,ex,C.ink);const c=k('b10','cond');integ(690,260,'0','2','cx² dx = 1',34,c);
-  if(s){const i=k('b11','i'),so=k('b11','solve');hd('c × 8/3 = 1',690,370,40,i,C.ink);hd('c = 3/8',690,450,48,so,C.line);tx('f(x) = 3x²/8',690,520,32,k('b11','keep'),C.pos);}});
+  if(s){const i=k('b11','i'),so=k('b11','solve');hd('c · x³/3 từ 0 đến 2 = c × 8/3 = 1',690,370,34,i,C.ink);hd('c = 3/8',690,450,48,so,C.line);tx('f(x) = 3x²/8',690,520,32,k('b11','keep'),C.pos);}});
 /* ===== 2. tích lũy ===== */
 const Fc=v=>v<=0?0:v>=2?1:v*v*v/8;
 A('cdf','c01','c04',()=>{const s2=on('c02'),s3=on('c03');ttl(s3?'F(x) đủ ba nhánh':'Hàm phân phối tích lũy');
@@ -327,7 +362,7 @@ A('cdf','c01','c04',()=>{const s2=on('c02'),s3=on('c03');ttl(s3?'F(x) đủ ba n
     else{seg(g1.x(v),g1.bt,g1.x(v),150,C.line,3,[7,7]);const c=k('c02','curve');axis(g2,[[0,'0'],[2,'2']]);curve(g2,Fc,-.6,v,C.pos,5,1);dot(g2.x(v),g2.y(Fc(v)),10,C.line);seg(g2.l,g2.y(1),g2.r,g2.y(1),C.axis,2,[6,8]);tx('1',g2.l-18,g2.y(1)+8,24,1,C.mut,'right');tx('F',g2.x(.3),180,30,1,C.pos,'center');hd('tăng từ 0 đến 1',950,525,30,c,C.pos,'center');}}
   else{axis(g1,[[0,'0'],[2,'2']]);curve(g1,Fc,-.6,2.8,C.pos,5,1);seg(g1.l,g1.y(.9999),g1.r,g1.y(.9999),C.axis,1,[6,8]);
     const l=k('c03','left'),m=k('c03','mid'),r=k('c03','right');tx('F(x) =',660,305,40,m);hd('0',830,210,38,l,C.ink);tx('khi x < 0',990,210,30,l,C.mut);hd('x³/8',830,305,38,m,C.line);tx('khi 0 ≤ x ≤ 2',990,305,30,m,C.mut);hd('1',830,400,38,r,C.ink);tx('khi x > 2',990,400,30,r,C.mut);}});
-A('cdfuse','c04','d01',()=>{const s5=on('c05'),s6=on('c06');ttl(s6?'Trung vị':s5?'Từ F về f':'Tính xác suất bằng F');
+A('cdfuse','c04','c07',()=>{const s5=on('c05'),s6=on('c06');ttl(s6?'Trung vị':s5?'Từ F về f':'Tính xác suất bằng F');
   const g1=P(0,2,1.6,100,560,150,450);axis(g1,[[0,'0'],[1,'1'],[2,'2']]);
   if(!s5){area(g1,F3,1,2,gold,k('c04','sub'));curve(g1,F3,0,2,C.blue,5,1);const a=k('c04','sub'),n=k('c04','num');hd('P(a < X ≤ b) = F(b) − F(a)',640,230,36,a,C.ink);tx('P(1 < X ≤ 2) = F(2) − F(1)',660,340,34,n);hd('= 1 − 1/8 = 7/8',660,420,44,n,C.line);}
   else if(!s6){curve(g1,F3,0,2,C.blue,5,1);const d=k('c05','d');hd('f(x) = F′(x)',880,230,46,d,C.ink,'center');tx('(x³/8)′',880,340,38,d,C.mut,'center');hd('= 3x²/8',880,420,48,d,C.line,'center');}
@@ -338,10 +373,11 @@ function bal(a,mark){const g1=P(0,2,1.6,100,560,150,410);axis(g1,[[0,'0'],[2,'2'
 A('exp','d01','d04',()=>{const s2=on('d02'),s3=on('d03');ttl(s3?'Tính E(X)':'Kỳ vọng = điểm cân bằng');bal(1,s3?k('d03','e2'):k('d01','bal'));
   if(!s2)hd('E(X): chỗ hình cân bằng',900,300,36,k('d01','bal'),C.line,'center');
   else if(!s3){const a=k('d02','sum'),b=k('d02','int');tx('rời rạc:  Σ x · P(X = x)',640,230,36,a,C.mut);tx('liên tục:',640,370,36,b);integ(800,370,'','','x f(x) dx',44,b,C.line);}
+  else if(on('d03b')){const a=k('d03b','in_'),b=k('d03b','anti'),c=k('d03b','plug');tx('x × 3x²/8 = 3x³/8',940,220,36,a,C.ink,'center');tx('nguyên hàm: 3x⁴/32',940,310,36,b,C.ink,'center');hd('3 × 2⁴/32 = 48/32 = 1,5',940,420,34,c,C.line,'center');}
   else{const a=k('d03','e1'),b=k('d03','e2');tx('E(X) =',620,220,34,a);integ(750,220,'0','2','x · 3x²/8 dx',34,a);hd('= 3x⁴/32  từ 0 đến 2',750,320,32,a,C.ink);hd('E(X) = 1,5',750,420,48,b,C.line);tx('mật độ dồn về bên phải',750,500,28,k('d03','chk'),C.mut);}});
 A('var','d04','d06',()=>{const s=on('d05');ttl('Phương sai');const g1=bal(1,1);const v=k('d04','var');seg(g1.x(1.11),495,g1.x(1.89),495,C.pos,6,null,s?k('d05','sd'):v);tx('độ tản',g1.x(1.5),535,26,s?k('d05','sd'):v,C.pos,'center');
   hd('Var(X) = E(X²) − [E(X)]²',640,200,36,k('d04','fast'),C.ink);if(s){const a=k('d05','e2'),b=k('d05','v'),c=k('d05','sd');tx('E(X²) = ∫x² · 3x²/8 dx = 2,4',640,290,32,a);hd('Var = 2,4 − 1,5² = 0,15',640,380,38,b,C.line);tx('độ lệch chuẩn = √0,15 ≈ 0,39',640,460,32,c,C.pos);}});
-A('chk','d06','e01',()=>{ttl('Hai phép kiểm nhanh');ok('E(X) nằm trong miền giá trị:  1,5 ∈ [0, 2]',300,260,k('d06','k1'),38);ok('phương sai không âm:  0,15 ≥ 0',300,360,k('d06','k2'),38);});
+A('chk','d06','d07',()=>{ttl('Hai phép kiểm nhanh');ok('E(X) nằm trong miền giá trị:  1,5 ∈ [0, 2]',300,260,k('d06','k1'),38);ok('phương sai không âm:  0,15 ≥ 0',300,360,k('d06','k2'),38);});
 /* ===== 4. đều ===== */
 function uni(a,hl,lab){const g2=P(-1,16,.14,140,1140,200,420);axis(g2,lab,a);const top=g2.y(1/12);if(hl)hl.forEach(([u,v,c,al])=>box(g2.x(u),top,g2.x(v)-g2.x(u),g2.bt-top,c,al));
   seg(g2.x(0),top,g2.x(12),top,C.blue,5,null,a);seg(g2.x(-1),g2.bt,g2.x(0),g2.bt,C.blue,5,null,a);seg(g2.x(12),g2.bt,g2.x(16),g2.bt,C.blue,5,null,a);return g2;}
@@ -350,7 +386,7 @@ A('uni','e01','e03',()=>{const s=on('e02');ttl('Phân phối đều U(a, b)');co
 A('bus','e03','e05',()=>{const s=on('e04');ttl(s?'Bẫy: phần nằm ngoài miền':'Chờ xe buýt: U(0, 12)');const lab=[[0,'0'],[9,'9'],[10,'10'],[12,'12'],[15,'15']];
   if(!s){uni(k('e03','ex'),[[9,12,gold,k('e03','q1')]],[[0,'0'],[9,'9'],[12,'12']]);hd('P(X > 9) = 3/12 = 0,25',640,140,44,k('e03','q1'),C.line,'center');}
   else{const g2=uni(1,[[10,12,gold,k('e04','fix')]],lab);const t=k('e04','trap');box(g2.x(12),g2.y(1/12),g2.x(15)-g2.x(12),g2.bt-g2.y(1/12),'#5a3236',t*(1-k('e04','fix')*.5));no('5/12 là sai: ngoài 12 mật độ bằng 0',340,140,t,34);hd('P(10 < X < 15) = 2/12',640,540,40,k('e04','fix'),C.line,'center');}});
-A('unie','e05','f01',()=>{ttl('Kỳ vọng và phương sai của phân phối đều');const e=k('e05','e'),v=k('e05','v'),n=k('e05','num');
+A('unie','e05','e06',()=>{ttl('Kỳ vọng và phương sai của phân phối đều');const e=k('e05','e'),v=k('e05','v'),n=k('e05','num');
   tx('E(X) =',300,230,46,e);frac(530,230,'a + b','2',{size:44,a:e,color:C.line});tx('Var(X) =',270,380,46,v);frac(550,380,'(b − a)²','12',{size:44,a:v,color:C.line});
   hd('U(0, 12):',820,240,34,n,C.ink);tx('E = 6',820,310,38,n);tx('Var = 144/12 = 12',820,380,38,n);});
 /* ===== 5. chuẩn ===== */
@@ -378,8 +414,6 @@ A('rev','f10','f11',()=>{ttl('Bài toán ngược: tìm x');const a=k('f10','rev
 A('tail','f11','f12',()=>{ttl('Cùng μ, khác σ');const g2=P(40,100,.085,140,1140,150,440);axis(g2,[[50,'50'],[60,'60'],[70,'70'],[80,'80'],[90,'90']]);const f5=bell(70,5),f10=bell(70,10),t=k('f11','two'),n=k('f11','num');
   area(g2,f10,80,100,gold,t);area(g2,f5,80,100,green,n);curve(g2,f10,40,100,C.line,5,t);curve(g2,f5,40,100,C.pos,5,t);
   hd('σ = 10:  P(X > 80) ≈ 0,159',820,200,30,t,C.line);hd('σ = 5:  P(X > 80) ≈ 0,023',820,255,30,n,C.pos);});
-A('py','f12','g01',()=>{ttl('Tính bằng Python');const a=k('f12','py'),t=k('f12','trap');code('norm.cdf(85, loc=70, scale=10)   # 0.9332',190,200,a,C.ink,34);code('norm.sf(80, loc=70, scale=10)    # 0.1587',190,290,a,C.ink,34);
-  hd('scale = σ, không phải σ²',640,420,40,t,C.line,'center');no('N(70, 100) mà viết scale=100',390,500,t,32);});
 /* ===== 6. trung bình mẫu ===== */
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
 const nrm=r=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
@@ -392,16 +426,17 @@ A('mv','g03','g05',()=>{const s=on('g04');ttl(s?'Vì sao chia n':'Tâm giữ ngu
   else{const a=k('g04','s1'),b=k('g04','s2');tx('Var(X₁ + … + Xₙ) = σ² + … + σ² = nσ²',640,200,36,a,C.ink,'center');tx('(cần độc lập)',640,250,26,a,C.mut,'center');hd('Var(tổng / n) = nσ² / n²',640,370,44,b,C.ink,'center');hd('= σ² / n',640,460,52,b,C.line,'center');}});
 A('se','g05','g06',()=>{ttl('Sai số chuẩn SE');const a=k('g05','se'),f=k('g05','four');tx('SE =',360,230,54,a);frac(580,230,'σ','√n',{size:54,a,color:C.line});
   tbl(300,370,[220,220,220],['n','√n','SE (σ = 12)'],[['9','3','4'],['36','6','2'],['144','12','1']],{a:f,rh:52,sz:30});});
-A('seex','g06','h01',()=>{ttl('Ví dụ: μ = 50, σ = 12, n = 36');const g2=P(20,80,.21,140,1140,150,440);axis(g2,[[26,'26'],[38,'38'],[50,'50'],[62,'62'],[74,'74']]);const a=k('g06','ex'),n=k('g06','num');
+A('seex','g06','g07',()=>{ttl('Ví dụ: μ = 50, σ = 12, n = 36');const g2=P(20,80,.21,140,1140,150,440);axis(g2,[[26,'26'],[38,'38'],[50,'50'],[62,'62'],[74,'74']]);const a=k('g06','ex'),n=k('g06','num');
   curve(g2,bell(50,12),20,80,C.blue,5,a);area(g2,bell(50,2),42,58,gold,n);curve(g2,bell(50,2),20,80,C.line,5,n);hd('một lần đo: σ = 12',180,200,30,a,C.blue);hd('trung bình: SE = 12/6 = 2',760,200,30,n,C.line);tx('(minh họa theo dạng chuẩn)',1180,540,22,a,C.mut,'right');});
 /* ===== 7. Chebyshev ===== */
-A('cheb','h01','h03',()=>{const s=on('h02');ttl('Bất đẳng thức Chebyshev');const a=k('h01','cheb');tx('P( |Mₙ − μ| ≥ h )  ≤',220,260,52,a);frac(920,260,'σ²','n h²',{size:52,a,color:C.line});tx('đúng với mọi phân phối có phương sai hữu hạn',640,390,30,a,C.mut,'center');
+A('cheb','h01','h03',()=>{const s=on('h02');ttl('Bất đẳng thức Chebyshev');const a=k('h01','cheb');tx('P( |Mₙ − μ| ≥ h )  ≤',220,260,52,a);frac(920,260,'σ²','n h²',{size:52,a,color:C.line});if(on('h01b')&&!s){tx('h: độ lệch ta lo (ví dụ 4)',640,450,34,k('h01b','hh'),C.ink,'center');tx('vế trái: khả năng x̄ lệch khỏi μ ít nhất h',640,510,34,k('h01b','left_'),C.line,'center');}
+  tx('đúng với mọi phân phối có phương sai hữu hạn',640,390,30,a,C.mut,'center');
   if(s){hd('cận trên, không phải xác suất đúng',640,465,38,k('h02','bound'),C.ink,'center');hd('lớn hơn 1 thì ghi 1',640,535,32,k('h02','one'),C.line,'center');}});
 A('chebex','h03','h05',()=>{const s=on('h04');ttl(s?'Hỏi ngược: cần bao nhiêu lần đo':'Ví dụ: h = 4');tx('μ = 50, σ = 12',1180,110,28,1,C.mut,'right');
   if(!s){const n=k('h03','num'),r=k('h03','read');tx('P(|M₃₆ − 50| ≥ 4) ≤',240,260,40,n);frac(820,260,'144','36 × 16',{size:40,a:n});hd('= 0,25',940,272,48,n,C.line);hd('không quá 25%',640,430,44,r,C.ink,'center');}
   else{const a=k('h04','set'),b=k('h04','solve');tx('yêu cầu:',260,240,36,a,C.mut);frac(560,240,'144','n × 16',{size:42,a});tx('≤ 0,05',680,252,42,a);tx('n ≥ 144 / (16 × 0,05)',640,390,42,b,C.ink,'center');hd('n ≥ 180',640,480,56,b,C.line,'center');}});
 const R2=rng(11),PATH=(()=>{let s=0;return Array.from({length:600},(_,i)=>{s+=50+12*nrm(R2);return s/(i+1);});})();
-A('lln','h05','i01',()=>{const s=on('h06');ttl(s?'Không có chuyện bù trừ':'Luật số lớn');const x=i=>140+i/599*1000,y=v=>300-(v-50)*16,p=s?1:k('h05','path',6);
+A('lln','h05','h07',()=>{const s=on('h06');ttl(s?'Không có chuyện bù trừ':'Luật số lớn');const x=i=>140+i/599*1000,y=v=>300-(v-50)*16,p=s?1:k('h05','path',6);
   seg(140,y(50),1140,y(50),C.line,3,[9,7]);tx('μ = 50',1150,y(50)+8,26,1,C.line);seg(140,150,140,450,C.axis,3);[42,50,58].forEach(v=>tx(String(v),120,y(v)+8,24,1,C.mut,'right'));tx('số lần đo n →',1140,480,24,1,C.mut,'right');
   const N=Math.floor(p*599);X.save();X.beginPath();X.rect(130,120,1020,340);X.clip();X.strokeStyle=C.blue;X.lineWidth=3;X.beginPath();for(let i=0;i<=N;i++){const yy=y(PATH[i]);i?X.lineTo(x(i),yy):X.moveTo(x(i),yy);}X.stroke();X.restore();
   if(!s){hd('n → ∞:  Mₙ → μ',640,540,40,k('h05','lln'),C.ink,'center');tx('(mô phỏng)',1180,110,22,1,C.mut,'right');}else{no('lệch cao mãi thì sắp lệch thấp',220,540,k('h06','no_'),30);hd('chỉ bị pha loãng',820,540,32,k('h06','dil'),C.pos);}});
@@ -419,19 +454,20 @@ A('cltz','i03','i06',()=>{const s4=on('i04'),s5=on('i05');ttl(s5?'So với Cheby
     if(!s5){tx('SE = 12/√36 = 2',150,200,32,k('i04','q'),C.mut);hd('z = (54 − 50)/2 = 2',150,260,34,k('i04','z'),C.ink);hd('P ≈ 1 − Φ(2) ≈ 0,023',780,230,34,r,C.line);}
     else{const w=k('i05','why'),t=k('i05','two');hd('Chebyshev: ≤ 0,25',150,220,36,w,C.neg);tx('mọi phân phối, hai phía',150,270,28,w,C.mut);hd('chuẩn: ≈ 0,046',820,220,36,t,C.line);tx('hai phía',820,270,28,t,C.mut);}}});
 A('cltn','i06','i07',()=>{ttl('Hỏi ngược: tìm cỡ mẫu bằng CLT');const a=k('i06','rev'),b=k('i06','eq'),c=k('i06','n');tx('muốn  P(|Mₙ − μ| ≤ 2) ≈ 0,95',640,200,40,a,C.ink,'center');tx('1,96 × 12/√n ≤ 2',640,310,44,b,C.ink,'center');tx('√n ≥ 11,76',640,400,40,c,C.mut,'center');hd('n ≥ 139',640,490,56,c,C.line,'center');});
-A('sim','i07','j01',()=>{ttl('Mô phỏng trong Python');const a=k('i07','arr'),b=k('i07','axis');code('x.shape        # (500, 100)',200,190,a,C.ink,36);for(let r=0;r<5;r++)for(let c=0;c<20;c++)box(230+c*28,240+r*28,24,24,'#4a6b93',a);tx('mỗi hàng = 1 mẫu 100 giá trị',830,310,28,a,C.mut);
-  code('x.mean(axis=1) # 500 trung bình mẫu',200,450,b,C.pos,36);tx('axis=1 gộp các cột, giữ lại các hàng',200,520,28,b,C.mut);});
 /* ===== 9. áp dụng ===== */
 A('map','j01','j04',()=>{const s2=on('j02'),s3=on('j03');ttl('Nhìn đề, chọn công cụ');hd('Hỏi về một giá trị X hay trung bình Mₙ?',640,140,40,k('j01','q1'),C.ink,'center');
   const col=(x,head,rows,al,c)=>{box(x,200,8,310,c,al);hd(head,x+30,230,34,al,c);rows.forEach(([l,r,a],i)=>{tx(l,x+30,300+i*85,28,a,C.mut);hd(r,x+30,336+i*85,30,a,C.ink);});};
   if(s2)col(150,'Một giá trị X',[['cho mật độ f','tích phân',k('j02','m1')],['phân phối đều','tỷ lệ độ dài',k('j02','m2')],['phân phối chuẩn','đổi ra z, dùng Φ',k('j02','m3')]],k('j02','m1'),C.blue);
   if(s3)col(700,'Trung bình Mₙ',[['cần cận trên','Chebyshev',k('j03','c1')],['cần xấp xỉ, n lớn','CLT: SE = σ/√n',k('j03','c2')]],k('j03','c1'),C.line);});
-A('case','j04','j08',()=>{const s5=on('j05'),s6=on('j06'),s7=on('j07');ttl(s7?'Bẫy: một giá trị, phân phối lạ':'Bài áp dụng tổng hợp');const p=k('j04','prob');
+A('case','j04','k01',()=>{const s5=on('j05'),s6=on('j06'),s7=on('j07');ttl(s7?'Bẫy: một giá trị, phân phối lạ':'Bài áp dụng tổng hợp');const p=k('j04','prob');
   tx('μ = 30 giây, σ = 10, không rõ phân phối',640,130,34,p,C.ink,'center');tx(s7?'hỏi: P(một yêu cầu > 32)':'n = 100, hỏi P(M > 32)',640,185,34,p,C.mut,'center');
   if(s7){const t=k('j07','trap');no('z = 0,2 rồi tra Φ',450,320,t,40);hd('không biết phân phối gốc → không tính được',640,430,36,t,C.line,'center');tx('CLT chỉ áp dụng cho trung bình nhiều lần đo',640,490,30,t,C.ink,'center');return;}
   if(s5){const z=k('j05','z'),r=k('j05','res');tx('SE = 10/√100 = 1',200,300,34,s5?1:0);tx('z = (32 − 30)/1 = 2',200,370,34,z);hd('P ≈ 0,023',200,450,44,r,C.line);ok('đúng',200,520,k('j05','good'),32);}
   if(s6){const c=k('j06','ch');tx('Chebyshev:',750,300,34,c,C.mut);tx('P(|M − 30| ≥ 2) ≤',750,370,32,c);hd('100/(100 × 4) = 0,25',750,450,36,c,C.ink);}});
-A('end','j08',null,()=>{ttl('Bốn điều mang theo');summary(['xác suất = diện tích dưới mật độ','đều: tỷ lệ độ dài · chuẩn: z = (x − μ)/σ','trung bình mẫu: SE = σ/√n','Chebyshev để chặn · CLT để xấp xỉ'],[1,2,3,4].map(i=>k('j08','k'+i)),180,100,200);});
+A('end','l03',null,()=>{ttl('Bốn điều mang theo');summary(['xác suất = diện tích dưới mật độ','đều: tỷ lệ độ dài · chuẩn: z = (x − μ)/σ','trung bình mẫu: SE = σ/√n','Chebyshev để chặn · CLT để xấp xỉ'],[1,2,3,4].map(i=>k('l03','k'+i)),180,100,200);});
+
+/* cảnh phải theo đúng thứ tự thời gian */
+{const ix=id=>CUES_SRC.findIndex(c=>c[0]===id);ACTS.sort((a,b)=>ix(a.from)-ix(b.from));}
 /* ---- Phụ đề ---- */
 const subEl=document.getElementById('sub'); let lastSub='',subW=[],subN=-1;
 function wrapSubWords(el){
@@ -457,42 +493,12 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
 
 /* ---- Âm thanh (tùy chọn): audio/b70/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
-let vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
-let voPre=new Audio();voPre.preload='auto';voPre.volume=1;let preKey=-1;
-function syncVoice(t,seek){
-  if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
-  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause();
-  let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=true,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
+  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
   if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
-  const off=t-CUES[idx].start;
-  if(voKey!==idx){
-    const prev=vo;
-    try{prev.pause();}catch(_){}
-    if(preKey===idx&&voPre.src){
-      vo=voPre;voPre=prev;vo.volume=prev.volume;
-    }else{
-      vo.src=CUES[idx].src;
-    }
-    voKey=idx;vo.playbackRate=spd;
-    const startAt=seek?off:0;
-    try{vo.currentTime=startAt;}catch(_){}
-    if(!seek){g=CUES[idx].start;T=g;}
-    vo.play().catch(()=>{});
-    if(idx+1<CUES.length&&preKey!==idx+1){
-      preKey=idx+1;voPre.src=CUES[idx+1].src;voPre.load();
-    }
-  }else{
-    if(vo.playbackRate!==spd)vo.playbackRate=spd;
-    if(seek){try{vo.currentTime=off;}catch(_){}}
-    else if(!vo.paused&&!vo.ended&&vo.readyState>=2){
-      const aT=CUES[idx].start+vo.currentTime;
-      if(Math.abs(aT-t)>0.18&&Math.abs(aT-t)<2.5){g=cl(aT,CUES[idx].start,CUES[idx].end-0.01);T=g;}
-    }else if(!vo.ended&&vo.readyState<2&&off<0.6){
-      g=CUES[idx].start;T=g;
-    }
-    if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.05)vo.play().catch(()=>{});
-  }
-}
+  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;vo.playbackRate=spd;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
+  else{if((seek||(!vo.paused&&vo.readyState>=2))&&Math.abs(vo.currentTime-off)>.28){try{vo.currentTime=off}catch(_){}}if(vo.playbackRate!==spd)vo.playbackRate=spd;if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.02)vo.play().catch(()=>{});} }
 
 /* ---- Act ---- */
 function prepareActs(){ACTS.forEach(a=>{a.t0=cue(a.from).start-.25;a.t1=cue(a.to).end+.25;});
@@ -528,7 +534,7 @@ function updateProg(t){const pct=(cl(t/Math.max(0.001,TOT))*100).toFixed(2)+'%';
 function updateButtons(){bp.innerHTML=pl?ICA:ICP;hero.classList.toggle('h',!!pl);}
 function showUI(){ui.classList.remove('h');clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add('h'),2600);}
 function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI();if(pl)renderAt(g,true);saveTime(true);}
-function loop(now){if(lt&&pl){g+=Math.min(.08,(now-lt)/1000)*spd;if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
+function loop(now){if(lt&&pl){const g0=g;g+=Math.min(.08,(now-lt)/1000)*spd;chStop(g0);if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
 bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;if(bfs)bfs.onclick=e=>{e.stopPropagation();toggleFs();};
 const bgmBtn=document.getElementById('bgm-btn');const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';const IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';function updateBgmBtn(){if(!bgmBtn)return;bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;bgmBtn.style.opacity=bgmOn?'1':'.45';bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';}if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;if(!bgmOn)bgm.pause();else if(pl)bgm.play().catch(()=>{});updateBgmBtn();showUI();};updateBgmBtn();
 const ccBtn=document.getElementById('cc-btn');function updateCcBtn(){if(!ccBtn)return;ccBtn.style.opacity=ccOn?'1':'.45';ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');ccBtn.title=ccOn?'Tắt phụ đề (C)':'Bật phụ đề (C)';}if(ccBtn)ccBtn.onclick=e=>{e.stopPropagation();ccOn=!ccOn;updateCcBtn();
