@@ -1,7 +1,6 @@
 /* ==========================================================================
    Tờ A4 GK2 (MAT1052) — CHỈ 2 MÀU MỰC XANH/ĐỎ TRÊN GIẤY TRẮNG TRƠN
-   Sắp xếp theo thứ tự PHƯƠNG PHÁP LÀM BÀI ăn điểm tối đa cho thi giữa kỳ 2
-   Giới hạn GK2: T1–T12 (bỏ 12.1 ATE/ATT/ATC) & T14 (bỏ 14.1 KĐ r), code Ch.3–4
+   ĐO NI ĐÓNG GIÀY 100% THEO ĐỀ MẪU GK2 (mã 901–905: 20 TN + 3 TL, không máy tính)
    ========================================================================== */
 (() => {
   'use strict';
@@ -12,221 +11,135 @@
     } catch { return tex; }
   };
 
-  /* ============== MẶT 1: CÁCH LÀM TỪNG DẠNG TRỌNG TÂM (T5 → T11) ============== */
+  /* ============== MẶT 1: BÀI TẬP TÍNH NHANH & 3 BÀI TỰ LUẬN ============== */
   function buildFrontHtml() {
     return `
       <div class="a4-sec">
-        <h3 class="a4-h">1. CÁCH LÀM XÁC SUẤT & BAYES (T5)</h3>
-        <p class="a4-p"><b>Cách làm 3 bước:</b> B1: Giả sử tổng 10.000 người → tách 2 nhóm A / Aᶜ. B2: Đếm số người có dấu hiệu E ở từng nhóm. B3: Chia đúng mẫu số của điều kiện.</p>
-        <div class="a4-f"><b>Hợp:</b> ${m('P(A\\cup B)=P(A)+P(B)-P(AB)')} · <b>Bù:</b> ${m('P(\\text{ít nhất 1})=1-P(\\text{0 cái})')}</div>
-        <div class="a4-f"><b>Có ĐK:</b> ${m('P(A\\mid B)=\\frac{P(AB)}{P(B)}')} · <b>Toàn phần:</b> ${m('P(E)=P(A)P(E\\mid A)+P(A^c)P(E\\mid A^c)')}</div>
-        <div class="a4-f"><b>Bayes:</b> ${m('P(A\\mid E)=\\dfrac{P(A)P(E\\mid A)}{P(A)P(E\\mid A)+P(A^c)P(E\\mid A^c)}')} · ${m('P(A^c\\mid E)=1-P(A\\mid E)')}</div>
-        <p class="a4-p"><b>Từ khóa y tế:</b> Nhạy = P(+|Bệnh) · Đặc hiệu = P(−|Khỏe) · Dương giả = P(+|Khỏe) · PPV = P(Bệnh|+)</p>
-        <div class="a4-t">Xung khắc: P(AB)=0 (CẤM nhân) · Độc lập: P(AB)=P(A)P(B) · Tỷ lệ nền thấp → dương giả rất nhiều!</div>
+        <h3 class="a4-h">1. ĐẾM, TỔ HỢP & HỆ THỐNG DỰ PHÒNG (C5–C8)</h3>
+        <div class="a4-f"><b>Chọn k có thứ tự:</b> ${m('A_n^k=\\frac{n!}{(n-k)!}')} · <b>K. thứ tự:</b> ${m('C_n^k=\\binom{n}{k}=\\frac{n!}{k!(n-k)!}')} · <b>Hoán vị lặp:</b> ${m('\\frac{n!}{n_1!n_2!\\cdots n_k!}')}</div>
+        <div class="a4-f"><b>Ít nhất 1 mỗi loại (từ 2 nhóm):</b> Tổng − (toàn nhóm 1) − (toàn nhóm 2) · <b>Có ít nhất 1 chữ số:</b> ${m('9^3-7^3')}</div>
+        <div class="a4-f"><b>Hợp:</b> ${m('P(A\\cup B)=P(A)+P(B)-P(AB)')} · <b>Đúng 1 trong 2:</b> ${m('P(A)+P(B)-2P(AB)')}</div>
+        <div class="a4-f"><b>Dây chuyền:</b> ${m('P(ABC)=P(A)P(B|A)P(C|AB)')} · <b>Tìm n để P(ít nhất 1)≥α:</b> ${m('(1-p)^n\\le 1-\\alpha')}</div>
+        <div class="a4-f"><b>Hệ song song (≥1 chạy):</b> ${m('1-\\prod(1-p_i)')} · <b>Nối tiếp:</b> ${m('\\prod p_i')} · <b>Bayes:</b> ${m('P(A|E)=\\frac{P(A)P(E|A)}{P(A)P(E|A)+P(A^c)P(E|A^c)}')}</div>
+        <div class="a4-t">Xung khắc: P(AB)=0 (⇒ KHÔNG độc lập nếu P(A),P(B)&gt;0!) · Bayes dễ nhất: lập bảng 10.000 người / rút thẻ: chia tổng nhánh!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">2. CÁCH LÀM BIẾN RỜI RẠC (T6: 6.1–6.3)</h3>
-        <p class="a4-p"><b>Cách chọn mô hình 3 giây:</b></p>
-        <table class="a4-tbl">
-          <tr><th>Dấu hiệu trong đề</th><th>Chọn</th><th>Công thức P(X=k)</th></tr>
-          <tr><td>n lần độc lập, có hoàn lại, p k đổi</td><td>Nhị thức B(n,p)</td><td>C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ</td></tr>
-          <tr><td>Lô N có K lỗi, rút n K. hoàn lại</td><td>Siêu bội H(N,K,n)</td><td>C(K,k)C(N−K,n−k)/C(N,n)</td></tr>
-          <tr><td>TB λ lần / phút, giờ, trang, mét</td><td>Poisson(λ)</td><td>e⁻λ·λᵏ / k!</td></tr>
-        </table>
-        <p class="a4-p"><b>Bảng PMF↔CDF:</b> Cộng dồn ra ${m('F(k)=P(X\\le k)')} · Lấy ngược ${m('P(X=k)=F(k)-F(k-1)')} · ${m('P(X\\ge k)=1-F(k-1)')}</p>
-        <p class="a4-p"><b>Có ĐK (6.3):</b> B1 tính tử P(X=k). B2 tính mẫu P(X≥m) = 1−P(X&lt;m). B3 lấy tử / mẫu (luôn ∈ [0,1]!).</p>
-        <div class="a4-f"><b>Mẹo nhanh:</b> ${m('P(X\\ge 1)=1-P(X=0)')} · Poisson: ${m('P(X=0)=e^{-\\lambda},\\;P(X\\ge 1)=1-e^{-\\lambda}')}</div>
-        <div class="a4-t">Kiểm tra cuối: mọi xác suất phải nằm trong [0, 1] · Tổng cột PMF = 1 · Đổi khoảng thời gian nhớ nhân λ!</div>
+        <h3 class="a4-h">2. RỜI RẠC, POISSON &amp; PHƯƠNG SAI (C7–C11)</h3>
+        <div class="a4-f"><b>Nhị thức B(n,p):</b> ${m('P(X=k)=\\binom{n}{k}p^k(1-p)^{n-k}')} · <b>ĐK ≥1:</b> ${m('P(X=k|X\\ge 1)=\\frac{P(X=k)}{1-P(X=0)}')}</div>
+        <div class="a4-f"><b>Siêu bội H(N,K,n) (k hoàn lại):</b> ${m('P(X=k)=\\frac{\\binom{K}{k}\\binom{N-K}{n-k}}{\\binom{N}{n}}')} · ${m('P(X\\ge 1)=1-\\frac{\\binom{N-K}{n}}{\\binom{N}{n}}')}</div>
+        <div class="a4-f"><b>Poisson độc lập:</b> ${m('X\\sim P(\\lambda_1),\\,Y\\sim P(\\lambda_2)\\Rightarrow X+Y\\sim P(\\lambda_1+\\lambda_2)')} · ${m('P(X+Y=k)=e^{-(\\lambda_1+\\lambda_2)}\\frac{(\\lambda_1+\\lambda_2)^k}{k!}')}</div>
+        <div class="a4-f"><b>Poisson có ĐK tổng:</b> ${m('P(X=x\\mid X+Y=k)=\\binom{k}{x}\\left(\\frac{\\lambda_1}{\\lambda_1+\\lambda_2}\\right)^x\\left(\\frac{\\lambda_2}{\\lambda_1+\\lambda_2}\\right)^{k-x}')}</div>
+        <div class="a4-f"><b>Kỳ vọng &amp; PS:</b> ${m('E(X^2)=\\sum x_i^2p_i')} · ${m('\\text{Var}(X)=E(X^2)-[E(X)]^2')} · ${m('E(aX+bY+c)=aE(X)+bE(Y)+c')}</div>
+        <div class="a4-f"><b>Var biến đổi:</b> ${m('\\text{Var}(aX+b)=a^2\\text{Var}(X)')} · ${m('\\text{Var}(aX\\pm bY)=a^2\\text{Var}(X)+b^2\\text{Var}(Y)\\pm 2ab\\,\\text{Cov}(X,Y)')}</div>
+        <div class="a4-f"><b>Tổng n cái ĐL vs nhân n:</b> ${m('\\text{Var}(X_1+\\dots+X_n)=n\\text{Var}(X)')} ≠ ${m('\\text{Var}(nX)=n^2\\text{Var}(X)')} · <b>TB mẫu:</b> ${m('\\text{Var}(\\bar X)=\\frac{\\sigma^2}{n}')}</div>
+        <div class="a4-f"><b>Tỷ lệ Bernoulli:</b> ${m('\\text{Var}(\\hat p)=\\frac{p(1-p)}{n}')} · ${m('\\text{SE}(\\hat p)=\\sqrt{\\frac{p(1-p)}{n}}')} · <b>D loại thẻ (n lượt):</b> ${m('E(D)=K\\left[1-\\left(1-\\frac{1}{K}\\right)^n\\right]')}</div>
+        <div class="a4-t">Bảng thiếu 2 ô p₁, p₂: lập hệ (1) ∑pᵢ=1, (2) ∑xᵢpᵢ=E(X) · Biết P(X=1)=m·P(X=0) với Bin(n,p): n·p/(1−p)=m!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">3. CÁCH LÀM BIẾN LIÊN TỤC, CHUẨN & CLT (T7)</h3>
-        <p class="a4-p"><b>Quy trình 4 bước dạng f(x) (7.1):</b> B1 tìm hằng c: giải ${m('\\int f(x)\\,dx=1')}. B2 viết ${m('F(x)=\\int_{-\\infty}^x f(t)\\,dt')} đủ 3 nhánh (0 | giữa | 1). B3 tính P(a≤X≤b) = F(b)−F(a). B4 trung vị: giải F(m)=0,5 (lọc nghiệm trong miền).</p>
-        <div class="a4-f"><b>Đều U(a,b):</b> ${m('P(c\\le X\\le d)=\\frac{d-c}{b-a}')} · <b>Kỳ vọng:</b> ${m('E(X)=\\int xf(x)\\,dx,\\;\\text{Var}=E(X^2)-[E(X)]^2')}</div>
-        <div class="a4-f"><b>Chuẩn N(μ,σ²) (7.2):</b> B1 đổi ${m('z=\\frac{x-\\mu}{\\sigma}')} · B2 tra ${m('\\Phi(z)')}: trái ${m('\\Phi(z)')}, phải ${m('1-\\Phi(z)')}, giữa ${m('\\Phi(z_b)-\\Phi(z_a)')}</div>
-        <p class="a4-p"><b>Cách phân biệt 7.3 (Trung bình mẫu Mₙ):</b></p>
-        <div class="a4-f">• Không biết dạng PP (chặn trên): <b>Chebyshev</b> ${m('P(|M_n-\\mu|\\ge h)\\le\\dfrac{\\sigma^2}{nh^2}')}</div>
-        <div class="a4-f">• n lớn (≥30, xấp xỉ chuông): <b>CLT</b> ${m('P(M_n\\le c)\\approx\\Phi\\!\\left(\\dfrac{c-\\mu}{\\sigma/\\sqrt n}\\right)')}</div>
-        <p class="a4-p"><b>LLN vs CLT:</b> LLN = Mₙ chạy sát về μ · CLT = quanh μ, Mₙ có hình chuông chuẩn (SE = σ/√n).</p>
-        <div class="a4-t">Biến liên tục: P(X=x₀)=0 luôn! · Đề cho 1 người: chia σ · Đề hỏi TB n người: chia σ/√n!</div>
+        <h3 class="a4-h">3. CHUẨN Z, CHEBYSHEV &amp; CLT (BÀI 1 TL)</h3>
+        <div class="a4-f"><b>1 biến chuẩn:</b> ${m('Z=\\frac{X-\\mu}{\\sigma}')} · <b>Biết % tìm σ:</b> ${m('x=\\mu+z\\sigma\\Rightarrow\\sigma=\\frac{x-\\mu}{z}')} (vd 98% → Φ(2)=0,98)</div>
+        <div class="a4-f"><b>Trung bình n biến (CLT):</b> ${m('Z=\\frac{\\bar X-\\mu}{\\sigma/\\sqrt n}')} · <b>Tổng n biến:</b> ${m('Z=\\frac{S_n-n\\mu}{\\sigma\\sqrt n}')}</div>
+        <div class="a4-f"><b>Chebyshev:</b> ${m('P(|X-\\mu|\\ge h)\\le\\frac{\\text{Var}(X)}{h^2}')} · ${m('P(|\\bar X-\\mu|\\ge h)\\le\\frac{\\sigma^2}{nh^2}')} (nếu &gt;1 thì vô nghĩa, tối đa là 1)</div>
+        <div class="a4-f"><b>Lãi / chi phí kỳ vọng (Bài 1):</b> ${m('E(C)=\\sum c_i p_i')} · <b>Với ca đã báo dương:</b> so sánh ${m('P(L\\mid +)\\cdot c_{\\text{dùng lỗi}}')} với ${m('c_{\\text{loại bỏ}}')}</div>
+        <div class="a4-t">Đoạn giữa [a;b]: Φ(z_b)−Φ(z_a) · Đối xứng: P(|Z|≤z)=2Φ(z)−1 · Cov(X,Y)=0 KHÔNG suy ra độc lập (vd Y=X², X∈{−1,0,1})!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">4. CÁCH LÀM BẢNG TẦN SỐ & LÃI LỖ (T8)</h3>
-        <p class="a4-p"><b>Bảng tần số (8.1):</b> Cỡ mẫu ${m('n=\\sum f_i')} · TB ${m('\\bar x=\\frac{\\sum x_i f_i}{n}')} · Trung vị: trải đủ n số rồi lấy số giữa (CẤM TB cộng nhãn!). Rút 2 cái k hoàn lại → dùng Siêu bội.</p>
-        <p class="a4-p"><b>Lãi lỗ 1 máy → tổng n máy (8.3):</b> B1 lập bảng X (ghi số ÂM cho lỗ). B2 tính ${m('E(X)=\\sum x_i p_i')}, ${m('\\text{Var}(X)=E(X^2)-[E(X)]^2')}.</p>
-        <div class="a4-f"><b>Tổng n máy độc lập S:</b> ${m('E(S)=nE(X),\\;\\text{Var}(S)=n\\text{Var}(X),\\;\\text{SD}(S)=\\sqrt n\\,\\text{SD}(X)')}</div>
-        <div class="a4-t">SD của tổng n máy chỉ nhân √n (KHÔNG nhân n!) · Var(X−Y)=Var(X)+Var(Y) (CỘNG, không trừ!)</div>
+        <h3 class="a4-h">4. KHOẢNG TIN CẬY, CỠ MẪU &amp; MSE (C12–C14, BÀI 2)</h3>
+        <div class="a4-f"><b>TB (biết σ):</b> ${m('\\bar x\\pm z^*\\frac{\\sigma}{\\sqrt n}')} · <b>(k biết σ):</b> ${m('\\bar x\\pm t^*_{n-1}\\frac{s}{\\sqrt n}')} · <b>Tâm:</b> ${m('\\frac{L+U}{2}')} · <b>Biên:</b> ${m('\\text{ME}=\\frac{U-L}{2}')}</div>
+        <div class="a4-f"><b>Khôi phục σ từ [L;U]:</b> ${m('\\sigma=\\frac{\\text{ME}\\sqrt n}{z^*}')} · <b>Đổi mức TC:</b> ${m('\\text{ME}_2=\\text{ME}_1\\frac{z_2^*}{z_1^*}')} · <b>Đổi cỡ mẫu:</b> ${m('\\text{ME}_2=\\text{ME}_1\\sqrt{\\frac{n_1}{n_2}}')}</div>
+        <div class="a4-f"><b>Số người cần mời (tỷ lệ trả lời r):</b> ${m('n_{\\text{cần}}\\ge\\left(\\frac{z^*\\sigma}{\\text{ME}}\\right)^2\\Rightarrow n_{\\text{mời}}=\\left\\lceil\\frac{n_{\\text{cần}}}{r}\\right\\rceil')}</div>
+        <div class="a4-f"><b>Sai số MSE (khi máy lệch Y=X+b):</b> ${m('E[(\\bar Y-\\mu)^2]=b^2+\\frac{\\sigma^2}{n}')} · <b>Số khoảng chứa μ:</b> ${m('M\\times(1-\\alpha)')}</div>
+        <div class="a4-f"><b>Thiên lệch phân tầng:</b> ${m('\\text{Bias}=\\bar x_{\\text{mẫu}}-\\mu_{\\text{thật}}')} (vd lấy đều 2 tầng thay vì trọng số w₁, w₂)</div>
+        <div class="a4-t">KTC 95%: quy trình lặp lại chứa μ với tỷ lệ 95% (≠ P(μ∈[a,b])=95%) · Cấm dùng CI trung bình cho 1 cá thể mới · Wald p̂=0 ra [0;0] ≠ p=0!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">5. KHOẢNG TIN CẬY — CI (TUẦN 9)</h3>
-        <p class="a4-p"><b>Các bước làm (đủ 4 bước ăn trọn điểm):</b></p>
-        <p class="a4-p"><b>B1:</b> Xác định hỏi TB (μ) hay tỷ lệ (p) → đọc từ đề: n, x̄, s (hoặc số đúng k → p̂ = k/n).</p>
-        <p class="a4-p"><b>B2:</b> Kiểm ĐK (tỷ lệ: n·p̂ ≥ 10 và n·(1−p̂) ≥ 10) & tính sai số chuẩn SE.</p>
-        <p class="a4-p"><b>B3:</b> Tra bảng Mục 13 lấy hệ số t* (dòng df = n−1) hoặc z* (90%:1,645 · 95%:1,96 · 99%:2,576) → tính ME = hệ số × SE.</p>
-        <p class="a4-p"><b>B4:</b> Cộng/trừ quanh ước lượng → khoảng [thấp ; cao] rồi ghi câu KL.</p>
-        <div class="a4-f"><b>A) Hỏi trung bình μ (không biết σ):</b> ${m('\\bar x \\pm t^* \\cdot \\dfrac{s}{\\sqrt n}')} (ghép cặp: tính hiệu d từng cặp, n = số cặp)</div>
-        <div class="a4-f"><b>B) Hỏi tỷ lệ p:</b> ${m('\\hat p \\pm z^* \\sqrt{\\dfrac{\\hat p(1-\\hat p)}{n}}')} · <b>Khoảng bù (1−p):</b> [1−cao ; 1−thấp]</div>
-        <div class="a4-f"><b>C) Hỏi số người n tối thiểu (cho sẵn ME):</b> TB ${m('n\\ge\\left(\\frac{z^* s}{\\text{ME}}\\right)^2')} · p ${m('n\\ge\\frac{(z^*)^2\\cdot 0{,}25}{\\text{ME}^2}')} (làm tròn LÊN)</div>
-        <p class="a4-p"><b>Mẹo nhanh:</b> Giảm độ rộng 1/2 → tăng n×4 · Tâm = (thấp+cao)/2 · ME = (cao−thấp)/2.</p>
-        <p class="a4-p"><b>Câu KL ghi vào bài:</b> "Với độ tin cậy 95%, [trung bình / tỷ lệ thật] nằm trong khoảng [thấp ; cao]."</p>
-        <div class="a4-t">Cấm viết "xác suất μ thuộc [a,b] là 95%" · Đúng: 95% khoảng lặp lại chứa μ · CI không sửa được mẫu lệch!</div>
+        <h3 class="a4-h">5. BOOTSTRAP (C15–C16, BÀI 2)</h3>
+        <div class="a4-f"><b>Số dãy có thứ tự:</b> ${m('n^n')} · <b>Kỳ vọng p̂*:</b> ${m('E(\\hat p^*)=\\hat p')} · <b>Độ rộng CI 95%:</b> ${m('q_{97{,}5}-q_{2{,}5}')}</div>
+        <div class="a4-f"><b>XS 1 vị trí xuất hiện ĐÚNG k lần:</b> ${m('\\binom{n}{k}\\left(\\frac{1}{n}\\right)^k\\left(\\frac{n-1}{n}\\right)^{n-k}')} · <b>K xuất hiện lần nào (k=0):</b> ${m('\\left(\\frac{n-1}{n}\\right)^n')}</div>
+        <div class="a4-f"><b>Kỳ vọng số vị trí khác nhau xuất hiện:</b> ${m('n\\left[1-\\left(\\frac{n-1}{n}\\right)^n\\right]')}</div>
+        <div class="a4-f"><b>SE từ B giá trị boot:</b> ${m('\\text{SE}=\\sqrt{\\frac{\\sum(\\theta_b^*-\\bar\\theta^*)^2}{B-1}}')} · <b>SD(x̄*) mẫu gốc:</b> ${m('\\frac{\\sigma_{\\text{mẫu}}}{\\sqrt n}')} (σ chia <b>n</b>, ≠ n−1!)</div>
+        <div class="a4-t">Hồi quy (pairs bootstrap): rút chỉ số i có hoàn lại, giữ CẢ CẶP (xᵢ, yᵢ)! · XS có &gt;min (vd &gt;17 với {17,17,37,37}) = 1 − (1/2)⁴!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">6. CÁCH LÀM BOOTSTRAP (T10: 10.1–10.2)</h3>
-        <p class="a4-p"><b>Cách làm:</b> Chỉ có 1 mẫu cỡ n → rút lại <b>cỡ n, CÓ hoàn lại</b> (repeat=True), tính thống kê θ*, lặp B lần.</p>
-        <div class="a4-f"><b>Số dãy có thứ tự:</b> ${m('n^n')} · <b>SE boot:</b> SD của B giá trị θ* · <b>CI đối xứng:</b> ${m('\\hat\\theta\\pm z^*\\text{SE}_{\\text{boot}}')}</div>
-        <div class="a4-f"><b>CI phân vị 95%:</b> lấy mốc 2,5% và 97,5% (có thể bất đối xứng) · <b>Bị bỏ sót:</b> ${m('(1-1/n)^n\\approx 0{,}368')}</div>
-        <p class="a4-p"><b>Đo lặp (nhiều lượt/người):</b> rút <b>cụm (người)</b> có hoàn lại, giữ nguyên mọi lượt của người đó. Tăng B chỉ giảm nhiễu mô phỏng; tăng n mới giảm sai số mẫu.</p>
-        <div class="a4-t">Bootstrap không sửa được mẫu quá nhỏ hoặc thiên lệch!</div>
-      </div>
-
-      <div class="a4-sec">
-        <h3 class="a4-h">7. CÁCH LÀM KIỂM ĐỊNH 6 BƯỚC (T10.3 & T11)</h3>
-        <p class="a4-p"><b>Trình bày đủ 6 bước để ăn trọn điểm tự luận:</b></p>
-        <p class="a4-p"><b>B1:</b> Gọi tham số thật, đặt H₀ (=) & H₁ (&gt;, &lt;, ≠) <b>TRƯỚC</b> khi nhìn data. <b>B2:</b> Chọn mức α. <b>B3:</b> Kiểm ĐK. <b>B4:</b> Tính thống kê. <b>B5:</b> Tìm p-value hoặc so T*. <b>B6:</b> KL theo ngữ cảnh.</p>
-        <table class="a4-tbl">
-          <tr><th>Dạng bài</th><th>Thống kê kiểm định</th><th>Bác bỏ H₀ khi</th></tr>
-          <tr><td>1 TB (k biết σ)</td><td>t = (x̄−μ₀)/(s/√n), df=n−1</td><td>p≤α hoặc |t|≥t*</td></tr>
-          <tr><td>1 tỷ lệ (np₀,nq₀≥10)</td><td class="rd">z = (p̂−p₀)/√(p₀q₀/n)</td><td>p≤α hoặc |z|≥z*</td></tr>
-          <tr><td>1 tỷ lệ (n nhỏ, 10.3)</td><td>X~B(n,p₀), đếm k</td><td>P(cực đoan)≤α</td></tr>
-        </table>
-        <div class="a4-f"><b>p-value:</b> Phải ${m('P(T\\ge T_{qs})')} · Trái ${m('P(T\\le T_{qs})')} · 2p ${m('2P(T\\ge|T_{qs}|)')} · Nhị thức 2p: ${m('\\min(1,2\\min(P_{\\le k},P_{\\ge k}))')}</div>
-        <div class="a4-f"><b>Tìm k tối thiểu để bác bỏ (11.2, phải):</b> ${m('k>np_0+z_\\alpha\\sqrt{np_0q_0}')} (làm tròn LÊN)</div>
-        <p class="a4-p"><b>Câu KL mẫu:</b> p≤α: "Bác bỏ H₀. Ở mức α, có đủ bằng chứng [H₁ theo ngữ cảnh]." · p&gt;α: "Chưa đủ bằng chứng bác bỏ H₀."</p>
-        <div class="a4-t">KĐ tỷ lệ BẮT BUỘC dùng p₀ ở mẫu số (KHÔNG dùng p̂!) · p&gt;α ≠ chứng minh H₀ đúng · p-value ≠ P(H₀ đúng)!</div>
-      </div>
-
-      <div class="a4-sec">
-        <h3 class="a4-h">8. SAI LẦM LOẠI I/II, LỰC & TỔN THẤT (11.3)</h3>
-        <table class="a4-tbl">
-          <tr><th></th><th>H₀ Đúng</th><th>H₀ Sai (H₁ thật)</th></tr>
-          <tr><th>Giữ H₀</th><td>Đúng (1−α)</td><td class="rd">Loại II (β) — BỎ SÓT</td></tr>
-          <tr><th>Bác bỏ H₀</th><td class="rd">Loại I (α) — BÁO GIẢ</td><td>Lực = 1−β (BẮT ĐÚNG)</td></tr>
-        </table>
-        <div class="a4-f"><b>Tổn thất kỳ vọng:</b> ${m('L=N_0\\alpha c_1+N_1\\beta c_2')} (N₀ = số ca H₀ đúng, N₁ = số ca H₀ sai)</div>
-        <div class="a4-f"><b>Tính lực TB 1p phải (μ₁&gt;μ₀):</b> B1 ${m('x_c=\\mu_0+z_\\alpha\\frac{\\sigma}{\\sqrt n}')} · B2 ${m('z_1=\\frac{x_c-\\mu_1}{\\sigma/\\sqrt n}')} · B3 ${m('\\text{Pow}=1-\\Phi(z_1)')}</div>
-        <p class="a4-p"><b>4 cách tăng lực:</b> n↑ · α↑ (đánh đổi α↑ ⇒ β↓) · |μ₁−μ₀|↑ · σ↓. Mốc z<sub>β</sub>: 80%→0,842 · 90%→1,282 · 95%→1,645.</p>
+        <h3 class="a4-h">6. KIỂM ĐỊNH, LOẠI I/II &amp; LỰC (C17–C18, BÀI 2)</h3>
+        <div class="a4-f"><b>Tỷ lệ z (BẮT BUỘC dùng p₀!):</b> ${m('z=\\frac{\\hat p-p_0}{\\sqrt{p_0(1-p_0)/n}}')} · <b>Tìm k bác bỏ (phải):</b> ${m('k>np_0+z_\\alpha\\sqrt{np_0(1-p_0)}')} (tròn LÊN)</div>
+        <div class="a4-f"><b>Trung bình t (df=n−1):</b> ${m('t=\\frac{\\bar x-\\mu_0}{s/\\sqrt n}')} · <b>Liên hệ CI 2p:</b> ${m('\\mu_0\\notin\\text{CI}_{95\\%}\\iff')} bác bỏ 2p mức 5%</div>
+        <div class="a4-f"><b>p-value:</b> 1p phải ${m('1-\\Phi(z)')} · 2p ${m('2P(T\\ge|T_{qs}|)')} · <b>Loại I (α):</b> H₀ đúng mà bác bỏ · <b>Loại II (β):</b> H₀ sai mà giữ</div>
+        <div class="a4-f"><b>Bài 2 Lực kiểm định (1p phải, μ₁&gt;μ₀):</b> B1 ngưỡng ${m('x_c=\\mu_0+z_\\alpha\\frac{\\sigma}{\\sqrt n}')} · B2 ${m('z_1=\\frac{x_c-\\mu_1}{\\sigma/\\sqrt n}')} · B3 ${m('\\text{Lực}=1-\\Phi(z_1)=\\Phi(-z_1)')}</div>
+        <div class="a4-f"><b>Tìm lực khi đổi n₁→n₂ (nếu lực cũ=0,5):</b> ${m('\\mu_1-\\mu_0=z_\\alpha\\frac{\\sigma}{\\sqrt{n_1}}\\Rightarrow z_{\\text{mới}}=z_\\alpha\\left(\\sqrt{\\frac{n_2}{n_1}}-1\\right)\\Rightarrow\\text{Pow}=\\Phi(z_{\\text{mới}})')}</div>
+        <div class="a4-t">Tăng n (giữ α): α KHÔNG ĐỔI, lực TĂNG! · Chưa bác bỏ H₀ KHÔNG chứng minh H₀ đúng!</div>
       </div>
     `;
   }
 
-  /* ============== MẶT 2: NHÂN QUẢ, HỒI QUY, NỀN TẢNG, BẢNG NHỚ, BẢNG TRA & CODE ============== */
+  /* ============== MẶT 2: BÀI 3 TL (GỘP LỚP, SỬA SỐ, SIMPSON, OLS), T1–T3, T12 & BẢNG TRA ============== */
   function buildBackHtml() {
     return `
       <div class="a4-sec">
-        <h3 class="a4-h">9. NHÂN QUẢ & THIẾT KẾ THÍ NGHIỆM (12.2–12.3)</h3>
-        <p class="a4-p"><b>Cách làm bài nhận diện 3 giả định nhân quả (bỏ 12.1 ATE/ATT/ATC):</b></p>
-        <table class="a4-tbl">
-          <tr><th>Dấu hiệu trong đề</th><th>Giả định bị vi phạm</th></tr>
-          <tr><td>Tự chọn nhóm / thuốc / lớp học</td><td class="rd">Ignorability (nhiễu ẩn)</td></tr>
-          <tr><td>1 tầng tuổi toàn dùng 1 cách (0 người kia)</td><td class="rd">Positivity (thiếu chồng lấn)</td></tr>
-          <tr><td>Chia sẻ mẹo / lây bệnh / cạnh tranh giữa người</td><td class="rd">SUTVA (lây chéo)</td></tr>
-        </table>
-        <p class="a4-p"><b>Phân biệt nhanh:</b> Chọn mẫu ngẫu nhiên → khái quát hóa (hiệu lực bên ngoài). Gán can thiệp ngẫu nhiên → kết luận nhân quả (hiệu lực nội tại). <b>Bắt chéo (crossover):</b> mỗi người thử cả 2 cách, <b>ngẫu nhiên thứ tự</b> (${m('D_i=T_{i,1}-T_{i,2}')}) khử mệt/quen tay.</p>
-        <div class="a4-t">K. tuân thủ → phân tích theo nhóm ĐƯỢC GÁN (ITT) · Gán theo cụm → cỡ phân bổ là SỐ CỤM, k phải số SV!</div>
+        <h3 class="a4-h">7. BÀI 3 TỰ LUẬN: GỘP LỚP, THÊM/SỬA 1 SỐ &amp; SIMPSON</h3>
+        <div class="a4-f"><b>Gộp 2 lớp (SS₁=∑(xᵢ−x̄₁)²):</b> ${m('\\bar x=\\frac{n_1\\bar x_1+n_2\\bar x_2}{n_1+n_2}')} · ${m('SS_{\\text{gộp}}=SS_1+SS_2+\\frac{n_1 n_2}{n_1+n_2}(\\bar x_1-\\bar x_2)^2')}</div>
+        <div class="a4-f"><b>Thêm 1 số x<sub>n+1</sub>:</b> ${m('\\bar x_{\\text{mới}}=\\frac{n\\bar x+x_{n+1}}{n+1}')} · ${m('SS_{\\text{mới}}=SS_{\\text{cũ}}+\\frac{n}{n+1}(x_{n+1}-\\bar x)^2')} · ${m('s_{\\text{mới}}^2=\\frac{SS_{\\text{mới}}}{n}')}</div>
+        <div class="a4-f"><b>Sửa 1 số (x<sub>cũ</sub>→x<sub>mới</sub>):</b> ${m('\\Delta\\bar x=\\frac{x_{\\text{mới}}-x_{\\text{cũ}}}{n}')} · <b>IQR:</b> ${m('Q_3-Q_1')} (không đổi khi sửa cực đại!) · <b>Rào trên:</b> ${m('Q_3+1{,}5\\,\\text{IQR}')}</div>
+        <div class="a4-f"><b>Chuẩn hóa tầng (Simpson):</b> tỷ lệ chung ${m('=\\sum w_i p_i')} (wᵢ: cơ cấu đề cho) · <b>Đổi thang Y=aX+b:</b> ${m('s_Y=|a|s_X,\\;\\text{Var}_Y=a^2\\text{Var}_X')}</div>
+        <div class="a4-t">SS gộp luôn LỚN HƠN SS₁+SS₂ nếu x̄₁ ≠ x̄₂! · Chia nửa chẵn 8 số: 4 số đầu → Q₁=(x₂+x₃)/2, 4 số cuối → Q₃=(x₆+x₇)/2!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">10. CÁCH LÀM HỒI QUY OLS, R² & RSE (T4, 14.2–14.3)</h3>
-        <p class="a4-p"><b>Cách làm 4 bước (bỏ 14.1 KĐ t cho r):</b></p>
-        <div class="a4-f">B1: ${m('S_{xx}=\\sum x_i^2-n\\bar x^2,\\;S_{yy}=\\sum y_i^2-n\\bar y^2,\\;S_{xy}=\\sum x_i y_i-n\\bar x\\bar y')}</div>
-        <div class="a4-f">B2: ${m('b=\\frac{S_{xy}}{S_{xx}},\\;a=\\bar y-b\\bar x,\\;\\hat y=a+bx')} · ${m('r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}=b\\frac{s_x}{s_y}')}</div>
-        <div class="a4-f">B3: ${m('e_i=y_i-\\hat y_i,\\;\\text{RSS}=\\sum e_i^2=S_{yy}(1-r^2),\\;\\text{TSS}=S_{yy}')}</div>
-        <div class="a4-f">B4: ${m('R^2=1-\\frac{\\text{RSS}}{\\text{TSS}}')} (= r² OLS đơn) · ${m('\\text{RSE}=\\sqrt{\\frac{\\text{RSS}}{n-2}}')} ⇔ ${m('\\text{RSS}=\\text{RSE}^2(n-2)')}</div>
-        <p class="a4-p"><b>Biến giả (4.2):</b> ${m('\\hat y=a+bx+cD')} (D∈{0,1}) → c là mức chênh nhóm D=1 so nhóm D=0. Phần dư OLS: ${m('\\sum e_i=0,\\;\\sum x_i e_i=0')}.</p>
-        <p class="a4-p"><b>Đổi đơn vị ${m("y'=py+q, x'=cx+d")}:</b> R² k đổi · ${m("b'=\\frac{p}{c}b")} · ${m("RSS\\times p^2")} · ${m("RSE\\times|p|")} · ${m("r'=\\text{sgn}(cp)r")}.</p>
-        <div class="a4-t">r=0 ≠ độc lập (vẫn có thể y=x²) · Tương quan ≠ nhân quả · Khác n: so RSE, cấm so RSS · RMSE chia n, RSE chia n−2!</div>
+        <h3 class="a4-h">8. HỒI QUY OLS &amp; TƯƠNG QUAN (C4, BÀI 3)</h3>
+        <div class="a4-f"><b>Từ cặp (xᵢ,yᵢ):</b> ${m('S_{xx}=\\sum(x_i-\\bar x)^2,\\;S_{xy}=\\sum(x_i-\\bar x)(y_i-\\bar y)')} · ${m('b_1=\\frac{S_{xy}}{S_{xx}},\\;b_0=\\bar y-b_1\\bar x')}</div>
+        <div class="a4-f"><b>Hồi quy X theo Y (đảo biến!):</b> ${m('b_{X|Y}=r\\frac{s_X}{s_Y}')} · <b>Đa biến (ŷ=a+b₁x+b₂z):</b> ${m('\\Delta\\hat y=b_1\\Delta x+b_2\\Delta z')}</div>
+        <div class="a4-f"><b>Phần dư:</b> ${m('e_i=y_i-\\hat y_i')} · <b>R²:</b> ${m('1-\\frac{\\text{RSS}}{\\text{TSS}}')} · <b>RSE:</b> ${m('\\sqrt{\\frac{\\text{RSS}}{n-2}}')} · <b>y = x² (đối xứng 0):</b> ${m('r=0')}</div>
+        <div class="a4-t">Cấm ngoại suy xa miền [min x, max x] (dự đoán tại x=20 kém tin cậy hơn xa tại x=3)!</div>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">11. NỀN TẢNG, MÔ TẢ & BIỂU ĐỒ (T1–T3)</h3>
-        <p class="a4-p"><b>Dữ liệu gọn (1.1):</b> 1 hàng = 1 lượt QS; đo lặp khóa = <b>(mã ĐT, lượt)</b>. <b>Gộp TB:</b> ${m('\\sum n_j\\bar x_j/\\sum n_j')} ≠ TB cộng khi nⱼ khác nhau.</p>
-        <p class="a4-p"><b>Kiểu biến (1.2):</b> Mã SV/SĐT → <b>Danh nghĩa</b> · Hài lòng 1–5 → <b>Thứ bậc</b> · Đếm → <b>Rời rạc</b> · Đo → <b>Liên tục</b>. 0 ≠ NaN.</p>
-        <p class="a4-p"><b>4 khẳng định (1.3):</b> Mô tả (trong mẫu) · Khái quát (cần chọn NN) · Nhân quả (cần gán NN) · Dự đoán. Mẫu tự nguyện → cấm khái quát & nhân quả.</p>
-        <div class="a4-f"><b>Mô tả (T2):</b> ${m('s^2=\\frac{\\sum(x_i-\\bar x)^2}{n-1}')} · <b>IQR=Q₃−Q₁</b> · <b>Outlier:</b> ngoài ${m('[Q_1-1{,}5\\text{IQR},\\;Q_3+1{,}5\\text{IQR}]')}</div>
-        <p class="a4-p"><b>Lệch phải:</b> x̄ &gt; Me &gt; Mo · <b>Lệch trái:</b> x̄ &lt; Me &lt; Mo · Có outlier dùng <b>Me & IQR</b>. Biểu đồ cột: cắt trục tung làm phóng đại tỷ lệ (h<sub>thấy</sub> = y − h).</p>
-        <div class="a4-t">Y=aX+b: s_y=|a|s_x, Var_y=a²Var_x (cộng b k đổi độ phân tán) · df.dtypes là kiểu lưu trữ, k phải vai trò TK!</div>
+        <h3 class="a4-h">9. NỀN TẢNG DỮ LIỆU &amp; CODE TUẦN 3 (C1, C3)</h3>
+        <p class="a4-p">• <b>Sắp xếp riêng 2 cột:</b> phá vỡ quan hệ cặp của cùng 1 đơn vị! · <b>Ghép 1–nhiều (SV–môn):</b> mỗi hàng là cặp (SV, môn).</p>
+        <p class="a4-p">• <b>ggplot tách nhóm đường:</b> thêm <span class="a4-c">group="sensor_id"</span> trong <span class="a4-c">aes()</span> · <b>Số hàng facet:</b> ${m('\\lceil\\text{số mức}/\\text{ncol}\\rceil')}</p>
+        <p class="a4-p">• <span class="a4-c">scales="free_y"</span>: 2 ô khác thang trục y → <b>cột bằng nhau ≠ giá trị bằng nhau</b>! · Lọc <span class="a4-c">A &amp; B</span> giữ phần giao.</p>
+        <p class="a4-p">• Lọc ngưỡng tiền rồi đếm ≠ đếm rồi lọc số giao dịch · <b>Phản hồi email/thư viện 22h:</b> chỉ KL về đúng nhóm trả lời (tăng n k hết bias!).</p>
+        <p class="a4-p">• <b>Tự tương quan (đo lặp cảm biến):</b> cấm dùng ${m('s/\\sqrt n')} vì các dòng k độc lập!</p>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">12. BẢNG NHỚ NHANH E(X) & Var(X) (KHỎI HỌC VẸT)</h3>
-        <table class="a4-tbl">
-          <tr><th>Phân phối</th><th>E(X)</th><th>Var(X)</th><th>Mẹo nhớ 1 giây</th></tr>
-          <tr><td>Nhị thức B(n,p)</td><td>np</td><td>np(1−p)</td><td>Thêm nhân tỷ lệ thua</td></tr>
-          <tr><td>Poisson(λ)</td><td>λ</td><td>λ</td><td>Kỳ vọng = Phương sai!</td></tr>
-          <tr><td>Đều U(a,b)</td><td>(a+b)/2</td><td>(b−a)²/12</td><td>Điểm giữa; độ dài²/12</td></tr>
-          <tr><td>Chuẩn N(μ,σ²)</td><td>μ</td><td>σ²</td><td>Đọc thẳng trong ngoặc</td></tr>
-          <tr><td>TB mẫu Mₙ</td><td>μ</td><td>σ²/n</td><td>Giữ TB, chia n</td></tr>
-        </table>
+        <h3 class="a4-h">10. NHÂN QUẢ &amp; 3 GIẢ ĐỊNH (C19–C20, T12)</h3>
+        <p class="a4-p">• <b>SUTVA (k ảnh hưởng chéo):</b> giá ưu đãi cửa hàng A hút khách từ B / đường mới giảm tải đường cũ.</p>
+        <p class="a4-p">• <b>Positivity (chồng lấn):</b> vi phạm ngay tại tầng có <b>P(Z=1|X) = 0 hoặc 1</b>!</p>
+        <p class="a4-p">• <b>Biến gây nhiễu (Confounder):</b> biến đo trước can thiệp (thu nhập khu phố, độ phì đất, quy mô DN) kéo cả Z lẫn Y → <b>tăng n k hết nhiễu</b>, p&lt;0,05 k chứng minh nhân quả!</p>
+        <p class="a4-p">• <b>Gán ngẫu nhiên (nhóm tình nguyện):</b> hỗ trợ nhân quả trong nhóm đó (nội tại), muốn khái quát toàn trường cần chọn mẫu NN (bên ngoài).</p>
       </div>
 
       <div class="a4-sec">
-        <h3 class="a4-h">13. BẢNG TRA Z, t, Φ(z), e⁻λ & HẰNG SỐ</h3>
+        <h3 class="a4-h">11. BẢNG TRA NHANH z, t, Φ(z), e⁻λ &amp; MẸO TÍNH TAY</h3>
         <table class="a4-tbl">
-          <tr><th>KTC 2p</th><th>80%</th><th>90%</th><th>95%</th><th>98%</th><th>99%</th><th>99,9%</th></tr>
-          <tr><th>z<sub>α/2</sub></th><td>1,282</td><td>1,645</td><td class="rd">1,960</td><td>2,326</td><td>2,576</td><td>3,291</td></tr>
-          <tr><th>1p α</th><td>20%:0,842</td><td>10%:1,282</td><td class="rd">5%:1,645</td><td>2,5%:1,96</td><td>1%:2,326</td><td>0,5%:2,576</td></tr>
+          <tr><th>z* 2p</th><th>90%: 1,645</th><th class="rd">95%: 1,96</th><th>98%: 2,326</th><th>99%: 2,58</th></tr>
+          <tr><th>z 1p α</th><td>10%: 1,28</td><td class="rd">5%: 1,64</td><td>2,5%: 1,96</td><td>1%: 2,33</td></tr>
         </table>
         <table class="a4-tbl">
-          <tr><th>df</th><th>5</th><th>8</th><th>10</th><th>12</th><th>15</th><th>20</th><th>24</th><th>30</th><th>60</th><th>∞</th></tr>
-          <tr><th>t 2p 10%</th><td>2,015</td><td>1,860</td><td>1,812</td><td>1,782</td><td>1,753</td><td>1,725</td><td>1,711</td><td>1,697</td><td>1,671</td><td>1,645</td></tr>
-          <tr><th>t 2p 5%</th><td>2,571</td><td>2,306</td><td>2,228</td><td>2,179</td><td>2,131</td><td>2,086</td><td>2,064</td><td>2,042</td><td>2,000</td><td>1,960</td></tr>
-          <tr><th>t 2p 1%</th><td>4,032</td><td>3,355</td><td>3,169</td><td>3,055</td><td>2,947</td><td>2,845</td><td>2,797</td><td>2,750</td><td>2,660</td><td>2,576</td></tr>
-          <tr><th>t 1p 5%</th><td>2,015</td><td>1,860</td><td>1,812</td><td>1,782</td><td>1,753</td><td>1,725</td><td>1,711</td><td>1,697</td><td>1,671</td><td>1,645</td></tr>
-          <tr><th>t 1p 1%</th><td>3,365</td><td>2,896</td><td>2,764</td><td>2,681</td><td>2,602</td><td>2,528</td><td>2,492</td><td>2,457</td><td>2,390</td><td>2,326</td></tr>
+          <tr><th>df</th><th>5</th><th>8</th><th>10</th><th>15</th><th>20</th><th>24</th><th>30</th><th>∞</th></tr>
+          <tr><th>t 2p 5%</th><td>2,57</td><td>2,31</td><td>2,23</td><td>2,13</td><td>2,09</td><td>2,06</td><td>2,04</td><td>1,96</td></tr>
+          <tr><th>t 1p 5%</th><td>2,02</td><td>1,86</td><td>1,81</td><td>1,75</td><td>1,72</td><td>1,71</td><td>1,70</td><td>1,64</td></tr>
         </table>
         <table class="a4-tbl">
-          <tr><th>z</th><th>0</th><th>0,25</th><th>0,5</th><th>0,75</th><th>1,0</th><th>1,28</th><th>1,5</th><th>1,645</th><th>1,96</th><th>2,0</th><th>2,33</th><th>2,58</th><th>3,0</th></tr>
-          <tr><th>Φ(z)</th><td>.500</td><td>.599</td><td>.691</td><td>.773</td><td>.841</td><td>.900</td><td>.933</td><td>.950</td><td>.975</td><td>.977</td><td>.990</td><td>.995</td><td>.999</td></tr>
+          <tr><th>z</th><th>0</th><th>0,5</th><th>1,0</th><th>1,28</th><th>1,36</th><th>1,5</th><th>1,64</th><th>1,96</th><th>2,0</th><th>2,58</th></tr>
+          <tr><th>Φ(z)</th><td>.50</td><td>.69</td><td>.84</td><td>.90</td><td>.91</td><td>.93</td><td>.95</td><td>.975</td><td>.98</td><td>.995</td></tr>
         </table>
         <table class="a4-tbl">
-          <tr><th>λ</th><th>0,5</th><th>1</th><th>1,5</th><th>2</th><th>2,5</th><th>3</th><th>4</th><th>5</th></tr>
-          <tr><th>e⁻λ</th><td>0,607</td><td>0,368</td><td>0,223</td><td>0,135</td><td>0,082</td><td>0,050</td><td>0,018</td><td>0,007</td></tr>
+          <tr><th>λ</th><th>0,5</th><th>1</th><th>1,5</th><th>2</th><th>2,5</th><th>3</th><th>3,3</th><th>4</th></tr>
+          <tr><th>e⁻λ</th><td>.607</td><td>.368</td><td>.223</td><td>.135</td><td>.082</td><td>.050</td><td>.037</td><td>.018</td></tr>
         </table>
-        <p class="a4-p">${m('\\Phi(-z)=1-\\Phi(z)')} · ${m('\\sqrt2=1{,}414,\\;\\sqrt3=1{,}732,\\;\\sqrt5=2{,}236,\\;\\sqrt{10}=3{,}162,\\;\\ln2=0{,}693,\\;\\ln3=1{,}099')}</p>
-      </div>
-
-      <div class="a4-sec">
-        <h3 class="a4-h">14. GIẢI MÃ KÝ HIỆU & MẸO PHÂN BIỆT 1 GIÂY</h3>
-        <p class="a4-p">• <b>x̄</b> = TB mẫu · <b>μ</b> = TB thật tổng thể · <b>s</b> = ĐLC mẫu · <b>σ</b> = ĐLC tổng thể · <b>n</b> = số mẫu</p>
-        <p class="a4-p">• <b>p̂</b> = tỷ lệ mẫu (số đúng/n) · <b>p₀</b> = tỷ lệ giả định trong H₀ · <b>ME</b> = phần đứng sau dấu ±</p>
-        <p class="a4-p">• <b>t*, z*</b> = hệ số tra bảng Mục 13 · <b>df</b> = bậc tự do (n−1 cho TB; n−2 cho hồi quy OLS)</p>
-        <p class="a4-p">• <b>KTC p</b> dùng p̂ · <b>Kiểm định z tỷ lệ</b> dùng p₀ ở mẫu số! · <b>sf(k)</b> là &gt;, <b>cdf(k)</b> là ≤!</p>
-        <p class="a4-p">• <b>RSE</b> chia n−2 · <b>RMSE</b> chia n · <b>PS mẫu s²</b> chia n−1 · Mọi xác suất & p-value ∈ [0, 1]!</p>
-      </div>
-
-      <div class="a4-sec">
-        <h3 class="a4-h">15. PYTHON / PANDAS / SCIPY (CH.3–4)</h3>
-        <p class="a4-p"><span class="a4-c">df.shape</span> → (số hàng, số cột) bảng</p>
-        <p class="a4-p"><span class="a4-c">df.dtypes</span> → kiểu lưu trữ (k phải vai trò TK)</p>
-        <p class="a4-p"><span class="a4-c">df.isna().sum()</span> → đếm ô thiếu NaN từng cột</p>
-        <p class="a4-p"><span class="a4-c">df['x'].value_counts(normalize=True)</span> → tỷ lệ từng mức</p>
-        <p class="a4-p"><span class="a4-c">pd.crosstab(a,b,margins=True)</span> → bảng chéo 2 biến + tổng</p>
-        <p class="a4-p"><span class="a4-c">df.groupby('g')['y'].agg(['count','mean','std'])</span> → n, TB, ĐLC theo nhóm</p>
-        <p class="a4-p"><span class="a4-c">s.quantile([.25,.75])</span> → Q₁, Q₃ (→ IQR = Q₃−Q₁)</p>
-        <p class="a4-p"><span class="a4-c">s.std(ddof=1) / s.var(ddof=1)</span> → ĐLC & PS mẫu (n−1)</p>
-        <p class="a4-p"><span class="a4-c">np.average(v, weights=w)</span> → TB có trọng số</p>
-        <p class="a4-p"><span class="a4-c">np.corrcoef(x,y)[0,1]</span> / <span class="a4-c">df.x.corr(df.y)</span> → tương quan r</p>
-        <p class="a4-p"><span class="a4-c">b,a = np.polyfit(x,y,1)</span> → OLS ŷ=a+bx (<b>b trước, a sau!</b>)</p>
-        <p class="a4-p"><span class="a4-c">((y-pred)**2).sum()</span> → RSS · <span class="a4-c">((y-y.mean())**2).sum()</span> → TSS</p>
-        <p class="a4-p"><span class="a4-c">np.sqrt(rss/(len(y)-2))</span> → RSE</p>
-        <p class="a4-p"><span class="a4-c">binom.pmf(k,n,p) / cdf(k,n,p) / sf(k-1,n,p)</span> → P(=k)/P(≤k)/P(≥k)</p>
-        <p class="a4-p"><span class="a4-c">hypergeom.pmf(k,N,K,n)</span> → siêu bội (rút k hoàn lại)</p>
-        <p class="a4-p"><span class="a4-c">poisson.pmf/cdf/sf(k-1,lam)</span> → Poisson</p>
-        <p class="a4-p"><span class="a4-c">norm.cdf(x,mu,sig) / sf(x,mu,sig) / ppf(q)</span> → chuẩn (dùng σ)</p>
-        <p class="a4-p"><span class="a4-c">t.sf(T,df) / 2*t.sf(abs(T),df) / t.ppf(1-a/2,df)</span> → p & t*</p>
-        <p class="a4-p"><span class="a4-c">rng.choice(x,size=n,replace=True)</span> → bootstrap (có hoàn lại)</p>
-        <p class="a4-p"><span class="a4-c">df.loc[df.index.repeat(df.f),['x','y']].corr()</span> → bung bảng tần số</p>
+        <p class="a4-p"><b>Mẹo tô phiếu đáp số:</b> tối đa 4 chữ số nguyên + 2 chữ số thập phân · <b>Check nhanh:</b> XS ∈ [0; 1], không chia sai mẫu số (đề nói "trong nhóm A" chỉ chia tổng A), ${m('P(X=k)')} Poisson/Binomial luôn tính theo đúng đơn vị đề yêu cầu (% hay số thực)!</p>
       </div>
     `;
   }
 
   let ov = null;
-  let mode = 'portrait'; // 'portrait' | 'landscape'
+  let mode = 'portrait';
   let flipped = false;
   let zoom = 1;
   let panX = 0, panY = 0;
