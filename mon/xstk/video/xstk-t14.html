@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XSTK · Tuần 14 — Tương quan, R² và RSE (bản giảng chậm)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#070a0f;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#eef4fb;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070a0f}
+#st{position:relative;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));overflow:hidden;background:#151d27;box-shadow:0 24px 80px rgba(0,0,0,.72)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#sub{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);max-width:88%;text-align:center;font-size:clamp(16px,2vw,27px);font-weight:800;line-height:1.32;color:#fff;
+ text-shadow:-1.5px -1.5px 0 #070b10,1.5px -1.5px 0 #070b10,-1.5px 1.5px 0 #070b10,1.5px 1.5px 0 #070b10,0 3px 12px rgba(0,0,0,.94);padding:4px 12px;pointer-events:none;transition:opacity .14s ease}
+#sub.e{opacity:0}#sub .hl{color:#e8b75a}#sub sub{font-size:.68em;vertical-align:baseline;position:relative;top:.28em}
+#sub .sw{opacity:0;transition:opacity .15s}#sub .sw.v{opacity:1}
+#hero-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(12,19,29,.72);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 38px rgba(0,0,0,.55);z-index:8}
+#hero-play.h{opacity:0;pointer-events:none}
+#ui{position:absolute;left:0;right:0;bottom:0;padding:22px 16px 8px;background:none;transition:opacity .25s,transform .25s;z-index:10}
+#ui.h{opacity:0;pointer-events:none;transform:translateY(6px)}
+#bar{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}
+#pg{position:relative;height:5px;border-radius:999px;cursor:pointer;display:flex;gap:2px;align-items:center}
+.seg{position:relative;height:100%;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}.seg>i{display:block;height:100%;width:0;background:#fff;border-radius:999px}
+button.ic{height:30px;min-width:28px;padding:0 4px;border:0;background:transparent;color:rgba(255,255,255,.88);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,transform .15s}button.ic:hover{color:#fff;transform:scale(1.08)}
+#bfs{margin-left:auto}
+
+
+
+.vol-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.vol-pop{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:10px 8px 12px;border-radius:8px;background:rgba(15,17,22,.92);border:1px solid rgba(255,255,255,.14);display:none;align-items:center;justify-content:center;z-index:40}
+.vol-wrap:hover .vol-pop,.vol-wrap:focus-within .vol-pop{display:flex}
+#vol-sl{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;width:4px;height:76px;border-radius:99px;background:rgba(255,255,255,.32);outline:none;cursor:pointer;margin:0}
+#vol-sl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer}
+#vol-sl::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;cursor:pointer}
+
+.seek-fx{position:absolute;top:0;bottom:0;width:36%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:12;opacity:0;transition:opacity .18s ease}
+.seek-fx.l{left:0;background:radial-gradient(circle at 30% 50%,rgba(255,255,255,.18),transparent 70%)}
+.seek-fx.r{right:0;background:radial-gradient(circle at 70% 50%,rgba(255,255,255,.18),transparent 70%)}
+.seek-fx.on{opacity:1}
+.seek-fx span{padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.64);color:#fff;font:700 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em}
+
+/* === Thanh thời gian kiểu YouTube (đỏ liền mạch + tooltip thời gian khi rê chuột) === */
+#pg{position:relative;height:14px;display:flex;align-items:center;cursor:pointer;gap:0;background:transparent;overflow:visible;touch-action:none}
+#pg .yt-trk{position:relative;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,.26);transition:height .12s ease}
+#pg:hover .yt-trk,#pg.drag .yt-trk{height:6px}
+#pg .yt-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:#ff0033}
+#pg .yt-knob{position:absolute;top:50%;left:0;width:12px;height:12px;border-radius:50%;background:#ff0033;transform:translate(-50%,-50%) scale(0);transition:transform .12s ease;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#pg:hover .yt-knob,#pg.drag .yt-knob{transform:translate(-50%,-50%) scale(1)}
+#pg .yt-tip{position:absolute;bottom:100%;left:0;margin-bottom:6px;padding:3px 7px;border-radius:4px;background:rgba(15,17,20,.92);color:#fff;font:700 11.5px/1.2 var(--font-ui,system-ui,sans-serif);font-variant-numeric:tabular-nums;white-space:nowrap;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .12s ease;z-index:30}
+#pg:hover .yt-tip,#pg.drag .yt-tip{opacity:1}
+
+/* === Xóa chớp xanh khi chạm trên điện thoại + bỏ khung tròn nút dừng === */
+*,button,canvas,#st,#wrap{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none}
+#st,canvas,#hero-play{outline:none!important;user-select:none;-webkit-user-select:none}
+#hero-play{border:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.78))!important}
+#hero-play svg{width:46px!important;height:46px!important}
+
+/* === Khoảng cách khi thanh thời gian nằm trên nút điều khiển === */
+#bar{margin-top:4px;margin-bottom:0!important}
+#pg{margin-bottom:0}
+/* màn hình thấp: hạ phụ đề để không đè trục */
+#st:has(#ui.h) #sub{bottom:min(54px,7.5%)}
+
+/* === Chế độ video nhỏ nhúng trong ô lý thuyết (?mini=1): chỉ hiện thanh thời gian & nút phóng to === */
+body.is-mini #hero-play,
+body.is-mini #sub,
+body.is-mini #bp,
+body.is-mini #tm,
+body.is-mini .vol-wrap,
+body.is-mini #bgm-btn,
+body.is-mini #cc-btn,
+body.is-mini #spd-btn{display:none!important}
+body.is-mini #ui{padding:8px 10px 6px;display:flex;align-items:center;gap:8px;flex-direction:row}
+body.is-mini #ui #pg{flex:1;min-width:0;margin:0}
+body.is-mini #ui #bar{margin:0!important;flex:none;gap:0}
+body.is-mini #ui #bfs{margin-left:0!important}
+</style></head><body>
+<div id="wrap"><div id="st">
+<canvas id="gl"></canvas><div id="fade"></div>
+<div id="ov"><div id="sub" class="e"></div></div>
+<button id="hero-play" aria-label="Phát"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><div id="sk-l" class="seek-fx l" aria-hidden="true"><span>« −5s</span></div><div id="sk-r" class="seek-fx r" aria-hidden="true"><span>+5s »</span></div>
+<div id="ui"><div id="pg" title="Kéo để tua"></div><div id="bar"><button id="bp" class="ic" title="Phát / Tạm dừng (Space)"></button><span id="tm">0:00 / 0:00</span><div class="vol-wrap"><button id="vol-btn" class="ic" type="button" aria-label="Âm lượng" title="Âm lượng"></button><div class="vol-pop"><input id="vol-sl" type="range" min="0" max="1" step="0.05" value="1" orient="vertical" aria-label="Âm lượng"></div></div><button id="bgm-btn" class="ic" aria-label="Bật / Tắt nhạc nền" aria-pressed="true" title="Bật / Tắt nhạc nền"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="cc-btn" class="ic" style="font-weight:800;font-size:12px;letter-spacing:.3px;width:auto;padding:0 5px" aria-label="Bật / Tắt phụ đề" aria-pressed="false" title="Bật phụ đề (C)">CC</button><button id="bfs" class="ic" style="margin-left:4px" aria-label="Phóng to toàn màn hình" title="Phóng to toàn màn hình (F)"></button></div></div>
+</div></div>
+<script src="./audio/b140/timings.js" onerror="void 0"></script>
+<script>
+(()=>{'use strict';
+const CUES_SRC=[];const ACTS=[];
+/* Cú pháp cue: {§hiển thị|lời đọc}. Dấu § chỉ để khóa công thức không trùng TOKEN_MAP của môn khác khi chạy TTS; phụ đề tự bỏ §.
+   ⟪khóa⟫ là mốc đồng bộ hình, không được đọc. */
+CUES_SRC.push(
+['a01','[[Trâm:]] ⟪a⟫Tuần {§14|mười bốn} học gì vậy? [[Phúc:]] ⟪b⟫Cả tuần xoay quanh một đường thẳng đi qua đám điểm, và ba câu hỏi về nó.'],
+['a02','[[Phúc:]] ⟪s1⟫Một, liên hệ này có thật trong tổng thể không. ⟪s2⟫Hai, đường thẳng giải thích được bao nhiêu phần. ⟪s3⟫Ba, đoán bằng nó thì thường lệch bao nhiêu.'],
+['a03','[[Phúc:]] ⟪d⟫Ta dùng đúng một bộ số rất nhỏ, năm điểm, để tính tay từ đầu đến cuối. ⟪t⟫Cứ đi chậm, mỗi phần sẽ có tóm tắt.'],
+['b01','[[Trâm:]] ⟪pts⟫Đây là năm điểm của mình. Trục ngang là {§x|ích}, trục đứng là {§y|i}. [[Phúc:]] ⟪up⟫Cậu thấy {§x|ích} tăng thì {§y|i} có xu hướng tăng theo.'],
+['b02','[[Phúc:]] Việc đầu tiên là tìm tâm của đám điểm. ⟪mx⟫Trung bình của {§x|ích} là {§3|ba}. ⟪my⟫Trung bình của {§y|i} là {§4|bốn}.'],
+['b03','[[Phúc:]] ⟪dx⟫Với mỗi điểm, đo xem nó lệch tâm theo chiều ngang bao nhiêu. ⟪dy⟫Rồi lệch theo chiều đứng bao nhiêu. Hai độ lệch này là nguyên liệu cho mọi thứ.'],
+['b04','[[Phúc:]] Lập bảng ra. ⟪xx⟫Bình phương các độ lệch ngang rồi cộng, được {§S_xx = 10|ét ích ích bằng mười}. ⟪yy⟫Làm tương tự chiều đứng, được {§S_yy = 6|ét i i bằng sáu}.'],
+['b05','[[Phúc:]] ⟪xy⟫Còn {§S_xy|ét ích i} là nhân độ lệch ngang với độ lệch đứng của từng điểm rồi cộng lại, được {§6|sáu}.'],
+['b06','[[Trâm:]] Nhân hai độ lệch để làm gì? [[Phúc:]] ⟪pos⟫Điểm ở góc trên phải hay dưới trái cho tích dương. ⟪neg⟫Hai góc còn lại cho tích âm. Tổng dương nghĩa là xu hướng đi lên.'],
+['b07','[[Phúc:]] Hệ số tương quan là ⟪f⟫{§r = S_xy/√(S_xx·S_yy)|rờ bằng ét ích i chia cho căn của ét ích ích nhân ét i i}. ⟪num⟫Thay số: {§6/√60 ≈ 0,775|sáu chia căn sáu mươi, khoảng không phẩy bảy bảy lăm}.'],
+['b08','[[Phúc:]] ⟪range⟫r luôn nằm từ {§−1|âm một} đến {§1|một}. ⟪near⟫Càng gần hai đầu, điểm càng bám sát một đường thẳng. ⟪zero⟫Gần {§0|không} thì gần như không có xu hướng thẳng.'],
+['b09','[[Phúc:]] Tóm lại. ⟪r1⟫Tìm tâm của đám điểm. ⟪r2⟫Tính ba tổng độ lệch. ⟪r3⟫Ghép lại thành r, một số không có đơn vị.'],
+['c01','[[Trâm:]] Còn đường thẳng thì kẻ thế nào? [[Phúc:]] ⟪try_⟫Có vô số đường. ⟪best⟫Ta chọn đường làm tổng bình phương các đoạn lệch theo chiều đứng nhỏ nhất.'],
+['c02','[[Phúc:]] ⟪b⟫Độ dốc là {§b = S_xy/S_xx|bê bằng ét ích i chia ét ích ích}, tức {§6/10 = 0,6|sáu chia mười, bằng không phẩy sáu}.'],
+['c03','[[Phúc:]] ⟪a⟫Hệ số chặn là {§a = ȳ − b·x̄|a bằng i ngang trừ bê nhân ích ngang}, tức {§4 − 0,6 × 3 = 2,2|bốn trừ một phẩy tám, bằng hai phẩy hai}.'],
+['c04','[[Phúc:]] Vậy đường hồi quy là ⟪eq⟫{§ŷ = 2,2 + 0,6x|i mũ bằng hai phẩy hai cộng không phẩy sáu ích}. ⟪mean⟫Nó luôn đi qua tâm của đám điểm.'],
+['c05','[[Trâm:]] Độ dốc {§0,6|không phẩy sáu} nghĩa là gì? [[Phúc:]] ⟪step⟫Hai nhóm cách nhau một đơn vị {§x|ích} thì {§y|i} dự đoán cách nhau {§0,6|không phẩy sáu} đơn vị.'],
+['c06','[[Phúc:]] Tóm lại. ⟪r1⟫Độ dốc bằng {§S_xy/S_xx|ét ích i chia ét ích ích}. ⟪r2⟫Hệ số chặn lấy từ tâm đám điểm. ⟪r3⟫Kí hiệu {§ŷ|i mũ} là giá trị dự đoán, không phải giá trị đo được.'],
+['d01','[[Trâm:]] r bằng {§0,775|không phẩy bảy bảy lăm} là cao rồi, chắc chắn có liên hệ chứ? [[Phúc:]] ⟪only⟫Khoan. Đó mới là số của năm điểm. ⟪luck⟫Ít điểm thì may rủi cũng dễ tạo ra một xu hướng.'],
+['d02','[[Phúc:]] ⟪pop⟫Gọi tương quan của cả tổng thể là {§ρ|rô}. ⟪h0⟫Giả thuyết không là {§ρ = 0|rô bằng không}, ⟪h1⟫đối thuyết là {§ρ ≠ 0|rô khác không}.'],
+['d03','[[Phúc:]] ⟪idea⟫Cách làm: cứ tạm tin là không có liên hệ, rồi hỏi một r lớn như mẫu của ta có hiếm không.'],
+['d04','[[Phúc:]] Đổi r thành thống kê ⟪f⟫{§t = r·√((n − 2)/(1 − r²))|t bằng rờ nhân căn của n trừ hai chia cho một trừ rờ bình phương}.'],
+['d05','[[Trâm:]] Sao lại là {§n − 2|n trừ hai}? [[Phúc:]] ⟪two⟫Vì đường thẳng đã ước lượng hai thứ từ dữ liệu: hệ số chặn và độ dốc. ⟪line⟫Chỉ có hai điểm thì đường nào cũng đi qua vừa khít, không còn gì để kiểm tra.'],
+['d06','[[Phúc:]] Tính cho bộ số của ta. ⟪s1⟫Bậc tự do là {§3|ba}. ⟪s2⟫{§r² = 0,6|Rờ bình phương bằng không phẩy sáu}. ⟪s3⟫{§t² = 0,6 × 3/0,4 = 4,5|t bình phương bằng bốn phẩy năm}. ⟪s4⟫Khai căn được {§t ≈ 2,12|t khoảng hai phẩy một hai}.'],
+['d07','[[Phúc:]] Mức {§5%|năm phần trăm}, hai phía, ba bậc tự do, ⟪crit⟫mốc tới hạn là {§3,182|ba phẩy một tám hai}. ⟪cmp⟫Mà {§2,12 < 3,182|hai phẩy một hai nhỏ hơn mốc}, ⟪no_⟫nên chưa bác bỏ được giả thuyết không.'],
+['d08','[[Trâm:]] Cao thế mà vẫn chưa đủ à? [[Phúc:]] ⟪small⟫Vì chỉ có năm điểm. ⟪big⟫Ví dụ khác: {§n = 12|mười hai cặp}, {§r = 0,6|rờ chỉ bằng không phẩy sáu}, thì {§t ≈ 2,37|t khoảng hai phẩy ba bảy}.'],
+['d09','[[Phúc:]] Mười bậc tự do thì mốc là ⟪crit⟫{§2,228|hai phẩy hai hai tám}. ⟪rej⟫{§t|t} vượt mốc, nên bác bỏ, dù r nhỏ hơn bộ số trước.'],
+['d10','[[Trâm:]] Giá trị p thì sao? [[Phúc:]] ⟪p⟫Là xác suất, khi giả thuyết không đúng, có được một {§t|t} xa {§0|không} ít nhất như vậy, tính cả hai đuôi. ⟪num⟫Ở ví dụ mười hai cặp, p khoảng {§0,039|không phẩy không ba chín}, nhỏ hơn {§0,05|không phẩy không năm}.'],
+['d11','[[Phúc:]] Tóm lại. ⟪r1⟫Đổi r thành {§t|t} với bậc tự do {§n − 2|n trừ hai}. ⟪r2⟫So trị tuyệt đối của {§t|t} với mốc. ⟪r3⟫Vượt mốc thì bác bỏ, không vượt thì chỉ nói chưa đủ bằng chứng.'],
+['e01','[[Trâm:]] Bác bỏ rồi thì kết luận được gì? [[Phúc:]] ⟪yes⟫Có bằng chứng về liên hệ tuyến tính trong tổng thể. ⟪n1⟫Không nói {§ρ|rô} đúng bằng r. ⟪n2⟫Không nói {§x|ích} gây ra {§y|i}. ⟪n3⟫Cũng không hứa đoán đúng từng người.'],
+['e02','[[Phúc:]] ⟪third⟫Ví dụ một biến thứ ba đẩy cả {§x|ích} lẫn {§y|i} cùng tăng. ⟪seen⟫Nhìn dữ liệu vẫn thấy tương quan, dù cái này không gây ra cái kia.'],
+['e03','[[Trâm:]] Đề cho bảng tần số ba dòng thì n bằng ba à? [[Phúc:]] ⟪no_⟫Không. ⟪sum⟫n là tổng các tần số. ⟪ex⟫Ở đây {§5 + 8 + 7 = 20|năm cộng tám cộng bảy bằng hai mươi}, nên bậc tự do là {§18|mười tám}.'],
+['e04','[[Phúc:]] Tóm lại. ⟪r1⟫Liên hệ tuyến tính, không phải nhân quả. ⟪r2⟫Không bác bỏ cũng không chứng minh {§ρ = 0|rô bằng không}. ⟪r3⟫Bảng tần số thì cộng tần số để ra n.'],
+['f01','[[Trâm:]] Sang câu hỏi hai. Đường thẳng tốt đến đâu? [[Phúc:]] ⟪base⟫Muốn biết tốt hay không thì phải có cái để so. ⟪flat⟫Cách đoán lười nhất: ai cũng đoán bằng trung bình, tức một đường nằm ngang.'],
+['f02','[[Phúc:]] ⟪sq⟫Mỗi điểm lệch đường ngang một đoạn. Dựng hình vuông trên đoạn đó. ⟪tss⟫Tổng diện tích các hình vuông là {§TSS = 6|tê ét ét bằng sáu}.'],
+['f03','[[Phúc:]] Bây giờ đổi sang đường hồi quy. ⟪res⟫Đoạn đứng từ điểm đến đường gọi là phần dư, bằng giá trị thật trừ giá trị dự đoán.'],
+['f04','[[Phúc:]] Tính từng cái. ⟪p⟫Dự đoán lần lượt là {§2,8; 3,4; 4; 4,6; 5,2|hai phẩy tám, ba phẩy bốn, bốn, bốn phẩy sáu, năm phẩy hai}. ⟪e⟫Lấy giá trị thật trừ đi để ra phần dư.'],
+['f05','[[Phúc:]] ⟪rss⟫Bình phương các phần dư rồi cộng lại, được {§RSS = 2,4|rờ ét ét bằng hai phẩy bốn}. Hình vuông nhỏ đi rõ rệt.'],
+['f06','[[Phúc:]] ⟪f⟫Hệ số xác định là {§R² = 1 − RSS/TSS|rờ bình phương bằng một trừ rờ ét ét chia tê ét ét}. ⟪num⟫Thay số: {§1 − 2,4/6 = 0,6|một trừ không phẩy bốn, bằng không phẩy sáu}.'],
+['f07','[[Trâm:]] Một trừ đi là sao? [[Phúc:]] ⟪left⟫Tỷ số kia là phần sai số còn sót lại, {§40%|bốn mươi phần trăm}. ⟪done⟫Phần còn lại, {§60%|sáu mươi phần trăm}, là phần biến thiên đường thẳng giải thích được.'],
+['f08','[[Phúc:]] ⟪same⟫Để ý: {§0,6|không phẩy sáu} cũng chính là bình phương của {§0,775|không phẩy bảy bảy lăm}. ⟪cond⟫Với hồi quy một biến có hệ số chặn, {§R²|rờ bình phương} đúng bằng bình phương của r.'],
+['f09','[[Phúc:]] ⟪one⟫Bằng {§1|một} là mọi điểm nằm đúng trên đường. ⟪zero⟫Bằng {§0|không} là không hơn gì đoán bằng trung bình. ⟪neg⟫Một mô hình nào đó đoán còn tệ hơn trung bình thì giá trị này âm.'],
+['f10','[[Phúc:]] Tóm lại. ⟪r1⟫TSS là sai số khi đoán bằng trung bình. ⟪r2⟫RSS là sai số khi đoán bằng mô hình. ⟪r3⟫{§R²|Rờ bình phương} là phần sai số đã bớt được.'],
+['g01','[[Phúc:]] Làm một ví dụ khác cỡ lớn hơn. {§TSS = 300|Tê ét ét bằng ba trăm}. ⟪a⟫Mô hình A có {§RSS = 60|rờ ét ét sáu mươi}, được {§R² = 0,8|rờ bình phương không phẩy tám}. ⟪b⟫Mô hình B có {§RSS = 90|rờ ét ét chín mươi}, được {§0,7|không phẩy bảy}.'],
+['g02','[[Trâm:]] Vậy A hơn B? [[Phúc:]] ⟪fit⟫A khớp bộ dữ liệu này hơn. ⟪new_⟫Nhưng chưa chắc đoán dữ liệu mới tốt hơn, ⟪cause⟫và không chứng minh nhân quả.'],
+['g03','[[Trâm:]] Đổi ki lô gam sang gam thì mấy số này đổi không? [[Phúc:]] ⟪res⟫Mỗi phần dư nhân {§1000|một nghìn}, ⟪sq⟫nên hai tổng bình phương đều nhân {§1 000 000|một triệu}.'],
+['g04','[[Phúc:]] ⟪same⟫Chia cho nhau thì triệt tiêu, nên {§R²|rờ bình phương} giữ nguyên. Nó không có đơn vị.'],
+['g05','[[Phúc:]] Tóm lại. ⟪r1⟫Cùng dữ liệu thì {§R²|rờ bình phương} cao hơn nghĩa là RSS nhỏ hơn. ⟪r2⟫Đổi đơn vị, RSS nhân bình phương hệ số. ⟪r3⟫Còn {§R²|rờ bình phương} không đổi.'],
+['h01','[[Trâm:]] Câu hỏi ba: đoán thì thường lệch bao nhiêu? {§R²|Rờ bình phương} có trả lời được không? [[Phúc:]] ⟪no_⟫Không, nó chỉ là tỷ lệ. ⟪rse⟫Ta cần sai số chuẩn phần dư, viết tắt là RSE.'],
+['h02','[[Phúc:]] ⟪f⟫Công thức là {§RSE = √(RSS/(n − 2))|rờ ét e bằng căn của rờ ét ét chia cho n trừ hai}.'],
+['h03','[[Phúc:]] Đi từng bước với năm điểm. ⟪s1⟫{§RSS = 2,4|Rờ ét ét bằng hai phẩy bốn}. ⟪s2⟫Chia cho bậc tự do {§3|ba}, được {§0,8|không phẩy tám}. ⟪s3⟫Lấy căn, được khoảng {§0,894|không phẩy tám chín bốn}.'],
+['h04','[[Trâm:]] Sao phải lấy căn? [[Phúc:]] ⟪unit⟫RSS mang đơn vị bình phương. ⟪back⟫Lấy căn thì về lại đúng đơn vị của {§y|i}.'],
+['h05','[[Phúc:]] ⟪typ⟫Vậy hiểu là: điểm thường cách đường khoảng {§0,9|không phẩy chín} đơn vị của {§y|i}. ⟪not_⟫Không phải điểm nào cũng lệch đúng chừng đó.'],
+['h06','[[Phúc:]] Đi ngược cũng được: ⟪inv⟫{§RSS = RSE²·(n − 2)|rờ ét ét bằng rờ ét e bình phương nhân n trừ hai}. ⟪chk⟫{§0,8 × 3 = 2,4|Không phẩy tám nhân ba ra hai phẩy bốn}, khớp.'],
+['h07','[[Phúc:]] Tóm lại. ⟪r1⟫Chia RSS cho n trừ hai. ⟪r2⟫Lấy căn. ⟪r3⟫Kết quả cùng đơn vị với {§y|i}, càng nhỏ càng sát.'],
+['i01','[[Phúc:]] Giờ đến chỗ hay sai. ⟪a⟫Mô hình A: {§n = 32|ba mươi hai quan sát}, {§RSS = 120|rờ ét ét một trăm hai mươi}. ⟪b⟫Mô hình B: {§n = 12|mười hai quan sát}, {§RSS = 90|rờ ét ét chín mươi}.'],
+['i02','[[Trâm:]] B có RSS nhỏ hơn, vậy B chính xác hơn? [[Phúc:]] ⟪no_⟫Sai. ⟪few⟫RSS là một tổng. B nhỏ hơn chỉ vì cộng ít số hạng hơn.'],
+['i03','[[Phúc:]] Chia cho bậc tự do đã. ⟪a⟫A: {§√(120/30) = 2|căn của một trăm hai mươi chia ba mươi, bằng hai}. ⟪b⟫B: {§√(90/10) = 3|căn của chín mươi chia mười, bằng ba}. ⟪w⟫B lệch nhiều hơn A.'],
+['i04','[[Trâm:]] Cùng {§R²|rờ bình phương} thì RSE có giống nhau không? [[Phúc:]] ⟪no_⟫Không chắc. ⟪scale⟫Giãn khoảng cách theo chiều đứng lên gấp ba thì {§R²|rờ bình phương} giữ nguyên, ⟪tri⟫còn RSE gấp ba.'],
+['i05','[[Phúc:]] Tóm lại. ⟪r1⟫Khác cỡ mẫu thì đừng so RSS. ⟪r2⟫So RSE, và phải cùng đơn vị. ⟪r3⟫{§R²|Rờ bình phương} và RSE trả lời hai câu hỏi khác nhau.'],
+['j01','[[Phúc:]] Gộp lại, nhìn đề là chọn công cụ. ⟪q1⟫Hỏi có liên hệ hay không: kiểm định {§t|t}. ⟪q2⟫Hỏi giải thích được bao nhiêu phần: {§R²|rờ bình phương}. ⟪q3⟫Hỏi thường lệch bao nhiêu: RSE.'],
+['j02','[[Phúc:]] ⟪chain⟫Và chúng nối với nhau: từ {§R²|rờ bình phương} và TSS ra RSS, ⟪chain2⟫từ RSS và n ra RSE.'],
+['k01','[[Phúc:]] Cậu tự làm nhé. ⟪g⟫Có {§n = 10|mười cặp}, {§r = 0,5|rờ bằng không phẩy năm}, {§TSS = 200|tê ét ét bằng hai trăm}. ⟪q1⟫Câu một: kiểm định ở mức {§5%|năm phần trăm}. ⟪q2⟫Câu hai: tính {§R²|rờ bình phương}, RSS và RSE.'],
+['l01','[[Phúc:]] Câu một. ⟪s1⟫Bậc tự do {§8|tám}. ⟪s2⟫{§t = 0,5·√(8/0,75) ≈ 1,63|t khoảng một phẩy sáu ba}. ⟪s3⟫Mốc là {§2,306|hai phẩy ba không sáu}, ⟪s4⟫chưa vượt, nên chưa bác bỏ.'],
+['l02','[[Phúc:]] Câu hai. ⟪s1⟫{§R² = 0,5² = 0,25|Rờ bình phương bằng không phẩy hai lăm}. ⟪s2⟫{§RSS = 0,75 × 200 = 150|Rờ ét ét bằng một trăm năm mươi}. ⟪s3⟫Chia {§8|tám} được {§18,75|mười tám phẩy bảy lăm}, ⟪s4⟫lấy căn, {§RSE ≈ 4,33|rờ ét e khoảng bốn phẩy ba ba}.'],
+['l03','[[Trâm:]] Tớ tóm lại. ⟪k1⟫r cho biết điểm bám đường thẳng cỡ nào. ⟪k2⟫Kiểm định {§t|t} hỏi liên hệ đó có thật không. [[Phúc:]] ⟪k3⟫{§R²|Rờ bình phương} là phần giải thích được. ⟪k4⟫RSE là độ lệch thường gặp.'],
+);
+/* ================= LÕI DỰNG PHIM ================= */
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=cl(t);return t*t*(3-2*t)};
+const invLerp=(a,b,v)=>cl((v-a)/(b-a));
+
+/* ---- Cue: tách lời đọc / phụ đề, ước lượng thời lượng ---- */
+const CUES=[], CID={};
+const TIM=(window.B140_TIMINGS&&window.B140_TIMINGS.cues)||[], TMAP={}; TIM.forEach(c=>TMAP[c.id]=c);
+let TOT=0;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sayOf=s=>s.replace(/⟪[^⟫]*⟫/g,'').replace(/\{[^|}]*\|([^}]*)\}/g,'$1').replace(/\[\[(Trâm|Phúc):\]\]/g,'$1:');
+const subHtml=s=>esc(s.replace(/\{§?([^|}]*)\|[^}]*\}/g,'$1')).replace(/(^|[^A-Za-zÀ-ɏḀ-ỿ])([A-Za-z])_([A-Za-z0-9]+)/g,'$1$2<sub>$3</sub>');
+/* cắt một lượt thoại thành cụm ngắn; {công thức|lời} là một khối không bị tách */
+function chunkTurn(body){
+  const toks=body.match(/(?:\{[^}]*\}|[^\s{])+/g)||[], out=[]; let cur=[], len=0;
+  const vis=t=>t.replace(/\{§?([^|}]*)\|[^}]*\}/g,'$1').length+1;
+  toks.forEach((t,i)=>{cur.push(t);len+=vis(t);
+    const end=/[.?!]$/.test(t), soft=/[,:;]$/.test(t)&&len>52;
+    const rest=toks.slice(i+1).reduce((a,x)=>a+vis(x),0);
+    if(end||soft||(len>84&&rest>18)){out.push(cur.join(' '));cur=[];len=0;}});
+  if(cur.length)out.push(cur.join(' '));return out;}
+CUES_SRC.forEach(([id,raw0])=>{
+  const hlm=[];let raw='',spoken=0;
+  raw0.split(/(⟪[^⟫]*⟫)/).forEach(p=>{if(p[0]==='⟪'){hlm.push({pos:spoken,key:p.slice(1,-1)});}
+    else{raw+=p;spoken+=sayOf(p).length;}});
+  const say=sayOf(raw);
+  CID[id]=CUES.length;
+  CUES.push({id,say,raw,words:say.split(/\s+/).length,hl:hlm.map(h=>({f:h.pos/Math.max(1,spoken),key:h.key}))});
+});
+CUES.forEach((c,i)=>{
+  const m=TMAP[c.id];
+  if(m){c.start=m.start;c.dur=m.dur;} else {c.start=i?CUES[i-1].end+0.7:0.6;c.dur=c.words/2.8+1.6;}
+  c.end=c.start+c.dur; c.src='./audio/b140/'+c.id+'.mp3'; TOT=c.end+1.2;
+  const p=c.raw.split(/\[\[(Trâm|Phúc):\]\]/), parts=[];
+  for(let k=1;k<p.length;k+=2)chunkTurn(p[k+1]).forEach((ch,j)=>parts.push({w:Math.max(4,sayOf(ch).length),h:(j?'':'<span class="hl">'+p[k]+':</span> ')+subHtml(ch)}));
+  const tot=parts.reduce((a,x)=>a+x.w,0)||1;let acc=0;const lead=Math.min(.03,.18/c.dur);
+  parts.forEach(x=>{x.f=lead+(1-lead)*(acc/tot);acc+=x.w;});c.parts=parts;
+});
+/* Chỗ để công cụ lồng tiếng chèn đoạn làm sạch phụ đề của nó: hàm này không được gọi, phụ đề phim dùng bộ riêng ở trên. */
+function _ttsPatchSlot(){ /*BD_SUB_CLEAN*/const sub=0;
+  return sub; }
+
+const cue=id=>CUES[CID[id]];
+let T=0;
+/* mốc tuyệt đối của ⟪khóa⟫; KM = tiến độ 0→1 sau mốc trong 'secs' giây */
+const MT=(id,key)=>{const c=cue(id);const h=c.hl.find(h=>h.key===key);return h?c.start+h.f*c.dur:1e9;};
+const KM=(id,key,secs=.6)=>{const a=MT(id,key);return ease((T-a)/secs);};
+
+/* ---- Canvas 2D (toạ độ logic 1280×720) ---- */
+const st=document.getElementById('st'),canvas=document.getElementById('gl'),X=canvas.getContext('2d');
+function onResize(){const r=st.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));}
+addEventListener('resize',onResize);onResize();
+const C={bg:'#151d27',ink:'#eef2f6',mut:'#9aabbd',axis:'#56687c',line:'#e8b75a',pos:'#7fb89a',neg:'#d9826f',blue:'#86a9d6',tile:['#86a9d6','#7fb89a','#c6a0c9','#d6a875'],pt:'#f4f6f8'};
+const FF='"Be Vietnam Pro","Segoe UI","Noto Sans",Arial,sans-serif';
+/* chữ toán: _{..} chỉ số dưới, ~x gạch ngang, ^y dấu mũ */
+function mt(str,x,y,o={}){
+  const size=o.size||26,col=o.color||C.ink,w=o.weight||600,align=o.align||'left';
+  if(o.a!==undefined&&o.a<=0.01)return 0;
+  const toks=[];const re=/_\{([^}]*)\}|([~^])(.)|([^_~^]+|_)/g;let m;
+  while((m=re.exec(str))){if(m[1]!==undefined)toks.push({t:m[1],sub:1});else if(m[2])toks.push({t:m[3],acc:m[2]});else toks.push({t:m[4]});}
+  const font=k=>`${w} ${k.sub?size*.66:size}px ${o.mono?'Consolas,"DejaVu Sans Mono",monospace':FF}`;
+  let W=0;toks.forEach(k=>{X.font=font(k);k.w=X.measureText(k.t).width;W+=k.w;});
+  let cx=align==='center'?x-W/2:align==='right'?x-W:x;
+  X.save();X.globalAlpha*=o.a===undefined?1:o.a;X.fillStyle=col;X.strokeStyle=col;X.textAlign='left';X.textBaseline='alphabetic';
+  toks.forEach(k=>{X.font=font(k);X.fillText(k.t,cx,y+(k.sub?size*.2:0));
+    if(k.acc){const up=/[A-ZĂÂĐÊÔƠƯ]/.test(k.t)?size*.86:size*.68;X.lineWidth=Math.max(1.6,size*.07);X.beginPath();
+      if(k.acc==='~'){X.moveTo(cx+k.w*.12,y-up);X.lineTo(cx+k.w*.9,y-up);}
+      else{X.moveTo(cx+k.w*.16,y-up);X.lineTo(cx+k.w*.52,y-up-size*.17);X.lineTo(cx+k.w*.88,y-up);}X.stroke();}
+    cx+=k.w;});
+  X.restore();return W;}
+const seg=(x1,y1,x2,y2,col,w=2,dash,a=1)=>{if(a<=.01)return;X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';if(dash)X.setLineDash(dash);X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.stroke();X.restore();};
+const box=(x,y,w,h,col,a=1)=>{if(a<=.01)return;X.save();X.globalAlpha*=a;X.fillStyle=col;X.fillRect(x,y,w,h);X.restore();};
+function frac(cx,y,num,den,o={}){const s=o.size||32;X.font=`600 ${s}px ${FF}`;const W=Math.max(X.measureText(num.replace(/_\{|\}|[~^]/g,'')).width,X.measureText(den.replace(/_\{|\}|[~^]/g,'')).width)+18;
+  mt(num,cx,y-s*.45,{...o,align:'center'});seg(cx-W/2,y-s*.1,cx+W/2,y-s*.1,o.color||C.ink,2.5,null,o.a===undefined?1:o.a);mt(den,cx,y+s*.95,{...o,align:'center'});}
+
+const title=(t,a=1)=>mt(t,60,50,{size:30,weight:800,a});
+const A=(id,from,to,draw)=>ACTS.push({id,from,to:to||from,draw});
+const on=c=>T>=cue(c).start-.1;
+const dot=(x,y,r,col,a=1)=>{if(a<=.01)return;X.save();X.globalAlpha*=a;X.fillStyle=col;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.restore();};
+const tx=(s,x,y,size,a=1,col=C.ink,align='left',w=600)=>mt(s,x,y,{size,a,color:col,align,weight:w});
+const hd=(s,x,y,size,a=1,col=C.line,align='left')=>mt(s,x,y,{size,a,color:col,align,weight:800});
+/* in nguyên văn: trong lệnh, dấu ~ ^ _ không được hiểu là ký hiệu toán */
+const code=(s,x,y,a=1,col=C.ink,size=28)=>{if(a<=.01)return;X.save();X.globalAlpha*=a;X.fillStyle=col;X.textAlign='left';X.textBaseline='alphabetic';X.font=`400 ${size}px Consolas,"DejaVu Sans Mono",monospace`;X.fillText(s,x,y);X.restore();};
+function no(s,x,y,a,size=27){if(a<=0)return;seg(x,y-18,x+19,y+1,C.neg,4,null,a);seg(x+19,y-18,x,y+1,C.neg,4,null,a);tx(s,x+36,y,size,a);}
+function ok(s,x,y,a,size=27){if(a<=0)return;seg(x,y-8,x+7,y,C.pos,4,null,a);seg(x+7,y,x+20,y-18,C.pos,4,null,a);tx(s,x+36,y,size,a);}
+/* bảng: ws = bề rộng cột, hl(i) trả màu nếu hàng i đang được xét */
+function tbl(x,y,ws,head,rows,o={}){const rh=o.rh||50,sz=o.size||27,a=o.a===undefined?1:o.a,W=ws.reduce((p,q)=>p+q,0);
+  const cx=j=>x+ws.slice(0,j).reduce((p,q)=>p+q,0)+ws[j]/2;
+  head.forEach((h,j)=>tx(h,cx(j),y,21,a,C.mut,'center'));seg(x,y+16,x+W,y+16,C.axis,2,null,a);
+  rows.forEach((r,i)=>{const yy=y+16+rh*(i+1)-rh*.3,ra=a*(o.ra?o.ra(i):1),h=o.hl&&o.hl(i);
+    if(h){box(x,yy-rh*.66,W,rh-6,'#26384c',ra);box(x,yy-rh*.66,6,rh-6,h,ra);}
+    r.forEach((v,j)=>tx(v,cx(j),yy,sz,ra,(o.col&&o.col(i,j))||C.ink,'center'));});}
+function summary(items,ks,y0=170,dy=92,x=170){items.forEach((s,i)=>{tx(`${i+1}.`,x,y0+i*dy,30,ks[i],C.mut);hd(s,x+52,y0+i*dy,30,ks[i],C.ink);});}
+/* trục và đường cong: miền [a,b] × [0,m] đặt trong khung (l,r,t,bt) */
+function P(a,b,m,l=110,r=730,t=150,bt=470){return{a,b,m,l,r,t,bt,x:v=>l+(v-a)/(b-a)*(r-l),y:v=>bt-v/m*(bt-t)};}
+function area(g,f,u,v,col,al=1){if(al<=.01||v<=u)return;X.save();X.globalAlpha*=al;X.fillStyle=col;X.beginPath();X.moveTo(g.x(u),g.bt);for(let i=0;i<=120;i++){const s=u+(v-u)*i/120;X.lineTo(g.x(s),g.y(f(s)));}X.lineTo(g.x(v),g.bt);X.fill();X.restore();}
+function curve(g,f,u,v,col=C.blue,w=5,al=1){if(al<=.01||v<=u)return;X.save();X.globalAlpha*=al;X.strokeStyle=col;X.lineWidth=w;X.beginPath();for(let i=0;i<=200;i++){const s=u+(v-u)*i/200;i?X.lineTo(g.x(s),g.y(f(s))):X.moveTo(g.x(s),g.y(f(s)));}X.stroke();X.restore();}
+function axis(g,ticks,al=1){seg(g.l,g.bt,g.r,g.bt,C.axis,3,null,al);ticks.forEach(([v,s])=>{seg(g.x(v),g.bt,g.x(v),g.bt+8,C.axis,3,null,al);tx(s,g.x(v),g.bt+36,23,al,C.mut,'center');});}
+const AR='#3d5f88', AG='#8a6c38', RX=1005;
+const CH=[['a01','Bản đồ tuần 14'],['b01','1. Hệ số tương quan r'],['c01','2. Đường hồi quy'],['d01','3. Kiểm định t'],['e01','4. Đọc kết luận'],['f01','5. Hệ số xác định'],['g01','6. So mô hình, đổi đơn vị'],['h01','7. Sai số chuẩn phần dư'],['i01','8. So bằng RSE'],['j01','9. Chọn công cụ'],['k01','Tự làm thử'],['l01','Đáp án']];
+/* chọn chương */
+const chSel=document.createElement('select');
+chSel.setAttribute('aria-label','Chọn chương');
+chSel.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;background:#1f2d40;color:#eef2f6;border:0;border-radius:6px;padding:4px 8px;font:600 clamp(11px,1.5vw,15px) "Be Vietnam Pro",Arial,sans-serif;max-width:46%;cursor:pointer';
+CH.forEach(([id,n])=>{const o=document.createElement('option');o.value=id;o.textContent=n;chSel.appendChild(o);});
+['click','pointerdown','pointerup','keydown','dblclick','touchstart','touchend'].forEach(ev=>chSel.addEventListener(ev,e=>e.stopPropagation()));
+chSel.addEventListener('change',()=>{g=cue(chSel.value).start-.2;renderAt(g,true);chSel.blur();});
+const bar=document.createElement('div');bar.style.cssText='position:absolute;top:1.6%;right:1.6%;z-index:30;display:flex;gap:8px;max-width:62%';
+chSel.style.position='static';chSel.style.maxWidth='100%';chSel.style.minWidth='0';
+let stopOn=false,lastStop=-1;
+const stopBtn=document.createElement('button');stopBtn.type='button';
+stopBtn.style.cssText=chSel.style.cssText;stopBtn.style.whiteSpace='nowrap';
+const stopTxt=()=>{stopBtn.textContent=stopOn?'Tự dừng: bật':'Tự dừng: tắt';stopBtn.setAttribute('aria-pressed',stopOn?'true':'false');};stopTxt();
+['click','pointerdown','pointerup','keydown','dblclick','touchstart','touchend'].forEach(ev=>stopBtn.addEventListener(ev,e=>e.stopPropagation()));
+stopBtn.addEventListener('click',()=>{stopOn=!stopOn;stopTxt();stopBtn.blur();});
+/* đã bỏ thanh Tự dừng & mốc bài */
+/* dừng ngay trước khi sang phần mới, để người xem đọc lại phần tóm tắt */
+function chStop(g0){if(!stopOn)return;for(const [id] of CH.slice(1)){const b=CUES[CID[id]-1].end-.12;if(g0<b&&g>=b&&lastStop!==b){lastStop=b;g=b;pl=0;updateButtons();showUI();return;}}if(g<lastStop-.5)lastStop=-1;}
+let chNow='';
+const ttl=(t,a=1)=>{let c=CH[0][0];CH.forEach(([id])=>{if(on(id))c=id;});if(c!==chNow){chNow=c;chSel.value=c;}title(t,a);};
+const k=(c,key,s)=>KM(c,key,s);
+
+
+const recap=(name,from,to,title,lines)=>A(name,from,to,()=>{ttl(title);tx('TÓM LẠI PHẦN NÀY',160,140,26,1,C.line,'left',800);lines.forEach(([h,d],i)=>{const a=k(from,'r'+(i+1)),y=220+i*115;box(160,y-38,60,60,'#8a6c38',a);tx(String(i+1),190,y+6,32,a,C.ink,'center',800);hd(h,250,y-4,34,a,C.ink);tx(d,250,y+34,26,a,C.mut);});});
+function steps(given,rows){tx(given,640,135,32,1,C.mut,'center');rows.forEach(([l,f,a],i)=>{const y=215+i*95;box(150,y-42,200,62,i===3?'#8a6c38':'#2f4560',a);tx('Bước '+(i+1),250,y-2,28,a,C.ink,'center',800);tx(l,380,y-14,25,a,C.mut);hd(f,380,y+24,36,a,i===3?C.line:C.ink);});}
+const PX=[1,2,3,4,5],PY=[2,4,5,4,5],PH=[2.8,3.4,4,4.6,5.2];
+const G=()=>P(0,6.2,7,100,640,130,500);
+function frame(g,a=1){axis(g,[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],a);seg(g.l,g.bt,g.l,g.t,C.axis,3,null,a);[2,4,6].forEach(v=>{seg(g.l-8,g.y(v),g.l,g.y(v),C.axis,3,null,a);tx(String(v),g.l-18,g.y(v)+8,23,a,C.mut,'right');});tx('y',g.l,g.t-12,26,a,C.mut,'center');tx('x',g.r+16,g.bt+8,26,a,C.mut);}
+function pts(g,a=1){PX.forEach((x,i)=>dot(g.x(x),g.y(PY[i]),11,C.ink,a));}
+const lineY=v=>2.2+.6*v;
+function reg(g,a=1){if(a>.01)curve(g,lineY,.3,5.8,C.line,5,a);}
+function cross(g,a){seg(g.x(3),g.bt,g.x(3),g.t,C.pos,3,[8,8],a);seg(g.l,g.y(4),g.r,g.y(4),C.pos,3,[8,8],a);}
+function squares(g,base,col,a){PX.forEach((x,i)=>{const y0=g.y(PY[i]),y1=g.y(base(i)),d=Math.abs(y1-y0);if(d>1)box(g.x(x),Math.min(y0,y1),d,d,col,a);});}
+function sticks(g,base,col,a){PX.forEach((x,i)=>seg(g.x(x),g.y(PY[i]),g.x(x),g.y(base(i)),col,5,null,a));}
+/* mở đầu */
+A('intro','a01','a03',()=>{ttl('Tuần 14: một đường thẳng, ba câu hỏi');const g=G();frame(g);pts(g,on('a02')?1:k('a01','a'));reg(g,on('a02')?1:k('a01','b'));
+  if(on('a02')){[['liên hệ có thật?','s1'],['giải thích bao nhiêu phần?','s2'],['thường lệch bao nhiêu?','s3']].forEach(([s,key],i)=>{const a=k('a02',key),y=220+i*100;box(740,y-34,8,48,[C.blue,C.pos,C.line][i],a);hd(s,770,y,34,a,C.ink);});}
+  if(on('a03'))tx('5 điểm, tính tay',770,540,30,k('a03','d'),C.mut);});
+/* 1. r */
+A('pts','b01','b04',()=>{const s2=on('b02'),s3=on('b03');ttl(s3?'Độ lệch so với tâm':s2?'Tâm của đám điểm':'Năm điểm');const g=G();frame(g);
+  if(s2){seg(g.x(3),g.bt,g.x(3),g.t,C.pos,3,[8,8],k('b02','mx'));seg(g.l,g.y(4),g.r,g.y(4),C.pos,3,[8,8],k('b02','my'));}
+  if(s3){const a=k('b03','dx'),b=k('b03','dy');PX.forEach((x,i)=>{seg(g.x(3),g.y(PY[i]),g.x(x),g.y(PY[i]),C.blue,5,null,a);seg(g.x(x),g.y(4),g.x(x),g.y(PY[i]),C.line,5,null,b);});}
+  pts(g,s2?1:k('b01','pts'));
+  if(!s2){tbl(760,170,[150,150],['x','y'],PX.map((x,i)=>[String(x),String(PY[i])]),{a:k('b01','pts'),rh:52});tx('x tăng, y có xu hướng tăng',910,520,28,k('b01','up'),C.line,'center');}
+  else if(!s3){hd('x̄ = (1+2+3+4+5)/5 = 3',740,260,34,k('b02','mx'),C.ink);hd('ȳ = (2+4+5+4+5)/5 = 4',740,350,34,k('b02','my'),C.ink);}
+  else{hd('x − x̄ : ngang',740,260,36,k('b03','dx'),C.blue);hd('y − ȳ : đứng',740,350,36,k('b03','dy'),C.line);}});
+A('tab','b04','b06',()=>{const s=on('b05');ttl('Ba tổng độ lệch');const xx=s?1:k('b04','xx'),yy=s?1:k('b04','yy'),xy=s?k('b05','xy'):0;
+  const dx=['−2','−1','0','1','2'],dy=['−2','0','1','0','1'],x2=['4','1','0','1','4'],y2=['4','0','1','0','1'],pr=['4','0','0','0','2'];
+  tbl(100,140,[140,140,150,150,160],['x − x̄','y − ȳ','(x − x̄)²','(y − ȳ)²','tích'],dx.map((v,i)=>[v,dy[i],x2[i],y2[i],pr[i]]),{rh:52,col:(i,j)=>j===4&&!s?'#151d27':C.ink});
+  hd('S_{xx} = 10',890,230,42,xx,C.ink);hd('S_{yy} = 6',890,320,42,yy,C.ink);hd('S_{xy} = 6',890,410,42,xy,C.line);});
+A('sign','b06','b07',()=>{ttl('Vì sao nhân hai độ lệch');const g=G();frame(g);const p=k('b06','pos'),n=k('b06','neg');box(g.x(3),g.t,g.r-g.x(3),g.y(4)-g.t,'#2f5045',p);box(g.l,g.y(4),g.x(3)-g.l,g.bt-g.y(4),'#2f5045',p);box(g.l,g.t,g.x(3)-g.l,g.y(4)-g.t,'#4d3236',n);box(g.x(3),g.y(4),g.r-g.x(3),g.bt-g.y(4),'#4d3236',n);frame(g);cross(g,1);pts(g);
+  hd('trên phải, dưới trái: tích dương',720,260,32,p,C.pos);hd('hai góc kia: tích âm',720,350,32,n,C.neg);tx('S_{xy} > 0: xu hướng đi lên',720,450,32,n,C.ink);});
+A('rr','b07','b08',()=>{ttl('Hệ số tương quan r');const a=k('b07','f'),b=k('b07','num');tx('r =',330,265,48,a);frac(640,260,'S_{xy}','√(S_{xx} · S_{yy})',{size:46,a,color:C.ink});tx('r =',330,445,48,b);frac(560,440,'6','√(10 × 6)',{size:44,a:b,color:C.ink});hd('≈ 0,775',760,455,52,b,C.line);});
+A('range','b08','b09',()=>{ttl('r nói lên điều gì');const a=k('b08','range'),b=k('b08','near'),c=k('b08','zero');seg(240,230,1040,230,C.axis,6,null,a);[[240,'−1'],[640,'0'],[1040,'1']].forEach(([x,s])=>{seg(x,215,x,245,C.axis,4,null,a);tx(s,x,285,32,a,C.mut,'center');});dot(640+400*.775,230,16,C.line,a);tx('0,775',950,195,30,a,C.line,'center');
+  [[240,-1,b,'sát đường đi xuống'],[640,0,c,'không theo đường thẳng'],[1040,1,b,'sát đường đi lên']].forEach(([cx,s,al,lab])=>{for(let i=0;i<9;i++){const u=(i-4)*22,v=s?-s*u*.6+[5,-4,3,-6,2,4,-3,5,-2][i]:[40,-35,10,45,-42,30,-10,-38,25][i];dot(cx+u,420+v,7,C.blue,al);}tx(lab,cx,530,26,al,C.mut,'center');});});
+recap('rb','b09','c01','Phần 1: hệ số tương quan',[['tâm của đám điểm: (x̄, ȳ)','ví dụ: (3; 4)'],['ba tổng: S_{xx}, S_{yy}, S_{xy}','ví dụ: 10, 6, 6'],['r = S_{xy}/√(S_{xx} S_{yy})','từ −1 đến 1, không có đơn vị']]);
+/* 2. đường hồi quy */
+A('fit','c01','c02',()=>{ttl('Chọn đường nào?');const g=G();frame(g);const a=k('c01','try_'),b=k('c01','best');if(!b){curve(g,v=>1+v*.9,.3,5.8,C.blue,4,a);curve(g,v=>4.5-v*.05,.3,5.8,C.pos,4,a);}reg(g,b);sticks(g,i=>PH[i],C.neg,b);pts(g);
+  hd('tổng bình phương đoạn lệch',720,300,32,b,C.ink);hd('nhỏ nhất',720,350,32,b,C.line);});
+A('coef','c02','c04',()=>{const s=on('c03');ttl(s?'Hệ số chặn a':'Độ dốc b');const a=k('c02','b'),b=s?k('c03','a'):0;tx('b =',300,225,46,a);frac(470,220,'S_{xy}','S_{xx}',{size:44,a,color:C.ink});tx('=',590,235,46,a);frac(690,220,'6','10',{size:44,a,color:C.ink});hd('= 0,6',780,238,50,a,C.line);
+  tx('a = ȳ − b · x̄',300,390,46,b);tx('a = 4 − 0,6 × 3',300,470,42,b);hd('= 2,2',720,472,50,b,C.line);});
+A('eqn','c04','c06',()=>{const s=on('c05');ttl(s?'Ý nghĩa độ dốc':'Đường hồi quy');const g=G();frame(g);reg(g,1);pts(g);const m=k('c04','mean');if(!s){cross(g,m);dot(g.x(3),g.y(4),13,C.pos,m);hd('ŷ = 2,2 + 0,6x',720,270,48,k('c04','eq'),C.line);tx('đi qua tâm (3; 4)',720,350,30,m,C.pos);}
+  else{const a=k('c05','step');seg(g.x(3),g.y(4),g.x(4),g.y(4),C.blue,7,null,a);seg(g.x(4),g.y(4),g.x(4),g.y(4.6),C.pos,7,null,a);hd('x hơn 1 đơn vị',720,270,36,a,C.blue);hd('ŷ hơn 0,6 đơn vị',720,350,36,a,C.pos);}});
+recap('rc','c06','d01','Phần 2: đường hồi quy',[['b = S_{xy}/S_{xx}','ví dụ: 0,6'],['a = ȳ − b x̄','ví dụ: 2,2'],['ŷ = a + bx là giá trị dự đoán','khác với y đo được']]);
+/* 3. kiểm định */
+A('doubt','d01','d02',()=>{ttl('r cao đã đủ chưa?');const g=G();frame(g);pts(g);reg(g,1);hd('r ≈ 0,775',720,260,48,1,C.line);tx('nhưng chỉ có n = 5',720,340,34,k('d01','only'),C.ink);tx('may rủi cũng tạo ra xu hướng',720,420,32,k('d01','luck'),C.mut);});
+A('hyp','d02','d04',()=>{const s=on('d03');ttl('Giả thuyết');hd('ρ: tương quan của cả tổng thể',640,190,38,k('d02','pop'),C.ink,'center');const a=k('d02','h0'),b=k('d02','h1');box(280,250,320,110,'#2f4560',a);tx('H₀ : ρ = 0',440,320,48,a,C.ink,'center',800);box(680,250,320,110,'#8a6c38',b);tx('H₁ : ρ ≠ 0',840,320,48,b,C.ink,'center',800);
+  if(s){const c=k('d03','idea');tx('tạm tin H₀ đúng',640,440,34,c,C.mut,'center');hd('r = 0,775 có hiếm không?',640,510,38,c,C.line,'center');}});
+A('tf','d04','d06',()=>{const s=on('d05');ttl(s?'Vì sao n − 2':'Thống kê t');hd('t = r · √( (n − 2) / (1 − r²) )',640,200,52,s?1:k('d04','f'),C.line,'center');
+  if(s){const g=P(0,6,6,240,1040,270,520);axis(g,[]);const a=k('d05','two'),b=k('d05','line');dot(g.x(1.5),g.y(1.8),13,C.ink,a);dot(g.x(4.5),g.y(4.2),13,C.ink,a);curve(g,v=>1.8+.8*(v-1.5),.5,5.5,C.blue,5,b);tx('2 điểm: khít tuyệt đối, df = 0',640,560,28,b,C.mut,'center');}
+  else{tx('n: số cặp quan sát',640,350,34,k('d04','f'),C.mut,'center');tx('bậc tự do df = n − 2',640,420,34,k('d04','f'),C.ink,'center');}});
+A('tc','d06','d07',()=>{ttl('Tính t cho năm điểm');steps('n = 5,  r ≈ 0,775',[['bậc tự do','df = 5 − 2 = 3',k('d06','s1')],['bình phương r','r² = 36/60 = 0,6',k('d06','s2')],['bình phương t','t² = 0,6 × 3 / 0,4 = 4,5',k('d06','s3')],['khai căn, giữ dấu của r','t ≈ 2,12',k('d06','s4')]]);});
+function tline(tv,cr,a,b,c,lab){const x=v=>640+v*120,y=330;seg(x(-4.5),y,x(4.5),y,C.axis,5,null,1);box(x(cr),y-30,x(4.5)-x(cr),60,'#8a6c38',a);box(x(-4.5),y-30,x(4.5)-x(cr),60,'#8a6c38',a);[[0,'0'],[cr,lab],[-cr,'−'+lab]].forEach(([v,s],i)=>{const al=i?a:1;seg(x(v),y-36,x(v),y+36,C.axis,4,null,al);tx(s,x(v),y+75,30,al,C.mut,'center');});dot(x(tv),y,17,C.ink,b);tx('t',x(tv),y-52,34,b,C.ink,'center',800);tx('bác bỏ',x((cr+4.5)/2),y+125,28,a,C.line,'center');tx('bác bỏ',x(-(cr+4.5)/2),y+125,28,a,C.line,'center');tx('chưa bác bỏ',640,y+125,28,c,C.mut,'center');}
+A('dec','d07','d08',()=>{ttl('So với mốc tới hạn');tline(2.12,3.182,k('d07','crit'),k('d07','cmp'),k('d07','crit'),'3,182');hd('|t| = 2,12 < 3,182 → chưa bác bỏ H₀',640,180,42,k('d07','no_'),C.ink,'center');tx('df = 3, mức 5%, hai phía',640,540,28,1,C.mut,'center');});
+A('big','d08','d10',()=>{const s=on('d09');ttl('Cỡ mẫu lớn hơn thì khác');tline(2.37,2.228,s?k('d09','crit'):0,s?1:k('d08','big'),s?k('d09','crit'):0,'2,228');tx('n = 12,  r = 0,6,  t ≈ 2,37',640,180,40,s?1:k('d08','big'),C.ink,'center');if(!s)tx('5 điểm là quá ít',640,500,32,k('d08','small'),C.mut,'center');else hd('2,37 > 2,228 → bác bỏ H₀',640,540,36,k('d09','rej'),C.line,'center');});
+A('pv','d10','d11',()=>{ttl('Giá trị p');const g=P(-4.5,4.5,.42,140,1140,170,450),f=v=>.3891*Math.pow(1+v*v/10,-5.5);axis(g,[[-2.37,'−2,37'],[0,'0'],[2.37,'2,37']]);const a=k('d10','p');area(g,f,-4.5,-2.37,'#8a6c38',a);area(g,f,2.37,4.5,'#8a6c38',a);curve(g,f,-4.5,4.5,C.blue,5,1);tx('hai đuôi',990,340,30,a,C.line,'center');hd('p ≈ 0,039 < 0,05',640,540,40,k('d10','num'),C.line,'center');tx('(tính khi H₀ đúng, df = 10)',170,190,26,a,C.mut);});
+recap('rd','d11','e01','Phần 3: kiểm định t',[['t = r √((n − 2)/(1 − r²)),  df = n − 2','đổi r thành t'],['so |t| với mốc t₀,₀₂₅ ; df','mức 5%, hai phía'],['|t| > mốc: bác bỏ ρ = 0','ngược lại: chưa đủ bằng chứng']]);
+/* 4. kết luận */
+A('say','e01','e02',()=>{ttl('Kết luận được gì');ok('có bằng chứng liên hệ tuyến tính',300,200,k('e01','yes'),38);no('ρ đúng bằng r',300,300,k('e01','n1'),38);no('x gây ra y',300,390,k('e01','n2'),38);no('đoán đúng từng người',300,480,k('e01','n3'),38);});
+A('z3','e02','e03',()=>{ttl('Biến thứ ba');const a=k('e02','third'),b=k('e02','seen');const nd=(x,y,s,al,col)=>{box(x-80,y-45,160,90,col,al);tx(s,x,y+14,40,al,C.ink,'center',800);};const ar=(x0,y0,x1,y1,al)=>{seg(x0,y0,x1,y1,C.line,5,null,al);const t=Math.atan2(y1-y0,x1-x0);seg(x1,y1,x1-22*Math.cos(t-.45),y1-22*Math.sin(t-.45),C.line,5,null,al);seg(x1,y1,x1-22*Math.cos(t+.45),y1-22*Math.sin(t+.45),C.line,5,null,al);};
+  nd(640,200,'z',a,'#8a6c38');nd(380,420,'x',a,'#2f4560');nd(900,420,'y',a,'#2f4560');ar(575,250,430,365,a);ar(705,250,850,365,a);seg(475,420,805,420,C.mut,4,[10,10],b);tx('thấy tương quan',640,470,30,b,C.mut,'center');});
+A('freq','e03','e04',()=>{ttl('Đề cho bảng tần số');tbl(160,180,[140,140,180],['x','y','số người'],[['1','2','5'],['2','3','8'],['3','5','7']],{rh:62,sz:32,col:(i,j)=>j===2?C.line:C.ink});no('n = 3',760,240,k('e03','no_'),38);hd('n = Σf = 5 + 8 + 7 = 20',760,340,36,k('e03','sum'),C.ink);hd('df = 20 − 2 = 18',760,430,40,k('e03','ex'),C.line);});
+recap('re','e04','f01','Phần 4: đọc kết luận',[['liên hệ tuyến tính, không phải nhân quả','có thể do biến thứ ba'],['chưa bác bỏ không có nghĩa là ρ = 0','chỉ là chưa đủ bằng chứng'],['bảng tần số: n = tổng tần số','không phải số dòng']]);
+/* 5. R² */
+A('tss','f01','f03',()=>{const s=on('f02');ttl('Mốc so sánh: đoán bằng trung bình');const g=G();frame(g);if(s)squares(g,()=>4,'#3d5f88',k('f02','sq'));const fl=s?1:k('f01','flat');seg(g.l,g.y(4),g.r,g.y(4),C.pos,5,null,fl);if(s)sticks(g,()=>4,C.blue,k('f02','sq'));pts(g);
+  if(!s){tx('cần có cái để so',800,260,34,k('f01','base'),C.mut);hd('ŷ = ȳ = 4',800,350,48,fl,C.pos);}else{tx('cạnh mỗi ô = y − ȳ',820,230,30,k('f02','sq'),C.mut);hd('TSS = 4+0+1+0+1',820,330,34,k('f02','tss'),C.ink);hd('TSS = 6',820,420,52,k('f02','tss'),C.line);}});
+A('res','f03','f06',()=>{const s4=on('f04'),s5=on('f05');ttl(s5?'RSS: sai số của đường hồi quy':'Phần dư');const g=G();frame(g);if(s5)squares(g,i=>PH[i],'#8a6c38',k('f05','rss'));reg(g,1);sticks(g,i=>PH[i],C.neg,s4?1:k('f03','res'));pts(g);
+  if(!s4){hd('phần dư = y − ŷ',760,320,42,k('f03','res'),C.ink);}
+  else{const p=s5?1:k('f04','p'),e=s5?1:k('f04','e');const rr=['−0,8','0,6','1','−0,6','−0,2'],sq=['0,64','0,36','1','0,36','0,04'],q=s5?k('f05','rss'):0;
+    tbl(760,150,[90,110,120,130],['y','ŷ','y − ŷ','bình phương'],PY.map((y,i)=>[String(y),String(PH[i]).replace('.',','),rr[i],sq[i]]),{rh:52,a:p,col:(i,j)=>(j===2&&e<.5)||(j===3&&q<.5)?'#151d27':C.ink});hd('RSS = 2,4',985,520,44,q,C.line,'center');}});
+A('r2','f06','f08',()=>{const s=on('f07');ttl('Hệ số xác định R²');const a=s?1:k('f06','f');hd('R² = 1 − RSS / TSS',640,190,56,a,C.ink,'center');
+  if(!s){hd('= 1 − 2,4 / 6 = 0,6',640,320,50,k('f06','num'),C.line,'center');}
+  else{const l=k('f07','left'),d=k('f07','done');tx('TSS = 6 (toàn bộ)',240,310,30,1,C.mut);box(240,330,480,90,'#3d5f88',d);box(720,330,320,90,'#8a6c38',l);tx('giải thích được: 60%',480,388,32,d,C.ink,'center',800);tx('còn sót: 40%',880,388,32,l,C.ink,'center',800);tx('6 − 2,4 = 3,6',480,480,30,d,C.mut,'center');tx('RSS = 2,4',880,480,30,l,C.mut,'center');}});
+A('r2r','f08','f09',()=>{ttl('Liên hệ với r');const a=k('f08','same'),b=k('f08','cond');hd('r² = 0,775² ≈ 0,6 = R²',640,270,54,a,C.line,'center');tx('hồi quy một biến, có hệ số chặn',640,390,34,b,C.mut,'center');hd('R² = r²',640,470,48,b,C.ink,'center');});
+A('r2v','f09','f10',()=>{ttl('Đọc giá trị R²');[['R² = 1','mọi điểm nằm đúng trên đường','one',C.pos],['R² = 0','bằng đoán theo trung bình','zero',C.blue],['R² < 0','tệ hơn đoán theo trung bình','neg',C.neg]].forEach(([h,d,key,col],i)=>{const a=k('f09',key),y=190+i*130;box(240,y-40,10,70,col,a);hd(h,280,y+4,46,a,C.ink);tx(d,560,y+4,32,a,C.mut);});});
+recap('rf','f10','g01','Phần 5: hệ số xác định',[['TSS = Σ(y − ȳ)²','đoán bằng trung bình'],['RSS = Σ(y − ŷ)²','đoán bằng mô hình'],['R² = 1 − RSS/TSS','phần sai số đã bớt được']]);
+/* 6. so mô hình */
+A('ab','g01','g03',()=>{const s=on('g02');ttl('Hai mô hình, cùng dữ liệu');const a=s?1:k('g01','a'),b=s?1:k('g01','b');hd('TSS = 300',640,150,40,1,C.mut,'center');
+  [['A',60,'0,8',a,230],['B',90,'0,7',b,350]].forEach(([n,r,q,al,y])=>{tx(n,190,y+52,48,al,C.ink,'center',800);const w=600*(1-r/300);box(240,y,w,80,'#3d5f88',al);box(240+w,y,600-w,80,'#8a6c38',al);tx('R² = '+q,240+w/2,y+52,34,al,C.ink,'center',800);tx(String(r),240+w+(600-w)/2,y+52,30,al,C.ink,'center');});
+  if(s){ok('A khớp mẫu này hơn',180,500,k('g02','fit'),30);no('chắc chắn đoán dữ liệu mới tốt hơn',520,500,k('g02','new_'),30);no('chứng minh nhân quả',520,555,k('g02','cause'),30);}});
+A('unit','g03','g05',()=>{const s=on('g04');ttl('Đổi đơn vị: kg sang g');const a=s?1:k('g03','res'),b=s?1:k('g03','sq');hd('e  →  1000 e',640,190,46,a,C.ink,'center');hd('RSS, TSS  →  nhân 1 000 000',640,290,44,b,C.line,'center');
+  if(s){const c=k('g04','same');tx('R² = 1 −',420,430,46,c);frac(750,425,'1 000 000 × RSS','1 000 000 × TSS',{size:40,a:c,color:C.ink});hd('không đổi',640,540,40,c,C.pos,'center');}});
+recap('rg','g05','h01','Phần 6: so mô hình, đổi đơn vị',[['cùng dữ liệu: R² cao hơn ⇔ RSS nhỏ hơn','chỉ nói về độ khớp trên mẫu'],['nhân y với c: RSS, TSS nhân c²','c > 0'],['R² giữ nguyên','không có đơn vị']]);
+/* 7. RSE */
+A('rse0','h01','h02',()=>{ttl('Thường lệch bao nhiêu?');const g=G();frame(g);reg(g,1);sticks(g,i=>PH[i],C.neg,1);pts(g);no('R² chỉ là tỷ lệ',720,260,k('h01','no_'),34);hd('RSE',720,380,72,k('h01','rse'),C.line);tx('sai số chuẩn phần dư',720,440,32,k('h01','rse'),C.mut);});
+A('rsef','h02','h04',()=>{const s=on('h03');ttl('Công thức RSE');if(!s){const a=k('h02','f');tx('RSE =',340,335,56,a);tx('√',530,345,120,a,C.ink);seg(600,255,900,255,C.ink,5,null,a);frac(750,325,'RSS','n − 2',{size:52,a,color:C.line});}
+  else steps('RSE = √( RSS / (n − 2) )',[['tổng bình phương phần dư','RSS = 2,4',k('h03','s1')],['chia bậc tự do','2,4 / 3 = 0,8',k('h03','s2')],['lấy căn','√0,8 ≈ 0,894',k('h03','s3')]]);});
+A('rseu','h04','h06',()=>{const s=on('h05');ttl(s?'Đọc RSE':'Vì sao lấy căn');const g=G();frame(g);if(s){const a=k('h05','typ');X.save();X.globalAlpha=a;X.fillStyle='#2c4258';X.beginPath();X.moveTo(g.x(.3),g.y(lineY(.3)+.894));X.lineTo(g.x(5.8),g.y(lineY(5.8)+.894));X.lineTo(g.x(5.8),g.y(lineY(5.8)-.894));X.lineTo(g.x(.3),g.y(lineY(.3)-.894));X.fill();X.restore();frame(g);}reg(g,1);pts(g);
+  if(!s){hd('RSS: đơn vị của y bình phương',700,270,32,k('h04','unit'),C.ink);hd('√ : về đúng đơn vị của y',700,360,32,k('h04','back'),C.line);}
+  else{hd('lệch điển hình ≈ 0,9',720,280,40,k('h05','typ'),C.line);tx('không phải điểm nào cũng vậy',720,370,30,k('h05','not_'),C.mut);}});
+A('inv','h06','h07',()=>{ttl('Đi ngược từ RSE về RSS');const a=k('h06','inv'),b=k('h06','chk');hd('RSS = RSE² · (n − 2)',640,260,56,a,C.ink,'center');hd('0,8 × 3 = 2,4  ✓',640,400,50,b,C.line,'center');tx('(RSE² = 0,8)',640,470,30,b,C.mut,'center');});
+recap('rh','h07','i01','Phần 7: sai số chuẩn phần dư',[['RSS / (n − 2)','n − 2 vì đã ước lượng a và b'],['lấy căn bậc hai','RSE = √(RSS/(n − 2))'],['cùng đơn vị với y','càng nhỏ càng sát']]);
+/* 8. so RSE */
+A('cmp','i01','i04',()=>{const s2=on('i02'),s3=on('i03');ttl('Khác cỡ mẫu');const a=s2?1:k('i01','a'),b=s2?1:k('i01','b');
+  tbl(190,170,[220,200,220,260],['mô hình','n','RSS (kg²)','RSE (kg)'],[['A','32','120',s3?'2':'?'],['B','12','90',s3?'3':'?']],{rh:80,sz:40,ra:i=>i?b:a,col:(i,j)=>j===3?C.line:C.ink});
+  if(s2&&!s3){no('RSS nhỏ hơn nên B tốt hơn',420,450,k('i02','no_'),34);tx('B chỉ cộng 12 số hạng, A cộng 32',640,530,32,k('i02','few'),C.mut,'center');}
+  if(s3){hd('A: √(120/30) = 2',190,450,38,k('i03','a'),C.ink);hd('B: √(90/10) = 3',720,450,38,k('i03','b'),C.ink);hd('B lệch nhiều hơn A 1 kg',640,540,38,k('i03','w'),C.line,'center');}});
+A('scale','i04','i05',()=>{ttl('Cùng R², khác RSE');const a=k('i04','scale'),b=k('i04','tri');const res=[-.8,.6,1,-.6,-.2];
+  [[330,1,a,'hẹp'],[950,3,a,'rộng gấp 3']].forEach(([cx,m,al,lab])=>{const y0=330,xs=i=>cx+(i-2)*80,yl=i=>y0-(i-2)*.6*30*m;seg(xs(-.4),yl(-.4),xs(4.4),yl(4.4),C.line,4,null,al);res.forEach((r,i)=>{seg(xs(i),yl(i),xs(i),yl(i)-r*30*m,C.neg,4,null,al);dot(xs(i),yl(i)-r*30*m,9,C.ink,al);});tx(lab,cx,530,30,al,C.mut,'center');});
+  hd('R² = 0,6',330,170,36,b,C.pos,'center');hd('R² = 0,6',950,115,36,b,C.pos,'center');hd('RSE ≈ 0,89',330,215,36,b,C.line,'center');hd('RSE ≈ 2,68',950,160,36,b,C.line,'center');});
+recap('ri','i05','j01','Phần 8: so bằng RSE',[['khác n: không so RSS','RSS là một tổng'],['so RSE, cùng đơn vị','ví dụ: 2 kg và 3 kg'],['R² và RSE khác nhau','tỷ lệ và độ lớn sai số']]);
+/* 9 */
+A('tool','j01','k01',()=>{const s=on('j02');ttl('Nhìn đề, chọn công cụ');if(!s){[['có liên hệ không?','kiểm định t','q1'],['giải thích bao nhiêu phần?','R²','q2'],['thường lệch bao nhiêu?','RSE','q3']].forEach(([q,t,key],i)=>{const a=k('j01',key),y=210+i*125;tx(q,170,y,36,a);box(720,y-48,370,76,['#2f4560','#3f6b58','#8a6c38'][i],a);tx(t,905,y+4,38,a,C.ink,'center',800);});}
+  else{const a=k('j02','chain'),b=k('j02','chain2');hd('R², TSS',250,300,44,a,C.ink,'center');hd('→',450,300,48,a,C.mut,'center');hd('RSS = (1 − R²) · TSS',760,300,44,a,C.line,'center');hd('RSS, n',250,430,44,b,C.ink,'center');hd('→',450,430,48,b,C.mut,'center');hd('RSE = √(RSS/(n − 2))',760,430,44,b,C.line,'center');}});
+A('try','k01','l01',()=>{ttl('Tự làm thử');const g=k('k01','g'),a=k('k01','q1'),b=k('k01','q2');hd('n = 10,  r = 0,5,  TSS = 200',640,200,48,g,C.ink,'center');hd('1) kiểm định H₀: ρ = 0, mức 5%',640,320,42,a,C.line,'center');hd('2) R² = ?  RSS = ?  RSE = ?',640,420,42,b,C.line,'center');tx('biết t₀,₀₂₅ ; 8 = 2,306',640,500,30,a,C.mut,'center');tx('làm ra giấy rồi bấm ▶ xem đáp án',640,560,26,b,C.mut,'center');});
+A('ans1','l01','l02',()=>{ttl('Đáp án câu 1');steps('n = 10,  r = 0,5',[['bậc tự do','df = 10 − 2 = 8',k('l01','s1')],['thống kê t','0,5 × √(8/0,75) ≈ 1,63',k('l01','s2')],['mốc tới hạn','2,306',k('l01','s3')],['kết luận','1,63 < 2,306: chưa bác bỏ',k('l01','s4')]]);});
+A('ans2','l02','l03',()=>{ttl('Đáp án câu 2');steps('TSS = 200',[['hệ số xác định','R² = 0,25',k('l02','s1')],['tổng bình phương phần dư','RSS = 0,75 × 200 = 150',k('l02','s2')],['chia bậc tự do','150 / 8 = 18,75',k('l02','s3')],['lấy căn','RSE ≈ 4,33',k('l02','s4')]]);});
+A('end','l03','l03',()=>{ttl('Bốn điều mang theo');summary(['r: điểm bám đường thẳng cỡ nào','kiểm định t: liên hệ có thật không','R²: phần giải thích được','RSE: độ lệch thường gặp'],[1,2,3,4].map(i=>k('l03','k'+i)));});
+{const ix=id=>CUES_SRC.findIndex(c=>c[0]===id);ACTS.sort((a,b)=>ix(a.from)-ix(b.from));}
+/* ---- Phụ đề ---- */
+const subEl=document.getElementById('sub'); let lastSub='',subW=[],subN=-1;
+function wrapSubWords(el){
+  const groups=[];
+  (function walk(node){
+    if(node.nodeType===3){const frag=document.createDocumentFragment();
+      node.nodeValue.split(/(\s+)/).forEach(tok=>{if(!tok)return;if(/^\s+$/.test(tok))frag.appendChild(document.createTextNode(tok));
+        else{const sp=document.createElement('span');sp.className='sw';sp.textContent=tok;frag.appendChild(sp);groups.push([[sp],tok.length]);}});
+      node.parentNode.replaceChild(frag,node);}
+    else if(node.tagName==='SUB'){node.classList.add('sw');if(groups.length)groups[groups.length-1][0].push(node);}
+    else Array.from(node.childNodes).forEach(walk);
+  })(el);
+  const tot=groups.reduce((a,g)=>a+g[1],0)||1;let acc=0;
+  return groups.map(g=>{const r=acc/tot;acc+=g[1];return [g[0],r];});
+}
+function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacity='';
+  let html='',f=0,f0=0,f1=1;const c=CUES.find(c=>t>=c.start&&t<c.end);
+  if(c){f=(t-c.start)/c.dur;let pi=0;for(let k=0;k<c.parts.length;k++)if(f>=c.parts[k].f-1e-6)pi=k;
+    f0=c.parts[pi].f;f1=pi+1<c.parts.length?c.parts[pi+1].f:1;html=c.parts[pi].h;}
+  if(html!==lastSub){lastSub=html;subEl.innerHTML=html;subEl.classList.toggle('e',!html);subW=html?wrapSubWords(subEl):[];subN=-1;}
+  if(html){const pf=cl((f-f0)/Math.max(.05,(f1-f0)*.96));let n=0;subW.forEach(([,r])=>{if(r<=pf+1e-6)n++;});
+    if(n!==subN){subN=n;subW.forEach(([els],j)=>els.forEach(e=>e.classList.toggle('v',j<n)));}}}
+
+/* ---- Âm thanh (tùy chọn): audio/b140/<id>.mp3 + nhạc nền ---- */
+let pl=0,g=0,lt=0,dr=0,voKey=-1;
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=true,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
+  if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause(); let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
+  if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
+  const off=t-CUES[idx].start; if(voKey!==idx){voKey=idx;vo.src=CUES[idx].src;vo.playbackRate=spd;try{vo.currentTime=off}catch(_){}vo.play().catch(()=>{});}
+  else{if((seek||(!vo.paused&&vo.readyState>=2))&&Math.abs(vo.currentTime-off)>.28){try{vo.currentTime=off}catch(_){}}if(vo.playbackRate!==spd)vo.playbackRate=spd;if(vo.paused&&!vo.ended&&off<CUES[idx].dur-.02)vo.play().catch(()=>{});} }
+
+/* ---- Act ---- */
+function prepareActs(){ACTS.forEach(a=>{a.t0=cue(a.from).start-.25;a.t1=cue(a.to).end+.25;});
+  ACTS.forEach((a,i)=>{if(i<ACTS.length-1)a.t1=ACTS[i+1].t0;});ACTS[0].t0=0;ACTS[ACTS.length-1].t1=TOT;}
+const fadeEl=document.getElementById('fade');
+function renderAt(t,seek){ t=cl(t,0,TOT); T=t;
+  let act=ACTS[0];for(const a of ACTS)if(t>=a.t0)act=a;
+  X.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);X.fillStyle=C.bg;X.fillRect(0,0,1280,720);
+  act.draw();
+  fadeEl.style.opacity=String(act===ACTS[0]?0:1-ease((t-act.t0)/.45));
+  showSub(t); syncVoice(t,seek); updateProg(t); }
+
+/* ================= KHỞI ĐỘNG + ĐIỀU KHIỂN ================= */
+const bp=document.getElementById('bp'),bfs=document.getElementById('bfs'),tm=document.getElementById('tm'),pg=document.getElementById('pg'),ui=document.getElementById('ui'),hero=document.getElementById('hero-play');
+const ICP='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',ICA='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const ICFS_IN='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
+const ICFS_OUT='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M10 6h3.5M10 6V2.5M10 13.5V10h3.5M6 10H2.5M6 10v3.5"/></svg>';
+const SKEY='hub_vid_t:'+location.pathname;
+let segs=[],hideT=0,lastSaveMs=0,parentFs=false;
+function saveTime(force){const now=Date.now();if(!force&&now-lastSaveMs<900)return;lastSaveMs=now;try{if(g>0.5&&g<TOT-1.5)localStorage.setItem(SKEY,g.toFixed(2));else localStorage.removeItem(SKEY);}catch(_){}}
+function loadTime(){try{const v=localStorage.getItem(SKEY);if(v!==null&&!isNaN(+v))return cl(+v,0,Math.max(0,TOT-1.5));}catch(_){}return 0;}
+function isFs(){return parentFs||!!(document.fullscreenElement||document.webkitFullscreenElement);}
+function updateFsBtn(){if(!bfs)return;const on=isFs();bfs.innerHTML=on?ICFS_OUT:ICFS_IN;const lbl=on?'Thoát toàn màn hình (F)':'Phóng to toàn màn hình (F)';bfs.setAttribute('aria-label',lbl);bfs.title=lbl;}
+function toggleFs(){
+  if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'vp-toggle-fs'},'*');return;}catch(_){}}
+  const el=document.documentElement;
+  if(document.fullscreenElement||document.webkitFullscreenElement){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document);}
+  else{const req=el.requestFullscreen||el.webkitRequestFullscreen;if(req)req.call(el);}
+}
+let ytFill=null,ytKnob=null,ytTip=null;function buildProg(){pg.innerHTML='<div class="yt-trk"><div class="yt-fill"></div><div class="yt-knob"></div></div><div class="yt-tip">0:00</div>';ytFill=pg.querySelector('.yt-fill');ytKnob=pg.querySelector('.yt-knob');ytTip=pg.querySelector('.yt-tip');const updTip=e=>{if(!ytTip)return;const r=pg.getBoundingClientRect();const pct=cl((e.clientX-r.left)/Math.max(1,r.width));const px=cl(e.clientX-r.left,22,Math.max(22,r.width-22));ytTip.style.left=px+'px';ytTip.textContent=fmt(pct*TOT);};pg.addEventListener('pointermove',updTip);pg.addEventListener('pointerenter',updTip);pg.addEventListener('pointerdown',e=>{pg.classList.add('drag');updTip(e);});addEventListener('pointerup',()=>pg.classList.remove('drag'));}
+function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+function updateProg(t){const pct=(cl(t/Math.max(0.001,TOT))*100).toFixed(2)+'%';if(ytFill)ytFill.style.width=pct;if(ytKnob)ytKnob.style.left=pct;tm.textContent=fmt(t)+' / '+fmt(TOT);}
+function updateButtons(){bp.innerHTML=pl?ICA:ICP;hero.classList.toggle('h',!!pl);}
+function showUI(){ui.classList.remove('h');clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add('h'),2600);}
+function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI();if(pl)renderAt(g,true);saveTime(true);}
+function loop(now){if(lt&&pl){const g0=g;g+=Math.min(.08,(now-lt)/1000)*spd;chStop(g0);if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
+bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;if(bfs)bfs.onclick=e=>{e.stopPropagation();toggleFs();};
+const bgmBtn=document.getElementById('bgm-btn');const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';const IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';function updateBgmBtn(){if(!bgmBtn)return;bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;bgmBtn.style.opacity=bgmOn?'1':'.45';bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';}if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;if(!bgmOn)bgm.pause();else if(pl)bgm.play().catch(()=>{});updateBgmBtn();showUI();};updateBgmBtn();
+const ccBtn=document.getElementById('cc-btn');function updateCcBtn(){if(!ccBtn)return;ccBtn.style.opacity=ccOn?'1':'.45';ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');ccBtn.title=ccOn?'Tắt phụ đề (C)':'Bật phụ đề (C)';}if(ccBtn)ccBtn.onclick=e=>{e.stopPropagation();ccOn=!ccOn;updateCcBtn();
+showSub(g);showUI();};updateCcBtn();
+const spdBtn=document.getElementById('spd-btn');function updateSpdBtn(){if(!spdBtn)return;spdBtn.textContent=spd+'×';}if(spdBtn)spdBtn.onclick=e=>{e.stopPropagation();spd=SPDS[(SPDS.indexOf(spd)+1)%SPDS.length];vo.playbackRate=spd;updateSpdBtn();showUI();};updateSpdBtn();
+const seekTo=e=>{const r=pg.getBoundingClientRect();g=cl((e.clientX-r.left)/r.width)*TOT;renderAt(g,true);saveTime(true);};
+pg.onpointerdown=e=>{dr=1;pg.setPointerCapture(e.pointerId);seekTo(e);};pg.onpointermove=e=>{if(dr)seekTo(e);};pg.onpointerup=()=>{dr=0;};
+st.addEventListener('pointermove',showUI);
+document.addEventListener('fullscreenchange',updateFsBtn);
+document.addEventListener('webkitfullscreenchange',updateFsBtn);
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='vp-fs-state'){parentFs=!!e.data.fs;updateFsBtn();}});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='k'||e.key==='K'){e.preventDefault();togglePlay();}
+  else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFs();showUI();}
+  else if(e.key==='c'||e.key==='C'){if(ccBtn)ccBtn.click();}
+  else if(e.key==='j'||e.key==='J'){g=cl(g-5,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='l'||e.key==='L'){g=cl(g+5,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='ArrowLeft'){g=cl(g-3,0,TOT);renderAt(g,true);showUI();saveTime(true);}else if(e.key==='ArrowRight'){g=cl(g+3,0,TOT);renderAt(g,true);showUI();saveTime(true);}});
+addEventListener('pagehide',()=>{saveTime(true);vo.pause();bgm.pause();});
+addEventListener('beforeunload',()=>{saveTime(true);});
+prepareActs();buildProg();
+window.__demo={seek(t){g=cl(t,0,TOT);pl=0;updateButtons();renderAt(g,true);saveTime(true);},play(){if(!pl)togglePlay();},pause(){if(pl)togglePlay();saveTime(true);},save(){saveTime(true);},total:TOT,
+  acts:ACTS.map(a=>({id:a.id,t0:a.t0,t1:a.t1})),cues:CUES.map(c=>({id:c.id,start:c.start,end:c.end}))};
+updateButtons();updateFsBtn();const q=new URLSearchParams(location.search).get('t');g=q!==null&&!isNaN(+q)?cl(+q,0,TOT):loadTime();renderAt(g,false);requestAnimationFrame(loop);
+
+(()=>{
+  const vb=document.getElementById('vol-btn'),vs=document.getElementById('vol-sl');
+  if(!vb||!vs)return;
+  let v=1;try{const sv=parseFloat(localStorage.getItem('hub_vid_vol'));if(!isNaN(sv))v=Math.max(0,Math.min(1,sv));}catch(_){}
+  let lv=v>0?v:1;
+  const ION='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const IOFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  const apply=(nv,sv)=>{
+    v=Math.max(0,Math.min(1,nv));if(v>0)lv=v;
+    if(typeof vo!=='undefined'){vo.volume=v;vo.muted=(v===0);}
+    if(typeof bgm!=='undefined'){bgm.volume=v*0.025;bgm.muted=(v===0);}
+    vs.value=String(v);
+    vb.innerHTML=v>0?ION:IOFF;
+    vb.style.opacity=v>0?'1':'.5';
+    if(sv)try{localStorage.setItem('hub_vid_vol',v.toFixed(2));}catch(_){}
+  };
+  ['pointerdown','mousedown','click'].forEach(ev=>{
+    vs.addEventListener(ev,e=>e.stopPropagation());
+    vb.addEventListener(ev,e=>e.stopPropagation());
+  });
+  vs.addEventListener('input',e=>{e.stopPropagation();apply(parseFloat(vs.value),true);});
+  vb.addEventListener('click',e=>{e.stopPropagation();apply(v>0?0:lv,true);});
+  apply(v,false);
+})();
+
+/* === Điều khiển cảm ứng kiểu YouTube (chỉ kích hoạt trên điện thoại) === */
+(()=>{
+  const IS_MOB=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window&&(navigator.maxTouchPoints||0)>0);
+  if(!IS_MOB)return;
+  const IC_PLAY="<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg>";
+  const IC_PAUSE="<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 5h4v14H6zM14 5h4v14h-4z\"/></svg>";
+  const skL=document.getElementById("sk-l"),skR=document.getElementById("sk-r");
+  let ctrlT=0,tapT=0,lastTapTime=0,lastTapSide="",skTL=0,skTR=0;
+  function syncHeroIcon(){hero.innerHTML=pl?IC_PAUSE:IC_PLAY;hero.setAttribute("aria-label",pl?"Tạm dừng":"Phát");}
+  function hideBoth(){clearTimeout(ctrlT);clearTimeout(hideT);ui.classList.add("h");hero.classList.add("h");}
+  function showBoth(){
+    syncHeroIcon();
+    ui.classList.remove("h");
+    hero.classList.remove("h");
+    clearTimeout(ctrlT);clearTimeout(hideT);
+    if(pl)ctrlT=setTimeout(()=>{if(pl)hideBoth();},3200);
+  }
+  function flashSeek(side){
+    const el=side==="l"?skL:skR;
+    if(!el)return;
+    el.classList.add("on");
+    if(side==="l"){clearTimeout(skTL);skTL=setTimeout(()=>el.classList.remove("on"),460);}
+    else{clearTimeout(skTR);skTR=setTimeout(()=>el.classList.remove("on"),460);}
+  }
+  function doSeek(delta,side){
+    g=cl(g+delta,0,TOT);
+    renderAt(g,true);
+    saveTime(true);
+    flashSeek(side);
+  }
+  /* Không dừng video khi nhấp 1 lần vào canvas */
+  canvas.onclick=null;
+  /* Bấm đúng vào icon giữa để phát / tạm dừng */
+  hero.onclick=e=>{
+    e.stopPropagation();
+    togglePlay();
+    showBoth();
+  };
+  bp.onclick=e=>{
+    e.stopPropagation();
+    togglePlay();
+    showBoth();
+  };
+  /* Xử lý 1 chạm (hiện / ẩn toàn bộ nút & thanh) và nhấp đúp trái/phải (±5s kể cả khi đang dừng) */
+  st.addEventListener("pointermove",e=>{if(e.pointerType==="touch")e.stopImmediatePropagation();},true);
+  st.addEventListener("click",e=>{
+    if(e.target.closest("#ui")||e.target.closest("#hero-play"))return;
+    const r=st.getBoundingClientRect();
+    const relX=(e.clientX-r.left)/Math.max(1,r.width);
+    const side=relX<0.4?"l":(relX>0.6?"r":"m");
+    const now=Date.now();
+    if(side!=="m"&&now-lastTapTime<280&&lastTapSide===side){
+      clearTimeout(tapT);
+      lastTapTime=0;lastTapSide="";
+      doSeek(side==="l"?-5:5,side);
+      return;
+    }
+    lastTapTime=now;lastTapSide=side;
+    clearTimeout(tapT);
+    tapT=setTimeout(()=>{
+      const vis=!ui.classList.contains("h")||!hero.classList.contains("h");
+      if(vis)hideBoth();else showBoth();
+    },250);
+  });
+  /* Tự xoay ngang khi phóng to (chế độ mở độc lập) */
+  document.addEventListener("fullscreenchange",()=>{
+    try{
+      if(document.fullscreenElement){if(screen.orientation&&screen.orientation.lock)Promise.resolve(screen.orientation.lock("landscape")).catch(()=>{});}
+      else{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}
+    }catch(_){}
+  });
+  /* Đồng bộ icon ngay từ lúc mở */
+  syncHeroIcon();
+})();
+
+/* === Chế độ video nhỏ (?mini=1) === */
+(()=>{
+  const qp=new URLSearchParams(location.search);
+  const isMini=qp.get("mini")==="1";
+  const miniTh=qp.get("th")||"";
+  window.addEventListener("message",e=>{
+    if(e.data&&e.data.type==="vp-pause"){if(pl){pl=0;updateButtons();}try{vo.pause();bgm.pause();}catch(_){}}
+  });
+  if(!isMini)return;
+  document.body.classList.add("is-mini");
+  hero.classList.add("h");
+  if(bfs)bfs.onclick=e=>{
+    e.stopPropagation();
+    if(pl){pl=0;updateButtons();}
+    try{vo.pause();bgm.pause();}catch(_){}
+    try{window.parent.postMessage({type:"vp-open-full",th:miniTh},"*");}catch(_){}
+  };
+  showUI=function(){ui.classList.remove("h");clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add("h"),2400);};
+  ui.classList.remove("h");
+})();
+})();
+</script></body></html>
