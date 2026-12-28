@@ -10,7 +10,7 @@ const EXAM_MODES = [
     id: 'gk2',
     title: 'Giữa kỳ 2',
     short: 'GK2',
-    subtitle: '37 dạng · 154 câu + 37 mẫu',
+    subtitle: '37 dạng · 154 câu + 37 mẫu + 5 đề mẫu',
     summary: 'Tuần 1–12 & 14 (sắp theo ưu tiên ôn 3 buổi).',
     scope: [
       'C1 · Trọng tâm: T9, T10, T11, T12 (bỏ 12.1)',
@@ -559,7 +559,7 @@ function showHlPop(rect, ctx, hasExisting) {
 }
 
 function checkSelectionHighlight() {
-  if (document.querySelector('.fl-exam-ov')) { hideHlPop(); return; }
+  if (document.querySelector('.fl-exam-ov, #dmOv:not([hidden])')) { hideHlPop(); return; }
   const sel = window.getSelection && window.getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()) {
     if (hlCtx && hlCtx.mode === 'sel') hideHlPop();
@@ -1610,6 +1610,12 @@ function side() {
     else { rs.dataset.sure = 1; rs.textContent = 'Xác nhận?'; }
   };
   foot.append(exBtn, lv, rs, scBtn);
+  if (ex.id === 'gk2' && window.XSTK_DEMAU_UI) {
+    const dmBtn = el('button', 'fl-dm-toggle', 'Đề mẫu GK2');
+    dmBtn.title = 'Làm 5 đề mẫu kiểm tra Giữa kỳ 2 (mã 901–905)';
+    dmBtn.onclick = () => window.XSTK_DEMAU_UI.open();
+    foot.append(dmBtn);
+  }
   if (ex.id === 'gk2' && window.XSTK_A4_GK2) {
     const a4Btn = el('button', 'fl-a4-toggle', 'Tờ A4 GK2');
     a4Btn.title = 'Mở tờ A4 viết tay tóm tắt ôn thi Giữa kỳ 2';
@@ -1669,13 +1675,19 @@ function onboard(app) {
     };
     b.append(x);
   });
+  if (ex.id === 'gk2' && window.XSTK_DEMAU_UI) {
+    const dm = el('button', 'fl-big fl-big-dm');
+    dm.append(el('span', null, 'Làm 5 đề mẫu GK2 (901–905)'), el('small', null, '20 TN + 3 TL ngắn'));
+    dm.onclick = () => window.XSTK_DEMAU_UI.open();
+    b.append(dm);
+  }
   app.append(b);
 }
 
 /* ---------- phím tắt điều hướng nhanh ---------- */
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || !S.level) return;
-  if (document.querySelector('.fl-exam-ov')) return;
+  if (document.querySelector('.fl-exam-ov, #dmOv:not([hidden])')) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
 
   if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
@@ -1693,4 +1705,10 @@ if (S.at && activeWeeks().includes(S.at.w)) {
 }
 if (S.level) clearWrongAnswersExcept(activeAnsKey(R(W)[I]));
 render();
+try {
+  const qp = new URLSearchParams(location.search).get('demau');
+  if (qp && curExam().id === 'gk2' && window.XSTK_DEMAU_UI) {
+    window.XSTK_DEMAU_UI.open(qp === '1' ? '901' : qp);
+  }
+} catch (e) {}
 })();
