@@ -54,6 +54,7 @@
         <div class="a4-f">Phải (${m('>')}): ${m('P(T\\ge T_{\\text{qs}})')} · Trái (${m('<')}): ${m('P(T\\le T_{\\text{qs}})')} · 2p (${m('\\ne')}): ${m('2P(T\\ge|T_{\\text{qs}}|)')}</div>
         <p class="a4-p"><b>Đọc p-value k máy tính:</b> kẹp ${m('|t|')} giữa 2 cột bảng t (vd ${m('2{,}064<2{,}4<2{,}797\\Rightarrow 0{,}01<p<0{,}05')})</p>
         <p class="a4-p"><b>So 1p vs 2p:</b> cùng ${m('T_{\\text{qs}}')}: ${m('p_{2p}=2p_{1p}')} · ${m('T^*_{2p}>T^*_{1p}')} → 2p khó bác bỏ hơn</p>
+        <p class="a4-p"><b>Mẫu viết TL:</b> KTC: "Với TC (1−α), [tham số] thuộc [L;U]" · KĐ: "Vì p≤α (hoặc |T|≥T*), bác bỏ H₀ → có đủ bằng chứng [H₁ theo ngữ cảnh]" · p&gt;α: "Chưa đủ bằng chứng bác bỏ H₀"</p>
         <div class="a4-t">p-value ≠ P(H₀ đúng) · p&gt;α ≠ chứng minh H₀ đúng · Cấm đổi 1p↔2p sau khi thấy dữ liệu!</div>
       </div>
 

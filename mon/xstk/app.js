@@ -934,9 +934,9 @@ const TH_VIDEOS = {
   '9.1': { src: 'video/xstk-t9.html', dur: '8:05', title: 'Tuần 9 · Khoảng tin cậy' },
   '9.2': { src: 'video/xstk-t9.html', dur: '8:05', title: 'Tuần 9 · Khoảng tin cậy' },
   '9.3': { src: 'video/xstk-t9.html', dur: '8:05', title: 'Tuần 9 · Khoảng tin cậy' },
-  '10.1': { src: 'video/xstk-t10.html', dur: '4:15', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
-  '10.2': { src: 'video/xstk-t10.html', dur: '4:15', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
-  '10.3': { src: 'video/xstk-t10.html', dur: '4:15', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
+  '10.1': { src: 'video/xstk-t10.html', dur: '7:22', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
+  '10.2': { src: 'video/xstk-t10.html', dur: '7:22', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
+  '10.3': { src: 'video/xstk-t10.html', dur: '7:22', title: 'Tuần 10 · Bootstrap và kiểm định giả thuyết' },
   '11.1': { src: 'video/xstk-t11.html', dur: '4:05', title: 'Tuần 11 · Kiểm định t, z và hai loại sai lầm' },
   '11.2': { src: 'video/xstk-t11.html', dur: '4:05', title: 'Tuần 11 · Kiểm định t, z và hai loại sai lầm' },
   '11.3': { src: 'video/xstk-t11.html', dur: '4:05', title: 'Tuần 11 · Kiểm định t, z và hai loại sai lầm' },
@@ -1119,12 +1119,24 @@ function paintTheoryPanel(thEl, thKey, activeIdx, isWaitFormula, curQ, isSim) {
   const thHead = el('div', 'fl-th-head');
   thHead.append(el('div', 'fl-h', MERGED_WEEKS[thWk] ? `Lý thuyết · ${MERGED_WEEKS[thWk]}` : (g ? `Lý thuyết · ${thKey} ${g.title}` : 'Lý thuyết')));
   const tv = TH_VIDEOS[thKey];
-  if (tv) {
-    const vb = el('button', 'fl-th-vidbtn', `Video ${tv.dur}`);
-    vb.type = 'button';
-    vb.title = `Mở đoạn video ${tv.title}`;
-    vb.onclick = e => { e.stopPropagation(); openThVideo(thKey); };
-    thHead.append(vb);
+  const hubItem = curExam().id === 'gk2' && window.XSTK_GK2_HUB && window.XSTK_GK2_HUB[thKey];
+  if (tv || hubItem) {
+    const acts = el('div', 'fl-th-actions');
+    if (hubItem) {
+      const hb = el('button', 'fl-th-hubbtn', 'Đề thầy (TL)');
+      hb.type = 'button';
+      hb.title = `Xem bài tự luận mẫu & cách trình bày dạng ${thKey}`;
+      hb.onclick = e => { e.stopPropagation(); openHubModal(thKey); };
+      acts.append(hb);
+    }
+    if (tv) {
+      const vb = el('button', 'fl-th-vidbtn', `Video ${tv.dur}`);
+      vb.type = 'button';
+      vb.title = `Mở đoạn video ${tv.title}`;
+      vb.onclick = e => { e.stopPropagation(); openThVideo(thKey); };
+      acts.append(vb);
+    }
+    thHead.append(acts);
   }
   list.append(thHead);
 
@@ -1392,6 +1404,169 @@ function main(e) {
   return m;
 }
 
+/* ---------- modal Đề tự luận mẫu (kho đề thầy) & Sinh đề GK2 ngẫu nhiên ---------- */
+function renderHubEssayCard(hubData, label, showAll) {
+  const card = el('div', 'fl-gen-q');
+  card.append(el('div', 'fl-h', `${label} · Dạng ${hubData.dang} — ${hubData.title || ''}`));
+  if (hubData.stem) {
+    const st = fillInline(el('p', 'fl-gen-stem'), hubData.stem, false);
+    card.append(st);
+  }
+  (hubData.parts || []).forEach((pt, idx) => {
+    const pw = el('div', 'fl-gen-part');
+    pw.append(fillInline(el('p', 'fl-gen-stem'), `${'abcde'[idx]}) ${pt.q}`, false));
+    if (pt.a) {
+      const ans = fillInline(el('div', 'fl-gen-ans'), pt.a, false);
+      ans.hidden = !showAll;
+      const btn = el('button', 'fl-textbtn', showAll ? 'Ẩn trình bày mẫu' : 'Xem trình bày mẫu');
+      btn.type = 'button';
+      btn.style.alignSelf = 'flex-start';
+      btn.onclick = () => {
+        ans.hidden = !ans.hidden;
+        btn.textContent = ans.hidden ? 'Xem trình bày mẫu' : 'Ẩn trình bày mẫu';
+      };
+      pw.append(btn, ans);
+    }
+    card.append(pw);
+  });
+  return card;
+}
+
+function openHubModal(thKey) {
+  const hub = window.XSTK_GK2_HUB && window.XSTK_GK2_HUB[thKey];
+  if (!hub) return;
+  const old = document.querySelector('.fl-gen-ov');
+  if (old) old.remove();
+  const ov = el('div', 'fl-gen-ov');
+  const box = el('div', 'fl-gen-box');
+  const head = el('div', 'fl-gen-head');
+  head.append(el('h2', null, `Đề tự luận mẫu · Dạng ${thKey}`));
+  const tools = el('div', 'fl-gen-tools');
+  let showAll = false;
+  const toggleBtn = el('button', 'fl-textbtn', 'Hiện hết đáp án');
+  toggleBtn.type = 'button';
+  const body = el('div', 'fl-gen-body');
+  const draw = () => { body.replaceChildren(renderHubEssayCard(hub, 'Bài mẫu kho đề thầy', showAll)); };
+  toggleBtn.onclick = () => { showAll = !showAll; toggleBtn.textContent = showAll ? 'Ẩn hết đáp án' : 'Hiện hết đáp án'; draw(); };
+  const close = el('button', 'fl-textbtn', '× Đóng');
+  close.type = 'button';
+  const remove = () => { ov.remove(); document.removeEventListener('keydown', onEsc); };
+  const onEsc = e => { if (e.key === 'Escape') remove(); };
+  close.onclick = remove;
+  ov.onclick = e => { if (e.target === ov) remove(); };
+  document.addEventListener('keydown', onEsc);
+  tools.append(toggleBtn, close);
+  head.append(tools);
+  box.append(head, body);
+  ov.append(box);
+  document.body.append(ov);
+  draw();
+}
+
+function pickRandom(arr, n) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, Math.min(n, copy.length));
+}
+
+function openGenExamModal() {
+  const old = document.querySelector('.fl-gen-ov');
+  if (old) old.remove();
+  const ov = el('div', 'fl-gen-ov');
+  const box = el('div', 'fl-gen-box');
+  const head = el('div', 'fl-gen-head');
+  head.append(el('h2', null, 'Đề luyện GK2 ngẫu nhiên (10 TN + 3 Tự luận mẫu)'));
+  const tools = el('div', 'fl-gen-tools');
+  const regenBtn = el('button', 'fl-textbtn', '↻ Sinh đề khác');
+  regenBtn.type = 'button';
+  let showAll = false;
+  const toggleBtn = el('button', 'fl-textbtn', 'Hiện hết đáp án');
+  toggleBtn.type = 'button';
+  const close = el('button', 'fl-textbtn', '× Đóng');
+  close.type = 'button';
+  const remove = () => { ov.remove(); document.removeEventListener('keydown', onEsc); };
+  const onEsc = e => { if (e.key === 'Escape') remove(); };
+  close.onclick = remove;
+  ov.onclick = e => { if (e.target === ov) remove(); };
+  document.addEventListener('keydown', onEsc);
+  tools.append(regenBtn, toggleBtn, close);
+  head.append(tools);
+  const body = el('div', 'fl-gen-body');
+  box.append(head, body);
+  ov.append(box);
+  document.body.append(ov);
+
+  const mcqPool = activeWeeks().flatMap(w => weekQs(w).filter(q => Array.isArray(q.it[1])));
+  const hubObj = window.XSTK_GK2_HUB || {};
+  const hubPool = wks => wks.flatMap(w => Object.values(hubObj).filter(h => h.week === w));
+
+  let curMcqs = [], curEssays = [], score = { ok: 0, done: 0 };
+  const generate = () => {
+    // Ưu tiên trọng tâm thi GK2: 7 câu từ T5–T11, 3 câu từ T1–T4/T12/T14
+    const core = mcqPool.filter(q => q.w >= 5 && q.w <= 11);
+    const rest = mcqPool.filter(q => q.w < 5 || q.w >= 12);
+    curMcqs = pickRandom([...pickRandom(core, 7), ...pickRandom(rest, 3)], 10);
+    const e1 = pickRandom(hubPool([5, 6, 7, 8]), 1);
+    const e2 = pickRandom(hubPool([9, 10, 11]), 1);
+    const e3 = pickRandom(hubPool([12, 14]), 1);
+    curEssays = [...e1, ...e2, ...e3];
+    score = { ok: 0, done: 0 };
+    draw();
+    body.scrollTop = 0;
+  };
+
+  const draw = () => {
+    body.replaceChildren();
+    const s1 = el('div', 'fl-gen-sec');
+    const scoreLbl = el('h3', 'fl-gen-sh', `Phần I · Trắc nghiệm (${score.ok}/${curMcqs.length} đúng)`);
+    s1.append(scoreLbl);
+    curMcqs.forEach((q, idx) => {
+      const card = el('div', 'fl-gen-q');
+      card.append(el('div', 'fl-h', `Câu ${idx + 1} · Dạng ${q.w}.${q.g.topic}${q.part}`));
+      card.append(fillInline(el('p', 'fl-gen-stem'), q.it[0], false));
+      const opts = el('div', 'fl-gen-opts');
+      const val = q.it[1];
+      const ord = order(val.length, 'gen:' + idx + ':' + q.id);
+      const ansDiv = el('div', 'fl-gen-ans');
+      ansDiv.hidden = !showAll;
+      fillInline(ansDiv, `Đáp án đúng: ${val[0]}${q.it[2] ? '\n' + q.it[2] : ''}`, false);
+      const btns = [];
+      ord.forEach((oi, k) => {
+        const b = el('button', 'fl-gen-opt');
+        b.type = 'button';
+        b.append(`${'ABCD'[k]}. `);
+        fillInline(b, val[oi], false);
+        b.onclick = () => {
+          score.done++;
+          if (oi === 0) score.ok++;
+          btns.forEach(([bt, o]) => { bt.disabled = true; if (o === 0) bt.classList.add('ok'); else if (o === oi) bt.classList.add('bad'); });
+          ansDiv.hidden = false;
+          scoreLbl.textContent = `Phần I · Trắc nghiệm (${score.ok}/${curMcqs.length} đúng · đã làm ${score.done}/${curMcqs.length})`;
+        };
+        btns.push([b, oi]);
+        opts.append(b);
+      });
+      card.append(opts, ansDiv);
+      s1.append(card);
+    });
+    body.append(s1);
+
+    if (curEssays.length) {
+      const s2 = el('div', 'fl-gen-sec');
+      s2.append(el('h3', 'fl-gen-sh', 'Phần II · Tự luận mẫu (từ kho đề thầy — kèm cách trình bày chuẩn)'));
+      curEssays.forEach((h, i) => s2.append(renderHubEssayCard(h, `Bài ${i + 1}`, showAll)));
+      body.append(s2);
+    }
+  };
+
+  regenBtn.onclick = generate;
+  toggleBtn.onclick = () => { showAll = !showAll; toggleBtn.textContent = showAll ? 'Ẩn hết đáp án' : 'Hiện hết đáp án'; draw(); };
+  generate();
+}
+
 /* ---------- màn hình chọn Loại đề (Giữa kỳ 2 · mở / Cuối kỳ · khóa kiểu Lập trình nâng cao) ---------- */
 function examArtSvg(id) {
   if (id === 'gk2') {
@@ -1614,6 +1789,12 @@ function side() {
     a4Btn.title = 'Mở tờ A4 viết tay tóm tắt ôn thi Giữa kỳ 2';
     a4Btn.onclick = () => window.XSTK_A4_GK2.open();
     foot.append(a4Btn);
+  }
+  if (ex.id === 'gk2') {
+    const genBtn = el('button', 'fl-a4-toggle', 'Sinh đề GK2');
+    genBtn.title = 'Sinh đề luyện GK2 ngẫu nhiên (10 TN + 3 bài tự luận mẫu có lời giải trình bày)';
+    genBtn.onclick = () => openGenExamModal();
+    foot.append(genBtn);
   }
   bot.append(foot);
   s.append(sc, bot);
