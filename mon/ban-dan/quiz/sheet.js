@@ -61,7 +61,7 @@ vfb|Dải phẳng|$C_{ox}=\varepsilon_{ox}/t_{ox}$ • $V_{FB}=\phi_{ms}-Q'_{ss}
 vfb|Ngưỡng nMOS|$V_{TN}=V_{FB}+2\phi_F+qN_Ax_{dT}/C_{ox}$
 |Điện dung nghèo|$1/C'=1/C_{ox}+x_d/\varepsilon_s$
 |Kênh dài|$K=\mu_n C_{ox}W/(2L)$ • $u=V_{GS}-V_{TN}$ • ngắt khi $u\le0$
-|Tuyến tính|$0\le V_{DS}<u$ ⇒ $I_D=K(2uV_{DS}-V_{DS}^2)$
+|Tuyến tính|$0\le V_{DS}\lt u$ ⇒ $I_D=K(2uV_{DS}-V_{DS}^2)$
 |Bão hòa|$V_{DS}\ge u>0$ ⇒ $I_D=Ku^2$ • $g_m=2Ku$ • $f_T\simeq g_m/[2\pi(C_{gs}+C_{gd})]$
 |Điều biến chiều dài kênh|$I_{D,sat}\simeq Ku^2(1+\lambda V_{DS})$ • $r_o\simeq1/(\lambda I_D)$
 #14|Bài 1–4 · JFET
@@ -71,8 +71,8 @@ pinch|2, 3 · Kênh p|$V_p=V_{p0}-V_{bi}$ • $U=V_{bi}+V_{SD}+V_{GS}$ • $V_{S
 fet|Kênh còn dẫn|$h=a\sqrt{U/V_{p0}}$ • $b=\max(0,a-h)$ • $a=\sqrt{2\varepsilon V_{p0}/(qN_{ch})}$
 `,String.raw`
 #15|Transistor lưỡng cực BJT
-gain|1 · Dòng cực|$I_E=I_C+I_B$ • $I_C=\beta I_B=\alpha I_E$
-gain|1 · Hệ số khuếch đại|$\alpha=\beta/(1+\beta)$ • $\beta=\alpha/(1-\alpha)$
+gain|1 · Dòng cực & $V_{BE}$|$I_C=I_S e^{V_{BE}/V_T}$ • $\Delta V_{BE}=V_T\ln(I_{C2}/I_{C1})$ • $I_E=I_C+I_B=I_C/\alpha$ • $I_B=I_C/\beta=I_C(1-\alpha)/\alpha$
+gain|1 · Hệ số khuếch đại|$\alpha=I_C/I_E=\beta/(1+\beta)$ • $\beta=I_C/I_B=\alpha/(1-\alpha)$ ($\alpha,\beta$ không phụ thuộc $V_{BE}$)
 |2 · NPN cân bằng|$p_{E0}=n_i^2/N_E$ • $n_{B0}=n_i^2/N_B$ • $p_{C0}=n_i^2/N_C$
 edge|2 · Biên BE|$p_E=p_{E0}e^{V_{BE}/V_T}$ • $n_B(0)=n_{B0}e^{V_{BE}/V_T}$
 edge|2 · Biên BC|$n_B(W_B)=n_{B0}e^{V_{BC}/V_T}$ • $p_C=p_{C0}e^{V_{BC}/V_T}$
@@ -110,9 +110,9 @@ $I_s,I_Q,I_R$|Dòng bão hòa ngược, dòng tĩnh và độ lớn dòng ngư�
 $\chi,\phi_m,\phi_{Bn}$|Ái lực electron, công thoát kim loại và rào electron quy về V. Nếu đề cho rào đo, dùng trực tiếp.
 $A^*,A$|Hằng số Richardson (A/cm²/K²) và diện tích (cm²). $J$ là mật độ dòng (A/cm²).
 $N_c,N_v$|Mật độ trạng thái hiệu dụng vùng dẫn và hóa trị. Trong $N_{v,n}$, chữ n chỉ vật liệu phía n.
-$V_T,V_{TN}$|Điện áp nhiệt $kT/q$ và ngưỡng nMOS. Với pMOS dùng $V_{SG},V_{SD},|V_{TP}|,\mu_p$ để tính độ lớn dòng.
+$V_T,V_{TN}$|Điện áp nhiệt $kT/q$ và ngưỡng nMOS. Với pMOS dùng $V_{SG},V_{SD},\lvert V_{TP}\rvert,\mu_p$ để tính độ lớn dòng.
 $a,h,b$|Nửa bề dày kênh, phần nghèo và phần còn dẫn. Khi $h\ge a$, lấy $b=0$.
 $V_{p0},V_p$|Thế thắt nội tại dương và áp cổng ngắt có dấu. Dùng $V_{bi}$ tuần 11. Kênh n dùng $N_D$, kênh p dùng $N_A$ cho $N_{ch}$.
 $V_{GS},V_{DS}$|$V_{XY}=V_X-V_Y$. G là cổng, D là máng, S là nguồn. $V_{SD}=-V_{DS}$.
-$V_A,I_R,x_B$|Trong BJT, đây là độ lớn áp Early, dòng tái hợp BE và phần vùng nghèo BC lấn vào base.
+$V_{BE},V_{CE},V_A,I_R,x_B$|Trong BJT: áp giữa các cực ($I_C\propto e^{V_{BE}/V_T}$, thuận tích cực $V_{BE}>0,V_{BC}<0$), áp Early, dòng tái hợp BE và phần vùng nghèo BC lấn vào base.
 `];
