@@ -13,7 +13,11 @@
   'use strict';
 
   const POLL_MS = 5000;
-  const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+  const USER_POLL_EVERY = 4; // chỉ đồng bộ danh sách user mỗi ~20s (Presence lo trạng thái online)
+  const ONLINE_WINDOW_MS = 4 * 60 * 1000;
+  const MSG_PAGE_SIZE = 50;
+  const TYPING_TTL_MS = 3500;
+  const TYPING_SEND_GAP_MS = 2000;
   const PEEK_MS = 5000;
   const MINI_W = 296;
   const MINI_GAP = 10;
@@ -23,17 +27,27 @@
   let users = []; // [{ id, display_name, role, last_seen, is_banned }]
   let convs = []; // [{ id, kind, title, updated_at, members:[], last_msg, unread }]
   let msgsByConv = new Map(); // convId -> [msg]
+  let hasMoreByConv = new Map(); // convId -> bool
+  let loadingOlderByConv = new Set(); // convId
+  let onlinePresenceIds = new Set(); // userId đang kết nối Realtime Presence
+  let typingByConv = new Map(); // convId -> Map<userId, { name, expires }>
+  let typingLastSent = new Map(); // convId -> ts
+  let typingCleanupTimer = 0;
   let activeFullConvId = '';
   let fullTab = 'chats'; // 'chats' | 'people'
   let fullQuery = '';
   let openMinis = []; // [{ convId }] (newest at end)
   let minBubbles = []; // [{ convId, peekTimer, peekText, peekSender }]
   let realtimeSub = null;
+  let presenceSub = null;
   let pollTimer = 0;
+  let pollCount = 0;
   let flyoutHideTimer = 0;
   let lastSeenMsgIds = new Set();
   let initialLoadDone = false;
   let schemaMissing = false;
+  let hasPreviewCols = null; // null = chưa dò, true/false cho chat_conversations.last_message_at
+  const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
   const BASE_TITLE = document.title || 'NaN';
   let audioCtx = null;
 
@@ -77,7 +91,19 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const getRoleColor = r => (window.HubAuth && window.HubAuth.getRoleMeta) ? window.HubAuth.getRoleMeta(r).color : 'var(--mt-main)';
   const userById = id => users.find(u => u.id === id) || null;
-  const isOnline = u => !!(u && !u.is_banned && u.last_seen && (Date.now() - Date.parse(u.last_seen) < ONLINE_WINDOW_MS));
+  const isOnline = u => !!(u && !u.is_banned && (onlinePresenceIds.has(u.id) || (u.last_seen && (Date.now() - Date.parse(u.last_seen) < ONLINE_WINDOW_MS))));
+  const getTypingText = convId => {
+    const mp = typingByConv.get(convId);
+    if (!mp || !mp.size) return '';
+    const now = Date.now();
+    const names = [];
+    for (const [uid, info] of mp.entries()) {
+      if (info.expires <= now || (me && uid === me.id)) { mp.delete(uid); continue; }
+      names.push(info.name || 'Ai đó');
+    }
+    if (!names.length) return '';
+    return names.length === 1 ? `${names[0]} đang nhập...` : `${names.slice(0, 2).join(', ')} đang nhập...`;
+  };
   const initialOf = name => {
     const t = String(name || '?').trim();
     if (!t) return '?';
@@ -253,6 +279,13 @@
     .hc-msg-row.me .hc-bub{background:var(--mt-main);color:#18191b;border-bottom-right-radius:4px}
     .hc-msg-row.other .hc-bub{background:var(--mt-bg);color:var(--mt-text);border:1px solid var(--g);border-bottom-left-radius:4px}
     .hc-time{font-size:.64rem;color:var(--mt-sub);padding-inline:6px;opacity:.78}
+    .hc-load-more{
+      align-self:center;border:1px solid var(--g);background:var(--mt-bg);color:var(--mt-sub);
+      border-radius:999px;padding:4px 12px;font:600 .7rem/1.2 var(--mt-font);cursor:pointer;margin-bottom:4px;
+      transition:border-color .12s,color .12s;
+    }
+    .hc-load-more:hover{border-color:var(--mt-main);color:var(--mt-main)}
+    .hc-typing{color:var(--mt-main) !important;font-style:italic}
 
     .cf-comp{display:flex;align-items:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--g);flex:none}
     .cf-in{
@@ -411,7 +444,7 @@
 
   /* ---------- Dữ liệu Supabase ---------- */
   async function loadUsers() {
-    if (!sb || !me) { users = []; return; }
+    if (!sb || !me || isOffline()) { if (!me) users = []; return; }
     const { data, error } = await sb.rpc('list_chat_users');
     if (error) {
       if (/list_chat_users/i.test(error.message || '')) schemaMissing = true;
@@ -421,8 +454,19 @@
     users = Array.isArray(data) ? data : [];
   }
 
+  function mergeMsgLists(existing, incoming) {
+    const map = new Map();
+    (existing || []).forEach(m => { if (m && m.id) map.set(m.id, m); });
+    (incoming || []).forEach(m => { if (m && m.id) map.set(m.id, m); });
+    return [...map.values()].sort((a, b) => {
+      const d = Date.parse(a.created_at || 0) - Date.parse(b.created_at || 0);
+      return d !== 0 ? d : String(a.id).localeCompare(String(b.id));
+    });
+  }
+
   async function loadConversations() {
     if (!sb || !me) { convs = []; updateBadges(); return; }
+    if (isOffline()) return;
     const { data: myMem, error: e1 } = await sb.from('chat_members').select('conversation_id,last_read_at').eq('user_id', me.id);
     if (e1) {
       if (/chat_members|chat_conversations|relation/i.test(e1.message || '')) schemaMissing = true;
@@ -433,33 +477,83 @@
     const readMap = {};
     myMem.forEach(m => { readMap[m.conversation_id] = m.last_read_at || '1970-01-01T00:00:00Z'; });
 
-    const [{ data: cs }, { data: allMem }, { data: recentMsgs }] = await Promise.all([
+    const [{ data: cs }, { data: allMem }] = await Promise.all([
       sb.from('chat_conversations').select('*').in('id', convIds).order('updated_at', { ascending: false }),
-      sb.from('chat_members').select('conversation_id,user_id').in('conversation_id', convIds),
-      sb.from('chat_messages').select('*').in('conversation_id', convIds).order('created_at', { ascending: false }).limit(200)
+      sb.from('chat_members').select('conversation_id,user_id').in('conversation_id', convIds)
     ]);
 
+    const convRows = cs || [];
     const memMap = {};
     (allMem || []).forEach(r => { (memMap[r.conversation_id] = memMap[r.conversation_id] || []).push(r.user_id); });
+
+    // Phát hiện cột preview mới trên chat_conversations (chạy được cả trước và sau SQL migration)
+    if (hasPreviewCols === null && convRows.length) {
+      hasPreviewCols = Object.prototype.hasOwnProperty.call(convRows[0], 'last_message_at');
+    }
 
     const lastMap = {};
     const unreadMap = {};
     const freshArrivals = [];
 
-    (recentMsgs || []).forEach(msg => {
-      if (!lastMap[msg.conversation_id]) lastMap[msg.conversation_id] = msg;
-      const isMine = msg.sender_id === me.id;
-      const isAfterRead = Date.parse(msg.created_at) > Date.parse(readMap[msg.conversation_id] || 0);
-      if (!isMine && isAfterRead) {
-        unreadMap[msg.conversation_id] = (unreadMap[msg.conversation_id] || 0) + 1;
+    if (hasPreviewCols) {
+      // Dùng preview trực tiếp từ chat_conversations (không bao giờ mất preview do limit(200) chung!)
+      const needUnreadIds = [];
+      convRows.forEach(c => {
+        if (c.last_message_at) {
+          lastMap[c.id] = {
+            id: `prev:${c.id}:${c.last_message_at}`,
+            conversation_id: c.id,
+            sender_id: c.last_message_sender || '',
+            body: c.last_message_preview || '',
+            created_at: c.last_message_at
+          };
+          if (Date.parse(c.last_message_at) > Date.parse(readMap[c.id] || 0)) {
+            needUnreadIds.push(c.id);
+          }
+        }
+      });
+      if (needUnreadIds.length) {
+        const minRead = needUnreadIds.reduce((acc, id) => {
+          const ts = readMap[id] || '1970-01-01T00:00:00Z';
+          return Date.parse(ts) < Date.parse(acc) ? ts : acc;
+        }, new Date().toISOString());
+        const { data: unreadMsgs } = await sb
+          .from('chat_messages')
+          .select('id,conversation_id,sender_id,body,created_at')
+          .in('conversation_id', needUnreadIds)
+          .gt('created_at', minRead)
+          .order('created_at', { ascending: false })
+          .limit(300);
+        (unreadMsgs || []).forEach(msg => {
+          if (!lastMap[msg.conversation_id] || Date.parse(msg.created_at) >= Date.parse(lastMap[msg.conversation_id].created_at)) {
+            lastMap[msg.conversation_id] = msg;
+          }
+          const isMine = msg.sender_id === me.id;
+          if (!isMine && Date.parse(msg.created_at) > Date.parse(readMap[msg.conversation_id] || 0)) {
+            unreadMap[msg.conversation_id] = (unreadMap[msg.conversation_id] || 0) + 1;
+          }
+          if (initialLoadDone && !lastSeenMsgIds.has(msg.id) && !isMine) freshArrivals.push(msg);
+          lastSeenMsgIds.add(msg.id);
+        });
       }
-      if (initialLoadDone && !lastSeenMsgIds.has(msg.id) && !isMine) {
-        freshArrivals.push(msg);
-      }
-      lastSeenMsgIds.add(msg.id);
-    });
+    } else {
+      // Fallback tương thích schema cũ (chưa chạy SQL migration thêm last_message_*)
+      const { data: recentMsgs } = await sb.from('chat_messages').select('*').in('conversation_id', convIds).order('created_at', { ascending: false }).limit(200);
+      (recentMsgs || []).forEach(msg => {
+        if (!lastMap[msg.conversation_id]) lastMap[msg.conversation_id] = msg;
+        const isMine = msg.sender_id === me.id;
+        const isAfterRead = Date.parse(msg.created_at) > Date.parse(readMap[msg.conversation_id] || 0);
+        if (!isMine && isAfterRead) {
+          unreadMap[msg.conversation_id] = (unreadMap[msg.conversation_id] || 0) + 1;
+        }
+        if (initialLoadDone && !lastSeenMsgIds.has(msg.id) && !isMine) {
+          freshArrivals.push(msg);
+        }
+        lastSeenMsgIds.add(msg.id);
+      });
+    }
 
-    convs = (cs || []).map(c => ({
+    convs = convRows.map(c => ({
       ...c,
       members: memMap[c.id] || [],
       last_msg: lastMap[c.id] || null,
@@ -474,14 +568,51 @@
     freshArrivals.reverse().forEach(onIncomingMessage);
   }
 
+  // Lấy MSG_PAGE_SIZE tin MỚI NHẤT (fix lỗi cũ ascending + limit(120) chỉ lấy 120 tin cũ nhất)
   async function loadMessages(convId) {
-    if (!sb || !me || !convId) return [];
-    const { data, error } = await sb.from('chat_messages').select('*').eq('conversation_id', convId).order('created_at', { ascending: true }).limit(120);
+    if (!sb || !me || !convId || isOffline()) return msgsByConv.get(convId) || [];
+    const { data, error } = await sb
+      .from('chat_messages')
+      .select('*')
+      .eq('conversation_id', convId)
+      .order('created_at', { ascending: false })
+      .limit(MSG_PAGE_SIZE);
     if (error) return msgsByConv.get(convId) || [];
-    const list = data || [];
-    list.forEach(m => lastSeenMsgIds.add(m.id));
-    msgsByConv.set(convId, list);
-    return list;
+    const batch = (data || []).slice().reverse();
+    batch.forEach(m => lastSeenMsgIds.add(m.id));
+    if (!msgsByConv.has(convId) || (msgsByConv.get(convId) || []).length <= MSG_PAGE_SIZE) {
+      hasMoreByConv.set(convId, (data || []).length >= MSG_PAGE_SIZE);
+    }
+    const merged = mergeMsgLists(msgsByConv.get(convId), batch);
+    msgsByConv.set(convId, merged);
+    return merged;
+  }
+
+  // Cursor pagination: tải thêm tin cũ hơn khi bấm nút hoặc cuộn lên đầu
+  async function loadOlderMessages(convId) {
+    if (!sb || !me || !convId || isOffline()) return false;
+    if (!hasMoreByConv.get(convId) || loadingOlderByConv.has(convId)) return false;
+    const cur = msgsByConv.get(convId) || [];
+    if (!cur.length) return false;
+    const oldest = cur[0];
+    loadingOlderByConv.add(convId);
+    try {
+      const { data, error } = await sb
+        .from('chat_messages')
+        .select('*')
+        .eq('conversation_id', convId)
+        .lt('created_at', oldest.created_at)
+        .order('created_at', { ascending: false })
+        .limit(MSG_PAGE_SIZE);
+      if (error) return false;
+      const older = (data || []).slice().reverse();
+      older.forEach(m => lastSeenMsgIds.add(m.id));
+      hasMoreByConv.set(convId, (data || []).length >= MSG_PAGE_SIZE);
+      msgsByConv.set(convId, mergeMsgLists(older, cur));
+      return older.length > 0;
+    } finally {
+      loadingOlderByConv.delete(convId);
+    }
   }
 
   async function markRead(convId) {
@@ -592,7 +723,10 @@
     const c = convs.find(x => x.id === convId);
     const isGroup = c && c.kind === 'group';
     if (!list.length) return `<div class="cf-empty">Hãy gửi lời chào đầu tiên!</div>`;
-    return list.map(m => {
+    const moreBtn = hasMoreByConv.get(convId)
+      ? `<button type="button" class="hc-load-more" data-load-older="${esc(convId)}">${loadingOlderByConv.has(convId) ? 'Đang tải...' : 'Tải tin cũ hơn'}</button>`
+      : '';
+    return moreBtn + list.map(m => {
       const mine = me && m.sender_id === me.id;
       const u = userById(m.sender_id);
       return `<div class="hc-msg-row ${mine ? 'me' : 'other'}">
@@ -601,6 +735,33 @@
         <div class="hc-time">${esc(fmtTime(m.created_at))}</div>
       </div>`;
     }).join('');
+  }
+
+  function bindMsgBoxPaging(box, convId) {
+    if (!box) return;
+    const triggerOlder = async () => {
+      if (!hasMoreByConv.get(convId) || loadingOlderByConv.has(convId)) return;
+      const prevH = box.scrollHeight;
+      const prevTop = box.scrollTop;
+      const loaded = await loadOlderMessages(convId);
+      if (loaded) {
+        box.innerHTML = renderMessagesHtml(convId);
+        box.dataset.sig = msgsSignature(convId);
+        box.scrollTop = Math.max(0, box.scrollHeight - prevH + prevTop);
+        bindMsgBoxPaging(box, convId);
+      } else {
+        const b = box.querySelector('[data-load-older]');
+        if (b) b.remove();
+      }
+    };
+    const btn = box.querySelector('[data-load-older]');
+    if (btn) btn.onclick = triggerOlder;
+    if (!box._hcScrollBound) {
+      box._hcScrollBound = true;
+      box.addEventListener('scroll', () => {
+        if (box.scrollTop < 36) triggerOlder();
+      }, { passive: true });
+    }
   }
 
   /* ---------- Cửa sổ chat rút gọn (mỗi cửa sổ 1 người/nhóm) ---------- */
@@ -694,8 +855,9 @@
 
   function msgsSignature(convId) {
     const list = msgsByConv.get(convId) || [];
+    const first = list.length ? list[0].id : '';
     const last = list.length ? list[list.length - 1].id : '';
-    return `${list.length}:${last}`;
+    return `${list.length}:${first}:${last}:${hasMoreByConv.get(convId) ? 1 : 0}`;
   }
 
   /* Cập nhật DOM theo key — KHÔNG xóa/tạo lại node cũ nên hết hẳn giật giật */
@@ -744,17 +906,19 @@
         win.querySelector('[data-close]').onclick = () => closeMini(convId);
         win.querySelector('[data-expand]').onclick = () => openFullChat(convId);
         const f = win.querySelector('form[data-send]');
+        const miniInp = f.querySelector('.mc-in');
+        miniInp.addEventListener('input', () => { if (miniInp.value.trim()) sendTyping(convId); });
         f.onsubmit = async ev => {
           ev.preventDefault();
-          const inp = f.querySelector('.mc-in');
-          const txt = inp.value.trim();
+          const txt = miniInp.value.trim();
           if (!txt) return;
-          inp.value = '';
+          miniInp.value = '';
           await sendMessage(convId, txt);
         };
         const box = win.querySelector('.mc-msgs');
         box.innerHTML = renderMessagesHtml(convId);
         box.dataset.sig = sig;
+        bindMsgBoxPaging(box, convId);
         area.appendChild(win);
         box.scrollTop = box.scrollHeight;
       } else {
@@ -764,13 +928,21 @@
         const nm = win.querySelector('.mc-h-name');
         if (nm && nm.textContent !== info.name) nm.textContent = info.name;
         const sbEl = win.querySelector('.mc-h-sub');
-        if (sbEl && sbEl.textContent !== info.sub) sbEl.textContent = info.sub;
+        const typTxt = getTypingText(convId);
+        const subTxt = typTxt || info.sub;
+        if (sbEl) {
+          if (sbEl.textContent !== subTxt) sbEl.textContent = subTxt;
+          sbEl.classList.toggle('hc-typing', !!typTxt);
+        }
         const box = win.querySelector('.mc-msgs');
         if (box && box.dataset.sig !== sig) {
+          const prevH = box.scrollHeight;
           const nearBot = box.scrollHeight - box.scrollTop - box.clientHeight < 70;
           box.innerHTML = renderMessagesHtml(convId);
           box.dataset.sig = sig;
+          bindMsgBoxPaging(box, convId);
           if (nearBot) box.scrollTop = box.scrollHeight;
+          else if (box.scrollTop < 60 && box.scrollHeight > prevH) box.scrollTop += (box.scrollHeight - prevH);
         }
         // Sắp đúng thứ tự (cửa sổ mới nhất bên phải) mà không hủy DOM
         if (area.lastElementChild !== win) area.appendChild(win);
@@ -926,6 +1098,8 @@
     const activeInfo = activeConv ? convDisplay(activeConv) : null;
 
     shell.classList.toggle('show-thread', !!(mobileShowThread && activeConv));
+    const activeTyp = activeConv ? getTypingText(activeConv.id) : '';
+    const activeSubTxt = activeTyp || (activeInfo ? activeInfo.sub : '');
     shell.innerHTML = `
       <aside class="cf-side">
         <div class="cf-side-h">
@@ -952,7 +1126,7 @@
               <div class="hc-av sm ${activeInfo.online ? 'on' : ''}" style="--ac:${activeInfo.color}">${esc(activeInfo.init)}</div>
               <div style="min-width:0">
                 <div class="cf-main-name">${esc(activeInfo.name)}</div>
-                <div class="cf-main-sub">${esc(activeInfo.sub)}</div>
+                <div class="cf-main-sub ${activeTyp ? 'hc-typing' : ''}" id="cfMainSub">${esc(activeSubTxt)}</div>
               </div>
             </div>
             <div class="cf-main-acts">
@@ -963,7 +1137,7 @@
               <button type="button" class="au-x" id="cfClose" aria-label="Đóng">×</button>
             </div>
           </div>
-          <div class="cf-msgs" id="cfMsgs">${renderMessagesHtml(activeConv.id)}</div>
+          <div class="cf-msgs" id="cfMsgs" data-sig="${esc(msgsSignature(activeConv.id))}">${renderMessagesHtml(activeConv.id)}</div>
           <form class="cf-comp" id="cfComp">
             <textarea class="cf-in" id="cfInput" rows="1" placeholder="Nhập tin nhắn...">${esc(prevDraft)}</textarea>
             <button type="submit" class="cf-send" aria-label="Gửi">
@@ -977,7 +1151,10 @@
       </section>`;
 
     const msgsBox = shell.querySelector('#cfMsgs');
-    if (msgsBox) msgsBox.scrollTop = msgsBox.scrollHeight;
+    if (msgsBox && activeConv) {
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+      bindMsgBoxPaging(msgsBox, activeConv.id);
+    }
     shell.querySelector('#cfClose').onclick = () => dlg.close();
     shell.querySelector('#cfSideClose').onclick = () => dlg.close();
     const popBtn = shell.querySelector('#cfPopMini');
@@ -1029,6 +1206,7 @@
     const comp = shell.querySelector('#cfComp');
     if (comp) {
       const inp = shell.querySelector('#cfInput');
+      inp.oninput = () => { if (inp.value.trim()) sendTyping(activeFullConvId); };
       inp.onkeydown = e => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); comp.requestSubmit(); }
       };
@@ -1091,13 +1269,24 @@
       const shell = dlg.querySelector('#cfShell');
       const activeInp = document.activeElement && document.activeElement.id === 'cfInput';
       if (activeInp && activeFullConvId) {
+        const subEl = shell.querySelector('#cfMainSub');
+        const activeConv = convs.find(c => c.id === activeFullConvId);
+        if (subEl && activeConv) {
+          const typTxt = getTypingText(activeFullConvId);
+          const subTxt = typTxt || convDisplay(activeConv).sub;
+          if (subEl.textContent !== subTxt) subEl.textContent = subTxt;
+          subEl.classList.toggle('hc-typing', !!typTxt);
+        }
         const msgsBox = shell.querySelector('#cfMsgs');
         const sig = msgsSignature(activeFullConvId);
         if (msgsBox && msgsBox.dataset.sig !== sig) {
+          const prevH = msgsBox.scrollHeight;
           const nearBot = msgsBox.scrollHeight - msgsBox.scrollTop - msgsBox.clientHeight < 60;
           msgsBox.innerHTML = renderMessagesHtml(activeFullConvId);
           msgsBox.dataset.sig = sig;
+          bindMsgBoxPaging(msgsBox, activeFullConvId);
           if (nearBot) msgsBox.scrollTop = msgsBox.scrollHeight;
+          else if (msgsBox.scrollTop < 60 && msgsBox.scrollHeight > prevH) msgsBox.scrollTop += (msgsBox.scrollHeight - prevH);
         }
       } else {
         paintFullChat(shell.classList.contains('show-thread'));
@@ -1200,23 +1389,103 @@
     requestAnimationFrame(() => f.classList.add('on'));
   }
 
-  /* ---------- Realtime & Khởi động ---------- */
-  function subscribeRealtime() {
-    if (!sb || !me || realtimeSub) return;
+  /* ---------- Realtime (Messages + Presence + Typing Broadcast) ---------- */
+  function sendTyping(convId) {
+    if (!presenceSub || !me || !convId || isOffline()) return;
+    const now = Date.now();
+    if (now - (typingLastSent.get(convId) || 0) < TYPING_SEND_GAP_MS) return;
+    typingLastSent.set(convId, now);
+    const myInfo = userById(me.id);
+    const name = (myInfo && myInfo.display_name) || (me.user_metadata && me.user_metadata.display_name) || 'Ai đó';
     try {
-      realtimeSub = sb.channel('hub-chat-' + me.id)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, payload => {
-          if (payload && payload.new) onIncomingMessage(payload.new);
-        })
-        .subscribe();
+      presenceSub.send({
+        type: 'broadcast',
+        event: 'typing',
+        payload: { conv_id: convId, user_id: me.id, name }
+      });
     } catch {}
   }
 
+  function updateTypingSubLabels() {
+    if (activeFullConvId) {
+      const subEl = document.getElementById('cfMainSub');
+      const c = convs.find(x => x.id === activeFullConvId);
+      if (subEl && c) {
+        const typ = getTypingText(activeFullConvId);
+        const txt = typ || convDisplay(c).sub;
+        if (subEl.textContent !== txt) subEl.textContent = txt;
+        subEl.classList.toggle('hc-typing', !!typ);
+      }
+    }
+    openMinis.forEach(({ convId }) => {
+      const sbEl = document.querySelector(`.mc-win[data-conv="${convId}"] .mc-h-sub`);
+      const c = convs.find(x => x.id === convId);
+      if (sbEl && c) {
+        const typ = getTypingText(convId);
+        const txt = typ || convDisplay(c).sub;
+        if (sbEl.textContent !== txt) sbEl.textContent = txt;
+        sbEl.classList.toggle('hc-typing', !!typ);
+      }
+    });
+  }
+
+  function subscribeRealtime() {
+    if (!sb || !me) return;
+    if (!realtimeSub) {
+      try {
+        realtimeSub = sb.channel('hub-chat-' + me.id)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, payload => {
+            if (payload && payload.new) onIncomingMessage(payload.new);
+          })
+          .subscribe();
+      } catch {}
+    }
+    if (!presenceSub) {
+      try {
+        presenceSub = sb.channel('hub-chat-live', { config: { presence: { key: me.id } } })
+          .on('presence', { event: 'sync' }, () => {
+            try {
+              const st = presenceSub.presenceState() || {};
+              onlinePresenceIds = new Set(Object.keys(st));
+              refreshOpenViews();
+            } catch {}
+          })
+          .on('broadcast', { event: 'typing' }, ({ payload }) => {
+            if (!payload || !payload.conv_id || !payload.user_id || payload.user_id === me.id) return;
+            let mp = typingByConv.get(payload.conv_id);
+            if (!mp) { mp = new Map(); typingByConv.set(payload.conv_id, mp); }
+            mp.set(payload.user_id, { name: payload.name || 'Ai đó', expires: Date.now() + TYPING_TTL_MS });
+            updateTypingSubLabels();
+            clearTimeout(typingCleanupTimer);
+            typingCleanupTimer = setTimeout(updateTypingSubLabels, TYPING_TTL_MS + 100);
+          })
+          .subscribe(async status => {
+            if (status === 'SUBSCRIBED') {
+              try { await presenceSub.track({ online_at: new Date().toISOString() }); } catch {}
+            }
+          });
+      } catch {}
+    }
+  }
+
+  function reconnectRealtime() {
+    if (!sb || !me || isOffline()) return;
+    unsubscribeRealtime();
+    subscribeRealtime();
+  }
+
   function unsubscribeRealtime() {
+    clearTimeout(typingCleanupTimer);
     if (realtimeSub && sb) {
       try { sb.removeChannel(realtimeSub); } catch {}
     }
+    if (presenceSub && sb) {
+      try { sb.removeChannel(presenceSub); } catch {}
+    }
     realtimeSub = null;
+    presenceSub = null;
+    onlinePresenceIds.clear();
+    typingByConv.clear();
   }
 
   function mountUi() {
@@ -1279,7 +1548,7 @@
       subscribeRealtime();
     } else if (!nextUser && me) {
       me = null;
-      users = []; convs = []; msgsByConv.clear();
+      users = []; convs = []; msgsByConv.clear(); hasMoreByConv.clear();
       openMinis = []; minBubbles = [];
       initialLoadDone = false;
       unsubscribeRealtime();
@@ -1309,15 +1578,30 @@
     sb.auth.onAuthStateChange(async () => { await syncSession(); });
     clearInterval(pollTimer);
     pollTimer = setInterval(() => {
-      if (me && document.visibilityState === 'visible') {
-        loadUsers();
+      if (me && document.visibilityState === 'visible' && !isOffline()) {
+        pollCount = (pollCount + 1) % USER_POLL_EVERY;
+        if (pollCount === 0) loadUsers();
         loadConversations();
         if (openMinis.length) openMinis.forEach(w => loadMessages(w.convId));
       }
     }, POLL_MS);
     window.addEventListener('resize', () => { fitMiniWindows(); renderMiniArea(); });
     window.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && me) { loadUsers(); loadConversations(); }
+      if (document.visibilityState === 'visible' && me) {
+        reconnectRealtime();
+        loadUsers();
+        loadConversations();
+        if (activeFullConvId) loadMessages(activeFullConvId);
+        if (openMinis.length) openMinis.forEach(w => loadMessages(w.convId));
+      }
+    });
+    window.addEventListener('online', () => {
+      if (!me) return;
+      reconnectRealtime();
+      loadUsers();
+      loadConversations();
+      if (activeFullConvId) loadMessages(activeFullConvId);
+      if (openMinis.length) openMinis.forEach(w => loadMessages(w.convId));
     });
   }
 

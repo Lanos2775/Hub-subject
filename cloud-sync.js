@@ -11,13 +11,15 @@
   'use strict';
 
   const META_KEY = 'hub.cloud.meta';
+  const PENDING_SYNC_KEY = 'hub.cloud.pending';
   const SEEN_NOTI_KEY = 'hub.noti.seen.v1';
   const RANK_SEEN_PREFIX = 'hub.rank.seen.';
   const SYNC_SKIP = /^(sb-|hub\.cloud\.|hub\.noti\.|hub\.rank\.|supabase\.)/;
   const DEBOUNCE_MS = 1200;
   const NOTI_POLL_MS = 15000;
-  const HEARTBEAT_MS = 45000;
-  const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+  const HEARTBEAT_MS = 120000;
+  const PRESENCE_MIN_GAP_MS = 90000;
+  const ONLINE_WINDOW_MS = 4 * 60 * 1000;
 
   const NOTI_LEVELS = {
     info: { key: 'info', label: 'Thông Tin', badge: 'Thông Báo Thông Tin', color: 'var(--mt-main)', hex: '#e2b714', bgMix: '6%' },
@@ -140,6 +142,11 @@
   let heartbeatTimer = 0;
   let lastViewedSubj = '';
   let rankFxCheckedThisLoad = false;
+  let lastPresenceMs = 0;
+  let hasVersionCol = null; // null = chưa dò, true/false sau lần query đầu
+  let hasSubjTable = null;  // null = chưa dò, true/false cho user_state_by_subject
+  let syncChannel = null;
+  let remotePullTimer = 0;
 
   const isUserOnline = u => !!(u && !u.is_banned && u.last_seen && (Date.now() - Date.parse(u.last_seen) < ONLINE_WINDOW_MS));
   const formatLastSeen = iso => {
@@ -156,8 +163,12 @@
     if (day < 7) return `${day} ngày trước`;
     return new Date(iso).toLocaleDateString('vi-VN');
   };
-  const pingPresence = () => {
-    if (!sb || !curUser || document.visibilityState !== 'visible') return;
+  const pingPresence = force => {
+    if (!sb || !curUser || document.visibilityState !== 'visible' || (curProfile && curProfile.is_banned)) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const now = Date.now();
+    if (!force && now - lastPresenceMs < PRESENCE_MIN_GAP_MS) return;
+    lastPresenceMs = now;
     sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', curUser.id).then(() => {}, () => {});
   };
 
@@ -769,51 +780,170 @@
       } else if (!prevRole) {
         setSavedRank(curUser.id, data.role);
       }
-      sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', curUser.id).then(() => {}, () => {});
+      pingPresence(true);
     }
     syncPanelButton();
     return curProfile;
   }
 
+  /* ---------- Hàng đợi offline & Optimistic locking helpers ---------- */
+  const isPendingSync = () => { try { return localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch { return false; } };
+  const setPendingSync = flag => {
+    try {
+      if (flag) rawSetItem.call(localStorage, PENDING_SYNC_KEY, '1');
+      else rawRemoveItem.call(localStorage, PENDING_SYNC_KEY);
+    } catch {}
+  };
+  const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+  const isMissingColErr = (err, col) => !!(err && new RegExp(`column.*${col}|${col}.*does not exist|schema cache`, 'i').test(err.message || ''));
+  const isMissingRelErr = (err, rel) => !!(err && new RegExp(`relation.*${rel}|${rel}.*does not exist|Could not find the table`, 'i').test(err.message || ''));
+
+  async function selectUserState() {
+    if (hasVersionCol !== false) {
+      const r = await sb.from('user_state').select('data,updated_at,version').eq('user_id', curUser.id).maybeSingle();
+      if (!r.error) { hasVersionCol = true; return r; }
+      if (isMissingColErr(r.error, 'version')) hasVersionCol = false;
+      else return r;
+    }
+    return sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
+  }
+
+  async function writeUserStateWithLock(snap, rem, now) {
+    if (hasVersionCol && rem && typeof rem.version === 'number') {
+      const { data: upd, error } = await sb
+        .from('user_state')
+        .update({ data: snap, updated_at: now, version: rem.version + 1 })
+        .eq('user_id', curUser.id)
+        .eq('version', rem.version)
+        .select('version');
+      if (error) return { ok: false, error };
+      if (!upd || !upd.length) return { ok: false, conflict: true };
+      return { ok: true, version: upd[0].version };
+    }
+    if (hasVersionCol && !rem) {
+      const { error } = await sb
+        .from('user_state')
+        .insert({ user_id: curUser.id, data: snap, updated_at: now, version: 1 });
+      if (!error) return { ok: true, version: 1 };
+      if (/duplicate key|23505/i.test(error.message || '')) return { ok: false, conflict: true };
+      return { ok: false, error };
+    }
+    const { error } = await sb.from('user_state').upsert({ user_id: curUser.id, data: snap, updated_at: now }, { onConflict: 'user_id' });
+    return { ok: !error, error };
+  }
+
+  async function selectSubjectState(subjId) {
+    if (hasSubjTable === false) return { missing: true };
+    const r = await sb.from('user_state_by_subject').select('data,updated_at,version').eq('user_id', curUser.id).eq('subject_id', subjId).maybeSingle();
+    if (!r.error) { hasSubjTable = true; return r; }
+    if (isMissingRelErr(r.error, 'user_state_by_subject')) { hasSubjTable = false; return { missing: true }; }
+    return r;
+  }
+
+  async function writeSubjectStateWithLock(subjId, dataObj, rem, now) {
+    if (rem && typeof rem.version === 'number') {
+      const { data: upd, error } = await sb
+        .from('user_state_by_subject')
+        .update({ data: dataObj, updated_at: now, version: rem.version + 1 })
+        .eq('user_id', curUser.id)
+        .eq('subject_id', subjId)
+        .eq('version', rem.version)
+        .select('version');
+      if (error) return { ok: false, error };
+      if (!upd || !upd.length) return { ok: false, conflict: true };
+      return { ok: true, version: upd[0].version };
+    }
+    const { error } = await sb
+      .from('user_state_by_subject')
+      .insert({ user_id: curUser.id, subject_id: subjId, data: dataObj, updated_at: now, version: 1 });
+    if (!error) return { ok: true, version: 1 };
+    if (/duplicate key|23505/i.test(error.message || '')) return { ok: false, conflict: true };
+    return { ok: false, error };
+  }
+
+  function subscribeSyncRealtime() {
+    if (!sb || !curUser || syncChannel) return;
+    try {
+      const ch = sb.channel('hub-sync-' + curUser.id)
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'user_state',
+          filter: `user_id=eq.${curUser.id}`
+        }, payload => {
+          const row = payload && payload.new;
+          if (!row || !row.data) return;
+          if (hashSnapshot(row.data) === lastPushHash) return;
+          clearTimeout(remotePullTimer);
+          remotePullTimer = setTimeout(() => { pullState(false); }, 350);
+        });
+      ch.subscribe();
+      syncChannel = ch;
+    } catch {}
+  }
+
+  function unsubscribeSyncRealtime() {
+    clearTimeout(remotePullTimer);
+    if (syncChannel && sb) {
+      try { sb.removeChannel(syncChannel); } catch {}
+    }
+    syncChannel = null;
+  }
+
   async function pushState(opts = {}) {
     if (!sb || !curUser || (curProfile && curProfile.is_banned)) return { ok: false };
+    if (isOffline()) { setPendingSync(true); return { ok: false, offline: true }; }
     if (syncInFlight && !opts.force) return { ok: false, skipped: true };
     syncInFlight = true;
     try {
-      let snap = collectSnapshot();
-      // Kéo nhẹ bản cloud trước để gộp thông minh, tránh máy này ghi đè mất tiến độ máy kia
-      if (!opts.skipMerge) {
-        const { data: rem } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
-        if (rem && rem.data && typeof rem.data === 'object') {
-          const localTs = Date.parse(getMeta().updatedAt || 0) || Date.now();
-          const remoteTs = Date.parse(rem.updated_at || 0) || 0;
-          const { merged, changedLocal } = mergeSnapshots(snap, rem.data, Math.max(localTs, Date.now()), remoteTs);
-          snap = merged;
-          if (changedLocal > 0) applySnapshot(merged, false);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        let snap = collectSnapshot();
+        let rem = null;
+        // Kéo bản cloud trước để gộp thông minh và lấy version mới nhất (optimistic lock)
+        if (!opts.skipMerge || hasVersionCol !== false) {
+          const r = await selectUserState();
+          if (r.error) { setPendingSync(true); return { ok: false, error: r.error }; }
+          rem = r.data || null;
+          if (!opts.skipMerge && rem && rem.data && typeof rem.data === 'object') {
+            const localTs = Date.parse(getMeta().updatedAt || 0) || Date.now();
+            const remoteTs = Date.parse(rem.updated_at || 0) || 0;
+            const { merged, changedLocal } = mergeSnapshots(snap, rem.data, Math.max(localTs, Date.now()), remoteTs);
+            snap = merged;
+            if (changedLocal > 0) applySnapshot(merged, false);
+          }
         }
+        const now = new Date().toISOString();
+        const wr = await writeUserStateWithLock(snap, rem, now);
+        if (wr.conflict) continue; // máy khác vừa ghi đè -> pull & merge lại
+        if (wr.ok) {
+          lastPushHash = hashSnapshot(snap);
+          setPendingSync(false);
+          setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
+          return { ok: true };
+        }
+        setPendingSync(true);
+        return { ok: false, error: wr.error };
       }
-      const now = new Date().toISOString();
-      const { error } = await sb.from('user_state').upsert({ user_id: curUser.id, data: snap, updated_at: now }, { onConflict: 'user_id' });
-      if (!error) {
-        lastPushHash = hashSnapshot(snap);
-        setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
-      }
-      return { ok: !error, error };
+      setPendingSync(true);
+      return { ok: false, conflict: true };
+    } catch (err) {
+      setPendingSync(true);
+      return { ok: false, error: err };
     } finally {
       syncInFlight = false;
     }
   }
 
   async function pullState(force) {
-    if (!sb || !curUser) return { ok: false };
+    if (!sb || !curUser || isOffline()) return { ok: false };
     if (syncInFlight && !force) return { ok: false, skipped: true };
     syncInFlight = true;
     try {
-      const { data, error } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
+      const { data, error } = await selectUserState();
       if (error) return { ok: false, error };
       if (!data || !data.data) {
         syncInFlight = false;
-        if (force) await pushState({ force: true, skipMerge: true });
+        if (force || isPendingSync()) await pushState({ force: true, skipMerge: true });
         return { ok: true, empty: true };
       }
       const localSnap = collectSnapshot();
@@ -829,19 +959,28 @@
         if (changedLocal > 0) applySnapshot(merged, !force);
         const nowIso = mergedHash !== remoteHash ? new Date().toISOString() : data.updated_at;
         if (mergedHash !== remoteHash && !(curProfile && curProfile.is_banned)) {
-          await sb.from('user_state').upsert({ user_id: curUser.id, data: merged, updated_at: nowIso }, { onConflict: 'user_id' });
+          const wr = await writeUserStateWithLock(merged, data, nowIso);
+          if (!wr.ok) { setPendingSync(true); }
+          else setPendingSync(false);
+        } else {
+          setPendingSync(false);
         }
         lastPushHash = mergedHash;
         setMeta({ updatedAt: nowIso, email: curUser.email, hash: mergedHash });
         return { ok: true, applied: changedLocal > 0, updatedAt: nowIso };
       }
-      if (localHash !== remoteHash && localTs > remoteTs && !(curProfile && curProfile.is_banned)) {
-        const nowIso = new Date().toISOString();
-        const { merged } = mergeSnapshots(localSnap, data.data, localTs, remoteTs);
-        const { error: pe } = await sb.from('user_state').upsert({ user_id: curUser.id, data: merged, updated_at: nowIso }, { onConflict: 'user_id' });
-        if (!pe) {
-          lastPushHash = hashSnapshot(merged);
-          setMeta({ updatedAt: nowIso, email: curUser.email, hash: lastPushHash });
+      if ((localHash !== remoteHash && localTs > remoteTs) || isPendingSync()) {
+        if (!(curProfile && curProfile.is_banned)) {
+          const nowIso = new Date().toISOString();
+          const { merged } = mergeSnapshots(localSnap, data.data, localTs, remoteTs);
+          const wr = await writeUserStateWithLock(merged, data, nowIso);
+          if (wr.ok) {
+            lastPushHash = hashSnapshot(merged);
+            setPendingSync(false);
+            setMeta({ updatedAt: nowIso, email: curUser.email, hash: lastPushHash });
+          } else {
+            setPendingSync(true);
+          }
         }
       }
       return { ok: true, applied: false };
@@ -852,6 +991,7 @@
 
   function schedulePush(delay = DEBOUNCE_MS) {
     if (!sb || !curUser || applyingRemote || (curProfile && curProfile.is_banned)) return;
+    if (isOffline()) { setPendingSync(true); return; }
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => { pushState(); }, delay);
   }
@@ -860,11 +1000,12 @@
     if (!sb || !curUser || applyingRemote || (curProfile && curProfile.is_banned)) return;
     const h = hashSnapshot(collectSnapshot());
     const savedH = lastPushHash || getMeta().hash || '';
-    if (h !== savedH) schedulePush(delay);
+    if (h !== savedH || isPendingSync()) schedulePush(delay);
   }
 
   async function pushSubjectState(subjId) {
     if (!sb || !curUser || !SUBJECT_KEY_MATCH[subjId] || (curProfile && curProfile.is_banned)) return { ok: false };
+    if (isOffline()) { setPendingSync(true); return { ok: false, offline: true }; }
     if (syncInFlight) return { ok: false, skipped: true };
     syncInFlight = true;
     try {
@@ -872,45 +1013,92 @@
       const localKeys = Object.keys(localSubj);
       if (!localKeys.length) return { ok: true, empty: true, count: 0 };
 
-      const { data: rem, error: re } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
-      if (re) return { ok: false, error: re };
-      const remData = (rem && rem.data && typeof rem.data === 'object') ? rem.data : {};
-      const remSubj = filterSnapshotBySubject(remData, subjId);
-      const remoteTs = Date.parse((rem && rem.updated_at) || 0) || 0;
-      const { merged: mergedSubj, changedLocal } = mergeSnapshots(localSubj, remSubj, Date.now(), remoteTs);
-      // Giữ nguyên dữ liệu của mọi môn khác trên cloud, chỉ cập nhật các key của môn hiện tại
-      const nextRemote = Object.assign({}, remData, mergedSubj);
-      if (changedLocal > 0) applySnapshot(mergedSubj, false);
-
-      const now = new Date().toISOString();
-      const { error } = await sb.from('user_state').upsert({ user_id: curUser.id, data: nextRemote, updated_at: now }, { onConflict: 'user_id' });
-      if (!error) {
-        lastPushHash = hashSnapshot(collectSnapshot());
-        setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
+      // Ưu tiên bảng user_state_by_subject (nhẹ hơn nhiều), fallback về user_state nếu chưa chạy SQL mới
+      const sr = await selectSubjectState(subjId);
+      if (!sr.missing) {
+        if (sr.error) { setPendingSync(true); return { ok: false, error: sr.error }; }
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const curRem = attempt === 0 ? (sr.data || null) : ((await selectSubjectState(subjId)).data || null);
+          const remSubj = (curRem && curRem.data && typeof curRem.data === 'object') ? curRem.data : {};
+          const remoteTs = Date.parse((curRem && curRem.updated_at) || 0) || 0;
+          const { merged: mergedSubj, changedLocal } = mergeSnapshots(localSubj, remSubj, Date.now(), remoteTs);
+          if (changedLocal > 0) applySnapshot(mergedSubj, false);
+          const now = new Date().toISOString();
+          const wr = await writeSubjectStateWithLock(subjId, mergedSubj, curRem, now);
+          if (wr.conflict) continue;
+          if (wr.ok) {
+            lastPushHash = hashSnapshot(collectSnapshot());
+            setPendingSync(false);
+            setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
+            return { ok: true, count: Object.keys(mergedSubj).length, perSubject: true };
+          }
+          setPendingSync(true);
+          return { ok: false, error: wr.error };
+        }
+        setPendingSync(true);
+        return { ok: false, conflict: true };
       }
-      return { ok: !error, error, count: Object.keys(mergedSubj).length };
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { data: rem, error: re } = await selectUserState();
+        if (re) { setPendingSync(true); return { ok: false, error: re }; }
+        const remData = (rem && rem.data && typeof rem.data === 'object') ? rem.data : {};
+        const remSubj = filterSnapshotBySubject(remData, subjId);
+        const remoteTs = Date.parse((rem && rem.updated_at) || 0) || 0;
+        const { merged: mergedSubj, changedLocal } = mergeSnapshots(localSubj, remSubj, Date.now(), remoteTs);
+        // Giữ nguyên dữ liệu của mọi môn khác trên cloud, chỉ cập nhật các key của môn hiện tại
+        const nextRemote = Object.assign({}, remData, mergedSubj);
+        if (changedLocal > 0) applySnapshot(mergedSubj, false);
+
+        const now = new Date().toISOString();
+        const wr = await writeUserStateWithLock(nextRemote, rem, now);
+        if (wr.conflict) continue;
+        if (wr.ok) {
+          lastPushHash = hashSnapshot(collectSnapshot());
+          setPendingSync(false);
+          setMeta({ updatedAt: now, email: curUser.email, hash: lastPushHash });
+        } else {
+          setPendingSync(true);
+        }
+        return { ok: wr.ok, error: wr.error, count: Object.keys(mergedSubj).length };
+      }
+      setPendingSync(true);
+      return { ok: false, conflict: true };
     } finally {
       syncInFlight = false;
     }
   }
 
   async function pullSubjectState(subjId) {
-    if (!sb || !curUser || !SUBJECT_KEY_MATCH[subjId]) return { ok: false };
+    if (!sb || !curUser || !SUBJECT_KEY_MATCH[subjId] || isOffline()) return { ok: false };
     if (syncInFlight) return { ok: false, skipped: true };
     syncInFlight = true;
     try {
-      const { data, error } = await sb.from('user_state').select('data,updated_at').eq('user_id', curUser.id).maybeSingle();
-      if (error) return { ok: false, error };
-      if (!data || !data.data) return { ok: true, empty: true, applied: false, count: 0 };
-      const remSubj = filterSnapshotBySubject(data.data, subjId);
+      let remSubj = null;
+      let updatedAt = '';
+      const sr = await selectSubjectState(subjId);
+      if (!sr.missing) {
+        if (sr.error) return { ok: false, error: sr.error };
+        if (sr.data && sr.data.data && Object.keys(sr.data.data).length) {
+          remSubj = sr.data.data;
+          updatedAt = sr.data.updated_at || '';
+        }
+      }
+      if (!remSubj) {
+        const { data, error } = await selectUserState();
+        if (error) return { ok: false, error };
+        if (!data || !data.data) return { ok: true, empty: true, applied: false, count: 0 };
+        remSubj = filterSnapshotBySubject(data.data, subjId);
+        updatedAt = data.updated_at || '';
+      }
       if (!Object.keys(remSubj).length) return { ok: true, empty: true, applied: false, count: 0 };
       const localSubj = filterSnapshotBySubject(collectSnapshot(), subjId);
-      const remoteTs = Date.parse(data.updated_at || 0) || 0;
+      const remoteTs = Date.parse(updatedAt || 0) || 0;
       const { merged: mergedSubj, changedLocal } = mergeSnapshots(localSubj, remSubj, remoteTs ? remoteTs - 1 : 0, remoteTs || Date.now());
       const changed = applySnapshot(mergedSubj, true);
       if (changed > 0 || changedLocal > 0) {
         lastPushHash = hashSnapshot(collectSnapshot());
-        setMeta({ updatedAt: data.updated_at, email: curUser.email, hash: lastPushHash });
+        setMeta({ updatedAt, email: curUser.email, hash: lastPushHash });
       }
       return { ok: true, applied: changed > 0, count: changed };
     } finally {
@@ -2438,20 +2626,42 @@
       curUser = session.user;
       await loadProfile(true);
       await pullState(false);
+      subscribeSyncRealtime();
       renderBtn();
     }
     sb.auth.onAuthStateChange(async (_evt, session2) => {
-      curUser = session2 && session2.user ? session2.user : null;
-      if (curUser) await loadProfile(false); else curProfile = null;
+      const next = session2 && session2.user ? session2.user : null;
+      const changed = (next && next.id) !== (curUser && curUser.id);
+      curUser = next;
+      if (curUser) {
+        await loadProfile(false);
+        if (changed) { unsubscribeSyncRealtime(); subscribeSyncRealtime(); }
+      } else {
+        curProfile = null;
+        unsubscribeSyncRealtime();
+      }
       renderBtn();
     });
     window.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden' && curUser) {
         checkDirtyAndPush(0);
       } else if (document.visibilityState === 'visible' && curUser) {
-        pullState(false); pingPresence();
+        if (isPendingSync()) pushState();
+        else pullState(false);
+        pingPresence(false);
+        unsubscribeSyncRealtime();
+        subscribeSyncRealtime();
       }
       if (document.visibilityState === 'visible') fetchNotifications('', '');
+    });
+    window.addEventListener('online', () => {
+      if (!curUser) return;
+      if (isPendingSync()) pushState({ force: true });
+      else pullState(false);
+      pingPresence(false);
+      unsubscribeSyncRealtime();
+      subscribeSyncRealtime();
+      fetchNotifications('', '');
     });
     window.addEventListener('pagehide', () => {
       if (curUser) checkDirtyAndPush(0);
@@ -2477,7 +2687,7 @@
     clearInterval(notiTimer);
     notiTimer = setInterval(() => fetchNotifications('', ''), NOTI_POLL_MS);
     clearInterval(heartbeatTimer);
-    heartbeatTimer = setInterval(pingPresence, HEARTBEAT_MS);
+    heartbeatTimer = setInterval(() => pingPresence(false), HEARTBEAT_MS);
   }
 
   window.HubAuth = {
@@ -2500,7 +2710,7 @@
     importJsonBackup,
     notifyDirty: () => checkDirtyAndPush(800),
     mergeSnapshots,
-    signOut: async () => { if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
+    signOut: async () => { unsubscribeSyncRealtime(); setPendingSync(false); if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

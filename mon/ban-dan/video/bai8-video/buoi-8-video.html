@@ -561,33 +561,48 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
 /* ---- Âm thanh (tùy chọn): audio/b8/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
 let vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../nhac-nen.mp3');bgm.loop=true;bgm.volume=.08;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
-let voPre=new Audio();voPre.preload='auto';voPre.volume=1;let preKey=-1;
+let voPre=new Audio();voPre.preload='auto';voPre.volume=1;let preKey=-1,voSeek=-1;
+function onVoMeta(e){if(e.currentTarget===vo&&voSeek>=0){const s=voSeek;voSeek=-1;try{vo.currentTime=s;}catch(_){}}}
+vo.addEventListener('loadedmetadata',onVoMeta);voPre.addEventListener('loadedmetadata',onVoMeta);
 function syncVoice(t,seek){
   if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
   if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause();
   let idx=-1;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].start&&t<CUES[i].end){idx=i;break;}
-  if(idx<0){if(!vo.paused)vo.pause();voKey=-1;return;}
+  if(idx<0){if(!vo.paused)vo.pause();voKey=-1;voSeek=-1;return;}
   const off=t-CUES[idx].start;
   if(voKey!==idx){
     const prev=vo;
     try{prev.pause();}catch(_){}
     if(preKey===idx&&voPre.src){
-      vo=voPre;voPre=prev;vo.volume=prev.volume;
+      vo=voPre;voPre=prev;vo.volume=prev.volume;vo.muted=prev.muted;
     }else{
-      vo.src=CUES[idx].src;
+      vo.src=CUES[idx].src;vo.load();
     }
     voKey=idx;vo.playbackRate=spd;
-    const startAt=seek?off:0;
-    try{vo.currentTime=startAt;}catch(_){}
-    if(!seek){g=CUES[idx].start;T=g;}
+    const startAt=(seek||off>0.35)?off:0;
+    if(startAt>0){
+      if(vo.readyState>=1){voSeek=-1;try{vo.currentTime=startAt;}catch(_){}}
+      else voSeek=startAt;
+    }else{
+      voSeek=-1;
+      if(vo.readyState>=1){try{vo.currentTime=0;}catch(_){}}
+      g=CUES[idx].start;T=g;
+    }
     vo.play().catch(()=>{});
     if(idx+1<CUES.length&&preKey!==idx+1){
       preKey=idx+1;voPre.src=CUES[idx+1].src;voPre.load();
     }
   }else{
     if(vo.playbackRate!==spd)vo.playbackRate=spd;
-    if(seek){try{vo.currentTime=off;}catch(_){}}
-    else if(!vo.paused&&!vo.ended&&vo.readyState>=2){
+    if(vo.error){
+      vo.src=CUES[idx].src;voSeek=off;vo.load();vo.play().catch(()=>{});return;
+    }
+    if(seek){
+      if(vo.readyState>=1){
+        voSeek=-1;
+        if(Math.abs(vo.currentTime-off)>0.25||vo.ended){try{vo.currentTime=off;}catch(_){}}
+      }else voSeek=off;
+    }else if(!vo.paused&&!vo.ended&&vo.readyState>=2){
       const aT=CUES[idx].start+vo.currentTime;
       if(Math.abs(aT-t)>0.18&&Math.abs(aT-t)<2.5){g=cl(aT,CUES[idx].start,CUES[idx].end-0.01);T=g;}
     }else if(!vo.ended&&vo.readyState<2&&off<0.6){
@@ -1339,7 +1354,7 @@ function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x
 function updateProg(t){const pct=(cl(t/Math.max(0.001,TOT))*100).toFixed(2)+'%';if(ytFill)ytFill.style.width=pct;if(ytKnob)ytKnob.style.left=pct;tm.textContent=fmt(t)+' / '+fmt(TOT);}
 function updateButtons(){bp.innerHTML=pl?ICA:ICP;hero.classList.toggle('h',!!pl);}
 function showUI(){ui.classList.remove('h');clearTimeout(hideT);if(pl)hideT=setTimeout(()=>ui.classList.add('h'),2600);}
-function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;updateButtons();showUI();if(pl)renderAt(g,true);saveTime(true);}
+function togglePlay(){if(g>=TOT-.02){g=0;voKey=-1;}pl^=1;if(!pl){if(voKey>=0&&voKey<CUES.length&&!vo.ended&&vo.readyState>=1){g=cl(CUES[voKey].start+vo.currentTime,CUES[voKey].start,CUES[voKey].end-0.01);T=g;}if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();}updateButtons();showUI();if(pl)renderAt(g,false);saveTime(true);}
 function loop(now){if(lt&&pl){g+=Math.min(.08,(now-lt)/1000)*spd;if(g>=TOT){g=TOT;pl=0;updateButtons();showUI();saveTime(true);}else saveTime(false);}lt=now;renderAt(g,false);requestAnimationFrame(loop);}
 bp.onclick=togglePlay;hero.onclick=togglePlay;canvas.onclick=togglePlay;if(bfs)bfs.onclick=e=>{e.stopPropagation();toggleFs();};
 const bgmBtn=document.getElementById('bgm-btn');const IC_BON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';const IC_BOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';function updateBgmBtn(){if(!bgmBtn)return;bgmBtn.innerHTML=bgmOn?IC_BON:IC_BOFF;bgmBtn.style.opacity=bgmOn?'1':'.45';bgmBtn.setAttribute('aria-pressed',bgmOn?'true':'false');bgmBtn.title=bgmOn?'Tắt nhạc nền':'Bật nhạc nền';}if(bgmBtn)bgmBtn.onclick=e=>{e.stopPropagation();bgmOn=!bgmOn;if(!bgmOn)bgm.pause();else if(pl)bgm.play().catch(()=>{});updateBgmBtn();showUI();};updateBgmBtn();
