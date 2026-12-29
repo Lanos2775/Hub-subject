@@ -896,7 +896,7 @@ window.renderLS = renderLS;
     picker.innerHTML = `<div class="lp-grid">
       <button type="button" class="lp-vid-hero" data-open-videos aria-label="Xem video bài giảng" title="Xem video bài giảng">${VID_ICON_SVG}</button>
       <button type="button" class="lp-btn" data-quiz aria-haspopup="dialog" style="--i:0">
-        <span class="lp-num">0</span><span class="lp-txt">Bài tập tuần 9–16 &amp; Bonus vẽ giản đồ (Quiz M)</span>
+        <span class="lp-num">0</span><span class="lp-txt">Quiz Bán dẫn · 300 Trắc nghiệm · Tự luận 9–15 &amp; Phân hóa · Đề thi thử (M)</span>
       </button>${BAN_DAN_LESSONS.map((l, i) => {
       const isBonus = l.id === 'bonus';
       const name = l.title.replace(/^(?:Buổi\s+[\d.]+|Bonus):\s*/, '');
