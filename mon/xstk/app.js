@@ -1703,7 +1703,7 @@ if (S.at && activeWeeks().includes(S.at.w)) {
   const hit = rw.findIndex(e => uid(e) === S.at.u);
   if (hit >= 0) { W = S.at.w; I = hit; }
 }
-if (S.level) clearWrongAnswersExcept(activeAnsKey(R(W)[I]));
+if (S.level) clearWrongAnswersExcept(null);
 render();
 try {
   const qp = new URLSearchParams(location.search).get('demau');

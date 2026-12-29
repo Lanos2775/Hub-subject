@@ -1,4 +1,4 @@
-const CACHE = 'hub-nan-v4';
+const CACHE = 'hub-nan-v5';
 const SHELL = [
   './',
   './index.html',

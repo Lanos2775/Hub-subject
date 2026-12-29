@@ -17,6 +17,27 @@
     try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
   };
 
+  function clearWrongExcept(keepKey) {
+    let changed = false;
+    for (const k of Object.keys(saved)) {
+      if (k !== keepKey && saved[k]?.submitted && !saved[k].right) {
+        delete saved[k];
+        const ent = entries.get(k);
+        if (ent) syncCard(ent, false);
+        changed = true;
+      }
+    }
+    if (changed) {
+      save();
+      if (scoreEl) updateScore();
+    }
+  }
+  // Xóa các đáp án sai còn lưu từ phiên trước để khi mở lại câu sẽ sạch sẽ
+  for (const k of Object.keys(saved)) {
+    if (saved[k]?.submitted && !saved[k].right) delete saved[k];
+  }
+  save();
+
   function postVbar(state) {
     if (window.parent !== window) {
       try { window.parent.postMessage({ hubVbar: state }, '*'); } catch {}
@@ -325,6 +346,7 @@
   function gradeChoice(entry, idx) {
     if (saved[entry.key]?.submitted) return;
     if (idx < 0 || idx >= entry.shuffled.length) return;
+    clearWrongExcept(entry.key);
     const picked = entry.shuffled[idx];
     setCurrent(entry.key);
     saved[entry.key] = { value: picked, submitted: true, right: picked === entry.q.answer };
@@ -359,6 +381,7 @@
       const tol = Number.isInteger(q.answer) ? 1e-9 : Math.max(Math.abs(q.answer) * 0.005, 1e-4);
       right = Math.abs(val - q.answer) <= tol;
     }
+    clearWrongExcept(entry.key);
     setCurrent(entry.key);
     saved[entry.key] = { value: raw, submitted: true, right };
     save();
@@ -513,6 +536,7 @@
         entry.retryBtn.onclick = () => resetQuestion(entry);
         entry.explainBtn.onclick = () => setSolutionVisible(entry, entry.solEl.hidden);
         jump.onclick = () => {
+          clearWrongExcept(key);
           if (mode === 'popup') {
             popupKey = key;
             setMenu(false);
@@ -546,14 +570,17 @@
     });
 
     tabs.onchange = () => {
+      clearWrongExcept(null);
       activeWeek = tabs.value;
       applyFilters(true);
     };
     kindSelect.onchange = () => {
+      clearWrongExcept(null);
       activeKind = kindSelect.value;
       applyFilters(true);
     };
     unsolvedBtn.onclick = () => {
+      clearWrongExcept(null);
       onlyUnsolved = !onlyUnsolved;
       applyFilters(true);
     };
@@ -567,6 +594,7 @@
       applyFilters(true);
     };
     dialog.addEventListener('close', () => {
+      clearWrongExcept(null);
       setMenu(false);
       postVbar('show');
     });
@@ -610,6 +638,7 @@
       e.preventDefault();
       const idx = Math.max(0, allKeys.indexOf(popupKey));
       popupKey = allKeys[(idx + (e.key === 'ArrowRight' ? 1 : -1) + allKeys.length) % allKeys.length];
+      clearWrongExcept(popupKey);
       applyFilters(true);
     } else if (/^[1-4]$/.test(e.key) && !e.repeat) {
       const entry = entries.get(popupKey);
