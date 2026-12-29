@@ -14,6 +14,7 @@
   if (!DATA) return;
 
   const STORE_ANS = 'triet-lanos-quiz-ans-v1';
+  const STORE_WRONG = 'triet-lanos-quiz-wrong-v1';
   const STORE_STAR = 'triet-lanos-quiz-star-v1';
   const STORE_SHELL = 'triet-lanos-shell-v1';
 
@@ -64,6 +65,7 @@
   const norm = s => String(s || '').normalize('NFC').toLowerCase();
 
   let savedAns = loadJSON(STORE_ANS, {});
+  let wrongPool = new Set(loadJSON(STORE_WRONG, []));
   let savedStar = new Set(loadJSON(STORE_STAR, []));
   let sh = Object.assign({
     src: '600',
@@ -75,27 +77,57 @@
 
   const saveShell = () => { try { localStorage.setItem(STORE_SHELL, JSON.stringify(sh)); } catch {} };
   const saveAns = () => { try { localStorage.setItem(STORE_ANS, JSON.stringify(savedAns)); } catch {} };
+  const saveWrong = () => { try { localStorage.setItem(STORE_WRONG, JSON.stringify([...wrongPool])); } catch {} };
   const saveStar = () => { try { localStorage.setItem(STORE_STAR, JSON.stringify([...savedStar])); } catch {} };
+
+  let migratedWrong = false;
+  for (const [id, st] of Object.entries(savedAns)) {
+    if (st && !st.ok) {
+      wrongPool.add(id);
+      delete savedAns[id];
+      migratedWrong = true;
+    }
+  }
+  if (migratedWrong) { saveAns(); saveWrong(); }
 
   const ALL_QS = Object.values(DATA.banks).flat();
   let pool = [];
+  let sessionWrong = {};
+  let wrongMode = false;
+  let wrongIdx = 0;
   let multiPicks = new Set();
   let expOpenIds = new Set();
   let openCh = {};
   let hbQuery = '';
 
+  function clearSessionWrong(keepId = null) {
+    for (const id of Object.keys(sessionWrong)) {
+      if (id !== keepId) {
+        delete sessionWrong[id];
+        expOpenIds.delete(id);
+      }
+    }
+  }
+
   /* ---- Trạng thái chế độ Thi thử (chạy ngay trong màn hình quiz) ---- */
   let exam = null; // { qs, picks: {id: [oi]}, idx, submitted, leftSec, timerId, score }
 
   function rebuildPool() {
-    const base = sh.src === 'all' ? ALL_QS : (DATA.banks[sh.src] || []);
+    const base = wrongMode
+      ? ALL_QS.filter(q => wrongPool.has(q.id))
+      : (sh.src === 'all' ? ALL_QS : (DATA.banks[sh.src] || []));
     pool = base.slice().sort((a, b) => {
       const ca = a.ch === 0 ? 9 : a.ch;
       const cb = b.ch === 0 ? 9 : b.ch;
       return ca - cb || (a.n || 0) - (b.n || 0);
     });
-    if (sh.idx >= pool.length) sh.idx = Math.max(0, pool.length - 1);
-    if (sh.idx < 0) sh.idx = 0;
+    if (wrongMode) {
+      if (wrongIdx >= pool.length) wrongIdx = Math.max(0, pool.length - 1);
+      if (wrongIdx < 0) wrongIdx = 0;
+    } else {
+      if (sh.idx >= pool.length) sh.idx = Math.max(0, pool.length - 1);
+      if (sh.idx < 0) sh.idx = 0;
+    }
   }
 
   function matchLessonId(q) {
@@ -120,9 +152,10 @@
   }
 
   function curList() { return exam ? exam.qs : pool; }
-  function curIndex() { return exam ? exam.idx : sh.idx; }
+  function curIndex() { return exam ? exam.idx : (wrongMode ? wrongIdx : sh.idx); }
   function setIndex(i) {
     if (exam) exam.idx = i;
+    else if (wrongMode) wrongIdx = i;
     else { sh.idx = i; saveShell(); }
   }
 
@@ -189,14 +222,24 @@
   /* ---- Nút đáy cột trái ---- */
   const curSrcLabel = () => (SRCS.find(s => s[0] === sh.src) || SRCS[0])[1];
   const bSrc = el('button', 'th-src-cycle', 'Bộ đề: ' + curSrcLabel());
+  const bWrong = el('button', '', '');
   const bExam = el('button', 'accent', 'Thi thử');
   const bHb = el('button', '', 'Sổ bẫy (H)');
   const bTh = el('button', '', sh.thOpen ? 'Lý thuyết: Hiện' : 'Lý thuyết: Ẩn');
   const bUi = el('button', '', 'Đổi giao diện');
-  bSrc.type = bExam.type = bHb.type = bTh.type = bUi.type = 'button';
+  bSrc.type = bWrong.type = bExam.type = bHb.type = bTh.type = bUi.type = 'button';
+
+  function updateWrongBtn() {
+    const n = wrongPool.size;
+    bWrong.textContent = wrongMode ? `← Thoát sai (${n})` : `Ôn câu sai (${n})`;
+    bWrong.classList.toggle('warn', n > 0 || wrongMode);
+  }
+  updateWrongBtn();
 
   bSrc.onclick = () => {
     if (exam) exitExam();
+    clearSessionWrong();
+    wrongMode = false;
     const i = SRCS.findIndex(s => s[0] === sh.src);
     const next = SRCS[(i + 1) % SRCS.length];
     sh.src = next[0];
@@ -206,6 +249,19 @@
     bSrc.textContent = 'Bộ đề: ' + next[1];
     rebuildPool();
     openCh = {};
+    updateWrongBtn();
+    renderAll();
+  };
+  bWrong.onclick = () => {
+    if (exam) exitExam();
+    clearSessionWrong();
+    wrongMode = !wrongMode;
+    wrongIdx = 0;
+    multiPicks.clear();
+    rebuildPool();
+    openCh = {};
+    updateWrongBtn();
+    document.body.classList.remove('th-side-open');
     renderAll();
   };
   bExam.onclick = () => {
@@ -228,7 +284,7 @@
   bTh.onclick = () => setTheoryOpen(!sh.thOpen);
   thToggle.onclick = () => setTheoryOpen(!sh.thOpen);
 
-  sideBot.append(bSrc, bExam, bHb, bTh, bUi);
+  sideBot.append(bSrc, bWrong, bExam, bHb, bTh, bUi);
 
   /* ---- Chế độ Thi thử 60 câu / 45p ngay trong màn hình quiz ---- */
   function stopExamTimer() {
@@ -242,9 +298,19 @@
     exam.qs.forEach(q => {
       const p = (exam.picks[q.id] || []).slice().sort((a, b) => a - b);
       const a = q.a.slice().sort((x, y) => x - y);
-      if (p.length && p.length === a.length && p.every((v, i) => v === a[i])) ok++;
+      const right = p.length && p.length === a.length && p.every((v, i) => v === a[i]);
+      if (right) {
+        ok++;
+        savedAns[q.id] = { picked: p, ok: true };
+        wrongPool.delete(q.id);
+      } else {
+        wrongPool.add(q.id);
+      }
     });
     exam.score = ok;
+    saveAns();
+    saveWrong();
+    updateWrongBtn();
     renderAll();
   }
   function startExam() {
@@ -401,7 +467,31 @@
       return;
     }
 
-    const curQ = pool[sh.idx];
+    const curQ = pool[curIndex()];
+    if (wrongMode) {
+      const hd = el('div', 'th-chh cur');
+      hd.append(el('span', '', 'Ôn câu sai'), el('small', '', `${pool.length}`));
+      sideScroll.append(hd);
+      const grid = el('div', 'th-cells');
+      pool.forEach((q, gi) => {
+        const a = savedAns[q.id] || sessionWrong[q.id];
+        const cls = (a ? (a.ok ? 'done ' : 'wrong ') : 'wrong ') + (gi === wrongIdx ? 'cur ' : '') + (savedStar.has(q.id) ? 'star' : '');
+        const btn = el('button', cls.trim(), String(gi + 1));
+        btn.type = 'button';
+        btn.onclick = () => {
+          clearSessionWrong();
+          wrongIdx = gi;
+          multiPicks.clear();
+          document.body.classList.remove('th-side-open');
+          renderAll();
+        };
+        grid.append(btn);
+      });
+      sideScroll.append(grid);
+      sideScroll.scrollTop = prevTop;
+      return;
+    }
+
     CH_ORDER.forEach(([chKey, chLabel]) => {
       const items = [];
       pool.forEach((q, gi) => { if (q.ch === chKey) items.push([q, gi]); });
@@ -409,7 +499,7 @@
 
       const isCurCh = curQ && curQ.ch === chKey;
       const isOpen = openCh[chKey] !== undefined ? openCh[chKey] : isCurCh;
-      const doneCount = items.filter(([q]) => savedAns[q.id]).length;
+      const doneCount = items.filter(([q]) => savedAns[q.id]?.ok).length;
 
       const hd = el('button', 'th-chh' + (isCurCh ? ' cur' : ''));
       hd.type = 'button';
@@ -420,11 +510,13 @@
       if (isOpen) {
         const grid = el('div', 'th-cells');
         items.forEach(([q, gi], localIdx) => {
-          const a = savedAns[q.id];
-          const cls = (a ? (a.ok ? 'done ' : 'wrong ') : '') + (gi === sh.idx ? 'cur ' : '') + (savedStar.has(q.id) ? 'star' : '');
+          const ok = savedAns[q.id]?.ok;
+          const bad = Boolean(sessionWrong[q.id] || wrongPool.has(q.id));
+          const cls = (ok ? 'done ' : (bad ? 'wrong ' : '')) + (gi === sh.idx ? 'cur ' : '') + (savedStar.has(q.id) ? 'star' : '');
           const btn = el('button', cls.trim(), String(localIdx + 1));
           btn.type = 'button';
           btn.onclick = () => {
+            clearSessionWrong();
             sh.idx = gi;
             multiPicks.clear();
             saveShell();
@@ -445,9 +537,18 @@
     const pick = pickedArr.slice().sort((x, y) => x - y);
     const ok = corr.length === pick.length && corr.every((v, i) => v === pick[i]);
     if (savedAns[q.id] && savedAns[q.id].ok && !ok) return;
-    savedAns[q.id] = { picked: pick, ok };
-    if (!ok) expOpenIds.add(q.id);
+    if (ok) {
+      savedAns[q.id] = { picked: pick, ok: true };
+      delete sessionWrong[q.id];
+      wrongPool.delete(q.id);
+    } else {
+      sessionWrong[q.id] = { picked: pick, ok: false };
+      wrongPool.add(q.id);
+      expOpenIds.add(q.id);
+    }
     saveAns();
+    saveWrong();
+    updateWrongBtn();
     renderAll(false);
   }
 
@@ -455,7 +556,16 @@
     quizPane.replaceChildren();
     const list = curList();
     if (!list.length) {
-      quizPane.append(el('p', 'th-empty', 'Không có câu hỏi nào.'));
+      const msg = wrongMode
+        ? 'Tuyệt vời! Bạn đã làm đúng hết các câu từng sai (không còn câu sai nào cần ôn lại).'
+        : 'Không có câu hỏi nào.';
+      quizPane.append(el('p', 'th-empty', msg));
+      if (wrongMode) {
+        const back = el('button', 'th-btn-main', '← Quay lại bộ đề chính');
+        back.type = 'button';
+        back.onclick = () => bWrong.click();
+        quizPane.append(back);
+      }
       return;
     }
     const idx = curIndex();
@@ -539,14 +649,15 @@
     }
 
     // Chế độ Luyện tập
-    const ans = savedAns[q.id];
+    const ans = savedAns[q.id] || sessionWrong[q.id] || null;
     const isLocked = !!ans;
     const showExp = expOpenIds.has(q.id);
 
     const tag = el('div', 'th-tag');
     const chTxt = q.ch ? `Chương ${q.ch}` : 'Tổng hợp';
+    const scopeTxt = wrongMode ? `Ôn câu sai · ${chTxt}` : `${chTxt} · ${curSrcLabel()}`;
     tag.append(
-      el('span', '', `${chTxt} · ${curSrcLabel()} · Câu ${idx + 1}/${pool.length}`),
+      el('span', '', `${scopeTxt} · Câu ${idx + 1}/${pool.length}`),
       el('span', 'th-tag-badge', LESSON_SHORT[matchLessonId(q)] || '')
     );
     quizPane.append(tag);
@@ -620,6 +731,7 @@
     retry.onclick = () => {
       if (savedAns[q.id] && savedAns[q.id].ok) return;
       delete savedAns[q.id];
+      delete sessionWrong[q.id];
       expOpenIds.delete(q.id);
       multiPicks.clear();
       saveAns();
@@ -671,6 +783,17 @@
     const list = curList();
     const nextIdx = curIndex() + dir;
     if (nextIdx < 0 || nextIdx >= list.length) return;
+    clearSessionWrong();
+    if (wrongMode && !exam) {
+      const curQ = list[curIndex()];
+      if (curQ && !wrongPool.has(curQ.id)) {
+        rebuildPool();
+        wrongIdx = Math.min(Math.max(0, nextIdx - (dir > 0 ? 1 : 0)), Math.max(0, pool.length - 1));
+        multiPicks.clear();
+        renderAll();
+        return;
+      }
+    }
     setIndex(nextIdx);
     multiPicks.clear();
     renderAll();
@@ -744,6 +867,7 @@
       if (!(savedAns[q.id] && savedAns[q.id].ok)) {
         e.preventDefault();
         delete savedAns[q.id];
+        delete sessionWrong[q.id];
         expOpenIds.delete(q.id);
         multiPicks.clear();
         saveAns();

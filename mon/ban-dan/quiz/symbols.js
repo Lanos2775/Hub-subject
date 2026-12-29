@@ -545,7 +545,8 @@ $I_B$ || µA || Cường độ dòng cực base (base current) || Dòng cực g�
 `, String.raw`
 $I_C$ || µA / mA → µA || Cường độ dòng cực collector (collector current) || Đổi các giá trị mA sang µA ($1\text{ mA} = 1000\text{ µA}$) để nhập đồng nhất theo yêu cầu đề.
 $\alpha$ || — || Hệ số truyền dòng base chung (common-base current gain) || Tỷ lệ dòng emitter tới được collector: $\alpha = I_C / I_E$ (rất gần $1$).
-$V_{BE}$ || V || Điện áp phân cực thuận chuyển tiếp base–emitter || Chỉ ra 3 điểm làm việc ứng với 3 mức dòng $I_C$ tăng theo hàm mũ.
+$V_{BE}$ || V || Điện áp phân cực thuận chuyển tiếp base–emitter || Quy định dòng collector theo hàm mũ $I_C = I_S e^{V_{BE}/V_T}$ (mỗi $+0{,}07\text{ V}$ làm $I_C$ tăng $\approx 15$ lần). Ở bài này đề đã cho sẵn $I_C$ tại 3 mức $V_{BE}$, và vì $\alpha, \beta$ không phụ thuộc $V_{BE}$ nên không cần thay $V_{BE}$ khi tính $I_E, I_B$.
+$I_S,\ V_T$ || A, V || Dòng bão hòa BJT và điện áp nhiệt ($V_T = 0{,}0259\text{ V}$ ở $300\text{ K}$) || Xuất hiện trong công thức $I_C = I_S e^{V_{BE}/V_T}$ và $\Delta V_{BE} = V_T\ln(I_{C2}/I_{C1})$ khi cần liên hệ giữa $V_{BE}$ và $I_C$.
 `);
 
   def('15-1', String.raw`
