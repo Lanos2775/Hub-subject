@@ -163,9 +163,62 @@
     return { trap: null, lesson: LESSON_META[fbKey] || LESSON_META.b1 };
   }
 
+  function renderDialog(filter = '') {
+    const list = document.getElementById('hb-list');
+    if (!list) return;
+    const q = norm(filter).trim();
+    const items = q ? TRAPS.filter(t => norm(t.title + ' ' + t.body + ' ' + t.ch + ' ' + t.kw.join(' ')).includes(q)) : TRAPS;
+    if (!items.length) {
+      list.innerHTML = '<div class="mut" style="text-align:center;padding:24px">Không tìm thấy từ khóa phù hợp.</div>';
+      return;
+    }
+    const chCls = n => n <= 2 ? 'b1' : n <= 4 ? 'b2' : 'b5';
+    list.innerHTML = items.map(t => {
+      const l = LESSON_META[t.lesson];
+      return `<div class="hb-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+          <span class="k ${chCls(t.chNum)}">${t.ch}</span>
+          <h4 style="margin:0">${t.title}</h4>
+          ${l ? `<button type="button" class="hb-jump" data-hb-lesson="${l.id}" style="margin-left:auto">📖 ${l.short}</button>` : ''}
+        </div>
+        <div style="line-height:1.68">${t.body}</div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('[data-hb-lesson]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dlg = document.getElementById('hb');
+        dlg?.close();
+        window.PldcApp?.goLesson(btn.dataset.hbLesson);
+      });
+    });
+  }
+
+  function bindDialog() {
+    const dlg = document.getElementById('hb');
+    if (!dlg || dlg.dataset.pldcBound) return;
+    dlg.dataset.pldcBound = '1';
+    const inp = document.getElementById('hb-search');
+    document.getElementById('hb-close')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    inp?.addEventListener('input', () => renderDialog(inp.value));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDialog);
+  else bindDialog();
+
   window.PldcHandbook = {
     TRAPS,
     LESSON_META,
-    match: matchQuestion
+    match: matchQuestion,
+    open(initialFilter = '') {
+      bindDialog();
+      const dlg = document.getElementById('hb');
+      if (!dlg) return;
+      const inp = document.getElementById('hb-search');
+      if (inp) inp.value = initialFilter;
+      renderDialog(initialFilter);
+      dlg.showModal();
+      setTimeout(() => inp?.focus(), 40);
+    }
   };
 })();
