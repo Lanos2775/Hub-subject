@@ -273,16 +273,16 @@
       base.ans = mergeQuizMap(loc?.ans || {}, rem?.ans || {}, remoteNewer);
       return JSON.stringify(base);
     }
-    if (k === 'triet-lanos-quiz-ans-v1' || k === 'pldc-lanos-quiz-ans-v1' || k === 'ban-dan.quiz-m.v1' || k === 'trr.quiz-m.v2' || k === 'nhch5') {
+    if (k === 'triet-lanos-quiz-ans-v1' || k === 'pldc-lanos-quiz-ans-v1' || k === 'ban-dan.quiz-m.v1' || k === 'ban-dan.quiz-mcq.v1' || k === 'ban-dan.quiz-special.v1' || k === 'trr.quiz-m.v2' || k === 'nhch5') {
       return JSON.stringify(mergeQuizMap(loc, rem, remoteNewer));
     }
-    if (k === 'triet-lanos-quiz-star-v1' || k === 'pldc-lanos-quiz-star-v1' || k === 'triet-lanos-done-v1' || k === 'hub-mon-hoc-removed') {
+    if (k === 'triet-lanos-quiz-star-v1' || k === 'pldc-lanos-quiz-star-v1' || k === 'triet-lanos-quiz-wrong-v1' || k === 'pldc-lanos-quiz-wrong-v1' || k === 'ban-dan.quiz-wrong.v1' || k === 'triet-lanos-done-v1' || k === 'pldc-lanos-done-v1' || k === 'hub-mon-hoc-removed') {
       return JSON.stringify([...new Set([...(Array.isArray(loc) ? loc : []), ...(Array.isArray(rem) ? rem : [])])]);
     }
     if (k === 'xstk.hl.v1') return JSON.stringify(mergeDeep(loc, rem, remoteNewer));
-    if (k === 'xstk.scratch.notes' || k === 'triet-lanos-quiz-exams-v1') {
+    if (k === 'xstk.scratch.notes' || k === 'triet-lanos-quiz-exams-v1' || k === 'pldc-lanos-quiz-exams-v1' || k === 'ban-dan.quiz-exams.v1') {
       const arr = mergeDeep({ a: Array.isArray(loc) ? loc : [] }, { a: Array.isArray(rem) ? rem : [] }, remoteNewer).a;
-      return JSON.stringify(k === 'triet-lanos-quiz-exams-v1' ? arr.slice(0, 15) : arr);
+      return JSON.stringify(k.includes('exams') ? arr.slice(0, 15) : arr);
     }
     return remoteNewer ? remRaw : locRaw;
   }

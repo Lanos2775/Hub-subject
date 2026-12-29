@@ -8,6 +8,7 @@
   const PAGE_SIZE = 40;
 
   const STORE_ANS = 'triet-lanos-quiz-ans-v1';
+  const STORE_WRONG = 'triet-lanos-quiz-wrong-v1';
   const STORE_STAR = 'triet-lanos-quiz-star-v1';
   const STORE_PREFS = 'triet-lanos-quiz-prefs-v1';
   const STORE_EXAMS = 'triet-lanos-quiz-exams-v1';
@@ -17,13 +18,31 @@
     catch { return fallback; }
   };
 
-  let savedAns = loadJSON(STORE_ANS, {}); // id -> { picked: [origIdx], ok: bool }
+  let savedAns = loadJSON(STORE_ANS, {}); // id -> { picked: [origIdx], ok: true }
+  let wrongPool = new Set(loadJSON(STORE_WRONG, []));
   let savedStar = new Set(loadJSON(STORE_STAR, []));
   let prefs = Object.assign(
     { view: 'focus', autoNext: true, shuffleOpts: false, streakBest: 0 },
     loadJSON(STORE_PREFS, {})
   );
   let examHistory = loadJSON(STORE_EXAMS, []);
+
+  let migratedWrong = false;
+  for (const [id, st] of Object.entries(savedAns)) {
+    if (st && !st.ok) {
+      wrongPool.add(id);
+      delete savedAns[id];
+      migratedWrong = true;
+    }
+  }
+  if (migratedWrong) {
+    try {
+      localStorage.setItem(STORE_ANS, JSON.stringify(savedAns));
+      localStorage.setItem(STORE_WRONG, JSON.stringify([...wrongPool]));
+    } catch {}
+  }
+
+  let sessionWrong = {}; // đáp án sai tạm của câu đang xem (tự xóa khi chuyển câu)
 
   const ALL_QS = Object.values(DATA.banks).flat();
 
@@ -68,6 +87,7 @@
   function persist() {
     try {
       localStorage.setItem(STORE_ANS, JSON.stringify(savedAns));
+      localStorage.setItem(STORE_WRONG, JSON.stringify([...wrongPool]));
       localStorage.setItem(STORE_STAR, JSON.stringify([...savedStar]));
       localStorage.setItem(STORE_PREFS, JSON.stringify({
         view: state.view,
@@ -78,6 +98,15 @@
       localStorage.setItem(STORE_EXAMS, JSON.stringify(examHistory.slice(0, 10)));
     } catch {}
     window.dispatchEvent(new CustomEvent('triet-quiz-updated'));
+  }
+
+  function clearSessionWrong(keepId = null) {
+    for (const id of Object.keys(sessionWrong)) {
+      if (id !== keepId) {
+        delete sessionWrong[id];
+        state.hintOpenIds.delete(id);
+      }
+    }
   }
 
   function clearAutoNext() {
@@ -138,6 +167,7 @@
 
   function rebuildPool({ keepChoiceOrder = true } = {}) {
     clearAutoNext();
+    clearSessionWrong();
     if (!keepChoiceOrder) choiceOrderMap.clear();
     let list = state.customIds
       ? ALL_QS.filter(q => state.customIds.has(q.id))
@@ -145,7 +175,7 @@
 
     if (!state.customIds && state.ch !== -1) list = list.filter(q => q.ch === state.ch);
     if (state.status === 'unseen') list = list.filter(q => !savedAns[q.id]);
-    else if (state.status === 'wrong') list = list.filter(q => savedAns[q.id] && !savedAns[q.id].ok);
+    else if (state.status === 'wrong') list = list.filter(q => wrongPool.has(q.id));
     else if (state.status === 'star') list = list.filter(q => savedStar.has(q.id));
 
     if (state.search.trim()) {
@@ -200,9 +230,14 @@
     state.examQs.forEach(q => {
       const p = state.examPicks[q.id] || [];
       const ok = sameSet(p, q.a);
-      if (ok) correct++;
+      if (ok) {
+        correct++;
+        savedAns[q.id] = { picked: p, ok: true };
+        wrongPool.delete(q.id);
+      } else {
+        wrongPool.add(q.id);
+      }
       if (byCh[q.ch]) { byCh[q.ch][1]++; if (ok) byCh[q.ch][0]++; }
-      if (p.length) savedAns[q.id] = { picked: p, ok };
     });
 
     const pct = Math.round((correct / state.examQs.length) * 100);
@@ -236,17 +271,18 @@
     let ok = 0, wrong = 0, starred = 0;
     const byCh = { 1: { ok: 0, done: 0, total: 0 }, 2: { ok: 0, done: 0, total: 0 }, 3: { ok: 0, done: 0, total: 0 } };
     for (const q of bankList) {
-      const st = savedAns[q.id];
-      if (st) { if (st.ok) ok++; else wrong++; }
+      const isOk = Boolean(savedAns[q.id]?.ok);
+      const isWrong = wrongPool.has(q.id);
+      if (isOk) ok++;
+      if (isWrong) wrong++;
       if (savedStar.has(q.id)) starred++;
       if (byCh[q.ch]) {
         byCh[q.ch].total++;
-        if (st) { byCh[q.ch].done++; if (st.ok) byCh[q.ch].ok++; }
+        if (isOk) { byCh[q.ch].done++; byCh[q.ch].ok++; }
       }
     }
     const total = bankList.length;
-    const done = ok + wrong;
-    return { total, done, ok, wrong, unseen: total - done, starred, byCh };
+    return { total, done: ok, ok, wrong, unseen: total - ok, starred, byCh };
   }
 
   function buildHintHtml(q, autoExpand) {
@@ -283,7 +319,7 @@
   function renderCard(q, num, isExam, isFocus) {
     const order = getOptOrder(q);
     const isMulti = q.a.length > 1;
-    const st = isExam ? null : savedAns[q.id];
+    const st = isExam ? null : (savedAns[q.id] || sessionWrong[q.id] || null);
     const isRevealed = !isExam && (state.peekMode || state.revealedIds.has(q.id));
     const picked = isExam ? (state.examPicks[q.id] || []) : (st ? st.picked : []);
     const locked = isExam ? state.examSubmitted : (Boolean(st) || isRevealed);
@@ -435,7 +471,7 @@
           <div class="qm-frow">
             <button type="button" class="${state.status === 'all' ? 'active' : ''}" data-status="all">Tất cả (${scopeStats.total})</button>
             <button type="button" class="${state.status === 'unseen' ? 'active' : ''}" data-status="unseen">Chưa làm (${scopeStats.unseen})</button>
-            <button type="button" class="${state.status === 'wrong' ? 'active qm-btn-bad' : (scopeStats.wrong ? 'qm-btn-bad-soft' : '')}" data-status="wrong">🔥 Làm sai (${scopeStats.wrong})</button>
+            <button type="button" class="${state.status === 'wrong' ? 'active qm-btn-bad' : (scopeStats.wrong ? 'qm-btn-bad-soft' : '')}" data-status="wrong">🔥 Ôn câu sai (${scopeStats.wrong})</button>
             <button type="button" class="${state.status === 'star' ? 'active' : ''}" data-status="star">★ Đánh dấu (${scopeStats.starred})</button>
             <span class="qm-sep"></span>
             <button type="button" class="${state.shuffled ? 'active' : ''}" id="qm-f-shuf" title="Xáo thứ tự câu 1 lần và giữ nguyên khi làm bài">Xáo câu</button>
@@ -475,8 +511,8 @@
         if (state.examSubmitted) cls += sameSet(p, q.a) ? ' qm-ok' : ' qm-bad';
         else if (p.length) cls += ' qm-picked';
       } else {
-        const st = savedAns[q.id];
-        if (st) cls += st.ok ? ' qm-ok' : ' qm-bad';
+        if (savedAns[q.id]?.ok) cls += ' qm-ok';
+        else if (sessionWrong[q.id] || wrongPool.has(q.id)) cls += ' qm-bad';
         if (savedStar.has(q.id)) cls += ' qm-star';
       }
       railHtml += `<button type="button" class="${cls}" data-jump-idx="${globalIdx}" data-jump-id="${q.id}">${globalNum}</button>`;
@@ -601,13 +637,18 @@
 
   function answerPractice(q, pickedOrigIndices) {
     clearAutoNext();
+    clearSessionWrong(q.id);
     const ok = sameSet(pickedOrigIndices, q.a);
-    savedAns[q.id] = { picked: pickedOrigIndices, ok };
     state.revealedIds.delete(q.id);
     if (ok) {
+      savedAns[q.id] = { picked: pickedOrigIndices, ok: true };
+      delete sessionWrong[q.id];
+      wrongPool.delete(q.id);
       state.streak++;
       if (state.streak > (prefs.streakBest || 0)) prefs.streakBest = state.streak;
     } else {
+      sessionWrong[q.id] = { picked: pickedOrigIndices, ok: false };
+      wrongPool.add(q.id);
       state.streak = 0;
     }
     persist();
@@ -618,6 +659,7 @@
       autoNextTimer = setTimeout(() => {
         autoNextTimer = null;
         if (!dlg.open || state.mode !== 'practice' || state.view !== 'focus') return;
+        clearSessionWrong();
         state.curIdx = targetIdx;
         render({ resetScroll: true });
       }, 750);
@@ -718,7 +760,8 @@
       const targetList = state.customIds ? ALL_QS.filter(q => state.customIds.has(q.id)) : getBankList(state.src);
       const label = state.customIds ? state.customLabel : (state.src === 'all' ? 'toàn bộ 2.232 câu' : (DATA.meta.sources.find(s => s.id === state.src)?.name || state.src));
       if (!confirm(`Xóa toàn bộ kết quả đã làm của "${label}" để luyện lại từ đầu?`)) return;
-      targetList.forEach(q => delete savedAns[q.id]);
+      targetList.forEach(q => { delete savedAns[q.id]; wrongPool.delete(q.id); });
+      clearSessionWrong();
       state.streak = 0;
       persist();
       if (state.status === 'unseen' || state.status === 'wrong') rebuildPool();
@@ -757,32 +800,32 @@
 
     // Pagination & Focus prev/next
     dlg.querySelectorAll('[data-page-nav="prev"]').forEach(b => b.addEventListener('click', () => {
-      if (state.page > 0) { state.page--; state.curIdx = state.page * PAGE_SIZE; render({ resetScroll: true }); }
+      if (state.page > 0) { clearSessionWrong(); state.page--; state.curIdx = state.page * PAGE_SIZE; render({ resetScroll: true }); }
     }));
     dlg.querySelectorAll('[data-page-nav="next"]').forEach(b => b.addEventListener('click', () => {
-      if (state.page < totalPages - 1) { state.page++; state.curIdx = state.page * PAGE_SIZE; render({ resetScroll: true }); }
+      if (state.page < totalPages - 1) { clearSessionWrong(); state.page++; state.curIdx = state.page * PAGE_SIZE; render({ resetScroll: true }); }
     }));
     dlg.querySelectorAll('.qm-page-sel').forEach(sel => sel.addEventListener('change', () => {
-      clearAutoNext();
+      clearAutoNext(); clearSessionWrong();
       state.page = +sel.value;
       state.curIdx = state.page * PAGE_SIZE;
       render({ resetScroll: true });
     }));
 
     document.getElementById('qm-focus-prev')?.addEventListener('click', () => {
-      clearAutoNext();
+      clearAutoNext(); clearSessionWrong();
       if (isExam && state.examCurIdx > 0) { state.examCurIdx--; render({ resetScroll: true }); }
       else if (!isExam && state.curIdx > 0) { state.curIdx--; render({ resetScroll: true }); }
     });
     document.getElementById('qm-focus-next')?.addEventListener('click', () => {
-      clearAutoNext();
+      clearAutoNext(); clearSessionWrong();
       if (isExam && state.examCurIdx < total - 1) { state.examCurIdx++; render({ resetScroll: true }); }
       else if (!isExam && state.curIdx < total - 1) { state.curIdx++; render({ resetScroll: true }); }
     });
 
     // Left rail jump
     dlg.querySelectorAll('[data-jump-idx]').forEach(b => b.addEventListener('click', () => {
-      clearAutoNext();
+      clearAutoNext(); clearSessionWrong();
       const idx = +b.dataset.jumpIdx;
       state.railOpen = false;
       if (isFocus) {
@@ -806,6 +849,7 @@
       clearAutoNext();
       const id = b.dataset.retry;
       delete savedAns[id];
+      delete sessionWrong[id];
       state.revealedIds.delete(id);
       persist();
       render();
@@ -909,14 +953,14 @@
     } else if (k === 'Enter') {
       const checkBtn = dlg.querySelector('.qm-card-focus [data-check-multi]');
       if (checkBtn) { e.preventDefault(); checkBtn.click(); }
-      else if (isExam || savedAns[q.id] || state.revealedIds.has(q.id)) {
+      else if (isExam || savedAns[q.id] || sessionWrong[q.id] || state.revealedIds.has(q.id)) {
         e.preventDefault();
         document.getElementById('qm-focus-next')?.click();
       }
     } else if (k === ' ') {
       if (!isExam) {
         e.preventDefault();
-        if (!savedAns[q.id] && !state.revealedIds.has(q.id)) {
+        if (!savedAns[q.id] && !sessionWrong[q.id] && !state.revealedIds.has(q.id)) {
           state.revealedIds.add(q.id);
           render();
         } else {
@@ -932,7 +976,7 @@
     }
   });
 
-  dlg.addEventListener('close', () => { clearAutoNext(); stopTimer(); });
+  dlg.addEventListener('close', () => { clearAutoNext(); clearSessionWrong(); stopTimer(); });
 
   window.TrietQuiz = {
     getStats() {
@@ -946,6 +990,7 @@
     },
     open(opts = {}) {
       clearAutoNext();
+      clearSessionWrong();
       if (opts.startExam) {
         startExam();
         if (!dlg.open) dlg.showModal();

@@ -21,6 +21,32 @@ window.QZ = (() => {
         D = j.questions.map(x => ({ ...x, e: x.e.trim() })); T = j.topics; IMG = j.imgDir || 'quiz/img/';
         buildDom();
         try { S = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
+        clearWrongExcept(null);
+    }
+    function clearWrongExcept(keepId) {
+        let changed = false;
+        const cleared = [];
+        for (const id of Object.keys(S)) {
+            if (id !== keepId && S[id] && !S[id].ok) {
+                delete S[id];
+                delete tmp[id];
+                cleared.push(id);
+                changed = true;
+            }
+        }
+        if (changed) {
+            save();
+            cleared.forEach(id => {
+                const q = byId(id);
+                if (!q) return;
+                [['qz', false], ['qp', true]].forEach(([p, m]) => {
+                    const e = g(p + id);
+                    if (e) { e.outerHTML = art(q, m); typeset(g(p + id)); }
+                });
+                if (pageOn && wide() && sel == id) side(null);
+            });
+            railsUpd();
+        }
     }
     function ctrl(q) {
         const s = S[q.id]; let h = '';
@@ -86,14 +112,20 @@ window.QZ = (() => {
     }
     function side(q) {
         const el = g('qzSide'); if (!el) return;
-        el.innerHTML = q ? `<h4><span>Câu ${lab(q)}</span></h4>${q.e}` : ''; sel = q ? q.id : null; el.scrollTop = 0;
-        if (q) typeset(el);
+        el.innerHTML = q ? `<h4><span>Câu ${lab(q)}</span><button type="button" class="qex-x" data-side-close title="Đóng giải thích" aria-label="Đóng giải thích">✕</button></h4>${q.e}` : '';
+        sel = q ? q.id : null; el.scrollTop = 0;
+        if (q) {
+            const xBtn = el.querySelector('[data-side-close]');
+            if (xBtn) xBtn.onclick = () => toggleEx(q);
+            typeset(el);
+        }
     }
     const parse = x => { x = x.trim().replace(',', '.'); if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(x)) { const [a, b] = x.split('/'); return a / b; } return x === '' ? NaN : Number(x); };
     function check(q, el) {
         let v, ok;
         if (q.k == 'multi') { v = tmp[q.id] || []; ok = v.length == q.a.length && q.a.every(i => v.includes(i)); }
         else { const inp = el.querySelector('.qnum'), r = parse(inp.value); if (isNaN(r)) return; v = inp.value; ok = Math.abs(r - q.a) <= (q.a % 1 ? 0.011 : 1e-9); }
+        clearWrongExcept(q.id);
         S[q.id] = { v, ok }; save(); afterChange(q.id);
     }
     function toggleEx(q) {
@@ -112,7 +144,7 @@ window.QZ = (() => {
         if (b.dataset.i === undefined) return false;
         const i = +b.dataset.i;
         if (q.k == 'multi') { const t = tmp[q.id] = tmp[q.id] || [], p = t.indexOf(i); p < 0 ? t.push(i) : t.splice(p, 1); afterChange(q.id); }
-        else { S[q.id] = { v: i, ok: i == q.a }; save(); afterChange(q.id); }
+        else { clearWrongExcept(q.id); S[q.id] = { v: i, ok: i == q.a }; save(); afterChange(q.id); }
         return true;
     }
     // ----- trang Bài 10
@@ -126,7 +158,7 @@ window.QZ = (() => {
     function mount(c) {
         init(); pageOn = true; sel = null;
         c.innerHTML = '<div class="qz-bar"><button class="qtab" id="qzRt" title="Danh sách câu">☷</button><select id="qzTabs" class="qtab" aria-label="Chủ đề"></select><span class="qz-st" id="qzSt"></span><button class="qtab" id="qzFl" title="Chỉ hiện câu chưa làm / làm sai">Chưa đúng</button><button class="qtab" id="qzRs" title="Xoá kết quả">↺ Xoá</button></div><div class="qz-wrap"><div id="qzList" class="qz-list"></div><aside id="qzSide" class="qz-side qzx"></aside></div>';
-        g('qzTabs').onchange = e => { cur = +e.target.value; pageRender(); scrollTo(0, 0); };
+        g('qzTabs').onchange = e => { clearWrongExcept(null); cur = +e.target.value; pageRender(); scrollTo(0, 0); };
         c.onclick = e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.id == 'qzFl') { flt = !flt; pageRender(); return; }
@@ -137,8 +169,9 @@ window.QZ = (() => {
         c.onkeydown = e => { if (e.key == 'Enter' && e.target.classList.contains('qnum')) { const a = e.target.closest('.qz-q'); check(byId(a.dataset.id), a); } };
         pageRender();
     }
-    function unmount() { pageOn = false; g('qzRail').classList.remove('open'); }
+    function unmount() { clearWrongExcept(null); pageOn = false; g('qzRail').classList.remove('open'); }
     function goto(id) {
+        clearWrongExcept(id);
         g('qzRail').classList.remove('open');
         if (!g('qz' + id)) { flt = false; const q = byId(id); if (cur && q.t != cur) cur = 0; pageRender(); }
         g('qz' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -146,6 +179,7 @@ window.QZ = (() => {
     // ----- popup rút gọn (phím M)
     function popRender() {
         const q = D[pi];
+        clearWrongExcept(q ? q.id : null);
         g('qzpMain').innerHTML = art(q, true); g('qzpRail').innerHTML = railHTML(D, q.id);
         const c = g('qzpRail').querySelector('.qcur'); if (c) c.scrollIntoView({ block: 'nearest' });
         g('qzpMain').scrollTop = 0;
@@ -154,6 +188,7 @@ window.QZ = (() => {
     function toggle(f) {
         const open = f === undefined ? !isOpen() : f;
         if (open) { init(); if (pi < 0) { pi = D.findIndex(q => !S[q.id]); if (pi < 0) pi = 0; } popRender(); }
+        else { clearWrongExcept(null); }
         const p = g('qzPop'); if (!p) return;
         if (!open && p.contains(document.activeElement)) document.activeElement.blur();
         p.classList.toggle('open', open);
@@ -165,7 +200,7 @@ window.QZ = (() => {
         if (S[q.id]) return;
         if (/^[1-9]$/.test(e.key)) {
             const n = +e.key;
-            if ((q.k == 'mc' && n <= q.c) || (q.k == 'yn' && n <= 2)) { S[q.id] = { v: n, ok: n == q.a }; save(); afterChange(q.id); }
+            if ((q.k == 'mc' && n <= q.c) || (q.k == 'yn' && n <= 2)) { clearWrongExcept(q.id); S[q.id] = { v: n, ok: n == q.a }; save(); afterChange(q.id); }
             else if (q.k == 'multi' && n <= q.l.length) { const t = tmp[q.id] = tmp[q.id] || [], p = t.indexOf(n - 1); p < 0 ? t.push(n - 1) : t.splice(p, 1); afterChange(q.id); }
         } else if (e.key == 'Enter' && q.k == 'multi') check(q, g('qp' + q.id));
     }

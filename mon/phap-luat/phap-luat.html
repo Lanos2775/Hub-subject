@@ -1,27 +1,405 @@
 <!DOCTYPE html>
-<html lang="vi" data-hub-fixed-vbar>
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nhà nước và Pháp luật đại cương</title>
+<title>Nhà nước &amp; Pháp luật đại cương · 6 Bài (THL1057)</title>
 <script src="../../theme.js"></script>
-<meta name="theme-color" content="#323437">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="../../manifest.json">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lexend+Deca:wght@500;600;700&family=Roboto+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="xstk-shell.css">
+<link rel="stylesheet" href="phap-luat.css">
+<link rel="stylesheet" href="quiz/quiz.css">
 <link rel="stylesheet" href="../../themes.css">
 </head>
 <body>
+
+<div id="tb" role="toolbar" aria-label="Thanh công cụ Nhà nước và Pháp luật đại cương">
+  <button id="mb" class="tb-b tb-logo" type="button" aria-label="Mở menu bài học và mục lục" aria-expanded="false" aria-controls="mn" title="Menu 6 bài &amp; Mục lục (Esc để đóng)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="17" height="15" rx="3.5"/><path d="M5.5 7h9M5.5 13h9"/></svg>
+  </button>
+  <span id="tb-badge" class="tb-badge">BÀI 1</span>
+  <span id="tb-title" class="tb-title">Nhà nước &amp; Pháp luật đại cương</span>
+
+  <button id="tb-quiz" class="tb-b tb-accent" type="button" aria-haspopup="dialog" title="Mở ngân hàng 815 câu trắc nghiệm, Ôn câu sai &amp; Thi thử 40 câu / 60p (Phím M)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 0 1 3.4.7c0 1.1-1.7 1.4-1.7 2.4"/><circle cx="8" cy="11.4" r=".8" fill="currentColor" stroke="none"/></svg>
+    <span class="tb-label-hide">Quiz 815</span>
+    <span class="tb-kbd">M</span>
+  </button>
+
+  <button id="tb-hb" class="tb-b" type="button" aria-haspopup="dialog" title="Sổ tay 20 Bẫy Từ Khóa THL1057 (Phím H)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5a2 2 0 0 1 2 2V13.5H5a2 2 0 0 0-2 2z"/><path d="M3 12.5a1.5 1.5 0 0 1 1.5-1.5h8"/></svg>
+    <span class="tb-label-hide">Sổ bẫy</span>
+    <span class="tb-kbd">H</span>
+  </button>
+
+  <button id="tb-modern" class="tb-b" type="button" title="Chuyển sang giao diện Hiện đại (3 cột)">
+    <span class="tb-label-hide">Hiện đại</span>
+  </button>
+
+  <span class="tb-sp"></span>
+
+  <div class="tb-r">
+    <button id="tb-theme" class="tb-b" type="button" title="Đổi giao diện Serika Dark ↔ GitHub Dark (Phím T)" aria-label="Đổi giao diện">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+    </button>
+    <button id="tb-prev" class="tb-b" type="button" aria-label="Bài trước" title="Bài trước (←)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+    </button>
+    <button id="tb-next" class="tb-b" type="button" aria-label="Bài sau" title="Bài sau (→)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+    </button>
+  </div>
+</div>
+
+<nav id="mn" hidden aria-label="Danh sách bài và mục lục">
+  <div id="ls"></div>
+  <div id="toc-links"></div>
+</nav>
+
+<main id="app-content"></main>
+
+<div id="lesson-picker" aria-label="Chọn bài học Nhà nước và Pháp luật đại cương"></div>
+
+<dialog id="hb" aria-label="Sổ tay 20 bẫy từ khóa THL1057">
+  <div class="hb-head">
+    <span class="k b3">PHÍM H</span>
+    <h2>Sổ tay 20 Bẫy Từ Khóa &amp; Bảng So Sánh THL1057</h2>
+    <button id="hb-close" class="tb-b" type="button" style="margin-left:auto" aria-label="Đóng">✕</button>
+  </div>
+  <div class="hb-body">
+    <input id="hb-search" class="hb-search" type="search" placeholder="Lọc nhanh từ khóa: chế tài, án lệ, pháp nhân, lỗi vô ý, tố tụng, hình sự...">
+    <div id="hb-list"></div>
+  </div>
+</dialog>
+
+<dialog id="qm" aria-label="Ngân hàng trắc nghiệm Nhà nước và Pháp luật đại cương"></dialog>
+
+<!-- =========================================================================
+     BÀI 1: NHÀ NƯỚC & BỘ MÁY NHÀ NƯỚC CHXHCN VIỆT NAM
+========================================================================= -->
+<template id="tpl-b1">
+  <header class="lesson-head">
+    <span class="k b1">BÀI 1 · THL1057</span>
+    <h1>Nhà Nước &amp; Bộ Máy Nhà Nước CHXHCN Việt Nam</h1>
+    <p class="mut">Nắm gọn nguồn gốc ra đời Nhà nước, 5 dấu hiệu đặc trưng, 3 yếu tố Hình thức Nhà nước và sơ đồ chức năng từng cơ quan theo Hiến pháp 2013.</p>
+    <div class="roadmap">
+      <p><b>Bản đồ Bài 1:</b></p>
+      <ol>
+        <li><b>Mục 1:</b> Nguồn gốc ra đời Nhà nước (Học thuyết Mác–Lênin &amp; các thuyết phi Mác-xít).</li>
+        <li><b>Mục 2:</b> Bản chất (Tính giai cấp + Tính xã hội) &amp; <b>5 dấu hiệu đặc trưng</b>.</li>
+        <li><b>Mục 3:</b> 4 kiểu Nhà nước &amp; <b>3 yếu tố Hình thức Nhà nước</b> (Chính thể · Cấu trúc · Chế độ chính trị).</li>
+        <li><b>Mục 4:</b> Bộ máy Nhà nước CHXHCN Việt Nam (Hiến pháp 2013) + <b>Lab 1: Phân loại Hình thức &amp; Cơ quan NN</b>.</li>
+      </ol>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Nguồn Gốc, Bản Chất &amp; 5 Đặc Trưng Của Nhà Nước</h2>
+    <ul>
+      <li><b>Xã hội cộng sản nguyên thủy:</b> <b>chưa có giai cấp, chưa có nhà nước</b>; tổ chức theo <i>thị tộc – bào tộc – bộ lạc</i>, tồn tại <b>quyền lực xã hội</b> (không tách rời dân cư).</li>
+      <li><b>3 lần phân công lao động xã hội:</b> ① Chăn nuôi tách khỏi trồng trọt; ② Thủ công nghiệp tách khỏi nông nghiệp; ③ Thương nghiệp ra đời → xuất hiện <b>tư hữu về tư liệu sản xuất</b> (tiền đề kinh tế) → phân hóa giai cấp &amp; <b>mâu thuẫn giai cấp không thể điều hòa</b> (tiền đề xã hội) → Nhà nước ra đời.</li>
+      <li><b>Các học thuyết phi Mác-xít:</b> <i>Thần quyền</i> (Thượng đế tạo ra, vĩnh cửu bất biến) · <i>Gia trưởng</i> (từ gia đình) · <i>Bạo lực</i> (chiến tranh chinh phục) · <i>Khế ước xã hội</i> (Locke, Montesquieu, Rousseau — tiến bộ nhất trong nhóm phi Mác-xít) · <i>Tâm lý</i>.</li>
+      <li><b>Bản chất Nhà nước:</b> thống nhất giữa <b>Tính giai cấp</b> (<i>quyết định bản chất</i>) và <b>Tính xã hội</b>.</li>
+    </ul>
+    <div class="tw">
+      <table>
+        <tr><th>STT</th><th>5 Dấu hiệu đặc trưng của Nhà nước</th><th>Điểm phân biệt với tổ chức xã hội khác</th></tr>
+        <tr><td><b>1</b></td><td><b>Quyền lực công cộng đặc biệt</b></td><td>Tách rời xã hội, có bộ máy cưỡng chế chuyên nghiệp (quân đội, cảnh sát, nhà tù).</td></tr>
+        <tr><td><b>2</b></td><td>Quản lý dân cư theo <b>đơn vị hành chính – lãnh thổ</b></td><td>Không phân chia theo huyết thống như thị tộc.</td></tr>
+        <tr><td><b>3</b></td><td>Có <b>chủ quyền quốc gia</b></td><td>Tối cao về đối nội, độc lập về đối ngoại.</td></tr>
+        <tr><td><b>4</b></td><td>Ban hành <b>pháp luật</b></td><td>Có hiệu lực bắt buộc chung đối với mọi chủ thể.</td></tr>
+        <tr><td><b>5</b></td><td>Quy định và <b>thu các loại thuế</b> bắt buộc</td><td>Nuôi sống bộ máy nhà nước và thực hiện chức năng chung.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec-c2">
+    <h2>2. Hình Thức Nhà Nước &amp; Bộ Máy Nhà Nước CHXHCN Việt Nam</h2>
+    <figure class="fl">
+      <svg viewBox="0 0 760 220" role="img" aria-label="Sơ đồ Bộ máy Nhà nước CHXHCN Việt Nam theo Hiến pháp 2013">
+        <rect x="230" y="10" width="300" height="44" rx="8" fill="var(--sub-alt)" stroke="var(--main)" stroke-width="2"/>
+        <text x="380" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="var(--main)">QUỐC HỘI (Quyền lực NN cao nhất)</text>
+        <text x="380" y="45" text-anchor="middle" font-size="11" fill="var(--mut)">Lập hiến · Lập pháp · Giám sát tối cao · Nhiệm kỳ 5 năm</text>
+        <line x1="280" y1="54" x2="110" y2="88" stroke="var(--c1)" stroke-width="1.8"/>
+        <line x1="340" y1="54" x2="290" y2="88" stroke="var(--c2)" stroke-width="1.8"/>
+        <line x1="420" y1="54" x2="470" y2="88" stroke="var(--c4)" stroke-width="1.8"/>
+        <line x1="480" y1="54" x2="650" y2="88" stroke="var(--c5)" stroke-width="1.8"/>
+        <rect x="18" y="88" width="176" height="62" rx="7" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.8"/>
+        <text x="106" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c1)">CHỦ TỊCH NƯỚC</text>
+        <text x="106" y="125" text-anchor="middle" font-size="10.5" fill="var(--mut)">Nguyên thủ quốc gia</text>
+        <text x="106" y="140" text-anchor="middle" font-size="10.5" fill="var(--mut)">QH bầu trong ĐBQH</text>
+
+        <rect x="206" y="88" width="168" height="62" rx="7" fill="var(--bg)" stroke="var(--c2)" stroke-width="1.8"/>
+        <text x="290" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c2)">CHÍNH PHỦ</text>
+        <text x="290" y="125" text-anchor="middle" font-size="10.5" fill="var(--mut)">Hành chính NN cao nhất</text>
+        <text x="290" y="140" text-anchor="middle" font-size="10.5" fill="var(--mut)">Thực hiện quyền HÀNH PHÁP</text>
+
+        <rect x="386" y="88" width="168" height="62" rx="7" fill="var(--bg)" stroke="var(--c4)" stroke-width="1.8"/>
+        <text x="470" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c4)">TÒA ÁN NHÂN DÂN</text>
+        <text x="470" y="125" text-anchor="middle" font-size="10.5" fill="var(--mut)">Cơ quan XÉT XỬ</text>
+        <text x="470" y="140" text-anchor="middle" font-size="10.5" fill="var(--mut)">Thực hiện quyền TƯ PHÁP</text>
+
+        <rect x="566" y="88" width="176" height="62" rx="7" fill="var(--bg)" stroke="var(--c5)" stroke-width="1.8"/>
+        <text x="654" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c5)">VIỆN KIỂM SÁT ND</text>
+        <text x="654" y="125" text-anchor="middle" font-size="10.5" fill="var(--mut)">Thực hành quyền CÔNG TỐ</text>
+        <text x="654" y="140" text-anchor="middle" font-size="10.5" fill="var(--mut)">Kiểm sát hoạt động tư pháp</text>
+
+        <rect x="18" y="168" width="356" height="40" rx="7" fill="var(--sub-alt)" stroke="var(--g)"/>
+        <text x="196" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">CHÍNH QUYỀN ĐỊA PHƯƠNG</text>
+        <text x="196" y="200" text-anchor="middle" font-size="10.5" fill="var(--mut)">HĐND (quyền lực NN ở ĐP, dân bầu) · UBND (hành chính, HĐND bầu)</text>
+
+        <rect x="386" y="168" width="356" height="40" rx="7" fill="var(--sub-alt)" stroke="var(--g)"/>
+        <text x="564" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">2 THIẾT CHẾ HIẾN ĐỊNH ĐỘC LẬP (do QH thành lập)</text>
+        <text x="564" y="200" text-anchor="middle" font-size="10.5" fill="var(--mut)">Hội đồng bầu cử quốc gia · Kiểm toán nhà nước</text>
+      </svg>
+      <figcaption><b>Bẫy kinh điển:</b> Đảng Cộng sản Việt Nam lãnh đạo Nhà nước và xã hội nhưng <b>KHÔNG nằm trong Bộ máy Nhà nước</b>! Quyền lực NN là <b>thống nhất</b> (phân công – phối hợp – kiểm soát).</figcaption>
+    </figure>
+
+    <div class="key">
+      <b>Bẫy chính thể &amp; cấu trúc (cực hay thi):</b><br>
+      • <b>Quân chủ lập hiến:</b> Anh, Nhật, Thái Lan, Campuchia. <b>Cộng hòa Tổng thống:</b> Mỹ. <b>Cộng hòa Đại nghị:</b> Đức, Ý. <b>Cộng hòa Lưỡng tính/Hỗn hợp:</b> Pháp, Nga (<i>Pháp KHÔNG phải CH Tổng thống!</i>).<br>
+      • <b>Đơn nhất</b> (VN, Pháp, Nhật): 1 Hiến pháp, 1 hệ thống PL, địa phương <b>KHÔNG có chủ quyền riêng</b>. <b>Liên bang</b> (Mỹ, Đức, Nga, Ấn Độ): có 2 hệ thống PL, bang có chủ quyền riêng.<br>
+      • <b>Mốc tuổi bầu cử/ứng cử:</b> đủ <b>18 tuổi</b> bầu cử, đủ <b>21 tuổi</b> ứng cử ĐBQH; Giám đốc ĐHQGHN do <b>Thủ tướng Chính phủ</b> bổ nhiệm.
+    </div>
+
+    <div class="sim-card" id="lab-state">
+      <div class="sim-head">
+        <h3>Lab 1 · Tra Cứu Nhanh Hình Thức Nhà Nước &amp; Cơ Quan Hiến Định</h3>
+        <span class="k b2">TƯƠNG TÁC</span>
+      </div>
+      <div class="sim-tabs" id="pl-lab1-tabs"></div>
+      <div class="sim-out" id="pl-lab1-out"></div>
+    </div>
+
+    <div class="mini-q" data-ans="2" data-fb="Chính xác! Pháp và Nga có chính thể Cộng hòa Lưỡng tính (Hỗn hợp), trong đó cả Tổng thống lẫn Thủ tướng cùng chia sẻ quyền hành pháp — bẫy cực hay nhầm với Cộng hòa Tổng thống (Mỹ).">
+      <div class="mq-title">Tự kiểm nhanh 1.1: Cộng hòa Pháp hiện nay thuộc hình thức chính thể nào?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Cộng hòa Tổng thống</button>
+        <button class="mq-opt" data-i="1">B. Cộng hòa Đại nghị</button>
+        <button class="mq-opt" data-i="2">C. Cộng hòa Lưỡng tính (Hỗn hợp)</button>
+        <button class="mq-opt" data-i="3">D. Quân chủ lập hiến</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     BÀI 2: BẢN CHẤT, THUỘC TÍNH, NGUỒN & HỆ THỐNG PHÁP LUẬT
+========================================================================= -->
+<template id="tpl-b2">
+  <header class="lesson-head">
+    <span class="k b1">BÀI 2 · THL1057</span>
+    <h1>Bản Chất, Thuộc Tính, Nguồn &amp; Hệ Thống Pháp Luật</h1>
+    <p class="mut">Phân biệt 3 thuộc tính đặc trưng của Pháp luật, so sánh 3 loại nguồn (Tập quán pháp · Án lệ · VBQPPL), thứ bậc hiệu lực VBQPPL và cấu trúc hệ thống pháp luật.</p>
+  </header>
+
+  <section>
+    <h2>1. Nguồn Gốc, Bản Chất &amp; 3 Thuộc Tính Đặc Trưng</h2>
+    <ul>
+      <li><b>Con đường hình thành:</b> Pháp luật ra đời song hành với Nhà nước bằng <b>con đường nhà nước</b> qua 2 cách: <b>ban hành</b> (đặt mới) và <b>thừa nhận</b> (nâng tập quán, án lệ lên thành luật).</li>
+      <li><b>3 chức năng cơ bản:</b> Điều chỉnh · Bảo vệ · Giáo dục.</li>
+      <li><b>3 thuộc tính đặc trưng (phân biệt PL với đạo đức, tập quán):</b>
+        <ol>
+          <li><span class="k b1">Tính quy phạm phổ biến</span> Khuôn mẫu xử sự chung, bắt buộc chung, áp dụng nhiều lần trên toàn lãnh thổ.</li>
+          <li><span class="k b2">Tính xác định chặt chẽ về mặt hình thức</span> Diễn đạt chính xác, một nghĩa, đúng thẩm quyền và trình tự ban hành.</li>
+          <li><span class="k b4">Tính được bảo đảm thực hiện bằng Nhà nước</span> Đặc trưng điển hình nhất là <b>biện pháp cưỡng chế nhà nước</b>.</li>
+        </ol>
+      </li>
+    </ul>
+  </section>
+
+  <section class="sec-c2">
+    <h2>2. Ba Loại Nguồn Pháp Luật &amp; Thứ Bậc Hiệu Lực VBQPPL</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Nguồn pháp luật</th><th>Ưu điểm nổi bật</th><th>Nhược điểm &amp; Lưu ý tại VN</th></tr>
+        <tr><td><b>1. Tập quán pháp</b></td><td>Ổn định lâu bền, dễ tự nguyện thực hiện.</td><td>Cục bộ theo vùng miền, tản mạn, khó thay đổi.</td></tr>
+        <tr><td><b>2. Tiền lệ pháp (Án lệ)</b></td><td>Linh hoạt, kịp thời lấp lỗ hổng pháp luật.</td><td>Dễ tùy tiện, thiếu hệ thống. Ở VN do <b>HĐTP TANDTC</b> lựa chọn, <b>Chánh án TANDTC</b> công bố.</td></tr>
+        <tr><td><b>3. VBQPPL</b></td><td><b>Nguồn chủ yếu nhất ở VN</b>; thống nhất, minh bạch, định hướng cao.</td><td>Quy trình ban hành chậm, có độ trễ so với thực tiễn.</td></tr>
+      </table>
+    </div>
+    <div class="key">
+      <b>Thứ bậc VBQPPL từ cao xuống thấp:</b><br>
+      <code>Hiến pháp (QH) → Bộ luật, Luật, Nghị quyết (QH) → Pháp lệnh, NQ (UBTVQH) → Lệnh, QĐ (CTN) → Nghị định (Chính phủ) → Quyết định (Thủ tướng) → Thông tư (Bộ trưởng / Chánh án TANDTC / Viện trưởng VKSNDTC) → NQ HĐND / QĐ UBND</code>.<br>
+      • <b>Hiệu lực hồi tố (trở về trước):</b> Nguyên tắc là <b>KHÔNG hồi tố</b>, trừ khi thật cần thiết bảo đảm lợi ích chung hoặc <b>có lợi hơn cho người phạm tội/vi phạm</b>.<br>
+      • <b>3 cấp cấu trúc bên trong hệ thống PL:</b> <code>Quy phạm PL (tế bào) → Chế định PL → Ngành luật</code> (phân định bằng 2 tiêu chuẩn: <b>Đối tượng điều chỉnh</b> &amp; <b>Phương pháp điều chỉnh</b>).
+    </div>
+    <div class="mini-q" data-ans="1" data-fb="Đúng! Theo Luật Ban hành VBQPPL và quy định tố tụng hiện hành, Hội đồng Thẩm phán TAND tối cao lựa chọn án lệ và Chánh án TAND tối cao công bố để áp dụng thống nhất.">
+      <div class="mq-title">Tự kiểm nhanh 2.1: Ở Việt Nam, chủ thể nào có thẩm quyền lựa chọn và công bố Án lệ?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Ủy ban Thường vụ Quốc hội</button>
+        <button class="mq-opt" data-i="1">B. Hội đồng Thẩm phán TANDTC lựa chọn, Chánh án TANDTC công bố</button>
+        <button class="mq-opt" data-i="2">C. Bộ trưởng Bộ Tư pháp</button>
+        <button class="mq-opt" data-i="3">D. Chính phủ ban hành bằng Nghị định</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     BÀI 3: QUY PHẠM PHÁP LUẬT (CƠ CẤU & PHÂN LOẠI)
+========================================================================= -->
+<template id="tpl-b3">
+  <header class="lesson-head">
+    <span class="k b2">BÀI 3 · THL1057</span>
+    <h1>Quy Phạm Pháp Luật — Cơ Cấu 3 Bộ Phận &amp; Phân Loại</h1>
+    <p class="mut">Cách tách chính xác Giả định – Quy định – Chế tài trong mọi điều luật và tránh bẫy "có bắt buộc đủ 3 bộ phận không?".</p>
+  </header>
+
+  <section>
+    <h2>1. Cơ Cấu 3 Bộ Phận Của Quy Phạm Pháp Luật</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Bộ phận</th><th>Câu hỏi nhận diện</th><th>Vai trò &amp; Phân loại</th></tr>
+        <tr><td><span class="k b1">1. GIẢ ĐỊNH</span></td><td><b>Ai?</b> Trong <b>điều kiện, hoàn cảnh nào?</b></td><td>Xác định <b>phạm vi tác động</b> của QPPL. Gồm <i>giản đơn</i> (1 điều kiện) và <i>phức tạp</i> (nhiều điều kiện).</td></tr>
+        <tr><td><span class="k b2">2. QUY ĐỊNH</span></td><td><b>Được làm gì? Phải làm gì? Không được làm gì?</b></td><td>Bộ phận <b>trung tâm, cốt lõi</b> (chứa mệnh lệnh NN). Gồm <i>dứt khoát</i> (1 cách) và <i>tùy nghi</i> (lựa chọn).</td></tr>
+        <tr><td><span class="k b4">3. CHẾ TÀI</span></td><td><b>Phải gánh chịu hậu quả pháp lý bất lợi gì?</b></td><td><b>Bảo đảm PL được thực hiện</b> nghiêm minh. 4 loại: <i>Hình sự · Hành chính · Dân sự · Kỷ luật</i>; phân theo mức: <i>cố định</i> vs <i>không cố định</i>.</td></tr>
+      </table>
+    </div>
+    <div class="key">
+      <b>Bẫy kinh điển Bài 3:</b><br>
+      • <b>Một QPPL KHÔNG nhất thiết phải có đủ cả 3 bộ phận trong cùng 1 điều luật!</b> Các điều tội danh trong BLHS thường chỉ nêu <i>Giả định + Chế tài</i> (ẩn bộ phận Quy định là "cấm thực hiện hành vi đó").<br>
+      • Một điều luật có thể chứa <b>1 hoặc nhiều QPPL</b>; thứ tự 3 bộ phận có thể đảo linh hoạt.<br>
+      • Phân loại theo mệnh lệnh: <b>QP bắt buộc</b> (↔ Thi hành PL) · <b>QP cấm đoán</b> (↔ Tuân thủ PL) · <b>QP cho phép</b> (↔ Sử dụng PL) · <b>QP định nghĩa</b>.
+    </div>
+
+    <div class="sim-card" id="lab-qppl">
+      <div class="sim-head">
+        <h3>Lab 2 · Máy Mổ Xẻ Giả Định – Quy Định – Chế Tài Trong Điều Luật Thật</h3>
+        <span class="k b2">TƯƠNG TÁC</span>
+      </div>
+      <div class="sim-tabs" id="pl-lab2-tabs"></div>
+      <div class="sim-out" id="pl-lab2-out"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     BÀI 4: QUAN HỆ PHÁP LUẬT & SỰ KIỆN PHÁP LÝ
+========================================================================= -->
+<template id="tpl-b4">
+  <header class="lesson-head">
+    <span class="k b2">BÀI 4 · THL1057</span>
+    <h1>Quan Hệ Pháp Luật &amp; Sự Kiện Pháp Lý</h1>
+    <p class="mut">Nắm chắc 3 điều kiện phát sinh QHPL, phân biệt Năng lực pháp luật vs Năng lực hành vi (Cá nhân ≠ Pháp nhân!) và Sự biến vs Hành vi pháp lý.</p>
+  </header>
+
+  <section>
+    <h2>1. Điều Kiện Phát Sinh, Chủ Thể &amp; Năng Lực Chủ Thể</h2>
+    <ul>
+      <li><b>ĐỦ 3 điều kiện phát sinh / thay đổi / chấm dứt QHPL:</b> ① Có <b>QPPL điều chỉnh</b>; ② Có <b>chủ thể đủ năng lực chủ thể</b>; ③ Có <b>sự kiện pháp lý</b> xảy ra.</li>
+      <li><b>Chủ thể QHPL:</b> Cá nhân (<i>công dân VN, người nước ngoài, người không quốc tịch</i>), Tổ chức (<i>pháp nhân &amp; tổ chức không có tư cách pháp nhân</i>), và <b>Nhà nước</b> (<i>chủ thể đặc biệt</i>, chỉ tham gia một số QHPL quan trọng).</li>
+    </ul>
+    <div class="tw">
+      <table>
+        <tr><th>Tiêu chí</th><th>Năng lực pháp luật (NLPL)</th><th>Năng lực hành vi (NLHV)</th></tr>
+        <tr><td><b>Bản chất</b></td><td>Khả năng <b>có quyền và nghĩa vụ</b> theo PL (<b>thuộc tính pháp lý</b>, không phải tự nhiên).</td><td>Khả năng bằng <b>chính hành vi của mình</b> xác lập, thực hiện quyền/nghĩa vụ &amp; tự chịu trách nhiệm.</td></tr>
+        <tr><td><b>Cá nhân</b></td><td>Có <b>từ khi sinh ra</b>, chấm dứt <b>khi chết</b> (thai nhi thành thai hưởng thừa kế nếu sinh ra còn sống).</td><td>Phụ thuộc <b>độ tuổi, nhận thức/sức khỏe &amp; quyết định Tòa án</b> (&lt;6t chưa có; 6–&lt;15t chưa đầy đủ; 15–&lt;18t trừ BĐS/động sản đăng ký; <b>≥18t đầy đủ</b>).</td></tr>
+        <tr><td><b>Pháp nhân (Đ.74 BLDS)</b></td><td colspan="2">Đủ 4 điều kiện (thành lập hợp pháp · cơ cấu chặt chẽ · tài sản độc lập · nhân danh mình). <b>BẪY: NLHV của pháp nhân xuất hiện ĐỒNG THỜI với NLPL!</b></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec-c3">
+    <h2>2. Nội Dung, Khách Thể &amp; Sự Kiện Pháp Lý</h2>
+    <ul>
+      <li><b>Nội dung QHPL:</b> gồm <b>Quyền chủ thể</b> (tự lựa chọn xử sự; yêu cầu bên kia làm nghĩa vụ; yêu cầu NN bảo vệ — <i>"đáp ứng quyền của chủ thể khác" là nghĩa vụ, KHÔNG phải quyền!</i>) và <b>Nghĩa vụ pháp lý</b>.</li>
+      <li><b>Khách thể QHPL:</b> <b>lợi ích vật chất, tinh thần hoặc xã hội</b> mà các bên hướng tới khi tham gia QHPL.</li>
+      <li><b>Sự biến pháp lý</b> (<i>khách quan, ngoài ý chí</i>): thiên tai, động đất, núi lửa, sét đánh, sinh ra, chết tự nhiên, hết thời hạn.</li>
+      <li><b>Hành vi pháp lý</b> (<i>phụ thuộc ý chí</i>): ký hợp đồng, tặng cho, trộm cắp... <b>BẪY:</b> Sự kiện làm phát sinh quan hệ vợ chồng là <b>được cấp Giấy chứng nhận đăng ký kết hôn</b> (không phải đám cưới hay chung sống!).</li>
+    </ul>
+  </section>
+</template>
+
+<!-- =========================================================================
+     BÀI 5: THỰC HIỆN PL, VI PHẠM PL & TRÁCH NHIỆM PHÁP LÝ
+========================================================================= -->
+<template id="tpl-b5">
+  <header class="lesson-head">
+    <span class="k b5">BÀI 5 · THL1057</span>
+    <h1>Thực Hiện PL, Vi Phạm Pháp Luật &amp; Trách Nhiệm Pháp Lý</h1>
+    <p class="mut">Trọng tâm tình huống của đề thi THL1057: phân biệt sắc nét 4 hình thức Thực hiện PL, 4 dấu hiệu VPPL, 4 yếu tố cấu thành và 4 hình thức Lỗi.</p>
+  </header>
+
+  <section>
+    <h2>1. Bốn Hình Thức Thực Hiện Pháp Luật</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Hình thức</th><th>Dấu hiệu hành vi</th><th>QPPL tương ứng &amp; Ví dụ</th></tr>
+        <tr><td><b>1. Tuân thủ PL</b></td><td>Kiềm chế <b>KHÔNG làm</b> điều PL cấm</td><td>QP cấm đoán (không trộm cắp, không vượt đèn đỏ).</td></tr>
+        <tr><td><b>2. Thi hành (Chấp hành) PL</b></td><td>Chủ động <b>LÀM</b> nghĩa vụ bắt buộc</td><td>QP bắt buộc (đóng thuế, đi nghĩa vụ quân sự).</td></tr>
+        <tr><td><b>3. Sử dụng PL</b></td><td><b>Tự chọn</b> làm hoặc không làm quyền cho phép</td><td>QP cho phép (kết hôn, ly hôn, khiếu nại, bầu cử).</td></tr>
+        <tr><td><b>4. Áp dụng PL</b></td><td><b>CHỈ cơ quan NN / người có thẩm quyền</b> thực hiện</td><td>Ban hành văn bản cá biệt (CSGT phạt, Tòa tuyên án, UBND cấp ĐKKH).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec-c2">
+    <h2>2. Vi Phạm Pháp Luật, 4 Hình Thức Lỗi &amp; Trách Nhiệm Pháp Lý</h2>
+    <div class="key">
+      <b>4 dấu hiệu bắt buộc của VPPL:</b> ① Hành vi xác định (<i>ý nghĩ, tư tưởng KHÔNG phải VPPL!</i>); ② Trái pháp luật; ③ Có lỗi; ④ Chủ thể có năng lực TNPL.<br>
+      • <b>Người tâm thần / phòng vệ chính đáng / tình thế cấp thiết</b> → <b>KHÔNG phải VPPL</b>.<br>
+      • <b>Người tự uống rượu say</b> rồi gây án → <b>VẪN có lỗi và VẪN là VPPL!</b><br>
+      • <b>4 yếu tố cấu thành:</b> Mặt khách quan (hành vi trái PL bắt buộc, hậu quả, nhân quả) · Mặt chủ quan (<b>Lỗi</b> bắt buộc, động cơ, mục đích) · Chủ thể · <b>Khách thể</b> (<i>quan hệ xã hội bị xâm hại</i>, vd quyền sở hữu, không phải chiếc laptop!).<br>
+      • <b>Trách nhiệm hình sự</b> mang tính cá nhân tuyệt đối: <b>KHÔNG được chuyển giao</b> cho người khác.
+    </div>
+
+    <div class="sim-card" id="lab-error">
+      <div class="sim-head">
+        <h3>Lab 3 · Máy Phân Loại Tình Huống: 4 Hình Thức Lỗi &amp; 4 Hình Thức Thực Hiện PL</h3>
+        <span class="k b2">TƯƠNG TÁC</span>
+      </div>
+      <div class="sim-tabs" id="pl-lab3-tabs"></div>
+      <div class="sim-out" id="pl-lab3-out"></div>
+    </div>
+  </section>
+</template>
+
+<!-- =========================================================================
+     BÀI 6: CÁC NGÀNH LUẬT CHUYÊN NGÀNH VIỆT NAM
+========================================================================= -->
+<template id="tpl-b6">
+  <header class="lesson-head">
+    <span class="k b5">BÀI 6 · THL1057</span>
+    <h1>Các Ngành Luật Chuyên Ngành Việt Nam</h1>
+    <p class="mut">Tóm gọn các con số vàng &amp; bẫy hay gặp của Hiến pháp, Hành chính, Hình sự, Dân sự – Hôn nhân GĐ, Lao động, Tố tụng và Phòng chống tham nhũng.</p>
+  </header>
+
+  <section>
+    <h2>1. Bảng Số Liệu Vàng Cần Nhớ Ngay Trước Giờ Thi</h2>
+    <div class="tw">
+      <table>
+        <tr><th>Ngành luật</th><th>Mốc số &amp; Nguyên tắc cốt lõi</th></tr>
+        <tr><td><b>Luật Hiến pháp</b></td><td>Sửa Hiến pháp cần ≥ <b>2/3 tổng số ĐBQH</b>. <b>Quyền con người ≠ Quyền công dân</b>; chỉ được hạn chế quyền bằng <b>LUẬT</b> (Bộ trưởng không được tự ra thông tư hạn chế quyền sở hữu!).</td></tr>
+        <tr><td><b>Luật Hành chính</b></td><td>Phương pháp <i>mệnh lệnh – phục tùng</i>. Cá nhân &amp; tổ chức đều có quyền <b>khiếu nại VÀ/HOẶC khởi kiện hành chính</b> đối với QĐHC trái luật.</td></tr>
+        <tr><td><b>Luật Hình sự (BLHS 2015)</b></td><td>4 loại tội: Ít nghiêm trọng (≤3 năm), Nghiêm trọng (&gt;3–7 năm), Rất nghiêm trọng (&gt;7–15 năm), Đặc biệt nghiêm trọng (&gt;15–20 năm / chung thân / tử hình). Tuổi TNHS: đủ <b>16t</b> mọi tội; <b>14–&lt;16t</b> tội rất/đặc biệt nghiêm trọng Đ.12. Tù có thời hạn: <b>3 tháng – 20 năm</b> (nhiều tội ≤30 năm); Cải tạo KGG: <b>6 tháng – 3 năm</b>. <b>Phạt tiền &amp; Trục xuất</b> vừa là hình phạt chính vừa là bổ sung!</td></tr>
+        <tr><td><b>Luật Dân sự &amp; HN&amp;GĐ</b></td><td>Bình đẳng, tự định đoạt. Sở hữu = <i>Chiếm hữu + Sử dụng + Định đoạt</i>. Vay nợ không trả (không lừa đảo/bỏ trốn) = <b>dân sự</b>. Hàng thừa kế 1: vợ/chồng, cha mẹ đẻ/nuôi, con đẻ/nuôi; thừa kế không phụ thuộc di chúc hưởng ≥ <b>2/3 một suất</b>. Kết hôn: Nam ≥ <b>20t</b>, Nữ ≥ <b>18t</b>.</td></tr>
+        <tr><td><b>Luật Lao động (BLLĐ 2019)</b></td><td>Độ tuổi lao động ≥ <b>15t</b>. Chỉ còn <b>2 loại HĐLĐ</b> (không XĐTH &amp; XĐTH ≤ <b>36 tháng</b>). Giờ làm ≤ <b>8h/ngày, 48h/tuần</b>. Thử việc tối đa: 180 ngày (quản lý), <b>60 ngày</b> (CĐ trở lên), 30 ngày (TC/CNKT), 6 ngày làm việc (khác); lương thử việc ≥ <b>85%</b>.</td></tr>
+        <tr><td><b>Tố tụng &amp; PCTN</b></td><td>Tố tụng HS gồm 5 giai đoạn: <b>Khởi tố → Điều tra → Truy tố → Xét xử → Thi hành án</b>. Tòa án áp dụng <b>2 cấp xét xử</b> (Sơ thẩm &amp; Phúc thẩm; Giám đốc thẩm/Tái thẩm là thủ tục xét lại đặc biệt). Hòa giải dân sự thành → Tòa ra QĐ công nhận thỏa thuận, <b>không xét xử</b>. Tham nhũng = người có chức vụ, quyền hạn lợi dụng <b>vì vụ lợi</b>.</td></tr>
+      </table>
+    </div>
+    <div class="mini-q" data-ans="2" data-fb="Chính xác! Phạt tiền và Trục xuất là 2 hình phạt đặc biệt trong BLHS 2015 có thể được áp dụng với tư cách hình phạt chính hoặc hình phạt bổ sung.">
+      <div class="mq-title">Tự kiểm nhanh 6.1: Hình phạt nào sau đây theo BLHS 2015 vừa có thể là hình phạt chính, vừa có thể là hình phạt bổ sung?</div>
+      <div class="mq-opts">
+        <button class="mq-opt" data-i="0">A. Cảnh cáo và Tù có thời hạn</button>
+        <button class="mq-opt" data-i="1">B. Cải tạo không giam giữ và Cấm đảm nhiệm chức vụ</button>
+        <button class="mq-opt" data-i="2">C. Phạt tiền và Trục xuất</button>
+        <button class="mq-opt" data-i="3">D. Tịch thu tài sản và Quản chế</button>
+      </div>
+      <div class="mq-fb"></div>
+    </div>
+  </section>
+</template>
+
 <script src="quiz/bank-data.js"></script>
 <script src="handbook.js"></script>
-<script src="data-theory-modern.js"></script>
-<script src="xstk-shell.js"></script>
+<script src="quiz/quiz.js"></script>
+<script src="phap-luat.js"></script>
+<script src="ui-picker.js"></script>
 </body>
 </html>
