@@ -33,8 +33,8 @@ window.QuizLabs = (() => {
     'Dị thể AlGaAs/GaAs': [preset(11, 'heteronn', 'AlGaAs / GaAs')],
     'Dị thể n-Ge/p-GaAs': [preset(11, 'heteronp', 'Ge / GaAs', { Nd: 1e15, Na: 1e15 })],
     'Thiết kế lớp HEMT': [preset(11, 'hemt', 'HEMT')],
-    'Dòng ba cực': [.58,.65,.72].map(VBE => preset(13, 'comp', 'Vᵦₑ = ' + VBE.toFixed(2).replace('.', ',') + ' V', { VBE })),
-    'Phân bố hạt thiểu số': [preset(13, 'base', 'Vᵦₑ = 0,64 V', { VBE: .64 })],
+    'Dòng ba cực': [.58,.65,.72].map(VBE => preset(13, 'comp', 'VBE = ' + VBE.toFixed(2).replace('.', ',') + ' V', { VBE })),
+    'Phân bố hạt thiểu số': [preset(13, 'base', 'VBE = 0,64 V', { VBE: .64 })],
     'Hiệu suất và khuếch đại': [preset(13, 'gain', 'Hệ số dòng')],
     'Hiệu ứng Early': [preset(13, 'early', 'Hiệu ứng Early')],
   };
