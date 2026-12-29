@@ -4,6 +4,8 @@
    - Hiện đại: chuyển sang modern.html (giao diện XSTK tách riêng).
    ========================================================================== */
 (() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('ui') === 'classic' || params.get('open') || params.get('lesson')) return;
   /* Luôn luôn hỏi chọn giao diện mỗi khi vào Triết học */
   function mount() {
     const ov = document.createElement('div');

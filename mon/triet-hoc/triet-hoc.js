@@ -503,6 +503,7 @@
   $('tb-next').addEventListener('click', () => { if (currentIdx < LESSONS.length - 1) { renderLesson(currentIdx + 1); window.scrollTo(0, 0); } });
   $('tb-quiz').addEventListener('click', () => { if (window.TrietQuiz) window.TrietQuiz.open(); });
   $('tb-hb').addEventListener('click', () => { if (window.TrietHandbook) window.TrietHandbook.open(); });
+  $('tb-modern')?.addEventListener('click', () => { location.href = 'modern.html'; });
   $('tb-theme').addEventListener('click', () => {
     const root = document.documentElement;
     const next = root.dataset.theme === 'github-dark' ? 'serika-dark' : 'github-dark';
