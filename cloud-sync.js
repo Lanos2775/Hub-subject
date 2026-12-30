@@ -83,50 +83,123 @@
     guest: {
       level: 1, key: 'guest', label: 'Khách',
       color: '#c98855', glow: '#f0b177', c1: '#5e351a', c2: '#b87642', c3: '#f5cfa0', g1: '#4c2610', g2: '#f0ad6e',
-      perks: ['Xem nội dung công khai trên Hub', 'Làm bài luyện tập không cần đăng nhập', 'Lưu tiến độ cục bộ trên từng máy']
+      perks: ['Xem nội dung công khai theo phân quyền', 'Làm bài luyện tập lưu cục bộ trên máy', 'Đăng ký tài khoản để mở thêm tính năng']
     },
     user: {
-      level: 2, key: 'user', label: 'Thành viên',
+      level: 2, key: 'user', label: 'Cấp 1',
       color: '#b9c7d8', glow: '#e4edf7', c1: '#4e5d70', c2: '#a8b8cc', c3: '#f3f7fc', g1: '#35485e', g2: '#dbe9f7',
-      perks: ['Đăng ký & đăng nhập bằng tên', 'Tự động đồng bộ giữa điện thoại & máy tính', 'Lưu trữ đáp án, highlight và nháp cá nhân']
+      perks: ['Đăng nhập bằng tên hoặc Google', 'Đồng bộ tiến độ giữa các thiết bị', 'Nhắn tin chat riêng và chat nhóm']
     },
     contributor: {
-      level: 3, key: 'contributor', label: 'Cộng tác viên',
+      level: 3, key: 'contributor', label: 'Cấp 2',
       color: '#e5b832', glow: '#ffe278', c1: '#7d5408', c2: '#e2b228', c3: '#fff2ab', g1: '#8f5b00', g2: '#ffe47a',
-      perks: ['Đóng góp ghi chú & câu hỏi mẫu', 'Gắn dấu ấn huy hiệu vàng riêng', 'Ưu tiên thử nghiệm tính năng mới']
+      perks: ['Mở rộng quyền truy cập nội dung theo cấu hình', 'Lưu trữ tiến độ, ghi chú và video đã xem', 'Nhận thông báo sớm về học liệu mới']
     },
     moderator: {
-      level: 4, key: 'moderator', label: 'Kiểm duyệt viên',
+      level: 4, key: 'moderator', label: 'Cấp 3',
       color: '#6ec8f0', glow: '#a4e7ff', c1: '#1d567e', c2: '#5cbbe6', c3: '#e5f9ff', g1: '#176291', g2: '#9ee8ff',
-      perks: ['Kiểm duyệt nội dung & báo lỗi', 'Hỗ trợ xử lý tài khoản vi phạm cơ bản', 'Mở khóa lớp hiệu ứng tinh thể bạch kim']
+      perks: ['Quyền truy cập nâng cao theo cấu hình Hub', 'Ưu tiên trải nghiệm các bài & công cụ mới', 'Giữ đầy đủ tính năng đồng bộ và chat']
     },
     coordinator: {
-      level: 5, key: 'coordinator', label: 'Điều hành viên',
+      level: 5, key: 'coordinator', label: 'Cộng tác viên',
       color: '#9182ff', glow: '#c4b8ff', c1: '#3d2aa3', c2: '#7e73f7', c3: '#e0f4ff', g1: '#4828b5', g2: '#c5e8ff',
-      perks: ['Mở Bảng điều khiển · tab Thông báo', 'Phát, sửa, hủy thông báo toàn Hub', 'Tùy chỉnh lịch hẹn, môn kích hoạt & số lần hiện']
+      perks: ['Hỗ trợ đóng góp và rà soát nội dung học tập', 'Truy cập trước các học liệu đang thử nghiệm', 'Quyền hạn mở rộng theo phân quyền của Hub']
     },
     admin: {
-      level: 6, key: 'admin', label: 'Quản trị viên',
+      level: 6, key: 'admin', label: 'Điều hành viên',
       color: '#34d194', glow: '#75f5c3', c1: '#0e5e40', c2: '#27b87f', c3: '#fff2a6', g1: '#0a7a51', g2: '#89ffd2',
-      perks: ['Toàn quyền tab Tài Khoản & Thông Báo', 'Cấp / hạ quyền, khóa / mở khóa thành viên', 'Theo dõi trạng thái hoạt động & đồng bộ thành viên']
+      perks: ['Mở Bảng điều khiển · tab Thông báo', 'Phát, sửa và hủy thông báo toàn Hub', 'Tùy chỉnh lịch hẹn, môn kích hoạt & đối tượng nhận']
     },
     super_admin: {
-      level: 7, key: 'super_admin', label: 'Quản trị cấp cao',
+      level: 7, key: 'super_admin', label: 'Quản trị viên',
       color: '#f25b3d', glow: '#ff9669', c1: '#7d1510', c2: '#e64c2e', c3: '#ffe180', g1: '#9c1b0e', g2: '#ffcb6b',
-      perks: ['Điều phối toàn bộ đội ngũ quản trị', 'Giám sát cấu hình & bảo mật hệ thống', 'Sở hữu hào quang nhật thực đỏ vàng']
+      perks: ['Toàn quyền tab Tài Khoản, Thông Báo & Phân Quyền', 'Cấp / hạ quyền, khóa / mở khóa thành viên', 'Bật tắt tính năng và ẩn/khóa môn theo từng cấp bậc']
     },
     owner: {
       level: 8, key: 'owner', label: 'Chủ sở hữu',
       color: '#f2c357', glow: '#ffe794', c1: '#693496', c2: '#eab540', c3: '#b5f6ff', g1: '#9d4edd', g2: '#fff4ad',
-      perks: ['Toàn quyền tối cao không thể bị tước bỏ', 'Quản lý hạ tầng, mã nguồn & phân quyền Owner', 'Huy hiệu Đại Cánh Hoàng Kim & hào quang thiên cầu']
+      perks: ['Toàn quyền cao nhất không thể bị thay đổi hay khóa', 'Quản lý toàn bộ tài khoản, phân quyền và cấu hình', 'Luôn xem và kiểm tra được mọi nội dung trên Hub']
     }
   };
   const ALL_ROLE_KEYS = ['guest', 'user', 'contributor', 'moderator', 'coordinator', 'admin', 'super_admin', 'owner'];
-  const ACTIVE_ROLE_OPTS = ['user', 'coordinator', 'admin', 'owner'];
+  const ACTIVE_ROLE_OPTS = ['user', 'contributor', 'moderator', 'coordinator', 'admin', 'super_admin', 'owner'];
   const getRoleMeta = r => ROLES[r] || ROLES.user;
-  const isStaffRole = r => ['owner', 'super_admin', 'admin', 'coordinator'].includes(r);
-  const isAdminRole = r => ['owner', 'super_admin', 'admin'].includes(r);
+  const isStaffRole = r => ['owner', 'super_admin', 'admin'].includes(r);
+  const isAdminRole = r => ['owner', 'super_admin'].includes(r);
   const isOwnerRole = r => r === 'owner';
+
+  const PERM_KEYS = [
+    { key: 'enter_page', label: 'Thẻ vào trang' },
+    { key: 'watch_video', label: 'Xem video' },
+    { key: 'use_chat', label: 'Chat' },
+    { key: 'cloud_sync', label: 'Đồng bộ cloud' }
+  ];
+  const PERMS_CACHE_KEY = 'hub.cloud.perms.v1';
+  const defaultPerms = () => {
+    const roles = {};
+    const subject_access = {};
+    ALL_ROLE_KEYS.forEach(rk => {
+      roles[rk] = {
+        enter_page: true,
+        watch_video: true,
+        use_chat: rk !== 'guest',
+        cloud_sync: rk !== 'guest'
+      };
+      subject_access[rk] = {};
+      SUBJECTS.forEach(s => { subject_access[rk][s.id] = 'show'; });
+    });
+    return { roles, subject_access };
+  };
+  const normalizePerms = raw => {
+    const base = defaultPerms();
+    if (!raw || typeof raw !== 'object') return base;
+    if (raw.roles && typeof raw.roles === 'object') {
+      ALL_ROLE_KEYS.forEach(rk => {
+        if (rk === 'owner') {
+          base.roles.owner = { enter_page: true, watch_video: true, use_chat: true, cloud_sync: true };
+          return;
+        }
+        const src = raw.roles[rk];
+        if (src && typeof src === 'object') {
+          PERM_KEYS.forEach(({ key }) => {
+            if (typeof src[key] === 'boolean') base.roles[rk][key] = src[key];
+          });
+        }
+      });
+    }
+    // Tương thích ngược nếu từng lưu hidden_subjects / locked_subjects chung
+    const oldHide = Array.isArray(raw.hidden_subjects) ? raw.hidden_subjects : [];
+    const oldLock = Array.isArray(raw.locked_subjects) ? raw.locked_subjects : [];
+    ALL_ROLE_KEYS.forEach(rk => {
+      if (rk === 'owner') return;
+      const srcSubj = raw.subject_access && raw.subject_access[rk];
+      SUBJECTS.forEach(s => {
+        const v = srcSubj && srcSubj[s.id];
+        if (v === 'show' || v === 'lock' || v === 'hide') base.subject_access[rk][s.id] = v;
+        else if (!isAdminRole(rk) && oldHide.includes(s.id)) base.subject_access[rk][s.id] = 'hide';
+        else if (!isAdminRole(rk) && oldLock.includes(s.id)) base.subject_access[rk][s.id] = 'lock';
+      });
+    });
+    return base;
+  };
+  let hubPerms = (() => {
+    try { return normalizePerms(JSON.parse(localStorage.getItem(PERMS_CACHE_KEY) || 'null')); }
+    catch { return defaultPerms(); }
+  })();
+  const currentRoleKey = () => (curUser && curProfile && !curProfile.is_banned) ? (curProfile.role || 'user') : 'guest';
+  const canPerm = key => {
+    const rk = currentRoleKey();
+    if (rk === 'owner') return true;
+    const row = hubPerms.roles[rk];
+    return row ? row[key] !== false : true;
+  };
+  const getSubjectAccess = (id, rk = currentRoleKey()) => {
+    if (rk === 'owner') return 'show';
+    const mp = hubPerms.subject_access && hubPerms.subject_access[rk];
+    return (mp && mp[id]) || 'show';
+  };
+  const isSubjectHidden = id => getSubjectAccess(id) === 'hide';
+  const isSubjectLocked = id => getSubjectAccess(id) === 'lock' || !canPerm('enter_page');
 
   const cfg = window.HUB_SUPABASE || {};
   const configured = !!(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient);
@@ -915,7 +988,7 @@
   }
 
   async function pushState(opts = {}) {
-    if (!sb || !curUser || (curProfile && curProfile.is_banned)) return { ok: false };
+    if (!sb || !curUser || (curProfile && curProfile.is_banned) || !canPerm('cloud_sync')) return { ok: false };
     if (isOffline()) { setPendingSync(true); return { ok: false, offline: true }; }
     if (syncInFlight && !opts.force) return { ok: false, skipped: true };
     syncInFlight = true;
@@ -1896,6 +1969,7 @@
             <div class="au-h-tabs">
               ${canUsers ? `<button type="button" class="au-txt ${tab === 'users' ? 'on' : ''}" data-tab="users">Tài Khoản</button>` : ''}
               <button type="button" class="au-txt ${tab === 'noti' ? 'on' : ''}" data-tab="noti">Thông Báo</button>
+              ${canUsers ? `<button type="button" class="au-txt ${tab === 'perms' ? 'on' : ''}" data-tab="perms">Phân Quyền</button>` : ''}
             </div>
           </div>
           <div class="au-h-right">
@@ -1910,7 +1984,92 @@
       if (!dlg.open) dlg.showModal();
       const body = dlg.querySelector('#admBody');
       if (tab === 'users' && canUsers) await renderUsersTab(body);
+      else if (tab === 'perms' && canUsers) await renderPermsTab(body);
       else await renderNotiTab(body);
+    };
+
+    const renderPermsTab = async body => {
+      await loadPermissions();
+      const draft = normalizePerms(JSON.parse(JSON.stringify(hubPerms)));
+      const editableRoles = ALL_ROLE_KEYS.filter(rk => rk !== 'owner');
+      let selRole = editableRoles[0];
+
+      const paintPerms = () => {
+        const rm = getRoleMeta(selRole);
+        const roleTabs = editableRoles.map(rk => {
+          const m = getRoleMeta(rk);
+          const on = rk === selRole;
+          return `<button type="button" data-sel-rk="${rk}" style="appearance:none;border:0;border-bottom:2px solid ${on ? m.color : 'transparent'};background:transparent;color:${on ? m.color : 'var(--mt-sub)'};font:700 .83rem/1.2 var(--mt-font);padding:8px 2px;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s">${escapeHtml(m.label)}</button>`;
+        }).join('');
+
+        const featRows = PERM_KEYS.map(({ key, label }) => {
+          const on = draft.roles[selRole][key] !== false;
+          return `<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent);cursor:pointer">
+            <span style="font-size:.86rem;color:var(--mt-text)">${escapeHtml(label)}</span>
+            <input type="checkbox" data-pk="${key}" ${on ? 'checked' : ''} style="width:17px;height:17px;accent-color:${rm.color};cursor:pointer">
+          </label>`;
+        }).join('');
+
+        const subjRows = SUBJECTS.map(s => {
+          const mode = (draft.subject_access[selRole] && draft.subject_access[selRole][s.id]) || 'show';
+          const btn = (val, text, col) =>
+            `<button type="button" data-sa-id="${s.id}" data-sa-val="${val}" style="appearance:none;border:0;border-bottom:2px solid ${mode === val ? col : 'transparent'};background:transparent;color:${mode === val ? col : 'var(--mt-sub)'};font:${mode === val ? '700' : '500'} .8rem/1.2 var(--mt-font);padding:4px 2px;cursor:pointer">${text}</button>`;
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent)">
+            <span style="font-size:.86rem;color:var(--mt-text);font-weight:500">${escapeHtml(s.name)}</span>
+            <div style="display:inline-flex;gap:16px;flex:none">
+              ${btn('show', 'Mở', '#56d364')}
+              ${btn('lock', 'Khóa', '#f59e0b')}
+              ${btn('hide', 'Ẩn', '#f85149')}
+            </div>
+          </div>`;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="padding:10px 22px 24px;display:flex;flex-direction:column;gap:18px;overflow:auto;max-height:calc(86dvh - 70px)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--g) 65%,transparent);padding-bottom:2px">
+              <div style="display:flex;gap:18px;overflow-x:auto;scrollbar-width:none">${roleTabs}</div>
+              <button type="button" class="au-txt pri" id="pmSave" style="flex:none">Lưu Phân Quyền</button>
+            </div>
+            <div class="au-msg" id="pmMsg" style="min-height:0;margin-top:-8px"></div>
+            <div>
+              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Tính năng · ${escapeHtml(rm.label)}</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:28px">${featRows}</div>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Nội dung từng môn · ${escapeHtml(rm.label)}</div>
+              <div>${subjRows}</div>
+            </div>
+            <div style="font-size:.76rem;color:var(--mt-sub)">Chủ sở hữu luôn giữ toàn quyền và không bị giới hạn bởi cấu hình này.</div>
+          </div>`;
+
+        body.querySelectorAll('[data-sel-rk]').forEach(b => {
+          b.onclick = () => { selRole = b.dataset.selRk; paintPerms(); };
+        });
+        body.querySelectorAll('[data-pk]').forEach(cb => {
+          cb.onchange = () => { draft.roles[selRole][cb.dataset.pk] = !!cb.checked; };
+        });
+        body.querySelectorAll('[data-sa-id]').forEach(b => {
+          b.onclick = () => {
+            draft.subject_access[selRole][b.dataset.saId] = b.dataset.saVal;
+            paintPerms();
+          };
+        });
+        body.querySelector('#pmSave').onclick = async () => {
+          const pm = body.querySelector('#pmMsg');
+          pm.className = 'au-msg'; pm.textContent = 'Đang lưu...';
+          const r = await savePermissions(draft);
+          if (r.ok) {
+            pm.className = 'au-msg ok'; pm.textContent = 'Đã lưu & áp dụng phân quyền trực tiếp.';
+          } else {
+            pm.className = 'au-msg err';
+            pm.textContent = r.missing
+              ? 'Chưa tạo bảng hub_settings trên Supabase — hãy chạy file supabase-schema.sql trong SQL Editor.'
+              : (r.error ? r.error.message : 'Không thể lưu phân quyền.');
+          }
+        };
+      };
+      onRefreshClick = () => renderPermsTab(body);
+      paintPerms();
     };
 
     const renderUsersTab = async body => {
@@ -2284,7 +2443,10 @@
             if (res.error) { status.className = 'au-msg err'; status.textContent = res.error.message; return; }
             status.className = 'au-msg ok'; status.textContent = 'Đã phát lại thông báo!';
             await loadList();
-            await fetchNotifications('open', '');
+            await loadPermissions();
+    subscribePermsRealtime();
+    applyPermissions();
+    await fetchNotifications('open', '');
           };
         });
         listEl.querySelectorAll('[data-edit]').forEach(b => {
@@ -2361,7 +2523,10 @@
           ? 'Đã lưu (chạy SQL migration mới để bật đủ cột mức độ / đối tượng gửi).'
           : (wasEdit ? 'Đã lưu thay đổi thông báo!' : 'Đã phát thông báo thành công!');
         await loadList();
-        await fetchNotifications('open', '');
+        await loadPermissions();
+    subscribePermsRealtime();
+    applyPermissions();
+    await fetchNotifications('open', '');
       };
 
       onRefreshClick = loadList;
@@ -2766,6 +2931,9 @@
       });
     }
     watchSubjectEnter();
+    await loadPermissions();
+    subscribePermsRealtime();
+    applyPermissions();
     await fetchNotifications('open', '');
     clearInterval(notiTimer);
     notiTimer = setInterval(() => fetchNotifications('', ''), NOTI_POLL_MS);
@@ -2794,6 +2962,100 @@
     curUser = null;
     curProfile = null;
     renderBtn();
+  }
+
+  let permsChannel = null;
+  async function loadPermissions() {
+    if (!sb) return hubPerms;
+    const { data, error } = await sb.from('hub_settings').select('value').eq('key', 'permissions').maybeSingle();
+    if (!error && data && data.value) {
+      hubPerms = normalizePerms(data.value);
+      try { rawSetItem.call(localStorage, PERMS_CACHE_KEY, JSON.stringify(hubPerms)); } catch {}
+      applyPermissions();
+    }
+    return hubPerms;
+  }
+
+  async function savePermissions(nextRaw) {
+    if (!sb) return { ok: false };
+    const clean = normalizePerms(nextRaw);
+    const { error } = await sb.from('hub_settings').upsert({
+      key: 'permissions',
+      value: clean,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+    if (error) {
+      return { ok: false, error, missing: isMissingRelErr(error, 'hub_settings') };
+    }
+    hubPerms = clean;
+    try { rawSetItem.call(localStorage, PERMS_CACHE_KEY, JSON.stringify(hubPerms)); } catch {}
+    applyPermissions();
+    return { ok: true };
+  }
+
+  function subscribePermsRealtime() {
+    if (!sb || permsChannel) return;
+    try {
+      permsChannel = sb.channel('hub-settings-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_settings', filter: 'key=eq.permissions' }, payload => {
+          const val = payload && payload.new && payload.new.value;
+          if (!val) return;
+          hubPerms = normalizePerms(val);
+          try { rawSetItem.call(localStorage, PERMS_CACHE_KEY, JSON.stringify(hubPerms)); } catch {}
+          applyPermissions();
+        })
+        .subscribe();
+    } catch {}
+  }
+
+  function applyPermissions() {
+    // Ẩn/khóa thẻ môn học trên trang chủ & danh sách trong drawer
+    document.querySelectorAll('.tile[data-id], .vitem-btn[data-id]').forEach(el => {
+      const id = el.getAttribute('data-id');
+      if (!id) return;
+      const hidden = isSubjectHidden(id);
+      const locked = isSubjectLocked(id);
+      el.hidden = hidden;
+      el.style.display = hidden ? 'none' : '';
+      el.classList.toggle('perm-locked', locked);
+      if (locked) { el.style.opacity = '.5'; el.setAttribute('aria-disabled', 'true'); }
+      else if (el.classList.contains('perm-locked') === false && el.getAttribute('data-perm-touched') === '1') {
+        el.style.opacity = ''; el.removeAttribute('aria-disabled');
+      }
+      el.setAttribute('data-perm-touched', '1');
+    });
+    // Chat
+    const canChat = canPerm('use_chat');
+    ['hubChatBtn', 'vChatMenu', 'miniChatArea', 'miniChatStack'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = canChat ? '' : 'none';
+    });
+    // Video bên trong iframe môn học
+    const canVid = canPerm('watch_video');
+    const fr = document.querySelector('#viewer iframe');
+    if (fr && fr.contentDocument) {
+      try {
+        fr.contentDocument.querySelectorAll('[data-open-videos], #tb-vid').forEach(b => {
+          b.style.display = canVid ? '' : 'none';
+        });
+      } catch {}
+    }
+  }
+
+  // Chặn click vào thẻ môn đang bị khóa theo phân quyền
+  if (!window._hubPermClickGuard) {
+    window._hubPermClickGuard = true;
+    document.addEventListener('click', e => {
+      const tile = e.target && e.target.closest && e.target.closest('.tile[data-id], .vitem-btn[data-id]');
+      if (!tile) return;
+      const id = tile.getAttribute('data-id');
+      if (id && (isSubjectHidden(id) || isSubjectLocked(id))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.toast === 'function') window.toast('Nội dung này đang bị khóa với cấp bậc của bạn.');
+      }
+    }, true);
+    setInterval(() => { if (document.visibilityState === 'visible') applyPermissions(); }, 2500);
   }
 
   let pickNameOpen = false;
@@ -2868,6 +3130,12 @@
     getUser: () => curUser,
     getProfile: () => curProfile,
     getRoleMeta,
+    getPermissions: () => hubPerms,
+    can: canPerm,
+    isSubjectHidden,
+    isSubjectLocked,
+    loadPermissions,
+    savePermissions,
     rankBadgeHtml,
     openRoleShowcase,
     showRoleTransition,
