@@ -130,14 +130,71 @@
 
   const PERM_KEYS = [
     { key: 'enter_page', label: 'Thẻ vào trang' },
-    { key: 'watch_video', label: 'Xem video' },
+    { key: 'watch_video', label: 'Xem video (chung)' },
     { key: 'use_chat', label: 'Chat' },
     { key: 'cloud_sync', label: 'Đồng bộ cloud' }
   ];
+  const SUBJECT_FEATURES = {
+    'ban-dan': {
+      features: [
+        { key: 'quiz', label: 'Quiz (Trắc nghiệm & Tự luận)' },
+        { key: 'lab', label: 'Phòng thí nghiệm (Lab)' },
+        { key: 'video', label: 'Video 3D minh họa' }
+      ],
+      videos: [
+        { id: '0', label: 'Tổng quan · Từ nắm cát đến con chip' },
+        { id: '4', label: 'Bài 4 · Lý thuyết lượng tử chất rắn' },
+        { id: '5', label: 'Bài 5 · Bán dẫn ở cân bằng' },
+        { id: '6', label: 'Bài 6 · Bán dẫn pha tạp' },
+        { id: '7', label: 'Bài 7 · Vận chuyển hạt tải' },
+        { id: '8', label: 'Bài 8 · Hạt tải dư & lưỡng cực' },
+        { id: '9', label: 'Bài 9 · Tiếp giáp p-n' },
+        { id: '10', label: 'Bài 10 · Điốt tiếp giáp p-n' },
+        { id: '11', label: 'Bài 11 · Kim loại–bán dẫn & dị tiếp giáp' },
+        { id: '12', label: 'Bài 12 · MOSFET' },
+        { id: '13', label: 'Bài 13 · BJT' }
+      ]
+    },
+    'toan-roi-rac': {
+      features: [
+        { key: 'quiz', label: 'Quiz Toán rời rạc' }
+      ]
+    },
+    'tin-hieu': {
+      features: [
+        { key: 'quiz', label: 'Quiz Tín hiệu' },
+        { key: 'lab', label: 'Phòng thí nghiệm (Lab)' },
+        { key: 'formulas', label: 'Bảng công thức' }
+      ]
+    },
+    'xac-suat-thong-ke': {
+      features: [
+        { key: 'video', label: 'Video 3D minh họa' },
+        { key: 'exam_ck', label: 'Chế độ Ôn Cuối kỳ' },
+        { key: 'exam_gk2', label: 'Chế độ Giữa kỳ 2' }
+      ]
+    },
+    'triet-hoc': {
+      features: [
+        { key: 'quiz', label: 'Quiz & Thi thử 60 câu' },
+        { key: 'handbook', label: 'Sổ tay Từ khóa bẫy' },
+        { key: 'modern', label: 'Giao diện hiện đại (3 cột)' }
+      ]
+    },
+    'phap-luat': {
+      features: [
+        { key: 'quiz', label: 'Quiz & Thi thử 40 câu' },
+        { key: 'handbook', label: 'Sổ tay 20 Bẫy Từ Khóa' },
+        { key: 'modern', label: 'Giao diện hiện đại (3 cột)' }
+      ]
+    }
+  };
   const PERMS_CACHE_KEY = 'hub.cloud.perms.v1';
   const defaultPerms = () => {
     const roles = {};
     const subject_access = {};
+    const subject_features = {};
+    const video_access = {};
     ALL_ROLE_KEYS.forEach(rk => {
       roles[rk] = {
         enter_page: true,
@@ -146,9 +203,22 @@
         cloud_sync: rk !== 'guest'
       };
       subject_access[rk] = {};
-      SUBJECTS.forEach(s => { subject_access[rk][s.id] = 'show'; });
+      subject_features[rk] = {};
+      video_access[rk] = {};
+      SUBJECTS.forEach(s => {
+        subject_access[rk][s.id] = 'show';
+        const spec = SUBJECT_FEATURES[s.id];
+        if (spec && spec.features) {
+          subject_features[rk][s.id] = {};
+          spec.features.forEach(f => { subject_features[rk][s.id][f.key] = true; });
+        }
+        if (spec && spec.videos) {
+          video_access[rk][s.id] = {};
+          spec.videos.forEach(v => { video_access[rk][s.id][v.id] = 'show'; });
+        }
+      });
     });
-    return { roles, subject_access };
+    return { roles, subject_access, subject_features, video_access };
   };
   const normalizePerms = raw => {
     const base = defaultPerms();
@@ -173,11 +243,25 @@
     ALL_ROLE_KEYS.forEach(rk => {
       if (rk === 'owner') return;
       const srcSubj = raw.subject_access && raw.subject_access[rk];
+      const srcFeat = raw.subject_features && raw.subject_features[rk];
+      const srcVid = raw.video_access && raw.video_access[rk];
       SUBJECTS.forEach(s => {
         const v = srcSubj && srcSubj[s.id];
         if (v === 'show' || v === 'lock' || v === 'hide') base.subject_access[rk][s.id] = v;
         else if (!isAdminRole(rk) && oldHide.includes(s.id)) base.subject_access[rk][s.id] = 'hide';
         else if (!isAdminRole(rk) && oldLock.includes(s.id)) base.subject_access[rk][s.id] = 'lock';
+        const spec = SUBJECT_FEATURES[s.id];
+        if (spec && spec.features && srcFeat && srcFeat[s.id]) {
+          spec.features.forEach(f => {
+            if (typeof srcFeat[s.id][f.key] === 'boolean') base.subject_features[rk][s.id][f.key] = srcFeat[s.id][f.key];
+          });
+        }
+        if (spec && spec.videos && srcVid && srcVid[s.id]) {
+          spec.videos.forEach(vd => {
+            const vv = srcVid[s.id][vd.id];
+            if (vv === 'show' || vv === 'lock' || vv === 'hide') base.video_access[rk][s.id][vd.id] = vv;
+          });
+        }
       });
     });
     return base;
@@ -200,6 +284,20 @@
   };
   const isSubjectHidden = id => getSubjectAccess(id) === 'hide';
   const isSubjectLocked = id => getSubjectAccess(id) === 'lock' || !canPerm('enter_page');
+  const canFeature = (subjId, featKey, rk = currentRoleKey()) => {
+    if (rk === 'owner') return true;
+    if (featKey === 'video' && rk === currentRoleKey() && !canPerm('watch_video')) return false;
+    const sf = hubPerms.subject_features && hubPerms.subject_features[rk] && hubPerms.subject_features[rk][subjId];
+    return sf ? sf[featKey] !== false : true;
+  };
+  const getVideoAccess = (subjId, vidId, rk = currentRoleKey()) => {
+    if (rk === 'owner') return 'show';
+    if (!canFeature(subjId, 'video', rk)) return 'lock';
+    const vm = hubPerms.video_access && hubPerms.video_access[rk] && hubPerms.video_access[rk][subjId];
+    return (vm && vm[String(vidId)]) || 'show';
+  };
+  const isVideoHidden = (subjId, vidId) => getVideoAccess(subjId, vidId) === 'hide';
+  const isVideoLocked = (subjId, vidId) => getVideoAccess(subjId, vidId) === 'lock';
 
   const cfg = window.HUB_SUPABASE || {};
   const configured = !!(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient);
@@ -1993,6 +2091,7 @@
       const draft = normalizePerms(JSON.parse(JSON.stringify(hubPerms)));
       const editableRoles = ALL_ROLE_KEYS.filter(rk => rk !== 'owner');
       let selRole = editableRoles[0];
+      const expandedSubjs = new Set();
 
       const paintPerms = () => {
         const rm = getRoleMeta(selRole);
@@ -2004,23 +2103,83 @@
 
         const featRows = PERM_KEYS.map(({ key, label }) => {
           const on = draft.roles[selRole][key] !== false;
-          return `<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent);cursor:pointer">
-            <span style="font-size:.86rem;color:var(--mt-text)">${escapeHtml(label)}</span>
-            <input type="checkbox" data-pk="${key}" ${on ? 'checked' : ''} style="width:17px;height:17px;accent-color:${rm.color};cursor:pointer">
-          </label>`;
+          return `<button type="button" data-pk="${key}" style="appearance:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 2px;cursor:pointer;opacity:${on ? '1' : '.42'};transition:opacity .15s,color .15s">
+            <span style="font-size:.86rem;font-weight:${on ? '600' : '400'};color:${on ? 'var(--mt-text)' : 'var(--mt-sub)'};text-decoration:${on ? 'none' : 'line-through'}">${escapeHtml(label)}</span>
+            <span style="font-size:.76rem;font-weight:700;color:${on ? '#56d364' : 'var(--mt-sub)'};letter-spacing:.02em">${on ? 'Bật' : 'Tắt'}</span>
+          </button>`;
         }).join('');
+
+        const modeBtn = (attrs, mode, val, text, col) =>
+          `<button type="button" ${attrs} style="appearance:none;border:0;border-bottom:2px solid ${mode === val ? col : 'transparent'};background:transparent;color:${mode === val ? col : 'var(--mt-sub)'};font:${mode === val ? '700' : '500'} .78rem/1.2 var(--mt-font);padding:3px 2px;cursor:pointer">${text}</button>`;
 
         const subjRows = SUBJECTS.map(s => {
           const mode = (draft.subject_access[selRole] && draft.subject_access[selRole][s.id]) || 'show';
-          const btn = (val, text, col) =>
-            `<button type="button" data-sa-id="${s.id}" data-sa-val="${val}" style="appearance:none;border:0;border-bottom:2px solid ${mode === val ? col : 'transparent'};background:transparent;color:${mode === val ? col : 'var(--mt-sub)'};font:${mode === val ? '700' : '500'} .8rem/1.2 var(--mt-font);padding:4px 2px;cursor:pointer">${text}</button>`;
-          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent)">
-            <span style="font-size:.86rem;color:var(--mt-text);font-weight:500">${escapeHtml(s.name)}</span>
-            <div style="display:inline-flex;gap:16px;flex:none">
-              ${btn('show', 'Mở', '#56d364')}
-              ${btn('lock', 'Khóa', '#f59e0b')}
-              ${btn('hide', 'Ẩn', '#f85149')}
+          const spec = SUBJECT_FEATURES[s.id];
+          const isOpen = expandedSubjs.has(s.id);
+          const countParts = [];
+          if (spec && spec.features) countParts.push(`${spec.features.length} tính năng`);
+          if (spec && spec.videos) countParts.push(`${spec.videos.length} video`);
+          const toggleHtml = spec
+            ? `<button type="button" data-subj-tog="${s.id}" style="appearance:none;border:0;background:transparent;color:${isOpen ? rm.color : 'var(--mt-sub)'};font:500 .76rem/1.2 var(--mt-font);cursor:pointer;padding:2px 0;margin-left:8px">${isOpen ? 'Thu gọn ▴' : `${countParts.join(' · ')} ▾`}</button>`
+            : '';
+
+          let detailHtml = '';
+          if (spec && isOpen) {
+            const sfMap = (draft.subject_features[selRole] && draft.subject_features[selRole][s.id]) || {};
+            const featListHtml = (spec.features || []).map(f => {
+              const on = sfMap[f.key] !== false;
+              return `<button type="button" data-sf-subj="${s.id}" data-sf-key="${f.key}" style="appearance:none;border:0;border-bottom:1px dashed color-mix(in srgb,var(--g) 35%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:7px 2px;cursor:pointer;opacity:${on ? '1' : '.42'};transition:opacity .15s,color .15s">
+                <span style="font-size:.82rem;font-weight:${on ? '600' : '400'};color:${on ? 'var(--mt-text)' : 'var(--mt-sub)'};text-decoration:${on ? 'none' : 'line-through'}">${escapeHtml(f.label)}</span>
+                <span style="font-size:.74rem;font-weight:700;color:${on ? '#56d364' : 'var(--mt-sub)'}">${on ? 'Mở' : 'Khóa'}</span>
+              </button>`;
+            }).join('');
+
+            let vidListHtml = '';
+            if (spec.videos && spec.videos.length) {
+              const vm = (draft.video_access[selRole] && draft.video_access[selRole][s.id]) || {};
+              const rows = spec.videos.map(v => {
+                const vmMode = vm[v.id] || 'show';
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px dashed color-mix(in srgb,var(--g) 28%,transparent)">
+                  <span style="font-size:.8rem;color:var(--mt-sub)">${escapeHtml(v.label)}</span>
+                  <div style="display:inline-flex;gap:14px;flex:none">
+                    ${modeBtn(`data-va-subj="${s.id}" data-va-id="${v.id}" data-va-val="show"`, vmMode, 'show', 'Mở', '#56d364')}
+                    ${modeBtn(`data-va-subj="${s.id}" data-va-id="${v.id}" data-va-val="lock"`, vmMode, 'lock', 'Khóa', '#f59e0b')}
+                    ${modeBtn(`data-va-subj="${s.id}" data-va-id="${v.id}" data-va-val="hide"`, vmMode, 'hide', 'Ẩn', '#f85149')}
+                  </div>
+                </div>`;
+              }).join('');
+              vidListHtml = `
+                <div style="margin-top:10px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">
+                    <span style="font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mt-sub)">Từng video (${spec.videos.length})</span>
+                    <div style="display:inline-flex;gap:12px;font-size:.74rem">
+                      <button type="button" data-va-all="${s.id}" data-va-val="show" style="appearance:none;border:0;background:transparent;color:#56d364;cursor:pointer;font-weight:600;padding:0">Mở hết</button>
+                      <button type="button" data-va-all="${s.id}" data-va-val="lock" style="appearance:none;border:0;background:transparent;color:#f59e0b;cursor:pointer;font-weight:600;padding:0">Khóa hết</button>
+                    </div>
+                  </div>
+                  ${rows}
+                </div>`;
+            }
+
+            detailHtml = `<div style="padding:4px 0 12px 18px;border-left:2px solid color-mix(in srgb,${rm.color} 45%,transparent);margin:0 0 8px 4px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:26px">${featListHtml}</div>
+              ${vidListHtml}
+            </div>`;
+          }
+
+          return `<div style="border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px">
+              <div style="display:flex;align-items:baseline;flex-wrap:wrap;min-width:0">
+                <span style="font-size:.87rem;color:var(--mt-text);font-weight:600;${spec ? 'cursor:pointer' : ''}" ${spec ? `data-subj-tog="${s.id}"` : ''}>${escapeHtml(s.name)}</span>
+                ${toggleHtml}
+              </div>
+              <div style="display:inline-flex;gap:16px;flex:none">
+                ${modeBtn(`data-sa-id="${s.id}" data-sa-val="show"`, mode, 'show', 'Mở', '#56d364')}
+                ${modeBtn(`data-sa-id="${s.id}" data-sa-val="lock"`, mode, 'lock', 'Khóa', '#f59e0b')}
+                ${modeBtn(`data-sa-id="${s.id}" data-sa-val="hide"`, mode, 'hide', 'Ẩn', '#f85149')}
+              </div>
             </div>
+            ${detailHtml}
           </div>`;
         }).join('');
 
@@ -2032,25 +2191,63 @@
             </div>
             <div class="au-msg" id="pmMsg" style="min-height:0;margin-top:-8px"></div>
             <div>
-              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Tính năng · ${escapeHtml(rm.label)}</div>
+              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Tính năng chung · ${escapeHtml(rm.label)}</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:28px">${featRows}</div>
             </div>
             <div>
-              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Nội dung từng môn · ${escapeHtml(rm.label)}</div>
+              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Nội dung &amp; tính năng từng môn · ${escapeHtml(rm.label)}</div>
               <div>${subjRows}</div>
             </div>
-            <div style="font-size:.76rem;color:var(--mt-sub)">Chủ sở hữu luôn giữ toàn quyền và không bị giới hạn bởi cấu hình này.</div>
+            <div style="font-size:.76rem;color:var(--mt-sub)">Bấm vào tên môn để mở khóa chi tiết (Quiz, Lab, Video từng bài...). Chủ sở hữu luôn giữ toàn quyền.</div>
           </div>`;
 
         body.querySelectorAll('[data-sel-rk]').forEach(b => {
           b.onclick = () => { selRole = b.dataset.selRk; paintPerms(); };
         });
-        body.querySelectorAll('[data-pk]').forEach(cb => {
-          cb.onchange = () => { draft.roles[selRole][cb.dataset.pk] = !!cb.checked; };
+        body.querySelectorAll('[data-pk]').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.pk;
+            draft.roles[selRole][k] = draft.roles[selRole][k] === false;
+            paintPerms();
+          };
         });
         body.querySelectorAll('[data-sa-id]').forEach(b => {
           b.onclick = () => {
             draft.subject_access[selRole][b.dataset.saId] = b.dataset.saVal;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-subj-tog]').forEach(el => {
+          el.onclick = () => {
+            const id = el.dataset.subjTog;
+            if (expandedSubjs.has(id)) expandedSubjs.delete(id);
+            else expandedSubjs.add(id);
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-sf-subj]').forEach(btn => {
+          btn.onclick = () => {
+            const sid = btn.dataset.sfSubj, fk = btn.dataset.sfKey;
+            draft.subject_features[selRole][sid] = draft.subject_features[selRole][sid] || {};
+            draft.subject_features[selRole][sid][fk] = draft.subject_features[selRole][sid][fk] === false;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-va-subj]').forEach(b => {
+          b.onclick = () => {
+            const sid = b.dataset.vaSubj, vid = b.dataset.vaId;
+            draft.video_access[selRole][sid] = draft.video_access[selRole][sid] || {};
+            draft.video_access[selRole][sid][vid] = b.dataset.vaVal;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-va-all]').forEach(b => {
+          b.onclick = () => {
+            const sid = b.dataset.vaAll, val = b.dataset.vaVal;
+            const spec = SUBJECT_FEATURES[sid];
+            if (!spec || !spec.videos) return;
+            draft.video_access[selRole][sid] = draft.video_access[selRole][sid] || {};
+            spec.videos.forEach(v => { draft.video_access[selRole][sid][v.id] = val; });
             paintPerms();
           };
         });
@@ -3030,14 +3227,47 @@
       const el = document.getElementById(id);
       if (el) el.style.display = canChat ? '' : 'none';
     });
-    // Video bên trong iframe môn học
-    const canVid = canPerm('watch_video');
+    // Tính năng riêng & video bên trong iframe môn học
     const fr = document.querySelector('#viewer iframe');
+    const subjId = getCurrentSubjectId();
     if (fr && fr.contentDocument) {
+      const doc = fr.contentDocument;
+      const setVis = (sel, ok) => {
+        try {
+          doc.querySelectorAll(sel).forEach(el => {
+            el.style.display = ok ? '' : 'none';
+            el.disabled = !ok;
+          });
+        } catch {}
+      };
       try {
-        fr.contentDocument.querySelectorAll('[data-open-videos], #tb-vid').forEach(b => {
-          b.style.display = canVid ? '' : 'none';
-        });
+        const canVidGlobal = canPerm('watch_video');
+        if (subjId === 'ban-dan') {
+          setVis('#tb-quiz', canFeature('ban-dan', 'quiz'));
+          setVis('#tb-lab', canFeature('ban-dan', 'lab'));
+          setVis('#tb-vid', canVidGlobal && canFeature('ban-dan', 'video'));
+          if (typeof fr.contentWindow._applyBdVidPerms === 'function') fr.contentWindow._applyBdVidPerms();
+        } else if (subjId === 'toan-roi-rac') {
+          setVis('#tb-quiz', canFeature('toan-roi-rac', 'quiz'));
+        } else if (subjId === 'tin-hieu') {
+          setVis('#btn-quiz-pop', canFeature('tin-hieu', 'quiz'));
+          setVis('#btn-lab', canFeature('tin-hieu', 'lab'));
+          setVis('#btn-fpop', canFeature('tin-hieu', 'formulas'));
+        } else if (subjId === 'triet-hoc') {
+          setVis('#tb-quiz', canFeature('triet-hoc', 'quiz'));
+          setVis('#tb-hb', canFeature('triet-hoc', 'handbook'));
+          setVis('#tb-modern', canFeature('triet-hoc', 'modern'));
+        } else if (subjId === 'phap-luat') {
+          setVis('#tb-quiz', canFeature('phap-luat', 'quiz'));
+          setVis('#tb-hb', canFeature('phap-luat', 'handbook'));
+          setVis('#tb-modern', canFeature('phap-luat', 'modern'));
+        } else if (subjId === 'lap-trinh-nang-cao') {
+          setVis('.modes button[data-v="exam"]', canFeature('lap-trinh-nang-cao', 'exam'));
+          setVis('.modes button[data-v="video"]', canVidGlobal && canFeature('lap-trinh-nang-cao', 'video'));
+          if (typeof fr.contentWindow._applyLtncPerms === 'function') fr.contentWindow._applyLtncPerms();
+        } else {
+          setVis('[data-open-videos], #tb-vid', canVidGlobal);
+        }
       } catch {}
     }
   }
@@ -3132,8 +3362,13 @@
     getRoleMeta,
     getPermissions: () => hubPerms,
     can: canPerm,
+    canFeature,
+    getSubjectAccess,
     isSubjectHidden,
     isSubjectLocked,
+    getVideoAccess,
+    isVideoHidden,
+    isVideoLocked,
     loadPermissions,
     savePermissions,
     rankBadgeHtml,
