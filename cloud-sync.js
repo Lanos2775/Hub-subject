@@ -2491,10 +2491,27 @@
           : (r.error ? r.error.message : 'Không thể lưu.');
       };
       const outBtn = dlg.querySelector('#auOut');
-      if (outBtn) outBtn.onclick = async () => {
-        await sb.auth.signOut();
-        curUser = null; curProfile = null;
-        renderBtn(); dlg.close();
+      if (outBtn) outBtn.onclick = () => {
+        const old = dlg.querySelector('#auOutConfirm');
+        if (old) { old.remove(); return; }
+        const wrap = document.createElement('div');
+        wrap.id = 'auOutConfirm';
+        wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:10px;font-size:.82rem;color:var(--mt-sub)';
+        wrap.innerHTML =
+          '<span style="flex:1 1 100%">Xóa tiến độ trên máy này khi đăng xuất? (Bản trên cloud vẫn giữ nguyên.)</span>' +
+          '<button type="button" class="au-txt" data-out="clear" style="color:var(--mt-error,#f85149)">Xóa trên máy</button>' +
+          '<button type="button" class="au-txt pri" data-out="keep">Giữ lại</button>' +
+          '<button type="button" class="au-txt" data-out="cancel">Hủy</button>';
+        msg.parentNode.insertBefore(wrap, msg.nextSibling);
+        wrap.querySelector('[data-out="cancel"]').onclick = () => wrap.remove();
+        wrap.querySelector('[data-out="keep"]').onclick = async () => {
+          await performSignOut(false);
+          dlg.close();
+        };
+        wrap.querySelector('[data-out="clear"]').onclick = async () => {
+          await performSignOut(true);
+          dlg.close();
+        };
       };
       dlg.showModal();
       return;
@@ -2690,6 +2707,29 @@
     heartbeatTimer = setInterval(() => pingPresence(false), HEARTBEAT_MS);
   }
 
+  const KEEP_ON_CLEAR = /^(theme|hub\.theme|hub_vid_vol|mt\.theme|ui\.theme)$/;
+  function clearSyncedLocalProgress() {
+    const rm = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || SYNC_SKIP.test(k) || KEEP_ON_CLEAR.test(k)) continue;
+      rm.push(k);
+    }
+    rm.forEach(k => { try { rawRemoveItem.call(localStorage, k); } catch {} });
+    try { rawRemoveItem.call(localStorage, META_KEY); rawRemoveItem.call(localStorage, PENDING_SYNC_KEY); } catch {}
+    lastPushHash = '';
+  }
+
+  async function performSignOut(clearLocal = false) {
+    unsubscribeSyncRealtime();
+    setPendingSync(false);
+    if (sb) await sb.auth.signOut();
+    if (clearLocal) clearSyncedLocalProgress();
+    curUser = null;
+    curProfile = null;
+    renderBtn();
+  }
+
   window.HubAuth = {
     configured,
     client: sb,
@@ -2710,7 +2750,7 @@
     importJsonBackup,
     notifyDirty: () => checkDirtyAndPush(800),
     mergeSnapshots,
-    signOut: async () => { unsubscribeSyncRealtime(); setPendingSync(false); if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
+    signOut: async (opts = {}) => performSignOut(!!(opts && opts.clearLocal))
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
