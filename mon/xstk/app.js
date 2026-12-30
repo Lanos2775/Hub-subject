@@ -11,15 +11,15 @@ const EXAM_MODES = [
     title: 'Giữa kỳ 2',
     short: 'GK2',
     subtitle: '37 dạng · 154 câu + 37 mẫu + 5 đề mẫu',
-    summary: 'Tuần 1–12 & 14 (sắp theo ưu tiên ôn 3 buổi).',
+    summary: 'Đã thi xong — tạm khóa để chuyển sang ôn thi Cuối kỳ.',
     scope: [
       'C1 · Trọng tâm: T9, T10, T11, T12 (bỏ 12.1)',
       'C2 · Xác suất: T5, T6, T7, T8, T14 (bỏ 14.1)',
       'C3 · Nền tảng: T1, T2, T3, T4 (giữ code Ch.3–4)',
-      'Đã loại: Ch.13, Ch.15, ATE/ATT/ATC, KĐ tương quan & code ngoài Ch.3–4',
+      'Đã khóa sau kỳ thi Giữa kỳ 2',
     ],
-    color: '#e2b714',
-    locked: false,
+    color: '#8fa8d9',
+    locked: true,
     chang: [
       { name: 'C1 · Trọng tâm', weeks: [9, 10, 11, 12] },
       { name: 'C2 · Xác suất', weeks: [5, 6, 7, 8, 14] },
@@ -32,27 +32,29 @@ const EXAM_MODES = [
     id: 'ck2',
     title: 'Cuối kỳ',
     short: 'CK',
-    subtitle: '47 dạng · Tuần 1–15',
-    summary: 'Đang khóa — chờ bộ môn chốt giới hạn & thể thức thi cuối kỳ.',
+    subtitle: '47 dạng · 194 câu + 47 mẫu',
+    summary: 'Full Tuần 1–15 (không bỏ phần nào) · Không máy tính cầm tay · Chỉ code Ch.3–4.',
     scope: [
-      'Đủ 47 dạng theo khung Portal (Tuần 1–15)',
-      'Sẽ mở khóa ngay khi chốt bỏ chương, máy tính & code',
+      'C1 · Trọng tâm CK: T12, T13, T14, T15 (đủ 12.1, T13, 14.1, T15)',
+      'C2 · Suy luận & KĐ: T9, T10, T11 (KTC, Bootstrap, Kiểm định & Lực)',
+      'C3 · Xác suất & CLT: T5, T6, T7, T8 (Bayes, Rời rạc, Liên tục, 2 BNN)',
+      'C4 · Nền tảng: T1, T2, T3, T4 (giữ code Ch.3–4 · Không dùng máy tính cầm tay)',
     ],
-    color: '#8fa8d9',
-    locked: true,
+    color: '#e2b714',
+    locked: false,
     chang: [
-      { name: 'Chặng 1', weeks: [1, 2, 3, 4] },
-      { name: 'Chặng 2', weeks: [5, 6, 7, 8] },
-      { name: 'Chặng 3', weeks: [9, 10, 11, 12, 13] },
-      { name: 'Chặng 4', weeks: [14, 15] },
+      { name: 'C1 · Trọng tâm CK', weeks: [12, 13, 14, 15] },
+      { name: 'C2 · Suy luận & KĐ', weeks: [9, 10, 11] },
+      { name: 'C3 · Xác suất & CLT', weeks: [5, 6, 7, 8] },
+      { name: 'C4 · Nền tảng', weeks: [1, 2, 3, 4] },
     ],
     allowGroup: () => true,
-    allowPart: () => true,
+    allowPart: (g, part) => part !== 'e' || g.week === 3 || g.week === 4,
   },
 ];
 const LEVELS = ['Chưa học gì', 'Đã học một số phần', 'Đã học hết, chỉ luyện đề'];
 
-let S = { level: 0, exam: 'gk2', done: {}, ans: {}, at: null };
+let S = { level: 0, exam: 'ck2', done: {}, ans: {}, at: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 delete S.soundOn;
 if (!S.ans || typeof S.ans !== 'object') S.ans = {};
@@ -1464,7 +1466,7 @@ function openExamOverlay() {
   const titleWrap = el('div', 'fl-exam-tw');
   titleWrap.append(
     el('h2', null, 'Chọn loại đề'),
-    el('p', 'fl-exam-sub', 'Giữa kỳ 2 đã lọc đúng 37 dạng trọng tâm; Cuối kỳ tạm khóa chờ chốt giới hạn.')
+    el('p', 'fl-exam-sub', 'Cuối kỳ đã mở đủ 47 dạng Tuần 1–15 (không máy tính cầm tay, chỉ có code Ch.3–4); Giữa kỳ 2 đã tạm khóa.')
   );
   const close = el('button', 'fl-exam-close', '×');
   close.type = 'button';
@@ -1622,6 +1624,12 @@ function side() {
     a4Btn.onclick = () => window.XSTK_A4_GK2.open();
     foot.append(a4Btn);
   }
+  if (ex.id === 'ck2' && window.XSTK_A4_CK) {
+    const a4Btn = el('button', 'fl-a4-toggle', 'Tờ A4 CK');
+    a4Btn.title = 'Mở tờ A4 ôn thi Cuối kỳ (Full Tuần 1–15 · Không máy tính · Chỉ code Ch.3–4)';
+    a4Btn.onclick = () => window.XSTK_A4_CK.open();
+    foot.append(a4Btn);
+  }
   bot.append(foot);
   s.append(sc, bot);
   return s;
@@ -1681,13 +1689,19 @@ function onboard(app) {
     dm.onclick = () => window.XSTK_DEMAU_UI.open();
     b.append(dm);
   }
+  if (ex.id === 'ck2' && window.XSTK_A4_CK) {
+    const a4 = el('button', 'fl-big fl-big-dm');
+    a4.append(el('span', null, 'Mở Tờ A4 ôn Cuối kỳ (Full T1–T15)'), el('small', null, '3 trang A4 + PDF 6 cột · Không máy tính · Chỉ code Ch.3–4'));
+    a4.onclick = () => window.XSTK_A4_CK.open();
+    b.append(a4);
+  }
   app.append(b);
 }
 
 /* ---------- phím tắt điều hướng nhanh ---------- */
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || !S.level) return;
-  if (document.querySelector('.fl-exam-ov, #dmOv:not([hidden])')) return;
+  if (document.querySelector('.fl-exam-ov, #dmOv:not([hidden]), #a4Ov:not([hidden]), #a4CkOv:not([hidden])')) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
 
   if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
