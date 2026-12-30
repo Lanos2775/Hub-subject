@@ -784,6 +784,11 @@
         setSavedRank(curUser.id, data.role);
       }
       pingPresence(true);
+      // Nếu mới đăng nhập Google lần đầu (display_name vẫn là tên đầy đủ Google có khoảng trắng hoặc trùng full_name), hỏi đặt tên đăng nhập
+      const isGoogle = !!(curUser.app_metadata && (curUser.app_metadata.provider === 'google' || (Array.isArray(curUser.app_metadata.providers) && curUser.app_metadata.providers.includes('google'))));
+      const gFull = (curUser.user_metadata && (curUser.user_metadata.full_name || curUser.user_metadata.name)) || '';
+      const needsName = isGoogle && (!data.display_name || /\s/.test(data.display_name) || (gFull && data.display_name === gFull));
+      if (needsName) setTimeout(() => openPickUsernameModal(), 250);
     }
     syncPanelButton();
     return curProfile;
@@ -2432,9 +2437,10 @@
           </div>`}
           <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts" style="justify-content:space-between">
-            <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
               <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
               <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
+              ${(!scopeSubj && !(curUser.identities && curUser.identities.some(i => i.provider === 'google'))) ? '<button type="button" class="au-txt" id="auLinkGoogle">Liên kết Google</button>' : ''}
               <input type="file" id="auImpFile" accept=".json,application/json" hidden>
             </div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
@@ -2502,6 +2508,20 @@
           ? (scopeSubj ? `Đã lưu ${r.count} mục môn ${scopeName} lên cloud.` : 'Đã lưu lên cloud thành công.')
           : (r.error ? r.error.message : 'Không thể lưu.');
       };
+      const linkGBtn = dlg.querySelector('#auLinkGoogle');
+      if (linkGBtn) linkGBtn.onclick = async () => {
+        msg.className = 'au-msg'; msg.textContent = 'Đang chuyển sang Google để liên kết...';
+        const { error } = await sb.auth.linkIdentity({
+          provider: 'google',
+          options: { redirectTo: location.origin + location.pathname }
+        });
+        if (error) {
+          msg.className = 'au-msg err';
+          msg.textContent = /manual linking|disabled/i.test(error.message || '')
+            ? 'Hãy bật "Manual Linking" trong Supabase → Authentication → Providers trước.'
+            : (error.message || 'Không liên kết được Google.');
+        }
+      };
       const outBtn = dlg.querySelector('#auOut');
       if (outBtn) outBtn.onclick = () => {
         const old = dlg.querySelector('#auOutConfirm');
@@ -2548,7 +2568,11 @@
               <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
               <input type="file" id="auImpFile" accept=".json,application/json" hidden>
             </div>` : ''}
-            <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="au-txt" id="auGoogle" style="display:inline-flex;align-items:center;gap:7px">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                <span>Google</span>
+              </button>
               <button type="button" class="au-txt" data-close>Đóng</button>
               <button type="submit" class="au-txt pri">${mode === 'login' ? 'Đăng Nhập' : 'Tạo Tài Khoản'}</button>
             </div>
@@ -2556,6 +2580,16 @@
         </form>`;
       dlg.querySelectorAll('.au-x,[data-close]').forEach(b => b.onclick = () => dlg.close());
       dlg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; paint(); });
+      const gBtn = dlg.querySelector('#auGoogle');
+      if (gBtn) gBtn.onclick = async () => {
+        const gm = dlg.querySelector('#auMsg');
+        gm.className = 'au-msg'; gm.textContent = 'Đang chuyển sang Google...';
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: location.origin + location.pathname }
+        });
+        if (error) { gm.className = 'au-msg err'; gm.textContent = error.message; }
+      };
       if (scopeSubj) {
         const msg0 = dlg.querySelector('#auMsg');
         dlg.querySelector('#auExpJson').onclick = () => {
@@ -2746,6 +2780,49 @@
     curUser = null;
     curProfile = null;
     renderBtn();
+  }
+
+  let pickNameOpen = false;
+  function openPickUsernameModal() {
+    if (pickNameOpen || !sb || !curUser || !curProfile) return;
+    pickNameOpen = true;
+    const dlg = buildDialog();
+    dlg.innerHTML = `
+      <div class="au-h"><h2>Chọn Tên Đăng Nhập</h2></div>
+      <form class="au-b" id="pnForm">
+        <label class="au-f">Tên hiển thị (tối thiểu 3 ký tự, không khoảng trắng)
+          <input id="pnInput" required minlength="3" maxlength="32" autocomplete="username" placeholder="vd. minh01" value="">
+        </label>
+        <div class="au-msg" id="pnMsg"></div>
+        <div class="au-acts" style="justify-content:flex-end">
+          <button type="submit" class="au-txt pri">Lưu Tên</button>
+        </div>
+      </form>`;
+    dlg.querySelector('#pnForm').onsubmit = async ev => {
+      ev.preventDefault();
+      const raw = dlg.querySelector('#pnInput').value.trim();
+      const m = dlg.querySelector('#pnMsg');
+      if (raw.length < 3 || /\s/.test(raw)) {
+        m.className = 'au-msg err';
+        m.textContent = 'Tên đăng nhập tối thiểu 3 ký tự và không chứa khoảng trắng.';
+        return;
+      }
+      m.className = 'au-msg'; m.textContent = 'Đang lưu...';
+      const { error } = await sb.from('profiles').update({ display_name: raw }).eq('id', curUser.id);
+      if (error) {
+        m.className = 'au-msg err';
+        m.textContent = /unique|duplicate|23505/i.test(error.message || '')
+          ? 'Tên này đã có người dùng rồi, bạn chọn tên khác nhé.'
+          : error.message;
+        return;
+      }
+      curProfile.display_name = raw;
+      renderBtn();
+      pickNameOpen = false;
+      dlg.close();
+    };
+    dlg.addEventListener('close', () => { pickNameOpen = false; }, { once: true });
+    if (!dlg.open) dlg.showModal();
   }
 
   let banKickInFlight = false;
