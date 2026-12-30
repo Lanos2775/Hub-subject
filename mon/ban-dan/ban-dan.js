@@ -1034,21 +1034,37 @@ window.renderLS = renderLS;
       '<div class="vp-thumb-ph" style="display:none"><small>Vật lý bán dẫn</small><span>' + v.badge + '</span></div>';
     return '<div class="vp-thumb">' + imgHtml + '<span class="vp-dur">' + v.dur + '</span>' + progHtml + '</div>';
   }
+  const _hubAuth = () => { try { return window.parent && window.parent !== window && window.parent.HubAuth ? window.parent.HubAuth : null; } catch { return null; } };
+  const _bdCan = fk => { const ha = _hubAuth(); return !ha || !ha.canFeature || ha.canFeature('ban-dan', fk); };
+  const _bdVidAcc = vidId => { const ha = _hubAuth(); return (ha && ha.getVideoAccess) ? ha.getVideoAccess('ban-dan', String(vidId)) : 'show'; };
+  const _bdNotifyLock = msg => {
+    const ha = _hubAuth();
+    try { if (window.parent && typeof window.parent.toast === 'function') { window.parent.toast(msg); return; } } catch {}
+    if (ha && typeof ha.showNotification === 'function') return;
+    alert(msg);
+  };
   function renderVidHome() {
     if (!vpGridEl) return;
     vpGridEl.innerHTML = '';
     BAN_DAN_VID_ORDER.forEach(vidId => {
+      const acc = _bdVidAcc(vidId);
+      if (acc === 'hide') return;
+      const locked = acc === 'lock';
       const v = BAN_DAN_VIDEOS[vidId];
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'vp-card';
+      card.className = 'vp-card' + (locked ? ' is-locked' : '');
+      if (locked) card.style.opacity = '.5';
       card.innerHTML =
         renderThumbHtml(vidId, v) +
         '<div class="vp-cinfo">' +
           '<span class="vp-ctitle">' + v.title + '</span>' +
-          '<span class="vp-cmeta"><span class="vp-cbadge' + (vidId === '0' ? ' is-ov' : '') + '">' + v.badge + '</span><span>Vật lý bán dẫn</span></span>' +
+          '<span class="vp-cmeta"><span class="vp-cbadge' + (vidId === '0' ? ' is-ov' : '') + '">' + v.badge + '</span><span>' + (locked ? 'Đã khóa' : 'Vật lý bán dẫn') + '</span></span>' +
         '</div>';
-      card.onclick = () => openVidPopup(vidId);
+      card.onclick = () => {
+        if (locked) { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+        openVidPopup(vidId);
+      };
       vpGridEl.appendChild(card);
     });
   }
@@ -1057,17 +1073,24 @@ window.renderLS = renderLS;
     vpSideEl.innerHTML = '';
     BAN_DAN_VID_ORDER.forEach(vidId => {
       if (vidId === String(activeId)) return;
+      const acc = _bdVidAcc(vidId);
+      if (acc === 'hide') return;
+      const locked = acc === 'lock';
       const v = BAN_DAN_VIDEOS[vidId];
       const item = document.createElement('button');
       item.type = 'button';
-      item.className = 'vp-item';
+      item.className = 'vp-item' + (locked ? ' is-locked' : '');
+      if (locked) item.style.opacity = '.5';
       item.innerHTML =
         renderThumbHtml(vidId, v) +
         '<div class="vp-itxt">' +
           '<span class="vp-ititle">' + v.title + '</span>' +
-          '<span class="vp-ich">' + v.badge + '</span>' +
+          '<span class="vp-ich">' + v.badge + (locked ? ' · Đã khóa' : '') + '</span>' +
         '</div>';
-      item.onclick = () => openVidPopup(vidId);
+      item.onclick = () => {
+        if (locked) { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+        openVidPopup(vidId);
+      };
       vpSideEl.appendChild(item);
     });
   }
@@ -1138,6 +1161,7 @@ window.renderLS = renderLS;
     vpFrame.src = 'about:blank';
   }
   function openVidHome() {
+    if (!_bdCan('video')) { _bdNotifyLock('Video môn Bán dẫn đang bị khóa với cấp bậc của bạn.'); return; }
     ensureVidPopup();
     stopVidFrame();
     vpMode = 'home';
@@ -1152,8 +1176,10 @@ window.renderLS = renderLS;
     if (bv) { bv.classList.add('on'); bv.setAttribute('aria-pressed', 'true'); }
   }
   function openVidPopup(id) {
+    if (!_bdCan('video')) { _bdNotifyLock('Video môn Bán dẫn đang bị khóa với cấp bậc của bạn.'); return; }
     if (id === undefined || id === null || id === '') { openVidHome(); return; }
     const key = BAN_DAN_VIDEOS[String(id)] ? String(id) : '0';
+    if (_bdVidAcc(key) !== 'show') { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
     const info = BAN_DAN_VIDEOS[key];
     ensureVidPopup();
     vpMode = 'watch';
@@ -1183,6 +1209,15 @@ window.renderLS = renderLS;
     if (bv) { bv.classList.remove('on'); bv.setAttribute('aria-pressed', 'false'); }
   }
   window.VideoPopup = { open: id => openVidPopup(id), openHome: openVidHome, close: closeVidPopup, toggleFs: toggleVidFs };
+  window._applyBdVidPerms = () => {
+    if (!vpOv || vpOv.hidden) return;
+    if (!_bdCan('video')) { closeVidPopup(); return; }
+    if (vpMode === 'home') renderVidHome();
+    else if (vpCurId) {
+      if (_bdVidAcc(vpCurId) !== 'show') openVidHome();
+      else renderVidPlaylist(vpCurId);
+    }
+  };
 
   let cur = '7';
   const idx = () => BAN_DAN_LESSONS.findIndex(l => String(l.id) === String(cur));
@@ -1222,6 +1257,7 @@ window.renderLS = renderLS;
   $('tb-prev').onclick = () => go(-1);
   $('tb-next').onclick = () => go(1);
   $('tb-lab').onclick = () => {
+    if (!_bdCan('lab')) { _bdNotifyLock('Phòng thí nghiệm đang bị khóa với cấp bậc của bạn.'); return; }
     const bd = $('tb-badge').textContent;
     const L = bd === 'Buổi 1' ? window.LabB1
             : bd === 'Buổi 2' ? window.LabB2
