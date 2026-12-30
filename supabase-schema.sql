@@ -275,6 +275,12 @@ begin
 exception when duplicate_object then null;
 end $$;
 
+do $$
+begin
+  alter publication supabase_realtime add table public.profiles;
+exception when duplicate_object then null;
+end $$;
+
 -- ============================================================================
 -- 8. Bảng thông báo hệ thống (Admin phát tới người dùng)
 -- ============================================================================

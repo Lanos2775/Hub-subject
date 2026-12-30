@@ -764,6 +764,9 @@
       console.warn('[HubAuth] loadProfile error:', error);
     } else if (!data) {
       lastProfErr = 'Không thấy dòng trong bảng profiles (id=' + curUser.id.slice(0, 8) + '…).';
+    } else if (data.is_banned) {
+      await handleBannedKick();
+      return null;
     } else {
       lastProfErr = '';
       const prevRole = getSavedRank(curUser.id);
@@ -876,6 +879,15 @@
           if (hashSnapshot(row.data) === lastPushHash) return;
           clearTimeout(remotePullTimer);
           remotePullTimer = setTimeout(() => { pullState(false); }, 350);
+        })
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${curUser.id}`
+        }, payload => {
+          const row = payload && payload.new;
+          if (row && row.is_banned) handleBannedKick();
         });
       ch.subscribe();
       syncChannel = ch;
@@ -2591,7 +2603,13 @@
           if (!email) { msg.className = 'au-msg err'; msg.textContent = 'Không tìm thấy tên đăng nhập này.'; return; }
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) { msg.className = 'au-msg err'; msg.textContent = error.message; return; }
-          curUser = data.user; await loadProfile(true);
+          curUser = data.user;
+          const prof = await loadProfile(true);
+          if (!prof) {
+            msg.className = 'au-msg err';
+            msg.textContent = curUser ? 'Không tải được hồ sơ tài khoản.' : 'Tài khoản của bạn đã bị khóa bởi quản trị viên.';
+            return;
+          }
           const pr = await pullState(false);
           if (pr.empty) await pushState();
           renderBtn();
@@ -2728,6 +2746,21 @@
     curUser = null;
     curProfile = null;
     renderBtn();
+  }
+
+  let banKickInFlight = false;
+  async function handleBannedKick() {
+    if (banKickInFlight) return;
+    banKickInFlight = true;
+    try {
+      await performSignOut(false);
+      openAuthModal('login');
+      const dlg = document.getElementById('authDlg');
+      const m = dlg && dlg.querySelector('#auMsg');
+      if (m) { m.className = 'au-msg err'; m.textContent = 'Tài khoản của bạn đã bị khóa bởi quản trị viên.'; }
+    } finally {
+      setTimeout(() => { banKickInFlight = false; }, 1200);
+    }
   }
 
   window.HubAuth = {
