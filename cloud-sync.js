@@ -784,11 +784,18 @@
         setSavedRank(curUser.id, data.role);
       }
       pingPresence(true);
-      // Nếu mới đăng nhập Google lần đầu (display_name vẫn là tên đầy đủ Google có khoảng trắng hoặc trùng full_name), hỏi đặt tên đăng nhập
+      // Nếu mới đăng nhập Google lần đầu (display_name là rỗng, có khoảng trắng, trùng full_name, hoặc mặc định từ email prefix) -> hỏi đặt tên đăng nhập
       const isGoogle = !!(curUser.app_metadata && (curUser.app_metadata.provider === 'google' || (Array.isArray(curUser.app_metadata.providers) && curUser.app_metadata.providers.includes('google'))));
       const gFull = (curUser.user_metadata && (curUser.user_metadata.full_name || curUser.user_metadata.name)) || '';
-      const needsName = isGoogle && (!data.display_name || /\s/.test(data.display_name) || (gFull && data.display_name === gFull));
-      if (needsName) setTimeout(() => openPickUsernameModal(), 250);
+      const emailPrefix = (curUser.email || '').split('@')[0];
+      const nameConfirmed = (() => { try { return localStorage.getItem('hub.cloud.name_ok.' + curUser.id) === '1'; } catch { return false; } })();
+      const needsName = isGoogle && !nameConfirmed && (
+        !data.display_name ||
+        /\s/.test(data.display_name) ||
+        (gFull && data.display_name === gFull) ||
+        (emailPrefix && data.display_name.toLowerCase() === emailPrefix.toLowerCase())
+      );
+      if (needsName) setTimeout(() => openPickUsernameModal(false), 300);
     }
     syncPanelButton();
     return curProfile;
@@ -2430,7 +2437,12 @@
           <div class="au-profile">
             ${rankBadgeHtml(role, { size: 176, cls: 'assemble hoverable' })}
             <div class="au-meta">
-              <div class="au-name">${escapeHtml(bestName())}</div>
+              <div class="au-name" style="display:inline-flex;align-items:center;gap:8px">
+                <span>${escapeHtml(bestName())}</span>
+                <button type="button" id="auEditName" aria-label="Đổi tên đăng nhập" title="Đổi tên đăng nhập" style="border:0;background:transparent;color:var(--mt-sub);padding:2px;cursor:pointer;display:inline-flex;align-items:center;transition:color .15s">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                </button>
+              </div>
               <div class="au-role-txt" style="color:${rk.color}">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
               <div class="au-sync"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
             </div>
@@ -2451,6 +2463,8 @@
           </div>
         </div>`;
       dlg.querySelector('.au-x').onclick = () => dlg.close();
+      const editNameBtn = dlg.querySelector('#auEditName');
+      if (editNameBtn) editNameBtn.onclick = () => { dlg.close(); openPickUsernameModal(true); };
       const bw = dlg.querySelector('.rb-wrap');
       if (bw) {
         setTimeout(() => { bw.classList.remove('assemble'); bw.classList.add('idle'); }, 1180);
@@ -2783,21 +2797,27 @@
   }
 
   let pickNameOpen = false;
-  function openPickUsernameModal() {
+  function openPickUsernameModal(allowCancel = false) {
     if (pickNameOpen || !sb || !curUser || !curProfile) return;
     pickNameOpen = true;
     const dlg = buildDialog();
+    const curName = (allowCancel && curProfile.display_name) ? curProfile.display_name : '';
     dlg.innerHTML = `
-      <div class="au-h"><h2>Chọn Tên Đăng Nhập</h2></div>
+      <div class="au-h"><h2>${allowCancel ? 'Đổi Tên Đăng Nhập' : 'Chọn Tên Đăng Nhập'}</h2>${allowCancel ? '<button type="button" class="au-x" aria-label="Đóng">×</button>' : ''}</div>
       <form class="au-b" id="pnForm">
         <label class="au-f">Tên hiển thị (tối thiểu 3 ký tự, không khoảng trắng)
-          <input id="pnInput" required minlength="3" maxlength="32" autocomplete="username" placeholder="vd. minh01" value="">
+          <input id="pnInput" required minlength="3" maxlength="32" autocomplete="username" placeholder="vd. minh01" value="${escapeHtml(curName)}">
         </label>
         <div class="au-msg" id="pnMsg"></div>
         <div class="au-acts" style="justify-content:flex-end">
+          ${allowCancel ? '<button type="button" class="au-txt" id="pnCancel">Hủy</button>' : ''}
           <button type="submit" class="au-txt pri">Lưu Tên</button>
         </div>
       </form>`;
+    const xBtn = dlg.querySelector('.au-x');
+    if (xBtn) xBtn.onclick = () => { pickNameOpen = false; dlg.close(); };
+    const cBtn = dlg.querySelector('#pnCancel');
+    if (cBtn) cBtn.onclick = () => { pickNameOpen = false; dlg.close(); };
     dlg.querySelector('#pnForm').onsubmit = async ev => {
       ev.preventDefault();
       const raw = dlg.querySelector('#pnInput').value.trim();
@@ -2817,9 +2837,11 @@
         return;
       }
       curProfile.display_name = raw;
+      try { rawSetItem.call(localStorage, 'hub.cloud.name_ok.' + curUser.id, '1'); } catch {}
       renderBtn();
       pickNameOpen = false;
       dlg.close();
+      if (allowCancel) openAuthModal('login');
     };
     dlg.addEventListener('close', () => { pickNameOpen = false; }, { once: true });
     if (!dlg.open) dlg.showModal();
