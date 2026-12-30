@@ -2560,7 +2560,7 @@
             msg.textContent = 'Tên đăng nhập tối thiểu 3 ký tự và không chứa khoảng trắng.';
             return;
           }
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: rawName } } });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname, data: { display_name: rawName } } });
           if (error) { msg.className = 'au-msg err'; msg.textContent = error.message; return; }
           if (data.session) {
             curUser = data.user; await loadProfile(false); await pushState(); renderBtn();
