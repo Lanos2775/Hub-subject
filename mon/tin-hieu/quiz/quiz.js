@@ -28,8 +28,13 @@ window.QZ = (() => {
         const cleared = [];
         for (const id of Object.keys(S)) {
             if (id !== keepId && S[id] && !S[id].ok) {
+                const q = byId(id);
+                const kept = q && q.k === 'multi' && Array.isArray(S[id].v)
+                    ? S[id].v.filter(i => q.a.includes(i))
+                    : [];
                 delete S[id];
-                delete tmp[id];
+                if (kept.length) tmp[id] = kept;
+                else delete tmp[id];
                 cleared.push(id);
                 changed = true;
             }
