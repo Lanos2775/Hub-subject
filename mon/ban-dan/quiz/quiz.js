@@ -319,6 +319,9 @@
         if (prev?.keptValues?.some(Boolean)) {
           essaySaved[k] = { values: prev.keptValues, submitted: false, right: false };
           essayPartialSaved = true;
+        } else if (essaySaved[k] && !essaySaved[k].submitted) {
+          delete essaySaved[k];
+          essayPartialSaved = true;
         }
         delete essaySessionWrong[k];
         essayState.openSol.delete(k);
@@ -694,7 +697,7 @@
 
   function renderCoreEssayCard(item) {
     const { key, code, task } = item;
-    const st = essaySaved[key] || essaySessionWrong[key] || null;
+    const st = essaySessionWrong[key] || essaySaved[key] || null;
     const submitted = !!st?.submitted;
     const solOpen = essayState.openSol.has(key);
 
@@ -744,6 +747,12 @@
             cls += ok ? ' qm-good' : ' qm-bad';
             note = (ok ? 'Đúng · ' : 'Đáp án · ') + formatExpected(f.value);
             if (ok) rightCount++;
+          } else if (valStr !== '') {
+            const tol = Math.max(Math.abs(f.value) * 0.01, 1e-12);
+            if (Math.abs(parseNumber(valStr) - f.value) <= tol) {
+              cls += ' qm-good';
+              note = 'Đã đúng';
+            }
           }
           return `<label class="${cls}">
             <span class="qm-flabel">${formatLabel(f.label)}</span>
@@ -893,7 +902,7 @@
       railHtml += `<div class="qm-rgrp">Tuần ${w}</div>`;
       (weeks[w]?.items || []).forEach((task, i) => {
         const key = `${w}-${i}`;
-        const st = essaySaved[key] || essaySessionWrong[key];
+        const st = essaySessionWrong[key] || essaySaved[key];
         let cls = 'qm-rb';
         if (st?.submitted) cls += st.right ? ' qm-ok' : ' qm-bad';
         if (essayState.currentKey === key) cls += ' qm-cur';
@@ -991,7 +1000,7 @@
         const it = allByKey.get(k);
         if (!it) return;
         if (it.kind === 'core') {
-          const st = essaySaved[k] || essaySessionWrong[k];
+          const st = essaySessionWrong[k] || essaySaved[k];
           if (st?.submitted) rb.classList.add(st.right ? 'qm-ok' : 'qm-bad');
         } else {
           if (isSpecialDone(it.sp)) rb.classList.add('qm-ok');

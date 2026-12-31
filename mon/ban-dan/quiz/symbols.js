@@ -103,14 +103,14 @@ $V_H$ || mV → V || Điện áp Hall đo ngang theo chiều $W$ (Hall voltage) 
   // ===== TUẦN 10: HẠT TẢI MẤT CÂN BẰNG =====
   def('10-0', String.raw`
 $p_0$ || cm⁻³ || Nồng độ lỗ trống cân bằng nhiệt (equilibrium hole concentration) || Hạt thiểu số trong mẫu loại $n$, tính từ định luật tác dụng khối lượng $p_0 = n_i^2/N_D$.
-$\delta p_{ss}$ || cm⁻³ || Nồng độ lỗ trống dư ở trạng thái ổn định (steady-state excess holes) || Trong công thức viết gọn là $u_{ss}$; bằng tích tốc độ tạo sinh quang và thời gian sống ($g'\tau_p$).
+$\delta p_{ss}$ || cm⁻³ || Nồng độ lỗ trống dư ở trạng thái ổn định (steady-state excess holes) || Bằng tích tốc độ tạo sinh quang và thời gian sống: $\delta p_{ss} = g'\tau_p$.
 $\delta p_{ss}/n_0$ || % || Tỷ lệ tiêm hạt tải (injection level) || Tỷ số giữa phần dư ổn định và nồng độ hạt đa số $n_0 = N_D$, dùng để kiểm tra điều kiện kích thích mức thấp.
 $t_{1/2}$ || µs || Thời gian bán hủy phần dư (half-life of excess carriers) || Thời gian tính từ lúc tắt nguồn sáng ($t=0$) để phần dư $\delta p(t)$ giảm còn một nửa $\delta p_{ss}$.
 `, String.raw`
 $N_D,\ n_0$ || cm⁻³ || Nồng độ donor và nồng độ electron cân bằng || Ion hóa hoàn toàn nên $n_0 \approx N_D$.
 $g'$ || cm⁻³·s⁻¹ || Tốc độ tạo sinh cặp electron–lỗ trống do ánh sáng (optical generation rate) || Số cặp hạt tải sinh thêm trong $1\text{ cm}^3$ mỗi giây.
 $\tau_p$ || µs → s || Thời gian sống hạt thiểu số lỗ trống (minority carrier lifetime) || Công thức viết gọn là $\tau$; đổi sang giây ($1\text{ µs} = 10^{-6}\text{ s}$) khi nhân với $g'$.
-$u,\ u(t),\ \dot u$ || cm⁻³ || Ký hiệu gọn của nồng độ hạt tải dư trong bảng công thức || Ở bài này $u \equiv \delta p(t)$ và $\dot u = d(\delta p)/dt$; khi tắt sáng, chỉ phần dư $u(t)$ tắt về $0$.
+$\delta p(t),\ d(\delta p)/dt$ || cm⁻³, cm⁻³·s⁻¹ || Nồng độ lỗ trống dư và tốc độ biến thiên theo thời gian || Phương trình tái hợp đều: $d(\delta p)/dt = g' - \delta p/\tau_p$; khi tắt sáng ($g'=0$), chỉ phần dư $\delta p(t)$ tắt về $0$.
 $n_i,\ T$ || cm⁻³, K || Nồng độ hạt tải nội tại Si và nhiệt độ || $n_i = 1{,}5\cdot 10^{10}\text{ cm}^{-3}$ ở $T = 300\text{ K}$.
 `);
 
@@ -121,8 +121,8 @@ $J_n(2L_n)$ || A/cm² || Mật độ dòng khuếch tán electron tại $x = 2L_
 $N_A$ || cm⁻³ || Nồng độ tạp chất acceptor || Cho biết mẫu thuộc loại $p$, nên electron là hạt tải thiểu số cần theo dõi.
 $D_n$ || cm²/s || Hệ số khuếch tán electron (electron diffusion coefficient) || Dùng để tính cả $L_n$ và mật độ dòng khuếch tán $J_n$.
 $\tau_n$ || µs → s || Thời gian sống electron thiểu số || Đổi sang giây ($1\text{ µs} = 10^{-6}\text{ s}$) trước khi lấy căn tính $L_n$ theo cm.
-$\delta n(0)$ || cm⁻³ || Nồng độ electron dư cố định tại bề mặt $x = 0$ || Trong bảng công thức ký hiệu gọn là $u_0$.
-$u,\ x,\ n'$ || cm⁻³, cm, cm⁻⁴ || Ký hiệu trong công thức khuếch tán dừng || $u = \delta n(x)$ là nồng độ dư theo chiều sâu $x$; $n' = d(\delta n)/dx$ là đạo hàm theo $x$.
+$\delta n(0)$ || cm⁻³ || Nồng độ electron dư cố định tại bề mặt $x = 0$ || Giá trị biên của phân bố $\delta n(x) = \delta n(0)e^{-x/L_n}$.
+$\delta n(x),\ x,\ d(\delta n)/dx$ || cm⁻³, cm, cm⁻⁴ || Nồng độ electron dư, chiều sâu và gradient nồng độ || Phương trình khuếch tán dừng: $D_n\,d^2(\delta n)/dx^2 = \delta n/\tau_n$; đạo hàm theo $x$ là $d(\delta n)/dx = -\delta n(x)/L_n$.
 @qOnly
 `);
 
