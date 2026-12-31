@@ -183,7 +183,8 @@
       ],
       videos: [
         { id: 'b1', label: 'CH.1 · Bài 1 · Vấn đề cơ bản của Triết học' },
-        { id: 'b2', label: 'CH.1 · Bài 2 · Triết học Mác – Lênin' }
+        { id: 'b2', label: 'CH.1 · Bài 2 · Triết học Mác – Lênin' },
+        { id: 'b3', label: 'CH.2 · Bài 3 · Vật chất, Ý thức & Quan hệ biện chứng' }
       ]
     },
     'phap-luat': {
