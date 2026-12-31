@@ -273,9 +273,19 @@
     for (const id of Object.keys(mcqSessionWrong)) {
       if (id !== keepMcqId) { delete mcqSessionWrong[id]; mcqState.openExp.delete(id); }
     }
+    let essayPartialSaved = false;
     for (const k of Object.keys(essaySessionWrong)) {
-      if (k !== keepEssayKey) { delete essaySessionWrong[k]; essayState.openSol.delete(k); }
+      if (k !== keepEssayKey) {
+        const prev = essaySessionWrong[k];
+        if (prev?.keptValues?.some(Boolean)) {
+          essaySaved[k] = { values: prev.keptValues, submitted: false, right: false };
+          essayPartialSaved = true;
+        }
+        delete essaySessionWrong[k];
+        essayState.openSol.delete(k);
+      }
     }
+    if (essayPartialSaved) saveJSON(STORE_ESSAY, essaySaved);
     for (const id of Object.keys(specialCheckWrong)) {
       if (id !== keepSpId) delete specialCheckWrong[id];
     }
@@ -955,13 +965,13 @@
       }
       clearAllSessionWrong(null, key, null);
       essayState.currentKey = key;
-      let rightCount = 0;
-      it.task.fields.forEach((f, i) => {
+      const keptValues = it.task.fields.map((f, i) => {
         const tol = Math.max(Math.abs(f.value) * 0.01, 1e-12);
-        if (Math.abs(parseNumber(values[i]) - f.value) <= tol) rightCount++;
+        return Math.abs(parseNumber(values[i]) - f.value) <= tol ? values[i] : '';
       });
+      const rightCount = keptValues.filter(Boolean).length;
       const right = rightCount === it.task.fields.length;
-      const payload = { values, submitted: true, right };
+      const payload = { values, keptValues, submitted: true, right };
       if (right) {
         essaySaved[key] = payload;
         delete essaySessionWrong[key];
