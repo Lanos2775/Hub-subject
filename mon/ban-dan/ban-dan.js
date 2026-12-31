@@ -1113,6 +1113,7 @@ window.renderLS = renderLS;
         '<button class="vp-logo-btn" type="button" aria-label="Trang chính video" title="Trang chính video">' +
           logoSvg + '<span>NaN</span>' +
         '</button>' +
+        '<button class="vp-top-act" id="vp-hub-btn" type="button" style="margin-left:auto;margin-right:14px;appearance:none;border:0;background:transparent;color:#9a9da3;font:600 13px/1 var(--font-ui,sans-serif);cursor:pointer">Tất cả video Hub</button>' +
         '<button class="vp-top-act" id="vp-back-btn" type="button">Đóng</button>' +
       '</div>' +
       '<div id="vp-home" hidden>' +
@@ -1152,6 +1153,17 @@ window.renderLS = renderLS;
       else closeVidPopup();
     };
     vpBackBtn.onclick = closeVidPopup;
+    const hubBtn = $('vp-hub-btn');
+    if (hubBtn) hubBtn.onclick = () => {
+      try {
+        if (window.parent && window.parent !== window && window.parent.HubVideoPortal) {
+          closeVidPopup();
+          window.parent.HubVideoPortal.open('ban-dan');
+          return;
+        }
+      } catch {}
+      openVidHome();
+    };
   }
   function stopVidFrame() {
     exitVidFs();

@@ -178,7 +178,12 @@
       features: [
         { key: 'quiz', label: 'Quiz & Thi thử 60 câu' },
         { key: 'handbook', label: 'Sổ tay Từ khóa bẫy' },
-        { key: 'modern', label: 'Giao diện hiện đại (3 cột)' }
+        { key: 'modern', label: 'Giao diện hiện đại (3 cột)' },
+        { key: 'video', label: 'Video bài giảng' }
+      ],
+      videos: [
+        { id: 'b1', label: 'CH.1 · Bài 1 · Vấn đề cơ bản của Triết học' },
+        { id: 'b2', label: 'CH.1 · Bài 2 · Triết học Mác – Lênin' }
       ]
     },
     'phap-luat': {
@@ -3257,6 +3262,8 @@
           setVis('#tb-quiz', canFeature('triet-hoc', 'quiz'));
           setVis('#tb-hb', canFeature('triet-hoc', 'handbook'));
           setVis('#tb-modern', canFeature('triet-hoc', 'modern'));
+          setVis('#tb-vid', canVidGlobal && canFeature('triet-hoc', 'video'));
+          if (typeof fr.contentWindow._applyTrietVidPerms === 'function') fr.contentWindow._applyTrietVidPerms();
         } else if (subjId === 'phap-luat') {
           setVis('#tb-quiz', canFeature('phap-luat', 'quiz'));
           setVis('#tb-hb', canFeature('phap-luat', 'handbook'));

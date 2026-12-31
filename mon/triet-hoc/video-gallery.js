@@ -1,0 +1,378 @@
+/* Trình chọn & phát Video Triết học kiểu YouTube (kèm tóm tắt nội dung đầy đủ) */
+(() => {
+  'use strict';
+
+  const TRIET_VID_ORDER = ['b1', 'b2'];
+  const TRIET_VIDEOS = {
+    b1: {
+      src: 'video/triet-b1-van-de-co-ban-b6.html',
+      thumb: 'video/thumbs/b1.jpg',
+      badge: 'CH.1 · Bài 1',
+      dur: '5:46',
+      sec: 346,
+      title: 'Khái lược & Vấn đề cơ bản của Triết học',
+      short: 'Nguồn gốc Đông–Tây, thế giới quan, 2 mặt vấn đề cơ bản, CNDV/CNDT, khả tri/bất khả tri, PBC/PSH.',
+      lead: 'Giải quyết trọn bộ kiến thức nền tảng Chương 1 qua câu chuyện đối thoại giữa Trâm và Phúc (giữa “manifest tiền tự về” và “phải đi làm mới có lương”).',
+      sections: [
+        {
+          heading: '1. Nguồn gốc & Khái niệm',
+          items: [
+            'Ra đời khoảng thế kỷ VIII–VI TCN ở cả phương Đông lẫn phương Tây: Trung Hoa (“Triết” = trí, hiểu sâu), Ấn Độ (“Darshana” = chiêm ngưỡng, suy ngẫm), Hy Lạp (“Philosophia” = yêu mến sự thông thái).',
+            '2 nguồn gốc: nhận thức (khả năng khái quát, trừu tượng hóa) và xã hội (phân công lao động, trí óc tách khỏi chân tay, xã hội có giai cấp).',
+            'Thế giới quan gồm huyền thoại, tôn giáo và triết học — triết học là hạt nhân lý luận của thế giới quan, nghiên cứu quy luật vận động, phát triển chung nhất của tự nhiên, xã hội và tư duy.',
+            'Đối tượng qua các thời kỳ: từ “triết học tự nhiên” → thần học trung cổ → thế kỷ XV–XVIII các khoa học dần tách riêng (Hegel là người cuối cùng còn coi triết học là “khoa học của mọi khoa học”).'
+          ]
+        },
+        {
+          heading: '2. Vấn đề cơ bản của triết học (Ăngghen)',
+          items: [
+            'Quan hệ giữa tư duy (ý thức) và tồn tại (vật chất), gồm 2 mặt: (1) Cái nào có trước, quyết định cái nào? (2) Con người có nhận thức được thế giới hay không?',
+            'Chủ nghĩa duy vật (vật chất có trước): 3 hình thức — chất phác cổ đại (Thales: nước), siêu hình TK XVII–XVIII (cỗ máy đồng hồ), duy vật biện chứng (Mác, Ăngghen xây dựng; Lênin phát triển).',
+            'Chủ nghĩa duy tâm (ý thức có trước): chủ quan (Berkeley: “tồn tại là được cảm nhận”) và khách quan (“ý niệm” của Plato, “ý niệm tuyệt đối” của Hegel). Nhị nguyên (Descartes): 2 gốc song song.',
+            'Mặt thứ hai: khả tri (nhận thức được) vs bất khả tri (Hume; Kant với “vật tự nó”). Ăngghen bác bỏ bất khả tri bằng thực tiễn.'
+          ]
+        },
+        {
+          heading: '3. Hai phương pháp tư duy',
+          items: [
+            'Siêu hình: xem sự vật cô lập, đứng yên (ví dụ chụp 1 ảnh ngủ gật rồi kết luận “lười”).',
+            'Biện chứng: xem sự vật trong mối liên hệ, vận động và phát triển. 3 hình thức: tự phát cổ đại → duy tâm cổ điển Đức → duy vật biện chứng của Mác.'
+          ]
+        }
+      ],
+      trap: 'Bẫy đề thi: Duy tâm chưa chắc là bất khả tri — Hegel là nhà duy tâm khách quan nhưng vẫn thuộc thuyết khả tri.'
+    },
+    b2: {
+      src: 'video/triet-b2-mac-lenin-b6.html',
+      thumb: 'video/thumbs/b2.jpg',
+      badge: 'CH.1 · Bài 2',
+      dur: '5:09',
+      sec: 309,
+      title: 'Triết học Mác – Lênin & Vai trò trong đời sống xã hội',
+      short: 'Điều kiện ra đời, 3 nguồn gốc lý luận, 3 tiền đề KHTN, bước ngoặt cách mạng & 2 chức năng cơ bản.',
+      lead: 'Lý giải vì sao triết học Mác không “tự nhiên sinh ra trong đầu một thiên tài” mà cần đủ 4 yếu tố: đất (thời đại), giống (lý luận), nắng (khoa học) và người trồng (Mác & Ăngghen).',
+      sections: [
+        {
+          heading: '1. Điều kiện kinh tế – xã hội & Nguồn gốc lý luận',
+          items: [
+            'Ra đời những năm 40 thế kỷ XIX khi cách mạng công nghiệp phát triển mạnh; phong trào công nhân trở thành lực lượng chính trị độc lập (thợ dệt Lyon ở Pháp, Hiến chương ở Anh, thợ dệt Silesia ở Đức).',
+            '3 nguồn gốc lý luận (“triết Đức – kinh tế Anh – xã hội Pháp”): Triết học cổ điển Đức (lấy phép biện chứng của Hegel, chủ nghĩa duy vật của Feuerbach), Kinh tế chính trị cổ điển Anh (Adam Smith, Ricardo), Chủ nghĩa xã hội không tưởng Pháp (Saint-Simon, Fourier).',
+            'Nguồn gốc lý luận trực tiếp của riêng triết học Mác là triết học cổ điển Đức.'
+          ]
+        },
+        {
+          heading: '2. Ba tiền đề khoa học tự nhiên & Nhân tố chủ quan',
+          items: [
+            'Định luật bảo toàn và chuyển hóa năng lượng, Thuyết tế bào, Thuyết tiến hóa của Darwin — chứng minh thế giới liên hệ, chuyển hóa và phát triển.',
+            'Các mốc phát triển: 1841–1844 (chuyển sang lập trường duy vật & cộng sản), 1844–1848 (đỉnh cao là Tuyên ngôn của Đảng Cộng sản), 1848–1895 (bổ sung, hoàn thiện), sau đó Lênin bảo vệ và phát triển.'
+          ]
+        },
+        {
+          heading: '3. Bước ngoặt cách mạng (5 điểm) & Chức năng – Vai trò',
+          items: [
+            '5 điểm bước ngoặt: thống nhất duy vật + biện chứng; sáng tạo chủ nghĩa duy vật lịch sử; gắn lý luận với thực tiễn (“cải tạo thế giới”); trở thành vũ khí lý luận của giai cấp vô sản; chấm dứt tham vọng làm “khoa học của các khoa học”.',
+            '2 chức năng cơ bản: Thế giới quan (cặp kính nhìn đúng thế giới) và Phương pháp luận (la bàn định hướng nghĩ & làm).',
+            'Vai trò xã hội: thế giới quan/phương pháp luận khoa học và cách mạng; cơ sở phân tích xu hướng phát triển xã hội; cơ sở lý luận xây dựng CNXH và đổi mới ở Việt Nam (không coi thường, không tuyệt đối hóa).'
+          ]
+        }
+      ],
+      trap: 'Bẫy đề thi: Không chọn định luật Newton hay thuyết tương đối vào 3 tiền đề khoa học tự nhiên TK XIX (phải là Bảo toàn năng lượng, Tế bào, Tiến hóa Darwin).'
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const _hubAuth = () => { try { return window.parent && window.parent !== window && window.parent.HubAuth ? window.parent.HubAuth : null; } catch { return null; } };
+  const _canVid = () => { const ha = _hubAuth(); return !ha || !ha.canFeature || ha.canFeature('triet-hoc', 'video'); };
+  const _vidAcc = id => { const ha = _hubAuth(); return (ha && ha.getVideoAccess) ? ha.getVideoAccess('triet-hoc', String(id)) : 'show'; };
+  const _notifyLock = msg => {
+    try { if (window.parent && typeof window.parent.toast === 'function') { window.parent.toast(msg); return; } } catch {}
+    alert(msg);
+  };
+
+  function getVidProgress(id) {
+    const info = TRIET_VIDEOS[id];
+    if (!info || !info.sec) return 0;
+    const keyPart = info.src.split('/').pop();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('hub_vid_t:') && k.endsWith(keyPart)) {
+          const t = parseFloat(localStorage.getItem(k));
+          if (!isNaN(t) && t > 1) return Math.min(100, Math.max(2, (t / info.sec) * 100));
+        }
+      }
+    } catch {}
+    return 0;
+  }
+
+  let vpOv = null, vpHomeEl = null, vpGridEl = null, vpLayoutEl = null;
+  let vpFrame = null, vpBody = null, vpTitleEl = null, vpSublineEl = null, vpDescEl = null, vpSideEl = null, vpBackBtn = null;
+  let vpMode = 'home', vpCurId = null;
+
+  const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function syncVidFs() {
+    const on = (vpBody && getFsEl() === vpBody) || (vpOv && (vpOv.classList.contains('vp-max') || vpOv.classList.contains('vp-rot')));
+    try { vpFrame && vpFrame.contentWindow && vpFrame.contentWindow.postMessage({ type: 'vp-fs-state', fs: !!on }, '*'); } catch {}
+  }
+  function exitVidFs() {
+    if (vpBody && getFsEl() === vpBody) {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { Promise.resolve(ex.call(document)).catch(() => {}); } catch {} }
+    }
+    if (vpOv) { vpOv.classList.remove('vp-max'); vpOv.classList.remove('vp-rot'); }
+    syncVidFs();
+  }
+  function toggleVidFs() {
+    if (!vpOv || !vpBody) return;
+    if (getFsEl() === vpBody || vpOv.classList.contains('vp-max') || vpOv.classList.contains('vp-rot')) { exitVidFs(); return; }
+    const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (isCoarse && window.innerHeight > window.innerWidth) {
+      vpOv.classList.add('vp-max', 'vp-rot'); syncVidFs(); return;
+    }
+    const req = vpBody.requestFullscreen || vpBody.webkitRequestFullscreen;
+    if (req) {
+      try {
+        const res = req.call(vpBody);
+        if (res && typeof res.then === 'function') {
+          res.then(syncVidFs, () => { vpOv.classList.add('vp-max'); syncVidFs(); });
+          return;
+        }
+        syncVidFs(); return;
+      } catch {}
+    }
+    vpOv.classList.add('vp-max'); syncVidFs();
+  }
+
+  function renderThumbHtml(id, v) {
+    const pct = getVidProgress(id);
+    const progHtml = pct > 0 ? '<div class="vp-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '';
+    const imgHtml = '<img src="' + v.thumb + '" alt="' + esc(v.badge) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+      '<div class="vp-thumb-ph" style="display:none"><small>Triết học Mác – Lênin</small><span>' + esc(v.badge) + '</span></div>';
+    return '<div class="vp-thumb">' + imgHtml + '<span class="vp-dur">' + esc(v.dur) + '</span>' + progHtml + '</div>';
+  }
+
+  function renderDescHtml(v) {
+    const secs = (v.sections || []).map(sec =>
+      '<div class="vp-desc-sec"><b>' + esc(sec.heading) + '</b><ul>' +
+      (sec.items || []).map(it => '<li>' + esc(it) + '</li>').join('') +
+      '</ul></div>'
+    ).join('');
+    const trapHtml = v.trap ? '<div class="vp-desc-trap">' + esc(v.trap) + '</div>' : '';
+    return '<div class="vp-desc-head">Mô tả &amp; tóm tắt nội dung</div>' +
+      '<p class="vp-desc-lead">' + esc(v.lead) + '</p>' + secs + trapHtml;
+  }
+
+  function renderVidHome() {
+    if (!vpGridEl) return;
+    vpGridEl.innerHTML = '';
+    TRIET_VID_ORDER.forEach(vidId => {
+      const acc = _vidAcc(vidId);
+      if (acc === 'hide') return;
+      const locked = acc === 'lock';
+      const v = TRIET_VIDEOS[vidId];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'vp-card' + (locked ? ' is-locked' : '');
+      card.innerHTML = renderThumbHtml(vidId, v) +
+        '<div class="vp-cinfo">' +
+          '<span class="vp-ctitle">' + esc(v.title) + '</span>' +
+          '<span class="vp-cmeta"><span class="vp-cbadge">' + esc(v.badge) + '</span><span>' + (locked ? 'Đã khóa' : 'Triết học Mác – Lênin') + '</span></span>' +
+        '</div>';
+      card.onclick = () => {
+        if (locked) { _notifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+        openVidPopup(vidId);
+      };
+      vpGridEl.appendChild(card);
+    });
+  }
+
+  function renderVidPlaylist(activeId) {
+    if (!vpSideEl) return;
+    vpSideEl.innerHTML = '<div class="vp-side-head">Video khác</div>';
+    let count = 0;
+    TRIET_VID_ORDER.forEach(vidId => {
+      if (vidId === activeId) return;
+      const acc = _vidAcc(vidId);
+      if (acc === 'hide') return;
+      const locked = acc === 'lock';
+      const v = TRIET_VIDEOS[vidId];
+      count++;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'vp-item' + (locked ? ' is-locked' : '');
+      item.innerHTML = renderThumbHtml(vidId, v) +
+        '<div class="vp-itxt">' +
+          '<span class="vp-ititle">' + esc(v.title) + '</span>' +
+          '<span class="vp-ich">' + esc(v.badge) + (locked ? ' · Đã khóa' : '') + '</span>' +
+        '</div>';
+      item.onclick = () => {
+        if (locked) { _notifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+        openVidPopup(vidId);
+      };
+      vpSideEl.appendChild(item);
+    });
+    if (!count) vpSideEl.innerHTML += '<div style="font-size:12.5px;color:#8f9196;padding:6px 4px">Sẽ cập nhật thêm B3 → B9 khi hoàn thành.</div>';
+  }
+
+  function ensureVidPopup() {
+    if (vpOv) return;
+    vpOv = document.createElement('div');
+    vpOv.id = 'vp-ov';
+    vpOv.hidden = true;
+    vpOv.setAttribute('role', 'dialog');
+    vpOv.setAttribute('aria-modal', 'true');
+    vpOv.setAttribute('aria-label', 'Video Triết học');
+    const logoSvg =
+      '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+        '<rect width="64" height="64" rx="16" fill="#d9262e"/>' +
+        '<rect x="5" y="5" width="54" height="54" rx="12" fill="#e53935" stroke="#ffffff" stroke-width="3.5"/>' +
+        '<path d="M20 20 L32 32 L20 44" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<line x1="36" y1="44" x2="46" y2="44" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
+      '</svg>';
+    vpOv.innerHTML =
+      '<div class="vp-top">' +
+        '<button class="vp-logo-btn" type="button" aria-label="Trang chính video" title="Trang chính video">' + logoSvg + '<span>NaN</span></button>' +
+        '<div style="display:inline-flex;align-items:center;gap:16px">' +
+          '<button class="vp-top-act" id="vp-hub-btn" type="button">Tất cả video Hub</button>' +
+          '<button class="vp-top-act" id="vp-back-btn" type="button">Đóng</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="vp-home" hidden>' +
+        '<div class="vp-home-head">' +
+          '<h2 class="vp-home-title">Video Triết học Mác – Lênin</h2>' +
+          '<span class="vp-home-sub">' + TRIET_VID_ORDER.length + ' video</span>' +
+        '</div>' +
+        '<div class="vp-grid" id="vp-grid"></div>' +
+      '</div>' +
+      '<div class="vp-layout" id="vp-layout" hidden>' +
+        '<div class="vp-main">' +
+          '<div class="vp-body"><iframe id="vp-frame" allow="fullscreen; autoplay" allowfullscreen></iframe></div>' +
+          '<div class="vp-meta">' +
+            '<h2 class="vp-title" id="vp-title"></h2>' +
+            '<div class="vp-subline" id="vp-subline"></div>' +
+            '<div class="vp-desc" id="vp-desc"></div>' +
+          '</div>' +
+        '</div>' +
+        '<aside class="vp-side" id="vp-side" aria-label="Danh sách video khác"></aside>' +
+      '</div>';
+    document.body.appendChild(vpOv);
+    vpHomeEl = $('vp-home');
+    vpGridEl = $('vp-grid');
+    vpLayoutEl = $('vp-layout');
+    vpFrame = $('vp-frame');
+    vpBody = vpOv.querySelector('.vp-body');
+    vpTitleEl = $('vp-title');
+    vpSublineEl = $('vp-subline');
+    vpDescEl = $('vp-desc');
+    vpSideEl = $('vp-side');
+    vpBackBtn = $('vp-back-btn');
+    document.addEventListener('fullscreenchange', syncVidFs);
+    document.addEventListener('webkitfullscreenchange', syncVidFs);
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'vp-toggle-fs' && vpFrame && e.source === vpFrame.contentWindow) toggleVidFs();
+    });
+    vpOv.querySelector('.vp-logo-btn').onclick = () => {
+      if (vpMode === 'watch') openVidHome();
+      else closeVidPopup();
+    };
+    vpBackBtn.onclick = closeVidPopup;
+    const hubBtn = $('vp-hub-btn');
+    if (hubBtn) hubBtn.onclick = () => {
+      try {
+        if (window.parent && window.parent !== window && window.parent.HubVideoPortal) {
+          closeVidPopup();
+          window.parent.HubVideoPortal.open('triet-hoc');
+          return;
+        }
+      } catch {}
+      openVidHome();
+    };
+  }
+
+  function stopVidFrame() {
+    exitVidFs();
+    if (!vpFrame) return;
+    try { vpFrame.contentWindow && vpFrame.contentWindow.__demo && vpFrame.contentWindow.__demo.pause(); } catch {}
+    vpFrame.removeAttribute('data-src');
+    vpFrame.src = 'about:blank';
+  }
+
+  function openVidHome() {
+    if (!_canVid()) { _notifyLock('Video môn Triết học đang bị khóa với cấp bậc của bạn.'); return; }
+    ensureVidPopup();
+    stopVidFrame();
+    vpMode = 'home';
+    vpCurId = null;
+    vpHomeEl.hidden = false;
+    vpLayoutEl.hidden = true;
+    renderVidHome();
+    vpOv.scrollTop = 0;
+    vpOv.hidden = false;
+    const bv = $('tb-vid');
+    if (bv) { bv.classList.add('on'); bv.setAttribute('aria-pressed', 'true'); }
+  }
+
+  function openVidPopup(id) {
+    if (!_canVid()) { _notifyLock('Video môn Triết học đang bị khóa với cấp bậc của bạn.'); return; }
+    if (!id || !TRIET_VIDEOS[String(id)]) { openVidHome(); return; }
+    const key = String(id);
+    if (_vidAcc(key) !== 'show') { _notifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+    const info = TRIET_VIDEOS[key];
+    ensureVidPopup();
+    vpMode = 'watch';
+    vpCurId = key;
+    vpHomeEl.hidden = true;
+    vpLayoutEl.hidden = false;
+    if (vpFrame.getAttribute('data-src') !== info.src) {
+      vpFrame.setAttribute('data-src', info.src);
+      vpFrame.src = info.src;
+    }
+    vpTitleEl.textContent = info.title;
+    vpSublineEl.innerHTML = '<span class="vp-cbadge">' + esc(info.badge) + '</span><span>Thời lượng ' + esc(info.dur) + '</span><span>Trâm &amp; Phúc đối thoại</span>';
+    vpDescEl.innerHTML = renderDescHtml(info);
+    renderVidPlaylist(vpCurId);
+    vpOv.scrollTop = 0;
+    vpOv.hidden = false;
+    syncVidFs();
+    const bv = $('tb-vid');
+    if (bv) { bv.classList.add('on'); bv.setAttribute('aria-pressed', 'true'); }
+  }
+
+  function closeVidPopup() {
+    if (!vpOv || vpOv.hidden) return;
+    stopVidFrame();
+    vpMode = 'home';
+    vpCurId = null;
+    vpOv.hidden = true;
+    const bv = $('tb-vid');
+    if (bv) { bv.classList.remove('on'); bv.setAttribute('aria-pressed', 'false'); }
+  }
+
+  window.TrietVideoPopup = { open: openVidPopup, openHome: openVidHome, close: closeVidPopup, toggleFs: toggleVidFs };
+  window._applyTrietVidPerms = () => {
+    if (!vpOv || vpOv.hidden) return;
+    if (!_canVid()) { closeVidPopup(); return; }
+    if (vpMode === 'home') renderVidHome();
+    else if (vpCurId) {
+      if (_vidAcc(vpCurId) !== 'show') openVidHome();
+      else renderVidPlaylist(vpCurId);
+    }
+  };
+
+  function bindUi() {
+    const bv = $('tb-vid');
+    if (bv) bv.onclick = () => { vpOv && !vpOv.hidden ? closeVidPopup() : openVidHome(); };
+    document.addEventListener('keydown', e => {
+      const ty = e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+      if (e.key === 'Escape' && vpOv && !vpOv.hidden) { closeVidPopup(); return; }
+      if (!ty && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'v' || e.key === 'V')) {
+        e.preventDefault();
+        vpOv && !vpOv.hidden ? closeVidPopup() : openVidHome();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindUi);
+  else bindUi();
+})();
