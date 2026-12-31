@@ -83,50 +83,221 @@
     guest: {
       level: 1, key: 'guest', label: 'Khách',
       color: '#c98855', glow: '#f0b177', c1: '#5e351a', c2: '#b87642', c3: '#f5cfa0', g1: '#4c2610', g2: '#f0ad6e',
-      perks: ['Xem nội dung công khai trên Hub', 'Làm bài luyện tập không cần đăng nhập', 'Lưu tiến độ cục bộ trên từng máy']
+      perks: ['Xem nội dung công khai theo phân quyền', 'Làm bài luyện tập lưu cục bộ trên máy', 'Đăng ký tài khoản để mở thêm tính năng']
     },
     user: {
-      level: 2, key: 'user', label: 'Thành viên',
+      level: 2, key: 'user', label: 'Cấp 1',
       color: '#b9c7d8', glow: '#e4edf7', c1: '#4e5d70', c2: '#a8b8cc', c3: '#f3f7fc', g1: '#35485e', g2: '#dbe9f7',
-      perks: ['Đăng ký & đăng nhập bằng tên', 'Tự động đồng bộ giữa điện thoại & máy tính', 'Lưu trữ đáp án, highlight và nháp cá nhân']
+      perks: ['Đăng nhập bằng tên hoặc Google', 'Đồng bộ tiến độ giữa các thiết bị', 'Nhắn tin chat riêng và chat nhóm']
     },
     contributor: {
-      level: 3, key: 'contributor', label: 'Cộng tác viên',
+      level: 3, key: 'contributor', label: 'Cấp 2',
       color: '#e5b832', glow: '#ffe278', c1: '#7d5408', c2: '#e2b228', c3: '#fff2ab', g1: '#8f5b00', g2: '#ffe47a',
-      perks: ['Đóng góp ghi chú & câu hỏi mẫu', 'Gắn dấu ấn huy hiệu vàng riêng', 'Ưu tiên thử nghiệm tính năng mới']
+      perks: ['Mở rộng quyền truy cập nội dung theo cấu hình', 'Lưu trữ tiến độ, ghi chú và video đã xem', 'Nhận thông báo sớm về học liệu mới']
     },
     moderator: {
-      level: 4, key: 'moderator', label: 'Kiểm duyệt viên',
+      level: 4, key: 'moderator', label: 'Cấp 3',
       color: '#6ec8f0', glow: '#a4e7ff', c1: '#1d567e', c2: '#5cbbe6', c3: '#e5f9ff', g1: '#176291', g2: '#9ee8ff',
-      perks: ['Kiểm duyệt nội dung & báo lỗi', 'Hỗ trợ xử lý tài khoản vi phạm cơ bản', 'Mở khóa lớp hiệu ứng tinh thể bạch kim']
+      perks: ['Quyền truy cập nâng cao theo cấu hình Hub', 'Ưu tiên trải nghiệm các bài & công cụ mới', 'Giữ đầy đủ tính năng đồng bộ và chat']
     },
     coordinator: {
-      level: 5, key: 'coordinator', label: 'Điều hành viên',
+      level: 5, key: 'coordinator', label: 'Cộng tác viên',
       color: '#9182ff', glow: '#c4b8ff', c1: '#3d2aa3', c2: '#7e73f7', c3: '#e0f4ff', g1: '#4828b5', g2: '#c5e8ff',
-      perks: ['Mở Bảng điều khiển · tab Thông báo', 'Phát, sửa, hủy thông báo toàn Hub', 'Tùy chỉnh lịch hẹn, môn kích hoạt & số lần hiện']
+      perks: ['Hỗ trợ đóng góp và rà soát nội dung học tập', 'Truy cập trước các học liệu đang thử nghiệm', 'Quyền hạn mở rộng theo phân quyền của Hub']
     },
     admin: {
-      level: 6, key: 'admin', label: 'Quản trị viên',
+      level: 6, key: 'admin', label: 'Điều hành viên',
       color: '#34d194', glow: '#75f5c3', c1: '#0e5e40', c2: '#27b87f', c3: '#fff2a6', g1: '#0a7a51', g2: '#89ffd2',
-      perks: ['Toàn quyền tab Tài Khoản & Thông Báo', 'Cấp / hạ quyền, khóa / mở khóa thành viên', 'Theo dõi trạng thái hoạt động & đồng bộ thành viên']
+      perks: ['Mở Bảng điều khiển · tab Thông báo', 'Phát, sửa và hủy thông báo toàn Hub', 'Tùy chỉnh lịch hẹn, môn kích hoạt & đối tượng nhận']
     },
     super_admin: {
-      level: 7, key: 'super_admin', label: 'Quản trị cấp cao',
+      level: 7, key: 'super_admin', label: 'Quản trị viên',
       color: '#f25b3d', glow: '#ff9669', c1: '#7d1510', c2: '#e64c2e', c3: '#ffe180', g1: '#9c1b0e', g2: '#ffcb6b',
-      perks: ['Điều phối toàn bộ đội ngũ quản trị', 'Giám sát cấu hình & bảo mật hệ thống', 'Sở hữu hào quang nhật thực đỏ vàng']
+      perks: ['Toàn quyền tab Tài Khoản, Thông Báo & Phân Quyền', 'Cấp / hạ quyền, khóa / mở khóa thành viên', 'Bật tắt tính năng và ẩn/khóa môn theo từng cấp bậc']
     },
     owner: {
       level: 8, key: 'owner', label: 'Chủ sở hữu',
       color: '#f2c357', glow: '#ffe794', c1: '#693496', c2: '#eab540', c3: '#b5f6ff', g1: '#9d4edd', g2: '#fff4ad',
-      perks: ['Toàn quyền tối cao không thể bị tước bỏ', 'Quản lý hạ tầng, mã nguồn & phân quyền Owner', 'Huy hiệu Đại Cánh Hoàng Kim & hào quang thiên cầu']
+      perks: ['Toàn quyền cao nhất không thể bị thay đổi hay khóa', 'Quản lý toàn bộ tài khoản, phân quyền và cấu hình', 'Luôn xem và kiểm tra được mọi nội dung trên Hub']
     }
   };
   const ALL_ROLE_KEYS = ['guest', 'user', 'contributor', 'moderator', 'coordinator', 'admin', 'super_admin', 'owner'];
-  const ACTIVE_ROLE_OPTS = ['user', 'coordinator', 'admin', 'owner'];
+  const ACTIVE_ROLE_OPTS = ['user', 'contributor', 'moderator', 'coordinator', 'admin', 'super_admin', 'owner'];
   const getRoleMeta = r => ROLES[r] || ROLES.user;
-  const isStaffRole = r => ['owner', 'super_admin', 'admin', 'coordinator'].includes(r);
-  const isAdminRole = r => ['owner', 'super_admin', 'admin'].includes(r);
+  const isStaffRole = r => ['owner', 'super_admin', 'admin'].includes(r);
+  const isAdminRole = r => ['owner', 'super_admin'].includes(r);
   const isOwnerRole = r => r === 'owner';
+
+  const PERM_KEYS = [
+    { key: 'enter_page', label: 'Thẻ vào trang' },
+    { key: 'watch_video', label: 'Xem video (chung)' },
+    { key: 'use_chat', label: 'Chat' },
+    { key: 'cloud_sync', label: 'Đồng bộ cloud' }
+  ];
+  const SUBJECT_FEATURES = {
+    'ban-dan': {
+      features: [
+        { key: 'quiz', label: 'Quiz (Trắc nghiệm & Tự luận)' },
+        { key: 'lab', label: 'Phòng thí nghiệm (Lab)' },
+        { key: 'video', label: 'Video 3D minh họa' }
+      ],
+      videos: [
+        { id: '0', label: 'Tổng quan · Từ nắm cát đến con chip' },
+        { id: '4', label: 'Bài 4 · Lý thuyết lượng tử chất rắn' },
+        { id: '5', label: 'Bài 5 · Bán dẫn ở cân bằng' },
+        { id: '6', label: 'Bài 6 · Bán dẫn pha tạp' },
+        { id: '7', label: 'Bài 7 · Vận chuyển hạt tải' },
+        { id: '8', label: 'Bài 8 · Hạt tải dư & lưỡng cực' },
+        { id: '9', label: 'Bài 9 · Tiếp giáp p-n' },
+        { id: '10', label: 'Bài 10 · Điốt tiếp giáp p-n' },
+        { id: '11', label: 'Bài 11 · Kim loại–bán dẫn & dị tiếp giáp' },
+        { id: '12', label: 'Bài 12 · MOSFET' },
+        { id: '13', label: 'Bài 13 · BJT' }
+      ]
+    },
+    'toan-roi-rac': {
+      features: [
+        { key: 'quiz', label: 'Quiz Toán rời rạc' }
+      ]
+    },
+    'tin-hieu': {
+      features: [
+        { key: 'quiz', label: 'Quiz Tín hiệu' },
+        { key: 'lab', label: 'Phòng thí nghiệm (Lab)' },
+        { key: 'formulas', label: 'Bảng công thức' }
+      ]
+    },
+    'xac-suat-thong-ke': {
+      features: [
+        { key: 'video', label: 'Video 3D minh họa' },
+        { key: 'exam_ck', label: 'Chế độ Ôn Cuối kỳ' },
+        { key: 'exam_gk2', label: 'Chế độ Giữa kỳ 2' }
+      ]
+    },
+    'triet-hoc': {
+      features: [
+        { key: 'quiz', label: 'Quiz & Thi thử 60 câu' },
+        { key: 'handbook', label: 'Sổ tay Từ khóa bẫy' },
+        { key: 'modern', label: 'Giao diện hiện đại (3 cột)' }
+      ]
+    },
+    'phap-luat': {
+      features: [
+        { key: 'quiz', label: 'Quiz & Thi thử 40 câu' },
+        { key: 'handbook', label: 'Sổ tay 20 Bẫy Từ Khóa' },
+        { key: 'modern', label: 'Giao diện hiện đại (3 cột)' }
+      ]
+    }
+  };
+  const PERMS_CACHE_KEY = 'hub.cloud.perms.v1';
+  const defaultPerms = () => {
+    const roles = {};
+    const subject_access = {};
+    const subject_features = {};
+    const video_access = {};
+    ALL_ROLE_KEYS.forEach(rk => {
+      roles[rk] = {
+        enter_page: true,
+        watch_video: true,
+        use_chat: rk !== 'guest',
+        cloud_sync: rk !== 'guest'
+      };
+      subject_access[rk] = {};
+      subject_features[rk] = {};
+      video_access[rk] = {};
+      SUBJECTS.forEach(s => {
+        subject_access[rk][s.id] = 'show';
+        const spec = SUBJECT_FEATURES[s.id];
+        if (spec && spec.features) {
+          subject_features[rk][s.id] = {};
+          spec.features.forEach(f => { subject_features[rk][s.id][f.key] = true; });
+        }
+        if (spec && spec.videos) {
+          video_access[rk][s.id] = {};
+          spec.videos.forEach(v => { video_access[rk][s.id][v.id] = 'show'; });
+        }
+      });
+    });
+    return { roles, subject_access, subject_features, video_access };
+  };
+  const normalizePerms = raw => {
+    const base = defaultPerms();
+    if (!raw || typeof raw !== 'object') return base;
+    if (raw.roles && typeof raw.roles === 'object') {
+      ALL_ROLE_KEYS.forEach(rk => {
+        if (rk === 'owner') {
+          base.roles.owner = { enter_page: true, watch_video: true, use_chat: true, cloud_sync: true };
+          return;
+        }
+        const src = raw.roles[rk];
+        if (src && typeof src === 'object') {
+          PERM_KEYS.forEach(({ key }) => {
+            if (typeof src[key] === 'boolean') base.roles[rk][key] = src[key];
+          });
+        }
+      });
+    }
+    // Tương thích ngược nếu từng lưu hidden_subjects / locked_subjects chung
+    const oldHide = Array.isArray(raw.hidden_subjects) ? raw.hidden_subjects : [];
+    const oldLock = Array.isArray(raw.locked_subjects) ? raw.locked_subjects : [];
+    ALL_ROLE_KEYS.forEach(rk => {
+      if (rk === 'owner') return;
+      const srcSubj = raw.subject_access && raw.subject_access[rk];
+      const srcFeat = raw.subject_features && raw.subject_features[rk];
+      const srcVid = raw.video_access && raw.video_access[rk];
+      SUBJECTS.forEach(s => {
+        const v = srcSubj && srcSubj[s.id];
+        if (v === 'show' || v === 'lock' || v === 'hide') base.subject_access[rk][s.id] = v;
+        else if (!isAdminRole(rk) && oldHide.includes(s.id)) base.subject_access[rk][s.id] = 'hide';
+        else if (!isAdminRole(rk) && oldLock.includes(s.id)) base.subject_access[rk][s.id] = 'lock';
+        const spec = SUBJECT_FEATURES[s.id];
+        if (spec && spec.features && srcFeat && srcFeat[s.id]) {
+          spec.features.forEach(f => {
+            if (typeof srcFeat[s.id][f.key] === 'boolean') base.subject_features[rk][s.id][f.key] = srcFeat[s.id][f.key];
+          });
+        }
+        if (spec && spec.videos && srcVid && srcVid[s.id]) {
+          spec.videos.forEach(vd => {
+            const vv = srcVid[s.id][vd.id];
+            if (vv === 'show' || vv === 'lock' || vv === 'hide') base.video_access[rk][s.id][vd.id] = vv;
+          });
+        }
+      });
+    });
+    return base;
+  };
+  let hubPerms = (() => {
+    try { return normalizePerms(JSON.parse(localStorage.getItem(PERMS_CACHE_KEY) || 'null')); }
+    catch { return defaultPerms(); }
+  })();
+  const currentRoleKey = () => (curUser && curProfile && !curProfile.is_banned) ? (curProfile.role || 'user') : 'guest';
+  const canPerm = key => {
+    const rk = currentRoleKey();
+    if (rk === 'owner') return true;
+    const row = hubPerms.roles[rk];
+    return row ? row[key] !== false : true;
+  };
+  const getSubjectAccess = (id, rk = currentRoleKey()) => {
+    if (rk === 'owner') return 'show';
+    const mp = hubPerms.subject_access && hubPerms.subject_access[rk];
+    return (mp && mp[id]) || 'show';
+  };
+  const isSubjectHidden = id => getSubjectAccess(id) === 'hide';
+  const isSubjectLocked = id => getSubjectAccess(id) === 'lock' || !canPerm('enter_page');
+  const canFeature = (subjId, featKey, rk = currentRoleKey()) => {
+    if (rk === 'owner') return true;
+    if (featKey === 'video' && rk === currentRoleKey() && !canPerm('watch_video')) return false;
+    const sf = hubPerms.subject_features && hubPerms.subject_features[rk] && hubPerms.subject_features[rk][subjId];
+    return sf ? sf[featKey] !== false : true;
+  };
+  const getVideoAccess = (subjId, vidId, rk = currentRoleKey()) => {
+    if (rk === 'owner') return 'show';
+    if (!canFeature(subjId, 'video', rk)) return 'lock';
+    const vm = hubPerms.video_access && hubPerms.video_access[rk] && hubPerms.video_access[rk][subjId];
+    return (vm && vm[String(vidId)]) || 'show';
+  };
+  const isVideoHidden = (subjId, vidId) => getVideoAccess(subjId, vidId) === 'hide';
+  const isVideoLocked = (subjId, vidId) => getVideoAccess(subjId, vidId) === 'lock';
 
   const cfg = window.HUB_SUPABASE || {};
   const configured = !!(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient);
@@ -764,6 +935,9 @@
       console.warn('[HubAuth] loadProfile error:', error);
     } else if (!data) {
       lastProfErr = 'Không thấy dòng trong bảng profiles (id=' + curUser.id.slice(0, 8) + '…).';
+    } else if (data.is_banned) {
+      await handleBannedKick();
+      return null;
     } else {
       lastProfErr = '';
       const prevRole = getSavedRank(curUser.id);
@@ -781,6 +955,18 @@
         setSavedRank(curUser.id, data.role);
       }
       pingPresence(true);
+      // Nếu mới đăng nhập Google lần đầu (display_name là rỗng, có khoảng trắng, trùng full_name, hoặc mặc định từ email prefix) -> hỏi đặt tên đăng nhập
+      const isGoogle = !!(curUser.app_metadata && (curUser.app_metadata.provider === 'google' || (Array.isArray(curUser.app_metadata.providers) && curUser.app_metadata.providers.includes('google'))));
+      const gFull = (curUser.user_metadata && (curUser.user_metadata.full_name || curUser.user_metadata.name)) || '';
+      const emailPrefix = (curUser.email || '').split('@')[0];
+      const nameConfirmed = (() => { try { return localStorage.getItem('hub.cloud.name_ok.' + curUser.id) === '1'; } catch { return false; } })();
+      const needsName = isGoogle && !nameConfirmed && (
+        !data.display_name ||
+        /\s/.test(data.display_name) ||
+        (gFull && data.display_name === gFull) ||
+        (emailPrefix && data.display_name.toLowerCase() === emailPrefix.toLowerCase())
+      );
+      if (needsName) setTimeout(() => openPickUsernameModal(false), 300);
     }
     syncPanelButton();
     return curProfile;
@@ -876,6 +1062,15 @@
           if (hashSnapshot(row.data) === lastPushHash) return;
           clearTimeout(remotePullTimer);
           remotePullTimer = setTimeout(() => { pullState(false); }, 350);
+        })
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${curUser.id}`
+        }, payload => {
+          const row = payload && payload.new;
+          if (row && row.is_banned) handleBannedKick();
         });
       ch.subscribe();
       syncChannel = ch;
@@ -891,7 +1086,7 @@
   }
 
   async function pushState(opts = {}) {
-    if (!sb || !curUser || (curProfile && curProfile.is_banned)) return { ok: false };
+    if (!sb || !curUser || (curProfile && curProfile.is_banned) || !canPerm('cloud_sync')) return { ok: false };
     if (isOffline()) { setPendingSync(true); return { ok: false, offline: true }; }
     if (syncInFlight && !opts.force) return { ok: false, skipped: true };
     syncInFlight = true;
@@ -1872,6 +2067,7 @@
             <div class="au-h-tabs">
               ${canUsers ? `<button type="button" class="au-txt ${tab === 'users' ? 'on' : ''}" data-tab="users">Tài Khoản</button>` : ''}
               <button type="button" class="au-txt ${tab === 'noti' ? 'on' : ''}" data-tab="noti">Thông Báo</button>
+              ${canUsers ? `<button type="button" class="au-txt ${tab === 'perms' ? 'on' : ''}" data-tab="perms">Phân Quyền</button>` : ''}
             </div>
           </div>
           <div class="au-h-right">
@@ -1886,7 +2082,191 @@
       if (!dlg.open) dlg.showModal();
       const body = dlg.querySelector('#admBody');
       if (tab === 'users' && canUsers) await renderUsersTab(body);
+      else if (tab === 'perms' && canUsers) await renderPermsTab(body);
       else await renderNotiTab(body);
+    };
+
+    const renderPermsTab = async body => {
+      await loadPermissions();
+      const draft = normalizePerms(JSON.parse(JSON.stringify(hubPerms)));
+      const editableRoles = ALL_ROLE_KEYS.filter(rk => rk !== 'owner');
+      let selRole = editableRoles[0];
+      const expandedSubjs = new Set();
+
+      const paintPerms = () => {
+        const rm = getRoleMeta(selRole);
+        const roleTabs = editableRoles.map(rk => {
+          const m = getRoleMeta(rk);
+          const on = rk === selRole;
+          return `<button type="button" data-sel-rk="${rk}" style="appearance:none;border:0;border-bottom:2px solid ${on ? m.color : 'transparent'};background:transparent;color:${on ? m.color : 'var(--mt-sub)'};font:700 .83rem/1.2 var(--mt-font);padding:8px 2px;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s">${escapeHtml(m.label)}</button>`;
+        }).join('');
+
+        const featRows = PERM_KEYS.map(({ key, label }) => {
+          const on = draft.roles[selRole][key] !== false;
+          return `<button type="button" data-pk="${key}" style="appearance:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 2px;cursor:pointer;opacity:${on ? '1' : '.42'};transition:opacity .15s,color .15s">
+            <span style="font-size:.86rem;font-weight:${on ? '600' : '400'};color:${on ? 'var(--mt-text)' : 'var(--mt-sub)'};text-decoration:${on ? 'none' : 'line-through'}">${escapeHtml(label)}</span>
+            <span style="font-size:.76rem;font-weight:700;color:${on ? '#56d364' : 'var(--mt-sub)'};letter-spacing:.02em">${on ? 'Bật' : 'Tắt'}</span>
+          </button>`;
+        }).join('');
+
+        const modeBtn = (attrs, mode, val, text, col) =>
+          `<button type="button" ${attrs} style="appearance:none;border:0;border-bottom:2px solid ${mode === val ? col : 'transparent'};background:transparent;color:${mode === val ? col : 'var(--mt-sub)'};font:${mode === val ? '700' : '500'} .78rem/1.2 var(--mt-font);padding:3px 2px;cursor:pointer">${text}</button>`;
+
+        const subjRows = SUBJECTS.map(s => {
+          const mode = (draft.subject_access[selRole] && draft.subject_access[selRole][s.id]) || 'show';
+          const spec = SUBJECT_FEATURES[s.id];
+          const isOpen = expandedSubjs.has(s.id);
+          const countParts = [];
+          if (spec && spec.features) countParts.push(`${spec.features.length} tính năng`);
+          if (spec && spec.videos) countParts.push(`${spec.videos.length} video`);
+          const toggleHtml = spec
+            ? `<button type="button" data-subj-tog="${s.id}" style="appearance:none;border:0;background:transparent;color:${isOpen ? rm.color : 'var(--mt-sub)'};font:500 .76rem/1.2 var(--mt-font);cursor:pointer;padding:2px 0;margin-left:8px">${isOpen ? 'Thu gọn ▴' : `${countParts.join(' · ')} ▾`}</button>`
+            : '';
+
+          let detailHtml = '';
+          if (spec && isOpen) {
+            const sfMap = (draft.subject_features[selRole] && draft.subject_features[selRole][s.id]) || {};
+            const featListHtml = (spec.features || []).map(f => {
+              const on = sfMap[f.key] !== false;
+              return `<button type="button" data-sf-subj="${s.id}" data-sf-key="${f.key}" style="appearance:none;border:0;border-bottom:1px dashed color-mix(in srgb,var(--g) 35%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:7px 2px;cursor:pointer;opacity:${on ? '1' : '.42'};transition:opacity .15s,color .15s">
+                <span style="font-size:.82rem;font-weight:${on ? '600' : '400'};color:${on ? 'var(--mt-text)' : 'var(--mt-sub)'};text-decoration:${on ? 'none' : 'line-through'}">${escapeHtml(f.label)}</span>
+                <span style="font-size:.74rem;font-weight:700;color:${on ? '#56d364' : 'var(--mt-sub)'}">${on ? 'Mở' : 'Khóa'}</span>
+              </button>`;
+            }).join('');
+
+            let vidListHtml = '';
+            if (spec.videos && spec.videos.length) {
+              const vm = (draft.video_access[selRole] && draft.video_access[selRole][s.id]) || {};
+              const rows = spec.videos.map(v => {
+                const vmMode = vm[v.id] || 'show';
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px dashed color-mix(in srgb,var(--g) 28%,transparent)">
+                  <span style="font-size:.8rem;color:var(--mt-sub)">${escapeHtml(v.label)}</span>
+                  <div style="display:inline-flex;gap:14px;flex:none">
+                    ${modeBtn(`data-va-subj="${s.id}" data-va-id="${v.id}" data-va-val="show"`, vmMode, 'show', 'Mở', '#56d364')}
+                    ${modeBtn(`data-va-subj="${s.id}" data-va-id="${v.id}" data-va-val="lock"`, vmMode, 'lock', 'Khóa', '#f59e0b')}
+                    ${modeBtn(`data-va-subj="${s.id}" data-va-id="${v.id}" data-va-val="hide"`, vmMode, 'hide', 'Ẩn', '#f85149')}
+                  </div>
+                </div>`;
+              }).join('');
+              vidListHtml = `
+                <div style="margin-top:10px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">
+                    <span style="font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mt-sub)">Từng video (${spec.videos.length})</span>
+                    <div style="display:inline-flex;gap:12px;font-size:.74rem">
+                      <button type="button" data-va-all="${s.id}" data-va-val="show" style="appearance:none;border:0;background:transparent;color:#56d364;cursor:pointer;font-weight:600;padding:0">Mở hết</button>
+                      <button type="button" data-va-all="${s.id}" data-va-val="lock" style="appearance:none;border:0;background:transparent;color:#f59e0b;cursor:pointer;font-weight:600;padding:0">Khóa hết</button>
+                    </div>
+                  </div>
+                  ${rows}
+                </div>`;
+            }
+
+            detailHtml = `<div style="padding:4px 0 12px 18px;border-left:2px solid color-mix(in srgb,${rm.color} 45%,transparent);margin:0 0 8px 4px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:26px">${featListHtml}</div>
+              ${vidListHtml}
+            </div>`;
+          }
+
+          return `<div style="border-bottom:1px solid color-mix(in srgb,var(--g) 45%,transparent)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px">
+              <div style="display:flex;align-items:baseline;flex-wrap:wrap;min-width:0">
+                <span style="font-size:.87rem;color:var(--mt-text);font-weight:600;${spec ? 'cursor:pointer' : ''}" ${spec ? `data-subj-tog="${s.id}"` : ''}>${escapeHtml(s.name)}</span>
+                ${toggleHtml}
+              </div>
+              <div style="display:inline-flex;gap:16px;flex:none">
+                ${modeBtn(`data-sa-id="${s.id}" data-sa-val="show"`, mode, 'show', 'Mở', '#56d364')}
+                ${modeBtn(`data-sa-id="${s.id}" data-sa-val="lock"`, mode, 'lock', 'Khóa', '#f59e0b')}
+                ${modeBtn(`data-sa-id="${s.id}" data-sa-val="hide"`, mode, 'hide', 'Ẩn', '#f85149')}
+              </div>
+            </div>
+            ${detailHtml}
+          </div>`;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="padding:10px 22px 24px;display:flex;flex-direction:column;gap:18px;overflow:auto;max-height:calc(86dvh - 70px)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--g) 65%,transparent);padding-bottom:2px">
+              <div style="display:flex;gap:18px;overflow-x:auto;scrollbar-width:none">${roleTabs}</div>
+              <button type="button" class="au-txt pri" id="pmSave" style="flex:none">Lưu Phân Quyền</button>
+            </div>
+            <div class="au-msg" id="pmMsg" style="min-height:0;margin-top:-8px"></div>
+            <div>
+              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Tính năng chung · ${escapeHtml(rm.label)}</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:28px">${featRows}</div>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:${rm.color};margin-bottom:4px">Nội dung &amp; tính năng từng môn · ${escapeHtml(rm.label)}</div>
+              <div>${subjRows}</div>
+            </div>
+            <div style="font-size:.76rem;color:var(--mt-sub)">Bấm vào tên môn để mở khóa chi tiết (Quiz, Lab, Video từng bài...). Chủ sở hữu luôn giữ toàn quyền.</div>
+          </div>`;
+
+        body.querySelectorAll('[data-sel-rk]').forEach(b => {
+          b.onclick = () => { selRole = b.dataset.selRk; paintPerms(); };
+        });
+        body.querySelectorAll('[data-pk]').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.pk;
+            draft.roles[selRole][k] = draft.roles[selRole][k] === false;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-sa-id]').forEach(b => {
+          b.onclick = () => {
+            draft.subject_access[selRole][b.dataset.saId] = b.dataset.saVal;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-subj-tog]').forEach(el => {
+          el.onclick = () => {
+            const id = el.dataset.subjTog;
+            if (expandedSubjs.has(id)) expandedSubjs.delete(id);
+            else expandedSubjs.add(id);
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-sf-subj]').forEach(btn => {
+          btn.onclick = () => {
+            const sid = btn.dataset.sfSubj, fk = btn.dataset.sfKey;
+            draft.subject_features[selRole][sid] = draft.subject_features[selRole][sid] || {};
+            draft.subject_features[selRole][sid][fk] = draft.subject_features[selRole][sid][fk] === false;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-va-subj]').forEach(b => {
+          b.onclick = () => {
+            const sid = b.dataset.vaSubj, vid = b.dataset.vaId;
+            draft.video_access[selRole][sid] = draft.video_access[selRole][sid] || {};
+            draft.video_access[selRole][sid][vid] = b.dataset.vaVal;
+            paintPerms();
+          };
+        });
+        body.querySelectorAll('[data-va-all]').forEach(b => {
+          b.onclick = () => {
+            const sid = b.dataset.vaAll, val = b.dataset.vaVal;
+            const spec = SUBJECT_FEATURES[sid];
+            if (!spec || !spec.videos) return;
+            draft.video_access[selRole][sid] = draft.video_access[selRole][sid] || {};
+            spec.videos.forEach(v => { draft.video_access[selRole][sid][v.id] = val; });
+            paintPerms();
+          };
+        });
+        body.querySelector('#pmSave').onclick = async () => {
+          const pm = body.querySelector('#pmMsg');
+          pm.className = 'au-msg'; pm.textContent = 'Đang lưu...';
+          const r = await savePermissions(draft);
+          if (r.ok) {
+            pm.className = 'au-msg ok'; pm.textContent = 'Đã lưu & áp dụng phân quyền trực tiếp.';
+          } else {
+            pm.className = 'au-msg err';
+            pm.textContent = r.missing
+              ? 'Chưa tạo bảng hub_settings trên Supabase — hãy chạy file supabase-schema.sql trong SQL Editor.'
+              : (r.error ? r.error.message : 'Không thể lưu phân quyền.');
+          }
+        };
+      };
+      onRefreshClick = () => renderPermsTab(body);
+      paintPerms();
     };
 
     const renderUsersTab = async body => {
@@ -2260,7 +2640,10 @@
             if (res.error) { status.className = 'au-msg err'; status.textContent = res.error.message; return; }
             status.className = 'au-msg ok'; status.textContent = 'Đã phát lại thông báo!';
             await loadList();
-            await fetchNotifications('open', '');
+            await loadPermissions();
+    subscribePermsRealtime();
+    applyPermissions();
+    await fetchNotifications('open', '');
           };
         });
         listEl.querySelectorAll('[data-edit]').forEach(b => {
@@ -2337,7 +2720,10 @@
           ? 'Đã lưu (chạy SQL migration mới để bật đủ cột mức độ / đối tượng gửi).'
           : (wasEdit ? 'Đã lưu thay đổi thông báo!' : 'Đã phát thông báo thành công!');
         await loadList();
-        await fetchNotifications('open', '');
+        await loadPermissions();
+    subscribePermsRealtime();
+    applyPermissions();
+    await fetchNotifications('open', '');
       };
 
       onRefreshClick = loadList;
@@ -2413,16 +2799,22 @@
           <div class="au-profile">
             ${rankBadgeHtml(role, { size: 176, cls: 'assemble hoverable' })}
             <div class="au-meta">
-              <div class="au-name">${escapeHtml(bestName())}</div>
+              <div class="au-name" style="display:inline-flex;align-items:center;gap:8px">
+                <span>${escapeHtml(bestName())}</span>
+                <button type="button" id="auEditName" aria-label="Đổi tên đăng nhập" title="Đổi tên đăng nhập" style="border:0;background:transparent;color:var(--mt-sub);padding:2px;cursor:pointer;display:inline-flex;align-items:center;transition:color .15s">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                </button>
+              </div>
               <div class="au-role-txt" style="color:${rk.color}">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
               <div class="au-sync"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
             </div>
           </div>`}
           <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
           <div class="au-acts" style="justify-content:space-between">
-            <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
               <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
               <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
+              ${(!scopeSubj && !(curUser.identities && curUser.identities.some(i => i.provider === 'google'))) ? '<button type="button" class="au-txt" id="auLinkGoogle">Liên kết Google</button>' : ''}
               <input type="file" id="auImpFile" accept=".json,application/json" hidden>
             </div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
@@ -2433,6 +2825,8 @@
           </div>
         </div>`;
       dlg.querySelector('.au-x').onclick = () => dlg.close();
+      const editNameBtn = dlg.querySelector('#auEditName');
+      if (editNameBtn) editNameBtn.onclick = () => { dlg.close(); openPickUsernameModal(true); };
       const bw = dlg.querySelector('.rb-wrap');
       if (bw) {
         setTimeout(() => { bw.classList.remove('assemble'); bw.classList.add('idle'); }, 1180);
@@ -2490,11 +2884,42 @@
           ? (scopeSubj ? `Đã lưu ${r.count} mục môn ${scopeName} lên cloud.` : 'Đã lưu lên cloud thành công.')
           : (r.error ? r.error.message : 'Không thể lưu.');
       };
+      const linkGBtn = dlg.querySelector('#auLinkGoogle');
+      if (linkGBtn) linkGBtn.onclick = async () => {
+        msg.className = 'au-msg'; msg.textContent = 'Đang chuyển sang Google để liên kết...';
+        const { error } = await sb.auth.linkIdentity({
+          provider: 'google',
+          options: { redirectTo: location.origin + location.pathname }
+        });
+        if (error) {
+          msg.className = 'au-msg err';
+          msg.textContent = /manual linking|disabled/i.test(error.message || '')
+            ? 'Hãy bật "Manual Linking" trong Supabase → Authentication → Providers trước.'
+            : (error.message || 'Không liên kết được Google.');
+        }
+      };
       const outBtn = dlg.querySelector('#auOut');
-      if (outBtn) outBtn.onclick = async () => {
-        await sb.auth.signOut();
-        curUser = null; curProfile = null;
-        renderBtn(); dlg.close();
+      if (outBtn) outBtn.onclick = () => {
+        const old = dlg.querySelector('#auOutConfirm');
+        if (old) { old.remove(); return; }
+        const wrap = document.createElement('div');
+        wrap.id = 'auOutConfirm';
+        wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:10px;font-size:.82rem;color:var(--mt-sub)';
+        wrap.innerHTML =
+          '<span style="flex:1 1 100%">Xóa tiến độ trên máy này khi đăng xuất? (Bản trên cloud vẫn giữ nguyên.)</span>' +
+          '<button type="button" class="au-txt" data-out="clear" style="color:var(--mt-error,#f85149)">Xóa trên máy</button>' +
+          '<button type="button" class="au-txt pri" data-out="keep">Giữ lại</button>' +
+          '<button type="button" class="au-txt" data-out="cancel">Hủy</button>';
+        msg.parentNode.insertBefore(wrap, msg.nextSibling);
+        wrap.querySelector('[data-out="cancel"]').onclick = () => wrap.remove();
+        wrap.querySelector('[data-out="keep"]').onclick = async () => {
+          await performSignOut(false);
+          dlg.close();
+        };
+        wrap.querySelector('[data-out="clear"]').onclick = async () => {
+          await performSignOut(true);
+          dlg.close();
+        };
       };
       dlg.showModal();
       return;
@@ -2519,7 +2944,11 @@
               <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
               <input type="file" id="auImpFile" accept=".json,application/json" hidden>
             </div>` : ''}
-            <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="au-txt" id="auGoogle" style="display:inline-flex;align-items:center;gap:7px">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                <span>Google</span>
+              </button>
               <button type="button" class="au-txt" data-close>Đóng</button>
               <button type="submit" class="au-txt pri">${mode === 'login' ? 'Đăng Nhập' : 'Tạo Tài Khoản'}</button>
             </div>
@@ -2527,6 +2956,16 @@
         </form>`;
       dlg.querySelectorAll('.au-x,[data-close]').forEach(b => b.onclick = () => dlg.close());
       dlg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; paint(); });
+      const gBtn = dlg.querySelector('#auGoogle');
+      if (gBtn) gBtn.onclick = async () => {
+        const gm = dlg.querySelector('#auMsg');
+        gm.className = 'au-msg'; gm.textContent = 'Đang chuyển sang Google...';
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: location.origin + location.pathname }
+        });
+        if (error) { gm.className = 'au-msg err'; gm.textContent = error.message; }
+      };
       if (scopeSubj) {
         const msg0 = dlg.querySelector('#auMsg');
         dlg.querySelector('#auExpJson').onclick = () => {
@@ -2560,7 +2999,7 @@
             msg.textContent = 'Tên đăng nhập tối thiểu 3 ký tự và không chứa khoảng trắng.';
             return;
           }
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: rawName } } });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname, data: { display_name: rawName } } });
           if (error) { msg.className = 'au-msg err'; msg.textContent = error.message; return; }
           if (data.session) {
             curUser = data.user; await loadProfile(false); await pushState(); renderBtn();
@@ -2574,7 +3013,13 @@
           if (!email) { msg.className = 'au-msg err'; msg.textContent = 'Không tìm thấy tên đăng nhập này.'; return; }
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) { msg.className = 'au-msg err'; msg.textContent = error.message; return; }
-          curUser = data.user; await loadProfile(true);
+          curUser = data.user;
+          const prof = await loadProfile(true);
+          if (!prof) {
+            msg.className = 'au-msg err';
+            msg.textContent = curUser ? 'Không tải được hồ sơ tài khoản.' : 'Tài khoản của bạn đã bị khóa bởi quản trị viên.';
+            return;
+          }
           const pr = await pullState(false);
           if (pr.empty) await pushState();
           renderBtn();
@@ -2683,11 +3128,230 @@
       });
     }
     watchSubjectEnter();
+    await loadPermissions();
+    subscribePermsRealtime();
+    applyPermissions();
     await fetchNotifications('open', '');
     clearInterval(notiTimer);
     notiTimer = setInterval(() => fetchNotifications('', ''), NOTI_POLL_MS);
     clearInterval(heartbeatTimer);
     heartbeatTimer = setInterval(() => pingPresence(false), HEARTBEAT_MS);
+  }
+
+  const KEEP_ON_CLEAR = /^(theme|hub\.theme|hub_vid_vol|mt\.theme|ui\.theme)$/;
+  function clearSyncedLocalProgress() {
+    const rm = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || SYNC_SKIP.test(k) || KEEP_ON_CLEAR.test(k)) continue;
+      rm.push(k);
+    }
+    rm.forEach(k => { try { rawRemoveItem.call(localStorage, k); } catch {} });
+    try { rawRemoveItem.call(localStorage, META_KEY); rawRemoveItem.call(localStorage, PENDING_SYNC_KEY); } catch {}
+    lastPushHash = '';
+  }
+
+  async function performSignOut(clearLocal = false) {
+    unsubscribeSyncRealtime();
+    setPendingSync(false);
+    if (sb) await sb.auth.signOut();
+    if (clearLocal) clearSyncedLocalProgress();
+    curUser = null;
+    curProfile = null;
+    renderBtn();
+  }
+
+  let permsChannel = null;
+  async function loadPermissions() {
+    if (!sb) return hubPerms;
+    const { data, error } = await sb.from('hub_settings').select('value').eq('key', 'permissions').maybeSingle();
+    if (!error && data && data.value) {
+      hubPerms = normalizePerms(data.value);
+      try { rawSetItem.call(localStorage, PERMS_CACHE_KEY, JSON.stringify(hubPerms)); } catch {}
+      applyPermissions();
+    }
+    return hubPerms;
+  }
+
+  async function savePermissions(nextRaw) {
+    if (!sb) return { ok: false };
+    const clean = normalizePerms(nextRaw);
+    const { error } = await sb.from('hub_settings').upsert({
+      key: 'permissions',
+      value: clean,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+    if (error) {
+      return { ok: false, error, missing: isMissingRelErr(error, 'hub_settings') };
+    }
+    hubPerms = clean;
+    try { rawSetItem.call(localStorage, PERMS_CACHE_KEY, JSON.stringify(hubPerms)); } catch {}
+    applyPermissions();
+    return { ok: true };
+  }
+
+  function subscribePermsRealtime() {
+    if (!sb || permsChannel) return;
+    try {
+      permsChannel = sb.channel('hub-settings-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_settings', filter: 'key=eq.permissions' }, payload => {
+          const val = payload && payload.new && payload.new.value;
+          if (!val) return;
+          hubPerms = normalizePerms(val);
+          try { rawSetItem.call(localStorage, PERMS_CACHE_KEY, JSON.stringify(hubPerms)); } catch {}
+          applyPermissions();
+        })
+        .subscribe();
+    } catch {}
+  }
+
+  function applyPermissions() {
+    // Ẩn/khóa thẻ môn học trên trang chủ & danh sách trong drawer
+    document.querySelectorAll('.tile[data-id], .vitem-btn[data-id]').forEach(el => {
+      const id = el.getAttribute('data-id');
+      if (!id) return;
+      const hidden = isSubjectHidden(id);
+      const locked = isSubjectLocked(id);
+      el.hidden = hidden;
+      el.style.display = hidden ? 'none' : '';
+      el.classList.toggle('perm-locked', locked);
+      if (locked) { el.style.opacity = '.5'; el.setAttribute('aria-disabled', 'true'); }
+      else if (el.classList.contains('perm-locked') === false && el.getAttribute('data-perm-touched') === '1') {
+        el.style.opacity = ''; el.removeAttribute('aria-disabled');
+      }
+      el.setAttribute('data-perm-touched', '1');
+    });
+    // Chat
+    const canChat = canPerm('use_chat');
+    ['hubChatBtn', 'vChatMenu', 'miniChatArea', 'miniChatStack'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = canChat ? '' : 'none';
+    });
+    // Tính năng riêng & video bên trong iframe môn học
+    const fr = document.querySelector('#viewer iframe');
+    const subjId = getCurrentSubjectId();
+    if (fr && fr.contentDocument) {
+      const doc = fr.contentDocument;
+      const setVis = (sel, ok) => {
+        try {
+          doc.querySelectorAll(sel).forEach(el => {
+            el.style.display = ok ? '' : 'none';
+            el.disabled = !ok;
+          });
+        } catch {}
+      };
+      try {
+        const canVidGlobal = canPerm('watch_video');
+        if (subjId === 'ban-dan') {
+          setVis('#tb-quiz', canFeature('ban-dan', 'quiz'));
+          setVis('#tb-lab', canFeature('ban-dan', 'lab'));
+          setVis('#tb-vid', canVidGlobal && canFeature('ban-dan', 'video'));
+          if (typeof fr.contentWindow._applyBdVidPerms === 'function') fr.contentWindow._applyBdVidPerms();
+        } else if (subjId === 'toan-roi-rac') {
+          setVis('#tb-quiz', canFeature('toan-roi-rac', 'quiz'));
+        } else if (subjId === 'tin-hieu') {
+          setVis('#btn-quiz-pop', canFeature('tin-hieu', 'quiz'));
+          setVis('#btn-lab', canFeature('tin-hieu', 'lab'));
+          setVis('#btn-fpop', canFeature('tin-hieu', 'formulas'));
+        } else if (subjId === 'triet-hoc') {
+          setVis('#tb-quiz', canFeature('triet-hoc', 'quiz'));
+          setVis('#tb-hb', canFeature('triet-hoc', 'handbook'));
+          setVis('#tb-modern', canFeature('triet-hoc', 'modern'));
+        } else if (subjId === 'phap-luat') {
+          setVis('#tb-quiz', canFeature('phap-luat', 'quiz'));
+          setVis('#tb-hb', canFeature('phap-luat', 'handbook'));
+          setVis('#tb-modern', canFeature('phap-luat', 'modern'));
+        } else if (subjId === 'lap-trinh-nang-cao') {
+          setVis('.modes button[data-v="exam"]', canFeature('lap-trinh-nang-cao', 'exam'));
+          setVis('.modes button[data-v="video"]', canVidGlobal && canFeature('lap-trinh-nang-cao', 'video'));
+          if (typeof fr.contentWindow._applyLtncPerms === 'function') fr.contentWindow._applyLtncPerms();
+        } else {
+          setVis('[data-open-videos], #tb-vid', canVidGlobal);
+        }
+      } catch {}
+    }
+  }
+
+  // Chặn click vào thẻ môn đang bị khóa theo phân quyền
+  if (!window._hubPermClickGuard) {
+    window._hubPermClickGuard = true;
+    document.addEventListener('click', e => {
+      const tile = e.target && e.target.closest && e.target.closest('.tile[data-id], .vitem-btn[data-id]');
+      if (!tile) return;
+      const id = tile.getAttribute('data-id');
+      if (id && (isSubjectHidden(id) || isSubjectLocked(id))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.toast === 'function') window.toast('Nội dung này đang bị khóa với cấp bậc của bạn.');
+      }
+    }, true);
+    setInterval(() => { if (document.visibilityState === 'visible') applyPermissions(); }, 2500);
+  }
+
+  let pickNameOpen = false;
+  function openPickUsernameModal(allowCancel = false) {
+    if (pickNameOpen || !sb || !curUser || !curProfile) return;
+    pickNameOpen = true;
+    const dlg = buildDialog();
+    const curName = (allowCancel && curProfile.display_name) ? curProfile.display_name : '';
+    dlg.innerHTML = `
+      <div class="au-h"><h2>${allowCancel ? 'Đổi Tên Đăng Nhập' : 'Chọn Tên Đăng Nhập'}</h2>${allowCancel ? '<button type="button" class="au-x" aria-label="Đóng">×</button>' : ''}</div>
+      <form class="au-b" id="pnForm">
+        <label class="au-f">Tên hiển thị (tối thiểu 3 ký tự, không khoảng trắng)
+          <input id="pnInput" required minlength="3" maxlength="32" autocomplete="username" placeholder="vd. minh01" value="${escapeHtml(curName)}">
+        </label>
+        <div class="au-msg" id="pnMsg"></div>
+        <div class="au-acts" style="justify-content:flex-end">
+          ${allowCancel ? '<button type="button" class="au-txt" id="pnCancel">Hủy</button>' : ''}
+          <button type="submit" class="au-txt pri">Lưu Tên</button>
+        </div>
+      </form>`;
+    const xBtn = dlg.querySelector('.au-x');
+    if (xBtn) xBtn.onclick = () => { pickNameOpen = false; dlg.close(); };
+    const cBtn = dlg.querySelector('#pnCancel');
+    if (cBtn) cBtn.onclick = () => { pickNameOpen = false; dlg.close(); };
+    dlg.querySelector('#pnForm').onsubmit = async ev => {
+      ev.preventDefault();
+      const raw = dlg.querySelector('#pnInput').value.trim();
+      const m = dlg.querySelector('#pnMsg');
+      if (raw.length < 3 || /\s/.test(raw)) {
+        m.className = 'au-msg err';
+        m.textContent = 'Tên đăng nhập tối thiểu 3 ký tự và không chứa khoảng trắng.';
+        return;
+      }
+      m.className = 'au-msg'; m.textContent = 'Đang lưu...';
+      const { error } = await sb.from('profiles').update({ display_name: raw }).eq('id', curUser.id);
+      if (error) {
+        m.className = 'au-msg err';
+        m.textContent = /unique|duplicate|23505/i.test(error.message || '')
+          ? 'Tên này đã có người dùng rồi, bạn chọn tên khác nhé.'
+          : error.message;
+        return;
+      }
+      curProfile.display_name = raw;
+      try { rawSetItem.call(localStorage, 'hub.cloud.name_ok.' + curUser.id, '1'); } catch {}
+      renderBtn();
+      pickNameOpen = false;
+      dlg.close();
+      if (allowCancel) openAuthModal('login');
+    };
+    dlg.addEventListener('close', () => { pickNameOpen = false; }, { once: true });
+    if (!dlg.open) dlg.showModal();
+  }
+
+  let banKickInFlight = false;
+  async function handleBannedKick() {
+    if (banKickInFlight) return;
+    banKickInFlight = true;
+    try {
+      await performSignOut(false);
+      openAuthModal('login');
+      const dlg = document.getElementById('authDlg');
+      const m = dlg && dlg.querySelector('#auMsg');
+      if (m) { m.className = 'au-msg err'; m.textContent = 'Tài khoản của bạn đã bị khóa bởi quản trị viên.'; }
+    } finally {
+      setTimeout(() => { banKickInFlight = false; }, 1200);
+    }
   }
 
   window.HubAuth = {
@@ -2696,6 +3360,17 @@
     getUser: () => curUser,
     getProfile: () => curProfile,
     getRoleMeta,
+    getPermissions: () => hubPerms,
+    can: canPerm,
+    canFeature,
+    getSubjectAccess,
+    isSubjectHidden,
+    isSubjectLocked,
+    getVideoAccess,
+    isVideoHidden,
+    isVideoLocked,
+    loadPermissions,
+    savePermissions,
     rankBadgeHtml,
     openRoleShowcase,
     showRoleTransition,
@@ -2710,7 +3385,7 @@
     importJsonBackup,
     notifyDirty: () => checkDirtyAndPush(800),
     mergeSnapshots,
-    signOut: async () => { unsubscribeSyncRealtime(); setPendingSync(false); if (sb) await sb.auth.signOut(); curUser = null; curProfile = null; renderBtn(); }
+    signOut: async (opts = {}) => performSignOut(!!(opts && opts.clearLocal))
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

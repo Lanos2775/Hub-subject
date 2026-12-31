@@ -906,7 +906,7 @@ window.renderLS = renderLS;
     }).join('')}</div>`;
     picker.onclick = e => {
       if (e.target.closest('[data-open-videos]')) {
-        if (window.VideoPopup) window.VideoPopup.open('4');
+        if (window.VideoPopup) window.VideoPopup.openHome();
         return;
       }
       const b = e.target.closest('.lp-btn');
@@ -932,23 +932,25 @@ window.renderLS = renderLS;
 /* ===== Thanh taskbar: nhãn bài, phòng thí nghiệm, video 3D, chuyển buổi ===== */
 (function taskbar() {
   const $ = id => document.getElementById(id);
+  const BAN_DAN_VID_ORDER = ['0', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
   const BAN_DAN_VIDEOS = {
-    '4':  { src: 'video/bai4-video/buoi-4-video.html',   thumb: 'video/thumbs/b4.webp',  dur: '22:06', sec: 1326, title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
-    '5':  { src: 'video/bai5-video/buoi-5-video.html',   thumb: 'video/thumbs/b5.webp',  dur: '17:29', sec: 1049, title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
-    '6':  { src: 'video/bai6-video/buoi-6-video.html',   thumb: 'video/thumbs/b6.webp',  dur: '24:53', sec: 1493, title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
-    '7':  { src: 'video/bai7-video/buoi-7-video.html',   thumb: 'video/thumbs/b7.webp',  dur: '24:57', sec: 1497, title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
-    '8':  { src: 'video/bai8-video/buoi-8-video.html',   thumb: 'video/thumbs/b8.webp',  dur: '22:19', sec: 1339, title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
-    '9':  { src: 'video/bai9-video/buoi-9-video.html',   thumb: 'video/thumbs/b9.webp',  dur: '20:11', sec: 1211, title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
-    '10': { src: 'video/bai10-video/buoi-10-video.html', thumb: 'video/thumbs/b10.webp', dur: '23:49', sec: 1429, title: 'Điốt tiếp giáp p-n' },
-    '11': { src: 'video/bai11-video/buoi-11-video.html', thumb: 'video/thumbs/b11.webp', dur: '28:02', sec: 1682, title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
-    '12': { src: 'video/bai12-video/buoi-12-video.html', thumb: 'video/thumbs/b12.webp', dur: '33:58', sec: 2038, title: 'Transistor hiệu ứng trường MOSFET' },
-    '13': { src: 'video/bai13-video/buoi-13-video.html', thumb: 'video/thumbs/b13.webp', dur: '20:16', sec: 1216, title: 'Transistor lưỡng cực BJT' }
+    '0':  { src: 'video/bai0-video/phan-0-tong-quan.html', thumb: 'video/thumbs/b0.webp',  badge: 'Tổng quan', dur: '9:01',      sec: 541,  title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
+    '4':  { src: 'video/bai4-video/buoi-4-video.html',     thumb: 'video/thumbs/b4.webp',  badge: 'Bài 4',     dur: '22:06',     sec: 1326, title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
+    '5':  { src: 'video/bai5-video/buoi-5-video.html',     thumb: 'video/thumbs/b5.webp',  badge: 'Bài 5',     dur: '17:29',     sec: 1049, title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
+    '6':  { src: 'video/bai6-video/buoi-6-video.html',     thumb: 'video/thumbs/b6.webp',  badge: 'Bài 6',     dur: '24:53',     sec: 1493, title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
+    '7':  { src: 'video/bai7-video/buoi-7-video.html',     thumb: 'video/thumbs/b7.webp',  badge: 'Bài 7',     dur: '24:57',     sec: 1497, title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
+    '8':  { src: 'video/bai8-video/buoi-8-video.html',     thumb: 'video/thumbs/b8.webp',  badge: 'Bài 8',     dur: '22:19',     sec: 1339, title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
+    '9':  { src: 'video/bai9-video/buoi-9-video.html',     thumb: 'video/thumbs/b9.webp',  badge: 'Bài 9',     dur: '20:11',     sec: 1211, title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
+    '10': { src: 'video/bai10-video/buoi-10-video.html',   thumb: 'video/thumbs/b10.webp', badge: 'Bài 10',    dur: '23:49',     sec: 1429, title: 'Điốt tiếp giáp p-n' },
+    '11': { src: 'video/bai11-video/buoi-11-video.html',   thumb: 'video/thumbs/b11.webp', badge: 'Bài 11',    dur: '28:02',     sec: 1682, title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
+    '12': { src: 'video/bai12-video/buoi-12-video.html',   thumb: 'video/thumbs/b12.webp', badge: 'Bài 12',    dur: '33:58',     sec: 2038, title: 'Transistor hiệu ứng trường MOSFET' },
+    '13': { src: 'video/bai13-video/buoi-13-video.html',   thumb: 'video/thumbs/b13.webp', badge: 'Bài 13',    dur: '20:16',     sec: 1216, title: 'Transistor lưỡng cực BJT' }
   };
 
   function getVidProgress(id) {
     const info = BAN_DAN_VIDEOS[String(id)];
     if (!info || !info.sec) return 0;
-    const suffix = 'buoi-' + id + '-video.html';
+    const suffix = id === '0' ? 'phan-0-tong-quan.html' : ('buoi-' + id + '-video.html');
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -961,7 +963,7 @@ window.renderLS = renderLS;
     return 0;
   }
 
-  let vpOv = null, vpFrame = null, vpBody = null, vpTitleEl = null, vpSideEl = null, vpCurId = null;
+  let vpOv = null, vpHomeEl = null, vpGridEl = null, vpLayoutEl = null, vpFrame = null, vpBody = null, vpTitleEl = null, vpSideEl = null, vpBackBtn = null, vpCurId = null, vpMode = 'home';
   const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   function lockLandscape() {
     try {
@@ -1025,28 +1027,70 @@ window.renderLS = renderLS;
     vpOv.classList.add('vp-max');
     syncVidFs();
   }
+  function renderThumbHtml(vidId, v) {
+    const pct = getVidProgress(vidId);
+    const progHtml = pct > 0 ? '<div class="vp-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '';
+    const imgHtml = '<img src="' + v.thumb + '" alt="' + v.badge + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+      '<div class="vp-thumb-ph" style="display:none"><small>Vật lý bán dẫn</small><span>' + v.badge + '</span></div>';
+    return '<div class="vp-thumb">' + imgHtml + '<span class="vp-dur">' + v.dur + '</span>' + progHtml + '</div>';
+  }
+  const _hubAuth = () => { try { return window.parent && window.parent !== window && window.parent.HubAuth ? window.parent.HubAuth : null; } catch { return null; } };
+  const _bdCan = fk => { const ha = _hubAuth(); return !ha || !ha.canFeature || ha.canFeature('ban-dan', fk); };
+  const _bdVidAcc = vidId => { const ha = _hubAuth(); return (ha && ha.getVideoAccess) ? ha.getVideoAccess('ban-dan', String(vidId)) : 'show'; };
+  const _bdNotifyLock = msg => {
+    const ha = _hubAuth();
+    try { if (window.parent && typeof window.parent.toast === 'function') { window.parent.toast(msg); return; } } catch {}
+    if (ha && typeof ha.showNotification === 'function') return;
+    alert(msg);
+  };
+  function renderVidHome() {
+    if (!vpGridEl) return;
+    vpGridEl.innerHTML = '';
+    BAN_DAN_VID_ORDER.forEach(vidId => {
+      const acc = _bdVidAcc(vidId);
+      if (acc === 'hide') return;
+      const locked = acc === 'lock';
+      const v = BAN_DAN_VIDEOS[vidId];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'vp-card' + (locked ? ' is-locked' : '');
+      if (locked) card.style.opacity = '.5';
+      card.innerHTML =
+        renderThumbHtml(vidId, v) +
+        '<div class="vp-cinfo">' +
+          '<span class="vp-ctitle">' + v.title + '</span>' +
+          '<span class="vp-cmeta"><span class="vp-cbadge' + (vidId === '0' ? ' is-ov' : '') + '">' + v.badge + '</span><span>' + (locked ? 'Đã khóa' : 'Vật lý bán dẫn') + '</span></span>' +
+        '</div>';
+      card.onclick = () => {
+        if (locked) { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+        openVidPopup(vidId);
+      };
+      vpGridEl.appendChild(card);
+    });
+  }
   function renderVidPlaylist(activeId) {
     if (!vpSideEl) return;
     vpSideEl.innerHTML = '';
-    Object.keys(BAN_DAN_VIDEOS).forEach(vidId => {
+    BAN_DAN_VID_ORDER.forEach(vidId => {
       if (vidId === String(activeId)) return;
+      const acc = _bdVidAcc(vidId);
+      if (acc === 'hide') return;
+      const locked = acc === 'lock';
       const v = BAN_DAN_VIDEOS[vidId];
-      const pct = getVidProgress(vidId);
-      const progHtml = pct > 0 ? '<div class="vp-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '';
       const item = document.createElement('button');
       item.type = 'button';
-      item.className = 'vp-item';
+      item.className = 'vp-item' + (locked ? ' is-locked' : '');
+      if (locked) item.style.opacity = '.5';
       item.innerHTML =
-        '<div class="vp-thumb">' +
-          '<img src="' + v.thumb + '" alt="Bài ' + vidId + '" loading="lazy">' +
-          '<span class="vp-dur">' + v.dur + '</span>' +
-          progHtml +
-        '</div>' +
+        renderThumbHtml(vidId, v) +
         '<div class="vp-itxt">' +
           '<span class="vp-ititle">' + v.title + '</span>' +
-          '<span class="vp-ich">Bài ' + vidId + '</span>' +
+          '<span class="vp-ich">' + v.badge + (locked ? ' · Đã khóa' : '') + '</span>' +
         '</div>';
-      item.onclick = () => openVidPopup(vidId);
+      item.onclick = () => {
+        if (locked) { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+        openVidPopup(vidId);
+      };
       vpSideEl.appendChild(item);
     });
   }
@@ -1066,11 +1110,19 @@ window.renderLS = renderLS;
       '</svg>';
     vpOv.innerHTML =
       '<div class="vp-top">' +
-        '<button class="vp-logo-btn" type="button" aria-label="Quay lại" title="Quay lại (Esc)">' +
+        '<button class="vp-logo-btn" type="button" aria-label="Trang chính video" title="Trang chính video">' +
           logoSvg + '<span>NaN</span>' +
         '</button>' +
+        '<button class="vp-top-act" id="vp-back-btn" type="button">Đóng</button>' +
       '</div>' +
-      '<div class="vp-layout">' +
+      '<div id="vp-home" hidden>' +
+        '<div class="vp-home-head">' +
+          '<h2 class="vp-home-title">Video Vật lý Bán dẫn</h2>' +
+          '<span class="vp-home-sub">' + BAN_DAN_VID_ORDER.length + ' video</span>' +
+        '</div>' +
+        '<div class="vp-grid" id="vp-grid"></div>' +
+      '</div>' +
+      '<div class="vp-layout" id="vp-layout" hidden>' +
         '<div class="vp-main">' +
           '<div class="vp-body">' +
             '<iframe id="vp-frame" allow="fullscreen; autoplay" allowfullscreen></iframe>' +
@@ -1082,27 +1134,64 @@ window.renderLS = renderLS;
         '<aside class="vp-side" id="vp-side" aria-label="Danh sách video khác"></aside>' +
       '</div>';
     document.body.appendChild(vpOv);
+    vpHomeEl = $('vp-home');
+    vpGridEl = $('vp-grid');
+    vpLayoutEl = $('vp-layout');
     vpFrame = $('vp-frame');
     vpBody = vpOv.querySelector('.vp-body');
     vpTitleEl = $('vp-title');
     vpSideEl = $('vp-side');
+    vpBackBtn = $('vp-back-btn');
     document.addEventListener('fullscreenchange', syncVidFs);
     document.addEventListener('webkitfullscreenchange', syncVidFs);
     window.addEventListener('message', e => {
       if (e.data && e.data.type === 'vp-toggle-fs' && vpFrame && e.source === vpFrame.contentWindow) toggleVidFs();
     });
-    vpOv.querySelector('.vp-logo-btn').onclick = closeVidPopup;
+    vpOv.querySelector('.vp-logo-btn').onclick = () => {
+      if (vpMode === 'watch') openVidHome();
+      else closeVidPopup();
+    };
+    vpBackBtn.onclick = closeVidPopup;
+  }
+  function stopVidFrame() {
+    exitVidFs();
+    if (!vpFrame) return;
+    try { vpFrame.contentWindow && vpFrame.contentWindow.__demo && vpFrame.contentWindow.__demo.pause(); } catch (_) {}
+    vpFrame.removeAttribute('data-src');
+    vpFrame.src = 'about:blank';
+  }
+  function openVidHome() {
+    if (!_bdCan('video')) { _bdNotifyLock('Video môn Bán dẫn đang bị khóa với cấp bậc của bạn.'); return; }
+    ensureVidPopup();
+    stopVidFrame();
+    vpMode = 'home';
+    vpCurId = null;
+    if (vpHomeEl) vpHomeEl.hidden = false;
+    if (vpLayoutEl) vpLayoutEl.hidden = true;
+    if (vpBackBtn) vpBackBtn.textContent = 'Đóng';
+    renderVidHome();
+    vpOv.scrollTop = 0;
+    vpOv.hidden = false;
+    const bv = $('tb-vid');
+    if (bv) { bv.classList.add('on'); bv.setAttribute('aria-pressed', 'true'); }
   }
   function openVidPopup(id) {
-    const key = BAN_DAN_VIDEOS[String(id)] ? String(id) : '4';
+    if (!_bdCan('video')) { _bdNotifyLock('Video môn Bán dẫn đang bị khóa với cấp bậc của bạn.'); return; }
+    if (id === undefined || id === null || id === '') { openVidHome(); return; }
+    const key = BAN_DAN_VIDEOS[String(id)] ? String(id) : '0';
+    if (_bdVidAcc(key) !== 'show') { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
     const info = BAN_DAN_VIDEOS[key];
     ensureVidPopup();
+    vpMode = 'watch';
     vpCurId = key;
+    if (vpHomeEl) vpHomeEl.hidden = true;
+    if (vpLayoutEl) vpLayoutEl.hidden = false;
+    if (vpBackBtn) vpBackBtn.textContent = 'Đóng';
     if (vpFrame.getAttribute('data-src') !== info.src) {
       vpFrame.setAttribute('data-src', info.src);
       vpFrame.src = info.src;
     }
-    if (vpTitleEl) vpTitleEl.textContent = 'Bài ' + vpCurId + ' · ' + info.title;
+    if (vpTitleEl) vpTitleEl.textContent = info.badge + ' · ' + info.title;
     renderVidPlaylist(vpCurId);
     vpOv.scrollTop = 0;
     vpOv.hidden = false;
@@ -1112,15 +1201,23 @@ window.renderLS = renderLS;
   }
   function closeVidPopup() {
     if (!vpOv || vpOv.hidden) return;
-    exitVidFs();
-    try { vpFrame.contentWindow && vpFrame.contentWindow.__demo && vpFrame.contentWindow.__demo.pause(); } catch (_) {}
-    vpFrame.removeAttribute('data-src');
-    vpFrame.src = 'about:blank';
+    stopVidFrame();
+    vpMode = 'home';
+    vpCurId = null;
     vpOv.hidden = true;
     const bv = $('tb-vid');
     if (bv) { bv.classList.remove('on'); bv.setAttribute('aria-pressed', 'false'); }
   }
-  window.VideoPopup = { open: id => openVidPopup(id !== undefined ? id : cur), close: closeVidPopup, toggleFs: toggleVidFs };
+  window.VideoPopup = { open: id => openVidPopup(id), openHome: openVidHome, close: closeVidPopup, toggleFs: toggleVidFs };
+  window._applyBdVidPerms = () => {
+    if (!vpOv || vpOv.hidden) return;
+    if (!_bdCan('video')) { closeVidPopup(); return; }
+    if (vpMode === 'home') renderVidHome();
+    else if (vpCurId) {
+      if (_bdVidAcc(vpCurId) !== 'show') openVidHome();
+      else renderVidPlaylist(vpCurId);
+    }
+  };
 
   let cur = '7';
   const idx = () => BAN_DAN_LESSONS.findIndex(l => String(l.id) === String(cur));
@@ -1160,6 +1257,7 @@ window.renderLS = renderLS;
   $('tb-prev').onclick = () => go(-1);
   $('tb-next').onclick = () => go(1);
   $('tb-lab').onclick = () => {
+    if (!_bdCan('lab')) { _bdNotifyLock('Phòng thí nghiệm đang bị khóa với cấp bậc của bạn.'); return; }
     const bd = $('tb-badge').textContent;
     const L = bd === 'Buổi 1' ? window.LabB1
             : bd === 'Buổi 2' ? window.LabB2
@@ -1192,7 +1290,7 @@ window.renderLS = renderLS;
     );
     r && !r.hidden ? L.close() : L.open();
   };
-  $('tb-vid').onclick = () => { vpOv && !vpOv.hidden ? closeVidPopup() : openVidPopup(cur); };
+  $('tb-vid').onclick = () => { vpOv && !vpOv.hidden ? closeVidPopup() : openVidHome(); };
   document.addEventListener('keydown', e => {
     const ty = e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
     if (!ty && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'v' || e.key === 'V') && BAN_DAN_VIDEOS[cur]) {
