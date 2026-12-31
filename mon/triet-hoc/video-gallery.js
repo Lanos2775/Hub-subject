@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const TRIET_VID_ORDER = ['b1', 'b2'];
+  const TRIET_VID_ORDER = ['b1', 'b2', 'b3'];
   const TRIET_VIDEOS = {
     b1: {
       src: 'video/triet-b1-van-de-co-ban-b6.html',
@@ -77,6 +77,43 @@
         }
       ],
       trap: 'Bẫy đề thi: Không chọn định luật Newton hay thuyết tương đối vào 3 tiền đề khoa học tự nhiên TK XIX (phải là Bảo toàn năng lượng, Tế bào, Tiến hóa Darwin).'
+    },
+    b3: {
+      src: 'video/triet-b3-vat-chat-y-thuc.html',
+      thumb: 'video/thumbs/b3.jpg',
+      badge: 'CH.2 · Bài 3',
+      dur: '6:57',
+      sec: 417,
+      title: 'Vật chất, Ý thức & Quan hệ biện chứng',
+      short: 'Định nghĩa Vật chất Lênin, 5 hình thức vận động, nguồn gốc tự nhiên–xã hội của Ý thức & mối quan hệ biện chứng.',
+      lead: 'Bắt đầu từ câu hỏi đời thường “sóng wifi không sờ thấy được có phải vật chất không?”, cùng Trâm & Phúc du hành từ thời cổ đại, phòng thí nghiệm cuối TK XIX đến thời đồ đá.',
+      sections: [
+        {
+          heading: '1. Vật chất & Định nghĩa của Lênin (1908)',
+          items: [
+            'Cổ đại đồng nhất vật chất với vật thể cụ thể (Thales: nước, Heraclitus: lửa, Anaximenes: không khí, Democritus: nguyên tử).',
+            'Cuối TK XIX: tia X (1895), phóng xạ, electron (1897) phá vỡ giới hạn hiểu biết cũ → khủng hoảng vật lý.',
+            'Định nghĩa Lênin: phạm trù triết học chỉ thực tại khách quan, đem lại cho con người trong cảm giác, được cảm giác chép lại/chụp lại/phản ánh và tồn tại không lệ thuộc vào cảm giác.',
+            'Thuộc tính quan trọng nhất: thực tại khách quan (tồn tại ngoài ý thức).'
+          ]
+        },
+        {
+          heading: '2. Vận động (5 hình thức) & Đứng im',
+          items: [
+            'Vận động là phương thức tồn tại của vật chất; Ăngghen chia 5 hình thức từ thấp đến cao: Cơ học → Vật lý → Hóa học → Sinh học → Xã hội.',
+            'Hình thức cao bao hàm hình thức thấp nhưng không thể quy về hình thức thấp; đứng im chỉ là tương đối, tạm thời.'
+          ]
+        },
+        {
+          heading: '3. Ý thức & Mối quan hệ biện chứng với Vật chất',
+          items: [
+            'Nguồn gốc tự nhiên (bộ óc + thế giới khách quan — điều kiện cần) & nguồn gốc xã hội (lao động + ngôn ngữ — quyết định trực tiếp).',
+            'Bản chất: hình ảnh chủ quan của thế giới khách quan, phản ánh năng động, sáng tạo; kết cấu gồm tri thức (cốt lõi), tình cảm, ý chí.',
+            'Vật chất quyết định ý thức; ý thức tác động trở lại vật chất thông qua thực tiễn. Bài học: xuất phát từ thực tế khách quan, phát huy tính năng động chủ quan.'
+          ]
+        }
+      ],
+      trap: 'Bẫy đề thi: Phản xạ và tâm lý động vật (như mèo nghe tiếng mở hộp pate) CHƯA phải ý thức — ý thức chỉ có ở con người.'
     }
   };
 
