@@ -1,36 +1,431 @@
-main{max-width:1160px;margin:auto}
-nav{position:sticky;top:0;z-index:3;background:var(--card);padding:10px;display:flex;gap:16px;align-items:center;justify-content:center}
-button{background:var(--main);color:var(--bg);border:none;border-radius:6px;padding:9px 15px;font:inherit;cursor:pointer}
-button:disabled{opacity:.6}
-select{font:inherit;background:var(--bg);color:var(--ink);padding:6px;max-width:43vw}
-h2,#terms{scroll-margin-top:30px}
-@media screen and (max-width:620px){nav>a:first-child{display:none}nav{gap:6px}nav label{font-size:0}select{font-size:13px}}
-.pair,#notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-#notes{grid-template-columns:repeat(3,minmax(0,1fr))}
-article{padding:7px 0;border-bottom:1px solid var(--g);overflow-x:auto}
-article b,section b{display:block}
-article a{font-size:.83em;white-space:nowrap}
-section{overflow:auto}
-section:target{outline:2px solid var(--main)}
-h2,h3{margin:16px 0 0;color:var(--main);background:var(--card);padding:8px}
-#notes b{display:inline;color:var(--c2)}
-@media screen and (max-width:900px){.pair,#notes{display:block}nav{font-size:13px}}
-@page{background:white;size:A4 portrait;margin:8mm}
-@media print{
-  /* MathJax computes a scale from the screen font before the print dialog opens. */
-  article mjx-container[jax="CHTML"]{font-size:113.1% !important}
-  html:root, body{background:white!important;color-scheme:light!important}
-  html,body,main{padding:0;margin:0;color:#131c24;background:white;color-scheme:light;font:9pt/1.34 Arial,sans-serif}
-  h1{font:bold 13pt Arial;color:#123850;letter-spacing:0;margin:0}
-  p{margin:1mm 0;font-size:8.5pt}
-  .pair,#notes{gap:5mm}
-  .back{break-before:page}
-  #back{min-height:140mm}
-  h2,h3{margin:1mm 0 0;font:bold 10pt Arial;color:#113e58;border-bottom:1pt solid #285973;background:none;padding:1mm 0}
-  h3{font-size:9pt}
-  article{padding:1mm 0;border-color:#c4d0d6;overflow:visible}
-  article b,#notes b{display:inline;color:#123850;margin-right:1mm}
-  nav,#proofs,article a{display:none}
-  #notes{font-size:9pt}
-  #back article{padding:1.35mm 0}
+/* ==========================================================================
+   ENP2209 · Tờ A4 Ngang 2 Mặt · 4 Cột/Mặt (2 Mực Đỏ & Đen)
+   Cô lập hoàn toàn CSS tờ A4 (.a4-sheet) khỏi theme tối của ban-dan.css.
+   ========================================================================== */
+
+@page {
+  size: A4 landscape;
+  margin: 2mm;
+}
+
+/* ---- Thanh điều hướng & chú thích 2 màu mực trên web (ẩn khi in) ---- */
+.a4-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--card);
+  border-bottom: 1px solid var(--g);
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+}
+.a4-brand {
+  font-weight: 800;
+  color: var(--main);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.a4-nav label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.a4-nav select {
+  font: inherit;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  padding: 5px 8px;
+  max-width: 44vw;
+}
+.a4-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.a4-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.a4-pill-red { background: #c81e1e; color: #fff; }
+.a4-pill-blk { background: #111827; color: #f9fafb; border: 1px solid #4b5563; }
+.a4-pill-sym { background: #ffffff; color: #111827; border: 1px dashed #111827; }
+
+.a4-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.a4-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: 700 13px/1.3 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.a4-dl {
+  background: var(--tint);
+  color: var(--main);
+  border: 1px solid var(--main);
+}
+.a4-dl:hover { background: var(--main); color: var(--bg); }
+.a4-pr {
+  background: var(--main);
+  color: var(--bg);
+  border: 1px solid var(--main);
+}
+.a4-pr:hover { filter: brightness(1.08); }
+
+@media (max-width: 640px) {
+  .a4-brand { display: none; }
+  .a4-nav { padding: 7px 8px; gap: 6px 8px; font-size: 12.5px; }
+  .a4-nav label span { display: none; }
+  .a4-legend { font-size: 11px; }
+}
+
+/* ---- Vùng hiển thị 2 mặt A4 ngang trên web ---- */
+.a4-main {
+  max-width: none;
+  padding: 12px 8px 40px;
+}
+.a4-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.a4-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  scroll-margin-top: 64px;
+}
+
+/* ---- Cô lập hoàn toàn kiểu dáng tờ A4 giấy trắng 2 mực ---- */
+.a4-sheet {
+  width: 293mm;
+  height: 206mm;
+  min-width: 293mm;
+  background: #ffffff;
+  color: #111827;
+  color-scheme: light;
+  font-family: "DejaVu Sans", "Liberation Sans", "Noto Sans", Arial, sans-serif;
+  letter-spacing: 0;
+  padding: 1mm 1.4mm 1mm;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+  border-radius: 2px;
+  overflow: hidden;
+  transform-origin: top center;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  page-break-after: always;
+  break-after: page;
+}
+.a4-wrap:last-child .a4-sheet {
+  page-break-after: auto;
+  break-after: auto;
+}
+.a4-sheet *,
+.a4-sheet *::before,
+.a4-sheet *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.a4-sheet math {
+  font-family: "Latin Modern Math", "TeX Gyre Termes Math", "DejaVu Math TeX Gyre", "Noto Sans Math", math;
+  font-size: 103%;
+  font-weight: 500;
+}
+.a4-sheet .fr math {
+  font-size: 105%;
+  font-weight: 600;
+}
+
+.a4-sheet .sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.1pt solid #111827;
+  padding-bottom: 0.3mm;
+  margin-bottom: 0.65mm;
+  flex-shrink: 0;
+}
+.a4-sheet .sheet-title {
+  font-size: 7.3pt;
+  font-weight: 800;
+  color: #111827;
+  white-space: nowrap;
+}
+.a4-sheet .sheet-title .rt { color: #b91c1c; }
+
+.a4-sheet .cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.3mm;
+  flex: 1;
+  min-height: 0;
+}
+.a4-sheet .col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58mm;
+  border-right: 0.75pt solid #374151;
+  padding-right: 1.1mm;
+  padding-bottom: 0.1mm;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.a4-sheet .col:last-child { border-right: none; padding-right: 0; }
+
+.a4-sheet .cban {
+  background: #111827;
+  color: #ffffff;
+  font-size: 6.6pt;
+  font-weight: 800;
+  padding: 1.2px 4px;
+  border-radius: 1.8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.a4-sheet .cban.red { background: #b91c1c; }
+.a4-sheet .cban small { font-size: 5.4pt; font-weight: 700; opacity: 0.96; }
+
+.a4-sheet .a4-box {
+  border: 0.68pt solid #111827;
+  border-radius: 2px;
+  padding: 0.52mm 0.85mm;
+  margin: 0;
+  background: #ffffff;
+  color: #111827;
+  font-size: 6.25pt;
+  line-height: 1.2;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.a4-sheet .a4-box.b-red {
+  border: 0.9pt solid #c81e1e;
+  background: #ffffff;
+}
+.a4-sheet .a4-box.b-blk {
+  border: 0.68pt solid #111827;
+  background: #ffffff;
+}
+.a4-sheet .a4-box.b-sym {
+  border: 0.68pt dashed #111827;
+  background: #fafafa;
+  flex: 0 1 auto;
+}
+
+.a4-sheet .bh {
+  font-size: 6.4pt;
+  font-weight: 800;
+  color: #111827;
+  border-bottom: 0.5pt solid #9ca3af;
+  padding-bottom: 0.2mm;
+  margin-bottom: 0.32mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+}
+.a4-sheet .a4-box.b-red .bh {
+  color: #b91c1c;
+  border-bottom: 0.55pt solid #f87171;
+}
+
+.a4-sheet .ph {
+  display: inline-block;
+  background: #111827;
+  color: #ffffff;
+  font-size: 4.85pt;
+  font-weight: 800;
+  padding: 0.15px 2.5px;
+  border-radius: 1.2px;
+  margin-right: 1.8px;
+}
+.a4-sheet .bid {
+  display: inline-block;
+  color: #b91c1c;
+  font-weight: 800;
+  border: 0.55pt solid #c81e1e;
+  padding: 0 2px;
+  border-radius: 1.2px;
+  font-size: 5.15pt;
+  margin-right: 1.5px;
+}
+
+.a4-sheet ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+.a4-sheet li {
+  margin: 0 0 0.28mm 0;
+  padding-left: 1.7mm;
+  position: relative;
+}
+.a4-sheet li:last-child { margin-bottom: 0; }
+.a4-sheet li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #111827;
+  font-weight: 800;
+}
+.a4-sheet .b-red li::before { color: #c81e1e; }
+
+.a4-sheet .r { color: #b91c1c; font-weight: 700; }
+.a4-sheet .fr {
+  display: block;
+  border-left: 2.0pt solid #c81e1e;
+  padding: 0.34mm 0.72mm;
+  margin: 0.26mm 0;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 6.3pt;
+  line-height: 1.28;
+  background: #fff7f7;
+}
+.a4-sheet .fk {
+  display: block;
+  border-left: 1.55pt solid #111827;
+  padding: 0.28mm 0.7mm;
+  margin: 0.24mm 0;
+  color: #111827;
+  font-size: 6.15pt;
+  line-height: 1.26;
+  background: #f8fafc;
+}
+.a4-sheet .fl { margin: 0.42mm 0; }
+.a4-sheet .fl:first-child { margin-top: 0; }
+.a4-sheet .fl:last-child { margin-bottom: 0; }
+
+.a4-sheet .sym-list {
+  font-size: 5.75pt;
+  line-height: 1.18;
+  color: #111827;
+}
+.a4-sheet .sym-list p {
+  margin: 0 0 0.28mm 0;
+}
+.a4-sheet .sym-list p:last-child { margin-bottom: 0; }
+.a4-sheet .sym-list b { font-weight: 800; }
+
+.a4-sheet table.mtbl {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 5.5pt;
+  line-height: 1.12;
+  margin: 0.24mm 0;
+}
+.a4-sheet table.mtbl th,
+.a4-sheet table.mtbl td {
+  border: 0.45pt solid #374151;
+  padding: 0.24mm 0.28mm;
+  text-align: center;
+  line-height: 1.14;
+  background: #ffffff;
+  color: #111827;
+  word-wrap: break-word;
+}
+.a4-sheet table.mtbl th {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 800;
+}
+.a4-sheet .b-blk table.mtbl th {
+  background: #f3f4f6;
+  color: #111827;
+}
+.a4-sheet table.mtbl td.r { color: #b91c1c; font-weight: 700; }
+.a4-sheet table.mtbl td.l,
+.a4-sheet table.mtbl th.l { text-align: left; }
+
+/* ---- Khối chứng minh & cơ sở mô hình (#proofs — giữ tương thích link Quiz M) ---- */
+#proofs {
+  max-width: 1120px;
+  margin: 26px auto 0;
+  padding: 0 8px;
+  scroll-margin-top: 64px;
+}
+#proofs > h2 {
+  color: var(--main);
+  background: var(--card);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+#proofs section {
+  overflow-x: auto;
+  scroll-margin-top: 64px;
+}
+#proofs section > b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--main);
+}
+#proofs section:target {
+  outline: 2px solid var(--main);
+}
+
+/* ---- Chế độ in A4 hai mặt ngang sạch tuyệt đối ---- */
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .a4-nav, #proofs { display: none !important; }
+  .a4-main { padding: 0 !important; margin: 0 !important; }
+  .a4-stage { display: block !important; gap: 0 !important; }
+  .a4-wrap {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  .a4-sheet {
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 292.6mm !important;
+    height: 205.6mm !important;
+    transform: none !important;
+  }
 }
