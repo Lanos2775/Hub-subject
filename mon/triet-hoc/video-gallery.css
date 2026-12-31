@@ -1,0 +1,84 @@
+/* Trình phát Video Triết học kiểu YouTube (phẳng, không bọc khung thừa) */
+#vp-ov,#vp-ov *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+#vp-ov{position:fixed;inset:0;z-index:120;background:var(--bg,#323437);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink,#f1f1f1)}
+#vp-ov::-webkit-scrollbar{display:none}
+#vp-ov[hidden]{display:none!important}
+.vp-top{position:sticky;top:0;z-index:20;height:48px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 20px;background:var(--bg,#323437);border:0}
+.vp-logo-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:4px 6px 4px 0;display:inline-flex;align-items:center;gap:8px;color:#f1f1f1;font:700 18px/1 "Be Vietnam Pro",sans-serif;letter-spacing:-.02em;cursor:pointer;transition:opacity .15s}
+.vp-logo-btn:hover,.vp-logo-btn:focus-visible{opacity:.82;outline:0}
+.vp-logo-btn svg{width:28px;height:28px;display:block;flex:none}
+.vp-top-act{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#c9cdd4;font:600 13.5px/1 "Be Vietnam Pro",sans-serif;padding:6px 4px;cursor:pointer;transition:color .15s}
+.vp-top-act:hover,.vp-top-act:focus-visible{color:#fff;outline:0}
+.vp-layout[hidden],#vp-home[hidden]{display:none!important}
+
+/* Trang chính chọn video (phẳng trực tiếp trên nền tối) */
+#vp-home{max-width:1440px;margin:0 auto;padding:14px 24px 44px;background:transparent;border:0;box-shadow:none}
+.vp-home-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 20px}
+.vp-home-title{margin:0;font:700 22px/1.25 "Be Vietnam Pro",sans-serif;color:#f1f1f1}
+.vp-home-sub{font:500 13px/1.2 "Be Vietnam Pro",sans-serif;color:#8f9196}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px 20px}
+.vp-card{appearance:none;-webkit-appearance:none;border:0;padding:0;background:transparent;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:opacity .15s ease}
+.vp-card:hover,.vp-card:focus-visible{opacity:.92;outline:0}
+.vp-card.is-locked{opacity:.48}
+.vp-card .vp-thumb{border-radius:10px}
+.vp-card:hover .vp-thumb img{transform:scale(1.03)}
+.vp-card .vp-thumb img{transition:transform .22s ease}
+.vp-cinfo{display:flex;flex-direction:column;gap:4px;padding:0 2px}
+.vp-ctitle{font:600 15.5px/1.38 "Be Vietnam Pro",sans-serif;color:#f1f1f1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vp-cmeta{display:flex;align-items:center;gap:8px;font:500 12.5px/1.2 "Be Vietnam Pro",sans-serif;color:#9a9da3}
+.vp-cbadge{font-weight:700;color:#e2b714}
+.vp-csum{font:400 12.5px/1.45 "Be Vietnam Pro",sans-serif;color:#8f949c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+
+/* Trang xem video + mô tả phẳng */
+.vp-layout{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:24px;padding:6px 20px 44px;align-items:start}
+.vp-main{min-width:0;display:flex;flex-direction:column}
+.vp-body{position:relative;width:100%;aspect-ratio:16/9;background:#070a0f;border-radius:12px;overflow:hidden}
+#vp-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#070a0f}
+.vp-meta{padding:14px 2px 6px}
+.vp-title{margin:0;font:700 20px/1.36 "Be Vietnam Pro",sans-serif;color:#f1f1f1}
+.vp-subline{margin-top:6px;display:flex;flex-wrap:wrap;gap:12px;font:500 12.5px/1.2 "Be Vietnam Pro",sans-serif;color:#9a9da3}
+.vp-subline .vp-cbadge{color:#e2b714}
+
+/* Mô tả tóm tắt bài học: phẳng, chỉ đường kẻ mảnh trên cùng */
+.vp-desc{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);color:#d7dae0;font:400 14.5px/1.62 "Be Vietnam Pro",sans-serif}
+.vp-desc-head{font:700 13px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e2b714;margin:0 0 8px}
+.vp-desc-lead{margin:0 0 12px;color:#e8eaee}
+.vp-desc-sec{margin:12px 0 0}
+.vp-desc-sec b{color:#fff;font-weight:700}
+.vp-desc ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.vp-desc li{color:#cfd3da}
+.vp-desc-trap{margin-top:12px;padding-left:12px;border-left:2px solid #e2b714;color:#f2df9c;font-size:13.8px}
+
+/* Danh sách bên phải */
+.vp-side{min-width:0;display:flex;flex-direction:column;gap:10px}
+.vp-side-head{font:700 12.5px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8f9196;margin:0 0 2px;padding:0 4px}
+.vp-item{appearance:none;-webkit-appearance:none;width:100%;border:0;padding:4px;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:156px minmax(0,1fr);gap:10px;align-items:start;transition:background .15s}
+.vp-item:hover,.vp-item:focus-visible{background:rgba(255,255,255,.06);outline:0}
+.vp-item.is-locked{opacity:.48}
+.vp-thumb{position:relative;width:100%;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:#1a1c22}
+.vp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vp-thumb-ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#2a211b 0%,#1d1a22 55%,#14171d 100%);color:#e2b714;font:800 19px/1.2 "Be Vietnam Pro",sans-serif;text-align:center;padding:8px}
+.vp-thumb-ph small{font:500 11px/1.2 "Be Vietnam Pro",sans-serif;color:#b8bcc4;letter-spacing:.03em;text-transform:uppercase}
+.vp-dur{position:absolute;right:6px;bottom:6px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.82);color:#fff;font:600 11px/1.1 "Be Vietnam Pro",sans-serif;font-variant-numeric:tabular-nums}
+.vp-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22)}
+.vp-prog i{display:block;height:100%;background:#ff0033}
+.vp-itxt{min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:1px}
+.vp-ititle{font:600 13px/1.38 "Be Vietnam Pro",sans-serif;color:#e6e6e1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vp-ich{font:500 11.5px/1.2 "Be Vietnam Pro",sans-serif;color:#8f9196}
+
+/* Toàn màn hình */
+.vp-body:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#070a0f}
+.vp-body:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#070a0f}
+#vp-ov.vp-max,#vp-ov.vp-rot{overflow:hidden}
+#vp-ov.vp-max .vp-top,#vp-ov.vp-max .vp-meta,#vp-ov.vp-max .vp-side,
+#vp-ov.vp-rot .vp-top,#vp-ov.vp-rot .vp-meta,#vp-ov.vp-rot .vp-side{display:none}
+#vp-ov.vp-max .vp-layout,#vp-ov.vp-rot .vp-layout{display:block;padding:0;max-width:none}
+#vp-ov.vp-max .vp-body,#vp-ov.vp-rot .vp-body{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;z-index:200;background:#070a0f}
+@media (pointer:coarse) and (orientation:portrait){
+  #vp-ov.vp-max .vp-body,#vp-ov.vp-rot .vp-body{top:50%;left:50%;right:auto;bottom:auto;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+}
+@media(max-width:960px){
+  .vp-layout{grid-template-columns:1fr;gap:18px;padding:6px 14px 28px}
+  .vp-title{font-size:17px}
+  .vp-item{grid-template-columns:140px minmax(0,1fr)}
+}

@@ -876,11 +876,9 @@ $("#vBackMenu").onclick=goHub;
 $("#hm").onclick=e=>{e.stopPropagation();setMenu(!$("#hmenu").classList.contains("on"))};
 const brandBtn=$("#brandToggle");
 if(brandBtn)brandBtn.onclick=()=>{
-  const lockedCount=subjects.filter(s=>s.locked).length;
-  if(!lockedCount){toast("Chưa có môn nào đã khóa");return}
-  showLocked=!showLocked;
-  render();
-  toast(showLocked?`Đang hiện ${lockedCount} môn đã khóa`:"Đã ẩn các môn đã khóa",1800);
+  if(window.HubVideoPortal&&typeof window.HubVideoPortal.toggle==="function"){
+    window.HubVideoPortal.toggle();
+  }
 };
 $("#vList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openSubject(b.dataset.id)});
 window.addEventListener("hashchange",syncHash);
