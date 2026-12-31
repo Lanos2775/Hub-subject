@@ -5,7 +5,8 @@
    - Dọc (2 cột rộng) & Ngang (3 cột kín), Lật mặt 1/2 ↔ 2/2, Zoom / Pan / Pinch
    ========================================================================== */
 
-#a4Ov {
+#a4Ov,
+#a4CkOv {
   position: fixed;
   inset: 0;
   z-index: 950;
@@ -21,8 +22,10 @@
   user-select: none;
   touch-action: none;
 }
-#a4Ov.open { opacity: 1; }
-#a4Ov[hidden] { display: none; }
+#a4Ov.open,
+#a4CkOv.open { opacity: 1; }
+#a4Ov[hidden],
+#a4CkOv[hidden] { display: none; }
 
 .a4-stage {
   position: relative;
@@ -113,8 +116,8 @@
   column-gap: 14px;
   column-fill: balance;
   column-rule: 0.65px solid rgba(29, 78, 216, 0.25);
-  font-size: 10.1px;
-  line-height: 1.24;
+  font-size: 11px;
+  line-height: 1.3;
   text-align: left;
   user-select: text;
 }
@@ -125,6 +128,24 @@
   font-size: 10.6px;
   line-height: 1.25;
 }
+
+#a4CkOv .a4-cols {
+  font-size: 11.8px;
+  line-height: 1.32;
+}
+#a4CkOv .a4-h { font-size: 12.6px; margin-bottom: 3px; }
+#a4CkOv .a4-f { font-size: 11.1px; line-height: 1.28; margin: 1.6px 0; }
+#a4CkOv .a4-t { font-size: 10.9px; line-height: 1.25; margin: 1.8px 0; }
+#a4CkOv .a4-c { font-size: 8.8px; }
+#a4CkOv .a4-tbl { font-size: 8.6px; line-height: 1.2; margin: 2.2px 0; }
+#a4CkOv .a4-sec { margin-bottom: 10px; }
+#a4CkOv .a4-sheet.is-land .a4-cols {
+  font-size: 10.8px;
+  line-height: 1.26;
+}
+#a4CkOv .a4-sheet.is-land .a4-h { font-size: 11.4px; }
+#a4CkOv .a4-sheet.is-land .a4-f { font-size: 10.2px; line-height: 1.22; margin: 1.0px 0; }
+#a4CkOv .a4-sheet.is-land .a4-sec { margin-bottom: 7px; }
 
 .a4-sec {
   break-inside: avoid;

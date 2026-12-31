@@ -57,7 +57,7 @@ create trigger trg_user_state_subj_version
   before update on public.user_state_by_subject
   for each row execute function public.bump_state_version();
 
--- 3. Tự động tạo dòng profiles khi có user đăng ký mới
+-- 3. Chỉ tạo dòng profiles SAU KHI user đã xác minh email (chống tài khoản rác / spam chưa xác minh)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -65,6 +65,9 @@ security definer
 set search_path = public
 as $$
 begin
+  if new.email_confirmed_at is null then
+    return new;
+  end if;
   insert into public.profiles (id, email, display_name, role)
   values (
     new.id,
@@ -81,6 +84,13 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+drop trigger if exists on_auth_user_confirmed on auth.users;
+create trigger on_auth_user_confirmed
+  after update of email_confirmed_at on auth.users
+  for each row
+  when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+  execute function public.handle_new_user();
 
 -- 4. Index duy nhất cho tên đăng nhập (không phân biệt hoa thường) + RPC tra email khi đăng nhập bằng tên
 create unique index if not exists profiles_username_unique_idx
@@ -160,7 +170,7 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role in ('owner', 'super_admin', 'admin') and is_banned = false
+    where id = auth.uid() and role in ('owner', 'super_admin') and is_banned = false
   );
 $$;
 
@@ -173,7 +183,7 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role in ('owner', 'super_admin', 'admin', 'coordinator') and is_banned = false
+    where id = auth.uid() and role in ('owner', 'super_admin', 'admin') and is_banned = false
   );
 $$;
 
@@ -272,6 +282,41 @@ end $$;
 do $$
 begin
   alter publication supabase_realtime add table public.user_state_by_subject;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.profiles;
+exception when duplicate_object then null;
+end $$;
+
+-- ============================================================================
+-- 7b. Bảng cấu hình phân quyền động theo rank & ẩn/khóa từng môn
+-- ============================================================================
+create table if not exists public.hub_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+grant select on public.hub_settings to anon, authenticated;
+grant insert, update, delete on public.hub_settings to authenticated;
+
+alter table public.hub_settings enable row level security;
+
+drop policy if exists "hub_settings_select_all" on public.hub_settings;
+create policy "hub_settings_select_all" on public.hub_settings
+  for select using (true);
+
+drop policy if exists "hub_settings_write_admin" on public.hub_settings;
+create policy "hub_settings_write_admin" on public.hub_settings
+  for all using (public.is_admin())
+  with check (public.is_admin());
+
+do $$
+begin
+  alter publication supabase_realtime add table public.hub_settings;
 exception when duplicate_object then null;
 end $$;
 
