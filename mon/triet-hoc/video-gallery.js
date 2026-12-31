@@ -318,6 +318,7 @@
     if (!id || !TRIET_VIDEOS[String(id)]) { openVidHome(); return; }
     const key = String(id);
     if (_vidAcc(key) !== 'show') { _notifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+    try { if (window.parent && window.parent.HubMusic && window.parent.HubMusic.pauseForVideo) window.parent.HubMusic.pauseForVideo(); } catch {}
     const info = TRIET_VIDEOS[key];
     ensureVidPopup();
     vpMode = 'watch';

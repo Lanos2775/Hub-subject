@@ -248,6 +248,7 @@
     const v = VIDEOS.find(x => x.key === key);
     if (!v) return;
     if (getVidAcc(v) !== 'show') { notifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+    if (window.HubMusic && typeof window.HubMusic.pauseForVideo === 'function') window.HubMusic.pauseForVideo();
     ensure();
     mode = 'watch'; curKey = key;
     homeEl.hidden = true; watchEl.hidden = false;
