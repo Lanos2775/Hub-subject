@@ -9,6 +9,20 @@ window.QZ = (() => {
     const K = 'nhch5', g = id => document.getElementById(id);
     const lab = q => q.t + '.' + q.n, byId = id => D.find(x => x.id == id);
     const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
+    let mjObs = null;
+    function typesetVisible(container) {
+        if (!container) return;
+        if (mjObs) { mjObs.disconnect(); mjObs = null; }
+        const cards = [...container.querySelectorAll('.qz-q')];
+        if (!cards.length) return;
+        if (cards.length <= 4 || typeof IntersectionObserver === 'undefined') { typeset(cards); return; }
+        mjObs = new IntersectionObserver(entries => {
+            for (const ent of entries) {
+                if (ent.isIntersecting) { mjObs?.unobserve(ent.target); typeset(ent.target); }
+            }
+        }, { rootMargin: '400px 0px' });
+        cards.forEach(c => mjObs.observe(c));
+    }
     function typeset(els) {
         if (window.MathJax && window.MathJax.typesetPromise) {
             const list = (Array.isArray(els) ? els : [els]).filter(Boolean);
@@ -158,7 +172,7 @@ window.QZ = (() => {
         g('qzList').innerHTML = L.length ? L.map(q => art(q)).join('') : '<div class="qz-empty">Không còn câu nào ✓</div>';
         g('qzTabs').innerHTML = [{ id: 0, name: 'Tất cả' }].concat(T).map(t => `<option value="${t.id}" ${t.id == cur ? "selected" : ""}>${t.id ? t.id + '. ' + t.name : t.name}</option>`).join('');
         g('qzFl').classList.toggle('on', flt); railsUpd();
-        typeset(g('qzList'));
+        typesetVisible(g('qzList'));
     }
     function mount(c) {
         init(); pageOn = true; sel = null;
