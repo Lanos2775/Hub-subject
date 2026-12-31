@@ -113,6 +113,45 @@
     } catch { return ''; }
   }
 
+  let mjObserver = null;
+  function typesetCard(card) {
+    if (!card || card.dataset.mjDone === '1') return;
+    card.dataset.mjDone = '1';
+    const parts = [];
+    const q = card.querySelector('.qm-question');
+    if (q) parts.push(q);
+    const res = card.querySelector('.qm-result-row');
+    if (res) parts.push(res);
+    const sol = card.querySelector('.qm-solution');
+    if (sol) parts.push(sol);
+    card.querySelectorAll('details[open]').forEach(d => {
+      d.dataset.mjDone = '1';
+      parts.push(d);
+    });
+    if (parts.length) typeset(parts);
+  }
+
+  function typesetVisible(container) {
+    if (!container) return;
+    if (mjObserver) { mjObserver.disconnect(); mjObserver = null; }
+    const cards = [...container.querySelectorAll('.qm-card')];
+    if (!cards.length) return;
+    if (cards.length <= 4 || typeof IntersectionObserver === 'undefined') {
+      cards.forEach(typesetCard);
+      return;
+    }
+    const root = container.closest('.qm-scroll') || null;
+    mjObserver = new IntersectionObserver((entries) => {
+      for (const ent of entries) {
+        if (ent.isIntersecting) {
+          mjObserver?.unobserve(ent.target);
+          typesetCard(ent.target);
+        }
+      }
+    }, { root, rootMargin: '400px 0px' });
+    cards.forEach(c => mjObserver.observe(c));
+  }
+
   function typeset(nodes) {
     const list = (Array.isArray(nodes) ? nodes : [nodes]).filter(Boolean);
     if (!list.length) return;
@@ -127,7 +166,7 @@
       const sc = document.getElementById('MathJax-script');
       if (sc && !sc.dataset.qmBound) {
         sc.dataset.qmBound = '1';
-        sc.addEventListener('load', () => typeset(dialog.querySelector('.qm-page')), { once: true });
+        sc.addEventListener('load', () => typesetVisible(dialog.querySelector('.qm-page')), { once: true });
       }
     }
   }
@@ -542,50 +581,90 @@
       }
     });
 
-    const visibleMap = new Map((isFocus && total ? [list[mcqState.curIdx]] : pageItems).map(q => [q.id, q]));
-    pageEl.querySelectorAll('[data-mcq-pick]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.mcqPick;
-      const orig = Number(btn.dataset.orig);
-      const q = visibleMap.get(id);
-      if (!q || mcqSaved[id]?.ok || mcqSessionWrong[id]) return;
-      clearAllSessionWrong(id);
-      const ok = orig === q.answer;
-      if (ok) {
-        mcqSaved[id] = { picked: orig, ok: true };
+    const visibleList = isFocus && total ? [list[mcqState.curIdx]] : pageItems;
+    const visibleMap = new Map(visibleList.map((q, i) => [q.id, { q, num: isFocus ? mcqState.curIdx + 1 : startIdx + i + 1 }]));
+
+    function updateMcqScoreAndRail(ids) {
+      const done = getMcqs().filter(q => mcqSaved[q.id]?.ok).length;
+      const sc = pageEl.querySelector('.qm-score');
+      if (sc) sc.innerHTML = `Đúng <b>${done}</b>/${getMcqs().length} · Sai Pool <b>${wrongPool.size}</b>`;
+      ids.forEach(id => {
+        const rb = railEl.querySelector(`[data-mcq-jump][data-mcq-id="${id}"]`) ||
+          (() => { const idx = list.findIndex(x => x.id === id); return idx >= 0 ? railEl.querySelector(`[data-mcq-jump="${idx}"]`) : null; })();
+        if (!rb) return;
+        rb.classList.remove('qm-ok', 'qm-bad');
+        if (mcqSaved[id]?.ok) rb.classList.add('qm-ok');
+        else if (mcqSessionWrong[id] || wrongPool.has(id)) rb.classList.add('qm-bad');
+      });
+    }
+
+    function bindMcqCard(card) {
+      if (!card) return;
+      card.querySelectorAll('[data-mcq-pick]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.mcqPick;
+        const orig = Number(btn.dataset.orig);
+        const entry = visibleMap.get(id);
+        const q = entry?.q;
+        if (!q || mcqSaved[id]?.ok || mcqSessionWrong[id]) return;
+        const prevWrong = Object.keys(mcqSessionWrong).filter(k => k !== id);
+        clearAllSessionWrong(id);
+        const ok = orig === q.answer;
+        if (ok) {
+          mcqSaved[id] = { picked: orig, ok: true };
+          delete mcqSessionWrong[id];
+          wrongPool.delete(id);
+          mcqState.openExp.add(id);
+        } else {
+          mcqSessionWrong[id] = { picked: orig, ok: false };
+          wrongPool.add(id);
+          mcqState.openExp.add(id);
+        }
+        saveJSON(STORE_MCQ, mcqSaved);
+        saveJSON(STORE_WRONG, [...wrongPool]);
+        prevWrong.forEach(refreshMcqCard);
+        refreshMcqCard(id);
+        updateMcqScoreAndRail([...prevWrong, id]);
+      });
+
+      card.querySelectorAll('[data-mcq-exp]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.mcqExp;
+        if (mcqState.openExp.has(id)) mcqState.openExp.delete(id);
+        else mcqState.openExp.add(id);
+        refreshMcqCard(id);
+      });
+
+      card.querySelectorAll('[data-mcq-retry]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.mcqRetry;
+        delete mcqSaved[id];
         delete mcqSessionWrong[id];
-        wrongPool.delete(id);
-        mcqState.openExp.add(id);
-      } else {
-        mcqSessionWrong[id] = { picked: orig, ok: false };
-        wrongPool.add(id);
-        mcqState.openExp.add(id);
-      }
-      saveJSON(STORE_MCQ, mcqSaved);
-      saveJSON(STORE_WRONG, [...wrongPool]);
-      render(false);
-    });
+        mcqState.openExp.delete(id);
+        saveJSON(STORE_MCQ, mcqSaved);
+        refreshMcqCard(id);
+        updateMcqScoreAndRail([id]);
+      });
 
-    pageEl.querySelectorAll('[data-mcq-exp]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.mcqExp;
-      if (mcqState.openExp.has(id)) mcqState.openExp.delete(id);
-      else mcqState.openExp.add(id);
-      render(false);
-    });
+      card.querySelectorAll('details.qm-reference').forEach(d => {
+        d.addEventListener('toggle', () => {
+          if (d.open && d.dataset.mjDone !== '1') { d.dataset.mjDone = '1'; typeset(d); }
+        });
+      });
+    }
 
-    pageEl.querySelectorAll('[data-mcq-retry]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.mcqRetry;
-      delete mcqSaved[id];
-      delete mcqSessionWrong[id];
-      mcqState.openExp.delete(id);
-      saveJSON(STORE_MCQ, mcqSaved);
-      render(false);
-    });
+    function refreshMcqCard(id) {
+      const entry = visibleMap.get(id);
+      const oldCard = pageEl.querySelector(`.qm-card[data-mcq-id="${CSS.escape(id)}"]`);
+      if (!entry || !oldCard) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = renderMcqCard(entry.q, entry.num, isFocus).trim();
+      const newCard = tmp.firstElementChild;
+      if (!newCard) return;
+      oldCard.replaceWith(newCard);
+      bindMcqCard(newCard);
+      typesetCard(newCard);
+    }
 
-    pageEl.querySelectorAll('details.qm-reference').forEach(d => {
-      d.addEventListener('toggle', () => { if (d.open) typeset(d); });
-    });
-
-    typeset(pageEl);
+    pageEl.querySelectorAll('.qm-card[data-mcq-id]').forEach(bindMcqCard);
+    typesetVisible(pageEl);
   }
 
   // =========================================================================
@@ -894,57 +973,32 @@
     }
 
     // Bind controls
-    pageEl.querySelector('#qm-essay-week')?.addEventListener('change', e => { clearAllSessionWrong(); essayState.week = e.target.value; render(); });
-    pageEl.querySelector('#qm-essay-kind')?.addEventListener('change', e => { clearAllSessionWrong(); essayState.kind = e.target.value; render(); });
-    pageEl.querySelector('#qm-essay-unsolved')?.addEventListener('click', () => { clearAllSessionWrong(); essayState.onlyUnsolved = !essayState.onlyUnsolved; render(); });
-    pageEl.querySelector('#qm-essay-clear')?.addEventListener('click', () => {
-      if (!confirm('Xóa toàn bộ tiến độ phần Tự luận (Tuần 9–15 & Tuần đặc biệt)?')) return;
-      essaySaved = {};
-      specialSaved = {};
-      clearAllSessionWrong();
-      essayState.openSol.clear();
-      essayState.openSpecialSol.clear();
-      saveJSON(STORE_ESSAY, essaySaved);
-      saveJSON(STORE_SPECIAL, specialSaved);
-      render();
-    });
+    const allByKey = new Map(allItems.map(i => [i.kind === 'core' ? i.key : i.sp.id, i]));
 
-    railEl.querySelectorAll('[data-essay-jump]').forEach(b => b.onclick = () => {
-      const key = b.dataset.essayJump;
-      const w = b.dataset.essayWeek;
-      clearAllSessionWrong(null, key, key);
-      essayState.currentKey = key;
-      if (essayState.week !== 'all' && essayState.week !== w) essayState.week = w;
-      if (essayState.onlyUnsolved) essayState.onlyUnsolved = false;
-      railOpen = false;
-      render(false);
-      requestAnimationFrame(() => {
-        const card = dialog.querySelector(`#essay-card-${CSS.escape(key)}`);
-        card?.focus({ preventScroll: true });
-        card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
-
-    // Core essay interactions
-    pageEl.querySelectorAll('[data-core-choice]').forEach(btn => btn.onclick = () => {
-      const key = btn.dataset.coreChoice;
-      const idx = Number(btn.dataset.idx);
-      const it = coreByKey.get(key);
-      if (!it || essaySaved[key]?.submitted || essaySessionWrong[key]?.submitted) return;
-      clearAllSessionWrong(null, key, null);
-      essayState.currentKey = key;
-      const right = idx === it.task.answer;
-      const payload = { values: [String(idx)], submitted: true, right };
-      if (right) {
-        essaySaved[key] = payload;
-        delete essaySessionWrong[key];
-        saveJSON(STORE_ESSAY, essaySaved);
-      } else {
-        essaySessionWrong[key] = payload;
+    function updateEssayScoreAndRail(keys) {
+      const cDone = allItems.filter(it => it.kind === 'core' && essaySaved[it.key]?.right).length;
+      const sDone = specials.filter(isSpecialDone).length;
+      const sc = pageEl.querySelector('.qm-score');
+      if (sc) sc.innerHTML = `Trọng tâm <b>${cDone}</b>/${coreTotal} · Phân hóa <b>${sDone}</b>/${specials.length}`;
+      railEl.querySelectorAll('.qm-rb.qm-cur').forEach(el => el.classList.remove('qm-cur'));
+      if (essayState.currentKey) {
+        railEl.querySelector(`[data-essay-jump="${CSS.escape(essayState.currentKey)}"]`)?.classList.add('qm-cur');
       }
-      essayState.openSol.add(key);
-      render(false);
-    });
+      keys.forEach(k => {
+        const rb = railEl.querySelector(`[data-essay-jump="${CSS.escape(k)}"]`);
+        if (!rb) return;
+        rb.classList.remove('qm-ok', 'qm-bad');
+        const it = allByKey.get(k);
+        if (!it) return;
+        if (it.kind === 'core') {
+          const st = essaySaved[k] || essaySessionWrong[k];
+          if (st?.submitted) rb.classList.add(st.right ? 'qm-ok' : 'qm-bad');
+        } else {
+          if (isSpecialDone(it.sp)) rb.classList.add('qm-ok');
+          else if (specialCheckWrong[k]) rb.classList.add('qm-bad');
+        }
+      });
+    }
 
     function submitCoreNumeric(key) {
       const it = coreByKey.get(key);
@@ -963,6 +1017,10 @@
         firstBad.inp.focus();
         return;
       }
+      const prevCleared = [
+        ...Object.keys(essaySessionWrong).filter(k => k !== key),
+        ...Object.keys(specialCheckWrong)
+      ];
       clearAllSessionWrong(null, key, null);
       essayState.currentKey = key;
       const keptValues = it.task.fields.map((f, i) => {
@@ -980,93 +1038,204 @@
         essaySessionWrong[key] = payload;
       }
       essayState.openSol.add(key);
-      render(false);
+      prevCleared.forEach(refreshEssayCard);
+      refreshEssayCard(key);
+      updateEssayScoreAndRail([...prevCleared, key]);
     }
 
-    pageEl.querySelectorAll('[data-core-check]').forEach(btn => btn.onclick = () => submitCoreNumeric(btn.dataset.coreCheck));
-    pageEl.querySelectorAll('input[data-core-input]').forEach(inp => {
-      inp.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submitCoreNumeric(inp.dataset.coreInput); }
-      });
-    });
-    pageEl.querySelectorAll('[data-core-exp]').forEach(btn => btn.onclick = () => {
-      const key = btn.dataset.coreExp;
-      if (essayState.openSol.has(key)) essayState.openSol.delete(key);
-      else essayState.openSol.add(key);
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-core-retry]').forEach(btn => btn.onclick = () => {
-      const key = btn.dataset.coreRetry;
-      delete essaySaved[key];
-      delete essaySessionWrong[key];
-      essayState.openSol.delete(key);
-      saveJSON(STORE_ESSAY, essaySaved);
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-jump-core]').forEach(btn => btn.onclick = () => {
-      const it = coreByKey.get(btn.dataset.jumpCore);
-      if (it?.task?.lesson) jumpToLesson(it.task.lesson);
-    });
-
-    // Special differentiation problems interactions
-    pageEl.querySelectorAll('[data-sp-hint]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.spHint;
-      essayState.hintCount[id] = (essayState.hintCount[id] || 0) + 1;
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-sp-hidehint]').forEach(btn => btn.onclick = () => {
-      essayState.hintCount[btn.dataset.spHidehint] = 0;
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-sp-sol]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.spSol;
-      if (essayState.openSpecialSol.has(id)) essayState.openSpecialSol.delete(id);
-      else essayState.openSpecialSol.add(id);
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-sp-check]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.spCheck;
-      const idx = Number(btn.dataset.idx);
-      const sp = spById.get(id);
-      if (!sp?.check) return;
-      clearAllSessionWrong(null, null, id);
-      essayState.currentKey = id;
-      const ok = idx === sp.check.answer;
-      if (ok) {
-        specialSaved[id] = Object.assign({}, specialSaved[id], { checkOk: true });
-        delete specialCheckWrong[id];
-        saveJSON(STORE_SPECIAL, specialSaved);
-      } else {
-        specialCheckWrong[id] = { picked: idx, ok: false };
+    function bindEssayCard(card) {
+      if (!card) return;
+      if (card.dataset.key && window.QuizLabs?.attach) {
+        const it = coreByKey.get(card.dataset.key);
+        if (it) window.QuizLabs.attach(card, it.task);
       }
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-sp-rubric]').forEach(cb => cb.onchange = () => {
-      const id = cb.dataset.spRubric;
-      const ridx = Number(cb.dataset.ridx);
-      const cur = specialSaved[id] || {};
-      const arr = Array.isArray(cur.rubric) ? cur.rubric.slice() : [];
-      arr[ridx] = cb.checked;
-      specialSaved[id] = Object.assign({}, cur, { rubric: arr });
+
+      card.querySelectorAll('[data-core-choice]').forEach(btn => btn.onclick = () => {
+        const key = btn.dataset.coreChoice;
+        const idx = Number(btn.dataset.idx);
+        const it = coreByKey.get(key);
+        if (!it || essaySaved[key]?.submitted || essaySessionWrong[key]?.submitted) return;
+        const prevCleared = [
+          ...Object.keys(essaySessionWrong).filter(k => k !== key),
+          ...Object.keys(specialCheckWrong)
+        ];
+        clearAllSessionWrong(null, key, null);
+        essayState.currentKey = key;
+        const right = idx === it.task.answer;
+        const payload = { values: [String(idx)], submitted: true, right };
+        if (right) {
+          essaySaved[key] = payload;
+          delete essaySessionWrong[key];
+          saveJSON(STORE_ESSAY, essaySaved);
+        } else {
+          essaySessionWrong[key] = payload;
+        }
+        essayState.openSol.add(key);
+        prevCleared.forEach(refreshEssayCard);
+        refreshEssayCard(key);
+        updateEssayScoreAndRail([...prevCleared, key]);
+      });
+
+      card.querySelectorAll('[data-core-check]').forEach(btn => btn.onclick = () => submitCoreNumeric(btn.dataset.coreCheck));
+      card.querySelectorAll('input[data-core-input]').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submitCoreNumeric(inp.dataset.coreInput); }
+        });
+      });
+      card.querySelectorAll('[data-core-exp]').forEach(btn => btn.onclick = () => {
+        const key = btn.dataset.coreExp;
+        if (essayState.openSol.has(key)) essayState.openSol.delete(key);
+        else essayState.openSol.add(key);
+        refreshEssayCard(key);
+      });
+      card.querySelectorAll('[data-core-retry]').forEach(btn => btn.onclick = () => {
+        const key = btn.dataset.coreRetry;
+        delete essaySaved[key];
+        delete essaySessionWrong[key];
+        essayState.openSol.delete(key);
+        saveJSON(STORE_ESSAY, essaySaved);
+        refreshEssayCard(key);
+        updateEssayScoreAndRail([key]);
+      });
+      card.querySelectorAll('[data-jump-core]').forEach(btn => btn.onclick = () => {
+        const it = coreByKey.get(btn.dataset.jumpCore);
+        if (it?.task?.lesson) jumpToLesson(it.task.lesson);
+      });
+
+      card.querySelectorAll('[data-sp-hint]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.spHint;
+        essayState.hintCount[id] = (essayState.hintCount[id] || 0) + 1;
+        refreshEssayCard(id);
+      });
+      card.querySelectorAll('[data-sp-hidehint]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.spHidehint;
+        essayState.hintCount[id] = 0;
+        refreshEssayCard(id);
+      });
+      card.querySelectorAll('[data-sp-sol]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.spSol;
+        if (essayState.openSpecialSol.has(id)) essayState.openSpecialSol.delete(id);
+        else essayState.openSpecialSol.add(id);
+        refreshEssayCard(id);
+      });
+      card.querySelectorAll('[data-sp-check]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.spCheck;
+        const idx = Number(btn.dataset.idx);
+        const sp = spById.get(id);
+        if (!sp?.check) return;
+        const prevCleared = [
+          ...Object.keys(essaySessionWrong),
+          ...Object.keys(specialCheckWrong).filter(k => k !== id)
+        ];
+        clearAllSessionWrong(null, null, id);
+        essayState.currentKey = id;
+        const ok = idx === sp.check.answer;
+        if (ok) {
+          specialSaved[id] = Object.assign({}, specialSaved[id], { checkOk: true });
+          delete specialCheckWrong[id];
+          saveJSON(STORE_SPECIAL, specialSaved);
+        } else {
+          specialCheckWrong[id] = { picked: idx, ok: false };
+        }
+        prevCleared.forEach(refreshEssayCard);
+        refreshEssayCard(id);
+        updateEssayScoreAndRail([...prevCleared, id]);
+      });
+      card.querySelectorAll('[data-sp-rubric]').forEach(cb => cb.onchange = () => {
+        const id = cb.dataset.spRubric;
+        const ridx = Number(cb.dataset.ridx);
+        const cur = specialSaved[id] || {};
+        const arr = Array.isArray(cur.rubric) ? cur.rubric.slice() : [];
+        arr[ridx] = cb.checked;
+        specialSaved[id] = Object.assign({}, cur, { rubric: arr });
+        saveJSON(STORE_SPECIAL, specialSaved);
+        refreshEssayCard(id);
+        updateEssayScoreAndRail([id]);
+      });
+      card.querySelectorAll('[data-sp-markdone]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.spMarkdone;
+        const sp = spById.get(id);
+        const cur = specialSaved[id] || {};
+        const nextDone = !isSpecialDone(sp);
+        const rubric = (sp?.rubric || []).map(() => nextDone);
+        specialSaved[id] = Object.assign({}, cur, { done: nextDone, rubric });
+        saveJSON(STORE_SPECIAL, specialSaved);
+        refreshEssayCard(id);
+        updateEssayScoreAndRail([id]);
+      });
+
+      card.querySelectorAll('details.qm-reference, details.qm-symbols').forEach(d => {
+        d.addEventListener('toggle', () => {
+          if (d.open && d.dataset.mjDone !== '1') { d.dataset.mjDone = '1'; typeset(d); }
+        });
+      });
+    }
+
+    function refreshEssayCard(key) {
+      const it = allByKey.get(key);
+      const oldCard = pageEl.querySelector(`#essay-card-${CSS.escape(key)}`);
+      if (!it || !oldCard) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = (it.kind === 'core' ? renderCoreEssayCard(it) : renderSpecialCard(it)).trim();
+      const newCard = tmp.firstElementChild;
+      if (!newCard) return;
+      oldCard.replaceWith(newCard);
+      bindEssayCard(newCard);
+      typesetCard(newCard);
+    }
+
+    pageEl.querySelector('#qm-essay-week')?.addEventListener('change', e => { clearAllSessionWrong(); essayState.week = e.target.value; render(); });
+    pageEl.querySelector('#qm-essay-kind')?.addEventListener('change', e => { clearAllSessionWrong(); essayState.kind = e.target.value; render(); });
+    pageEl.querySelector('#qm-essay-unsolved')?.addEventListener('click', () => { clearAllSessionWrong(); essayState.onlyUnsolved = !essayState.onlyUnsolved; render(); });
+    pageEl.querySelector('#qm-essay-clear')?.addEventListener('click', () => {
+      if (!confirm('Xóa toàn bộ tiến độ phần Tự luận (Tuần 9–15 & Tuần đặc biệt)?')) return;
+      essaySaved = {};
+      specialSaved = {};
+      clearAllSessionWrong();
+      essayState.openSol.clear();
+      essayState.openSpecialSol.clear();
+      saveJSON(STORE_ESSAY, essaySaved);
       saveJSON(STORE_SPECIAL, specialSaved);
-      render(false);
-    });
-    pageEl.querySelectorAll('[data-sp-markdone]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.spMarkdone;
-      const sp = spById.get(id);
-      const cur = specialSaved[id] || {};
-      const nextDone = !isSpecialDone(sp);
-      const rubric = (sp?.rubric || []).map(() => nextDone);
-      specialSaved[id] = Object.assign({}, cur, { done: nextDone, rubric });
-      saveJSON(STORE_SPECIAL, specialSaved);
-      render(false);
+      render();
     });
 
-    pageEl.querySelectorAll('details.qm-reference, details.qm-symbols').forEach(d => {
-      d.addEventListener('toggle', () => { if (d.open) typeset(d); });
+    railEl.querySelectorAll('[data-essay-jump]').forEach(b => b.onclick = () => {
+      const key = b.dataset.essayJump;
+      const w = b.dataset.essayWeek;
+      const prevCleared = [
+        ...Object.keys(essaySessionWrong).filter(k => k !== key),
+        ...Object.keys(specialCheckWrong).filter(k => k !== key)
+      ];
+      clearAllSessionWrong(null, key, key);
+      essayState.currentKey = key;
+      const needFilterReset = (essayState.week !== 'all' && essayState.week !== w) || essayState.onlyUnsolved;
+      if (needFilterReset) {
+        if (essayState.week !== 'all' && essayState.week !== w) essayState.week = w;
+        if (essayState.onlyUnsolved) essayState.onlyUnsolved = false;
+      }
+      railOpen = false;
+      const existingCard = !needFilterReset ? pageEl.querySelector(`#essay-card-${CSS.escape(key)}`) : null;
+      if (existingCard) {
+        dialog.querySelector('#qm-rail')?.classList.remove('open');
+        prevCleared.forEach(refreshEssayCard);
+        updateEssayScoreAndRail(prevCleared);
+        requestAnimationFrame(() => {
+          const card = dialog.querySelector(`#essay-card-${CSS.escape(key)}`);
+          card?.focus({ preventScroll: true });
+          card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        render(false);
+        requestAnimationFrame(() => {
+          const card = dialog.querySelector(`#essay-card-${CSS.escape(key)}`);
+          card?.focus({ preventScroll: true });
+          card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
     });
 
-    typeset(pageEl);
+    pageEl.querySelectorAll('.qm-card').forEach(bindEssayCard);
+    typesetVisible(pageEl);
   }
 
   // =========================================================================
