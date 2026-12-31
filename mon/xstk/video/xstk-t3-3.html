@@ -251,7 +251,7 @@ function showSub(t){if(!ccOn){subEl.style.opacity='0';return;}subEl.style.opacit
 
 /* ---- Âm thanh (tùy chọn): audio/b33/<id>.mp3 + nhạc nền ---- */
 let pl=0,g=0,lt=0,dr=0,voKey=-1;
-const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('./nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
+const vo=new Audio();vo.preload='auto';vo.volume=1; const bgm=new Audio('../../../bgm/nhac-nen.mp3');bgm.loop=true;bgm.volume=.025;let bgmOn=true,ccOn=false,spd=1;const SPDS=[0.75,1,1.25,1.5,1.75,2];
 const voPre=new Audio();voPre.preload='auto';let preKey=-1;
 function syncVoice(t,seek){ if(!pl){if(!vo.paused)vo.pause();if(!bgm.paused)bgm.pause();return;}
   if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});else if(!bgmOn&&!bgm.paused)bgm.pause();

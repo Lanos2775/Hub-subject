@@ -1192,6 +1192,7 @@ window.renderLS = renderLS;
     if (id === undefined || id === null || id === '') { openVidHome(); return; }
     const key = BAN_DAN_VIDEOS[String(id)] ? String(id) : '0';
     if (_bdVidAcc(key) !== 'show') { _bdNotifyLock('Video này đang bị khóa với cấp bậc của bạn.'); return; }
+    try { if (window.parent && window.parent.HubMusic && window.parent.HubMusic.pauseForVideo) window.parent.HubMusic.pauseForVideo(); } catch {}
     const info = BAN_DAN_VIDEOS[key];
     ensureVidPopup();
     vpMode = 'watch';

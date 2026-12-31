@@ -264,7 +264,7 @@ def patch_html_subtitles(lesson: int):
     html_path = os.path.join(ROOT, f"bai{lesson}-video", f"buoi-{lesson}-video.html")
     txt = open(html_path, encoding="utf-8").read()
     # Đảm bảo đường dẫn nhạc nền đúng
-    txt = re.sub(r"new Audio\('(?:\.\./)+nhac-nen\.mp3'\)", "new Audio('../nhac-nen.mp3')", txt)
+    txt = re.sub(r"new Audio\('(?:\.\./)+nhac-nen\.mp3'\)", "new Audio('../../../../bgm/nhac-nen.mp3')", txt)
 
     sym_map = {k: v[1] for k, v in TOKEN_MAP.items() if v[1]}
     say_map = {k: v[0] for k, v in TOKEN_MAP.items()}
