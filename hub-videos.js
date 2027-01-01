@@ -69,6 +69,19 @@
       ],
       trap: 'Bẫy đề thi: Xảy ra trước chưa chắc là nguyên nhân (ngày không sinh ra đêm); mặt nạ hay biểu hiện ngoài mới chỉ là hiện tượng, chưa phải bản chất.'
     },
+    {
+      key: 'triet-hoc:b5', subj: 'triet-hoc', vidId: 'b5', subjName: 'Triết học', badge: 'CH.2 · Bài 5', dur: '7:24', sec: 444,
+      src: 'mon/triet-hoc/video/triet-b5-sau-cap-pham-tru.html', thumb: 'mon/triet-hoc/video/thumbs/b5.jpg',
+      title: '6 Cặp Phạm Trù cơ bản của PBCDV (Chuyên sâu & Bẫy đề thi)',
+      short: 'Riêng–Chung–Đơn nhất, Nhân–Quả, Tất–Ngẫu, Nội dung–Hình thức, Bản chất–Hiện tượng, Khả năng–Hiện thực kèm bẫy đề thi.',
+      lead: 'Mỗi cặp phạm trù gắn một câu chuyện riêng và một bẫy đề thi: tiệm mèo, vụ án chậu cây héo, vòng quay hội chợ, phòng nhạc, đài thiên văn và nông trại ấp trứng.',
+      sections: [
+        { heading: '1. Cái riêng – Cái chung & Nguyên nhân – Kết quả', items: ['Cái chung chỉ là một bộ phận/mặt của cái riêng và tồn tại trong cái riêng; riêng phong phú hơn, chung sâu sắc hơn; đơn nhất và chung chuyển hóa được.', 'Nguyên nhân gây biến đổi tạo ra kết quả — cần phân biệt với nối tiếp thời gian (gà gáy→trời sáng), nguyên cớ và điều kiện.'] },
+        { heading: '2. Tất nhiên – Ngẫu nhiên & Nội dung – Hình thức', items: ['Ngẫu nhiên vẫn có nguyên nhân (chủ yếu bên ngoài) và khách quan như tất nhiên; tất nhiên là cái chung nhưng không phải cái chung nào cũng tất nhiên.', 'Nội dung biến đổi nhanh hơn và quyết định hình thức; hình thức ổn định hơn và tác động trở lại (thúc đẩy hoặc kìm hãm).'] },
+        { heading: '3. Bản chất – Hiện tượng & Khả năng – Hiện thực', items: ['Bản chất sâu, ổn định bên trong; hiện tượng biểu hiện ra ngoài, có khi ngược bản chất (ống hút khúc xạ, Mặt Trời mọc/lặn).', 'Khả năng là cái chưa có nhưng sẽ có khi đủ điều kiện; trứng luộc thì không có khả năng thật — trong xã hội cần cả điều kiện khách quan và nhân tố chủ quan.'] }
+      ],
+      trap: 'Bẫy đề thi: Không nói “cái riêng nằm trọn trong cái chung”; không nhầm nguyên cớ / nối tiếp thời gian với nguyên nhân; ngẫu nhiên VẪN có nguyên nhân khách quan.'
+    },
     // Vật lý bán dẫn (11 video)
     { key: 'ban-dan:0', subj: 'ban-dan', vidId: '0', subjName: 'Vật lý bán dẫn', badge: 'Tổng quan', dur: '9:01', sec: 541, src: 'mon/ban-dan/video/bai0-video/phan-0-tong-quan.html', thumb: 'mon/ban-dan/video/thumbs/b0.webp', title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
     { key: 'ban-dan:4', subj: 'ban-dan', vidId: '4', subjName: 'Vật lý bán dẫn', badge: 'Bài 4', dur: '22:06', sec: 1326, src: 'mon/ban-dan/video/bai4-video/buoi-4-video.html', thumb: 'mon/ban-dan/video/thumbs/b4.webp', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },

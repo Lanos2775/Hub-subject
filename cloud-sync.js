@@ -185,7 +185,8 @@
         { id: 'b1', label: 'CH.1 · Bài 1 · Vấn đề cơ bản của Triết học' },
         { id: 'b2', label: 'CH.1 · Bài 2 · Triết học Mác – Lênin' },
         { id: 'b3', label: 'CH.2 · Bài 3 · Vật chất, Ý thức & Quan hệ biện chứng' },
-        { id: 'b4', label: 'CH.2 · Bài 4 · 2 Nguyên lý & 6 Cặp phạm trù' }
+        { id: 'b4', label: 'CH.2 · Bài 4 · 2 Nguyên lý & 6 Cặp phạm trù' },
+        { id: 'b5', label: 'CH.2 · Bài 5 · 6 Cặp phạm trù (Chuyên sâu)' }
       ]
     },
     'phap-luat': {
