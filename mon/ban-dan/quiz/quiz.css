@@ -86,8 +86,15 @@ body:has(#qm[open]) { overflow: hidden; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.qm-a4 {
+.qm-head-tools {
   margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qm-a4,
+.qm-const-btn {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -100,7 +107,102 @@ body:has(#qm[open]) { overflow: hidden; }
   font: 600 12.5px/1.5 var(--font-ui);
   white-space: nowrap;
 }
-.qm-a4:hover { border-color: var(--main); }
+.qm-const-btn { background: var(--bg); color: var(--ink); }
+.qm-a4:hover,
+.qm-const-btn:hover { border-color: var(--main); color: var(--main); }
+
+/* Quick constants bar pinned under header */
+.qm-const-pop {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--tint);
+  border-bottom: 1px solid var(--g);
+  font: 500 12.5px/1.55 var(--font-ui);
+  color: var(--ink);
+}
+.qm-const-pop[hidden] { display: none; }
+.qm-const-pop b { color: var(--main); }
+#qm .qm-const-close { flex: none; padding: 2px 7px; font-size: 12px; }
+
+/* In-quiz A4 split-pane (desktop) / full drawer (mobile) */
+.qm-a4-pane {
+  flex: 0 0 48%;
+  min-width: 360px;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--g);
+  background: #16181c;
+}
+.qm-a4-pane[hidden] { display: none; }
+.qm-a4-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--card);
+  border-bottom: 1px solid var(--g);
+  font: 600 12.5px/1.3 var(--font-ui);
+  color: var(--main);
+}
+.qm-a4-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.qm-a4-actions a {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--g);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font: 600 12px/1.4 var(--font-ui);
+}
+.qm-a4-actions a:hover { border-color: var(--main); color: var(--main); }
+#qm .qm-a4-actions button { padding: 3px 8px; font-size: 12px; }
+.qm-a4-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  background: #16181c;
+}
+
+/* Quick scientific-notation insert bar for numeric inputs */
+.qm-numpad {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--card);
+  border-top: 1px solid var(--g);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, .32);
+  overflow-x: auto;
+}
+.qm-numpad[hidden] { display: none; }
+.qm-np-lbl { font: 600 11.5px/1 var(--font-ui); color: var(--mut); white-space: nowrap; }
+#qm .qm-numpad button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font: 700 14px/1 var(--font-ui);
+  background: var(--bg);
+}
+#qm .qm-numpad .qm-np-done {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--mut);
+}
 
 /* Shared controls */
 #qm :where(button, select, input) {
@@ -910,10 +1012,55 @@ body:has(#qm[open]) { overflow: hidden; }
 .qm-exam-hist-box h3 { margin: 0 0 8px; font: 700 13.5px/1.4 var(--font-ui); color: var(--mut); }
 .qm-exam-hist-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed rgba(128,128,128,.2); font-size: 13px; }
 
+.qm-thumb-bar { display: none; }
+
+@media (max-width: 1020px) {
+  .qm-a4-pane {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .qm-page { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .qm-kbd-hint { display: none; }
+  .qm-focus-bar #qm-mcq-prev,
+  .qm-focus-bar #qm-mcq-next { display: none; }
+  .qm-thumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--card);
+    border-top: 1px solid var(--g);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, .38);
+  }
+  #qm .qm-thumb-bar button {
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 13.5px;
+    justify-content: center;
+  }
+  #qm .qm-tb-nav { flex: 1 1 0; }
+  #qm .qm-tb-pos { flex: 0 0 auto; min-width: 72px; font-variant-numeric: tabular-nums; }
+  #qm .qm-tb-a4 { flex: 0 0 auto; color: var(--main); border-color: rgba(226, 183, 20, .4); }
+}
+
 @media (max-width: 680px) {
   .qm-mode-tabs { width: 100%; order: 3; }
   .qm-head { flex-wrap: wrap; }
   #qm .qm-mode-tab { font-size: 11.5px; padding: 4px 8px; }
+  .qm-a4, .qm-const-btn { font-size: 11.5px; padding: 3px 8px; }
 }
 
 @media print {
