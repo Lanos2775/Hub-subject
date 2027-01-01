@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const TRIET_VID_ORDER = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
+  const TRIET_VID_ORDER = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'];
   const TRIET_VIDEOS = {
     b1: {
       src: 'video/triet-b1-van-de-co-ban-b6.html',
@@ -220,6 +220,42 @@
         }
       ],
       trap: 'Bẫy đề thi: Không được coi số đông là chân lý; không tách rời cảm tính khỏi lý tính (dễ rơi vào duy cảm hoặc duy lý).'
+    },
+    b7: {
+      src: 'video/triet-b7-hinh-thai-kinh-te-xa-hoi.html',
+      thumb: 'video/thumbs/b7.jpg',
+      badge: 'CH.3 · Bài 7',
+      dur: '5:58',
+      sec: 358,
+      title: 'Học thuyết Hình thái Kinh tế – Xã hội',
+      short: 'Sản xuất vật chất, LLSX–QHSX (cái cây & cái chậu), CSHT–KTTT (móng & mái), 5 hình thái & bỏ qua TBCN.',
+      lead: 'Từ chiếc rìu đá đến cánh tay robot, cùng Trâm & Phúc qua hang đá, quán trà sữa, vườn cây vỡ chậu, công trường xây nhà và bến cảng để hiểu quy luật vận động của xã hội.',
+      sections: [
+        {
+          heading: '1. Sản xuất vật chất & LLSX – QHSX',
+          items: [
+            'Sản xuất vật chất là nền tảng tồn tại và phát triển xã hội.',
+            'Phương thức sản xuất = Lực lượng sản xuất (người lao động là quan trọng nhất, công cụ là yếu tố động nhất) + Quan hệ sản xuất (sở hữu quyết định tổ chức quản lý và phân phối).',
+            'Quy luật: QHSX phải phù hợp với trình độ phát triển của LLSX (như cái chậu phải vừa với cái cây; lạc hậu hay vượt quá xa đều kìm hãm).'
+          ]
+        },
+        {
+          heading: '2. Cơ sở hạ tầng & Kiến trúc thượng tầng',
+          items: [
+            'CSHT là toàn bộ QHSX hợp thành cơ cấu kinh tế (KHÔNG gồm máy móc, nhà xưởng!).',
+            'KTTT là các quan điểm tư tưởng (chính trị, pháp luật, đạo đức...) và thiết chế tương ứng (nhà nước tác động mạnh nhất).',
+            'CSHT quyết định KTTT (móng quyết mái); KTTT tác động trở lại bảo vệ CSHT.'
+          ]
+        },
+        {
+          heading: '3. Quá trình lịch sử – tự nhiên & Việt Nam',
+          items: [
+            '5 hình thái: Cộng sản nguyên thủy → Chiếm hữu nô lệ → Phong kiến → Tư bản chủ nghĩa → Cộng sản chủ nghĩa.',
+            'Việt Nam quá độ lên CNXH bỏ qua chế độ TBCN: bỏ qua địa vị thống trị của QHSX và KTTT tư bản, nhưng vẫn tiếp thu thành tựu nhân loại (nhất là khoa học công nghệ).'
+          ]
+        }
+      ],
+      trap: 'Bẫy đề thi: Máy móc, nhà xưởng KHÔNG thuộc cơ sở hạ tầng (chúng thuộc lực lượng sản xuất). Cơ sở hạ tầng chỉ gồm các quan hệ sản xuất.'
     }
   };
 
