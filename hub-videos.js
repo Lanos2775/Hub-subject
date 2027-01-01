@@ -10,25 +10,13 @@
 
   const SUBJECT_TABS = [
     { id: 'all', label: 'Tất cả' },
-    { id: 'ban-dan', label: 'Vật lý bán dẫn' },
-    { id: 'triet-hoc', label: 'Triết học' }
+    { id: 'triet-hoc', label: 'Triết học' },
+    { id: 'ban-dan', label: 'Vật lý bán dẫn' }
   ];
 
-  // Nguồn video dùng chung cho toàn Hub
+  // Nguồn video dùng chung cho toàn Hub (Triết học xếp trước Bán dẫn)
   const VIDEOS = [
-    // Vật lý bán dẫn (11 video)
-    { key: 'ban-dan:0', subj: 'ban-dan', vidId: '0', subjName: 'Vật lý bán dẫn', badge: 'Tổng quan', dur: '9:01', sec: 541, src: 'mon/ban-dan/video/bai0-video/phan-0-tong-quan.html', thumb: 'mon/ban-dan/video/thumbs/b0.webp', title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
-    { key: 'ban-dan:4', subj: 'ban-dan', vidId: '4', subjName: 'Vật lý bán dẫn', badge: 'Bài 4', dur: '22:06', sec: 1326, src: 'mon/ban-dan/video/bai4-video/buoi-4-video.html', thumb: 'mon/ban-dan/video/thumbs/b4.webp', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
-    { key: 'ban-dan:5', subj: 'ban-dan', vidId: '5', subjName: 'Vật lý bán dẫn', badge: 'Bài 5', dur: '17:29', sec: 1049, src: 'mon/ban-dan/video/bai5-video/buoi-5-video.html', thumb: 'mon/ban-dan/video/thumbs/b5.webp', title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
-    { key: 'ban-dan:6', subj: 'ban-dan', vidId: '6', subjName: 'Vật lý bán dẫn', badge: 'Bài 6', dur: '24:53', sec: 1493, src: 'mon/ban-dan/video/bai6-video/buoi-6-video.html', thumb: 'mon/ban-dan/video/thumbs/b6.webp', title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
-    { key: 'ban-dan:7', subj: 'ban-dan', vidId: '7', subjName: 'Vật lý bán dẫn', badge: 'Bài 7', dur: '24:57', sec: 1497, src: 'mon/ban-dan/video/bai7-video/buoi-7-video.html', thumb: 'mon/ban-dan/video/thumbs/b7.webp', title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
-    { key: 'ban-dan:8', subj: 'ban-dan', vidId: '8', subjName: 'Vật lý bán dẫn', badge: 'Bài 8', dur: '22:19', sec: 1339, src: 'mon/ban-dan/video/bai8-video/buoi-8-video.html', thumb: 'mon/ban-dan/video/thumbs/b8.webp', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
-    { key: 'ban-dan:9', subj: 'ban-dan', vidId: '9', subjName: 'Vật lý bán dẫn', badge: 'Bài 9', dur: '20:11', sec: 1211, src: 'mon/ban-dan/video/bai9-video/buoi-9-video.html', thumb: 'mon/ban-dan/video/thumbs/b9.webp', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
-    { key: 'ban-dan:10', subj: 'ban-dan', vidId: '10', subjName: 'Vật lý bán dẫn', badge: 'Bài 10', dur: '23:49', sec: 1429, src: 'mon/ban-dan/video/bai10-video/buoi-10-video.html', thumb: 'mon/ban-dan/video/thumbs/b10.webp', title: 'Điốt tiếp giáp p-n' },
-    { key: 'ban-dan:11', subj: 'ban-dan', vidId: '11', subjName: 'Vật lý bán dẫn', badge: 'Bài 11', dur: '28:02', sec: 1682, src: 'mon/ban-dan/video/bai11-video/buoi-11-video.html', thumb: 'mon/ban-dan/video/thumbs/b11.webp', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
-    { key: 'ban-dan:12', subj: 'ban-dan', vidId: '12', subjName: 'Vật lý bán dẫn', badge: 'Bài 12', dur: '33:58', sec: 2038, src: 'mon/ban-dan/video/bai12-video/buoi-12-video.html', thumb: 'mon/ban-dan/video/thumbs/b12.webp', title: 'Transistor hiệu ứng trường MOSFET' },
-    { key: 'ban-dan:13', subj: 'ban-dan', vidId: '13', subjName: 'Vật lý bán dẫn', badge: 'Bài 13', dur: '20:16', sec: 1216, src: 'mon/ban-dan/video/bai13-video/buoi-13-video.html', thumb: 'mon/ban-dan/video/thumbs/b13.webp', title: 'Transistor lưỡng cực BJT' },
-    // Triết học Mác – Lênin (2 video kèm tóm tắt đủ ý)
+    // Triết học Mác – Lênin (4 video kèm tóm tắt đủ ý)
     {
       key: 'triet-hoc:b1', subj: 'triet-hoc', vidId: 'b1', subjName: 'Triết học', badge: 'CH.1 · Bài 1', dur: '5:46', sec: 346,
       src: 'mon/triet-hoc/video/triet-b1-van-de-co-ban-b6.html', thumb: 'mon/triet-hoc/video/thumbs/b1.jpg',
@@ -80,7 +68,19 @@
         { heading: '3. Ba cặp phạm trù sau', items: ['Nội dung – Hình thức: hình thức không chỉ là vỏ ngoài mà là cách tổ chức, liên kết bền vững. Nội dung quyết định hình thức; hình thức tác động trở lại.', 'Bản chất – Hiện tượng: bản chất sâu, ổn định bên trong; hiện tượng phong phú, hay đổi bên ngoài, có khi xuyên tạc bản chất.', 'Khả năng – Hiện thực: hiện thực là cái đang có; khả năng là cái sẽ có khi đủ điều kiện khách quan và nhân tố chủ quan.'] }
       ],
       trap: 'Bẫy đề thi: Xảy ra trước chưa chắc là nguyên nhân (ngày không sinh ra đêm); mặt nạ hay biểu hiện ngoài mới chỉ là hiện tượng, chưa phải bản chất.'
-    }
+    },
+    // Vật lý bán dẫn (11 video)
+    { key: 'ban-dan:0', subj: 'ban-dan', vidId: '0', subjName: 'Vật lý bán dẫn', badge: 'Tổng quan', dur: '9:01', sec: 541, src: 'mon/ban-dan/video/bai0-video/phan-0-tong-quan.html', thumb: 'mon/ban-dan/video/thumbs/b0.webp', title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
+    { key: 'ban-dan:4', subj: 'ban-dan', vidId: '4', subjName: 'Vật lý bán dẫn', badge: 'Bài 4', dur: '22:06', sec: 1326, src: 'mon/ban-dan/video/bai4-video/buoi-4-video.html', thumb: 'mon/ban-dan/video/thumbs/b4.webp', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
+    { key: 'ban-dan:5', subj: 'ban-dan', vidId: '5', subjName: 'Vật lý bán dẫn', badge: 'Bài 5', dur: '17:29', sec: 1049, src: 'mon/ban-dan/video/bai5-video/buoi-5-video.html', thumb: 'mon/ban-dan/video/thumbs/b5.webp', title: 'Bán dẫn ở cân bằng: đếm hạt tải, mức Fermi, donor và acceptor' },
+    { key: 'ban-dan:6', subj: 'ban-dan', vidId: '6', subjName: 'Vật lý bán dẫn', badge: 'Bài 6', dur: '24:53', sec: 1493, src: 'mon/ban-dan/video/bai6-video/buoi-6-video.html', thumb: 'mon/ban-dan/video/thumbs/b6.webp', title: 'Bán dẫn pha tạp: mức Fermi, ion hóa, bù trừ, nhiệt độ, thế nội tại' },
+    { key: 'ban-dan:7', subj: 'ban-dan', vidId: '7', subjName: 'Vật lý bán dẫn', badge: 'Bài 7', dur: '24:57', sec: 1497, src: 'mon/ban-dan/video/bai7-video/buoi-7-video.html', thumb: 'mon/ban-dan/video/thumbs/b7.webp', title: 'Vận chuyển hạt tải: trôi, khuếch tán, Einstein, pha tạp không đều, Hall' },
+    { key: 'ban-dan:8', subj: 'ban-dan', vidId: '8', subjName: 'Vật lý bán dẫn', badge: 'Bài 8', dur: '22:19', sec: 1339, src: 'mon/ban-dan/video/bai8-video/buoi-8-video.html', thumb: 'mon/ban-dan/video/thumbs/b8.webp', title: 'Hạt tải dư & Vận chuyển lưỡng cực' },
+    { key: 'ban-dan:9', subj: 'ban-dan', vidId: '9', subjName: 'Vật lý bán dẫn', badge: 'Bài 9', dur: '20:11', sec: 1211, src: 'mon/ban-dan/video/bai9-video/buoi-9-video.html', thumb: 'mon/ban-dan/video/thumbs/b9.webp', title: 'Tiếp giáp p-n: Cân bằng, Ngược & Đánh thủng' },
+    { key: 'ban-dan:10', subj: 'ban-dan', vidId: '10', subjName: 'Vật lý bán dẫn', badge: 'Bài 10', dur: '23:49', sec: 1429, src: 'mon/ban-dan/video/bai10-video/buoi-10-video.html', thumb: 'mon/ban-dan/video/thumbs/b10.webp', title: 'Điốt tiếp giáp p-n' },
+    { key: 'ban-dan:11', subj: 'ban-dan', vidId: '11', subjName: 'Vật lý bán dẫn', badge: 'Bài 11', dur: '28:02', sec: 1682, src: 'mon/ban-dan/video/bai11-video/buoi-11-video.html', thumb: 'mon/ban-dan/video/thumbs/b11.webp', title: 'Tiếp xúc kim loại–bán dẫn và dị tiếp giáp' },
+    { key: 'ban-dan:12', subj: 'ban-dan', vidId: '12', subjName: 'Vật lý bán dẫn', badge: 'Bài 12', dur: '33:58', sec: 2038, src: 'mon/ban-dan/video/bai12-video/buoi-12-video.html', thumb: 'mon/ban-dan/video/thumbs/b12.webp', title: 'Transistor hiệu ứng trường MOSFET' },
+    { key: 'ban-dan:13', subj: 'ban-dan', vidId: '13', subjName: 'Vật lý bán dẫn', badge: 'Bài 13', dur: '20:16', sec: 1216, src: 'mon/ban-dan/video/bai13-video/buoi-13-video.html', thumb: 'mon/ban-dan/video/thumbs/b13.webp', title: 'Transistor lưỡng cực BJT' }
   ];
 
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
