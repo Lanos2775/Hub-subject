@@ -3,7 +3,9 @@ body:has(#qm[open]) { overflow: hidden; }
 
 /* ===== FULLSCREEN QUIZ M DIALOG ===== */
 #qm {
+  inset: 0;
   width: 100%;
+  height: 100%;
   height: 100dvh;
   max-width: none;
   max-height: none;
@@ -1013,6 +1015,7 @@ body:has(#qm[open]) { overflow: hidden; }
 .qm-exam-hist-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed rgba(128,128,128,.2); font-size: 13px; }
 
 .qm-thumb-bar { display: none; }
+.qm-thumb-bar[hidden] { display: none !important; }
 
 @media (max-width: 1020px) {
   .qm-a4-pane {
@@ -1027,23 +1030,20 @@ body:has(#qm[open]) { overflow: hidden; }
 }
 
 @media (max-width: 760px) {
-  .qm-page { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .qm-page { padding-bottom: 20px; }
   .qm-kbd-hint { display: none; }
   .qm-focus-bar #qm-mcq-prev,
   .qm-focus-bar #qm-mcq-next { display: none; }
   .qm-thumb-bar {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 6px;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
     z-index: 15;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--card);
     border-top: 1px solid var(--g);
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, .38);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .28);
   }
   #qm .qm-thumb-bar button {
     min-height: 42px;

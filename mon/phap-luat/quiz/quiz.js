@@ -587,6 +587,7 @@
       </div>` : '';
 
     let mainBodyHtml = '';
+    let thumbBarHtml = '';
     if (!total) {
       mainBodyHtml = `<div class="qm-empty">
         <div style="font-size:17px;font-weight:700;color:var(--ink);margin-bottom:6px">Không có câu nào khớp bộ lọc hiện tại</div>
@@ -618,12 +619,13 @@
             ${!isExam ? `<span><kbd>Space</kbd> Xem đáp án / Tiếp</span><span><kbd>H</kbd> Sổ bẫy</span><span><kbd>S</kbd> ★ Đánh dấu</span><span><kbd>R</kbd> Làm lại</span>` : ''}
             <span><kbd>V</kbd> Đổi Từng câu ↔ Danh sách</span>
           </div>
-          <div class="qm-thumb-bar" role="navigation" aria-label="Điều hướng câu nhanh trên điện thoại">
-            <button type="button" class="qm-tb-nav" data-thumb-prev ${!hasPrev ? 'disabled' : ''}>← Trước</button>
-            <button type="button" class="qm-tb-pos" data-thumb-rail title="Mở danh sách số câu">${idx + 1} / ${total}</button>
-            ${!isExam ? `<button type="button" class="qm-tb-hb" data-thumb-hb title="Mở Sổ bẫy ngay trong bài">Sổ bẫy</button>` : ''}
-            <button type="button" class="qm-tb-nav qm-primary" data-thumb-next ${!hasNext ? 'disabled' : ''}>Sau →</button>
-          </div>
+        </div>`;
+      thumbBarHtml = `
+        <div class="qm-thumb-bar" role="navigation" aria-label="Điều hướng câu nhanh trên điện thoại">
+          <button type="button" class="qm-tb-nav" data-thumb-prev ${!hasPrev ? 'disabled' : ''}>← Trước</button>
+          <button type="button" class="qm-tb-pos" data-thumb-rail title="Mở danh sách số câu">${idx + 1} / ${total}</button>
+          ${!isExam ? `<button type="button" class="qm-tb-hb" data-thumb-hb title="Mở Sổ bẫy ngay trong bài">Sổ bẫy</button>` : ''}
+          <button type="button" class="qm-tb-nav qm-primary" data-thumb-next ${!hasNext ? 'disabled' : ''}>Sau →</button>
         </div>`;
     } else {
       mainBodyHtml = `
@@ -644,7 +646,8 @@
           ${examBanner}
           ${mainBodyHtml}
         </div>
-      </div>`;
+      </div>
+      ${thumbBarHtml}`;
 
     bindEvents(isExam, isFocus, list, total, totalPages, pageItems);
 
