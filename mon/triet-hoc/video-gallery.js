@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const TRIET_VID_ORDER = ['b1', 'b2', 'b3', 'b4', 'b5'];
+  const TRIET_VID_ORDER = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
   const TRIET_VIDEOS = {
     b1: {
       src: 'video/triet-b1-van-de-co-ban-b6.html',
@@ -184,6 +184,42 @@
         }
       ],
       trap: 'Bẫy đề thi: Không nói “cái riêng nằm trọn trong cái chung”; không nhầm nguyên cớ / nối tiếp thời gian với nguyên nhân; ngẫu nhiên VẪN có nguyên nhân khách quan.'
+    },
+    b6: {
+      src: 'video/triet-b6-ly-luan-nhan-thuc.html',
+      thumb: 'video/thumbs/b6.jpg',
+      badge: 'CH.2 · Bài 6',
+      dur: '6:26',
+      sec: 386,
+      title: 'Lý luận Nhận thức duy vật biện chứng',
+      short: 'Thực tiễn & 3 hình thức, 4 vai trò với nhận thức, Cảm tính → Lý tính → Thực tiễn, 4 tính chất của Chân lý.',
+      lead: 'Từ đĩa trứng ốp la cháy đen vì chỉ đọc công thức, cùng Trâm & Phúc đi qua đồng ruộng, lớp bầu cử, phòng thí nghiệm, sạp sầu riêng, bãi thả máy bay giấy và đỉnh núi nấu mì.',
+      sections: [
+        {
+          heading: '1. Thực tiễn & 4 vai trò đối với nhận thức',
+          items: [
+            'Thực tiễn: toàn bộ hoạt động vật chất có mục đích, mang tính lịch sử – xã hội nhằm cải biến tự nhiên và xã hội (ngồi nghĩ chưa phải thực tiễn).',
+            '3 hình thức: sản xuất vật chất (quan trọng nhất, nền tảng), hoạt động chính trị – xã hội, thực nghiệm khoa học.',
+            '4 vai trò: là cơ sở, động lực, mục đích của nhận thức và là tiêu chuẩn kiểm tra chân lý.'
+          ]
+        },
+        {
+          heading: '2. Con đường biện chứng của nhận thức (Lênin)',
+          items: [
+            'Nhận thức cảm tính (trực tiếp, bề ngoài): Cảm giác → Tri giác → Biểu tượng (ví dụ trái sầu riêng).',
+            'Nhận thức lý tính (gián tiếp, khái quát, bản chất): Khái niệm → Phán đoán → Suy lý.',
+            'Công thức Lênin: từ trực quan sinh động đến tư duy trừu tượng, và từ tư duy trừu tượng đến thực tiễn (lặp lại ở vòng cao hơn).'
+          ]
+        },
+        {
+          heading: '3. Chân lý & 4 tính chất',
+          items: [
+            'Chân lý: tri thức phù hợp với hiện thực khách quan và được thực tiễn kiểm nghiệm.',
+            '4 tính chất: khách quan, tương đối (chưa đầy đủ), tuyệt đối (trọn vẹn, góp dần từ tương đối), cụ thể (gắn với điều kiện như nước sôi 100°C ở 1 atm, lên núi cao sôi ~90°C).'
+          ]
+        }
+      ],
+      trap: 'Bẫy đề thi: Không được coi số đông là chân lý; không tách rời cảm tính khỏi lý tính (dễ rơi vào duy cảm hoặc duy lý).'
     }
   };
 

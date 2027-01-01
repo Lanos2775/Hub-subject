@@ -82,6 +82,19 @@
       ],
       trap: 'Bẫy đề thi: Không nói “cái riêng nằm trọn trong cái chung”; không nhầm nguyên cớ / nối tiếp thời gian với nguyên nhân; ngẫu nhiên VẪN có nguyên nhân khách quan.'
     },
+    {
+      key: 'triet-hoc:b6', subj: 'triet-hoc', vidId: 'b6', subjName: 'Triết học', badge: 'CH.2 · Bài 6', dur: '6:26', sec: 386,
+      src: 'mon/triet-hoc/video/triet-b6-ly-luan-nhan-thuc.html', thumb: 'mon/triet-hoc/video/thumbs/b6.jpg',
+      title: 'Lý luận Nhận thức duy vật biện chứng',
+      short: 'Thực tiễn & 3 hình thức, 4 vai trò với nhận thức, Cảm tính → Lý tính → Thực tiễn, 4 tính chất của Chân lý.',
+      lead: 'Từ đĩa trứng ốp la cháy đen vì chỉ đọc công thức, cùng Trâm & Phúc đi qua đồng ruộng, lớp bầu cử, phòng thí nghiệm, sạp sầu riêng, bãi thả máy bay giấy và đỉnh núi nấu mì.',
+      sections: [
+        { heading: '1. Thực tiễn & 4 vai trò đối với nhận thức', items: ['Thực tiễn: toàn bộ hoạt động vật chất có mục đích, mang tính lịch sử – xã hội nhằm cải biến tự nhiên và xã hội (ngồi nghĩ chưa phải thực tiễn).', '3 hình thức: sản xuất vật chất (quan trọng nhất, nền tảng), hoạt động chính trị – xã hội, thực nghiệm khoa học.', '4 vai trò: là cơ sở, động lực, mục đích của nhận thức và là tiêu chuẩn kiểm tra chân lý.'] },
+        { heading: '2. Con đường biện chứng của nhận thức (Lênin)', items: ['Nhận thức cảm tính (trực tiếp, bề ngoài): Cảm giác → Tri giác → Biểu tượng (ví dụ trái sầu riêng).', 'Nhận thức lý tính (gián tiếp, khái quát, bản chất): Khái niệm → Phán đoán → Suy lý.', 'Công thức Lênin: từ trực quan sinh động đến tư duy trừu tượng, và từ tư duy trừu tượng đến thực tiễn (lặp lại ở vòng cao hơn).'] },
+        { heading: '3. Chân lý & 4 tính chất', items: ['Chân lý: tri thức phù hợp với hiện thực khách quan và được thực tiễn kiểm nghiệm.', '4 tính chất: khách quan, tương đối (chưa đầy đủ), tuyệt đối (trọn vẹn, góp dần từ tương đối), cụ thể (gắn với điều kiện như nước sôi 100°C ở 1 atm, lên núi cao sôi ~90°C).'] }
+      ],
+      trap: 'Bẫy đề thi: Không được coi số đông là chân lý; không tách rời cảm tính khỏi lý tính (dễ rơi vào duy cảm hoặc duy lý).'
+    },
     // Vật lý bán dẫn (11 video)
     { key: 'ban-dan:0', subj: 'ban-dan', vidId: '0', subjName: 'Vật lý bán dẫn', badge: 'Tổng quan', dur: '9:01', sec: 541, src: 'mon/ban-dan/video/bai0-video/phan-0-tong-quan.html', thumb: 'mon/ban-dan/video/thumbs/b0.webp', title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
     { key: 'ban-dan:4', subj: 'ban-dan', vidId: '4', subjName: 'Vật lý bán dẫn', badge: 'Bài 4', dur: '22:06', sec: 1326, src: 'mon/ban-dan/video/bai4-video/buoi-4-video.html', thumb: 'mon/ban-dan/video/thumbs/b4.webp', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
