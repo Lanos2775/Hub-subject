@@ -2,7 +2,9 @@
 body:has(#qm[open]) { overflow: hidden; }
 
 #qm {
+  inset: 0;
   width: 100%;
+  height: 100%;
   height: 100dvh;
   max-width: none;
   max-height: none;
@@ -491,24 +493,21 @@ body:has(#qm[open]) { overflow: hidden; }
     box-shadow: 12px 0 32px rgba(0, 0, 0, .6);
   }
   .qm-rail.open { display: grid; }
-  .qm-page { padding: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .qm-page { padding: 10px 10px 20px; }
   .qm-kbd-bar { display: none; }
   .qm-ch-chips { margin-left: 0; }
   .qm-focus-top-nav #qm-focus-prev,
   .qm-focus-top-nav #qm-focus-next { display: none; }
   .qm-thumb-bar {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 6px;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
     z-index: 15;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--card);
     border-top: 1px solid var(--g);
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, .38);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .28);
   }
   #qm .qm-thumb-bar button {
     min-height: 42px;

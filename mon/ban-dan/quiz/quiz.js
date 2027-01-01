@@ -502,12 +502,6 @@
           </div>
           ${renderMcqCard(q, mcqState.curIdx + 1, true)}
           <div class="qm-kbd-hint">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>←</kbd> <kbd>→</kbd> chuyển câu · <kbd>F</kbd> bật/tắt tờ Công thức A4 · Đáp án sai tự xóa khi chuyển câu và lưu vào <b>Ôn câu sai</b>.</div>
-          <div class="qm-thumb-bar" role="navigation" aria-label="Điều hướng câu nhanh trên điện thoại">
-            <button type="button" class="qm-tb-nav" data-mcq-thumb-prev ${mcqState.curIdx <= 0 ? 'disabled' : ''}>← Trước</button>
-            <button type="button" class="qm-tb-pos" data-mcq-thumb-rail title="Mở danh sách câu">${mcqState.curIdx + 1} / ${total}</button>
-            <button type="button" class="qm-tb-a4" data-mcq-thumb-a4 title="Mở tờ Công thức A4 ngay trong bài">A4</button>
-            <button type="button" class="qm-tb-nav qm-primary" data-mcq-thumb-next ${mcqState.curIdx >= total - 1 ? 'disabled' : ''}>Sau →</button>
-          </div>
         </div>`;
     } else {
       const pager = total > MCQ_PAGE_SIZE ? `
@@ -523,6 +517,16 @@
     }
 
     pageEl.innerHTML = toolsHtml + bodyHtml;
+    const tb = dialog.querySelector('#qm-mcq-thumb');
+    if (tb) {
+      const showThumb = isFocus && total > 0;
+      tb.hidden = !showThumb;
+      if (showThumb) {
+        tb.querySelector('[data-mcq-thumb-prev]').disabled = mcqState.curIdx <= 0;
+        tb.querySelector('[data-mcq-thumb-next]').disabled = mcqState.curIdx >= total - 1;
+        tb.querySelector('[data-mcq-thumb-rail]').textContent = `${mcqState.curIdx + 1} / ${total}`;
+      }
+    }
 
     // Bind events
     pageEl.querySelector('#qm-mcq-week')?.addEventListener('change', e => { mcqState.week = e.target.value; rebuildMcqPool(); render(); });
@@ -569,13 +573,16 @@
     };
     pageEl.querySelector('#qm-mcq-prev')?.addEventListener('click', goMcqPrev);
     pageEl.querySelector('#qm-mcq-next')?.addEventListener('click', goMcqNext);
-    pageEl.querySelector('[data-mcq-thumb-prev]')?.addEventListener('click', goMcqPrev);
-    pageEl.querySelector('[data-mcq-thumb-next]')?.addEventListener('click', goMcqNext);
-    pageEl.querySelector('[data-mcq-thumb-rail]')?.addEventListener('click', () => {
-      railOpen = !railOpen;
-      dialog.querySelector('#qm-rail')?.classList.toggle('open', railOpen);
-    });
-    pageEl.querySelector('[data-mcq-thumb-a4]')?.addEventListener('click', () => toggleA4Pane());
+    const tbBind = dialog.querySelector('#qm-mcq-thumb');
+    if (tbBind) {
+      tbBind.querySelector('[data-mcq-thumb-prev]').onclick = goMcqPrev;
+      tbBind.querySelector('[data-mcq-thumb-next]').onclick = goMcqNext;
+      tbBind.querySelector('[data-mcq-thumb-rail]').onclick = () => {
+        railOpen = !railOpen;
+        dialog.querySelector('#qm-rail')?.classList.toggle('open', railOpen);
+      };
+      tbBind.querySelector('[data-mcq-thumb-a4]').onclick = () => toggleA4Pane();
+    }
 
     // Vuốt trái/phải mượt ở chế độ Từng câu (Trắc nghiệm 300 câu)
     const focusWrap = pageEl.querySelector('.qm-mcq-focus-wrap');
@@ -1916,6 +1923,12 @@
           <iframe id="qm-a4-frame" class="qm-a4-frame" title="Bảng công thức A4 ENP2209"></iframe>
         </aside>
       </div>
+      <div id="qm-mcq-thumb" class="qm-thumb-bar" role="navigation" aria-label="Điều hướng câu nhanh trên điện thoại" hidden>
+        <button type="button" class="qm-tb-nav" data-mcq-thumb-prev>← Trước</button>
+        <button type="button" class="qm-tb-pos" data-mcq-thumb-rail title="Mở danh sách câu"></button>
+        <button type="button" class="qm-tb-a4" data-mcq-thumb-a4 title="Mở tờ Công thức A4 ngay trong bài">A4</button>
+        <button type="button" class="qm-tb-nav qm-primary" data-mcq-thumb-next>Sau →</button>
+      </div>
       <div id="qm-numpad" class="qm-numpad" hidden aria-label="Phím chèn nhanh ký tự số khoa học">
         <span class="qm-np-lbl">Chèn nhanh:</span>
         <button type="button" data-np="−">−</button>
@@ -2020,8 +2033,12 @@
     railEl.classList.toggle('open', railOpen);
 
     if (activeSection === 'mcq') renderMcqMode(railEl, pageEl);
-    else if (activeSection === 'essay') renderEssayMode(railEl, pageEl);
-    else renderExamMode(railEl, pageEl);
+    else {
+      const tb = dialog.querySelector('#qm-mcq-thumb');
+      if (tb) tb.hidden = true;
+      if (activeSection === 'essay') renderEssayMode(railEl, pageEl);
+      else renderExamMode(railEl, pageEl);
+    }
 
     if (!resetScroll) {
       pageEl.scrollTop = prevPageScroll;
