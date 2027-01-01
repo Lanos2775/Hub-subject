@@ -239,7 +239,7 @@
       return `<div class="qm-ref-item">
         <b>${label}</b>
         <p>${f.formula.split(' • ').join('<br>')}</p>
-        <a target="_blank" rel="noopener" href="quiz/formulas.html#${fid}">${fid === 'sat' ? 'Cơ sở mô hình' : 'Xem chứng minh'}</a>
+        <a target="_blank" rel="noopener" href="quiz/formulas.html#${fid}" data-a4-ref="${fid}">${fid === 'sat' ? 'Cơ sở mô hình' : 'Xem chứng minh'}</a>
       </div>`;
     }).join('');
     return `<details class="qm-reference"><summary>Công thức</summary>${inner}</details>`;
@@ -491,16 +491,24 @@
     } else if (isFocus) {
       const q = list[mcqState.curIdx];
       bodyHtml = `
-        <div class="qm-focus-bar">
-          <span class="qm-focus-pos">Câu <b>${mcqState.curIdx + 1}</b> / ${total}</span>
-          <div class="qm-focus-nav">
-            ${pageOpts ? `<select class="qm-page-sel" aria-label="Chọn trang">${pageOpts}</select>` : ''}
-            <button type="button" id="qm-mcq-prev" ${mcqState.curIdx <= 0 ? 'disabled' : ''}>← Câu trước</button>
-            <button type="button" class="qm-primary" id="qm-mcq-next" ${mcqState.curIdx >= total - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+        <div class="qm-mcq-focus-wrap">
+          <div class="qm-focus-bar">
+            <span class="qm-focus-pos">Câu <b>${mcqState.curIdx + 1}</b> / ${total}</span>
+            <div class="qm-focus-nav">
+              ${pageOpts ? `<select class="qm-page-sel" aria-label="Chọn trang">${pageOpts}</select>` : ''}
+              <button type="button" id="qm-mcq-prev" ${mcqState.curIdx <= 0 ? 'disabled' : ''}>← Câu trước</button>
+              <button type="button" class="qm-primary" id="qm-mcq-next" ${mcqState.curIdx >= total - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+            </div>
           </div>
-        </div>
-        ${renderMcqCard(q, mcqState.curIdx + 1, true)}
-        <div class="qm-kbd-hint">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>←</kbd> <kbd>→</kbd> chuyển câu · Đáp án sai tự xóa khi chuyển câu và lưu vào <b>Ôn câu sai</b>.</div>`;
+          ${renderMcqCard(q, mcqState.curIdx + 1, true)}
+          <div class="qm-kbd-hint">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>←</kbd> <kbd>→</kbd> chuyển câu · <kbd>F</kbd> bật/tắt tờ Công thức A4 · Đáp án sai tự xóa khi chuyển câu và lưu vào <b>Ôn câu sai</b>.</div>
+          <div class="qm-thumb-bar" role="navigation" aria-label="Điều hướng câu nhanh trên điện thoại">
+            <button type="button" class="qm-tb-nav" data-mcq-thumb-prev ${mcqState.curIdx <= 0 ? 'disabled' : ''}>← Trước</button>
+            <button type="button" class="qm-tb-pos" data-mcq-thumb-rail title="Mở danh sách câu">${mcqState.curIdx + 1} / ${total}</button>
+            <button type="button" class="qm-tb-a4" data-mcq-thumb-a4 title="Mở tờ Công thức A4 ngay trong bài">A4</button>
+            <button type="button" class="qm-tb-nav qm-primary" data-mcq-thumb-next ${mcqState.curIdx >= total - 1 ? 'disabled' : ''}>Sau →</button>
+          </div>
+        </div>`;
     } else {
       const pager = total > MCQ_PAGE_SIZE ? `
         <div class="qm-pager">
@@ -551,12 +559,84 @@
       rebuildMcqPool();
       render();
     });
-    pageEl.querySelector('#qm-mcq-prev')?.addEventListener('click', () => {
-      if (mcqState.curIdx > 0) { clearAllSessionWrong(); mcqState.curIdx--; render(); }
+    const goMcqPrev = () => {
+      if (mcqState.curIdx > 0) { clearAllSessionWrong(); mcqState.curIdx--; render(); return true; }
+      return false;
+    };
+    const goMcqNext = () => {
+      if (mcqState.curIdx < total - 1) { clearAllSessionWrong(); mcqState.curIdx++; render(); return true; }
+      return false;
+    };
+    pageEl.querySelector('#qm-mcq-prev')?.addEventListener('click', goMcqPrev);
+    pageEl.querySelector('#qm-mcq-next')?.addEventListener('click', goMcqNext);
+    pageEl.querySelector('[data-mcq-thumb-prev]')?.addEventListener('click', goMcqPrev);
+    pageEl.querySelector('[data-mcq-thumb-next]')?.addEventListener('click', goMcqNext);
+    pageEl.querySelector('[data-mcq-thumb-rail]')?.addEventListener('click', () => {
+      railOpen = !railOpen;
+      dialog.querySelector('#qm-rail')?.classList.toggle('open', railOpen);
     });
-    pageEl.querySelector('#qm-mcq-next')?.addEventListener('click', () => {
-      if (mcqState.curIdx < total - 1) { clearAllSessionWrong(); mcqState.curIdx++; render(); }
-    });
+    pageEl.querySelector('[data-mcq-thumb-a4]')?.addEventListener('click', () => toggleA4Pane());
+
+    // Vuốt trái/phải mượt ở chế độ Từng câu (Trắc nghiệm 300 câu)
+    const focusWrap = pageEl.querySelector('.qm-mcq-focus-wrap');
+    if (isFocus && focusWrap) {
+      let sx = 0, sy = 0, locked = null, cardEl = null;
+      const inHScroll = el => {
+        for (let n = el; n && n !== focusWrap; n = n.parentElement) {
+          if (n.scrollWidth > n.clientWidth + 4) {
+            const ov = getComputedStyle(n).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+        }
+        return false;
+      };
+      const resetCard = () => {
+        if (!cardEl) return;
+        cardEl.style.transition = 'transform .18s ease, opacity .18s ease';
+        cardEl.style.transform = '';
+        cardEl.style.opacity = '';
+        cardEl = null;
+      };
+      focusWrap.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || railOpen || a4Open) return;
+        if (e.target.closest?.('input,textarea,select,[contenteditable],.qm-thumb-bar')) return;
+        const x = e.touches[0].clientX;
+        if (x < 24 || x > window.innerWidth - 24) return;
+        if (inHScroll(e.target)) return;
+        sx = x; sy = e.touches[0].clientY; locked = null;
+        cardEl = focusWrap.querySelector('.qm-card-focus');
+        if (cardEl) cardEl.style.transition = 'none';
+      }, { passive: true });
+      focusWrap.addEventListener('touchmove', e => {
+        if (!sx || e.touches.length !== 1 || !cardEl) return;
+        const dx = e.touches[0].clientX - sx;
+        const dy = e.touches[0].clientY - sy;
+        if (locked === null) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          locked = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+        }
+        if (locked !== 'h') return;
+        const atEdge = (dx > 0 && mcqState.curIdx <= 0) || (dx < 0 && mcqState.curIdx >= total - 1);
+        const shift = atEdge ? dx * 0.22 : Math.max(-130, Math.min(130, dx * 0.65));
+        cardEl.style.transform = `translateX(${shift}px)`;
+        cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(shift) / 340));
+      }, { passive: true });
+      focusWrap.addEventListener('touchend', e => {
+        if (!sx || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        sx = 0; sy = 0;
+        const wasH = locked === 'h';
+        locked = null;
+        if (wasH && Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          cardEl = null;
+          if (dx < 0) goMcqNext(); else goMcqPrev();
+        } else {
+          resetCard();
+        }
+      }, { passive: true });
+      focusWrap.addEventListener('touchcancel', () => { sx = 0; sy = 0; locked = null; resetCard(); }, { passive: true });
+    }
     pageEl.querySelectorAll('[data-mcq-pg]').forEach(b => b.onclick = () => {
       clearAllSessionWrong();
       mcqState.page += b.dataset.mcqPg === 'next' ? 1 : -1;
@@ -1737,6 +1817,62 @@
   // RENDER KHUNG CHÍNH CỦA DIALOG #qm
   // =========================================================================
   let built = false;
+  let a4Open = false;
+  let a4Loaded = false;
+  let constOpen = false;
+  let activeNumInput = null;
+
+  function setA4Pane(open, hash = '') {
+    a4Open = !!open;
+    const pane = dialog.querySelector('#qm-a4-pane');
+    const btn = dialog.querySelector('#qm-a4-btn');
+    const frame = dialog.querySelector('#qm-a4-frame');
+    if (!pane || !btn) return;
+    pane.hidden = !a4Open;
+    dialog.classList.toggle('qm-a4-open', a4Open);
+    btn.setAttribute('aria-pressed', String(a4Open));
+    if (a4Open && frame) {
+      const targetUrl = hash ? `quiz/formulas.html#${hash}` : 'quiz/formulas.html';
+      if (!a4Loaded) {
+        a4Loaded = true;
+        frame.src = targetUrl;
+      } else if (hash) {
+        try {
+          if (frame.contentWindow) frame.contentWindow.location.hash = '#' + hash;
+          else frame.src = targetUrl;
+        } catch {
+          frame.src = targetUrl;
+        }
+      }
+    }
+  }
+
+  function toggleA4Pane(hash = '') {
+    if (hash) { setA4Pane(true, hash); return; }
+    setA4Pane(!a4Open);
+  }
+
+  function setConstPop(open) {
+    constOpen = !!open;
+    const pop = dialog.querySelector('#qm-const-pop');
+    const btn = dialog.querySelector('#qm-const-btn');
+    if (pop) pop.hidden = !constOpen;
+    if (btn) btn.setAttribute('aria-pressed', String(constOpen));
+  }
+
+  function insertIntoNumInput(token) {
+    const inp = activeNumInput;
+    if (!inp || inp.disabled) return;
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    const cur = inp.value;
+    inp.value = cur.slice(0, start) + token + cur.slice(end);
+    const pos = start + token.length;
+    try { inp.setSelectionRange(pos, pos); } catch {}
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus();
+  }
+
   function buildShell() {
     built = true;
     dialog.dataset.mode = 'list';
@@ -1751,12 +1887,43 @@
           <button type="button" role="tab" class="qm-mode-tab" data-section="essay">2. Tự luận (9–15 + ${spCount || 20} ĐB)</button>
           <button type="button" role="tab" class="qm-mode-tab" data-section="exam">3. Đề thi thử</button>
         </nav>
-        <a class="qm-a4" href="quiz/formulas.html" target="_blank" rel="noopener">Công thức A4</a>
-        <button type="button" class="qm-close" data-close title="Đóng Quiz M (M hoặc Esc)" aria-label="Đóng Quiz M">✕</button>
+        <div class="qm-head-tools">
+          <button type="button" class="qm-const-btn" id="qm-const-btn" aria-pressed="false" title="Tra nhanh hằng số 300 K ở bất kỳ câu nào">Hằng số</button>
+          <button type="button" class="qm-a4" id="qm-a4-btn" aria-pressed="false" title="Mở tờ Công thức A4 ngay bên cạnh không cần đổi tab (Phím F)">Công thức A4</button>
+          <button type="button" class="qm-close" data-close title="Đóng Quiz M (M hoặc Esc)" aria-label="Đóng Quiz M">✕</button>
+        </div>
       </header>
+      <div id="qm-const-pop" class="qm-const-pop" hidden>
+        <div>
+          <b>300 K:</b> q = 1,6×10⁻¹⁹ C · V<sub>T</sub> = 0,0259 V · kT = 0,0259 eV · ε₀ = 8,85×10⁻¹⁴ F/cm · 1 µm = 10⁻⁴ cm · 1 nm = 10⁻⁷ cm · 1 µs = 10⁻⁶ s<br>
+          <b>Si / GaAs:</b> ε<sub>r</sub> = 11,7 / 13,1 · n<sub>i</sub> = 1,5×10¹⁰ / 1,8×10⁶ cm⁻³ · N<sub>c</sub> = 2,8×10¹⁹ / 4,7×10¹⁷ cm⁻³ · χ = 4,01 / 4,07 V · Sai số 1%
+        </div>
+        <button type="button" class="qm-const-close" id="qm-const-close" aria-label="Đóng hằng số">✕</button>
+      </div>
       <div class="qm-layout">
         <nav id="qm-rail" class="qm-rail" aria-label="Điều hướng nhanh"></nav>
         <div class="qm-page" id="qm-page"></div>
+        <aside id="qm-a4-pane" class="qm-a4-pane" aria-label="Tờ công thức A4 ENP2209" hidden>
+          <div class="qm-a4-bar">
+            <b>Tờ công thức A4 · ENP2209</b>
+            <div class="qm-a4-actions">
+              <button type="button" data-a4-jump="top" title="Lên tờ A4 2 mặt">Tờ A4</button>
+              <button type="button" data-a4-jump="proofs" title="Tới mục Chứng minh công thức">Chứng minh</button>
+              <a href="quiz/formulas.html" target="_blank" rel="noopener" title="Mở tab mới để in A4">Tab mới ↗</a>
+              <button type="button" id="qm-a4-close" aria-label="Đóng tờ A4">✕</button>
+            </div>
+          </div>
+          <iframe id="qm-a4-frame" class="qm-a4-frame" title="Bảng công thức A4 ENP2209"></iframe>
+        </aside>
+      </div>
+      <div id="qm-numpad" class="qm-numpad" hidden aria-label="Phím chèn nhanh ký tự số khoa học">
+        <span class="qm-np-lbl">Chèn nhanh:</span>
+        <button type="button" data-np="−">−</button>
+        <button type="button" data-np="e">e</button>
+        <button type="button" data-np="e-">e−</button>
+        <button type="button" data-np=",">,</button>
+        <button type="button" data-np=".">.</button>
+        <button type="button" class="qm-np-done" id="qm-np-hide">Ẩn</button>
       </div>`;
 
     dialog.querySelectorAll('[data-close]').forEach(b => b.onclick = () => dialog.close());
@@ -1764,6 +1931,12 @@
       railOpen = !railOpen;
       dialog.querySelector('#qm-rail')?.classList.toggle('open', railOpen);
     });
+    dialog.querySelector('#qm-a4-btn')?.addEventListener('click', () => toggleA4Pane());
+    dialog.querySelector('#qm-a4-close')?.addEventListener('click', () => setA4Pane(false));
+    dialog.querySelectorAll('[data-a4-jump]').forEach(b => b.onclick = () => setA4Pane(true, b.dataset.a4Jump));
+    dialog.querySelector('#qm-const-btn')?.addEventListener('click', () => setConstPop(!constOpen));
+    dialog.querySelector('#qm-const-close')?.addEventListener('click', () => setConstPop(false));
+
     dialog.querySelectorAll('[data-section]').forEach(b => b.onclick = () => {
       if (activeSection === b.dataset.section) return;
       clearAllSessionWrong();
@@ -1771,15 +1944,62 @@
       railOpen = false;
       render(true);
     });
-    dialog.querySelector('#qm-page')?.addEventListener('click', () => {
+    dialog.querySelector('#qm-page')?.addEventListener('click', e => {
+      const refLink = e.target.closest?.('a[data-a4-ref]');
+      if (refLink && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+        e.preventDefault();
+        setA4Pane(true, refLink.dataset.a4Ref);
+        return;
+      }
       if (railOpen) {
         railOpen = false;
         dialog.querySelector('#qm-rail')?.classList.remove('open');
       }
     });
+
+    const numpad = dialog.querySelector('#qm-numpad');
+    dialog.addEventListener('focusin', e => {
+      const inp = e.target.closest?.('input[data-core-input], input[data-ex-corein]');
+      if (inp && !inp.disabled) {
+        activeNumInput = inp;
+        if (numpad) numpad.hidden = false;
+      } else if (numpad && !numpad.contains(e.target)) {
+        activeNumInput = null;
+        numpad.hidden = true;
+      }
+    });
+    dialog.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const ae = document.activeElement;
+        if (!ae?.matches?.('input[data-core-input], input[data-ex-corein]') && !numpad?.contains(ae)) {
+          activeNumInput = null;
+          if (numpad) numpad.hidden = true;
+        }
+      }, 60);
+    });
+    numpad?.querySelectorAll('[data-np]').forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        insertIntoNumInput(btn.dataset.np === '−' ? '-' : btn.dataset.np);
+      });
+    });
+    dialog.querySelector('#qm-np-hide')?.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (numpad) numpad.hidden = true;
+    });
+
+    dialog.addEventListener('cancel', e => {
+      if (a4Open) {
+        e.preventDefault();
+        setA4Pane(false);
+      }
+    });
     dialog.addEventListener('close', () => {
       clearAllSessionWrong();
       railOpen = false;
+      setConstPop(false);
+      if (numpad) numpad.hidden = true;
+      activeNumInput = null;
       dialog.querySelector('#qm-rail')?.classList.remove('open');
       postVbar('show');
     });
@@ -1852,7 +2072,13 @@
       else openQuiz(activeSection || 'mcq');
       return;
     }
-    if (!dialog.open || typing || activeSection !== 'mcq' || mcqState.view !== 'focus') return;
+    if (!dialog.open || typing) return;
+    if (e.key?.toLowerCase() === 'f' && !e.repeat) {
+      e.preventDefault();
+      toggleA4Pane();
+      return;
+    }
+    if (activeSection !== 'mcq' || mcqState.view !== 'focus') return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       dialog.querySelector('#qm-mcq-next')?.click();

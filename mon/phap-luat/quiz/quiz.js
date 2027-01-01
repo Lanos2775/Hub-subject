@@ -605,7 +605,7 @@
         <div class="qm-focus-wrap">
           <div class="qm-focus-top">
             <span class="qm-focus-pos">Câu <b>${idx + 1}</b> / ${total}${state.shuffled ? ' · Đã xáo' : ''}${state.shuffleOpts ? ' · Đảo A-D' : ''}</span>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <div class="qm-focus-top-nav" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               ${pageJumpMini}
               <button type="button" id="qm-focus-prev" ${!hasPrev ? 'disabled' : ''}>← Câu trước</button>
               <button type="button" class="qm-primary" id="qm-focus-next" ${!hasNext ? 'disabled' : ''}>Câu tiếp →</button>
@@ -615,8 +615,14 @@
           <div class="qm-kbd-bar">
             <span><kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd> Chọn</span>
             <span><kbd>←</kbd> <kbd>→</kbd> / <kbd>Enter</kbd> Chuyển câu</span>
-            ${!isExam ? `<span><kbd>Space</kbd> Xem đáp án / Tiếp</span><span><kbd>S</kbd> ★ Đánh dấu</span><span><kbd>R</kbd> Làm lại</span>` : ''}
+            ${!isExam ? `<span><kbd>Space</kbd> Xem đáp án / Tiếp</span><span><kbd>H</kbd> Sổ bẫy</span><span><kbd>S</kbd> ★ Đánh dấu</span><span><kbd>R</kbd> Làm lại</span>` : ''}
             <span><kbd>V</kbd> Đổi Từng câu ↔ Danh sách</span>
+          </div>
+          <div class="qm-thumb-bar" role="navigation" aria-label="Điều hướng câu nhanh trên điện thoại">
+            <button type="button" class="qm-tb-nav" data-thumb-prev ${!hasPrev ? 'disabled' : ''}>← Trước</button>
+            <button type="button" class="qm-tb-pos" data-thumb-rail title="Mở danh sách số câu">${idx + 1} / ${total}</button>
+            ${!isExam ? `<button type="button" class="qm-tb-hb" data-thumb-hb title="Mở Sổ bẫy ngay trong bài">Sổ bẫy</button>` : ''}
+            <button type="button" class="qm-tb-nav qm-primary" data-thumb-next ${!hasNext ? 'disabled' : ''}>Sau →</button>
           </div>
         </div>`;
     } else {
@@ -700,7 +706,7 @@
       render({ resetScroll: true });
     });
     document.getElementById('qm-open-hb')?.addEventListener('click', () => {
-      clearAutoNext(); clearSessionWrong(); dlg.close(); window.PldcHandbook?.open();
+      clearAutoNext(); window.PldcHandbook?.open();
     });
 
     dlg.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
@@ -831,16 +837,91 @@
       render({ resetScroll: true });
     }));
 
-    document.getElementById('qm-focus-prev')?.addEventListener('click', () => {
+    const goPrevFocus = () => {
       clearAutoNext(); clearSessionWrong();
-      if (isExam && state.examCurIdx > 0) { state.examCurIdx--; render({ resetScroll: true }); }
-      else if (!isExam && state.curIdx > 0) { state.curIdx--; render({ resetScroll: true }); }
-    });
-    document.getElementById('qm-focus-next')?.addEventListener('click', () => {
+      if (isExam && state.examCurIdx > 0) { state.examCurIdx--; render({ resetScroll: true }); return true; }
+      if (!isExam && state.curIdx > 0) { state.curIdx--; render({ resetScroll: true }); return true; }
+      return false;
+    };
+    const goNextFocus = () => {
       clearAutoNext(); clearSessionWrong();
-      if (isExam && state.examCurIdx < total - 1) { state.examCurIdx++; render({ resetScroll: true }); }
-      else if (!isExam && state.curIdx < total - 1) { state.curIdx++; render({ resetScroll: true }); }
+      if (isExam && state.examCurIdx < total - 1) { state.examCurIdx++; render({ resetScroll: true }); return true; }
+      if (!isExam && state.curIdx < total - 1) { state.curIdx++; render({ resetScroll: true }); return true; }
+      return false;
+    };
+    document.getElementById('qm-focus-prev')?.addEventListener('click', goPrevFocus);
+    document.getElementById('qm-focus-next')?.addEventListener('click', goNextFocus);
+    dlg.querySelector('[data-thumb-prev]')?.addEventListener('click', goPrevFocus);
+    dlg.querySelector('[data-thumb-next]')?.addEventListener('click', goNextFocus);
+    dlg.querySelector('[data-thumb-rail]')?.addEventListener('click', () => {
+      state.railOpen = !state.railOpen;
+      dlg.querySelector('.qm-rail')?.classList.toggle('open', state.railOpen);
     });
+    dlg.querySelector('[data-thumb-hb]')?.addEventListener('click', () => {
+      clearAutoNext(); window.PldcHandbook?.open();
+    });
+
+    // Vuốt trái/phải mượt để chuyển câu trên điện thoại (chế độ Từng câu)
+    const focusWrap = dlg.querySelector('.qm-focus-wrap');
+    if (isFocus && focusWrap) {
+      let sx = 0, sy = 0, locked = null, cardEl = null;
+      const inHScroll = el => {
+        for (let n = el; n && n !== focusWrap; n = n.parentElement) {
+          if (n.scrollWidth > n.clientWidth + 4) {
+            const ov = getComputedStyle(n).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+        }
+        return false;
+      };
+      const resetCard = () => {
+        if (!cardEl) return;
+        cardEl.style.transition = 'transform .18s ease, opacity .18s ease';
+        cardEl.style.transform = '';
+        cardEl.style.opacity = '';
+        cardEl = null;
+      };
+      focusWrap.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || state.railOpen) return;
+        if (e.target.closest?.('input,textarea,select,[contenteditable],.qm-thumb-bar')) return;
+        const x = e.touches[0].clientX;
+        if (x < 24 || x > window.innerWidth - 24) return;
+        if (inHScroll(e.target)) return;
+        sx = x; sy = e.touches[0].clientY; locked = null;
+        cardEl = focusWrap.querySelector('.qm-card-focus');
+        if (cardEl) cardEl.style.transition = 'none';
+      }, { passive: true });
+      focusWrap.addEventListener('touchmove', e => {
+        if (!sx || e.touches.length !== 1 || !cardEl) return;
+        const dx = e.touches[0].clientX - sx;
+        const dy = e.touches[0].clientY - sy;
+        if (locked === null) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          locked = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+        }
+        if (locked !== 'h') return;
+        const idx = isExam ? state.examCurIdx : state.curIdx;
+        const atEdge = (dx > 0 && idx <= 0) || (dx < 0 && idx >= total - 1);
+        const shift = atEdge ? dx * 0.22 : Math.max(-130, Math.min(130, dx * 0.65));
+        cardEl.style.transform = `translateX(${shift}px)`;
+        cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(shift) / 340));
+      }, { passive: true });
+      focusWrap.addEventListener('touchend', e => {
+        if (!sx || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        sx = 0; sy = 0;
+        const wasH = locked === 'h';
+        locked = null;
+        if (wasH && Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          cardEl = null;
+          if (dx < 0) goNextFocus(); else goPrevFocus();
+        } else {
+          resetCard();
+        }
+      }, { passive: true });
+      focusWrap.addEventListener('touchcancel', () => { sx = 0; sy = 0; locked = null; resetCard(); }, { passive: true });
+    }
 
     dlg.querySelectorAll('[data-jump-idx]').forEach(b => b.addEventListener('click', () => {
       clearAutoNext(); clearSessionWrong();
@@ -922,7 +1003,7 @@
   }
 
   document.addEventListener('keydown', e => {
-    if (!dlg.open) return;
+    if (!dlg.open || document.getElementById('hb')?.open) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -930,6 +1011,12 @@
     if (k === 'v' || k === 'V') {
       e.preventDefault();
       dlg.querySelector(`[data-view="${state.view === 'focus' ? 'list' : 'focus'}"]`)?.click();
+      return;
+    }
+    if ((k === 'h' || k === 'H') && state.mode !== 'exam') {
+      e.preventDefault();
+      clearAutoNext();
+      window.PldcHandbook?.open();
       return;
     }
 
