@@ -67,6 +67,19 @@
         { heading: '3. Ý thức & Mối quan hệ biện chứng với Vật chất', items: ['Nguồn gốc tự nhiên (bộ óc + thế giới khách quan — điều kiện cần) & nguồn gốc xã hội (lao động + ngôn ngữ — quyết định trực tiếp).', 'Bản chất: hình ảnh chủ quan của thế giới khách quan, phản ánh năng động, sáng tạo; kết cấu gồm tri thức (cốt lõi), tình cảm, ý chí.', 'Vật chất quyết định ý thức; ý thức tác động trở lại vật chất thông qua thực tiễn. Bài học: xuất phát từ thực tế khách quan, phát huy tính năng động chủ quan.'] }
       ],
       trap: 'Bẫy đề thi: Phản xạ và tâm lý động vật (như mèo nghe tiếng mở hộp pate) CHƯA phải ý thức — ý thức chỉ có ở con người.'
+    },
+    {
+      key: 'triet-hoc:b4', subj: 'triet-hoc', vidId: 'b4', subjName: 'Triết học', badge: 'CH.2 · Bài 4', dur: '7:15', sec: 435,
+      src: 'mon/triet-hoc/video/triet-b4-phep-bien-chung.html', thumb: 'mon/triet-hoc/video/thumbs/b4.jpg',
+      title: '2 Nguyên lý & 6 Cặp Phạm Trù cơ bản của PBCDV',
+      short: 'Liên hệ phổ biến, Phát triển (đường xoáy ốc), và trọn bộ 6 cặp phạm trù: Riêng–Chung, Nhân–Quả, Tất–Ngẫu, ND–HT, Bản chất–HT, KN–HT.',
+      lead: 'Bắt đầu từ cơn mưa làm lỡ xe và mất điểm chuyên cần, cùng Trâm & Phúc qua hải đăng, ao ếch, chợ trái cây, bàn domino, ngã tư nắng–mưa, tiệm bánh, hậu trường sân khấu và xưởng gốm.',
+      sections: [
+        { heading: '1. Hai nguyên lý cơ bản', items: ['Mối liên hệ phổ biến: sự vật không tồn tại cô lập mà ràng buộc, tác động, chuyển hóa nhau. 3 tính chất: khách quan, phổ biến, đa dạng phong phú → nguyên tắc toàn diện & lịch sử – cụ thể.', 'Sự phát triển: vận động theo hướng đi lên (chất mới ra đời từ cái cũ), quanh co theo đường xoáy ốc. 3 tính chất + kế thừa → quan điểm phát triển.'] },
+        { heading: '2. Ba cặp phạm trù đầu', items: ['Cái riêng – Cái chung – Cái đơn nhất: cái chung chỉ tồn tại trong cái riêng; riêng phong phú hơn, chung sâu sắc hơn; đơn nhất và chung có thể chuyển hóa.', 'Nguyên nhân – Kết quả: nguyên nhân là sự tác động gây biến đổi (nối tiếp thời gian như ngày→đêm chưa phải nhân quả).', 'Tất nhiên – Ngẫu nhiên: tất nhiên do nguyên nhân cơ bản bên trong; ngẫu nhiên do bên ngoài. Dựa vào tất nhiên nhưng có phương án cho ngẫu nhiên.'] },
+        { heading: '3. Ba cặp phạm trù sau', items: ['Nội dung – Hình thức: hình thức không chỉ là vỏ ngoài mà là cách tổ chức, liên kết bền vững. Nội dung quyết định hình thức; hình thức tác động trở lại.', 'Bản chất – Hiện tượng: bản chất sâu, ổn định bên trong; hiện tượng phong phú, hay đổi bên ngoài, có khi xuyên tạc bản chất.', 'Khả năng – Hiện thực: hiện thực là cái đang có; khả năng là cái sẽ có khi đủ điều kiện khách quan và nhân tố chủ quan.'] }
+      ],
+      trap: 'Bẫy đề thi: Xảy ra trước chưa chắc là nguyên nhân (ngày không sinh ra đêm); mặt nạ hay biểu hiện ngoài mới chỉ là hiện tượng, chưa phải bản chất.'
     }
   ];
 
