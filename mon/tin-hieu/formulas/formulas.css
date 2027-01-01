@@ -12,8 +12,8 @@
 #fPop.open { display: flex; }
 
 .fpop-box {
-  width: 80vw;
-  height: 80vh;
+  width: min(92vw, 1180px);
+  height: min(86dvh, 860px);
   background: var(--bg);
   border: 1px solid var(--g);
   border-radius: var(--radius);
@@ -22,7 +22,38 @@
   overflow: hidden;
   box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
 }
-.fpop-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 20px; }
+.fpop-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--sub-alt);
+  border-bottom: 1px solid var(--g);
+}
+.fpop-h-title { font-size: 13.5px; color: var(--main); white-space: nowrap; }
+.fpop-search {
+  flex: 1;
+  min-width: 120px;
+  padding: 5px 10px;
+  border: 1px solid var(--g);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.4 "Roboto Mono", monospace;
+}
+.fpop-search:focus { border-color: var(--main); outline: none; }
+.fpop-head .fpop-close {
+  position: static;
+  margin-left: auto;
+  flex: none;
+}
+.fpop-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 14px 18px; }
+@media (max-width: 760px) {
+  .fpop-box { width: 96vw; height: 90dvh; }
+  .fpop-h-title { display: none; }
+  .fpop-body { padding: 10px 10px; }
+}
 .fpop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 @media (max-width: 1100px) { .fpop-grid { grid-template-columns: 1fr; } }
 
