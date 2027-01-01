@@ -11,7 +11,7 @@
       id: 't2', ch: 'BÀI 1', chNum: 1, lesson: 'b1',
       title: '2. 5 Đặc trưng Nhà nước & Bản chất (Tính giai cấp vs Tính xã hội)',
       body: '• <b>Tính giai cấp</b> là yếu tố <i>quyết định bản chất</i> Nhà nước; luôn thống nhất với <b>tính xã hội</b>.<br>• 5 đặc trưng riêng: ① <b>Quyền lực công cộng đặc biệt</b>; ② Quản lý dân cư theo <b>lãnh thổ</b>; ③ <b>Chủ quyền quốc gia</b> (tối cao đối nội, độc lập đối ngoại); ④ Ban hành <b>pháp luật</b>; ⑤ Quy định & <b>thu thuế</b>.',
-      kw: ['đặc trưng của nhà nước', 'dấu hiệu đặc trưng', 'quyền lực công cộng đặc biệt', 'chủ quyền quốc gia', 'thuế', 'tính giai cấp', 'bản chất nhà nước', 'bản chất của nhà nước', 'quyền lực nhà nước', 'đối nội', 'đối ngoại', 'chức năng nhà nước', 'chức năng của nhà nước']
+      kw: ['đặc trưng của nhà nước', 'dấu hiệu đặc trưng', 'quyền lực công cộng đặc biệt', 'chủ quyền quốc gia', 'thuế', 'tính giai cấp của nhà nước', 'bản chất nhà nước', 'bản chất của nhà nước', 'quyền lực nhà nước', 'đối nội', 'đối ngoại', 'chức năng nhà nước', 'chức năng của nhà nước']
     },
     {
       id: 't3', ch: 'BÀI 1', chNum: 1, lesson: 'b1',
@@ -29,7 +29,7 @@
       id: 't5', ch: 'BÀI 2', chNum: 2, lesson: 'b2',
       title: '5. Con đường hình thành & 3 Thuộc tính đặc trưng của Pháp luật',
       body: '• Pháp luật chỉ hình thành bằng <b>con đường nhà nước</b> (2 cách: <i>ban hành</i> hoặc <i>thừa nhận</i>).<br>• 3 thuộc tính đặc trưng: ① <b>Tính quy phạm phổ biến</b> (tính bắt buộc chung); ② <b>Tính xác định chặt chẽ về mặt hình thức</b>; ③ <b>Tính được bảo đảm thực hiện bằng Nhà nước</b> (đặc trưng điển hình nhất là <i>biện pháp cưỡng chế nhà nước</i>).',
-      kw: ['thuộc tính của pháp luật', 'thuộc tính đặc trưng', 'tính quy phạm phổ biến', 'tính xác định chặt chẽ', 'tính bắt buộc chung', 'cưỡng chế nhà nước', 'con đường nhà nước', 'bản chất của pháp luật', 'bản chất pháp luật', 'chức năng của pháp luật', 'pháp luật ra đời']
+      kw: ['thuộc tính của pháp luật', 'thuộc tính đặc trưng', 'tính quy phạm phổ biến', 'tính xác định chặt chẽ', 'tính bắt buộc chung', 'cưỡng chế nhà nước', 'con đường nhà nước', 'bản chất của pháp luật', 'bản chất pháp luật', 'tính giai cấp của pháp luật', 'pháp luật mang tính giai cấp', 'chức năng của pháp luật', 'pháp luật ra đời', 'đảm bảo thực hiện', 'bảo đảm thực hiện']
     },
     {
       id: 't6', ch: 'BÀI 2', chNum: 2, lesson: 'b2',
@@ -41,7 +41,7 @@
       id: 't7', ch: 'BÀI 3', chNum: 3, lesson: 'b3',
       title: '7. Cơ cấu 3 bộ phận của Quy phạm pháp luật (Giả định – Quy định – Chế tài)',
       body: '• <b>Giả định</b>: <i>Ai? Điều kiện, hoàn cảnh nào?</i> → xác định <b>phạm vi tác động</b>.<br>• <b>Quy định</b>: <i>Được làm gì? Phải làm gì? Không được làm gì?</i> → bộ phận <b>trung tâm, chứa mệnh lệnh NN</b>.<br>• <b>Chế tài</b>: <i>Gánh chịu hậu quả bất lợi gì?</i> → <b>bảo đảm PL được thực hiện</b> (4 loại: Hình sự, Hành chính, Dân sự, Kỷ luật).',
-      kw: ['giả định', 'quy định', 'chế tài', 'cơ cấu của quy phạm', 'cấu thành quy phạm', 'bộ phận của quy phạm', 'quy phạm pháp luật']
+      kw: ['giả định', 'bộ phận quy định', 'chế tài', 'cơ cấu của quy phạm', 'cấu thành quy phạm', 'bộ phận của quy phạm', 'quy phạm pháp luật']
     },
     {
       id: 't8', ch: 'BÀI 3', chNum: 3, lesson: 'b3',
@@ -83,7 +83,7 @@
       id: 't14', ch: 'BÀI 5', chNum: 5, lesson: 'b5',
       title: '14. Phân biệt 4 hình thức LỖI & Khách thể vs Động cơ VPPL',
       body: '• <b>Cố ý trực tiếp</b>: thấy trước hậu quả & <b>mong muốn</b> xảy ra.<br>• <b>Cố ý gián tiếp</b>: thấy trước hậu quả, không mong muốn nhưng <b>để mặc</b> xảy ra (<i>chăng điện, sửa hỏng phanh</i>).<br>• <b>Vô ý quá tự tin</b>: thấy trước nhưng <b>tin ngăn ngừa được</b>.<br>• <b>Vô ý do cẩu thả</b>: <b>không thấy trước</b> dù phải thấy trước (<i>sơ suất bắn nhầm, tiêm nhầm</i>).<br>• <b>Khách thể VPPL</b> là <b>quan hệ xã hội / quyền được PL bảo vệ</b> (vd quyền sở hữu tài sản), KHÔNG phải đồ vật bị trộm! <b>Động cơ</b> = động lực bên trong (<i>ghen tuông, trốn nợ</i>).',
-      kw: ['lỗi cố ý', 'cố ý trực tiếp', 'cố ý gián tiếp', 'lỗi vô ý', 'quá tự tin', 'cẩu thả', 'mặt khách quan', 'mặt chủ quan', 'động cơ', 'mục đích', 'khách thể của vi phạm', 'mối quan hệ nhân quả']
+      kw: ['lỗi cố ý', 'cố ý trực tiếp', 'cố ý gián tiếp', 'lỗi vô ý', 'quá tự tin', 'cẩu thả', 'mặt khách quan của vi phạm', 'mặt chủ quan của vi phạm', 'mặt khách quan', 'mặt chủ quan', 'động cơ vi phạm', 'động cơ của vi phạm', 'mục đích vi phạm', 'khách thể của vi phạm', 'mối quan hệ nhân quả']
     },
     {
       id: 't15', ch: 'BÀI 5', chNum: 5, lesson: 'b5',
@@ -95,25 +95,28 @@
       id: 't16', ch: 'BÀI 6', chNum: 6, lesson: 'b6',
       title: '16. Hiến pháp 2013: Quyền con người ≠ Quyền công dân & Thẩm quyền hạn chế',
       body: '• <b>Quyền con người KHÔNG đồng nhất với quyền công dân</b> (quyền công dân gắn với quốc tịch VN).<br>• Quyền con người, quyền công dân chỉ có thể bị hạn chế <b>theo quy định của LUẬT</b> (Bộ trưởng không được ban hành quy định hạn chế quyền sở hữu 1 xe gắn máy!).<br>• Sửa đổi Hiến pháp cần ít nhất <b>2/3 tổng số ĐBQH</b> tán thành.',
-      kw: ['quyền con người', 'quyền công dân', 'hiến pháp', 'xe gắn máy', 'bộ trưởng', 'sửa đổi hiến pháp', 'luật hiến pháp']
+      kw: ['quyền con người', 'quyền công dân', 'sửa đổi hiến pháp', 'luật hiến pháp', 'xe gắn máy', 'hạn chế quyền con người', 'hạn chế quyền công dân']
     },
     {
       id: 't17', ch: 'BÀI 6', chNum: 6, lesson: 'b6',
       title: '17. Luật Hình sự: Khung hình phạt, Tuổi TNHS, Phòng vệ & Đồng phạm',
       body: '• <b>Tù có thời hạn</b>: tối thiểu <b>3 tháng</b>, tối đa <b>20 năm</b> (tổng hợp nhiều tội ≤ 30 năm).<br>• <b>Cải tạo không giam giữ</b>: <b>6 tháng – 3 năm</b>.<br>• <b>Phạt tiền & Trục xuất</b>: <b>vừa là hình phạt chính vừa là hình phạt bổ sung</b>.<br>• <b>Tuổi TNHS</b>: đủ 16 tuổi chịu mọi tội; đủ 14–<16 chỉ tội rất/đặc biệt nghiêm trọng nhất định.<br>• <b>Phòng vệ chính đáng, tình thế cấp thiết</b> → <b>KHÔNG phải tội phạm</b>. <b>Đồng phạm</b> luôn nguy hiểm hơn tội đơn lẻ.',
-      kw: ['tội phạm', 'hình sự', 'tù có thời hạn', 'cải tạo không giam giữ', 'phạt tiền', 'trục xuất', 'phòng vệ chính đáng', 'tình thế cấp thiết', 'đồng phạm', 'hình phạt chính', 'hình phạt bổ sung', 'tử hình', 'chung thân', 'chuẩn bị phạm tội', 'phạm tội chưa đạt']
+      kw: ['luật hình sự', 'tội phạm', 'tù có thời hạn', 'cải tạo không giam giữ', 'phạt tiền', 'trục xuất', 'phòng vệ chính đáng', 'tình thế cấp thiết', 'đồng phạm', 'hình phạt chính', 'hình phạt bổ sung', 'tử hình', 'chung thân', 'chuẩn bị phạm tội', 'phạm tội chưa đạt'],
+      exclude: ['tố tụng hình sự']
     },
     {
       id: 't18', ch: 'BÀI 6', chNum: 6, lesson: 'b6',
       title: '18. Luật Dân sự & Hôn nhân–GĐ: Sở hữu, Hợp đồng, Vay nợ & Thừa kế',
       body: '• Phương pháp Luật Dân sự: <b>bình đẳng, tự định đoạt, tự do ý chí, tự chịu trách nhiệm</b>, làm tất cả những gì luật không cấm.<br>• Chủ sở hữu <b>không được lạm dụng</b> gây ồn ào/thiệt hại cho hàng xóm. Hợp đồng trái đạo đức XH (<i>chu cấp tình nhân đã có vợ</i>) → <b>vô hiệu</b>.<br>• <b>Vay tiền đến hạn không trả</b> (không lừa đảo/bỏ trốn) là <b>quan hệ dân sự</b>, KHÔNG xử lý hình sự!<br>• <b>Hàng thừa kế 1</b>: vợ/chồng, cha mẹ đẻ/nuôi, con đẻ/nuôi; thừa kế không phụ thuộc di chúc hưởng <b>2/3 một suất</b>. Tuổi kết hôn: Nam ≥ 20, Nữ ≥ 18.',
-      kw: ['dân sự', 'quyền sở hữu', 'biệt thự', 'hợp đồng', 'vô hiệu', 'vay nợ', '200 triệu', 'thừa kế', 'di chúc', 'hàng thừa kế', 'bồi thường thiệt hại', 'kết hôn', 'ly hôn', 'hoa khôi']
+      kw: ['luật dân sự', 'quan hệ dân sự', 'quyền sở hữu', 'biệt thự', 'hợp đồng dân sự', 'hợp đồng vô hiệu', 'vay nợ', '200 triệu', 'thừa kế', 'di chúc', 'hàng thừa kế', 'bồi thường thiệt hại', 'kết hôn', 'ly hôn', 'hoa khôi'],
+      exclude: ['tố tụng dân sự']
     },
     {
       id: 't19', ch: 'BÀI 6', chNum: 6, lesson: 'b6',
       title: '19. Luật Hành chính, Lao động & Phòng chống tham nhũng',
       body: '• <b>Hành chính</b>: phương pháp <i>mệnh lệnh – phục tùng</i>; cá nhân và tổ chức đều có quyền <b>khiếu nại VÀ khởi kiện hành chính</b> đối với QĐHC trái luật.<br>• <b>Lao động (BLLĐ 2019)</b>: 2 loại HĐLĐ (không xác định thời hạn & xác định thời hạn ≤ 36 tháng); giờ làm ≤ <b>8h/ngày, 48h/tuần</b>; tuổi lao động ≥ <b>15 tuổi</b>.<br>• <b>Tham nhũng</b>: hành vi của <b>người có chức vụ, quyền hạn</b> lợi dụng chức vụ, quyền hạn <b>vì vụ lợi</b>.',
-      kw: ['hành chính', 'khiếu nại', 'khởi kiện hành chính', 'xử phạt vi phạm hành chính', 'lao động', 'hợp đồng lao động', 'thử việc', 'tham nhũng', 'hối lộ', 'tham ô', 'vụ lợi', 'công chức']
+      kw: ['luật hành chính', 'quyết định hành chính', 'khiếu nại', 'khởi kiện hành chính', 'xử phạt vi phạm hành chính', 'luật lao động', 'hợp đồng lao động', 'thử việc', 'tham nhũng', 'hối lộ', 'tham ô', 'vụ lợi', 'công chức'],
+      exclude: ['địa giới đơn vị hành chính', 'đơn vị hành chính']
     },
     {
       id: 't20', ch: 'BÀI 6', chNum: 6, lesson: 'b6',
@@ -133,30 +136,59 @@
   };
 
   function norm(s) {
-    return String(s || '').normalize('NFC').toLowerCase();
+    return String(s || '').normalize('NFC').toLowerCase().replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
   }
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const kwReCache = new Map();
+  function hasKw(text, kw) {
+    if (!text) return false;
+    let re = kwReCache.get(kw);
+    if (!re) {
+      re = new RegExp(`(?<![\\p{L}\\p{N}])${escRe(kw)}(?![\\p{L}\\p{N}])`, 'u');
+      kwReCache.set(kw, re);
+    }
+    return re.test(text);
+  }
+
+  const META_ANS_RE = /^(cả\s+[a-d]|cả\s+(hai|ba|bốn|2|3|4)|tất\s+cả|gồm\s+cả|bao\s+gồm\s+cả)(?![\p{L}\p{N}])/iu;
+  const META_WRONG_RE = /đều\s+sai|không\s+có\s+(đáp|phương)\s+án/iu;
+  const BOILERPLATE_RE = /(?:theo\s+(?:quan\s+điểm\s+)?(?:của\s+)?(?:chủ\s+nghĩa\s+mác\s*-?\s*lênin|hiến\s+pháp\s*2013)[,: ]*)/giu;
 
   function matchQuestion(q) {
     if (!q) return null;
-    const ansText = (q.a || []).map(i => (q.o || [])[i] || '').join(' ');
-    const hay = norm(`${q.q || ''} ${ansText}`);
+    const rawQText = norm(q.q || '');
+    const qText = rawQText.replace(BOILERPLATE_RE, ' ').replace(/\s+/g, ' ').trim() || rawQText;
+    const opts = (q.o || []).map(norm);
+    const ansIdx = new Set(q.a || []);
+    const ansRaw = [...ansIdx].map(i => opts[i] || '');
+    const isMetaPos = ansRaw.some(s => META_ANS_RE.test(s) && !META_WRONG_RE.test(s));
+    const ansText = isMetaPos
+      ? opts.filter(s => !META_ANS_RE.test(s)).join(' ')
+      : ansRaw.join(' ');
+    const otherText = opts.filter((_, i) => !ansIdx.has(i) && !META_ANS_RE.test(opts[i])).join(' ');
+
     let best = null, bestScore = 0;
 
     for (const t of TRAPS) {
-      let score = 0;
+      // Câu đã gắn bài rõ ràng (Bài 1–6) chỉ khớp đúng thẻ cùng bài, tránh lệch bài
+      if (q.ch && t.chNum !== q.ch) continue;
+      if (t.exclude && t.exclude.some(ex => hasKw(qText, ex))) continue;
+      let raw = 0;
       for (const kw of t.kw) {
-        if (hay.includes(kw)) {
-          score += Math.min(18, kw.length) + (kw.includes(' ') ? 4 : 0);
-        }
+        const w = Math.min(20, kw.length) + (kw.includes(' ') ? 6 : 0);
+        if (hasKw(qText, kw)) raw += w * 1.6;
+        else if (hasKw(ansText, kw)) raw += w * 1.1;
+        else if (hasKw(otherText, kw)) raw += w * 0.25;
       }
-      if (score > 0 && q.ch && t.chNum === q.ch) score += 16;
-      if (score > bestScore) {
-        bestScore = score;
+      if (raw < 12) continue;
+      if (raw > bestScore) {
+        bestScore = raw;
         best = t;
       }
     }
 
-    if (best && bestScore >= 6) {
+    if (best) {
       return { trap: best, lesson: LESSON_META[best.lesson] || null };
     }
     const fbKey = q.ch >= 1 && q.ch <= 6 ? ('b' + q.ch) : 'b1';
