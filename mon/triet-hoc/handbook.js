@@ -180,6 +180,8 @@
     list.querySelectorAll('[data-hb-lesson]').forEach(btn => {
       btn.addEventListener('click', () => {
         dlg?.close();
+        const qm = document.getElementById('qm');
+        if (qm?.open) qm.close();
         window.TrietApp?.goLesson(btn.dataset.hbLesson);
       });
     });

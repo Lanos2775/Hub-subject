@@ -188,6 +188,8 @@
       btn.addEventListener('click', () => {
         const dlg = document.getElementById('hb');
         dlg?.close();
+        const qm = document.getElementById('qm');
+        if (qm?.open) qm.close();
         window.PldcApp?.goLesson(btn.dataset.hbLesson);
       });
     });

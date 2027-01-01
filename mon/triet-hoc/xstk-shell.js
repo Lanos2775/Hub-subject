@@ -817,22 +817,61 @@
     step(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
 
-  /* ---- Vuốt trái/phải trên điện thoại để chuyển câu ---- */
-  let touchX = 0, touchY = 0;
+  /* ---- Vuốt trái/phải mượt trên điện thoại để chuyển câu ---- */
+  let touchX = 0, touchY = 0, touchLock = null, swipeCard = null;
+  const inHScrollPane = el => {
+    for (let n = el; n && n !== quizPane; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 4) {
+        const ov = getComputedStyle(n).overflowX;
+        if (ov === 'auto' || ov === 'scroll') return true;
+      }
+    }
+    return false;
+  };
+  const resetSwipeCard = () => {
+    if (!swipeCard) return;
+    swipeCard.style.transition = 'transform .18s ease, opacity .18s ease';
+    swipeCard.style.transform = '';
+    swipeCard.style.opacity = '';
+    swipeCard = null;
+  };
   quizPane.addEventListener('touchstart', e => {
     if (e.touches.length !== 1 || document.body.classList.contains('th-side-open')) return;
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const x = e.touches[0].clientX;
+    if (x < 24 || x > window.innerWidth - 24) return;
+    if (inHScrollPane(e.target)) return;
+    touchX = x; touchY = e.touches[0].clientY; touchLock = null;
+    swipeCard = quizPane.querySelector('.th-qcard') || quizPane.firstElementChild;
+    if (swipeCard) swipeCard.style.transition = 'none';
+  }, { passive: true });
+  quizPane.addEventListener('touchmove', e => {
+    if (!touchX || e.touches.length !== 1 || !swipeCard) return;
+    const dx = e.touches[0].clientX - touchX;
+    const dy = e.touches[0].clientY - touchY;
+    if (touchLock === null) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      touchLock = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+    }
+    if (touchLock !== 'h') return;
+    const shift = Math.max(-130, Math.min(130, dx * 0.65));
+    swipeCard.style.transform = `translateX(${shift}px)`;
+    swipeCard.style.opacity = String(Math.max(0.55, 1 - Math.abs(shift) / 340));
   }, { passive: true });
   quizPane.addEventListener('touchend', e => {
     if (!touchX || e.changedTouches.length !== 1) return;
     const dx = e.changedTouches[0].clientX - touchX;
     const dy = e.changedTouches[0].clientY - touchY;
-    touchX = 0; touchY = 0;
-    if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    const wasH = touchLock === 'h';
+    touchX = 0; touchY = 0; touchLock = null;
+    if (wasH && Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      swipeCard = null;
       step(dx < 0 ? 1 : -1);
+    } else {
+      resetSwipeCard();
     }
   }, { passive: true });
+  quizPane.addEventListener('touchcancel', () => { touchX = 0; touchY = 0; touchLock = null; resetSwipeCard(); }, { passive: true });
 
   /* ---- Phím tắt ---- */
   document.addEventListener('keydown', e => {
