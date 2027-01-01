@@ -371,20 +371,24 @@ create policy "notifications_delete_admin" on public.notifications
 -- ============================================================================
 -- 9. Hệ thống Chat (Nhắn riêng & Chat nhóm kiểu Messenger)
 -- ============================================================================
+-- Cần drop trước vì bổ sung cột avatar_url, avatar_frame
+drop function if exists public.list_chat_users();
 create or replace function public.list_chat_users()
 returns table (
   id uuid,
   display_name text,
   role text,
   last_seen timestamptz,
-  is_banned boolean
+  is_banned boolean,
+  avatar_url text,
+  avatar_frame text
 )
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select p.id, p.display_name, p.role, p.last_seen, p.is_banned
+  select p.id, p.display_name, p.role, p.last_seen, p.is_banned, p.avatar_url, p.avatar_frame
   from public.profiles p
   where auth.uid() is not null
     and not exists (select 1 from public.profiles me where me.id = auth.uid() and me.is_banned = true)
@@ -620,4 +624,49 @@ begin
   alter publication supabase_realtime add table public.chat_messages;
 exception when duplicate_object then null;
 end $$;
+
+-- ==========================================================================
+-- 10. HỆ THỐNG AVATAR (preset có sẵn + tự upload lên Supabase Storage)
+-- ==========================================================================
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists avatar_frame text;
+alter table public.profiles add column if not exists bio text not null default '';
+
+-- Bucket public lưu ảnh avatar tự upload: avatars/<user_id>.webp
+insert into storage.buckets (id, name, public)
+values ('avatars', 'avatars', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "avatars_public_read" on storage.objects;
+create policy "avatars_public_read" on storage.objects
+  for select using (bucket_id = 'avatars');
+
+drop policy if exists "avatars_owner_insert" on storage.objects;
+create policy "avatars_owner_insert" on storage.objects
+  for insert with check (
+    bucket_id = 'avatars'
+    and auth.uid() is not null
+    and name = (auth.uid()::text || '.webp')
+  );
+
+drop policy if exists "avatars_owner_update" on storage.objects;
+create policy "avatars_owner_update" on storage.objects
+  for update using (
+    bucket_id = 'avatars'
+    and auth.uid() is not null
+    and name = (auth.uid()::text || '.webp')
+  ) with check (
+    bucket_id = 'avatars'
+    and auth.uid() is not null
+    and name = (auth.uid()::text || '.webp')
+  );
+
+drop policy if exists "avatars_owner_delete" on storage.objects;
+create policy "avatars_owner_delete" on storage.objects
+  for delete using (
+    bucket_id = 'avatars'
+    and auth.uid() is not null
+    and name = (auth.uid()::text || '.webp')
+  );
+
 

@@ -119,6 +119,20 @@
       ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
       : d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
   };
+  const chatAvHtml = (userLike, opts = {}) => {
+    const sm = !!opts.sm;
+    const sz = sm ? 30 : 38;
+    const on = !!opts.online;
+    const col = opts.color || 'var(--mt-main)';
+    const init = opts.init || '?';
+    if (opts.isGroup) {
+      return `<div class="hc-av ${sm ? 'sm' : ''} ${on ? 'on' : ''}" style="width:${sz}px;height:${sz}px;border-radius:50%;background:color-mix(in srgb,${col} 18%,var(--mt-bg));color:${col};border:1.6px solid color-mix(in srgb,${col} 68%,transparent);font:700 ${sm ? '.76rem' : '.86rem'}/1 var(--mt-font-logo)">${esc(init)}</div>`;
+    }
+    if (window.HubAuth && typeof window.HubAuth.avatarWithFrameHtml === 'function') {
+      return `<div class="hc-av ${sm ? 'sm' : ''} ${on ? 'on' : ''}" style="width:${sz}px;height:${sz}px">${window.HubAuth.avatarWithFrameHtml(userLike || {}, sz, { fallbackRandom: true })}</div>`;
+    }
+    return `<div class="hc-av ${sm ? 'sm' : ''} ${on ? 'on' : ''}" style="width:${sz}px;height:${sz}px;border-radius:50%;background:var(--mt-bg);color:${col};border:1.6px solid color-mix(in srgb,${col} 68%,transparent);font:700 ${sm ? '.76rem' : '.86rem'}/1 var(--mt-font-logo)">${esc(init)}</div>`;
+  };
   const convDisplay = c => {
     if (!c) return { name: 'Chat', sub: '', color: 'var(--mt-main)', online: false, isGroup: false, init: '?' };
     if (c.kind === 'group') {
@@ -141,7 +155,8 @@
       online: isOnline(other),
       isGroup: false,
       init: initialOf(name),
-      otherId
+      otherId,
+      other
     };
   };
   const totalUnread = () => convs.reduce((sum, c) => sum + (Number(c.unread) || 0), 0);
@@ -200,16 +215,12 @@
     .hcf-empty{padding:16px 12px;text-align:center;color:var(--mt-sub);font-size:.78rem}
 
     /* Avatar chung */
-    .hc-av{
-      position:relative;flex:none;width:36px;height:36px;border-radius:50%;
-      display:grid;place-items:center;font:700 .86rem/1 var(--mt-font-logo);
-      background:var(--mt-bg);color:var(--ac,var(--mt-main));
-      border:1.6px solid color-mix(in srgb,var(--ac,var(--mt-main)) 68%,transparent);
-    }
+    .hc-av{position:relative;flex:none;display:inline-grid;place-items:center;overflow:visible}
+    .hc-av .au-av-core img{width:100%;height:100%;object-fit:cover;display:block}
     .hc-av.sm{width:30px;height:30px;font-size:.76rem}
     .hc-av.on::after{
       content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;
-      background:#56d364;border:2px solid var(--mt-sub-alt);
+      background:#56d364;border:2px solid var(--mt-sub-alt);z-index:4;
     }
 
     /* Popup Chat đầy đủ kiểu Messenger */
@@ -359,13 +370,16 @@
     }
     .mb-wrap{position:relative;display:flex;align-items:center;gap:8px;pointer-events:auto}
     .mb-btn{
-      position:relative;width:42px;height:42px;padding:0;border-radius:50%;
-      background:var(--mt-sub-alt);color:var(--ac,var(--mt-main));
-      border:2px solid color-mix(in srgb,var(--ac,var(--mt-main)) 78%,transparent);
+      position:relative;width:46px;height:46px;padding:0;border-radius:50%;
+      background:transparent;color:var(--ac,var(--mt-main));
+      border:0;overflow:visible;
       box-shadow:0 8px 24px rgba(0,0,0,.52);display:grid;place-items:center;
       font:700 .95rem/1 var(--mt-font-logo);cursor:pointer;
       transition:transform .16s cubic-bezier(.2,1.2,.3,1),box-shadow .16s ease;
     }
+    .mb-btn .mb-av{display:grid;place-items:center;width:100%;height:100%}
+    .mb-btn .hc-badge{z-index:6;top:-2px;right:-2px}
+    .mb-close{z-index:7}
     .mb-btn.entering{animation:mbPop .22s cubic-bezier(.2,1.3,.3,1)}
     @keyframes mbPop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:none}}
     .mb-btn:hover{transform:scale(1.08)}
@@ -883,7 +897,7 @@
         win.innerHTML = `
           <div class="mc-h">
             <div class="mc-h-id" data-expand="${convId}" title="Mở rộng">
-              <div class="hc-av sm ${info.online ? 'on' : ''}" style="--ac:${info.color}">${esc(info.init)}</div>
+              ${chatAvHtml(info.other, { sm: true, online: info.online, color: info.color, init: info.init, isGroup: info.isGroup })}
               <div style="min-width:0">
                 <div class="mc-h-name">${esc(info.name)}</div>
                 <div class="mc-h-sub">${esc(info.sub)}</div>
@@ -967,6 +981,10 @@
       const uTxt = unread > 99 ? '99+' : String(unread);
       const isOpen = openMinis.some(w => w.convId === b.convId);
 
+      const avHtml = (!info.isGroup && window.HubAuth && typeof window.HubAuth.avatarWithFrameHtml === 'function')
+        ? window.HubAuth.avatarWithFrameHtml(info.other || {}, 46, { fallbackRandom: true })
+        : `<span class="mb-init" style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--mt-sub-alt);border:2px solid color-mix(in srgb,${info.color} 78%,transparent)">${esc(info.init)}</span>`;
+
       let wrap = stack.querySelector(`.mb-wrap[data-conv="${b.convId}"]`);
       if (!wrap) {
         wrap = document.createElement('div');
@@ -975,7 +993,7 @@
         wrap.style.setProperty('--ac', info.color);
         wrap.innerHTML = `
           <button type="button" class="mb-btn entering" data-toggle="${b.convId}" title="${esc(info.name)}">
-            <span class="mb-init">${esc(info.init)}</span>
+            <span class="mb-av">${avHtml}</span>
             <span class="hc-badge" hidden>0</span>
           </button>
           <button type="button" class="mb-close" data-drop="${b.convId}" aria-label="Đóng">×</button>`;
@@ -991,8 +1009,8 @@
       const btn = wrap.querySelector('.mb-btn');
       btn.classList.toggle('is-open', isOpen);
       btn.title = info.name;
-      const initEl = btn.querySelector('.mb-init');
-      if (initEl && initEl.textContent !== info.init) initEl.textContent = info.init;
+      const avEl = btn.querySelector('.mb-av');
+      if (avEl) avEl.innerHTML = avHtml;
       const badge = btn.querySelector('.hc-badge');
       badge.textContent = uTxt;
       badge.hidden = unread <= 0;
@@ -1064,7 +1082,7 @@
         const lastTxt = lm ? ((lm.sender_id === me.id ? 'Bạn: ' : '') + lm.body) : info.sub;
         const u = Number(c.unread) || 0;
         return `<div class="cf-row ${c.id === activeFullConvId ? 'active' : ''} ${u > 0 ? 'unread' : ''}" data-sel-conv="${c.id}">
-          <div class="hc-av ${info.online ? 'on' : ''}" style="--ac:${info.color}">${esc(info.init)}</div>
+          ${chatAvHtml(info.other, { online: info.online, color: info.color, init: info.init, isGroup: info.isGroup })}
           <div class="cf-row-mid">
             <div class="cf-row-top">
               <span class="cf-row-name">${esc(info.name)}</span>
@@ -1086,7 +1104,7 @@
       .map(u => {
         const col = getRoleColor(u.role);
         return `<button type="button" class="cf-row" data-dm-user="${u.id}">
-          <div class="hc-av ${isOnline(u) ? 'on' : ''}" style="--ac:${col}">${esc(initialOf(u.display_name))}</div>
+          ${chatAvHtml(u, { online: isOnline(u), color: col, init: initialOf(u.display_name) })}
           <div class="cf-row-mid">
             <div class="cf-row-name">${esc(u.display_name || '—')}</div>
             <div class="cf-row-last">${isOnline(u) ? 'Đang Hoạt Động' : 'Ngoại Tuyến'}</div>
@@ -1123,7 +1141,7 @@
           <div class="cf-main-h">
             <div class="cf-main-id">
               <button type="button" class="cf-back" id="cfBack" aria-label="Quay lại">←</button>
-              <div class="hc-av sm ${activeInfo.online ? 'on' : ''}" style="--ac:${activeInfo.color}">${esc(activeInfo.init)}</div>
+              ${chatAvHtml(activeInfo.other, { sm: true, online: activeInfo.online, color: activeInfo.color, init: activeInfo.init, isGroup: activeInfo.isGroup })}
               <div style="min-width:0">
                 <div class="cf-main-name">${esc(activeInfo.name)}</div>
                 <div class="cf-main-sub ${activeTyp ? 'hc-typing' : ''}" id="cfMainSub">${esc(activeSubTxt)}</div>
@@ -1335,7 +1353,7 @@
       const info = convDisplay(c);
       const u = Number(c.unread) || 0;
       return `<button type="button" class="hcf-item" data-fly-conv="${c.id}">
-        <div class="hc-av sm ${info.online ? 'on' : ''}" style="--ac:${info.color}">${esc(info.init)}</div>
+        ${chatAvHtml(info.other, { sm: true, online: info.online, color: info.color, init: info.init, isGroup: info.isGroup })}
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.81rem">${esc(info.name)}</span>
         ${u > 0 ? `<span class="hc-menu-badge">${u > 99 ? '99+' : u}</span>` : ''}
       </button>`;
@@ -1346,7 +1364,7 @@
     const otherUsersHtml = users.filter(u => u.id !== me.id && !dmPeers.has(u.id)).map(u => {
       const col = getRoleColor(u.role);
       return `<button type="button" class="hcf-item" data-fly-user="${u.id}">
-        <div class="hc-av sm ${isOnline(u) ? 'on' : ''}" style="--ac:${col}">${esc(initialOf(u.display_name))}</div>
+        ${chatAvHtml(u, { sm: true, online: isOnline(u), color: col, init: initialOf(u.display_name) })}
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.81rem">${esc(u.display_name || '—')}</span>
       </button>`;
     }).join('');

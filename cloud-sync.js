@@ -663,17 +663,13 @@
       <g class="bp bp-gem">${gem}</g>`;
   }
 
-  /* Aura riêng cho từng cấp quyền (HTML particles/rings, KHÔNG vệt sáng chéo!) */
+  /* Aura tinh gọn, nặng tính cơ khí — BỎ toàn bộ vòng xoay & tia phèn bên ngoài */
   function tierAuraHtml(role) {
     const lv = getRoleMeta(role).level;
-    if (lv === 1) return `<div class="au-fx fx-bronze"><i class="a-ring"></i></div>`;
-    if (lv === 2) return `<div class="au-fx fx-silver"><i class="a-ring"></i><i class="a-orb o1"></i><i class="a-orb o2"></i></div>`;
-    if (lv === 3) return `<div class="au-fx fx-gold"><i class="a-ring"></i><i class="a-ember e1"></i><i class="a-ember e2"></i><i class="a-ember e3"></i><i class="a-ember e4"></i></div>`;
-    if (lv === 4) return `<div class="au-fx fx-plat"><i class="a-diamond d1"></i><i class="a-diamond d2"></i><i class="a-ring"></i></div>`;
-    if (lv === 5) return `<div class="au-fx fx-diam"><i class="a-prism p1"></i><i class="a-prism p2"></i><i class="a-shard s1"></i><i class="a-shard s2"></i><i class="a-shard s3"></i><i class="a-shard s4"></i></div>`;
-    if (lv === 6) return `<div class="au-fx fx-em"><i class="a-hex h1"></i><i class="a-hex h2"></i><i class="a-ember e1"></i><i class="a-ember e2"></i><i class="a-ember e3"></i><i class="a-ember e4"></i><i class="a-ember e5"></i></div>`;
-    if (lv === 7) return `<div class="au-fx fx-mast"><i class="a-flare"></i><i class="a-ring"></i><i class="a-ember e1"></i><i class="a-ember e2"></i><i class="a-ember e3"></i><i class="a-ember e4"></i><i class="a-ember e5"></i><i class="a-ember e6"></i></div>`;
-    return `<div class="au-fx fx-own"><i class="a-astro r1"></i><i class="a-astro r2"></i><i class="a-corona"></i><i class="a-star st1"></i><i class="a-star st2"></i><i class="a-star st3"></i><i class="a-star st4"></i><i class="a-ember e1"></i><i class="a-ember e2"></i><i class="a-ember e3"></i><i class="a-ember e4"></i></div>`;
+    if (lv <= 2) return `<div class="au-fx"><i class="a-glow"></i></div>`;
+    if (lv <= 4) return `<div class="au-fx"><i class="a-glow"></i><i class="a-ember e1"></i><i class="a-ember e2"></i></div>`;
+    if (lv <= 6) return `<div class="au-fx"><i class="a-glow"></i><i class="a-ember e1"></i><i class="a-ember e2"></i><i class="a-ember e3"></i><i class="a-ember e4"></i></div>`;
+    return `<div class="au-fx"><i class="a-glow"></i><i class="a-ember e1"></i><i class="a-ember e2"></i><i class="a-ember e3"></i><i class="a-ember e4"></i><i class="a-ember e5"></i><i class="a-ember e6"></i></div>`;
   }
 
   function rankBadgeHtml(role, opts = {}) {
@@ -1409,6 +1405,318 @@
       border-radius:var(--mt-radius);background:var(--mt-sub-alt);color:var(--mt-text);
       box-shadow:0 22px 64px rgba(0,0,0,.52);
     }
+    #authDlg.au-is-profile{
+      width:min(1040px,84vw);height:min(680px,82dvh);max-height:86dvh;overflow:hidden;
+    }
+    #authDlg.au-is-profile[open]{display:flex;flex-direction:column}
+    .au-pf-grid{
+      flex:1;min-height:0;display:grid;grid-template-columns:minmax(240px,33%) 1fr;
+    }
+    .au-pf-left{
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      gap:10px;padding:28px 22px 18px;text-align:center;
+      border-inline-end:1px solid var(--g);min-width:0;min-height:0;
+    }
+    .au-pf-left .au-sync{margin-top:auto;padding-top:10px}
+    .au-inline-name-in{
+      width:min(210px,100%);text-align:center;font:700 1.4rem/1.2 var(--mt-font);
+      color:var(--mt-text);background:transparent;border:0;
+      border-bottom:1.5px solid var(--mt-main);border-radius:0;padding:2px 4px;outline:0;
+    }
+    .au-bio-wrap{
+      width:100%;max-width:250px;margin-top:6px;display:flex;flex-direction:column;gap:4px;
+    }
+    .au-bio-txt{
+      width:100%;min-height:46px;padding:6px 8px;border-radius:8px;border:0;
+      background:transparent;color:var(--mt-sub);font:400 .8rem/1.45 var(--mt-font);
+      text-align:center;cursor:text;word-break:break-word;white-space:pre-wrap;
+      transition:background .15s,color .15s;
+    }
+    .au-bio-txt:hover{background:rgba(255,255,255,.04);color:var(--mt-text)}
+    .au-bio-txt.empty{font-style:italic;opacity:.68}
+    .au-bio-in{
+      width:100%;min-height:68px;max-height:130px;resize:none;padding:8px 10px;
+      border-radius:8px;border:1px solid var(--mt-main);background:var(--mt-bg);
+      color:var(--mt-text);font:400 .8rem/1.45 var(--mt-font);text-align:center;outline:0;
+    }
+    .au-av-wrap{
+      position:relative;display:inline-grid;place-items:center;flex:none;overflow:visible;
+    }
+    .au-av-wrap .au-av-core{
+      position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;
+      display:grid;place-items:center;background:var(--mt-bg);color:var(--mt-main);
+      font-weight:700;z-index:2;
+    }
+    .au-av-wrap .au-av-core img{width:100%;height:100%;object-fit:cover;display:block}
+    .au-af-ring{
+      position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:1;
+    }
+    .au-av-wrap.sz-sm .au-af-ring{inset:-3px}
+    .au-af-ring::before{
+      content:"";position:absolute;inset:0;border-radius:50%;
+      padding:3.4px;
+      -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude;
+    }
+    .au-av-wrap.sz-sm .au-af-ring::before{padding:2.3px}
+    /* --- 8 KHUNG RANK: TỪ TĨNH ĐƠN GIẢN -> ĐỘNG HOÀNH TRÁNG MÃN NHÃN --- */
+    .au-af-ring.rank-guest::before{
+      background:linear-gradient(145deg,#efc294,#a86935,#583013);padding:3px;
+    }
+    .au-af-ring.rank-user::before{
+      background:linear-gradient(145deg,#ffffff,#9db0c7,#495a6e);padding:3px;
+    }
+    .au-af-ring.rank-user::after{
+      content:"";position:absolute;inset:-3px;border-radius:50%;
+      border:1px solid rgba(203,213,225,.28);
+    }
+    .au-af-ring.rank-contributor::before{
+      background:linear-gradient(145deg,#fff3a8,#e6b42c,#845507,#f7d372);padding:3.4px;
+    }
+    .au-af-ring.rank-contributor::after{
+      content:"";position:absolute;inset:-2px;border-radius:50%;
+      box-shadow:0 0 10px rgba(230,180,44,.28);
+    }
+    .au-af-ring.rank-moderator::before{
+      background:conic-gradient(from 0deg,#38bdf8,#e0f7ff,#0284c7,#7dd3fc,#38bdf8);
+      animation:afSpin 6.5s linear infinite;
+    }
+    .au-af-ring.rank-moderator::after{
+      content:"";position:absolute;inset:-2px;border-radius:50%;
+      box-shadow:0 0 12px rgba(56,189,248,.38);animation:afPulse 3s ease-in-out infinite;
+    }
+    .au-af-ring.rank-coordinator::before{
+      background:conic-gradient(from 0deg,#7c3aed,#c4b5fd,#4338ca,#a78bfa,#7c3aed);
+      animation:afSpin 4.6s linear infinite;padding:3.6px;
+    }
+    .au-af-ring.rank-coordinator::after{
+      content:"";position:absolute;inset:-4px;border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(139,92,246,.42),rgba(99,102,241,.22),rgba(196,181,253,.42),rgba(139,92,246,.42));
+      filter:blur(7px);opacity:.72;animation:afSpin 4.6s linear infinite;z-index:-1;
+    }
+    .au-af-ring.rank-admin::before{
+      background:conic-gradient(from 0deg,#10b981,#fef08a,#059669,#6ee7b7,#f59e0b,#10b981);
+      animation:afSpin 3.6s linear infinite;padding:4px;
+    }
+    .au-af-ring.rank-admin::after{
+      content:"";position:absolute;inset:-5px;border-radius:50%;
+      background:conic-gradient(from 180deg,rgba(16,185,129,.5),rgba(250,204,21,.4),rgba(5,150,105,.38),rgba(16,185,129,.5));
+      filter:blur(8px);opacity:.78;animation:afSpinRev 4.4s linear infinite,afPulse 2.4s ease-in-out infinite;z-index:-1;
+    }
+    .au-af-ring.rank-super_admin::before{
+      background:conic-gradient(from 0deg,#ff3b1f,#ffcf56,#fff3b0,#ef233c,#ff7b00,#ff3b1f);
+      animation:afSpin 2.6s linear infinite;padding:4.2px;
+    }
+    .au-af-ring.rank-super_admin::after{
+      content:"";position:absolute;inset:-6px;border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(255,59,31,.6),rgba(255,207,86,.5),rgba(239,35,60,.52),rgba(255,123,0,.48),rgba(255,59,31,.6));
+      filter:blur(9px);opacity:.85;animation:afSpin 2.6s linear infinite,afPulse 1.8s ease-in-out infinite;z-index:-1;
+    }
+    .au-af-ring.rank-owner::before{
+      background:conic-gradient(from 0deg,#fff3a8,#f5b942,#a855f7,#67e8f9,#f5b942,#fff3a8);
+      animation:afSpin 2.4s linear infinite;padding:4.6px;
+    }
+    .au-af-ring.rank-owner::after{
+      content:"";position:absolute;inset:-7px;border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(255,243,168,.65),rgba(168,85,247,.62),rgba(103,232,249,.6),rgba(245,185,66,.65),rgba(255,243,168,.65));
+      filter:blur(11px);opacity:.92;animation:afSpinRev 3.2s linear infinite,afPulse 1.9s ease-in-out infinite;z-index:-1;
+    }
+    /* --- KHUNG CHỦ ĐỀ TĨNH --- */
+    .au-af-ring.th-rose::before{background:linear-gradient(145deg,#ffe4ef,#f48fb1,#be4b78)}
+    .au-af-ring.th-ocean::before{background:linear-gradient(145deg,#a5f3fc,#0284c7,#0f2942)}
+    .au-af-ring.th-amber::before{background:linear-gradient(145deg,#fde68a,#d97706,#451a03)}
+    .au-af-ring.th-mint::before{background:linear-gradient(145deg,#d1fae5,#34d399,#065f46)}
+    .au-af-ring.th-slate::before{background:linear-gradient(145deg,#94a3b8,#475569,#1e293b);padding:2.6px}
+    .au-af-ring.th-sakura::before{background:linear-gradient(145deg,#ffe6f1,#f9a8d4,#be185d)}
+    /* --- KHUNG CHỦ ĐỀ ĐỘNG --- */
+    .au-af-ring.th-aurora::before{
+      background:conic-gradient(from 0deg,#22d3ee,#818cf8,#c084fc,#34d399,#22d3ee);
+      animation:afSpin 4s linear infinite;
+    }
+    .au-af-ring.th-aurora::after{
+      content:"";position:absolute;inset:-4px;border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(34,211,238,.45),rgba(192,132,252,.38),rgba(52,211,153,.38),rgba(34,211,238,.45));
+      filter:blur(7px);opacity:.72;animation:afSpin 4s linear infinite;z-index:-1;
+    }
+    .au-af-ring.th-neon::before{
+      background:conic-gradient(from 0deg,#00f5ff,#00f5ff 18%,transparent 28%,transparent 48%,#ff3d9a 52%,#ff3d9a 70%,transparent 80%,transparent 100%);
+      animation:afSpin 2.5s linear infinite;
+    }
+    .au-af-ring.th-neon::after{
+      content:"";position:absolute;inset:-2px;border-radius:50%;
+      box-shadow:0 0 11px rgba(0,245,255,.4),0 0 13px rgba(255,61,154,.36);
+      animation:afPulse 1.9s ease-in-out infinite;
+    }
+    .au-af-ring.th-cyber::before{
+      background:conic-gradient(from 0deg,transparent 0 65%,#22d3ee 82%,#e0faff 95%,transparent 100%);
+      animation:afSpin 1.9s linear infinite;
+    }
+    .au-af-ring.th-cyber::after{
+      content:"";position:absolute;inset:-3px;border-radius:50%;
+      border:1px dashed rgba(34,211,238,.42);animation:afSpinRev 8s linear infinite;
+    }
+    .au-af-ring.th-orbit::before{
+      background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(148,163,184,.25),rgba(255,255,255,.55));
+      padding:2.2px;
+    }
+    .au-af-ring.th-orbit::after{
+      content:"";position:absolute;inset:-4px;border-radius:50%;
+      background:
+        radial-gradient(circle at 50% 2%, #fff 0 3.2%, #7dd3fc 3.5% 5.5%, transparent 7%),
+        radial-gradient(circle at 50% 98%, #fde68a 0 2.8%, transparent 6%);
+      animation:afSpin 3.6s linear infinite;
+    }
+    .au-af-ring.th-prism::before{
+      background:conic-gradient(from 0deg,#ff7eb3,#ffca7a,#a6f7b5,#7ed6ff,#c39bff,#ff7eb3);
+      animation:afSpin 4.4s linear infinite;
+    }
+    .au-af-ring.th-prism::after{
+      content:"";position:absolute;inset:-4px;border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(255,126,179,.36),rgba(126,214,255,.36),rgba(195,155,255,.36),rgba(255,126,179,.36));
+      filter:blur(7px);animation:afSpin 4.4s linear infinite;z-index:-1;
+    }
+    .au-af-ring.th-gold-liquid::before{
+      background:conic-gradient(from 0deg,#6e4808,#f6d365,#fff8cc,#d99a1e,#6e4808,#f6d365,#6e4808);
+      animation:afSpin 4.2s linear infinite;padding:3.8px;
+    }
+    .au-af-ring.th-gold-liquid::after{
+      content:"";position:absolute;inset:-3px;border-radius:50%;
+      box-shadow:0 0 14px rgba(246,211,101,.48);animation:afPulse 2.4s ease-in-out infinite;
+    }
+    .au-af-ring.th-lightning::before{
+      background:conic-gradient(from 0deg,#0ea5e9,#e0f2fe 8%,transparent 16%,transparent 46%,#38bdf8 50%,#fff 54%,transparent 62%,transparent 90%,#7dd3fc 96%,#0ea5e9);
+      animation:afSpin 1.5s linear infinite;padding:3.6px;
+    }
+    .au-af-ring.th-lightning::after{
+      content:"";position:absolute;inset:-3px;border-radius:50%;
+      box-shadow:0 0 14px rgba(56,189,248,.58);animation:afPulse 1.1s ease-in-out infinite;
+    }
+    .au-af-ring.th-void::before{
+      background:conic-gradient(from 0deg,#1e1b4b,#6d28d9,#0f172a,#ec4899,#1e1b4b);
+      animation:afSpinRev 5.2s linear infinite;padding:4px;
+    }
+    .au-af-ring.th-void::after{
+      content:"";position:absolute;inset:-5px;border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(109,40,217,.45),rgba(236,72,153,.35),rgba(15,23,42,.2),rgba(109,40,217,.45));
+      filter:blur(8px);animation:afSpin 5.2s linear infinite;z-index:-1;
+    }
+    .au-af-ring.th-sunset::before{
+      background:conic-gradient(from 0deg,#ff512f,#f09819,#ff6a88,#9d50bb,#ff512f);
+      animation:afSpin 4.8s linear infinite;padding:3.8px;
+    }
+    .au-av-frame-svg{
+      position:absolute;inset:-10%;width:120%;height:120%;pointer-events:none;z-index:3;
+      overflow:visible;
+    }
+    .au-av-wrap.has-rank-owner .au-av-frame-svg{animation:afSpin 7s linear infinite}
+    .au-av-wrap.has-rank-admin .au-av-frame-svg{animation:afSpin 10s linear infinite}
+    .au-av-wrap.has-rank-super_admin .au-av-frame-svg{animation:afSpinRev 6s linear infinite}
+    .au-av-wrap.has-rank-coordinator .au-av-frame-svg{animation:afSpin 14s linear infinite}
+    @keyframes afSpin{to{transform:rotate(360deg)}}
+    @keyframes afSpinRev{to{transform:rotate(-360deg)}}
+    @keyframes afPulse{0%,100%{opacity:.55}50%{opacity:1}}
+    .au-pk-frames{
+      flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));
+      grid-auto-rows:max-content;gap:18px 14px;padding:14px 8px 20px;align-content:start;
+    }
+    .au-pk-frame-item{
+      border:0;background:transparent;padding:8px;cursor:pointer;
+      display:grid;place-items:center;border-radius:50%;
+      transition:transform .16s ease,background .16s ease;
+    }
+    .au-pk-frame-item:hover{transform:scale(1.08)}
+    .au-pk-frame-item.active{background:color-mix(in srgb,var(--mt-main) 14%,transparent)}
+    .au-pk-item-default{
+      display:flex!important;align-items:center;justify-content:center;
+      background:var(--mt-bg);color:var(--mt-main);
+      font:700 1.4rem/1 var(--mt-font);
+    }
+    .au-pk-item-default span{position:absolute;inset:0;display:grid;place-items:center}
+    .ad-role-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+    .au-av-btn{
+      position:relative;width:168px;height:168px;border-radius:50%;padding:0;border:0;
+      background:transparent;color:var(--mt-main);cursor:pointer;flex:none;
+      display:grid;place-items:center;overflow:visible;
+      font:700 3.2rem/1 var(--mt-font);
+      transition:transform .18s ease,outline-color .18s ease;
+    }
+    .au-av-btn .au-av-btn-inner{
+      position:relative;width:100%;height:100%;display:grid;place-items:center;
+    }
+    .au-av-btn .au-av-core{
+      box-shadow:0 12px 32px rgba(0,0,0,.38);
+      outline:2px solid transparent;outline-offset:3px;
+      transition:outline-color .18s ease;
+    }
+    .au-av-btn:hover,.au-av-btn.open{transform:scale(1.03)}
+    .au-av-btn:hover .au-av-core,.au-av-btn.open .au-av-core{outline-color:var(--mt-main)}
+    .au-av-hint{
+      position:absolute;inset:0;display:grid;place-items:center;
+      background:rgba(0,0,0,.52);color:#fff;font-size:.78rem;font-weight:600;
+      opacity:0;transition:opacity .16s ease;letter-spacing:.02em;z-index:3;border-radius:50%;
+    }
+    .au-av-btn:hover .au-av-hint,.au-av-btn:focus-visible .au-av-hint{opacity:1}
+    .au-pf-right{
+      display:flex;flex-direction:column;min-width:0;min-height:0;padding:22px 26px 18px;
+    }
+    .au-pf-rank{
+      flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;gap:12px;text-align:center;padding:8px 0;
+    }
+    .au-pf-perks{
+      margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;
+      gap:5px;color:var(--mt-sub);font-size:.82rem;max-width:420px;
+    }
+    .au-pf-perks li::before{content:'· ';color:var(--mt-main);font-weight:700}
+    .au-pf-foot{
+      flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      gap:12px 16px;padding-top:14px;border-top:1px solid var(--g);margin-top:auto;
+    }
+    .au-pf-picker{
+      flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;
+    }
+    .au-pk-top{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:none;
+    }
+    .au-pk-tabs{
+      display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex:none;
+      padding-bottom:6px;border-bottom:1px solid var(--g);
+    }
+    .au-pk-grid{
+      flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));
+      grid-auto-rows:max-content;gap:14px;
+      padding:8px 4px 14px;align-content:start;align-items:start;
+    }
+    .au-pk-item{
+      display:block;width:100%;height:0;padding:0 0 100%;border:0;
+      border-radius:50%;background:var(--mt-bg);
+      cursor:pointer;overflow:hidden;position:relative;flex:none;
+      outline:2px solid transparent;outline-offset:2px;
+      transition:transform .14s ease,outline-color .14s ease;
+    }
+    .au-pk-item:hover{transform:scale(1.06);outline-color:var(--mt-sub)}
+    .au-pk-item.active{outline-color:var(--mt-main)}
+    .au-pk-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+    .au-pk-upload{
+      appearance:none;border:0;background:color-mix(in srgb,var(--mt-main) 16%,transparent);
+      color:var(--mt-main);font:600 .8rem/1 var(--mt-font);padding:8px 13px;
+      border-radius:999px;cursor:pointer;transition:background .15s;white-space:nowrap;
+    }
+    .au-pk-upload:hover{background:color-mix(in srgb,var(--mt-main) 26%,transparent)}
+    #accountBtn .au-btn-av{
+      width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;flex:none;
+    }
+    @media (max-width:760px){
+      #authDlg.au-is-profile{width:calc(100dvw - 16px);height:90dvh;max-height:90dvh}
+      .au-pf-grid{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}
+      .au-pf-left{border-inline-end:0;border-bottom:1px solid var(--g);padding:18px 16px;gap:8px}
+      .au-av-btn{width:104px;height:104px;font-size:2.4rem}
+      .au-pf-right{padding:14px 16px 16px}
+      .au-pk-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+    }
+
     #authDlg:modal,#adminDlg:modal{overscroll-behavior:contain}
     #authDlg::backdrop,#adminDlg::backdrop{background:rgba(0,0,0,.64);overflow:hidden;overscroll-behavior:contain}
     #adminDlg{
@@ -1437,99 +1745,126 @@
     .au-dot{width:7px;height:7px;border-radius:50%;background:var(--mt-sub);flex:none}
     .au-dot.on{background:#56d364}
 
-    /* === HUY HIỆU 9 MẢNH: LẮP RÁP / HOVER / IDLE === */
+    /* === HUY HIỆU 9 MẢNH: LẮP RÁP MECHA CƠ KHÍ NẶNG (2.4s) + VA CHẠM VẬT LÝ === */
     .rb-wrap{position:relative;display:grid;place-items:center;flex:none;overflow:visible;cursor:pointer;border-radius:50%}
-    .rb-svg{position:relative;z-index:2;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
-    .rb-wrap .bp{transform-box:fill-box;transform-origin:center;transition:transform .38s cubic-bezier(.18,1.25,.32,1),opacity .3s ease}
+    .rb-svg{position:relative;z-index:2;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 12px 24px rgba(0,0,0,.62))}
+    .rb-wrap .bp{transform-box:fill-box;transform-origin:center;transition:transform .34s cubic-bezier(.2,1.2,.3,1),opacity .28s ease}
+    .rb-wrap .bp-halo{opacity:0;pointer-events:none}
 
-    .rb-wrap.assemble .bp-aura{animation:bpAuraIn .75s ease both}
-    .rb-wrap.assemble .bp-halo{animation:bpHaloIn .85s cubic-bezier(.2,.9,.3,1) .06s both}
-    .rb-wrap.assemble .bp-shield{animation:bpShield .54s cubic-bezier(.16,1.32,.34,1) .08s both}
-    .rb-wrap.assemble .bp-wb{animation:bpBackIn .64s cubic-bezier(.16,1.28,.34,1) .16s both}
-    .rb-wrap.assemble .bp-wl{animation:bpWingL .66s cubic-bezier(.16,1.3,.34,1) .24s both}
-    .rb-wrap.assemble .bp-wr{animation:bpWingR .66s cubic-bezier(.16,1.3,.34,1) .24s both}
-    .rb-wrap.assemble .bp-ribs{animation:bpRibs .45s ease .34s both}
-    .rb-wrap.assemble .bp-paul{animation:bpPaul .5s cubic-bezier(.16,1.35,.34,1) .36s both}
-    .rb-wrap.assemble .bp-crest{animation:bpCrest .58s cubic-bezier(.16,1.32,.34,1) .42s both}
-    .rb-wrap.assemble .bp-accent{animation:bpAccent .5s cubic-bezier(.16,1.3,.34,1) .46s both}
-    .rb-wrap.assemble .bp-gem{animation:bpGem .58s cubic-bezier(.2,1.55,.34,1) .54s both}
+    .rb-wrap.assemble .rb-svg{animation:rbMechaShake 2.45s cubic-bezier(.2,.8,.3,1) both}
+    .rb-wrap.assemble .bp-aura{animation:bpAuraIgnite 2.45s ease both}
+    .rb-wrap.assemble .bp-wb{animation:bpChassis .46s cubic-bezier(.2,.95,.25,1) .04s both}
+    .rb-wrap.assemble .bp-shield{animation:bpShieldSlam .52s cubic-bezier(.55,0,.95,.45) .22s both}
+    .rb-wrap.assemble .bp-wl{animation:bpWingClampL .54s cubic-bezier(.45,0,.88,.35) .58s both}
+    .rb-wrap.assemble .bp-wr{animation:bpWingClampR .54s cubic-bezier(.45,0,.88,.35) .58s both}
+    .rb-wrap.assemble .bp-ribs{animation:bpRibsLock .34s cubic-bezier(.2,1.3,.3,1) .98s both}
+    .rb-wrap.assemble .bp-paul{animation:bpPaulSlam .44s cubic-bezier(.55,0,.9,.4) 1.12s both}
+    .rb-wrap.assemble .bp-crest{animation:bpCrestLock .46s cubic-bezier(.55,0,.9,.4) 1.42s both}
+    .rb-wrap.assemble .bp-accent{animation:bpSpikeLock .36s cubic-bezier(.3,1.25,.3,1) 1.66s both}
+    .rb-wrap.assemble .bp-gem{animation:bpCoreIgnite .52s cubic-bezier(.2,1.3,.3,1) 1.86s both}
 
-    .rb-wrap.idle .rb-svg{animation:rbFloat 3.8s ease-in-out infinite}
-    .rb-wrap.idle .bp-aura{animation:rbPulse 3.2s ease-in-out infinite}
-    .rb-wrap.idle .bp-halo{animation:rbHaloSpin 22s linear infinite}
-    .rb-wrap.idle .bp-gem{animation:rbGemGlow 2.8s ease-in-out infinite}
+    .rb-wrap.idle .rb-svg{animation:rbFloat 4.2s ease-in-out infinite}
+    .rb-wrap.idle .bp-aura{animation:rbPulse 3.6s ease-in-out infinite}
+    .rb-wrap.idle .bp-gem{animation:rbGemGlow 3.2s ease-in-out infinite}
 
-    .rb-wrap.hoverable:hover .bp-wb{transform:scale(1.07)}
-    .rb-wrap.hoverable:hover .bp-wl{transform:translate(-5px,-3px) rotate(-6deg) scale(1.06)}
-    .rb-wrap.hoverable:hover .bp-wr{transform:translate(5px,-3px) rotate(6deg) scale(1.06)}
+    .rb-wrap.hoverable:hover .bp-wb{transform:scale(1.06)}
+    .rb-wrap.hoverable:hover .bp-wl{transform:translate(-5px,-2px) rotate(-4deg) scale(1.05)}
+    .rb-wrap.hoverable:hover .bp-wr{transform:translate(5px,-2px) rotate(4deg) scale(1.05)}
     .rb-wrap.hoverable:hover .bp-paul{transform:translateY(-2px) scale(1.05)}
-    .rb-wrap.hoverable:hover .bp-crest{transform:translateY(-5px) scale(1.09)}
+    .rb-wrap.hoverable:hover .bp-crest{transform:translateY(-4px) scale(1.08)}
     .rb-wrap.hoverable:hover .bp-accent{transform:translateY(4px)}
-    .rb-wrap.hoverable:hover .bp-gem{transform:scale(1.18);filter:brightness(1.38) drop-shadow(0 0 8px var(--rg))}
-    .rb-wrap.hoverable:hover .bp-halo{transform:scale(1.12);opacity:1}
+    .rb-wrap.hoverable:hover .bp-gem{transform:scale(1.16);filter:brightness(1.38) drop-shadow(0 0 10px var(--rg))}
 
-    @keyframes bpAuraIn{from{opacity:0;transform:scale(.15)}to{opacity:1;transform:scale(1)}}
-    @keyframes bpHaloIn{from{opacity:0;transform:scale(1.6) rotate(-60deg)}to{opacity:1;transform:none}}
-    @keyframes bpBackIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
-    @keyframes bpShield{0%{opacity:0;transform:scale(1.7) translateY(-14px)}100%{opacity:1;transform:none}}
-    @keyframes bpWingL{0%{opacity:0;transform:translateX(-54px) translateY(14px) rotate(-32deg) scale(.55)}100%{opacity:1;transform:none}}
-    @keyframes bpWingR{0%{opacity:0;transform:translateX(54px) translateY(14px) rotate(32deg) scale(.55)}100%{opacity:1;transform:none}}
-    @keyframes bpRibs{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-    @keyframes bpPaul{0%{opacity:0;transform:scale(1.35) translateY(-12px)}100%{opacity:1;transform:none}}
-    @keyframes bpCrest{0%{opacity:0;transform:translateY(-44px) scale(.55)}100%{opacity:1;transform:none}}
-    @keyframes bpAccent{0%{opacity:0;transform:translateY(32px) scale(.55)}100%{opacity:1;transform:none}}
-    @keyframes bpGem{0%{opacity:0;transform:scale(0) rotate(-60deg)}100%{opacity:1;transform:none}}
-    @keyframes rbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-    @keyframes rbPulse{0%,100%{opacity:.72;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
-    @keyframes rbHaloSpin{to{transform:rotate(360deg)}}
-    @keyframes rbGemGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3) drop-shadow(0 0 7px var(--rg))}}
+    @keyframes rbMechaShake{
+      0%,27%{transform:translate(0,0)}
+      29%{transform:translate(0,4.5px) scale(1.02,.97)}
+      31%{transform:translate(-2px,-1.5px)}
+      33%{transform:translate(1.5px,1px)}
+      36%,43%{transform:translate(0,0)}
+      45%{transform:translate(0,2.5px) scale(1.025,.98)}
+      47%{transform:translate(-2.2px,0)}
+      49%{transform:translate(1.8px,-1px)}
+      52%,61%{transform:translate(0,0)}
+      63%{transform:translate(0,2.5px)}
+      66%,74%{transform:translate(0,0)}
+      76%{transform:translate(0,3px) scale(1.015,.985)}
+      78%{transform:translate(0,-1px)}
+      81%,100%{transform:translate(0,0)}
+    }
+    @keyframes bpChassis{
+      0%{opacity:0;transform:scale(1.55)}
+      68%{opacity:1;transform:scale(.95)}
+      84%{opacity:1;transform:scale(1.03)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpShieldSlam{
+      0%{opacity:0;transform:translateY(-64px) scale(1.18)}
+      62%{opacity:1;transform:translateY(5px) scale(.97)}
+      78%{opacity:1;transform:translateY(-2px) scale(1.015)}
+      90%{opacity:1;transform:translateY(1px)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpWingClampL{
+      0%{opacity:0;transform:translateX(-72px) translateY(8px) rotate(-14deg) scale(.92)}
+      64%{opacity:1;transform:translateX(5px) rotate(1.5deg)}
+      80%{opacity:1;transform:translateX(-2.5px) rotate(-.8deg)}
+      92%{opacity:1;transform:translateX(1px)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpWingClampR{
+      0%{opacity:0;transform:translateX(72px) translateY(8px) rotate(14deg) scale(.92)}
+      64%{opacity:1;transform:translateX(-5px) rotate(-1.5deg)}
+      80%{opacity:1;transform:translateX(2.5px) rotate(.8deg)}
+      92%{opacity:1;transform:translateX(-1px)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpRibsLock{
+      0%{opacity:0;transform:scaleY(.18) scaleX(1.12)}
+      68%{opacity:1;transform:scaleY(1.08) scaleX(.98)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpPaulSlam{
+      0%{opacity:0;transform:translateY(-40px) scale(1.22)}
+      64%{opacity:1;transform:translateY(4px) scale(.96)}
+      82%{opacity:1;transform:translateY(-1.5px)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpCrestLock{
+      0%{opacity:0;transform:translateY(-54px) scale(.86)}
+      66%{opacity:1;transform:translateY(4px) scale(1.03)}
+      84%{opacity:1;transform:translateY(-1.5px)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpSpikeLock{
+      0%{opacity:0;transform:translateY(44px) scale(.82)}
+      68%{opacity:1;transform:translateY(-3.5px) scale(1.04)}
+      100%{opacity:1;transform:none}
+    }
+    @keyframes bpCoreIgnite{
+      0%{opacity:0;transform:scale(.18);filter:brightness(1)}
+      42%{opacity:1;transform:scale(1.24);filter:brightness(2.5) drop-shadow(0 0 18px var(--rg))}
+      72%{opacity:1;transform:scale(.94);filter:brightness(1.35) drop-shadow(0 0 8px var(--rg))}
+      100%{opacity:1;transform:none;filter:brightness(1)}
+    }
+    @keyframes bpAuraIgnite{
+      0%,74%{opacity:0;transform:scale(.35)}
+      86%{opacity:.95;transform:scale(1.18)}
+      100%{opacity:.78;transform:scale(1)}
+    }
+    @keyframes rbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes rbPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:.88;transform:scale(1.05)}}
+    @keyframes rbGemGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28) drop-shadow(0 0 8px var(--rg))}}
 
-    /* === AURA RIÊNG TỪNG CẤP (KHÔNG DÙNG VỆT SÁNG CHÉO) === */
+    /* === AURA NỀN TỐI GIẢN (KHÔNG VÒNG XOAY, KHÔNG TIA PHÈN) === */
     .au-fx{position:absolute;inset:-14%;z-index:1;pointer-events:none;display:grid;place-items:center}
     .au-fx i{position:absolute;display:block;pointer-events:none}
-    .au-fx .a-ring{width:80%;height:80%;border-radius:50%;border:1.6px solid var(--rc);opacity:.4;animation:auraBreath 3.2s ease-in-out infinite}
-    .fx-bronze .a-ring{border-style:dashed;opacity:.34;animation-duration:4s}
-    .fx-silver .a-orb{width:6px;height:6px;border-radius:50%;background:var(--rg);box-shadow:0 0 8px var(--rg)}
-    .fx-silver .o1{animation:auraOrbit 6s linear infinite}
-    .fx-silver .o2{animation:auraOrbit 6s linear -3s infinite}
-    .fx-gold .a-ring,.fx-mast .a-ring{box-shadow:0 0 22px color-mix(in srgb,var(--rc) 38%,transparent)}
-    .fx-plat .a-diamond{width:70%;height:70%;border:1.4px solid var(--rg);transform:rotate(45deg);opacity:.45}
-    .fx-plat .d1{animation:auraSpinDia 14s linear infinite}
-    .fx-plat .d2{width:60%;height:60%;opacity:.3;animation:auraSpinDia 10s linear reverse infinite}
-    .fx-diam .a-prism{width:78%;height:78%;border:1.8px solid var(--rc);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:radial-gradient(circle,color-mix(in srgb,var(--rg) 18%,transparent),transparent 70%)}
-    .fx-diam .p1{animation:auraSpin 16s linear infinite;opacity:.65}
-    .fx-diam .p2{width:86%;height:86%;opacity:.38;animation:auraSpin 11s linear reverse infinite}
-    .fx-diam .a-shard{width:5px;height:12px;background:var(--rg);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 10px var(--rg)}
-    .fx-diam .s1{top:10%;left:22%;animation:auraFloat 2.8s ease-in-out infinite}
-    .fx-diam .s2{top:14%;right:20%;animation:auraFloat 3.1s ease-in-out .6s infinite}
-    .fx-diam .s3{bottom:14%;left:18%;animation:auraFloat 2.6s ease-in-out 1.1s infinite}
-    .fx-diam .s4{bottom:12%;right:22%;animation:auraFloat 3.3s ease-in-out .3s infinite}
-    .fx-em .a-hex{width:78%;height:78%;border:1.8px solid var(--rc);clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);box-shadow:0 0 18px var(--rc)}
-    .fx-em .h1{animation:auraBreath 2.8s ease-in-out infinite;opacity:.55}
-    .fx-em .h2{width:90%;height:90%;opacity:.28;animation:auraSpin 18s linear infinite}
-    .fx-mast .a-flare{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rg) 32%,transparent) 0%,color-mix(in srgb,var(--rc) 18%,transparent) 48%,transparent 72%);animation:auraBreath 2s ease-in-out infinite}
-    .fx-own .a-astro{border-radius:50%;border:1.5px solid var(--rg);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 45%,transparent)}
-    .fx-own .r1{width:88%;height:88%;border-style:dashed;animation:auraSpin 16s linear infinite;opacity:.75}
-    .fx-own .r2{width:76%;height:76%;border-color:#b5f6ff;transform:rotateX(58deg);animation:auraAstro 9s linear infinite;opacity:.7}
-    .fx-own .a-corona{width:96%;height:96%;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rg) 14%,transparent) 0deg 6deg,transparent 6deg 24deg);mask-image:radial-gradient(circle,#000 32%,transparent 72%);-webkit-mask-image:radial-gradient(circle,#000 32%,transparent 72%);animation:auraSpin 24s linear infinite}
-    .fx-own .a-star{width:9px;height:9px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);box-shadow:0 0 12px var(--rg)}
-    .fx-own .st1{top:6%;left:50%;animation:auraTwinkle 2.2s ease-in-out infinite}
-    .fx-own .st2{top:50%;left:4%;animation:auraTwinkle 2.6s ease-in-out .5s infinite}
-    .fx-own .st3{top:50%;right:4%;animation:auraTwinkle 2.4s ease-in-out 1s infinite}
-    .fx-own .st4{bottom:6%;left:50%;animation:auraTwinkle 2.9s ease-in-out 1.4s infinite}
-
-    .au-fx .a-ember{width:4.5px;height:4.5px;border-radius:50%;background:var(--rg);box-shadow:0 0 8px var(--rc);bottom:18%;opacity:0;animation:auraRise 2.8s ease-out infinite}
+    .au-fx .a-glow{width:82%;height:82%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rg) 26%,transparent) 0%,color-mix(in srgb,var(--rc) 10%,transparent) 44%,transparent 72%);animation:auraBreath 3.6s ease-in-out infinite}
+    .au-fx .a-ember{width:3.8px;height:3.8px;border-radius:50%;background:var(--rg);box-shadow:0 0 7px var(--rc);bottom:18%;opacity:0;animation:auraRise 3s ease-out infinite}
     .au-fx .e1{left:24%;animation-delay:0s}.au-fx .e2{left:38%;animation-delay:.7s}.au-fx .e3{left:62%;animation-delay:1.2s}
     .au-fx .e4{left:74%;animation-delay:1.8s}.au-fx .e5{left:50%;animation-delay:.4s}.au-fx .e6{left:30%;animation-delay:2.1s}
 
-    @keyframes auraBreath{0%,100%{transform:scale(.92);opacity:.38}50%{transform:scale(1.1);opacity:.82}}
-    @keyframes auraOrbit{from{transform:rotate(0deg) translateX(46px) rotate(0deg)}to{transform:rotate(360deg) translateX(46px) rotate(-360deg)}}
-    @keyframes auraSpin{to{transform:rotate(360deg)}}
-    @keyframes auraSpinDia{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}
-    @keyframes auraAstro{0%{transform:rotate(0deg) scaleY(.45)}50%{transform:rotate(180deg) scaleY(.65)}100%{transform:rotate(360deg) scaleY(.45)}}
-    @keyframes auraFloat{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-8px);opacity:1}}
-    @keyframes auraTwinkle{0%,100%{transform:scale(.5);opacity:.4}50%{transform:scale(1.25);opacity:1}}
-    @keyframes auraRise{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.95}100%{transform:translateY(-64px) scale(.2);opacity:0}}
+    @keyframes auraBreath{0%,100%{transform:scale(.94);opacity:.48}50%{transform:scale(1.06);opacity:.88}}
+    @keyframes auraRise{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.9}100%{transform:translateY(-58px) scale(.2);opacity:0}}
 
     .au-f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mt-sub)}
     .au-f input,.au-f textarea,.au-f select{width:100%;padding:9px 11px;border-radius:var(--mt-radius);border:1px solid var(--g);background:var(--mt-bg);color:var(--mt-text);outline:0;font:inherit}
@@ -1853,16 +2188,263 @@
     if (panelBtnEl) panelBtnEl.hidden = !canPanel;
   }
 
+  const AVATAR_FRAMES = [
+    { id: 'none', label: 'Không khung' },
+    /* 8 Khung Rank: từ tĩnh đơn giản -> động hoành tráng */
+    { id: 'rank-guest', label: 'Khách' },
+    { id: 'rank-user', label: 'Cấp 1' },
+    { id: 'rank-contributor', label: 'Cấp 2' },
+    { id: 'rank-moderator', label: 'Cấp 3' },
+    { id: 'rank-coordinator', label: 'Cộng tác viên' },
+    { id: 'rank-admin', label: 'Điều hành viên' },
+    { id: 'rank-super_admin', label: 'Quản trị viên' },
+    { id: 'rank-owner', label: 'Chủ sở hữu' },
+    /* Khung chủ đề tĩnh */
+    { id: 'th-rose', label: 'Hồng phấn' },
+    { id: 'th-ocean', label: 'Đại dương' },
+    { id: 'th-amber', label: 'Hổ phách' },
+    { id: 'th-mint', label: 'Bạc hà' },
+    { id: 'th-slate', label: 'Xám khói' },
+    { id: 'th-sakura', label: 'Anh đào' },
+    /* Khung chủ đề động */
+    { id: 'th-aurora', label: 'Cực quang' },
+    { id: 'th-neon', label: 'Xung neon' },
+    { id: 'th-cyber', label: 'Cyber' },
+    { id: 'th-orbit', label: 'Quỹ đạo' },
+    { id: 'th-prism', label: 'Lăng kính' },
+    { id: 'th-gold-liquid', label: 'Vàng lỏng' },
+    { id: 'th-lightning', label: 'Sấm sét' },
+    { id: 'th-void', label: 'Hố đen' },
+    { id: 'th-sunset', label: 'Hoàng hôn' }
+  ];
+
+  function hashStr(s) {
+    let h = 2166136261;
+    const str = String(s || 'nan');
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function avatarFrameSvg(frameId) {
+    if (!frameId || frameId === 'none') return '';
+    if (frameId === 'th-sakura') {
+      return `<svg class="au-av-frame-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="22" cy="22" r="4.2" fill="#ffc1d9"/><circle cx="27" cy="18" r="3.4" fill="#ffe1ed"/>
+        <circle cx="98" cy="96" r="3.8" fill="#ffc1d9"/><circle cx="93" cy="100" r="3.1" fill="#ffe1ed"/>
+        <circle cx="24.5" cy="20.5" r="1.5" fill="#fff099"/><circle cx="95.5" cy="98" r="1.3" fill="#fff099"/>
+      </svg>`;
+    }
+    if (frameId === 'rank-coordinator') {
+      return `<svg class="au-av-frame-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="4" r="2.6" fill="#e9d5ff"/>
+        <circle cx="116" cy="60" r="1.9" fill="#c4b5fd"/>
+        <circle cx="60" cy="116" r="2.2" fill="#a78bfa"/>
+      </svg>`;
+    }
+    if (frameId === 'rank-admin') {
+      return `<svg class="au-av-frame-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="57" stroke="rgba(110,231,183,.32)" stroke-width="1" stroke-dasharray="10 14"/>
+        <path d="M60 0l2.2 5.2L67 7l-4.8 1.8L60 14l-2.2-5.2L53 7l4.8-1.8z" fill="#fef08a"/>
+      </svg>`;
+    }
+    if (frameId === 'rank-super_admin') {
+      return `<svg class="au-av-frame-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="57" stroke="rgba(255,190,85,.42)" stroke-width="1.2" stroke-dasharray="16 12"/>
+        <circle cx="60" cy="3" r="3" fill="#fff3b0"/>
+        <circle cx="60" cy="117" r="2.6" fill="#ff7b00"/>
+      </svg>`;
+    }
+    if (frameId === 'rank-owner') {
+      return `<svg class="au-av-frame-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="58" stroke="rgba(255,243,168,.55)" stroke-width="1.3" stroke-dasharray="8 10"/>
+        <path d="M60 0l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#67e8f9"/>
+        <path d="M60 106l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fde68a"/>
+        <circle cx="3" cy="60" r="2.6" fill="#d8b4fe"/>
+        <circle cx="117" cy="60" r="2.6" fill="#fde68a"/>
+      </svg>`;
+    }
+    return '';
+  }
+
+  function getAvatarCatalog() {
+    const cat = window.HUB_AVATARS;
+    if (!cat || !Array.isArray(cat.items)) return { categories: [], items: [] };
+    const counts = {};
+    cat.items.forEach(it => { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+    const categories = (cat.categories || []).filter(c => counts[c.id] > 0);
+    return { categories, items: cat.items };
+  }
+
+  function deterministicAvatarSrc(seed) {
+    const items = getAvatarCatalog().items;
+    if (!items.length) return '';
+    return items[hashStr(seed) % items.length].src;
+  }
+
+  function resolveAvatarUrl(rawUrl, userObj, opts = {}) {
+    const raw = String(rawUrl || '').trim();
+    if (raw.startsWith('preset:')) {
+      const id = raw.slice(7);
+      const it = getAvatarCatalog().items.find(x => x.id === id);
+      if (it) return it.src;
+    }
+    if (/^(https?:|data:|avatars\/)/i.test(raw)) return raw;
+    const u = userObj || null;
+    const gPic = u && u.user_metadata && (u.user_metadata.avatar_url || u.user_metadata.picture);
+    if (typeof gPic === 'string' && /^https?:/i.test(gPic)) return gPic;
+    if (opts && opts.fallbackRandom) {
+      return deterministicAvatarSrc((u && (u.id || u.display_name || u.email)) || 'nan');
+    }
+    return '';
+  }
+
+  function avatarWithFrameHtml(userLike, size = 44, opts = {}) {
+    const u = userLike || {};
+    const name = u.display_name || u.name || u.email || 'U';
+    const rawAv = u.avatar_url || '';
+    const frameId = opts.frameOverride !== undefined ? opts.frameOverride : (u.avatar_frame || '');
+    const avUrl = resolveAvatarUrl(rawAv, u, { fallbackRandom: opts.fallbackRandom !== false });
+    const letter = (String(name).trim()[0] || 'U').toUpperCase();
+    const hasFrame = !!(frameId && frameId !== 'none');
+    const ringHtml = hasFrame ? `<span class="au-af-ring ${escapeHtml(frameId)}"></span>` : '';
+    const inner = avUrl
+      ? `<img src="${escapeHtml(avUrl)}" alt="" loading="lazy">`
+      : `<span>${escapeHtml(letter)}</span>`;
+    return `<span class="au-av-wrap ${size <= 36 ? 'sz-sm ' : ''}${hasFrame ? 'has-' + escapeHtml(frameId) : 'no-frame'}" style="width:${size}px;height:${size}px">
+      ${ringHtml}
+      <span class="au-av-core" style="font-size:${Math.max(11, Math.round(size * 0.34))}px">${inner}</span>
+      ${hasFrame ? avatarFrameSvg(frameId, u.id || name) : ''}
+    </span>`;
+  }
+
+  function currentAvatarRaw() {
+    return (curProfile && curProfile.avatar_url) || '';
+  }
+
+  function currentFrameId() {
+    return (curProfile && curProfile.avatar_frame) || 'none';
+  }
+
+  async function saveAvatarFrame(frameId) {
+    if (!sb || !curUser) return { ok: false, error: new Error('Chưa đăng nhập.') };
+    const val = (!frameId || frameId === 'none') ? null : frameId;
+    const { error } = await sb.from('profiles').update({ avatar_frame: val }).eq('id', curUser.id);
+    if (error) {
+      const msg = String(error.message || '');
+      if (/avatar_frame|column/i.test(msg)) {
+        return { ok: false, error: new Error('Chưa thêm cột avatar_frame trên Supabase — hãy chạy lại mục 10 trong supabase-schema.sql.') };
+      }
+      return { ok: false, error };
+    }
+    if (!curProfile) curProfile = { id: curUser.id, display_name: bestName(), role: 'user' };
+    curProfile.avatar_frame = val;
+    renderBtn();
+    return { ok: true };
+  }
+
+  function cropImageToWebpBlob(file, size = 256) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = size; cv.height = size;
+          const ctx = cv.getContext('2d');
+          const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          const sx = Math.floor(((img.naturalWidth || img.width) - side) / 2);
+          const sy = Math.floor(((img.naturalHeight || img.height) - side) / 2);
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          cv.toBlob(blob => {
+            URL.revokeObjectURL(url);
+            if (!blob) reject(new Error('Không nén được ảnh.'));
+            else resolve(blob);
+          }, 'image/webp', 0.84);
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('File không phải ảnh hợp lệ.'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function saveAvatarChoice(rawValue, removeOldUpload = false) {
+    if (!sb || !curUser) return { ok: false, error: new Error('Chưa đăng nhập.') };
+    const { error } = await sb.from('profiles').update({ avatar_url: rawValue || null }).eq('id', curUser.id);
+    if (error) {
+      const msg = String(error.message || '');
+      if (/avatar_url|column/i.test(msg)) {
+        return { ok: false, error: new Error('Chưa thêm cột avatar_url trên Supabase — hãy chạy phần 10 trong supabase-schema.sql.') };
+      }
+      return { ok: false, error };
+    }
+    if (!curProfile) curProfile = { id: curUser.id, display_name: bestName(), role: 'user' };
+    curProfile.avatar_url = rawValue || null;
+    if (removeOldUpload) {
+      sb.storage.from('avatars').remove([`${curUser.id}.webp`]).catch(() => {});
+    }
+    renderBtn();
+    return { ok: true };
+  }
+
   function renderBtn() {
     if (!btnEl) return;
+    let lblEl = btnEl.querySelector('.au-btn-lbl');
+    if (!lblEl) {
+      const kids = [...btnEl.children].filter(el => el.tagName === 'SPAN' && !el.classList.contains('au-btn-av-wrap'));
+      lblEl = kids[kids.length - 1] || null;
+      if (lblEl) lblEl.classList.add('au-btn-lbl');
+    }
     if (curUser) {
       btnEl.classList.add('signed');
       const lbl = bestName();
-      btnEl.querySelector('span').textContent = lbl;
+      const avUser = {
+        id: curUser.id,
+        display_name: lbl,
+        avatar_url: currentAvatarRaw(),
+        avatar_frame: currentFrameId(),
+        user_metadata: curUser.user_metadata
+      };
+      const avUrl = resolveAvatarUrl(avUser.avatar_url, curUser, { fallbackRandom: true });
+      const oldSvg = btnEl.querySelector('svg');
+      const oldWrap = btnEl.querySelector('.au-btn-av-wrap');
+      const oldImg = btnEl.querySelector('img.au-btn-av');
+      if (oldImg) oldImg.remove();
+      if (avUrl) {
+        const html = avatarWithFrameHtml(avUser, 24, { fallbackRandom: true });
+        if (oldWrap) {
+          oldWrap.innerHTML = html;
+        } else {
+          const sp = document.createElement('span');
+          sp.className = 'au-btn-av-wrap';
+          sp.style.cssText = 'display:inline-flex;align-items:center;flex:none;margin-inline-end:6px';
+          sp.innerHTML = html;
+          btnEl.insertBefore(sp, lblEl);
+        }
+        if (oldSvg) oldSvg.style.display = 'none';
+      } else {
+        if (oldWrap) oldWrap.remove();
+        if (oldSvg) oldSvg.style.display = '';
+      }
+      if (lblEl) lblEl.textContent = lbl;
       btnEl.title = `Tài khoản: ${lbl}`;
     } else {
       btnEl.classList.remove('signed');
-      btnEl.querySelector('span').textContent = 'đăng nhập';
+      const oldWrap = btnEl.querySelector('.au-btn-av-wrap');
+      if (oldWrap) oldWrap.remove();
+      const oldImg = btnEl.querySelector('img.au-btn-av');
+      if (oldImg) oldImg.remove();
+      const oldSvg = btnEl.querySelector('svg');
+      if (oldSvg) oldSvg.style.display = '';
+      if (lblEl) lblEl.textContent = 'đăng nhập';
       btnEl.title = 'Đăng nhập để đồng bộ điện thoại & máy tính';
     }
     syncPanelButton();
@@ -2327,8 +2909,8 @@
             .map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${getRoleMeta(r).label}</option>`).join('');
           const uname = u.display_name || u.email || 'tài khoản';
           return `<tr>
-            <td><div class="ad-user-cell">${rankBadgeHtml(u.role, { size: 42, cls: 'hoverable', noAura: true })}<div><b>${escapeHtml(u.display_name || '—')}</b><div style="color:var(--mt-sub);font-size:.74rem">${escapeHtml(u.email)}</div></div></div></td>
-            <td><span class="au-role-txt" style="color:${rk.color}">${escapeHtml(rk.label)}</span></td>
+            <td><div class="ad-user-cell">${avatarWithFrameHtml(u, 46, { fallbackRandom: true })}<div><b>${escapeHtml(u.display_name || '—')}</b><div style="color:var(--mt-sub);font-size:.74rem">${escapeHtml(u.email)}</div></div></div></td>
+            <td><div class="ad-role-cell">${rankBadgeHtml(u.role, { size: 32, noAura: true })}<span class="au-role-txt" style="color:${rk.color}">${escapeHtml(rk.label)}</span></div></td>
             <td>${presenceHtml}</td>
             <td style="color:var(--mt-sub);white-space:nowrap">${escapeHtml(syncStr)}</td>
             <td><div class="ad-acts">
@@ -2745,6 +3327,7 @@
 
   async function openAuthModal(defaultTab, opts = {}) {
     const dlg = buildDialog();
+    dlg.classList.remove('au-is-profile');
     const scopeSubj = (opts && opts.subjectId && SUBJECT_KEY_MATCH[opts.subjectId]) ? opts.subjectId : '';
     const scopeName = scopeSubj ? getSubjectName(scopeSubj) : '';
     const hdrTitle = scopeSubj ? `Dữ Liệu Môn · ${scopeName}` : 'Tài Khoản';
@@ -2795,142 +3378,547 @@
       const rk = getRoleMeta(role);
       const banned = !!(curProfile && curProfile.is_banned);
       const syncTxt = meta.updatedAt ? new Date(meta.updatedAt).toLocaleString('vi-VN') : 'chưa có';
-      dlg.innerHTML = `
-        <div class="au-h"><h2>${escapeHtml(hdrTitle)}</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
-        <div class="au-b">
-          ${scopeSubj ? `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--mt-bg);border-radius:var(--mt-radius);border-left:3px solid var(--mt-main)">
-            <div style="min-width:0">
-              <div style="font-weight:700;color:var(--mt-text)">${escapeHtml(scopeName)}</div>
-              <div style="font-size:.76rem;color:var(--mt-sub);margin-top:3px">${escapeHtml(bestName())} · ${Object.keys(filterSnapshotBySubject(collectSnapshot(), scopeSubj)).length} mục đã lưu cục bộ</div>
-            </div>
-            <span class="au-role-txt" style="color:${rk.color};font-size:.72rem;flex:none">${escapeHtml(rk.label)}</span>
-          </div>` : `
-          <div class="au-profile">
-            ${rankBadgeHtml(role, { size: 176, cls: 'assemble hoverable' })}
-            <div class="au-meta">
-              <div class="au-name" style="display:inline-flex;align-items:center;gap:8px">
-                <span>${escapeHtml(bestName())}</span>
-                <button type="button" id="auEditName" aria-label="Đổi tên đăng nhập" title="Đổi tên đăng nhập" style="border:0;background:transparent;color:var(--mt-sub);padding:2px;cursor:pointer;display:inline-flex;align-items:center;transition:color .15s">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-                </button>
+
+      if (scopeSubj) {
+        dlg.innerHTML = `
+          <div class="au-h"><h2>${escapeHtml(hdrTitle)}</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+          <div class="au-b">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--mt-bg);border-radius:var(--mt-radius);border-left:3px solid var(--mt-main)">
+              <div style="min-width:0">
+                <div style="font-weight:700;color:var(--mt-text)">${escapeHtml(scopeName)}</div>
+                <div style="font-size:.76rem;color:var(--mt-sub);margin-top:3px">${escapeHtml(bestName())} · ${Object.keys(filterSnapshotBySubject(collectSnapshot(), scopeSubj)).length} mục đã lưu cục bộ</div>
               </div>
-              <div class="au-role-txt" style="color:${rk.color}">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
-              <div class="au-sync"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
+              <span class="au-role-txt" style="color:${rk.color};font-size:.72rem;flex:none">${escapeHtml(rk.label)}</span>
             </div>
-          </div>`}
-          <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
-          <div class="au-acts" style="justify-content:space-between">
-            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
-              <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
-              <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
-              ${(!scopeSubj && !(curUser.identities && curUser.identities.some(i => i.provider === 'google'))) ? '<button type="button" class="au-txt" id="auLinkGoogle">Liên kết Google</button>' : ''}
-              <input type="file" id="auImpFile" accept=".json,application/json" hidden>
+            <div class="au-msg ${lastProfErr ? 'err' : ''}" id="auMsg">${escapeHtml(lastProfErr)}</div>
+            <div class="au-acts" style="justify-content:space-between">
+              <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+                <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
+                <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
+                <input type="file" id="auImpFile" accept=".json,application/json" hidden>
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap">
+                <button type="button" class="au-txt" id="auPull">Tải Về</button>
+                <button type="button" class="au-txt pri" id="auPush">Đẩy Lên</button>
+              </div>
             </div>
-            <div style="display:flex;gap:16px;flex-wrap:wrap">
-              <button type="button" class="au-txt" id="auPull">Tải Về</button>
-              <button type="button" class="au-txt pri" id="auPush">Đẩy Lên</button>
-              ${scopeSubj ? '' : '<button type="button" class="au-txt bad" id="auOut">Đăng Xuất</button>'}
-            </div>
-          </div>
-        </div>`;
-      dlg.querySelector('.au-x').onclick = () => dlg.close();
-      const editNameBtn = dlg.querySelector('#auEditName');
-      if (editNameBtn) editNameBtn.onclick = () => { dlg.close(); openPickUsernameModal(true); };
-      const bw = dlg.querySelector('.rb-wrap');
-      if (bw) {
-        setTimeout(() => { bw.classList.remove('assemble'); bw.classList.add('idle'); }, 1180);
-        bw.onclick = () => {
-          dlg.close();
-          openRoleShowcase(role, () => dlg.showModal());
+          </div>`;
+        dlg.querySelector('.au-x').onclick = () => dlg.close();
+        const msg = dlg.querySelector('#auMsg');
+        dlg.querySelector('#auExpJson').onclick = () => {
+          const r = exportJsonBackup(scopeSubj);
+          msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
+          msg.textContent = r.ok ? `Đã xuất ${r.count} mục của môn ${scopeName}.` : `Môn ${scopeName} chưa có dữ liệu để xuất.`;
         };
-      }
-      const msg = dlg.querySelector('#auMsg');
-      dlg.querySelector('#auExpJson').onclick = () => {
-        const r = exportJsonBackup(scopeSubj);
-        msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
-        msg.textContent = r.ok
-          ? (scopeSubj ? `Đã xuất ${r.count} mục của môn ${scopeName}.` : 'Đã tải file sao lưu JSON (toàn bộ môn).')
-          : `Môn ${scopeName} chưa có dữ liệu để xuất.`;
-      };
-      const impFile = dlg.querySelector('#auImpFile');
-      dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
-      impFile.onchange = async e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        try {
-          const n = await importJsonBackup(f, scopeSubj);
-          msg.className = 'au-msg ok';
-          msg.textContent = scopeSubj ? `Đã gộp ${n} mục vào môn ${scopeName}.` : `Đã gộp thông minh ${n} mục từ file JSON.`;
-        } catch (err) {
-          msg.className = 'au-msg err'; msg.textContent = err.message || 'Lỗi đọc file JSON.';
-        }
-      };
-      dlg.querySelector('#auPull').onclick = async () => {
-        msg.className = 'au-msg';
-        msg.textContent = scopeSubj ? `Đang tải dữ liệu môn ${scopeName}...` : 'Đang tải dữ liệu từ cloud...';
-        const r = scopeSubj ? await pullSubjectState(scopeSubj) : await pullState(true);
-        if (scopeSubj) {
+        const impFile = dlg.querySelector('#auImpFile');
+        dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
+        impFile.onchange = async e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          try {
+            const n = await importJsonBackup(f, scopeSubj);
+            msg.className = 'au-msg ok'; msg.textContent = `Đã gộp ${n} mục vào môn ${scopeName}.`;
+          } catch (err) {
+            msg.className = 'au-msg err'; msg.textContent = err.message || 'Lỗi đọc file JSON.';
+          }
+        };
+        dlg.querySelector('#auPull').onclick = async () => {
+          msg.className = 'au-msg'; msg.textContent = `Đang tải dữ liệu môn ${scopeName}...`;
+          const r = await pullSubjectState(scopeSubj);
           if (r.ok && r.applied) { msg.className = 'au-msg ok'; msg.textContent = `Đã tải ${r.count} mục môn ${scopeName}.`; }
           else if (r.ok && r.empty) { msg.className = 'au-msg'; msg.textContent = `Cloud chưa có dữ liệu môn ${scopeName}.`; }
           else if (r.ok) { msg.className = 'au-msg ok'; msg.textContent = `Môn ${scopeName} đã đồng bộ.`; }
           else { msg.className = 'au-msg err'; msg.textContent = r.error ? r.error.message : 'Lỗi tải dữ liệu.'; }
-          return;
-        }
-        if (r.ok && r.applied) { msg.className = 'au-msg ok'; msg.textContent = 'Đã tải xong — đang làm mới trang...'; setTimeout(() => location.reload(), 500); }
-        else if (r.ok) { msg.className = 'au-msg ok'; msg.textContent = 'Dữ liệu đã đồng bộ.'; }
-        else { msg.className = 'au-msg err'; msg.textContent = r.error ? r.error.message : 'Lỗi tải dữ liệu.'; }
-      };
-      dlg.querySelector('#auPush').onclick = async () => {
-        msg.className = 'au-msg';
-        msg.textContent = scopeSubj ? `Đang đẩy dữ liệu môn ${scopeName}...` : 'Đang đẩy dữ liệu lên cloud...';
-        const r = scopeSubj ? await pushSubjectState(scopeSubj) : await pushState();
-        if (scopeSubj && r.ok && r.empty) {
-          msg.className = 'au-msg'; msg.textContent = `Môn ${scopeName} chưa có dữ liệu để đẩy.`;
-          return;
-        }
-        msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
-        msg.textContent = r.ok
-          ? (scopeSubj ? `Đã lưu ${r.count} mục môn ${scopeName} lên cloud.` : 'Đã lưu lên cloud thành công.')
-          : (r.error ? r.error.message : 'Không thể lưu.');
-      };
-      const linkGBtn = dlg.querySelector('#auLinkGoogle');
-      if (linkGBtn) linkGBtn.onclick = async () => {
-        msg.className = 'au-msg'; msg.textContent = 'Đang chuyển sang Google để liên kết...';
-        const { error } = await sb.auth.linkIdentity({
-          provider: 'google',
-          options: { redirectTo: location.origin + location.pathname }
-        });
-        if (error) {
-          msg.className = 'au-msg err';
-          msg.textContent = /manual linking|disabled/i.test(error.message || '')
-            ? 'Hãy bật "Manual Linking" trong Supabase → Authentication → Providers trước.'
-            : (error.message || 'Không liên kết được Google.');
-        }
-      };
-      const outBtn = dlg.querySelector('#auOut');
-      if (outBtn) outBtn.onclick = () => {
-        const old = dlg.querySelector('#auOutConfirm');
-        if (old) { old.remove(); return; }
-        const wrap = document.createElement('div');
-        wrap.id = 'auOutConfirm';
-        wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:10px;font-size:.82rem;color:var(--mt-sub)';
-        wrap.innerHTML =
-          '<span style="flex:1 1 100%">Xóa tiến độ trên máy này khi đăng xuất? (Bản trên cloud vẫn giữ nguyên.)</span>' +
-          '<button type="button" class="au-txt" data-out="clear" style="color:var(--mt-error,#f85149)">Xóa trên máy</button>' +
-          '<button type="button" class="au-txt pri" data-out="keep">Giữ lại</button>' +
-          '<button type="button" class="au-txt" data-out="cancel">Hủy</button>';
-        msg.parentNode.insertBefore(wrap, msg.nextSibling);
-        wrap.querySelector('[data-out="cancel"]').onclick = () => wrap.remove();
-        wrap.querySelector('[data-out="keep"]').onclick = async () => {
-          await performSignOut(false);
-          dlg.close();
         };
-        wrap.querySelector('[data-out="clear"]').onclick = async () => {
-          await performSignOut(true);
-          dlg.close();
+        dlg.querySelector('#auPush').onclick = async () => {
+          msg.className = 'au-msg'; msg.textContent = `Đang đẩy dữ liệu môn ${scopeName}...`;
+          const r = await pushSubjectState(scopeSubj);
+          if (r.ok && r.empty) { msg.className = 'au-msg'; msg.textContent = `Môn ${scopeName} chưa có dữ liệu để đẩy.`; return; }
+          msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
+          msg.textContent = r.ok ? `Đã lưu ${r.count} mục môn ${scopeName} lên cloud.` : (r.error ? r.error.message : 'Không thể lưu.');
+        };
+        dlg.showModal();
+        return;
+      }
+
+      // === HỒ SƠ 2 CỘT (80% TRANG): TRÁI AVATAR + TÊN + HUY HIỆU, PHẢI CHỌN AVATAR & KHUNG (MẶC ĐỊNH) / XEM HUY HIỆU ===
+      dlg.classList.add('au-is-profile');
+      let rightView = 'picker'; // mặc định mở thẳng trang thay avatar ('picker' | 'rank' | 'crop')
+      let pickerMode = 'avatar'; // 'avatar' | 'frame'
+      let showcaseRole = role;
+      let activeCat = 'all';
+      let cropState = null;
+      const uploadCacheKey = `hub.av.upload.${curUser.id}`;
+      let savedUploadUrl = '';
+      try { savedUploadUrl = localStorage.getItem(uploadCacheKey) || ''; } catch {}
+      const rawNow = currentAvatarRaw();
+      if (/^https?:/i.test(rawNow) && rawNow.includes('/storage/v1/object/public/avatars/')) {
+        savedUploadUrl = rawNow;
+        try { localStorage.setItem(uploadCacheKey, rawNow); } catch {}
+      }
+      const catalog = getAvatarCatalog();
+      const canLinkGoogle = !(curUser.identities && curUser.identities.some(i => i.provider === 'google'));
+
+      const gPicRaw = curUser.user_metadata && (curUser.user_metadata.avatar_url || curUser.user_metadata.picture);
+      const googlePic = (typeof gPicRaw === 'string' && /^https?:/i.test(gPicRaw)) ? gPicRaw : '';
+
+      // Nếu chưa cache trong localStorage, kiểm tra nhẹ file <user_id>.webp trên Storage
+      if (!savedUploadUrl && sb && sb.storage) {
+        const { data: pubCheck } = sb.storage.from('avatars').getPublicUrl(`${curUser.id}.webp`);
+        if (pubCheck && pubCheck.publicUrl) {
+          const probe = new Image();
+          probe.onload = () => {
+            if (!savedUploadUrl) {
+              savedUploadUrl = pubCheck.publicUrl;
+              try { localStorage.setItem(uploadCacheKey, savedUploadUrl); } catch {}
+              if (dlg.open && rightView === 'picker' && pickerMode === 'avatar') renderProfileView();
+            }
+          };
+          probe.src = `${pubCheck.publicUrl}?t=${Date.now()}`;
+        }
+      }
+
+      const renderProfileView = (noticeText = '', noticeKind = '') => {
+        const avRaw = currentAvatarRaw();
+        const curFrame = currentFrameId();
+        const avUrl = resolveAvatarUrl(avRaw, curUser, { fallbackRandom: false });
+        const avUser = { id: curUser.id, display_name: bestName(), avatar_url: avRaw, avatar_frame: curFrame, user_metadata: curUser.user_metadata };
+        const msgText = noticeText || lastProfErr || '';
+        const msgCls = noticeKind || (lastProfErr ? 'err' : '');
+
+        let rightBodyHtml = '';
+        if (rightView === 'crop' && cropState) {
+          rightBodyHtml = `
+            <div class="au-crop-wrap">
+              <div style="font-size:.82rem;color:var(--mt-sub)">Kéo ảnh để chỉnh vị trí · cuộn hoặc kéo thanh để zoom</div>
+              <div class="au-crop-stage" id="auCropStage">
+                <img id="auCropImg" src="${escapeHtml(cropState.objUrl)}" alt="">
+              </div>
+              <div class="au-crop-controls">
+                <span>−</span>
+                <input type="range" id="auCropZoom" min="1" max="3.5" step="0.02" value="${cropState.zoom}">
+                <span>+</span>
+              </div>
+              <div class="au-crop-acts">
+                <button type="button" class="au-txt" id="auCropCancel">Hủy</button>
+                <button type="button" class="au-crop-save" id="auCropSave">Lưu avatar</button>
+              </div>
+            </div>`;
+        } else if (rightView === 'picker') {
+          const modeTabs = `
+            <div style="display:inline-flex;align-items:center;gap:16px">
+              <button type="button" class="au-txt ${pickerMode === 'avatar' ? 'on' : ''}" data-pmode="avatar">Ảnh đại diện</button>
+              <button type="button" class="au-txt ${pickerMode === 'frame' ? 'on' : ''}" data-pmode="frame">Khung viền</button>
+            </div>`;
+          if (pickerMode === 'frame') {
+            const frameGridHtml = AVATAR_FRAMES.map(fr => {
+              const active = curFrame === fr.id || (!curFrame && fr.id === 'none');
+              return `<button type="button" class="au-pk-frame-item ${active ? 'active' : ''}" data-frame="${escapeHtml(fr.id)}" title="${escapeHtml(fr.label)}" aria-label="${escapeHtml(fr.label)}">
+                ${avatarWithFrameHtml({ id: curUser.id, display_name: bestName(), avatar_url: avRaw, user_metadata: curUser.user_metadata }, 64, { frameOverride: fr.id, fallbackRandom: true })}
+              </button>`;
+            }).join('');
+            rightBodyHtml = `
+              <div class="au-pf-picker">
+                <div class="au-pk-top" style="min-height:34px">
+                  ${modeTabs}
+                  <span style="width:1px"></span>
+                </div>
+                <div class="au-pk-frames">${frameGridHtml}</div>
+              </div>`;
+          } else {
+            const list = activeCat === 'all' ? catalog.items : catalog.items.filter(x => x.cat === activeCat);
+            const tabBtns = [{ id: 'all', label: 'Tất cả' }, ...catalog.categories].map(c =>
+              `<button type="button" class="au-txt ${activeCat === c.id ? 'on' : ''}" data-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`
+            ).join('');
+            const letter0 = (bestName().trim()[0] || 'U').toUpperCase();
+            const resetTile = googlePic
+              ? `<button type="button" class="au-pk-item ${!avRaw ? 'active' : ''}" id="auAvReset" title="Mặc định (ảnh Google)"><img src="${escapeHtml(googlePic)}" alt="" loading="lazy"></button>`
+              : `<button type="button" class="au-pk-item au-pk-item-default ${!avRaw ? 'active' : ''}" id="auAvReset" title="Mặc định"><span>${escapeHtml(letter0)}</span></button>`;
+            const uploadTile = savedUploadUrl
+              ? `<button type="button" class="au-pk-item ${avRaw === savedUploadUrl || (avRaw && avRaw.includes('/storage/v1/object/public/avatars/')) ? 'active' : ''}" id="auAvSavedUpload" title="Ảnh đã tải lên"><img src="${escapeHtml(savedUploadUrl)}" alt="" loading="lazy"></button>`
+              : '';
+            const gridHtml = resetTile + uploadTile + list.map(it => {
+              const pval = `preset:${it.id}`;
+              const isAct = avRaw === pval;
+              return `<button type="button" class="au-pk-item ${isAct ? 'active' : ''}" data-preset="${escapeHtml(it.id)}" title="${escapeHtml(it.id)}"><img src="${escapeHtml(it.src)}" alt="" loading="lazy"></button>`;
+            }).join('');
+            rightBodyHtml = `
+              <div class="au-pf-picker">
+                <div class="au-pk-top" style="min-height:34px">
+                  ${modeTabs}
+                  <button type="button" class="au-pk-upload" id="auAvUploadBtn">+ Tải ảnh từ máy</button>
+                  <input type="file" id="auAvFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                </div>
+                <div class="au-pk-tabs">${tabBtns}</div>
+                <div class="au-pk-grid">${gridHtml}</div>
+              </div>`;
+          }
+        } else {
+          const srk = getRoleMeta(showcaseRole);
+          const perksHtml = (srk.perks || []).map(p => `<li>${escapeHtml(p)}</li>`).join('');
+          const stripHtml = ALL_ROLE_KEYS.map(rkKey => {
+            const rm = getRoleMeta(rkKey);
+            const isSel = rkKey === showcaseRole;
+            const isMine = rkKey === role;
+            return `<button type="button" data-pick-role="${escapeHtml(rkKey)}" title="${escapeHtml(rm.label)}${isMine ? ' (Của bạn)' : ''}" style="border:0;background:${isSel ? 'color-mix(in srgb,' + rm.color + ' 16%,transparent)' : 'transparent'};border-radius:10px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;transition:background .15s,transform .15s;outline:${isSel ? '1.5px solid ' + rm.color : '1.5px solid transparent'}">
+              ${rankBadgeHtml(rkKey, { size: 42, noAura: true })}
+              <span style="font:600 .66rem/1.15 var(--mt-font);color:${isSel ? rm.color : 'var(--mt-sub)'};white-space:nowrap">${escapeHtml(rm.label)}</span>
+              ${isMine ? `<span style="width:4px;height:4px;border-radius:50%;background:${rm.color}"></span>` : '<span style="width:4px;height:4px"></span>'}
+            </button>`;
+          }).join('');
+          rightBodyHtml = `
+            <div class="au-pf-rank" style="justify-content:space-between;gap:10px;padding:10px 0 4px">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+                ${rankBadgeHtml(showcaseRole, { size: 224, cls: 'assemble hoverable' })}
+                <div class="au-role-txt" style="color:${srk.color};font-size:1.08rem;letter-spacing:.12em">${escapeHtml(srk.label)}${showcaseRole === role ? ' · <span style="opacity:.7;font-size:.74rem">cấp của bạn</span>' : ''}${showcaseRole === role && banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
+                ${perksHtml ? `<ul class="au-pf-perks">${perksHtml}</ul>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 2px 2px;width:100%">${stripHtml}</div>
+            </div>`;
+        }
+
+        dlg.innerHTML = `
+          <div class="au-h"><h2>${escapeHtml(hdrTitle)}</h2><button type="button" class="au-x" aria-label="Đóng">×</button></div>
+          <div class="au-pf-grid">
+            <aside class="au-pf-left">
+              <button type="button" class="au-av-btn ${rightView === 'picker' ? 'open' : ''}" id="auAvToggle" title="Bấm để mở chọn avatar & khung viền">
+                <span class="au-av-btn-inner">
+                  ${avatarWithFrameHtml(avUser, 168, { fallbackRandom: !avUrl })}
+                  <span class="au-av-hint">đổi avatar</span>
+                </span>
+              </button>
+              <div class="au-name" id="auNameRow" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%">
+                <span id="auNameTxt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(bestName())}</span>
+                <button type="button" id="auEditName" aria-label="Đổi tên đăng nhập" title="Đổi tên đăng nhập" style="border:0;background:transparent;color:var(--mt-sub);padding:2px;cursor:pointer;display:inline-flex;align-items:center;flex:none">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                </button>
+              </div>
+              <div class="au-role-txt" style="color:${rk.color};font-size:.78rem">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
+              <button type="button" id="auLeftBadge" title="Xem toàn bộ huy hiệu" style="border:0;background:transparent;padding:6px;cursor:pointer;margin-top:4px;display:inline-grid;place-items:center;transition:transform .16s ease">
+                ${rankBadgeHtml(role, { size: 116, cls: 'idle hoverable' })}
+              </button>
+              <div class="au-sync" style="justify-content:center"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
+            </aside>
+            <section class="au-pf-right">
+              ${rightBodyHtml}
+              <div class="au-msg ${msgCls}" id="auMsg" style="flex:none;margin:4px 0 6px">${escapeHtml(msgText)}</div>
+              <div class="au-pf-foot">
+                <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+                  <button type="button" class="au-txt" id="auExpJson">Xuất JSON</button>
+                  <button type="button" class="au-txt" id="auImpJson">Nhập JSON</button>
+                  ${canLinkGoogle ? '<button type="button" class="au-txt" id="auLinkGoogle">Liên kết Google</button>' : ''}
+                  <input type="file" id="auImpFile" accept=".json,application/json" hidden>
+                </div>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+                  <button type="button" class="au-txt" id="auPull">Tải Về</button>
+                  <button type="button" class="au-txt pri" id="auPush">Đẩy Lên</button>
+                  <button type="button" class="au-txt bad" id="auOut">Đăng Xuất</button>
+                </div>
+              </div>
+            </section>
+          </div>`;
+
+        dlg.querySelector('.au-x').onclick = () => dlg.close();
+        const msg = dlg.querySelector('#auMsg');
+
+        // Inline edit tên đăng nhập ngay tại chỗ (Enter hoặc blur tự lưu, Esc hủy)
+        const editNameBtn = dlg.querySelector('#auEditName');
+        const nameRow = dlg.querySelector('#auNameRow');
+        if (editNameBtn && nameRow) {
+          editNameBtn.onclick = () => {
+            const oldName = bestName();
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'au-inline-name-in';
+            inp.value = oldName;
+            inp.maxLength = 32;
+            nameRow.innerHTML = '';
+            nameRow.appendChild(inp);
+            inp.focus();
+            inp.select();
+            let done = false;
+            const finish = async save => {
+              if (done) return;
+              done = true;
+              const next = inp.value.trim();
+              if (!save || next === oldName) { renderProfileView(); return; }
+              if (next.length < 3 || /\s/.test(next)) {
+                renderProfileView('Tên tối thiểu 3 ký tự, không khoảng trắng.', 'err'); return;
+              }
+              const { error } = await sb.from('profiles').update({ display_name: next }).eq('id', curUser.id);
+              if (error) {
+                const em = String(error.message || '');
+                renderProfileView(/duplicate|unique/i.test(em) ? 'Tên đăng nhập này đã có người dùng.' : em, 'err');
+                return;
+              }
+              if (curProfile) curProfile.display_name = next;
+              renderBtn();
+              renderProfileView('Đã đổi tên đăng nhập!', 'ok');
+            };
+            inp.onkeydown = ev => {
+              if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+              else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+            };
+            inp.onblur = () => finish(true);
+          };
+        }
+
+        dlg.querySelector('#auAvToggle').onclick = () => {
+          rightView = 'picker';
+          renderProfileView();
+        };
+        const leftBadgeBtn = dlg.querySelector('#auLeftBadge');
+        if (leftBadgeBtn) {
+          leftBadgeBtn.onclick = () => {
+            rightView = rightView === 'rank' ? 'picker' : 'rank';
+            renderProfileView();
+          };
+        }
+
+        if (rightView === 'crop' && cropState) {
+          const stage = dlg.querySelector('#auCropStage');
+          const cImg = dlg.querySelector('#auCropImg');
+          const zoomIn = dlg.querySelector('#auCropZoom');
+          const STAGE_SZ = 264;
+          const baseScale = STAGE_SZ / Math.min(cropState.natW, cropState.natH);
+          const clampPan = () => {
+            const sc = baseScale * cropState.zoom;
+            const maxX = Math.max(0, (cropState.natW * sc - STAGE_SZ) / 2);
+            const maxY = Math.max(0, (cropState.natH * sc - STAGE_SZ) / 2);
+            cropState.tx = Math.max(-maxX, Math.min(maxX, cropState.tx));
+            cropState.ty = Math.max(-maxY, Math.min(maxY, cropState.ty));
+          };
+          const applyT = () => {
+            clampPan();
+            const sc = baseScale * cropState.zoom;
+            cImg.style.width = `${cropState.natW * sc}px`;
+            cImg.style.height = `${cropState.natH * sc}px`;
+            cImg.style.transform = `translate(calc(-50% + ${cropState.tx}px), calc(-50% + ${cropState.ty}px))`;
+          };
+          applyT();
+          zoomIn.oninput = () => { cropState.zoom = Number(zoomIn.value) || 1; applyT(); };
+          stage.onwheel = ev => {
+            ev.preventDefault();
+            const delta = ev.deltaY < 0 ? 0.12 : -0.12;
+            cropState.zoom = Math.max(1, Math.min(3.5, cropState.zoom + delta));
+            zoomIn.value = String(cropState.zoom);
+            applyT();
+          };
+          let drag = null;
+          stage.onpointerdown = ev => {
+            drag = { x: ev.clientX, y: ev.clientY, tx: cropState.tx, ty: cropState.ty };
+            stage.setPointerCapture(ev.pointerId);
+          };
+          stage.onpointermove = ev => {
+            if (!drag) return;
+            cropState.tx = drag.tx + (ev.clientX - drag.x);
+            cropState.ty = drag.ty + (ev.clientY - drag.y);
+            applyT();
+          };
+          stage.onpointerup = () => { drag = null; };
+          stage.onpointercancel = () => { drag = null; };
+
+          const closeCrop = (notice = '', kind = '') => {
+            if (cropState && cropState.objUrl) URL.revokeObjectURL(cropState.objUrl);
+            cropState = null;
+            rightView = 'picker';
+            pickerMode = 'avatar';
+            renderProfileView(notice, kind);
+          };
+          dlg.querySelector('#auCropCancel').onclick = () => closeCrop();
+          dlg.querySelector('#auCropSave').onclick = async () => {
+            const btnSave = dlg.querySelector('#auCropSave');
+            btnSave.disabled = true;
+            msg.className = 'au-msg'; msg.textContent = 'Đang cắt nét & tải ảnh lên...';
+            try {
+              const OUT = 512;
+              const cv = document.createElement('canvas');
+              cv.width = OUT; cv.height = OUT;
+              const ctx = cv.getContext('2d');
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              const sc = baseScale * cropState.zoom;
+              const dispW = cropState.natW * sc;
+              const dispH = cropState.natH * sc;
+              const imgLeft = (STAGE_SZ - dispW) / 2 + cropState.tx;
+              const imgTop = (STAGE_SZ - dispH) / 2 + cropState.ty;
+              const sx = Math.max(0, -imgLeft / sc);
+              const sy = Math.max(0, -imgTop / sc);
+              const sSide = Math.min(cropState.natW - sx, cropState.natH - sy, STAGE_SZ / sc);
+              ctx.drawImage(cropState.img, sx, sy, sSide, sSide, 0, 0, OUT, OUT);
+              const blob = await new Promise((res, rej) => {
+                cv.toBlob(b => b ? res(b) : rej(new Error('Không xuất được ảnh.')), 'image/webp', 0.94);
+              });
+              const path = `${curUser.id}.webp`;
+              const { error: upErr } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/webp', upsert: true });
+              if (upErr) {
+                const um = String(upErr.message || '');
+                throw new Error(/bucket|not found|policy|row-level/i.test(um)
+                  ? 'Chưa cấu hình bucket "avatars" trên Supabase — hãy chạy phần 10 trong supabase-schema.sql.'
+                  : (um || 'Lỗi tải ảnh lên.'));
+              }
+              const { data: pub } = sb.storage.from('avatars').getPublicUrl(path);
+              const finalUrl = `${pub.publicUrl}?v=${Date.now()}`;
+              savedUploadUrl = finalUrl;
+              try { localStorage.setItem(uploadCacheKey, finalUrl); } catch {}
+              const res = await saveAvatarChoice(finalUrl, false);
+              if (res.ok) closeCrop('Đã cập nhật avatar nét cao!', 'ok');
+              else { btnSave.disabled = false; msg.className = 'au-msg err'; msg.textContent = res.error ? res.error.message : 'Lỗi lưu đường dẫn ảnh.'; }
+            } catch (err) {
+              btnSave.disabled = false;
+              msg.className = 'au-msg err'; msg.textContent = err.message || 'Không tải được ảnh.';
+            }
+          };
+        } else if (rightView === 'picker') {
+          dlg.querySelectorAll('[data-pmode]').forEach(b => {
+            b.onclick = () => { pickerMode = b.dataset.pmode; renderProfileView(); };
+          });
+          if (pickerMode === 'frame') {
+            dlg.querySelectorAll('[data-frame]').forEach(b => {
+              b.onclick = async () => {
+                const fid = b.dataset.frame;
+                msg.className = 'au-msg'; msg.textContent = 'Đang lưu khung viền...';
+                const res = await saveAvatarFrame(fid);
+                if (res.ok) renderProfileView('Đã đổi khung viền!', 'ok');
+                else { msg.className = 'au-msg err'; msg.textContent = res.error ? res.error.message : 'Không lưu được khung.'; }
+              };
+            });
+          } else {
+            dlg.querySelectorAll('[data-cat]').forEach(b => {
+              b.onclick = () => { activeCat = b.dataset.cat; renderProfileView(); };
+            });
+            dlg.querySelectorAll('[data-preset]').forEach(b => {
+              b.onclick = async () => {
+                const id = b.dataset.preset;
+                msg.className = 'au-msg'; msg.textContent = 'Đang lưu avatar...';
+                // Giữ lại file đã tải lên để user bấm dùng lại nhanh sau này
+                const res = await saveAvatarChoice(`preset:${id}`, false);
+                if (res.ok) renderProfileView('Đã đổi avatar!', 'ok');
+                else { msg.className = 'au-msg err'; msg.textContent = res.error ? res.error.message : 'Không lưu được avatar.'; }
+              };
+            });
+            const savedUpBtn = dlg.querySelector('#auAvSavedUpload');
+            if (savedUpBtn) savedUpBtn.onclick = async () => {
+              msg.className = 'au-msg'; msg.textContent = 'Đang dùng lại ảnh đã tải lên...';
+              const res = await saveAvatarChoice(savedUploadUrl, false);
+              if (res.ok) renderProfileView('Đã dùng lại ảnh đã tải lên!', 'ok');
+              else { msg.className = 'au-msg err'; msg.textContent = res.error ? res.error.message : 'Không lưu được avatar.'; }
+            };
+            const rstBtn = dlg.querySelector('#auAvReset');
+            if (rstBtn) rstBtn.onclick = async () => {
+              // Giữ lại file đã tải lên để user bấm dùng lại nhanh sau này
+              const res = await saveAvatarChoice('', false);
+              if (res.ok) renderProfileView('Đã đặt lại avatar mặc định.', 'ok');
+              else { msg.className = 'au-msg err'; msg.textContent = res.error ? res.error.message : 'Lỗi đặt lại.'; }
+            };
+            const avFile = dlg.querySelector('#auAvFile');
+            dlg.querySelector('#auAvUploadBtn').onclick = () => { avFile.value = ''; avFile.click(); };
+            avFile.onchange = e => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              if (f.size > 10 * 1024 * 1024) {
+                msg.className = 'au-msg err'; msg.textContent = 'Ảnh quá lớn (tối đa 10 MB).'; return;
+              }
+              const objUrl = URL.createObjectURL(f);
+              const probe = new Image();
+              probe.onload = () => {
+                if (cropState && cropState.objUrl) URL.revokeObjectURL(cropState.objUrl);
+                cropState = {
+                  objUrl,
+                  img: probe,
+                  natW: probe.naturalWidth || probe.width,
+                  natH: probe.naturalHeight || probe.height,
+                  zoom: 1,
+                  tx: 0,
+                  ty: 0
+                };
+                rightView = 'crop';
+                renderProfileView();
+              };
+              probe.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                msg.className = 'au-msg err'; msg.textContent = 'File không phải ảnh hợp lệ.';
+              };
+              probe.src = objUrl;
+            };
+          }
+        } else {
+          const bw = dlg.querySelector('.au-pf-right .au-pf-rank .rb-wrap');
+          if (bw) {
+            setTimeout(() => { bw.classList.remove('assemble'); bw.classList.add('idle'); }, 2550);
+          }
+          dlg.querySelectorAll('[data-pick-role]').forEach(b => {
+            b.onclick = () => {
+              showcaseRole = b.dataset.pickRole;
+              renderProfileView();
+            };
+          });
+        }
+
+        dlg.querySelector('#auExpJson').onclick = () => {
+          const r = exportJsonBackup('');
+          msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
+          msg.textContent = r.ok ? 'Đã tải file sao lưu JSON (toàn bộ môn).' : 'Chưa có dữ liệu để xuất.';
+        };
+        const impFile = dlg.querySelector('#auImpFile');
+        dlg.querySelector('#auImpJson').onclick = () => { impFile.value = ''; impFile.click(); };
+        impFile.onchange = async e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          try {
+            const n = await importJsonBackup(f, '');
+            msg.className = 'au-msg ok'; msg.textContent = `Đã gộp thông minh ${n} mục từ file JSON.`;
+          } catch (err) {
+            msg.className = 'au-msg err'; msg.textContent = err.message || 'Lỗi đọc file JSON.';
+          }
+        };
+        dlg.querySelector('#auPull').onclick = async () => {
+          msg.className = 'au-msg'; msg.textContent = 'Đang tải dữ liệu từ cloud...';
+          const r = await pullState(true);
+          if (r.ok && r.applied) { msg.className = 'au-msg ok'; msg.textContent = 'Đã tải xong — đang làm mới trang...'; setTimeout(() => location.reload(), 500); }
+          else if (r.ok) { msg.className = 'au-msg ok'; msg.textContent = 'Dữ liệu đã đồng bộ.'; }
+          else { msg.className = 'au-msg err'; msg.textContent = r.error ? r.error.message : 'Lỗi tải dữ liệu.'; }
+        };
+        dlg.querySelector('#auPush').onclick = async () => {
+          msg.className = 'au-msg'; msg.textContent = 'Đang đẩy dữ liệu lên cloud...';
+          const r = await pushState();
+          msg.className = r.ok ? 'au-msg ok' : 'au-msg err';
+          msg.textContent = r.ok ? 'Đã lưu lên cloud thành công.' : (r.error ? r.error.message : 'Không thể lưu.');
+        };
+        const linkGBtn = dlg.querySelector('#auLinkGoogle');
+        if (linkGBtn) linkGBtn.onclick = async () => {
+          msg.className = 'au-msg'; msg.textContent = 'Đang chuyển sang Google để liên kết...';
+          const { error } = await sb.auth.linkIdentity({
+            provider: 'google',
+            options: { redirectTo: location.origin + location.pathname }
+          });
+          if (error) {
+            msg.className = 'au-msg err';
+            msg.textContent = /manual linking|disabled/i.test(error.message || '')
+              ? 'Hãy bật "Manual Linking" trong Supabase → Authentication → Providers trước.'
+              : (error.message || 'Không liên kết được Google.');
+          }
+        };
+        const outBtn = dlg.querySelector('#auOut');
+        if (outBtn) outBtn.onclick = () => {
+          const old = dlg.querySelector('#auOutConfirm');
+          if (old) { old.remove(); return; }
+          const wrap = document.createElement('div');
+          wrap.id = 'auOutConfirm';
+          wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 0 4px;font-size:.82rem;color:var(--mt-sub)';
+          wrap.innerHTML =
+            '<span style="flex:1 1 100%">Xóa tiến độ trên máy này khi đăng xuất? (Bản trên cloud vẫn giữ nguyên.)</span>' +
+            '<button type="button" class="au-txt" data-out="clear" style="color:var(--mt-error,#f85149)">Xóa trên máy</button>' +
+            '<button type="button" class="au-txt pri" data-out="keep">Giữ lại</button>' +
+            '<button type="button" class="au-txt" data-out="cancel">Hủy</button>';
+          msg.parentNode.insertBefore(wrap, msg.nextSibling);
+          wrap.querySelector('[data-out="cancel"]').onclick = () => wrap.remove();
+          wrap.querySelector('[data-out="keep"]').onclick = async () => { await performSignOut(false); dlg.close(); };
+          wrap.querySelector('[data-out="clear"]').onclick = async () => { await performSignOut(true); dlg.close(); };
         };
       };
+
+      renderProfileView();
       dlg.showModal();
       return;
     }
@@ -3384,6 +4372,11 @@
     loadPermissions,
     savePermissions,
     rankBadgeHtml,
+    avatarWithFrameHtml,
+    avatarFrameSvg,
+    resolveAvatarUrl,
+    deterministicAvatarSrc,
+    getAvatarFrames: () => AVATAR_FRAMES.slice(),
     openRoleShowcase,
     showRoleTransition,
     openAuthModal,
