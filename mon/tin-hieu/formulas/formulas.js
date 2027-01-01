@@ -54,7 +54,11 @@ window.FORMULAS = (() => {
         document.body.insertAdjacentHTML('beforeend', `
 <div id="fPop" role="dialog" aria-modal="true" aria-label="Bảng tra công thức Fourier">
   <div class="fpop-box">
-    <button type="button" class="fpop-close" id="fpopClose" aria-label="Đóng bảng tra (Esc)">✕</button>
+    <div class="fpop-head">
+      <b class="fpop-h-title">Σ Bảng tra công thức Fourier</b>
+      <input type="search" id="fpopSearch" class="fpop-search" placeholder="Tìm nhanh (vd: rect, sinc, Parseval, tích chập...)" aria-label="Tìm công thức">
+      <button type="button" class="fpop-close" id="fpopClose" aria-label="Đóng bảng tra (Esc)">✕</button>
+    </div>
     <div class="fpop-body"><div class="fpop-grid">${
         cols.map(c => `<div class="fpop-col"><div class="fpop-col-title">${esc(c.title)}</div>${c.cards.map(cardHTML).join('')}</div>`).join('')
     }</div></div>
@@ -62,6 +66,32 @@ window.FORMULAS = (() => {
 </div>`);
         el = document.getElementById('fPop');
         el.onclick = e => { if (e.target === el || e.target.closest('#fpopClose')) toggle(false); };
+        const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const search = document.getElementById('fpopSearch');
+        if (search) {
+            search.addEventListener('input', () => {
+                const kw = norm(search.value.trim());
+                el.querySelectorAll('.fpop-col').forEach(col => {
+                    let anyCol = false;
+                    col.querySelectorAll('.fpop-card').forEach(card => {
+                        const rows = [...card.querySelectorAll('tbody tr')];
+                        const headMatch = !kw || norm(card.querySelector('.fpop-header')?.textContent || '').includes(kw);
+                        let anyRow = false;
+                        if (rows.length) {
+                            rows.forEach(tr => {
+                                const hit = headMatch || norm(tr.textContent || '').includes(kw);
+                                tr.hidden = !hit;
+                                if (hit) anyRow = true;
+                            });
+                        }
+                        const show = !kw || headMatch || anyRow || norm(card.textContent || '').includes(kw);
+                        card.hidden = !show;
+                        if (show) anyCol = true;
+                    });
+                    col.hidden = !anyCol;
+                });
+            });
+        }
     }
 
     const isOpen = () => !!el && el.classList.contains('open');

@@ -80,7 +80,7 @@ window.QZ = (() => {
             if (!s) h += `<button class="qgo" data-go>Kiểm tra</button>`;
         } else {
             h += `<input class="qnum" inputmode="decimal" placeholder="Nhập đáp số" value="${s ? s.v : ''}" ${s ? 'disabled' : ''}>`;
-            if (!s) h += `<button class="qgo" data-go>Kiểm tra</button>`;
+            if (!s) h += `<button class="qgo" data-go>Kiểm tra</button><span class="qnum-keys" aria-label="Chèn ký tự nhanh"><button type="button" data-qkey="-">−</button><button type="button" data-qkey="/">/</button><button type="button" data-qkey=",">,</button></span>`;
         }
         if (s && (q.k == 'num' || q.k == 'yn')) h += `<span class="qv ${s.ok ? 'qok' : 'qbad'}">${s.ok ? '✓ Đúng' : '✗ Đáp án: ' + q.d}</span>`;
         else if (s && q.k == 'multi') h += `<span class="qv ${s.ok ? 'qok' : 'qbad'}">${s.ok ? '✓ Đúng' : '✗ Sai'}</span>`;
@@ -157,6 +157,19 @@ window.QZ = (() => {
         const b = e.target.closest('button'); if (!b) return false;
         const a = b.closest('.qz-q'); if (!a) return false;
         const q = byId(a.dataset.id);
+        if ('qkey' in b.dataset) {
+            const inp = a.querySelector('.qnum');
+            if (inp && !inp.disabled) {
+                const start = inp.selectionStart ?? inp.value.length;
+                const end = inp.selectionEnd ?? inp.value.length;
+                const tok = b.dataset.qkey;
+                inp.value = inp.value.slice(0, start) + tok + inp.value.slice(end);
+                const pos = start + tok.length;
+                try { inp.setSelectionRange(pos, pos); } catch (err) {}
+                inp.focus();
+            }
+            return true;
+        }
         if ('re' in b.dataset) { delete S[q.id]; delete tmp[q.id]; save(); afterChange(q.id); return true; }
         if ('ex' in b.dataset) { toggleEx(q); return true; }
         if ('go' in b.dataset) { check(q, a); return true; }
@@ -178,6 +191,7 @@ window.QZ = (() => {
         init(); pageOn = true; sel = null;
         c.innerHTML = '<div class="qz-bar"><button class="qtab" id="qzRt" title="Danh sách câu">☷</button><select id="qzTabs" class="qtab" aria-label="Chủ đề"></select><span class="qz-st" id="qzSt"></span><button class="qtab" id="qzFl" title="Chỉ hiện câu chưa làm / làm sai">Chưa đúng</button><button class="qtab" id="qzRs" title="Xoá kết quả">↺ Xoá</button></div><div class="qz-wrap"><div id="qzList" class="qz-list"></div><aside id="qzSide" class="qz-side qzx"></aside></div>';
         g('qzTabs').onchange = e => { clearWrongExcept(null); cur = +e.target.value; pageRender(); scrollTo(0, 0); };
+        c.onpointerdown = e => { if (e.target.closest('[data-qkey]')) e.preventDefault(); };
         c.onclick = e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.id == 'qzFl') { flt = !flt; pageRender(); return; }
@@ -200,6 +214,7 @@ window.QZ = (() => {
         const q = D[pi];
         clearWrongExcept(q ? q.id : null);
         g('qzpMain').innerHTML = art(q, true); g('qzpRail').innerHTML = railHTML(D, q.id);
+        const pos = g('qzpPos'); if (pos) pos.textContent = `${pi + 1} / ${D.length}`;
         const c = g('qzpRail').querySelector('.qcur'); if (c) c.scrollIntoView({ block: 'nearest' });
         g('qzpMain').scrollTop = 0;
         typeset(g('qzpMain'));
@@ -230,17 +245,89 @@ window.QZ = (() => {
   <div class="qzp-box">
     <button type="button" class="qzp-close" id="qzpClose" aria-label="Đóng quiz (Esc)">✕</button>
     <div class="qzp-rail" id="qzpRail"></div>
-    <div class="qzp-main" id="qzpMain"></div>
+    <div class="qzp-body">
+      <div class="qzp-main" id="qzpMain"></div>
+      <div class="qzp-thumb-bar" role="navigation" aria-label="Điều hướng nhanh">
+        <button type="button" id="qzpPrev">← Trước</button>
+        <button type="button" id="qzpRailBtn" title="Mở danh sách câu"><span id="qzpPos"></span></button>
+        <button type="button" id="qzpFormula" title="Mở bảng tra công thức Fourier (H)">Σ Công thức</button>
+        <button type="button" id="qzpNext" class="qzp-primary">Sau →</button>
+      </div>
+    </div>
   </div>
 </div>
 <div class="qz-rail" id="qzRail"></div>`);
         g('qzRail').onclick = e => { const b = e.target.closest('[data-r]'); if (b) goto(b.dataset.r); };
+        g('qzPop').onpointerdown = e => { if (e.target.closest('[data-qkey]')) e.preventDefault(); };
         g('qzPop').onclick = e => {
             if (e.target === g('qzPop') || e.target.closest('#qzpClose')) { toggle(false); return; }
-            const r = e.target.closest('[data-r]'); if (r) { pi = D.findIndex(q => q.id == r.dataset.r); popRender(); return; }
+            if (e.target.closest('#qzpPrev')) { pi = (pi - 1 + D.length) % D.length; popRender(); return; }
+            if (e.target.closest('#qzpNext')) { pi = (pi + 1) % D.length; popRender(); return; }
+            if (e.target.closest('#qzpRailBtn')) { g('qzpRail').classList.toggle('open'); return; }
+            if (e.target.closest('#qzpFormula')) { window.FORMULAS?.toggle(true); return; }
+            const r = e.target.closest('[data-r]'); if (r) { pi = D.findIndex(q => q.id == r.dataset.r); g('qzpRail').classList.remove('open'); popRender(); return; }
+            if (g('qzpRail').classList.contains('open') && !e.target.closest('#qzpRail')) g('qzpRail').classList.remove('open');
             act(e, true);
         };
         g('qzPop').onkeydown = e => { if (e.key == 'Enter' && e.target.classList.contains('qnum')) { const a = e.target.closest('.qz-q'); check(byId(a.dataset.id), a); } };
+
+        // Vuốt trái/phải mượt để đổi câu trong popup M
+        const main = g('qzpMain');
+        let sx = 0, sy = 0, locked = null, cardEl = null;
+        const inHScroll = el => {
+            for (let n = el; n && n !== main; n = n.parentElement) {
+                if (n.scrollWidth > n.clientWidth + 4) {
+                    const ov = getComputedStyle(n).overflowX;
+                    if (ov === 'auto' || ov === 'scroll') return true;
+                }
+            }
+            return false;
+        };
+        const resetCard = () => {
+            if (!cardEl) return;
+            cardEl.style.transition = 'transform .18s ease, opacity .18s ease';
+            cardEl.style.transform = '';
+            cardEl.style.opacity = '';
+            cardEl = null;
+        };
+        main.addEventListener('touchstart', e => {
+            if (e.touches.length !== 1 || g('qzpRail').classList.contains('open')) return;
+            if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+            const x = e.touches[0].clientX;
+            if (x < 24 || x > window.innerWidth - 24) return;
+            if (inHScroll(e.target)) return;
+            sx = x; sy = e.touches[0].clientY; locked = null;
+            cardEl = main.querySelector('.qz-q');
+            if (cardEl) cardEl.style.transition = 'none';
+        }, { passive: true });
+        main.addEventListener('touchmove', e => {
+            if (!sx || e.touches.length !== 1 || !cardEl) return;
+            const dx = e.touches[0].clientX - sx;
+            const dy = e.touches[0].clientY - sy;
+            if (locked === null) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                locked = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+            }
+            if (locked !== 'h') return;
+            const shift = Math.max(-130, Math.min(130, dx * 0.65));
+            cardEl.style.transform = `translateX(${shift}px)`;
+            cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(shift) / 340));
+        }, { passive: true });
+        main.addEventListener('touchend', e => {
+            if (!sx || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            const wasH = locked === 'h';
+            sx = 0; sy = 0; locked = null;
+            if (wasH && Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                cardEl = null;
+                pi = (pi + (dx < 0 ? 1 : -1) + D.length) % D.length;
+                popRender();
+            } else {
+                resetCard();
+            }
+        }, { passive: true });
+        main.addEventListener('touchcancel', () => { sx = 0; sy = 0; locked = null; resetCard(); }, { passive: true });
     }
     return { mount, unmount, toggle, isOpen, key };
 })();

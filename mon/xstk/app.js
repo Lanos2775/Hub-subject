@@ -1709,6 +1709,67 @@ document.addEventListener('keydown', e => {
   else if (/^[1-4]$/.test(e.key)) { const o = document.querySelectorAll('.fl-opt')[+e.key - 1]; if (o && !o.disabled) o.click(); }
 });
 
+/* ---------- vuốt trái/phải mượt trên điện thoại để đổi câu ---------- */
+(() => {
+  let sx = 0, sy = 0, locked = null, targetEl = null;
+  const inHScroll = (el, stop) => {
+    for (let n = el; n && n !== stop; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 4) {
+        const ov = getComputedStyle(n).overflowX;
+        if (ov === 'auto' || ov === 'scroll') return true;
+      }
+    }
+    return false;
+  };
+  const resetTarget = () => {
+    if (!targetEl) return;
+    targetEl.style.transition = 'transform .18s ease, opacity .18s ease';
+    targetEl.style.transform = '';
+    targetEl.style.opacity = '';
+    targetEl = null;
+  };
+  document.addEventListener('touchstart', e => {
+    if (!S.level || e.touches.length !== 1 || document.body.classList.contains('side-open')) return;
+    if (document.querySelector('.fl-exam-ov, #dmOv:not([hidden]), #a4Ov:not([hidden]), #a4CkOv:not([hidden])')) return;
+    const main = e.target.closest && e.target.closest('.fl-main');
+    if (!main) return;
+    if (e.target.closest('input,textarea,select,[contenteditable],.fl-a4-stage')) return;
+    const x = e.touches[0].clientX;
+    if (x < 24 || x > window.innerWidth - 24) return;
+    if (inHScroll(e.target, main)) return;
+    sx = x; sy = e.touches[0].clientY; locked = null;
+    targetEl = main.querySelector('.fl-qpane') || main.querySelector('.fl-cols');
+    if (targetEl) targetEl.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!sx || e.touches.length !== 1 || !targetEl) return;
+    const dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (locked === null) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      locked = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+    }
+    if (locked !== 'h') return;
+    const shift = Math.max(-120, Math.min(120, dx * 0.6));
+    targetEl.style.transform = `translateX(${shift}px)`;
+    targetEl.style.opacity = String(Math.max(0.6, 1 - Math.abs(shift) / 360));
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!sx || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    const wasH = locked === 'h';
+    sx = 0; sy = 0; locked = null;
+    if (wasH && Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      targetEl = null;
+      go(dx < 0 ? 1 : -1);
+    } else {
+      resetTarget();
+    }
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { sx = 0; sy = 0; locked = null; resetTarget(); }, { passive: true });
+})();
+
 window.addEventListener('pagehide', () => { if (S.level) remember(); });
 window.addEventListener('beforeunload', () => { if (S.level) remember(); });
 W = activeWeeks()[0];
