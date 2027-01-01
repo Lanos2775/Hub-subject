@@ -238,6 +238,8 @@
       }
       emptyEl.hidden = true;
       setCurrent(popupKey);
+      const posEl = dialog.querySelector('[data-trr-rail]');
+      if (posEl) posEl.textContent = `${Math.max(0, allKeys.indexOf(popupKey)) + 1} / ${allKeys.length}`;
       activeEntry.jump.scrollIntoView({ block: 'nearest' });
       updateScore();
       typesetVisible();
@@ -475,6 +477,7 @@
                 inputmode="${q.textAnswer ? 'text' : 'decimal'}"
                 placeholder="${q.textAnswer ? 'Nhập đáp án' : 'Nhập số hoặc phân số'}">
               <button type="button" class="qm-primary" data-check>Kiểm tra</button>
+              ${q.textAnswer ? '' : `<span class="qm-num-keys" aria-label="Chèn ký tự nhanh"><button type="button" data-qkey="-">−</button><button type="button" data-qkey="/">/</button><button type="button" data-qkey=",">,</button></span>`}
               <span class="qm-tip">${q.textAnswer ? 'Nhập ngắn gọn theo đúng yêu cầu đề.' : 'Hỗ trợ số nguyên, thập phân hoặc phân số.'}</span>
             </div>`;
 
@@ -521,6 +524,20 @@
         });
         if (entry.checkBtn && entry.input) {
           entry.checkBtn.onclick = () => gradeFill(entry);
+          card.querySelectorAll('[data-qkey]').forEach(btn => {
+            btn.addEventListener('pointerdown', e => {
+              e.preventDefault();
+              if (entry.input.disabled) return;
+              const start = entry.input.selectionStart ?? entry.input.value.length;
+              const end = entry.input.selectionEnd ?? entry.input.value.length;
+              const tok = btn.dataset.qkey;
+              entry.input.value = entry.input.value.slice(0, start) + tok + entry.input.value.slice(end);
+              const pos = start + tok.length;
+              try { entry.input.setSelectionRange(pos, pos); } catch {}
+              entry.input.dispatchEvent(new Event('input', { bubbles: true }));
+              entry.input.focus();
+            });
+          });
           entry.input.addEventListener('input', () => {
             entry.input.classList.remove('qm-invalid');
             entry.errEl.textContent = '';
@@ -598,6 +615,82 @@
       setMenu(false);
       postVbar('show');
     });
+
+    // Thanh điều hướng 1 tay và vuốt trái/phải mượt cho chế độ popup từng câu
+    const thumbBar = document.createElement('div');
+    thumbBar.className = 'qm-thumb-bar';
+    thumbBar.setAttribute('role', 'navigation');
+    thumbBar.setAttribute('aria-label', 'Chuyển câu nhanh');
+    thumbBar.innerHTML = `
+      <button type="button" class="qm-tb-nav" data-trr-prev>← Trước</button>
+      <button type="button" class="qm-tb-pos" data-trr-rail title="Mở danh sách câu"></button>
+      <button type="button" class="qm-tb-nav qm-primary" data-trr-next>Sau →</button>`;
+    dialog.append(thumbBar);
+    const stepPopup = dir => {
+      if (mode !== 'popup' || !allKeys.length) return;
+      const idx = Math.max(0, allKeys.indexOf(popupKey));
+      popupKey = allKeys[(idx + dir + allKeys.length) % allKeys.length];
+      clearWrongExcept(popupKey);
+      applyFilters(true);
+    };
+    thumbBar.querySelector('[data-trr-prev]').onclick = () => stepPopup(-1);
+    thumbBar.querySelector('[data-trr-next]').onclick = () => stepPopup(1);
+    thumbBar.querySelector('[data-trr-rail]').onclick = () => setMenu(!rail.classList.contains('open'));
+
+    let sx = 0, sy = 0, locked = null, cardEl = null;
+    const inHScroll = el => {
+      for (let n = el; n && n !== page; n = n.parentElement) {
+        if (n.scrollWidth > n.clientWidth + 4) {
+          const ov = getComputedStyle(n).overflowX;
+          if (ov === 'auto' || ov === 'scroll') return true;
+        }
+      }
+      return false;
+    };
+    const resetCard = () => {
+      if (!cardEl) return;
+      cardEl.style.transition = 'transform .18s ease, opacity .18s ease';
+      cardEl.style.transform = '';
+      cardEl.style.opacity = '';
+      cardEl = null;
+    };
+    page.addEventListener('touchstart', e => {
+      if (mode !== 'popup' || e.touches.length !== 1 || rail.classList.contains('open')) return;
+      if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+      const x = e.touches[0].clientX;
+      if (x < 24 || x > window.innerWidth - 24) return;
+      if (inHScroll(e.target)) return;
+      sx = x; sy = e.touches[0].clientY; locked = null;
+      cardEl = entries.get(popupKey)?.card || null;
+      if (cardEl) cardEl.style.transition = 'none';
+    }, { passive: true });
+    page.addEventListener('touchmove', e => {
+      if (!sx || e.touches.length !== 1 || !cardEl) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (locked === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        locked = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+      }
+      if (locked !== 'h') return;
+      const shift = Math.max(-130, Math.min(130, dx * 0.65));
+      cardEl.style.transform = `translateX(${shift}px)`;
+      cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(shift) / 340));
+    }, { passive: true });
+    page.addEventListener('touchend', e => {
+      if (!sx || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      const wasH = locked === 'h';
+      sx = 0; sy = 0; locked = null;
+      if (wasH && Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        cardEl = null;
+        stepPopup(dx < 0 ? 1 : -1);
+      } else {
+        resetCard();
+      }
+    }, { passive: true });
+    page.addEventListener('touchcancel', () => { sx = 0; sy = 0; locked = null; resetCard(); }, { passive: true });
 
     applyFilters(true);
   }
