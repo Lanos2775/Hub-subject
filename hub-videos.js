@@ -95,6 +95,19 @@
       ],
       trap: 'Bẫy đề thi: Không được coi số đông là chân lý; không tách rời cảm tính khỏi lý tính (dễ rơi vào duy cảm hoặc duy lý).'
     },
+    {
+      key: 'triet-hoc:b7', subj: 'triet-hoc', vidId: 'b7', subjName: 'Triết học', badge: 'CH.3 · Bài 7', dur: '5:58', sec: 358,
+      src: 'mon/triet-hoc/video/triet-b7-hinh-thai-kinh-te-xa-hoi.html', thumb: 'mon/triet-hoc/video/thumbs/b7.jpg',
+      title: 'Học thuyết Hình thái Kinh tế – Xã hội',
+      short: 'Sản xuất vật chất, LLSX–QHSX (cái cây & cái chậu), CSHT–KTTT (móng & mái), 5 hình thái & bỏ qua TBCN.',
+      lead: 'Từ chiếc rìu đá đến cánh tay robot, cùng Trâm & Phúc qua hang đá, quán trà sữa, vườn cây vỡ chậu, công trường xây nhà và bến cảng để hiểu quy luật vận động của xã hội.',
+      sections: [
+        { heading: '1. Sản xuất vật chất & LLSX – QHSX', items: ['Sản xuất vật chất là nền tảng tồn tại và phát triển xã hội.', 'Phương thức sản xuất = Lực lượng sản xuất (người lao động là quan trọng nhất, công cụ là yếu tố động nhất) + Quan hệ sản xuất (sở hữu quyết định tổ chức quản lý và phân phối).', 'Quy luật: QHSX phải phù hợp với trình độ phát triển của LLSX (như cái chậu phải vừa với cái cây; lạc hậu hay vượt quá xa đều kìm hãm).'] },
+        { heading: '2. Cơ sở hạ tầng & Kiến trúc thượng tầng', items: ['CSHT là toàn bộ QHSX hợp thành cơ cấu kinh tế (KHÔNG gồm máy móc, nhà xưởng!).', 'KTTT là các quan điểm tư tưởng (chính trị, pháp luật, đạo đức...) và thiết chế tương ứng (nhà nước tác động mạnh nhất).', 'CSHT quyết định KTTT (móng quyết mái); KTTT tác động trở lại bảo vệ CSHT.'] },
+        { heading: '3. Quá trình lịch sử – tự nhiên & Việt Nam', items: ['5 hình thái: Cộng sản nguyên thủy → Chiếm hữu nô lệ → Phong kiến → Tư bản chủ nghĩa → Cộng sản chủ nghĩa.', 'Việt Nam quá độ lên CNXH bỏ qua chế độ TBCN: bỏ qua địa vị thống trị của QHSX và KTTT tư bản, nhưng vẫn tiếp thu thành tựu nhân loại (nhất là khoa học công nghệ).'] }
+      ],
+      trap: 'Bẫy đề thi: Máy móc, nhà xưởng KHÔNG thuộc cơ sở hạ tầng (chúng thuộc lực lượng sản xuất). Cơ sở hạ tầng chỉ gồm các quan hệ sản xuất.'
+    },
     // Vật lý bán dẫn (11 video)
     { key: 'ban-dan:0', subj: 'ban-dan', vidId: '0', subjName: 'Vật lý bán dẫn', badge: 'Tổng quan', dur: '9:01', sec: 541, src: 'mon/ban-dan/video/bai0-video/phan-0-tong-quan.html', thumb: 'mon/ban-dan/video/thumbs/b0.webp', title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
     { key: 'ban-dan:4', subj: 'ban-dan', vidId: '4', subjName: 'Vật lý bán dẫn', badge: 'Bài 4', dur: '22:06', sec: 1326, src: 'mon/ban-dan/video/bai4-video/buoi-4-video.html', thumb: 'mon/ban-dan/video/thumbs/b4.webp', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },
