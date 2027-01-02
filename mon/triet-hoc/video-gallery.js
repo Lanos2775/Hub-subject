@@ -335,22 +335,36 @@
       const ex = document.exitFullscreen || document.webkitExitFullscreen;
       if (ex) { try { Promise.resolve(ex.call(document)).catch(() => {}); } catch {} }
     }
+    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {}
     if (vpOv) { vpOv.classList.remove('vp-max'); vpOv.classList.remove('vp-rot'); }
     syncVidFs();
+  }
+  function lockVidLandscape() {
+    try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch {}
   }
   function toggleVidFs() {
     if (!vpOv || !vpBody) return;
     if (getFsEl() === vpBody || vpOv.classList.contains('vp-max') || vpOv.classList.contains('vp-rot')) { exitVidFs(); return; }
     const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     if (isCoarse && window.innerHeight > window.innerWidth) {
-      vpOv.classList.add('vp-max', 'vp-rot'); syncVidFs(); return;
+      const req0 = vpBody.requestFullscreen || vpBody.webkitRequestFullscreen;
+      if (req0) {
+        try {
+          const p0 = req0.call(vpBody);
+          if (p0 && typeof p0.then === 'function') {
+            p0.then(() => { lockVidLandscape(); syncVidFs(); }, () => { vpOv.classList.add('vp-max', 'vp-rot'); lockVidLandscape(); syncVidFs(); });
+            return;
+          }
+        } catch {}
+      }
+      vpOv.classList.add('vp-max', 'vp-rot'); lockVidLandscape(); syncVidFs(); return;
     }
     const req = vpBody.requestFullscreen || vpBody.webkitRequestFullscreen;
     if (req) {
       try {
         const res = req.call(vpBody);
         if (res && typeof res.then === 'function') {
-          res.then(syncVidFs, () => { vpOv.classList.add('vp-max'); syncVidFs(); });
+          res.then(() => { lockVidLandscape(); syncVidFs(); }, () => { vpOv.classList.add('vp-max'); syncVidFs(); });
           return;
         }
         syncVidFs(); return;

@@ -211,7 +211,19 @@
 .hv-item .hv-thumb{border-radius:7px}
 .hv-ititle{font:600 13px/1.36 var(--mt-font,sans-serif);color:var(--mt-text,#e6e6e1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #hubVidOv.hv-max .hv-player{position:fixed;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;z-index:250}
+#hubVidOv.hv-rot .hv-player{
+  position:fixed!important;top:50%!important;left:50%!important;
+  width:100dvh!important;height:100vw!important;aspect-ratio:auto!important;
+  border-radius:0!important;z-index:250!important;
+  transform:translate(-50%,-50%) rotate(90deg)!important;
+}
 @media(max-width:960px){.hv-watch{grid-template-columns:1fr;padding:6px 14px 32px}.hv-wrap{padding:8px 14px 36px}}
+@media(max-width:560px){
+  .hv-grid{grid-template-columns:1fr;gap:16px}
+  .hv-tabs{gap:14px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}
+  .hv-watch{padding:4px 10px 28px;gap:14px}
+  .hv-wrap{padding:6px 12px 28px}
+}
 `;
     document.head.appendChild(st);
   }
@@ -400,11 +412,52 @@
     window.addEventListener('message', e => {
       if (e.data && e.data.type === 'vp-toggle-fs' && frameEl && e.source === frameEl.contentWindow) {
         const box = ov.querySelector('.hv-player');
-        if (document.fullscreenElement) document.exitFullscreen?.();
-        else if (box && box.requestFullscreen) box.requestFullscreen().catch(() => ov.classList.toggle('hv-max'));
-        else ov.classList.toggle('hv-max');
+        const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        const lockLand = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch {} };
+        const unlockOri = () => { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {} };
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl || ov.classList.contains('hv-max') || ov.classList.contains('hv-rot')) {
+          if (fsEl) {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) { try { Promise.resolve(ex.call(document)).catch(() => {}); } catch {} }
+          }
+          ov.classList.remove('hv-max', 'hv-rot');
+          unlockOri();
+          return;
+        }
+        if (isCoarse && window.innerHeight > window.innerWidth) {
+          // Ưu tiên Fullscreen + lock ngang (Android Chrome), fallback xoay CSS (iOS Safari)
+          const req = box && (box.requestFullscreen || box.webkitRequestFullscreen);
+          if (req) {
+            try {
+              const p = req.call(box);
+              if (p && typeof p.then === 'function') {
+                p.then(() => { lockLand(); }, () => { ov.classList.add('hv-max', 'hv-rot'); lockLand(); });
+                return;
+              }
+            } catch {}
+          }
+          ov.classList.add('hv-max', 'hv-rot');
+          lockLand();
+          return;
+        }
+        const req = box && (box.requestFullscreen || box.webkitRequestFullscreen);
+        if (req) {
+          try {
+            const p = req.call(box);
+            if (p && typeof p.then === 'function') { p.then(lockLand, () => ov.classList.add('hv-max')); return; }
+          } catch {}
+        }
+        ov.classList.add('hv-max');
       }
     });
+    const onFsChange = () => {
+      if (!(document.fullscreenElement || document.webkitFullscreenElement) && !ov.classList.contains('hv-rot')) {
+        try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {}
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
   }
 
   function syncBtn(on) {

@@ -306,10 +306,8 @@ body:has(#hubGate.on,#fx:not([hidden])) #hubMusicBar{display:none!important}
 .hm-ic:active{transform:scale(.92)}
 .hm-ic.on{color:var(--mt-main,#e2b714)}
 
-@media(max-width:720px){
-  #hubMusicBar{max-width:44vw;gap:4px}
-  .hm-name{max-width:86px;font-size:11.5px}
-  .hm-prev,.hm-next{display:none}
+@media(max-width:860px){
+  #hubMusicBar{display:none!important}
 }
 
 /* Popup kiểu Spotify tối giản đúng tinh thần Hub */
