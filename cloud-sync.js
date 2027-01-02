@@ -1435,7 +1435,8 @@
       gap:10px;padding:28px 22px 18px;text-align:center;
       border-inline-end:1px solid var(--g);min-width:0;min-height:0;
     }
-    .au-pf-left .au-sync{margin-top:auto;padding-top:10px}
+    .au-pf-left .au-sync{margin-top:auto;padding-top:10px;order:5}
+    .au-pf-left #auLeftBadge{order:3}
     .au-inline-name-in{
       width:min(210px,100%);text-align:center;font:700 1.4rem/1.2 var(--mt-font);
       color:var(--mt-text);background:transparent;border:0;
@@ -1726,13 +1727,38 @@
     #accountBtn .au-btn-av{
       width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;flex:none;
     }
+    .au-pf-id{display:contents}
     @media (max-width:760px){
-      #authDlg.au-is-profile{width:calc(100dvw - 16px);height:90dvh;max-height:90dvh}
-      .au-pf-grid{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}
-      .au-pf-left{border-inline-end:0;border-bottom:1px solid var(--g);padding:18px 16px;gap:8px}
-      .au-av-btn{width:104px;height:104px;font-size:2.4rem}
-      .au-pf-right{padding:14px 16px 16px}
-      .au-pk-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+      #authDlg.au-is-profile{width:calc(100dvw - 14px);height:92dvh;max-height:92dvh}
+      .au-pf-grid{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+      .au-pf-left{
+        flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+        gap:12px;padding:12px 14px;text-align:left;
+        border-inline-end:0;border-bottom:1px solid var(--g);
+      }
+      .au-pf-id{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+      .au-pf-left .au-name{font-size:1.12rem!important;justify-content:flex-start!important}
+      .au-pf-left .au-role-txt{font-size:.7rem!important}
+      .au-pf-left .au-sync{margin-top:2px!important;padding-top:0!important;font-size:.68rem!important;justify-content:flex-start!important}
+      .au-av-btn{width:68px!important;height:68px!important;font-size:1.5rem!important}
+      .au-av-btn .au-av-wrap{width:68px!important;height:68px!important}
+      .au-av-btn .au-af-ring{inset:-3.5px!important}
+      .au-av-btn .au-af-ring::before{padding:2.5px!important}
+      .au-av-btn .au-av-core{font-size:1.5rem!important}
+      .au-av-hint{font-size:.62rem!important}
+      #auLeftBadge{padding:0!important;margin-top:0!important;flex:none}
+      #auLeftBadge .rb-wrap{width:56px!important;height:56px!important}
+      .au-pf-right{flex:1;min-height:0;overflow:hidden;padding:12px 14px 12px}
+      .au-pk-top{flex-wrap:nowrap!important;gap:8px!important}
+      .au-pk-top .au-txt{font-size:.78rem!important}
+      .au-pk-upload{padding:6px 10px!important;font-size:.72rem!important}
+      .au-pk-tabs{flex-wrap:nowrap!important;overflow-x:auto;gap:12px!important;padding-bottom:6px!important}
+      .au-pk-tabs .au-txt{font-size:.78rem!important;flex:none}
+      .au-pk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:6px 2px 10px}
+      .au-pk-frames{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:10px 4px 14px}
+      .au-pk-frame-item .au-av-wrap{width:54px!important;height:54px!important}
+      .au-pf-foot{gap:8px 12px;padding-top:10px}
+      .au-pf-foot .au-txt{font-size:.78rem}
     }
 
     #authDlg:modal,#adminDlg:modal{overscroll-behavior:contain}
@@ -3976,17 +4002,19 @@
                   <span class="au-av-hint">đổi avatar</span>
                 </span>
               </button>
-              <div class="au-name" id="auNameRow" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%">
-                <span id="auNameTxt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(bestName())}</span>
-                <button type="button" id="auEditName" aria-label="Đổi tên đăng nhập" title="Đổi tên đăng nhập" style="border:0;background:transparent;color:var(--mt-sub);padding:2px;cursor:pointer;display:inline-flex;align-items:center;flex:none">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-                </button>
+              <div class="au-pf-id">
+                <div class="au-name" id="auNameRow" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%">
+                  <span id="auNameTxt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(bestName())}</span>
+                  <button type="button" id="auEditName" aria-label="Đổi tên đăng nhập" title="Đổi tên đăng nhập" style="border:0;background:transparent;color:var(--mt-sub);padding:2px;cursor:pointer;display:inline-flex;align-items:center;flex:none">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                  </button>
+                </div>
+                <div class="au-role-txt" style="color:${rk.color};font-size:.78rem">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
+                <div class="au-sync" style="justify-content:center"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
               </div>
-              <div class="au-role-txt" style="color:${rk.color};font-size:.78rem">${escapeHtml(rk.label)}${banned ? ' · <span style="color:var(--mt-error)">đã khóa</span>' : ''}</div>
               <button type="button" id="auLeftBadge" title="Xem toàn bộ huy hiệu" style="border:0;background:transparent;padding:6px;cursor:pointer;margin-top:4px;display:inline-grid;place-items:center;transition:transform .16s ease">
                 ${rankBadgeHtml(role, { size: 116, cls: 'idle hoverable' })}
               </button>
-              <div class="au-sync" style="justify-content:center"><i class="au-dot ${meta.updatedAt ? 'on' : ''}"></i><span>đồng bộ: ${escapeHtml(syncTxt)}</span></div>
             </aside>
             <section class="au-pf-right">
               ${rightBodyHtml}
