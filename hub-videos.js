@@ -108,6 +108,19 @@
       ],
       trap: 'Bẫy đề thi: Máy móc, nhà xưởng KHÔNG thuộc cơ sở hạ tầng (chúng thuộc lực lượng sản xuất). Cơ sở hạ tầng chỉ gồm các quan hệ sản xuất.'
     },
+    {
+      key: 'triet-hoc:b8', subj: 'triet-hoc', vidId: 'b8', subjName: 'Triết học', badge: 'CH.3 · Bài 8', dur: '6:16', sec: 376,
+      src: 'mon/triet-hoc/video/triet-b8-giai-cap-va-dan-toc.html', thumb: 'mon/triet-hoc/video/thumbs/b8.jpg',
+      title: 'Giai cấp và Dân tộc',
+      short: 'Định nghĩa Lênin, nguồn gốc tư hữu, 3 hình thức đấu tranh giai cấp, 5 đặc trưng dân tộc & quan hệ biện chứng với nhân loại.',
+      lead: 'Từ chuyện làm quần quật sao người ở lầu trên người trả trọ chật vật, cùng Trâm & Phúc đi qua kho lúa, sân đình đánh trống đồng, bến sông đắp đê và bó đũa đoàn kết.',
+      sections: [
+        { heading: '1. Giai cấp & nguồn gốc giai cấp', items: ['Định nghĩa Lênin: khác nhau về (1) quan hệ với tư liệu sản xuất (quyết định nhất), (2) vai trò trong tổ chức lao động, (3) cách hưởng và phần hưởng của cải.', 'Nguồn gốc sâu xa: lực lượng sản xuất phát triển tạo ra của dư. Nguồn gốc trực tiếp: chế độ tư hữu về tư liệu sản xuất.', 'Kết cấu gồm: giai cấp cơ bản, giai cấp không cơ bản và tầng lớp trung gian (trí thức KHÔNG phải là giai cấp).'] },
+        { heading: '2. Đấu tranh giai cấp (3 hình thức)', items: ['Là tất yếu và là một động lực quan trọng, trực tiếp (không phải duy nhất — gốc sâu là mâu thuẫn LLSX – QHSX).', '3 hình thức của vô sản trước khi giành chính quyền: đấu tranh kinh tế, đấu tranh chính trị (cao nhất, cần đảng tiên phong), đấu tranh tư tưởng.'] },
+        { heading: '3. Dân tộc & quan hệ giai cấp – dân tộc – nhân loại', items: ['Tiến trình: Thị tộc → Bộ lạc → Bộ tộc → Dân tộc.', '5 đặc trưng dân tộc (đất, tiền, tiếng, tính, nhà nước): cùng lãnh thổ, thống nhất kinh tế (cơ sở gắn kết), ngôn ngữ chung, bản sắc tâm lý – văn hóa chung, nhà nước & pháp luật thống nhất.', 'Quan hệ biện chứng: giai cấp quyết định xu hướng dân tộc; giải phóng dân tộc là tiền đề giải phóng giai cấp; lợi ích nhân loại là tiền đề cho cả hai. Việt Nam: độc lập dân tộc gắn liền với chủ nghĩa xã hội.'] }
+      ],
+      trap: 'Bẫy đề thi: Trí thức là tầng lớp xã hội trung gian, KHÔNG phải là giai cấp; đấu tranh giai cấp là MỘT động lực quan trọng, KHÔNG phải duy nhất.'
+    },
     // Vật lý bán dẫn (11 video)
     { key: 'ban-dan:0', subj: 'ban-dan', vidId: '0', subjName: 'Vật lý bán dẫn', badge: 'Tổng quan', dur: '9:01', sec: 541, src: 'mon/ban-dan/video/bai0-video/phan-0-tong-quan.html', thumb: 'mon/ban-dan/video/thumbs/b0.webp', title: 'Từ nắm cát đến con chip: hành trình 10 chặng Vật lý Bán dẫn' },
     { key: 'ban-dan:4', subj: 'ban-dan', vidId: '4', subjName: 'Vật lý bán dẫn', badge: 'Bài 4', dur: '22:06', sec: 1326, src: 'mon/ban-dan/video/bai4-video/buoi-4-video.html', thumb: 'mon/ban-dan/video/thumbs/b4.webp', title: 'Lý thuyết lượng tử của chất rắn: dải năng lượng, khối lượng hiệu dụng, mật độ trạng thái, Fermi–Dirac' },

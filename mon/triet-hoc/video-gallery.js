@@ -256,6 +256,42 @@
         }
       ],
       trap: 'Bẫy đề thi: Máy móc, nhà xưởng KHÔNG thuộc cơ sở hạ tầng (chúng thuộc lực lượng sản xuất). Cơ sở hạ tầng chỉ gồm các quan hệ sản xuất.'
+    },
+    b8: {
+      src: 'video/triet-b8-giai-cap-va-dan-toc.html',
+      thumb: 'video/thumbs/b8.jpg',
+      badge: 'CH.3 · Bài 8',
+      dur: '6:16',
+      sec: 376,
+      title: 'Giai cấp và Dân tộc',
+      short: 'Định nghĩa Lênin, nguồn gốc tư hữu, 3 hình thức đấu tranh giai cấp, 5 đặc trưng dân tộc & quan hệ biện chứng với nhân loại.',
+      lead: 'Từ chuyện làm quần quật sao người ở lầu trên người trả trọ chật vật, cùng Trâm & Phúc đi qua kho lúa, sân đình đánh trống đồng, bến sông đắp đê và bó đũa đoàn kết.',
+      sections: [
+        {
+          heading: '1. Giai cấp & nguồn gốc giai cấp',
+          items: [
+            'Định nghĩa Lênin: khác nhau về (1) quan hệ với tư liệu sản xuất (quyết định nhất), (2) vai trò trong tổ chức lao động, (3) cách hưởng và phần hưởng của cải.',
+            'Nguồn gốc sâu xa: lực lượng sản xuất phát triển tạo ra của dư. Nguồn gốc trực tiếp: chế độ tư hữu về tư liệu sản xuất.',
+            'Kết cấu gồm: giai cấp cơ bản, giai cấp không cơ bản và tầng lớp trung gian (trí thức KHÔNG phải là giai cấp).'
+          ]
+        },
+        {
+          heading: '2. Đấu tranh giai cấp (3 hình thức)',
+          items: [
+            'Là tất yếu và là một động lực quan trọng, trực tiếp (không phải duy nhất — gốc sâu là mâu thuẫn LLSX – QHSX).',
+            '3 hình thức của vô sản trước khi giành chính quyền: đấu tranh kinh tế, đấu tranh chính trị (cao nhất, cần đảng tiên phong), đấu tranh tư tưởng.'
+          ]
+        },
+        {
+          heading: '3. Dân tộc & quan hệ giai cấp – dân tộc – nhân loại',
+          items: [
+            'Tiến trình: Thị tộc → Bộ lạc → Bộ tộc → Dân tộc.',
+            '5 đặc trưng dân tộc (đất, tiền, tiếng, tính, nhà nước): cùng lãnh thổ, thống nhất kinh tế (cơ sở gắn kết), ngôn ngữ chung, bản sắc tâm lý – văn hóa chung, nhà nước & pháp luật thống nhất.',
+            'Quan hệ biện chứng: giai cấp quyết định xu hướng dân tộc; giải phóng dân tộc là tiền đề giải phóng giai cấp; lợi ích nhân loại là tiền đề cho cả hai. Việt Nam: độc lập dân tộc gắn liền với chủ nghĩa xã hội.'
+          ]
+        }
+      ],
+      trap: 'Bẫy đề thi: Trí thức là tầng lớp xã hội trung gian, KHÔNG phải là giai cấp; đấu tranh giai cấp là MỘT động lực quan trọng, KHÔNG phải duy nhất.'
     }
   };
 
