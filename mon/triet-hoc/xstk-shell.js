@@ -134,7 +134,7 @@
     if (!q) return 'b1';
     const txt = (q.q + ' ' + (q.o || []).join(' ')).toLowerCase();
     if (q.ch === 1) {
-      if (/mác|ăng-?ghen|lênin|nguồn gốc lý luận|tiền đề|bước ngoặt|chức năng|cổ điển đức|kinh tế chính trị|chủ nghĩa xã hội không tưởng/.test(txt)) return 'b2';
+      if (/mác|ăng-?ghen|lênin|nguồn gốc lý luận|tiền đề|bước ngoặt|bước chuyển|chức năng|cổ điển đức|kinh tế chính trị|chủ nghĩa xã hội không tưởng|tư bản chủ nghĩa|giai cấp vô sản|cách mạng công nghiệp|cách mạng tháng mười|chuyên chính vô sản|công xã paris|khủng hoảng kinh tế|phoi-?ơ-?bắc|hê-?ghen|1841|1844|1848/.test(txt)) return 'b2';
       return 'b1';
     }
     if (q.ch === 2) {

@@ -9,15 +9,15 @@ window.TRIET_MODERN_THEORY = {
       ['2. Thuật ngữ & đối tượng',
        'Phương Tây: **Philosophia** (Hy Lạp cổ) nghĩa là *yêu mến sự thông thái*, khát vọng tìm kiếm chân lý. Phương Đông: **Darshana** (Ấn Độ) nghĩa là *chiêm ngưỡng*; tiếng Trung là *triết* (trí tuệ, sự hiểu biết sâu sắc). Đối tượng thay đổi theo lịch sử: cổ đại là "khoa học của các khoa học"; hiện đại (triết học Mác) nghiên cứu những quy luật chung nhất của tự nhiên, xã hội và tư duy.'],
       ['3. Thế giới quan',
-       'Trình tự phát triển lịch sử của thế giới quan: **Thần thoại → Tôn giáo → Triết học**. Triết học là **hạt nhân lý luận** của thế giới quan.'],
+       'Cấu trúc gồm **tri thức** (cơ sở trực tiếp), **niềm tin** và **lý tưởng**; vai trò cơ bản là *định hướng nhận thức và thực tiễn*. Trình tự lịch sử: **Thần thoại → Tôn giáo → Triết học** (Triết học là **hạt nhân lý luận**).'],
       ['4. Vấn đề cơ bản của Triết học',
        'Chỉ có **1 vấn đề cơ bản** (mối quan hệ giữa **Tư duy và Tồn tại** / Ý thức và Vật chất), nhưng chia làm **2 mặt**: **Mặt thứ nhất (Bản thể luận)** — cái nào có trước, cái nào quyết định cái nào? **Mặt thứ hai (Nhận thức luận)** — con người có nhận thức được thế giới hay không?'],
       ['5. Chủ nghĩa duy vật (3 hình thức)',
-       'Khẳng định **vật chất có trước, ý thức có sau**. Ba hình thức lịch sử: **Duy vật chất phác cổ đại** (Talét — nước; Hêraclít — lửa; Đêmôcrít — nguyên tử; Ngũ hành phương Đông), **Duy vật siêu hình** (TK XVII–XVIII, coi thế giới như cỗ máy), **Duy vật biện chứng** (Mác – Ăngghen sáng lập, Lênin phát triển — đỉnh cao nhất).'],
-      ['6. Chủ nghĩa duy tâm (2 dạng)',
-       'Khẳng định **tinh thần/ý thức có trước**. **Duy tâm chủ quan**: tuyệt đối hóa cảm giác, ý chí của *cá nhân con người* (Béccli, Hium). **Duy tâm khách quan**: tinh thần tồn tại *độc lập bên ngoài con người* (Ý niệm của Platôn, Ý niệm tuyệt đối của Hêghen, Trời/Chúa).'],
+       'Khẳng định **vật chất có trước, ý thức có sau**. Ba hình thức lịch sử: **Duy vật chất phác cổ đại** (Talét — nước; Hêraclít — lửa; Đêmôcrít — nguyên tử; Ngũ hành phương Đông), **Duy vật siêu hình** (TK XVII–XVIII, chịu ảnh hưởng lớn nhất của **Cơ học**, hệ thống đầu tiên do **Tômát Hốpxơ** xây dựng), **Duy vật biện chứng** (Mác – Ăngghen sáng lập, Lênin phát triển — đỉnh cao nhất).'],
+      ['6. Chủ nghĩa duy tâm (2 dạng) & Tôn giáo',
+       'Khẳng định **tinh thần/ý thức có trước**. **Duy tâm chủ quan**: tuyệt đối hóa cảm giác, ý chí *cá nhân* (Béccli *"tồn tại là được cảm giác"*, Hium). **Duy tâm khách quan**: tinh thần tồn tại *độc lập bên ngoài con người* (Ý niệm của Platôn, Ý niệm tuyệt đối của Hêghen, Trời/Chúa). **Khác tôn giáo:** đều thừa nhận lực lượng siêu nhiên sáng tạo thế giới, nhưng tôn giáo dựa vào **lòng tin**, còn CNDT là sản phẩm **tư duy lý tính** dựa trên tri thức.'],
       ['7. Nhất nguyên · Nhị nguyên · Khả tri · Bất khả tri',
-       '**Nhất nguyên luận** thừa nhận 1 bản nguyên duy nhất (hoặc VC hoặc YT). **Nhị nguyên luận** thừa nhận cả 2 bản nguyên song song (thường trượt sang duy tâm). **Thuyết khả tri** khẳng định con người nhận thức được thế giới; **Thuyết bất khả tri** (Hium, Cantơ với *vật tự nó*) phủ nhận hoặc giới hạn khả năng nhận thức bản chất.'],
+       '**Nhất nguyên luận** thừa nhận 1 bản nguyên duy nhất (VC hoặc YT). **Nhị nguyên luận** (**Đềcáctơ**: *"Tôi tư duy vậy tôi tồn tại"* — nhấn mạnh tư duy, duy lý) thừa nhận 2 bản nguyên song song. **Thuyết khả tri** khẳng định nhận thức được thế giới; **Bất khả tri** (Hium, Cantơ *"vật tự nó"*) phủ nhận nhận thức bản chất. Lưu ý: **Chủ nghĩa kinh nghiệm** xem thường lý luận; **Chủ nghĩa kinh viện** xem thường kinh nghiệm, xa rời cuộc sống.'],
       ['8. Biện chứng vs Siêu hình',
        '**Phương pháp siêu hình**: xem xét sự vật cô lập, tĩnh tại, chỉ thấy cây không thấy rừng, chỉ thấy lượng không thấy chất. **Phương pháp biện chứng**: xem xét sự vật trong mối liên hệ phổ biến, vận động, phát triển và tự thân biến đổi do mâu thuẫn bên trong.']
     ]
@@ -26,13 +26,13 @@ window.TRIET_MODERN_THEORY = {
     title: 'Bài 2 · Triết học Mác – Lênin & Vai trò xã hội',
     items: [
       ['1. Điều kiện kinh tế – xã hội',
-       'Ra đời những năm **40 của thế kỷ XIX** khi chủ nghĩa tư bản phát triển mạnh, mâu thuẫn giữa giai cấp tư sản và vô sản bộc lộ gay gắt; giai cấp **vô sản** bước lên vũ đài lịch sử như một lực lượng chính trị độc lập (cần vũ khí lý luận cách mạng).'],
+       'Ra đời những năm **40 của thế kỷ XIX** khi PTSX TBCN phát triển mạnh trong cách mạng công nghiệp: mâu thuẫn kinh tế giữa **LLSX xã hội hóa >< QHSX tư nhân TBCN** (bộc lộ qua **khủng hoảng kinh tế 1825**) và mâu thuẫn CT–XH giữa **giai cấp vô sản >< tư sản** gay gắt; **thực tiễn cách mạng của GCVS** là cơ sở chủ yếu nhất.'],
       ['2. Ba nguồn gốc lý luận',
-       '① **Triết học cổ điển Đức** (nguồn gốc trực tiếp nhất: kế thừa *phép biện chứng* của **Hêghen** và *chủ nghĩa duy vật* của **Phoiơbắc**). ② **Kinh tế chính trị cổ điển Anh** (A. Smith, D. Ricardo). ③ **Chủ nghĩa xã hội không tưởng Pháp** (Xanh Ximông, Phuriê, Ôoen).'],
+       '① **Triết học cổ điển Đức** (nguồn gốc trực tiếp nhất: kế thừa *phép biện chứng* của **Hêghen** [tha hóa = *ý niệm tuyệt đối*] và *chủ nghĩa duy vật vô thần* của **Phoiơbắc** [tha hóa = *bản chất con người trong tôn giáo*]). ② **Kinh tế chính trị cổ điển Anh** (A. Smith, D. Ricardo). ③ **Chủ nghĩa xã hội không tưởng Anh–Pháp** (Xanh Ximông, Phuriê, Ôoen — hạn chế lớn nhất: chưa thấy sứ mệnh lịch sử của giai cấp công nhân).'],
       ['3. Ba tiền đề khoa học tự nhiên',
-       '① **Định luật bảo toàn và chuyển hóa năng lượng**. ② **Học thuyết tế bào**. ③ **Thuyết tiến hóa của Đácuyn**. Ba phát minh này phá vỡ quan niệm siêu hình về sự bất biến và tách rời trong tự nhiên.'],
+       '① **Định luật bảo toàn và chuyển hóa năng lượng** (chứng minh chuyển hóa & tính vĩnh viễn của vật chất). ② **Học thuyết tế bào** (thống nhất nguồn gốc động–thực vật). ③ **Thuyết tiến hóa của Đácuyn** (nguồn gốc tự nhiên con người, chọn lọc tự nhiên).'],
       ['4. Bước ngoặt cách mạng & mốc son',
-       'Mác – Ăngghen thống nhất **CNDV** và **PBC** thành **CNDV biện chứng**, đồng thời sáng tạo ra **CNDV lịch sử** (chấm dứt tình trạng "duy tâm về lịch sử"). Tác phẩm đánh dấu sự ra đời học thuyết hoàn chỉnh: **Tuyên ngôn của Đảng Cộng sản (2/1848)**; sau đó V.I. Lênin bảo vệ và phát triển trong thời đại đế quốc chủ nghĩa.'],
+       'Mác – Ăngghen thống nhất **CNDV** và **PBC** thành **CNDV biện chứng**, với **2 phát kiến vĩ đại**: **CNDV lịch sử** & **Học thuyết giá trị thặng dư**. 3 thời kỳ: **1841–1844** (hình thành tư tưởng) → **1844–1848** (đề xuất nguyên lý cơ bản, mốc **Tuyên ngôn của Đảng Cộng sản 2/1848**) → **1848–1895** (bổ sung & phát triển toàn diện). Mốc chính quyền vô sản: **Công xã Paris (1871)** (nhà nước chuyên chính vô sản đầu tiên) và **Cách mạng Tháng Mười Nga (1917)** (mở ra thời kỳ quá độ từ CNTB lên CNXH trên phạm vi quốc tế).'],
       ['5. Hai chức năng cơ bản',
        '① **Chức năng thế giới quan**: cung cấp thế giới quan duy vật biện chứng khoa học. ② **Chức năng phương pháp luận**: cung cấp phương pháp luận chung nhất để định hướng nhận thức và hoạt động thực tiễn (chống chủ quan, giáo điều, kinh nghiệm chủ nghĩa).']
     ]
